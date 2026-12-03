@@ -127,6 +127,21 @@ h2 { margin: 0; font-size: clamp(30px, 3.3vw, 44px); font-weight: 600; line-heig
 /* Cards: picture first, measured facts second, provenance on demand. */
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; align-items: start; }
 .spotlight-count { margin: -12px 0 32px; color: var(--dim); font: 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.research-summary { max-width: 46em; margin: -8px 0 32px; color: var(--soft); }
+.research-summary p { margin: 0 0 8px; }
+.research-repo-list { border-top: 1px solid var(--hair); }
+.research-repo { padding: 22px 0 24px; border-bottom: 1px solid var(--hair); }
+.research-kicker { margin: 0 0 8px; color: var(--dim); font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.research-repo h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.research-repo h2 a { border-bottom: 1px solid var(--hair-strong); }
+.research-repo h2 a:hover { border-bottom-color: var(--playhead); }
+.research-attribution, .research-repository, .research-count, .research-subtree p, .research-curated { margin: 0 0 8px; }
+.research-repository, .research-count { color: var(--dim); font: 12px/1.5 var(--mono); letter-spacing: .03em; }
+.research-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
+.research-links a, .research-curated a { text-decoration: underline; text-decoration-color: var(--hair-strong); text-underline-offset: 3px; }
+.research-links a:hover, .research-curated a:hover { text-decoration-color: var(--playhead); }
+.research-license { display: flex; flex-direction: column; gap: 4px; margin: 0; color: var(--dim); font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+.research-license b { color: var(--text); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
 .fable-frame { margin-top: 28px; }
 .fable-frame-title { margin: 0 0 14px; color: var(--dim); font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .fable-spotlight-grid { display: grid; gap: 22px 14px; align-items: start; }

@@ -5,6 +5,7 @@ import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacemen
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
+import {curatedProjectFor,fableResearch,fableResearchRepos,researchAttribution,researchAttributionCounts,researchLicense,researchPostLinks,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
 import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
@@ -267,6 +268,7 @@ function FableSpotlightHome({href}:{href:(path?:string)=>string}){
    </div>
    <div className="featured-tools">
     <a href={href(FABLE_SPOTLIGHT_PATH)}>{`All ${fableSpotlightItems().length} posts `}<Arrow/></a>
+    <a className="fable-research-link" href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${fableResearchRepos.length} projects found in these posts `}<Arrow/></a>
    </div>
   </header>
   <SpotlightFrames items={items} href={href} heading="h3"/>
@@ -278,9 +280,52 @@ function FableSpotlightPage({href}:{href:(path?:string)=>string}){
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><span>{FABLE_SPOTLIGHT_HEADING}</span></nav>
   <Intro label={fableSpotlight.eyebrow} title={FABLE_SPOTLIGHT_HEADING} text={fableSpotlight.description}/>
+  <div className="page-actions"><a href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${fableResearchRepos.length} projects found in these posts `}<Arrow/></a></div>
   <section className="spotlight-index" aria-label={FABLE_SPOTLIGHT_HEADING}>
    <p className="spotlight-count">{`${items.length} public posts, newest first`}</p>
    <SpotlightFrames items={items} href={href} heading="h2"/>
+  </section>
+ </>;
+}
+
+function ResearchRepoCard({repo,href}:{repo:FableResearchRepo,href:(path?:string)=>string}){
+ const link=researchRepositoryLink(repo);
+ const attribution=researchAttribution(repo);
+ const license=researchLicense(repo.license_status);
+ const posts=researchPostLinks(repo);
+ const subtrees=researchSubtreeLinks(repo,link.href);
+ const curated=curatedProjectFor(repo,projects);
+ return <article className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared}>
+  <p className="research-kicker">{attribution.kicker}</p>
+  <h2><External href={link.href}>{link.label}</External></h2>
+  {link.kind==='cited'?<p className="research-repository">Cited repository. The research record does not include a canonical github.com address.</p>:null}
+  <p className="research-attribution">{attribution.detail}</p>
+  <div className="research-posts">
+   {repo.post_count>1?<p className="research-count">{`Cited in ${repo.post_count} posts`}</p>:null}
+   <div className="research-links">
+    {posts.map(post=><External key={post.url} href={post.url}>{post.example?`Example post by @${post.author}`:`Post by @${post.author}`}</External>)}
+   </div>
+  </div>
+  {subtrees.length>0&&<div className="research-subtree"><p>Path cited in a post</p><div className="research-links">{subtrees.map(url=>{let label=url;try{const parsed=new URL(url);label=parsed.pathname.replace(/^\//,'');}catch{/* Keep the URL. */}return <External key={url} href={url}>{label}</External>;})}</div></div>}
+  <p className="research-license">{license.pending?<><b>Unreviewed</b><span>{license.recorded}</span></>:<><b>Recorded status</b><span>{`${license.recorded}. This recorded note is not a completed license review and does not admit the repository to the curated index.`}</span></>}</p>
+  {curated?<p className="research-curated"><a href={href(`projects/${curated.id}/`)}>Also in the curated catalog</a></p>:null}
+ </article>;
+}
+
+function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
+ const counts=researchAttributionCounts();
+ return <>
+  <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><a href={href(FABLE_SPOTLIGHT_PATH)}>{FABLE_SPOTLIGHT_HEADING}</a><span>/</span><span>{FABLE_RESEARCH_PROJECTS_HEADING}</span></nav>
+  <Intro label="Fable 5.2 research" title={FABLE_RESEARCH_PROJECTS_HEADING} text={FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION}/>
+  <section className="research-repos" aria-label={FABLE_RESEARCH_PROJECTS_HEADING}>
+   <div className="research-summary">
+    <p>{`${fableResearchRepos.length} repositories cited across ${fableResearch.citing_post_count} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
+    <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
+    <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
+   </div>
+   <div className="research-repo-list">
+    {fableResearchRepos.map(repo=><ResearchRepoCard key={repo.example_post} repo={repo} href={href}/>)}
+   </div>
   </section>
  </>;
 }
@@ -549,6 +594,7 @@ else if(route.type==='library')content=<Library {...page}/>;
  else if(route.type==='collections')content=<><Intro label="START WITH YOUR STORY" title="A direction for every idea." text="Curated paths through the library. Pick the kind of video you want to make, then find a useful starting point."/><CollectionCards/></>;
  else if(route.type==='collection'){const c=collections.find(c=>c.id===route.id)!;content=<><nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href('collections/')}>Use cases</a><span>/</span><span>{c.name}</span></nav><Intro label="CURATED USE CASE" title={c.name} text={c.description}/><div className="collection-banner"><span>{c.symbol}</span><p>{c.caption}</p><b>{c.ids.length} starting points</b></div><CardGrid {...cards} items={c.ids.map(id=>resources.find(r=>r.id===id)!)}/></>}
  else if(route.type==='spotlight')content=<FableSpotlightPage href={href}/>;
+ else if(route.type==='spotlight-projects')content=<FableResearchProjectsPage href={href}/>;
  else if(route.type==='about')content=<About/>;
  else if(route.type==='saved')content=<><Intro label="YOUR SHORTLIST" title="Keep the good stuff." text="Resources you saved in this browser. No account required; clearing browser storage removes this list."/>{saved.length?<CardGrid {...cards} items={resources.filter(r=>saved.includes(r.id))}/>:<div className="empty"><strong>Your next idea is out there.</strong><p>Use the star on a resource to save it here.</p><a className="button primary" href={href('library/')}>Explore the library ↗</a></div>}</>;
  else content=<><Intro label="404 / FRAME NOT FOUND" title="This shot is missing." text="The page may have moved, or the address may be incorrect."/><a className="button primary" href={href('library/')}>Back to the library ↗</a></>;
@@ -556,7 +602,7 @@ else if(route.type==='library')content=<Library {...page}/>;
   if(event.defaultPrevented||(event.type==='click'?event.button!==0:event.button!==1))return;
   const anchor=(event.target as Element).closest<HTMLAnchorElement>('a[href]');
   if(!anchor)return;
-  const placement=anchor.closest('header')?'header':anchor.closest('footer')?'footer':anchor.closest('.brand-hero')?'hero':anchor.closest('#sources')?'review_sources':anchor.closest('.source-panel')?'source_panel':anchor.closest('.preview-details')?'gallery_preview':anchor.closest('.fable-spotlight')?'home_spotlight':anchor.closest('.spotlight-index')?'spotlight':anchor.closest('.featured-gallery')?'home_featured':route.type==='home'?'home_gallery':route.type==='spotlight'?'spotlight':route.type==='resource'?'resource_detail':route.type==='collection'?'collection':route.type==='project'?'project':route.type==='saved'?'saved':route.type==='about'?'about':'library';
+  const placement=anchor.closest('header')?'header':anchor.closest('footer')?'footer':anchor.closest('.brand-hero')?'hero':anchor.closest('#sources')?'review_sources':anchor.closest('.source-panel')?'source_panel':anchor.closest('.preview-details')?'gallery_preview':anchor.closest('.fable-spotlight')?'home_spotlight':anchor.closest('.research-repos')?'spotlight':anchor.closest('.spotlight-index')?'spotlight':anchor.closest('.featured-gallery')?'home_featured':route.type==='home'?'home_gallery':route.type==='spotlight'||route.type==='spotlight-projects'?'spotlight':route.type==='resource'?'resource_detail':route.type==='collection'?'collection':route.type==='project'?'project':route.type==='saved'?'saved':route.type==='about'?'about':'library';
   const action=navigationAction(anchor.href,window.location.origin,base,anchor.closest<HTMLElement>('[data-resource-id]')?.dataset.resourceId,anchor.dataset.primaryResource);
   if(!action)return;
   if(action.event==='open_resource'){trackEvent('open_resource',{...resourceParams(action.resource),destination_domain:action.destination_domain,placement});return;}

@@ -103,8 +103,8 @@ test('every public resource and project has exactly one stable route',()=>{
  for(const c of collections)for(const id of c.ids)assert(resources.some(r=>r.id===id),`Unknown collection resource ${id}`);
 });
 test('library filters split films from scenes and read stored completeness fields',()=>{
- assert.equal(resources.length,301);
- assert.equal(projects.length,42);
+ assert.equal(resources.length,313);
+ assert.equal(projects.length,54);
  assert.equal(coreCount,267);
  assert.equal(kindCount('film'),37);
  assert.equal(kindCount('scene'),105);
@@ -154,9 +154,9 @@ test('library filters split films from scenes and read stored completeness field
  assert.match(about,/The README still lists films and scenes together/);
  const home=renderToString(React.createElement(App,{path:'/'})).replace(/<!--[\s\S]*?-->/g,'');
  const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
- assert.match(signal,/<b>301<\/b><span>curated resources<\/span>/);
+ assert.match(signal,/<b>313<\/b><span>curated resources<\/span>/);
  assert.match(signal,/<b>142<\/b><span>films &amp; scenes<\/span>/);
- assert.match(signal,/<b>42<\/b><span>source projects<\/span>/);
+ assert.match(signal,/<b>54<\/b><span>source projects<\/span>/);
  assert.doesNotMatch(signal,/<b>296<\/b>/);
  assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
  assert.match(home,/href="\/library\/\?kind=film">37 /);
@@ -169,12 +169,12 @@ test('library tag filters list used public stack and genre values only',()=>{
  const tagged=resources.filter(resource=>resource.tags);
  const untagged=resources.filter(resource=>!resource.tags);
  assert.equal(tagged.length,215);
- assert.equal(untagged.length,86);
+ assert.equal(untagged.length,98);
  assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,203);
  assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,21);
  assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,9);
  const open=filterResources();
- assert.equal(open.length,301);
+ assert.equal(open.length,313);
  assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags));
  assert.deepEqual(tagFilterVocabulary.groups[0].options.map(option=>[option.value,option.count]),[
   ['remotion',146],['hyperframes',45],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',1],['html',2],['python',2],['manim',1],
@@ -210,7 +210,7 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.ok(remotionFilms.every(resource=>resource.kind==='film'&&resource.tags?.stack?.includes('remotion')&&matchesCompleteness(resource,'video')));
  assert.deepEqual(filterResources({stack:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
  assert.deepEqual(filterResources({stack:'source,method',genre:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
- assert.deepEqual(filterResources({stack:'blender,unreal,unity',genre:'music-video,simulation'}).length,301);
+ assert.deepEqual(filterResources({stack:'blender,unreal,unity',genre:'music-video,simulation'}).length,313);
  assert.deepEqual(filterResources({stack:'remotion,fable-5-2'}).map(resource=>resource.id),filterResources({stack:'remotion'}).map(resource=>resource.id));
  assert.equal(filterResources({package:'1',stack:'remotion'}).length,filterResources({stack:'remotion'}).length);
  const library=renderToString(React.createElement(App,{path:'/library/'}));
