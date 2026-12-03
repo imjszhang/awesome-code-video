@@ -1,0 +1,2240 @@
+{
+  "title": "Fable 5.2 research repos — locked category and tag classification",
+  "vocabulary_version": "pm-v1-locked-2026-12-03",
+  "locked_at": "2026-12-03 21:35 (Asia/Shanghai)",
+  "based_on_draft": "pm-v1-2026-12-03",
+  "draft_classified_at": "2026-12-03 21:28 (Asia/Shanghai)",
+  "repo_count": 122,
+  "source_records_before_dedupe": 123,
+  "notes": [
+    "Locked by the project manager for the research page only. Not admitted to the curated main index.",
+    "When a repo is a list, skill pack, kit, engine, suite, gallery, or comparison arena, the category is tools even if the example still is a demo scene.",
+    "Do not publish prompt text. public-prompt is a factual flag only.",
+    "Noniv/abyssal-garden and noniv/abyssal-garden were the same GitHub repo and are merged into one card.",
+    "The Fogón weapons row stays, with a corrected non-GitHub URL.",
+    "typography is only for type/title/logo-led work. interactive is omitted on games because the category already means playable.",
+    "Do not reuse main-index categories (films & scenes / shots & presets / visual styles / source projects).",
+    "Do not revive old internal gallery tags such as pure-code or method-less-explicit."
+  ],
+  "vocabulary": {
+    "categories": [
+      {
+        "slug": "worlds",
+        "label": "Worlds & environments"
+      },
+      {
+        "slug": "characters",
+        "label": "Characters & creatures"
+      },
+      {
+        "slug": "interfaces",
+        "label": "Interfaces & products"
+      },
+      {
+        "slug": "motion-graphics",
+        "label": "Motion graphics & titles"
+      },
+      {
+        "slug": "games",
+        "label": "Games & playable"
+      },
+      {
+        "slug": "simulations",
+        "label": "Simulations & science"
+      },
+      {
+        "slug": "stories",
+        "label": "Short films & stories"
+      },
+      {
+        "slug": "tools",
+        "label": "Tools & kits"
+      },
+      {
+        "slug": "other",
+        "label": "Other"
+      }
+    ],
+    "tags": [
+      "threejs",
+      "blender",
+      "html",
+      "python",
+      "webgl",
+      "webgpu",
+      "remotion",
+      "svg",
+      "space",
+      "underwater",
+      "city",
+      "nature",
+      "interior",
+      "vehicle",
+      "robot",
+      "typography",
+      "map",
+      "interactive",
+      "realtime",
+      "single-file",
+      "public-prompt",
+      "music"
+    ],
+    "tag_groups": {
+      "tech": [
+        "threejs",
+        "blender",
+        "html",
+        "python",
+        "webgl",
+        "webgpu",
+        "remotion",
+        "svg"
+      ],
+      "subject": [
+        "space",
+        "underwater",
+        "city",
+        "nature",
+        "interior",
+        "vehicle",
+        "robot",
+        "typography",
+        "map"
+      ],
+      "format": [
+        "interactive",
+        "realtime",
+        "single-file"
+      ],
+      "derived": [
+        "public-prompt"
+      ]
+    },
+    "proposed_additional_tags": [
+      {
+        "slug": "music",
+        "reason": "At least oto-wo-miru (music video), wustep/instruments (physics orchestra), FritzReigar/snugtone (music player), and den-run-ai (dance and music) would use it. Does not duplicate a category."
+      },
+      {
+        "slug": "comparison",
+        "reason": "Several repos are same-brief model bake-offs (IAI-Researching, monraza/ai-showdown, nexu-io/openmotion, qualixar/brief2mp4, gokayfem/image-to-lowpoly). Optional; keep the vocabulary short if the PM prefers."
+      }
+    ]
+  },
+  "pm_overrides": [
+    {
+      "repo": "voyager-so/vork",
+      "from": "simulations",
+      "to": "tools",
+      "note": "VFX / motion-graphics engine. Category follows the repo, not the Saturn demo still."
+    },
+    {
+      "repo": "BubbleBrainBB/awesome-fable-5.2",
+      "from": "worlds",
+      "to": "tools",
+      "note": "Collection / list. Do not classify from the wilderness-hike demo still. Keep one card; do not split subtrees in v1."
+    },
+    {
+      "repo": "MengTo/Skills",
+      "from": "games",
+      "to": "tools",
+      "note": "Agent skills pack. Not a game, even though the example clip is a playable level."
+    },
+    {
+      "repo": "sarpstar/cinecode",
+      "from": "stories",
+      "to": "tools",
+      "note": "Code-to-film tool. Not a short film, even though the example is a launch film."
+    },
+    {
+      "repo": "Mixar-AI/mixar-app",
+      "from": "worlds",
+      "to": "tools",
+      "note": "AI 3D suite on Blender. Not a garden world."
+    },
+    {
+      "repo": "eduardmur/playground",
+      "from": "games",
+      "to": "tools",
+      "note": "Parent playground of games and prototypes. Keep one card; do not split subtrees in v1."
+    },
+    {
+      "repo": "codepawl/creator-generalist",
+      "from": "worlds",
+      "to": "tools",
+      "note": "Agent-skills pack. Not a kitchen-world scene."
+    },
+    {
+      "repo": "kociden/sakurai-skill",
+      "from": "games",
+      "to": "tools",
+      "note": "Unoficial game-design skill, mentioned_only. Example post may be a different game that only cites it. Not classified as games."
+    },
+    {
+      "repo": "terryds/awesomeslop",
+      "from": "motion-graphics",
+      "to": "tools",
+      "note": "Gallery of agent-made art. Official still is dark; do not classify from the aurora demo alone."
+    },
+    {
+      "repo": "apekshik/anymachine",
+      "from": "characters",
+      "to": "tools",
+      "note": "Mechanical-rig pipeline. Robot appears in the still, but the repo is a tool."
+    },
+    {
+      "repo": "clockendbader/model-arena",
+      "from": "simulations",
+      "to": "tools",
+      "note": "Same-prompt model arena. Not a lung simulation."
+    },
+    {
+      "repo": "IAI-Researching/Performance-Comparison-Demos",
+      "from": "simulations",
+      "to": "tools",
+      "note": "Comparison-demo collection."
+    },
+    {
+      "repo": "monraza/ai-showdown",
+      "from": "worlds",
+      "to": "tools",
+      "note": "Model-comparison project. Not a city world."
+    },
+    {
+      "repo": "buildfastwithai/buildfast-skills",
+      "from": "games",
+      "to": "tools",
+      "note": "Skills pack. Example presents a game, but the repo is the pack."
+    }
+  ],
+  "repos": [
+    {
+      "repo": "ChetasLua/moss-keeper",
+      "repo_url": "https://github.com/ChetasLua/moss-keeper",
+      "example_post": {
+        "id": "2121752688048377902",
+        "url": "https://x.com/alexcooldev/status/2121752688048377902"
+      },
+      "category": "characters",
+      "category_label": "Characters & creatures",
+      "tags": [
+        "nature",
+        "robot",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 116.5: Replacement still from 25s: a moss-covered robot standing in a forest. Still note: Still re-extracted from the official video_url at 25s. source_url remains the original X preview. Example post by @alexcooldev: 作者试了别人的提示词，用 Claude Fable 5.2 生成视频，并写明 Claude 不能像传统视频模型那样直接出片，但能写代码从零做视频。原帖带视频，这是明确的代码成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "den-run-ai/den-run-ai.github.io",
+      "repo_url": "https://github.com/den-run-ai/den-run-ai.github.io",
+      "example_post": {
+        "id": "2123125680397529198",
+        "url": "https://x.com/den_run_ai/status/2123125680397529198"
+      },
+      "category": "characters",
+      "category_label": "Characters & creatures",
+      "tags": [
+        "music"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 364x640, luminance 29.7: Blocky or stick-like character dancing on a dark stage. Example post by @den_run_ai: 作者展示 Fable 5.2 做的舞蹈动作和音乐风格成片，原帖带视频。",
+      "doubts": "The post mentions dance moves and music styles; music would be a useful extra tag.",
+      "pm_override": "Added music (PM-accepted extra tag)."
+    },
+    {
+      "repo": "grmchn/vector-avator",
+      "repo_url": "https://github.com/grmchn/vector-avator",
+      "example_post": {
+        "id": "2122864527696171067",
+        "url": "https://x.com/grmchn4ai/status/2122864527696171067"
+      },
+      "category": "characters",
+      "category_label": "Characters & creatures",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x240, luminance 225.5: Lineup of cute vector or anime characters in simple poses. Example post by @grmchn4ai: 作者展示用 Fable 5.2 给不同角色做姿势迁移，认为适合做正面讲解类视频，原帖带视频。",
+      "doubts": "Could also be a pose-transfer kit (tools); the still is a character lineup."
+    },
+    {
+      "repo": "Aashishgtbit/PaletteRider",
+      "repo_url": "https://github.com/Aashishgtbit/PaletteRider",
+      "example_post": {
+        "id": "2120963463610880150",
+        "url": "https://x.com/Aashish_Tiwari_/status/2120963463610880150"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 52.6: Bicycle-scale view inside a painting-like town. Example post by @Aashish_Tiwari_: 作者用 Claude Fable 5.2 做了一款能在名画里骑自行车的浏览器游戏，从克利的《城堡与太阳》骑到梵高的《夜晚的咖啡馆露台》，并写明三维城镇和配乐都是 Fable 做的。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "adamarul/orimi",
+      "repo_url": "https://github.com/adamarul/orimi",
+      "example_post": {
+        "id": "2122437029942501741",
+        "url": "https://x.com/adamarul09/status/2122437029942501741"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 223.5: Almost a blank off-white frame, likely a trailer fade. Example post by @adamarul09: 作者开源了周末项目 orimi：Fable 5.2 带着一批 Opus 5.5 代理，在 Godot 里做了五关，模型、贴图、音乐、音效和这条预告片都由 Fable 5.2 完成，原帖带视频。",
+      "doubts": "Official still is nearly blank; classified from the example post (five-level Godot game and trailer). No godot slug in the controlled tag list."
+    },
+    {
+      "repo": "amaansyed27/riposte",
+      "repo_url": "https://github.com/amaansyed27/riposte",
+      "example_post": {
+        "id": "2121180229918134432",
+        "url": "https://x.com/amaansyed27/status/2121180229918134432"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs",
+        "space"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 9.3: Dark corridor or station with a bright eclipse or disk of light. Example post by @amaansyed27: 作者用 Claude Fable 5.2 做了游戏 Riposte：你拿着光剑，只能把打来的光束弹回去，大约花了 40 小时，并打了 Three.js 标签。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "amirmushichge/fly-in-kit",
+      "repo_url": "https://github.com/amirmushichge/fly-in-kit",
+      "example_post": {
+        "id": "2122421769462284615",
+        "url": "https://x.com/AmirMushich/status/2122421769462284615"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "vehicle"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 163.9: Coastal city streets and a small aircraft in flight. Example post by @AmirMushich: 作者写明用 Claude Fable 5.2 做了一款能卖给小店的游戏：按真实街道重建咖啡店周边 7970 栋建筑，可飞行、收集豆子并落在屋顶，原帖带视频。",
+      "doubts": "Repo is named as a kit sold to small businesses; classified as a playable fly-and-collect game from the still and post."
+    },
+    {
+      "repo": "anton-abyzov/fortnite-3js",
+      "repo_url": "https://github.com/anton-abyzov/fortnite-3js",
+      "example_post": {
+        "id": "2120702690845933702",
+        "url": "https://x.com/aabyzov/status/2120702690845933702"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "vehicle"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 166.1: Trailer still of a coastal city, ships, and the line that an AI built this game in a day. Example post by @aabyzov: 作者让 Claude Fable 5.2 做一款能在浏览器里玩的吃鸡游戏，当晚就上线，写明约 3 万行代码、没用游戏引擎。原帖带视频。",
+      "doubts": "Repo name includes 3js, but the example post does not say Three.js, so that tech tag is omitted."
+    },
+    {
+      "repo": "bilalnadeem614/Tuk-Tuk-Lahore",
+      "repo_url": "https://github.com/bilalnadeem614/Tuk-Tuk-Lahore",
+      "example_post": {
+        "id": "2122950079476855230",
+        "url": "https://x.com/bilalnadeem614/status/2122950079476855230"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "vehicle"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x316, luminance 58.8: Title card and night street with a tuk-tuk. Example post by @bilalnadeem614: 作者用 Claude Fable 5.2 做了拉合尔三轮车 3D 浏览器跑酷，零外部资产，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "CalebLiu/rtx-goblin",
+      "repo_url": "https://github.com/CalebLiu/rtx-goblin",
+      "example_post": {
+        "id": "2122184501447348403",
+        "url": "https://x.com/Calebliu66/status/2122184501447348403"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 58.2: Title card for a neon goblin / Jensen Huang boardroom game. Example post by @Calebliu66: 作者用 Fable 5.2 做了黄仁勋主题的 three.js 游戏，原帖带视频和链接。",
+      "doubts": ""
+    },
+    {
+      "repo": "chongdashu/one-more-take-devlog",
+      "repo_url": "https://github.com/chongdashu/one-more-take-devlog",
+      "example_post": {
+        "id": "2122150154316988471",
+        "url": "https://x.com/chongdashu/status/2122150154316988471"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 115.0: Making-of still: a character in a director chair under CUT! AGAIN! Example post by @chongdashu: 作者提交了 Epic AI Megajam 作品，用 Fable 5.2 和 Unreal 5.9 等工具从想法做到成品，并附上 making-of 视频，原帖带视频。",
+      "doubts": "The example video is a making-of, not gameplay; the project is a game-jam entry.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "cyph3rf0x/apple2-fps",
+      "repo_url": "https://github.com/cyph3rf0x/apple2-fps",
+      "example_post": {
+        "id": "2120728783166800241",
+        "url": "https://x.com/cyph3rf0x/status/2120728783166800241"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 480x360, luminance 164.0: Chunky CRT first-person shooter view. Example post by @cyph3rf0x: 作者展示 Claude Fable 5.2 做出的一款能在 Apple II 上运行的三维第一人称射击游戏，并调侃如果把这东西拿给 1977 年的沃兹尼亚克看会怎样。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "dantecomedia/null-horizon",
+      "repo_url": "https://github.com/dantecomedia/null-horizon",
+      "example_post": {
+        "id": "2120300500692418650",
+        "url": "https://x.com/iamrahulinc/status/2120300500692418650"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 17.3: Title card NULL HORIZON on black. Example post by @iamrahulinc: 作者称一条提示、一次出片，Fable 5.2 做了完整的 3D 潜行射击游戏，并写明没有现成素材，模型、贴图和声音全部是代码。这是明确的全代码成片。帖里带标签，但不影响原作成片主张。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "divesky2373-design/wafu-golf",
+      "repo_url": "https://github.com/divesky2373-design/wafu-golf",
+      "example_post": {
+        "id": "2123228364064604289",
+        "url": "https://x.com/xiaoxiaoxiaoyy/status/2123228364064604289"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 28.5: Night view of a Japanese temple or garden, golf-course setting. Example post by @xiaoxiaoxiaoyy: 作者称这款高尔夫游戏是用 Claude Fable 5.2 做的，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "dososo/shiyue",
+      "repo_url": "https://github.com/dososo/shiyue",
+      "example_post": {
+        "id": "2121179705831465233",
+        "url": "https://x.com/thinkszyg/status/2121179705831465233"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "html"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 83.0: Chinese title over a stacked tower in a stylized landscape. Example post by @thinkszyg: 作者测试用 Fable 5.2 做网页游戏：一句话需求、不到半小时，它交出了类纪念碑谷的视错觉解谜《拾月》，六个关卡、玩法、画面、音乐和音效都由它完成，还写明没有用任何素材文件，画面是手写的。原帖带视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "dshsea/dshsea",
+      "repo_url": "https://github.com/dshsea/dshsea",
+      "example_post": {
+        "id": "2121069268980891682",
+        "url": "https://x.com/allenyodas/status/2121069268980891682"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "underwater"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 126.2: Ocean horizon with a Deep Seek-style title, inviting play. Example post by @allenyodas: 作者用 Fable 5.2 做了 DeepSeek Harness Sea，欢迎大家来玩，也可以提 PR 加海底生物。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "ethanplusai/zombies",
+      "repo_url": "https://github.com/ethanplusai/zombies",
+      "example_post": {
+        "id": "2120940372327346313",
+        "url": "https://x.com/f_aswadi/status/2120940372327346313"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs",
+        "html"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 56.3: First-person shooter view on a night street, zombie-game HUD. Example post by @f_aswadi: 作者展示用 Fable 5.2 在约 14 小时、5.5 万行代码里做成的游戏，并写明是 HTML 加 Three.js，声音、模型和动画都在里面。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "HamzehGhoreyshi/stillpoint",
+      "repo_url": "https://github.com/HamzehGhoreyshi/stillpoint",
+      "example_post": {
+        "id": "2121499371464176024",
+        "url": "https://x.com/hamzeh_ux/status/2121499371464176024"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 55.1: Neon party space, a shooter with dancing figures. Example post by @hamzeh_ux: 作者昨晚和侄子一起用 Claude Fable 5.2 做了个派对射击游戏，点子都来自侄子，技术活和提示词由作者负责，中枪的人会跳舞。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "helander000-code/Freedive",
+      "repo_url": "https://github.com/helander000-code/Freedive",
+      "example_post": {
+        "id": "2122489554955551178",
+        "url": "https://x.com/Vicmot/status/2122489554955551178"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "underwater"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x273, luminance 101.4: Underwater view with a freedive-style HUD and numbered lanes. Example post by @Vicmot: 作者写明用 Fable 5.2 做了一款第一人称自由潜水模拟游戏 Freedive，还可以下载，原帖带视频。",
+      "doubts": "Called a sim in the post, but presented as a playable dive with species to spot."
+    },
+    {
+      "repo": "Leonxlnx/unsung-vale",
+      "repo_url": "https://github.com/Leonxlnx/unsung-vale",
+      "example_post": {
+        "id": "2121253191748669705",
+        "url": "https://x.com/LexnLin/status/2121253191748669705"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 150.9: Bright plaza with arches and two small figures. Example post by @LexnLin: 作者写明用 Fable 5.2 做了开放世界 RPG 演示，没用任何现成素材，眼前的一切都是代码。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "Leonxlnx/valle-morta",
+      "repo_url": "https://github.com/Leonxlnx/valle-morta",
+      "example_post": {
+        "id": "2121934071429468543",
+        "url": "https://x.com/LexnLin/status/2121934071429468543"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 8.0: Dark first-person view toward a figure in a landscape. Example post by @LexnLin: 作者用 Fable 5.2 花两天做了一款第一人称射击游戏，没有用现成的三维素材，眼前看到的都是代码做的。原帖带视频，这是明确的代码游戏成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "marginsystems/the-lost-storm",
+      "repo_url": "https://github.com/marginsystems/the-lost-storm",
+      "example_post": {
+        "id": "2120546439613051247",
+        "url": "https://x.com/marginsystems/status/2120546439613051247"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 43.0: Title card THE LOST STORM over a starting view. Example post by @marginsystems: 作者写明 Claude Fable 5.2 在直播里用两小时做了这款 ARPG，画面是浏览器里的 Three.js：骷髅、法术效果、技能、背包和升级都有，并开源了 MIT 仓库。原帖带视频。这是上一轮留下的明确 Three.js 来源，本轮补收。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "mikenevermiss/midnight-grid",
+      "repo_url": "https://github.com/mikenevermiss/midnight-grid",
+      "example_post": {
+        "id": "2121900977959612500",
+        "url": "https://x.com/mikenevermiss/status/2121900977959612500"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "vehicle"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 59.7: Title MIDNIGHT GRID over a city driving view. Example post by @mikenevermiss: 作者只用一句提示词，就让 Fable 5.2 做了整款开放世界驾驶游戏，城市、车辆、贴图和声音都是代码生成的，可以直接在浏览器里玩。原帖带视频，这是明确的代码游戏成片。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "onofumi/makiba",
+      "repo_url": "https://github.com/onofumi/makiba",
+      "example_post": {
+        "id": "2121452857576878318",
+        "url": "https://x.com/onofumi_AI/status/2121452857576878318"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 166.2: Colorful ranch or farm where 3D props can be placed. Example post by @onofumi_AI: 作者用 Fable 5.2 做了一个可自由摆放 3D 模型的牧场游戏，并写明代码是 Fable 5.2，3D 模型用 Tripo 从一张图生成，游戏跑在 Three.js 上，还可以在回复里试玩。原帖带视频，互动较高。",
+      "doubts": ""
+    },
+    {
+      "repo": "remorses/castle-valley",
+      "repo_url": "https://github.com/remorses/castle-valley",
+      "example_post": {
+        "id": "2122013410309153042",
+        "url": "https://x.com/__morse/status/2122013410309153042"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "nature"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x640, luminance 29.2: Forest path toward a castle or ruins. Example post by @__morse: 作者说这是 Fable 5.2 做出来的，而且可以在浏览器里玩。原帖带视频，这是可玩的成片。",
+      "doubts": "The post only says it is playable in the browser; it could be an explorable world."
+    },
+    {
+      "repo": "RezAIT00/Archmage",
+      "repo_url": "https://github.com/RezAIT00/Archmage",
+      "example_post": {
+        "id": "2122319888371089413",
+        "url": "https://x.com/RezAIT00/status/2122319888371089413"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 67.6: A wizard fighting with fire effects in a village street. Example post by @RezAIT00: 作者受他人启发，用 Fable 5.2 把游戏特效往前推了一步，并给出可玩仓库，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "Rolandjg/fableflight",
+      "repo_url": "https://github.com/Rolandjg/fableflight",
+      "example_post": {
+        "id": "2122042968353677354",
+        "url": "https://x.com/Octoberry/status/2122042968353677354"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "vehicle"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 133.1: A glider or light aircraft over a dense city. Example post by @Octoberry: 作者展示有人用 Fable 5.2 和 Opus 5.5 一周内用 Rust 写出飞行模拟器，并写明 Fable 负责复杂渲染和飞机建模，原帖带视频。",
+      "doubts": "Described as a flight simulator with game systems; simulations is a fair alternative."
+    },
+    {
+      "repo": "SamG-Coder/aussie-outback-4x4",
+      "repo_url": "https://github.com/SamG-Coder/aussie-outback-4x4",
+      "example_post": {
+        "id": "2121457969972076710",
+        "url": "https://x.com/SamGCoder/status/2121457969972076710"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "nature",
+        "vehicle"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 113.1: Red truck on a dirt road through pale trees. Example post by @SamGCoder: 作者写明这是 Fable 5.2 做的澳大利亚内陆 4x4 驾驶成片，跑在自己用 Rust 写的原生游戏引擎上，不是浏览器里的。原帖带视频，互动较高。",
+      "doubts": ""
+    },
+    {
+      "repo": "StarKnightt/summer-festival",
+      "repo_url": "https://github.com/StarKnightt/summer-festival",
+      "example_post": {
+        "id": "2121961933540917658",
+        "url": "https://x.com/prasenx/status/2121961933540917658"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "city",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 108.3: A character walking a summer-festival street with stalls. Example post by @prasenx: 作者说 Claude Opus 5.5 和 Fable 5.2 做出了自己玩过最舒服的游戏。原帖带视频，这是游戏成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "Starry-nn/starry-town",
+      "repo_url": "https://github.com/Starry-nn/starry-town",
+      "example_post": {
+        "id": "2122757578098962601",
+        "url": "https://x.com/Starry_n_n_/status/2122757578098962601"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "html"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 210.6: Animal Crossing-like island with a Starry Town start panel. Example post by @Starry_n_n_: 作者写明为了测试 Fable 5.2，把自己的网站做成了《动物森友会》小岛，原帖带视频。",
+      "doubts": "Also framed as a personal website turned into an island; worlds or interfaces are fair alternatives.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "tanskeran/starship-deck",
+      "repo_url": "https://github.com/tanskeran/starship-deck",
+      "example_post": {
+        "id": "2122633485206839738",
+        "url": "https://x.com/Raym0z/status/2122633485206839738"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "space",
+        "vehicle"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x345, luminance 17.6: Dark starship deck or cockpit with the label XUANPU-07. Example post by @Raym0z: 作者写明这是自己用 Fable 5.2 high 一次性做出来的原创游戏 demo，用时 40 分钟，并说额度恢复后会把 GitHub 地址发出来，原帖带视频。",
+      "doubts": "The original video URL was later reported 404; the official still remains on the card.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "thepoluhin/poker-office",
+      "repo_url": "https://github.com/thepoluhin/poker-office",
+      "example_post": {
+        "id": "2121993836532584536",
+        "url": "https://x.com/thepoluhin/status/2121993836532584536"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 39.2: Green poker table with seats and cards. Example post by @thepoluhin: 作者看了满网的 Fable 5.2 例子后，自己做了本地可玩的「扑克办公室」德州扑克，2 到 6 人、能算跟注胜率，还留了源码。原帖带视频，这是游戏成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "viktorkav/uno-com-escada",
+      "repo_url": "https://github.com/viktorkav/uno-com-escada",
+      "example_post": {
+        "id": "2122647483281015155",
+        "url": "https://x.com/ViktorKav/status/2122647483281015155"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "html",
+        "vehicle",
+        "single-file",
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 89.8: A small hatchback on a racetrack, viewed from behind. Example post by @ViktorKav: 作者写明让 Claude Fable 5.2 用单个 HTML 文件做了 Uno Mille 96 在赛道上的场景，603KB，没有引擎、没有三维库、没有贴图，车、树林、天空和引擎声都来自代码，原帖带视频。",
+      "doubts": "Could be worlds (a coded driving scene) rather than a game; the post stresses a single HTML file more than play."
+    },
+    {
+      "repo": "vitaminclaude/voidstruck",
+      "repo_url": "https://github.com/vitaminclaude/voidstruck",
+      "example_post": {
+        "id": "2123271241561956697",
+        "url": "https://x.com/sai0xgen/status/2123271241561956697"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "html",
+        "space",
+        "single-file"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 65.0: A black hole or accretion disk in space. Example post by @sai0xgen: 作者写明用 Fable 5.2 花 4 天做了一个 299KB 的 HTML 文件，里面是可探索的银河和程序化音乐，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "wquguru/fable52-fps-repro",
+      "repo_url": "https://github.com/wquguru/fable52-fps-repro",
+      "example_post": {
+        "id": "2120383332722905400",
+        "url": "https://x.com/wquguru/status/2120383332722905400"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 427x640, luminance 55.1: First-person gun view with the label SUBLEVEL. Example post by @wquguru: 作者称 Fable 5.2 独立完成模型、声音和贴图，一切皆代码，并开源了方法和源码；这是作者引用自己稍早一条链接帖后补上的成片视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "xikhar/papertrails",
+      "repo_url": "https://github.com/xikhar/papertrails",
+      "example_post": {
+        "id": "2122682962647122403",
+        "url": "https://x.com/xikhar/status/2122682962647122403"
+      },
+      "category": "games",
+      "category_label": "Games & playable",
+      "tags": [
+        "threejs",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 50.1: An endless papercraft or fold-out world, map-like. Example post by @xikhar: 作者写明用 Fable 5.2 和 Opus 5.5 做了浏览器里的折纸世界游戏 Papertrails，基于 three.js，并说下面有完整提示词和流程，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "cagrikacmaz/fable-5-2-vs-gemini-4-carbon-captcha-wall",
+      "repo_url": "https://github.com/cagrikacmaz/fable-5-2-vs-gemini-4-carbon-captcha-wall",
+      "example_post": {
+        "id": "2121699710775746849",
+        "url": "https://x.com/KamStudioLabs/status/2121699710775746849"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [
+        "html",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 615x640, luminance 67.9: CAPTCHA or verification screen with a noisy challenge field. Example post by @KamStudioLabs: 作者让 Claude Fable 5.2 和 Gemini 4 Carbon 各自做一套防 AI 的验证码，再让它们尝试突破，模型都拒绝了，最后自己去试。原帖带视频，这是交互实验成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "ethanplusai/caddi",
+      "repo_url": "https://github.com/ethanplusai/caddi",
+      "example_post": {
+        "id": "2123134630366785818",
+        "url": "https://x.com/ethanplusai/status/2123134630366785818"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 147.8: Replacement still from 6s: an invoice or product web UI, not the former black intro. Still note: Still re-extracted from the official video_url at 6s. source_url remains the original X preview. Example post by @ethanplusai: 作者称用 Fable 5.2 做了一周，想做开源 Mac 浏览器来解决智能体协作，原帖带视频。 GitHub (read-only): Caddi: an open source Mac browser for working alongside coding agents. Separate workspaces, agents you approve on screen, and Annotate. Language: JavaScript. Topics: ai-agents, browser, coding-agents, electron, macos, mcp.",
+      "doubts": "GitHub: an open-source Mac browser for working alongside coding agents. The featured still is an on-screen product UI."
+    },
+    {
+      "repo": "finktheartist/cockpit-ui",
+      "repo_url": "https://github.com/finktheartist/cockpit-ui",
+      "example_post": {
+        "id": "2122688435366576524",
+        "url": "https://x.com/crtvTeknologist/status/2122688435366576524"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x545, luminance 48.7: Sci-fi cockpit or vehicle HUD with gauges. Example post by @crtvTeknologist: 作者写明正在用 Fable 5.2 做一套新的 UI，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "finktheartist/sakuga-vfx",
+      "repo_url": "https://github.com/finktheartist/sakuga-vfx",
+      "example_post": {
+        "id": "2121657720289767666",
+        "url": "https://x.com/crtvTeknologist/status/2121657720289767666"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x640, luminance 247.0: Minimal toggle-switch UI component on a white field. Example post by @crtvTeknologist: 作者写明这套 Sakuga UI 是用 Fable 5.2 做的。原帖带视频。",
+      "doubts": "Could be read as a graphic-led UI animation (motion-graphics); the post calls it a UI set."
+    },
+    {
+      "repo": "FritzReigar/snugtone",
+      "repo_url": "https://github.com/FritzReigar/snugtone",
+      "example_post": {
+        "id": "2120194977221251139",
+        "url": "https://x.com/FritzReigar/status/2120194977221251139"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [
+        "music"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 47.3: Desktop music-player UI titled Snugtone, with a library grid. Example post by @FritzReigar: 作者为开源音乐播放器向 Fable 5.2 要一条发布片：不用剪辑软件、不用生成视频，由它写代码在真实应用里移动鼠标、逐帧渲染，并补上声音。 GitHub (read-only): A desktop music player for your own library. Rust and Tauri. Language: Rust. Topics: audio-player, desktop-app, ebu-r128, flac, foobar2000-alternative, gapless, lossless, music-library, music-player, opus, replaygain, rust.",
+      "doubts": "GitHub: a desktop music player. Propose music as an extra tag.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text. Added music (PM-accepted extra tag)."
+    },
+    {
+      "repo": "Hermit3090/hdd-sim",
+      "repo_url": "https://github.com/Hermit3090/hdd-sim",
+      "example_post": {
+        "id": "2121015407217680410",
+        "url": "https://x.com/Hermit3090/status/2121015407217680410"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x640, luminance 96.8: Application panel titled hdd-sim, with activity and sound controls. Example post by @Hermit3090: 作者用 Fable 5.2 做了复古硬盘采样合成器，解决商用采样授权问题，并写明是 MIT 许可。原帖带视频。",
+      "doubts": "Could be tools (a sample synthesizer) or simulations (HDD activity). Classified from the on-screen product UI."
+    },
+    {
+      "repo": "jceronch1/Hoja-de-Calculo",
+      "repo_url": "https://github.com/jceronch1/Hoja-de-Calculo",
+      "example_post": {
+        "id": "2121774545875116276",
+        "url": "https://x.com/Jhoni_Ceron/status/2121774545875116276"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 360x640, luminance 141.1: Talking-head promo with a spreadsheet graphic, not the app UI itself. Example post by @Jhoni_Ceron: 作者用 Fable 5.2 做了一个带公式的网页表格应用，并配了演示视频。原帖带视频，这是应用演示成片。",
+      "doubts": "The official still is a presenter card; the post describes a web spreadsheet app.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "Leonxlnx/sable",
+      "repo_url": "https://github.com/Leonxlnx/sable",
+      "example_post": {
+        "id": "2122484769501937787",
+        "url": "https://x.com/LexnLin/status/2122484769501937787"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 15.0: A circular point-cloud or particle sphere on black, not a typical IDE. Example post by @LexnLin: 作者写明用 Fable 5.2 和 Opus 5.5、三条提示就做出了可用的 Claude Code / Codex ADE 界面，原帖带视频。 GitHub (read-only): A desktop agentic development environment for Claude Code and Codex Language: TypeScript. Topics: ai-agents, claude-code, codex, electron, react, typescript.",
+      "doubts": "GitHub: a desktop agentic development environment for Claude Code and Codex. The official still does not look like a conventional app UI."
+    },
+    {
+      "repo": "masamunecode/tacet",
+      "repo_url": "https://github.com/masamunecode/tacet",
+      "example_post": {
+        "id": "2121310241648181710",
+        "url": "https://x.com/masamunecode/status/2121310241648181710"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 512x640, luminance 22.2: Dark Slack- or chat-style workspace with a line about agents staying quiet. Example post by @masamunecode: 作者写明由 Fable 5.2 做了一个名叫 tacet 的智能体：在虚构公司的 Slack 风格工作区里，20 个话题里只有 5 个该开口，用来测模型会不会乱插话。原帖带视频。",
+      "doubts": "Also a silence benchmark; classified from the on-screen product UI.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "w4mo/spy-chinnese-nvidia-fable",
+      "repo_url": "https://github.com/w4mo/spy-chinnese-nvidia-fable",
+      "example_post": {
+        "id": "2120318414678077695",
+        "url": "https://x.com/moxftwr/status/2120318414678077695"
+      },
+      "category": "interfaces",
+      "category_label": "Interfaces & products",
+      "tags": [
+        "threejs",
+        "interior"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x224, luminance 227.3: A 3D device in a web product viewer, and a desk-top hero of the same object. Example post by @moxftwr: 作者问设计师、三维艺术家和前端一起做这个要几天，并写明 Fable 5.2 一条提示、大约 26 分钟，用 React 加 Three.js 做成，没有三维模型文件，每个零件都是代码生成的。原帖带视频。这是上一轮留下的明确 Three.js/纯代码来源，本轮补收。 GitHub (read-only): no description. Language: TypeScript.",
+      "doubts": "Repo name is opaque (including a typo). The post is a coded React + three.js product with no model files."
+    },
+    {
+      "repo": "guanmo-ai/design-style",
+      "repo_url": "https://github.com/guanmo-ai/design-style",
+      "example_post": {
+        "id": "2120683746898710803",
+        "url": "https://x.com/guanmo_ai/status/2120683746898710803"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 77.0: A large pink plush or fur sphere. Example post by @guanmo_ai: 作者写明没有用三维软件建模、也没有贴现成材质，画面里 409,600 根随风颤动的毛发和配乐都由 Claude Fable 5.2 用代码一行行写出。原帖带视频、互动较高。这是上一轮留下的明确纯代码来源，本轮补收。",
+      "doubts": "Could be simulations (hair and fur physics). The post frames it as a design-style piece."
+    },
+    {
+      "repo": "Leonxlnx/cinetic",
+      "repo_url": "https://github.com/Leonxlnx/cinetic",
+      "example_post": {
+        "id": "2121297640721650073",
+        "url": "https://x.com/demirtoy07/status/2121297640721650073"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [
+        "typography",
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 10.5: Dark motion piece of social or message cards. Example post by @demirtoy07: 作者写明 Fable 5.2 很擅长做动态设计视频，并展示了成片。原帖带视频。 GitHub (read-only): Cinematic launch films and motion design from code, directed by your coding agent. Language: TypeScript. Topics: agent-skills, claude-code, claude-skills, launch-video, motion-design, remotion.",
+      "doubts": "GitHub describes a code-driven motion-design / launch-film skill (tools; remotion is a topic). Classified from the example motion piece. remotion is not tagged because it is not in the example post."
+    },
+    {
+      "repo": "Leonxlnx/ink-dragon",
+      "repo_url": "https://github.com/Leonxlnx/ink-dragon",
+      "example_post": {
+        "id": "2122698775831671258",
+        "url": "https://x.com/LexnLin/status/2122698775831671258"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 110.0: A clear glass of water or ink on a dark table, lit from the side. Example post by @LexnLin: 作者写明用 Fable 5.2 做了墨水化龙的成片，原帖带视频。",
+      "doubts": "The film is a drop of ink turning into a dragon; characters is a fair alternative once the dragon appears."
+    },
+    {
+      "repo": "marlonka/superint-video",
+      "repo_url": "https://github.com/marlonka/superint-video",
+      "example_post": {
+        "id": "2121616517452402730",
+        "url": "https://x.com/mrlnonai/status/2121616517452402730"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [
+        "typography"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 70.7: Typographic title agent on a gold field. Example post by @mrlnonai: 作者用大约 200 欧元的 Claude Fable 5.2 接口费用，做出了一条解释「什么是 AI agent」的视觉成片，并提到是用自己的命令行软件做的。原帖带视频，这是解说成片。",
+      "doubts": "The post is an explainer about AI agents; simulations is a fair alternative."
+    },
+    {
+      "repo": "qualixar/brief2mp4",
+      "repo_url": "https://github.com/qualixar/brief2mp4",
+      "example_post": {
+        "id": "2121943805137932377",
+        "url": "https://x.com/varunPbhardwaj/status/2121943805137932377"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [
+        "typography"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 85.1: Typographic comparison of three agent outputs as game-like characters. Example post by @varunPbhardwaj: 作者用同一份简报，对比了 GPT-6.1、Opus 5.5 和 Fable 5.2 三个编程助手，并写明每一帧都是代码做的。原帖带视频，这是明确的代码对照成片。 GitHub (read-only): Claude Code and Codex skill: turn a written brief into a finished, checked MP4. Motion graphics, explainer videos and documentaries, YouTube Shorts, 3D and Blender animation, 82 ar… Language: Python. Topics: 3d, agent-skills, ai-video, ai-video-generator, animation, blender, claude-code, claude-skills, codex, explainer-video, ffmpeg, gsap.",
+      "doubts": "GitHub is a brief-to-MP4 skill (tools). Classified from the typographic comparison still."
+    },
+    {
+      "repo": "reine0017/glass-skin",
+      "repo_url": "https://github.com/reine0017/glass-skin",
+      "example_post": {
+        "id": "2123208649422360660",
+        "url": "https://x.com/RanFang0017/status/2123208649422360660"
+      },
+      "category": "motion-graphics",
+      "category_label": "Motion graphics & titles",
+      "tags": [
+        "blender"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x359, luminance 26.3: Close-up of glass or scale-like skin. Example post by @RanFang0017: 作者称用 Fable 5.2 做 Blender 资产，两轮就修好了旧版问题，原帖带视频。 GitHub (read-only): A landing page that sheds its glass scales. Canvas 2D, Blender-rendered glass. v1 (July) vs v2 (November). Language: JavaScript.",
+      "doubts": "GitHub: a landing page that sheds glass scales (interfaces). Classified from the material close-up."
+    },
+    {
+      "repo": "https://git.fogon.gg/mormon/weapons.git",
+      "repo_url": "https://git.fogon.gg/mormon/weapons.git",
+      "example_post": {
+        "id": "2122330660614357357",
+        "url": "https://x.com/mormonnegro/status/2122330660614357357"
+      },
+      "category": "other",
+      "category_label": "Other",
+      "tags": [],
+      "confidence": "low",
+      "evidence": "Official still 640x370, luminance 51.4: A 3D rifle in a model viewer with color controls. Example post by @mormonnegro: 作者用西班牙语展示只用代码做出的武器，并说明这不是此前常见的图像转三维，原帖带视频。 Cited subtrees: https://git.fogon.gg/mormon/weapons.git",
+      "doubts": "The source repo field is a malformed Fogon URL, not owner/name, and repo_url was prefixed with github.com. Coded 3D weapons have no honest home in the current categories. Consider a props or objects tag, or leave in other.",
+      "display_repo": "mormon/weapons",
+      "host": "fogon",
+      "pm_override": "Keep this row in Other. Use the Fogón URL https://git.fogon.gg/mormon/weapons.git — do not prefix github.com. Display name may be mormon/weapons. Not a GitHub repo."
+    },
+    {
+      "repo": "WollyMonjac/Tiny-2.1",
+      "repo_url": "https://github.com/WollyMonjac/Tiny-2.1",
+      "example_post": {
+        "id": "2122212209719968160",
+        "url": "https://x.com/akshdeeps_001/status/2122212209719968160"
+      },
+      "category": "other",
+      "category_label": "Other",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 84.3: A black rectangular device on a wooden desk by a window. Example post by @akshdeeps_001: 作者写明用 Fable 5.2 写了一个能装进软盘、在 DOS / Pentium 上运行的小型 transformer，Opus 5.5 生成训练数据，原帖带视频。 GitHub (read-only): Language model for DOS that fits on a floppy disk Language: Python.",
+      "doubts": "A tiny DOS language model; no visual category is honest. GitHub confirms a language model that fits on a floppy disk. The still is a product-like object on a desk.",
+      "pm_override": "DOS language model in Other. Dropped interior (desk still is not the subject)."
+    },
+    {
+      "repo": "0xwast3/boomtown",
+      "repo_url": "https://github.com/0xwast3/boomtown",
+      "example_post": {
+        "id": "2121199347631087871",
+        "url": "https://x.com/0xWast3/status/2121199347631087871"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "interior",
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 513x640, luminance 75.9: Pixel-art interior room with a prompt about what is being built. Example post by @0xWast3: 作者把游戏里“房间看起来比实际更小”的镜头手法交给 Fable 5.2 来做演示，并自己附上了视频。虽然是引用帖，但成片视频是作者附上的。本轮新窗口互动很高（24 赞、13 回复）。",
+      "doubts": "Presented as a game-camera / room-scale explainer, not as a playable game. Could also be worlds (interior)."
+    },
+    {
+      "repo": "gangtao/how_agent_works",
+      "repo_url": "https://github.com/gangtao/how_agent_works",
+      "example_post": {
+        "id": "2121007896242893238",
+        "url": "https://x.com/GangTao3/status/2121007896242893238"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "threejs",
+        "html",
+        "robot",
+        "single-file"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x417, luminance 221.0: Light explainer frame with a small robot and a workflow diagram. Example post by @GangTao3: 作者让 Claude Fable 5.2 用三维动画讲解智能体如何工作，写明 10 个场景、three.js、一个 HTML 文件、中英双语，自己没写代码。原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "HamzehGhoreyshi/iran-map-timelaps",
+      "repo_url": "https://github.com/HamzehGhoreyshi/iran-map-timelaps",
+      "example_post": {
+        "id": "2120588025147052355",
+        "url": "https://x.com/hamzeh_ux/status/2120588025147052355"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "map",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x640, luminance 246.1: Bright 3D globe used as a historical map of Iran. Example post by @hamzeh_ux: 作者用 Claude Fable 5.2 做了一个三维地球，展示伊朗从公元前 844 年到今天的疆域变化；沿时间轴拖动时地球会转动，并把各时期边界叠在今天的地图上，还附了网站。原帖带视频。本轮互动较高（23 赞）。",
+      "doubts": ""
+    },
+    {
+      "repo": "lauroguedes/vortex-lab",
+      "repo_url": "https://github.com/lauroguedes/vortex-lab",
+      "example_post": {
+        "id": "2121319654232649938",
+        "url": "https://x.com/leowg/status/2121319654232649938"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "city",
+        "vehicle",
+        "interactive",
+        "realtime"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 104.7: Tornado over a city under the title Vortex Lab. Example post by @leowg: 作者用 Fable 5.2 做了可在浏览器里运行的龙卷风模拟器 Vortex Lab，写明有 1:1 真实城市、物理漏斗、建筑受损和第一人称。原帖带视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "madebysourasith-sudo/gaming-pc-teardown",
+      "repo_url": "https://github.com/madebysourasith-sudo/gaming-pc-teardown",
+      "example_post": {
+        "id": "2120568119097954661",
+        "url": "https://x.com/titepommee/status/2120568119097954661"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "threejs",
+        "html",
+        "single-file"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 9.6: Almost black still with a faint chassis or wiring outline. Example post by @titepommee: 作者用 Fable 5.2 做了一台游戏主机，写明只有一份 HTML，没有 Blender 也没有模型文件，风扇、水管和线材都用 Three.js 代码建成，通电后会按零件拆开；在 Claude Code 里拍摄，配乐来自 ElevenLabs。原帖带视频。",
+      "doubts": "Official still is nearly black; classified from the post (a gaming-PC teardown in one HTML file). Could also sit in other as product visualization."
+    },
+    {
+      "repo": "muntaha-islam0019/azan-globe",
+      "repo_url": "https://github.com/muntaha-islam0019/azan-globe",
+      "example_post": {
+        "id": "2122070691386470798",
+        "url": "https://x.com/muntaha0047/status/2122070691386470798"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "map",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 201.1: Bright globe UI tracking prayer times around the earth. Example post by @muntaha0047: 作者用 Fable 5.2 做了祈祷时间随太阳移动的可视化，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "qbtrix/ripple",
+      "repo_url": "https://github.com/qbtrix/ripple",
+      "example_post": {
+        "id": "2121999936468464110",
+        "url": "https://x.com/prakashd88/status/2121999936468464110"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "interactive"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x461, luminance 17.3: Dark terminal or chat titled Inside a jet engine. Example post by @prakashd88: 作者说 Fable 5.2 给自己做了一台能拉油门的喷气发动机，片尾是 Opus 5.5。原帖带视频，这是模拟成片。",
+      "doubts": "The still looks like a chat UI; the post is a throttleable jet-engine sim. Alternative: interfaces."
+    },
+    {
+      "repo": "sirioberati/gradient-descent-for-a-face",
+      "repo_url": "https://github.com/sirioberati/gradient-descent-for-a-face",
+      "example_post": {
+        "id": "2120783430606840084",
+        "url": "https://x.com/jeanalexandre_b/status/2120783430606840084"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 75.4: Talking-head photo beside a pointillist reconstruction and an epoch readout. Example post by @jeanalexandre_b: 作者让 Claude Fable 5.2 把自己的照片变成右边那张画，写明是 10 万个色块、不用任何扩散模型或图像生成器，只由 Fable 写出的代码一步步修正每一笔。原帖带视频。",
+      "doubts": "Could be tools (the reconstruction method). The still includes the author's talking head."
+    },
+    {
+      "repo": "swarogan/skeleton-3d",
+      "repo_url": "https://github.com/swarogan/skeleton-3d",
+      "example_post": {
+        "id": "2120837852665696546",
+        "url": "https://x.com/swarogan/status/2120837852665696546"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "interactive"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x640, luminance 46.1: A studio skeleton with on-screen controls. Example post by @swarogan: 作者称 Claude Fable 5.2 做出这具骨架，没有用任何三维模型文件，从头骨到脚趾的 257 个零件全是代码里的距离函数；还能抓住手带动手臂、下拉髋部蹲下，关节活动范围也按人体来。原帖带视频。",
+      "doubts": "Could be characters (the skeleton is the subject) or interfaces (the studio UI)."
+    },
+    {
+      "repo": "wustep/instruments",
+      "repo_url": "https://github.com/wustep/instruments",
+      "example_post": {
+        "id": "2121459845010538636",
+        "url": "https://x.com/wustep/status/2121459845010538636"
+      },
+      "category": "simulations",
+      "category_label": "Simulations & science",
+      "tags": [
+        "webgl",
+        "music",
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 37.4: Several 3D instruments standing in a dark space. Example post by @wustep: 作者让 Fable 5.2 写一部交响曲，并做一个每件乐器的声音都按物理当场合成、还能用 3D WebGL 看乐器的乐团，成片名叫 Toward Morning。原帖带视频，互动较高，这是明确的代码成片。",
+      "doubts": "A physics-synthesized orchestra and symphony (Toward Morning). Alternative: stories. Propose music as an extra tag.",
+      "pm_override": "Added music (PM-accepted extra tag)."
+    },
+    {
+      "repo": "0xCodez/thousand-peaks",
+      "repo_url": "https://github.com/0xCodez/thousand-peaks",
+      "example_post": {
+        "id": "2121721290687983906",
+        "url": "https://x.com/0xMovez/status/2121721290687983906"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "threejs",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 104.8: Wide cinematic valley with autumn trees and figures in a fight. Example post by @0xMovez: 作者展示 Fable 5.2 用纯 Three.js、一小时做出的电影感打斗，没有用视频模型或外部素材，并写了 20 个镜头、5400 帧。原帖带视频，这是明确的 Three.js 成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "ahmadaryanto/stickman-story",
+      "repo_url": "https://github.com/ahmadaryanto/stickman-story",
+      "example_post": {
+        "id": "2122559171220652408",
+        "url": "https://x.com/HadijayyyTzy/status/2122559171220652408"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 360x640, luminance 37.8: Stick figure sitting on a rooftop at night under a moon. Example post by @HadijayyyTzy: 作者写明用了 @orpheuskaze 的仓库，再用 Fable 5.2 做了这条成片，并提到可以跟个人品牌口播结合，原帖带视频。",
+      "doubts": "The post is informal and mainly thanks another repo; classified from the still and the repo name."
+    },
+    {
+      "repo": "Leonxlnx/walking-block",
+      "repo_url": "https://github.com/Leonxlnx/walking-block",
+      "example_post": {
+        "id": "2122359035751989341",
+        "url": "https://x.com/LexnLin/status/2122359035751989341"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "nature"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 11.1: A house-like block walking through tall grass at night. Example post by @LexnLin: 作者写明用 Fable 5.2 做了搬家场景成片，原帖带视频。本轮互动最高，179 赞、21 回复。",
+      "doubts": "Could be worlds, or characters if the walking apartment is read as a creature."
+    },
+    {
+      "repo": "makerjackie/jokers-wild",
+      "repo_url": "https://github.com/makerjackie/jokers-wild",
+      "example_post": {
+        "id": "2121167705160261634",
+        "url": "https://x.com/maker_jackie/status/2121167705160261634"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 86.2: Title card TOO SLOW, with stylized figures at a card table. Example post by @maker_jackie: 作者用 Claude Fable 5.2 做了短片《TOO SLOW》，讲 AI 诸王打牌，时间只剩 0.3 秒时弹出「太慢了？让 AI 替你玩」。原帖带视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "moadoodahmad/pulse",
+      "repo_url": "https://github.com/moadoodahmad/pulse",
+      "example_post": {
+        "id": "2120233657281749300",
+        "url": "https://x.com/4wellsolutions/status/2120233657281749300"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "interior"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x640, luminance 8.9: Line drawing of a bedroom and a heart monitor, in a short-film frame. Example post by @4wellsolutions: 作者发布 56 秒短片 PULSE，写明完全用代码、由 Claude Fable 5.2 做成，不用图像或视频模型，并说完整代码在评论里。原帖带视频。这是上一轮留下的明确纯代码来源，本轮补收。",
+      "doubts": ""
+    },
+    {
+      "repo": "moritzkremb/robovac-pov",
+      "repo_url": "https://github.com/moritzkremb/robovac-pov",
+      "example_post": {
+        "id": "2122702891819377117",
+        "url": "https://x.com/moritzkremb/status/2122702891819377117"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "python",
+        "interior",
+        "robot",
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 23.7: Dim dining room from a low, vacuum-like angle. Example post by @moritzkremb: 作者写明这条成片全部用代码完成：世界是 C++，声音用 Python 合成，不用视频模型、Blender 或现成三维模型，原帖带视频。",
+      "doubts": "Could be worlds (the room is the subject). python is tagged for the synthesized sound mentioned in the post; the world itself is described as C++, which has no controlled tag."
+    },
+    {
+      "repo": "Philmist/oto-wo-miru",
+      "repo_url": "https://github.com/Philmist/oto-wo-miru",
+      "example_post": {
+        "id": "2122118751797887406",
+        "url": "https://x.com/Philmist/status/2122118751797887406"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "nature",
+        "music",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 59.4: Replacement still from 90s: 3D terrain with Japanese titles, not the former black intro. Still note: Still re-extracted from the official video_url at 90s. source_url remains the original X preview. Example post by @Philmist: 作者写明这是让 Claude Fable 5.2 做的 MV，原帖带视频。",
+      "doubts": "This is a music video; propose music as an extra tag. Alternative: worlds (the still is a landscape).",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text. Added music (PM-accepted extra tag)."
+    },
+    {
+      "repo": "TheLightingEmperor/Virat-Roop",
+      "repo_url": "https://github.com/TheLightingEmperor/Virat-Roop",
+      "example_post": {
+        "id": "2121926660257988661",
+        "url": "https://x.com/KaranKo66645113/status/2121926660257988661"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "threejs",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 75.4: Sunrise landscape with a large cosmic or divine figure. Example post by @KaranKo66645113: 作者用 Fable 5.2 和 Three.js，把《摩诃婆罗多》毗湿奴宇宙形象这一段做成了木偶剧，并说注释里有公开的 Git 仓库。原帖带视频，这是明确的 Three.js 成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "youngyangyang04/world-by-code",
+      "repo_url": "https://github.com/youngyangyang04/world-by-code",
+      "example_post": {
+        "id": "2121417770495779124",
+        "url": "https://x.com/keetcoder/status/2121417770495779124"
+      },
+      "category": "stories",
+      "category_label": "Short films & stories",
+      "tags": [
+        "nature"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 122.7: Desert cavalry charge, flags and riders in first-person or chase framing. Example post by @keetcoder: 作者写明用 Fable 5.2 做了一小时，做出中国西北大漠唐军铁骑的成片，并开源了代码，可以直接下载运行。原帖带视频。",
+      "doubts": "Could be worlds (a runnable desert battle environment). The post says you can download and run it."
+    },
+    {
+      "repo": "amirmushichge/shred-kit",
+      "repo_url": "https://github.com/amirmushichge/shred-kit",
+      "example_post": {
+        "id": "2121339167800213934",
+        "url": "https://x.com/AmirMushich/status/2121339167800213934"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender",
+        "python",
+        "typography"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 360x640, luminance 130.5: Typography poster reading Shred the brief. Example post by @AmirMushich: 作者写明这支短片是用 Fable 5.2 和 Blender 做的，并把它做成了免费模板。原帖带视频，互动很高。 GitHub (read-only): An 8-second paper-shred video template you customise by talking to your coding agent. Blender + Python, with sound. Language: Python. Topics: ai-agents, blender, claude-code, motion-design, video-template.",
+      "doubts": "Example still is a typography motion reel. GitHub describes an 8-second Blender paper-shred template. Alternative: motion-graphics."
+    },
+    {
+      "repo": "apekshik/anymachine",
+      "repo_url": "https://github.com/apekshik/anymachine",
+      "example_post": {
+        "id": "2122464141990588795",
+        "url": "https://x.com/apekshik/status/2122464141990588795"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender",
+        "robot"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 16.1: Dark silhouette of a very tall walking robot. Example post by @apekshik: 作者写明用 AnyMachine 从参考图生成多角度素材，再用代码在 Blender 里搭了一台百英尺高的步行机器人，Fable 5.2 参与了后续生成，原帖带视频。 GitHub (read-only): Working mechanical rigs from a generated mesh: hinges, legs, and soft goods, every control a 0-1 parameter Language: Python.",
+      "doubts": "GitHub describes a mechanical-rig pipeline from a generated mesh (tools). Classified from the official still, where the robot is the subject.",
+      "pm_override": "Mechanical-rig pipeline. Robot appears in the still, but the repo is a tool."
+    },
+    {
+      "repo": "BubbleBrainBB/awesome-fable-5.2",
+      "repo_url": "https://github.com/BubbleBrainBB/awesome-fable-5.2",
+      "example_post": {
+        "id": "2122270189589041194",
+        "url": "https://x.com/BubbleBrain/status/2122270189589041194"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 3.5: Very dark first-person view through a forest or wilderness. Example post by @BubbleBrain: 作者展示用 Fable 5.2 做的第一人称荒野探索，并写明仍然全部是代码生成，还带旁白，原帖带视频。 Cited subtrees: https://github.com/BubbleBrainBB/awesome-fable-5.2/tree/main/mountain-hike, https://github.com/BubbleBrainBB/awesome-fable-5.2/tree/main/cat-garden GitHub (read-only): Pictures and films computed entirely by code, written by Claude Fable 5.2 — a first-person underwater dive film and a path-traced afternoon interior. Language: C++.",
+      "doubts": "Repo name plus subtrees mountain-hike and cat-garden look like a multi-piece collection; GitHub describes code-computed films. Classified from the example wilderness hike. Alternative: tools (collection). Consider splitting by subtree.",
+      "pm_override": "Collection / list. Do not classify from the wilderness-hike demo still. Keep one card; do not split subtrees in v1."
+    },
+    {
+      "repo": "buildfastwithai/buildfast-skills",
+      "repo_url": "https://github.com/buildfastwithai/buildfast-skills",
+      "example_post": {
+        "id": "2122840011666301364",
+        "url": "https://x.com/BuildFastWithAI/status/2122840011666301364"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 137.6: Isometric village or island settlement, game-like. Example post by @BuildFastWithAI: 作者展示 Astra 6.2 和 Fable 5.2 一次做成的 Godot 三维度假日/经营风游戏，并写明 Fable 负责写逻辑，原帖带视频；帖内带 Skill 链接。 GitHub (read-only): no description. Language: Python.",
+      "doubts": "Repo looks like a skills pack and the post includes a skill link; the example presents an Animal Crossing / RimWorld-style Godot game.",
+      "pm_override": "Skills pack. Example presents a game, but the repo is the pack."
+    },
+    {
+      "repo": "clockendbader/model-arena",
+      "repo_url": "https://github.com/clockendbader/model-arena",
+      "example_post": {
+        "id": "2123081701664456744",
+        "url": "https://x.com/clockendbader/status/2123081701664456744"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 45.8: Medical-style dashboard with an interactive 3D lung model. Example post by @clockendbader: 作者称 Fable 5.2 用一条提示词、68 分钟一次性做出可交互的 3D 人体肺模型，原帖带视频。 GitHub (read-only): Four AI coding models, the same prompt, one shot each. Play every build. Language: JavaScript.",
+      "doubts": "GitHub describes a same-prompt, four-model arena you can play (tools). Classified from the lung example.",
+      "pm_override": "Same-prompt model arena. Not a lung simulation."
+    },
+    {
+      "repo": "codepawl/creator-generalist",
+      "repo_url": "https://github.com/codepawl/creator-generalist",
+      "example_post": {
+        "id": "2120521847968293350",
+        "url": "https://x.com/anxuanng/status/2120521847968293350"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 360x640, luminance 146.3: Kitchen or tabletop still life with bottles and fruit. Example post by @anxuanng: 作者用 Fable 5.2 在 Blender 里画了厨房场景。原帖带视频。 GitHub (read-only): AI agent skills to be professional at 2D and 3D Language: Python. Topics: 2d-animation, 3d, agent-skills, blender, claude-code, motion-graphics, remotion, threejs.",
+      "doubts": "GitHub and the repo name describe a 2D/3D agent-skills pack (tools; topics also mention remotion). Classified from the kitchen still and post. remotion is not tagged because the example is a Blender scene.",
+      "pm_override": "Agent-skills pack. Not a kitchen-world scene."
+    },
+    {
+      "repo": "Coolerwave/AimMac",
+      "repo_url": "https://github.com/Coolerwave/AimMac",
+      "example_post": {
+        "id": "2121726550106374439",
+        "url": "https://x.com/coolerwave/status/2121726550106374439"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "vehicle",
+        "interactive"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 360x640, luminance 40.6: Phone in front of a screen; a small flight demo is on the display. Example post by @coolerwave: 作者用 Fable 5.2 新写了 75 行代码，让 iPhone 变成游戏手柄，并做了倾斜控制的飞行演示。原帖带视频，这是明确的代码演示成片。",
+      "doubts": "The flight scene is a demo of an iPhone-as-controller utility, not a standalone flight game."
+    },
+    {
+      "repo": "eduardmur/playground",
+      "repo_url": "https://github.com/eduardmur/playground",
+      "example_post": {
+        "id": "2120865679242862860",
+        "url": "https://x.com/xeduardmur/status/2120865679242862860"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "threejs",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x322, luminance 67.7: A dog in a 3D park under the title Pawse. Example post by @xeduardmur: 作者用一句短提示、Fable 5.2 和 Three.js，大约 45 分钟做出冥想向的狗生模拟 Pawse。原帖带视频。 Cited subtrees: https://github.com/eduardmur/playground/tree/main/pawse, https://github.com/eduardmur/playground/tree/main/robotaxi GitHub (read-only): Small experiments: games, toys and prototypes Language: JavaScript.",
+      "doubts": "Parent repo is a playground (GitHub: games, toys and prototypes) and also has a robotaxi subtree. Classified from the Pawse example. Alternative: tools, or split subtrees.",
+      "pm_override": "Parent playground of games and prototypes. Keep one card; do not split subtrees in v1."
+    },
+    {
+      "repo": "elvarofficial/teardown",
+      "repo_url": "https://github.com/elvarofficial/teardown",
+      "example_post": {
+        "id": "2120518714743308542",
+        "url": "https://x.com/Nyxera0x/status/2120518714743308542"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "interactive",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 226.7: Exploded PS5 controller on a bright product-style page. Example post by @Nyxera0x: 作者只给 Fable 5.2 一张 PS5 手柄照片，就得到 24 秒拆解动画：触控板、摇杆、L2/R2 马达和齿轮会按零件分开。文案写明每个零件都由代码写成，并提到用了开源 skill teardown。原帖带视频。本轮互动最高（138 赞）。 GitHub (read-only): A Claude Code skill that turns any machine into a 3D simulator you can take apart Language: JavaScript.",
+      "doubts": "GitHub: a Claude Code skill that turns a machine into a 3D teardown simulator."
+    },
+    {
+      "repo": "EvoLinkAI/awesome-claude-fable-5-2-use-cases",
+      "repo_url": "https://github.com/EvoLinkAI/awesome-claude-fable-5-2-use-cases",
+      "example_post": {
+        "id": "2121469897188446636",
+        "url": "https://x.com/learnwithcheer/status/2121469897188446636"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 82.2: A white 3D humanoid running in a studio-like space. Example post by @learnwithcheer: 作者转述 Fable 5.2 学跑步的成片，并注明原作者是 @ravisparikh。原帖带视频，但成片不是发帖人本人做的。 GitHub (read-only): Curated Claude Fable 5.2  use cases, tutorials, integrations, demos, and benchmark evidence with source links and multilingual README files. Language: Python. Topics: agentic-coding, ai-agents, ai-tools, anthropic, benchmarks, claude, claude-code, claude-fable-5, evolink, prompt-engineering, use-cases.",
+      "doubts": "Example post is a credited repost of another maker's running clip. GitHub describes a curated use-cases list, which is why this is tools rather than characters."
+    },
+    {
+      "repo": "gokayfem/image-to-lowpoly",
+      "repo_url": "https://github.com/gokayfem/image-to-lowpoly",
+      "example_post": {
+        "id": "2120498448550023604",
+        "url": "https://x.com/gokayfem/status/2120498448550023604"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 76.8: Cat silhouette with the line One cat. Four triangle budgets. Example post by @gokayfem: 作者给 Fable 5.2 和 Opus 5.5 同一张猫照片和严格的三角面预算，让它们在 Blender 里分别重建 100、200、500、1000 个三角面，数量都恰好对上；并写明没有贴图、也不是图像转 3D，只靠有意摆放的三角面。原帖带视频。 GitHub (read-only): Agent skill: match one photo with exactly N triangles. Editable low-poly meshes under hard triangle budgets, counted four independent ways (Blender) Language: Python.",
+      "doubts": "GitHub: an agent skill that rebuilds a photo under a hard triangle budget.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "IAI-Researching/Performance-Comparison-Demos",
+      "repo_url": "https://github.com/IAI-Researching/Performance-Comparison-Demos",
+      "example_post": {
+        "id": "2121701508580520385",
+        "url": "https://x.com/IAI_Researching/status/2121701508580520385"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "threejs",
+        "single-file",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 512x640, luminance 1.4: Very dark title card with red droplets and model-choice copy. Example post by @IAI_Researching: 作者用同一提示词让三个模型在单个 Three.js 文件里做水球弹道，对比 Gemini、GPT-6 Astra 和 Fable 5.2 的耗时，没有人工改。原帖带视频，这是明确的 Three.js 对比成片。",
+      "doubts": "Official still is almost black; classified from the post (same-prompt water-balloon ballistics in one Three.js file). The repo is also a comparison-demo collection (tools).",
+      "pm_override": "Comparison-demo collection."
+    },
+    {
+      "repo": "kanaworksai-hue/harappa",
+      "repo_url": "https://github.com/kanaworksai-hue/harappa",
+      "example_post": {
+        "id": "2121221880673972463",
+        "url": "https://x.com/KanaWorks_AI/status/2121221880673972463"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 135.6: Pastoral anime-style hillside with grass, flowers, and Japanese UI type. Example post by @KanaWorks_AI: 作者用 Fable 5.2 做了 Blender 插件 Harappa，能从空丘一键长出草地、花、天空和多种树，并公开了插件。虽然是引用帖，但成片视频是作者附上的。原帖带视频。 GitHub (read-only): Free Blender add-on: a bare hill → an anime-background meadow in one click. Paint paths and flower beds, grass that makes room for your characters, 9 tree shapes, solid clouds, 6 s… Language: Python. Topics: ai-agent, anime, anime-background, blender, blender-addon, blender-extension, eevee, geometry-nodes, kanaworks, npr, stylized-grass, toon-shader.",
+      "doubts": "GitHub: a free Blender add-on that grows an anime meadow from a bare hill. The still is the add-on's output."
+    },
+    {
+      "repo": "kociden/sakurai-skill",
+      "repo_url": "https://github.com/kociden/sakurai-skill",
+      "example_post": {
+        "id": "2122266561960665539",
+        "url": "https://x.com/kotaniko98765/status/2122266561960665539"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 640x340, luminance 144.1: Anime character in front of a stock-chart or trading desktop. Example post by @kotaniko98765: 作者写明用 Fable 5.2 做了日内交易游戏，周末稍微改了改，原帖带演示视频。 GitHub (read-only): 桜井政博のゲーム作るには 全本編257本の字幕から作ったゲーム制作の Agent Skill（非公式・日本語） Language: Python. Topics: agent-skills, claude-code, game-design, gamedev.",
+      "doubts": "author_shared is mentioned_only. GitHub describes an unofficial Sakurai game-design agent skill (tools). The example post is a day-trading game that may only mention that skill.",
+      "pm_override": "Unoficial game-design skill, mentioned_only. Example post may be a different game that only cites it. Not classified as games."
+    },
+    {
+      "repo": "luccacerfz/character-factory-skills",
+      "repo_url": "https://github.com/luccacerfz/character-factory-skills",
+      "example_post": {
+        "id": "2123214760439321057",
+        "url": "https://x.com/luccacerf/status/2123214760439321057"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x358, luminance 79.6: Two small character figures in a Blender-like view, used as a comparison. Example post by @luccacerf: 作者用自己的角色工厂，对比 Astra 6.2 和 Fable 5.2 经 Blender MCP 做出来的角色动画，原帖带视频。 GitHub (read-only): 7 Claude Code skills that take a game character from a one-page brief to an animated, measured Unity prefab: Tripo, Blender (Rigify), critic agents, Unity. Language: Python. Topics: blender, claude-code, claude-skills, game-art, tech-art, unity.",
+      "doubts": "The still shows characters; GitHub is a seven-skill character factory (Tripo, Blender, Unity). Alternative: characters."
+    },
+    {
+      "repo": "MengTo/Skills",
+      "repo_url": "https://github.com/MengTo/Skills",
+      "example_post": {
+        "id": "2121896684653576574",
+        "url": "https://x.com/MengTo/status/2121896684653576574"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 51.5: Third-person combat in ruins, a playable level. Example post by @MengTo: 作者补充了同一款魂系游戏的第一步：只给 Fable 5.2 一条提示词，加上自己的工作流，6 小时和 12 次提示后就得到了可玩关卡和 Boss。原帖带视频，这是同一项目的继续展示。 GitHub (read-only): Agent skills for designers and builders using Codex, Claude, Cursor, and other AI coding agents Language: HTML.",
+      "doubts": "GitHub: agent skills for designers and builders (tools). Classified from the playable-level example.",
+      "pm_override": "Agent skills pack. Not a game, even though the example clip is a playable level."
+    },
+    {
+      "repo": "Mixar-AI/mixar-app",
+      "repo_url": "https://github.com/Mixar-AI/mixar-app",
+      "example_post": {
+        "id": "2121548293834740076",
+        "url": "https://x.com/mixie3D/status/2121548293834740076"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "blender"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 116.1: Misty garden path densely planted with flowers. Example post by @mixie3D: 作者展示用 Fable 5.2 做的三维鲜花场景，并强调每一朵花都是 3D。原帖带视频，互动是本轮最高的，不过没有写明是不是纯代码渲染。 GitHub (read-only): AI-powered 3D suite built on Blender, with an integrated agent, moodboard, generation tools and layer-based painting Language: Python. Topics: 3d, agent, ai, blender.",
+      "doubts": "Repo name and GitHub describe an AI 3D suite built on Blender (tools). Classified from the flower-garden still and post, which do not show the app UI.",
+      "pm_override": "AI 3D suite on Blender. Not a garden world."
+    },
+    {
+      "repo": "monoton-music/touchdesigner-bridge",
+      "repo_url": "https://github.com/monoton-music/touchdesigner-bridge",
+      "example_post": {
+        "id": "2121216245446176992",
+        "url": "https://x.com/monoton_music/status/2121216245446176992"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "python"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 3.2: Dark abstract neon, the TouchDesigner demo output rather than a tool UI. Example post by @monoton_music: 作者发布了从命令行操作 TouchDesigner 的工具，并写明演示是从空文件出发、只用对 Fable 5.2 的提示词做出来的。原帖带视频。 GitHub (read-only): Inspect and edit a running TouchDesigner from the shell Language: Python.",
+      "doubts": "The still is demo output. The post and GitHub are a shell/Python bridge for TouchDesigner."
+    },
+    {
+      "repo": "monraza/ai-showdown",
+      "repo_url": "https://github.com/monraza/ai-showdown",
+      "example_post": {
+        "id": "2121430609180438982",
+        "url": "https://x.com/_monisraza/status/2121430609180438982"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "threejs",
+        "webgl",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 360x640, luminance 55.6: Vertical 3D view of a monument and surrounding city, India Gate-like. Example post by @_monisraza: 作者用同一主题对比 Sonnet 5.5、Opus 5.5 和 Fable 5.2 做的印度门 3D 模型，并写明会在帖子里给出可玩的 3D 站点。原帖带视频。",
+      "doubts": "The post is a three-model comparison; tools is a fair alternative.",
+      "pm_override": "Model-comparison project. Not a city world."
+    },
+    {
+      "repo": "Mukundkapoor26/blobsmith",
+      "repo_url": "https://github.com/Mukundkapoor26/blobsmith",
+      "example_post": {
+        "id": "2120840170677440989",
+        "url": "https://x.com/mukudotgpt/status/2120840170677440989"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 70.6: Split comparison of a painted portrait and a blob reconstruction, labeled real photo versus coded. Example post by @mukudotgpt: 作者让 Fable 5.2 用 35474 个小色块复原自己的照片，并写明准备开源。原帖带视频。这是上一轮留下的合格来源，本轮补收。 GitHub (read-only): Rebuild any picture out of tens of thousands of soft blobs of colour, by gradient descent. One command makes the painting, a training GIF, a video and a replay viewer. Language: Python. Topics: gaussian-splatting, generative-art, gradient-descent, image-fitting, pytorch.",
+      "doubts": "GitHub: rebuild a picture from tens of thousands of colour blobs by gradient descent.",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "repo_url": "https://github.com/nexu-io/openmotion",
+      "example_post": {
+        "id": "2123038739161325908",
+        "url": "https://x.com/Tuola0205/status/2123038739161325908"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "medium",
+      "evidence": "Official still 341x640, luminance 62.9: Three stacked clips of a horse, a model comparison. Example post by @Tuola0205: 作者对比 GPT-6.2 Astra、Fable 5.2，以及 Astra 加 OpenMotion 的成片，原帖带视频。 GitHub (read-only): The open-source Claude Motion & CapCut alternative. Turn a reference video into editable motion graphics with your brand kit. Export MP4s for YouTube, YouTube Shorts, Instagram Ree… Language: TypeScript. Topics: agent-skills, ai, ai-agents, animation, claude-code, codex, deepseek-harness, dsh, dsh-plugin, ffmpeg, generative-ai, html.",
+      "doubts": "The example still is a horse-video bake-off. GitHub is a motion-graphics tool (a CapCut-style alternative). Classified as tools from the post and repo, not as characters."
+    },
+    {
+      "repo": "Nyxera0x/cutaway",
+      "repo_url": "https://github.com/Nyxera0x/cutaway",
+      "example_post": {
+        "id": "2121637359984795877",
+        "url": "https://x.com/0xKitsui/status/2121637359984795877"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "robot",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 230.8: A robot arm or octopus next to a web UI, mid-teardown. Example post by @0xKitsui: 作者写明自己做了免费 Claude skill，Fable 5.2 用它把一只机器章鱼按关节拆开，一条 24 秒镜头拍完。原帖带视频。 GitHub (read-only): A Claude Code skill that turns one picture into a 3D object that takes itself apart: built in three.js from code, checked against the picture, filmed at 60 fps with a synced score. Language: JavaScript.",
+      "doubts": "GitHub: a Claude Code skill that turns one picture into a 3D object that takes itself apart."
+    },
+    {
+      "repo": "Nyxera0x/simulator",
+      "repo_url": "https://github.com/Nyxera0x/simulator",
+      "example_post": {
+        "id": "2123076065757220998",
+        "url": "https://x.com/Nyxera0x/status/2123076065757220998"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "map",
+        "interactive"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 218.3: Isometric construction site in a light simulator UI. Example post by @Nyxera0x: 作者用自己做的免费 Claude 技能，让 Fable 5.2 把施工现场从空地做到砌完墙的实时模拟，原帖带视频。 GitHub (read-only): A Claude Code skill that rebuilds any industry as a live simulator in the format of a reference video: toy-scale models built by subagents, a product UI, one camera, a collision sw… Language: JavaScript.",
+      "doubts": "The example is a construction simulator; GitHub is a skill that rebuilds an industry as a live simulator. Alternative: simulations."
+    },
+    {
+      "repo": "rahulbhola877/ocean-water-lab",
+      "repo_url": "https://github.com/rahulbhola877/ocean-water-lab",
+      "example_post": {
+        "id": "2122323432348230117",
+        "url": "https://x.com/RahulBhola5516/status/2122323432348230117"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "underwater",
+        "interactive",
+        "realtime"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 8.3: Very dark ocean surface, almost black, with faint Ocean Water Lab type. Example post by @RahulBhola5516: 作者用 Opus 5.5 和 Fable 5.2 做了开源的实时海洋，FFT 海浪和着色器在浏览器里跑，也可导出到游戏引擎，原帖带视频。",
+      "doubts": "Official still is very dark; classified from the post (a real-time ocean kit for games, exportable to engines). Alternative: simulations or worlds."
+    },
+    {
+      "repo": "sarpstar/cinecode",
+      "repo_url": "https://github.com/sarpstar/cinecode",
+      "example_post": {
+        "id": "2120918692657868981",
+        "url": "https://x.com/sarpstar/status/2120918692657868981"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 66.0: A golden egg in warm light, fairy-tale framing. Example post by @sarpstar: 作者用 cinecode 让 Fable 5.2 给自己做了一条发布片，唯一要求是「看起来别太舒服」；并写明整部片子从头到尾都是 cinecode 做成的，还对比了 Opus 5.5 用代码做视频。原帖带视频。本轮明确写了用代码成片，互动较高（22 赞）。 GitHub (read-only): Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and ha… Language: Python.",
+      "doubts": "GitHub: a code-to-film tool for shorts, ads, explainers, and music videos (tools). Classified from the launch film in the example post.",
+      "pm_override": "Code-to-film tool. Not a short film, even though the example is a launch film."
+    },
+    {
+      "repo": "terryds/awesomeslop",
+      "repo_url": "https://github.com/terryds/awesomeslop",
+      "example_post": {
+        "id": "2121953865730027622",
+        "url": "https://x.com/Terry_Djony/status/2121953865730027622"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 25.4: Almost black still; the aurora drawing is not clearly visible. Example post by @Terry_Djony: 作者展示 Claude Fable 5.2 一笔笔画出极光，用粉彩和彩色铅笔的质感画在深色纸上，并写明全程都是代码现场画出来的。原帖带视频，这是明确的代码成片。 GitHub (read-only): A gallery of art made by AI agents. One art, one prompt. Language: HTML.",
+      "doubts": "Official still is too dark to confirm the aurora; classified from the post (stroke-by-stroke coded aurora on dark paper). GitHub describes a gallery of agent-made art (tools).",
+      "pm_override": "Gallery of agent-made art. Official still is dark; do not classify from the aurora demo alone."
+    },
+    {
+      "repo": "voyager-so/vork",
+      "repo_url": "https://github.com/voyager-so/vork",
+      "example_post": {
+        "id": "2121015959662317758",
+        "url": "https://x.com/ravisparikh/status/2121015959662317758"
+      },
+      "category": "tools",
+      "category_label": "Tools & kits",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 29.6: Saturn and a black hole, with bent light around the disk. Example post by @ravisparikh: 作者用 Fable 5.2 模拟黑洞从土星前方经过，并写明每条弯曲光线都按史瓦西解一条条追迹，约 18 分钟在一张 NVIDIA L4 上渲染。原帖带视频。 GitHub (read-only): 3D, VFX and motion graphics engine for AI agents. Written in Rust on Vulkan and Metal to render fast on your GPU. Language: Rust. Topics: 3d, 3d-graphics, 3d-rendering, agent-skills, ai-agents, animation, blender, claude-code, gpu, metal, motion-graphics, path-tracing.",
+      "doubts": "GitHub: a 3D, VFX, and motion-graphics engine for AI agents (tools). Classified from the featured Schwarzschild / Saturn still and post. This repo is currently first on the research page by views — lock this one carefully.",
+      "pm_override": "VFX / motion-graphics engine. Category follows the repo, not the Saturn demo still."
+    },
+    {
+      "repo": "ChetasLua/crimson-loong",
+      "repo_url": "https://github.com/ChetasLua/crimson-loong",
+      "example_post": {
+        "id": "2121176151234330707",
+        "url": "https://x.com/chetaslua/status/2121176151234330707"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "threejs",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x351, luminance 96.8: Lush autumn landscape with dramatic light, no UI. Example post by @chetaslua: 作者用 Fable 5.2 和 Three.js 做了成片，写明完全不靠外部素材。原帖带视频。本轮新窗口互动最高（51 赞、1 转、8 回复）。",
+      "doubts": ""
+    },
+    {
+      "repo": "duolahypercho/earthonline",
+      "repo_url": "https://github.com/duolahypercho/earthonline",
+      "example_post": {
+        "id": "2123213528538513569",
+        "url": "https://x.com/ziwenxu_/status/2123213528538513569"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "city",
+        "map"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x371, luminance 139.9: Sunlit city blocks and streets, San Francisco-like. Example post by @ziwenxu_: 作者称用 Claude Opus 5.5 和 Fable 5.2 智能体，在 Rust 里开源了整座旧金山，并放出地图视频，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "emollick/ai-portals",
+      "repo_url": "https://github.com/emollick/ai-portals",
+      "example_post": {
+        "id": "2120861311881908577",
+        "url": "https://x.com/german_chick/status/2120861311881908577"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "nature",
+        "vehicle",
+        "interactive"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 107.9: Lighthouse, boat, and sunset over water. Example post by @german_chick: 作者让 Fable 5.2 做一个不用手操作、穿过传送门连接起来的三维世界长途旅行，并提到大约 2.5 万个代理、450 多个世界。原帖带视频。",
+      "doubts": "The post includes a Play link for an endless portal journey, so games is a fair alternative. Classified as worlds because the work is a voyage through linked environments."
+    },
+    {
+      "repo": "gangtao/qingming-3d",
+      "repo_url": "https://github.com/gangtao/qingming-3d",
+      "example_post": {
+        "id": "2121757836137185423",
+        "url": "https://x.com/GangTao3/status/2121757836137185423"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "threejs",
+        "city",
+        "interactive",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 55.3: Long painted-style city and riverside panorama. Example post by @GangTao3: 作者说 Claude Fable 5.2 一条提示词用 Three.js 做出 3D《清明上河图》：1012 人、62 只动物和 28 条船都在动，音乐也是代码合成，并且给出了试玩链接。原帖带视频，这是明确的 Three.js 代码成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "jacksonwuu/abyss-ruins",
+      "repo_url": "https://github.com/jacksonwuu/abyss-ruins",
+      "example_post": {
+        "id": "2121519706603659303",
+        "url": "https://x.com/siqileo/status/2121519706603659303"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "html",
+        "underwater",
+        "interactive",
+        "single-file"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 59.6: Dark underwater ruins with volume light. Example post by @siqileo: 作者给 Fable 5.2 Medium 一段提示词，一次性得到一个 HTML 单文件，建模、运镜、开场动画、光影、体积雾和辉光都写在里面，并上传到了 GitHub。原帖带视频，这是明确的代码成片。",
+      "doubts": "The author invites people to try it; still an explorable scene rather than a stated game."
+    },
+    {
+      "repo": "Kotohibi/ai-wide-area-modeling",
+      "repo_url": "https://github.com/Kotohibi/ai-wide-area-modeling",
+      "example_post": {
+        "id": "2121767606768259397",
+        "url": "https://x.com/kotohibi_3d/status/2121767606768259397"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "blender",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x347, luminance 75.2: Campus or greenhouse building in a landscaped field. Example post by @kotohibi_3d: 作者展示 Fable 5.2 加 Blender、Unreal Engine 5.9 和稠密点云做的校园 4K 成片，校舍在 Blender 里建模再导进 UE。原帖带视频，这是明确的 Blender 与 Unreal 成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "ky-zo/fable-butterfly",
+      "repo_url": "https://github.com/ky-zo/fable-butterfly",
+      "example_post": {
+        "id": "2122274109795054036",
+        "url": "https://x.com/ky__zo/status/2122274109795054036"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "nature",
+        "interior",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x332, luminance 146.1: Sunlit interior or conservatory with plants and butterflies. Example post by @ky__zo: 作者测试 Fable 5.2 在不用任何外部工具时搭出有美感的三维场景：仓库里没有模型、贴图或资源加载器，几何、材质和着色器全部用代码生成，原帖带视频。本轮互动最高，52 赞、25 回复。",
+      "doubts": ""
+    },
+    {
+      "repo": "Leonxlnx/beautiful-wonderland",
+      "repo_url": "https://github.com/Leonxlnx/beautiful-wonderland",
+      "example_post": {
+        "id": "2122056542778535977",
+        "url": "https://x.com/LexnLin/status/2122056542778535977"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "nature"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 155.7: Bright candy-colored wonderland or meadow. Example post by @LexnLin: 作者展示用 Claude Fable 5.2 做的艺术成片，原帖带视频。",
+      "doubts": "The post is only a short art credit, with little method detail."
+    },
+    {
+      "repo": "Leonxlnx/castle-cinematic",
+      "repo_url": "https://github.com/Leonxlnx/castle-cinematic",
+      "example_post": {
+        "id": "2122112228522623459",
+        "url": "https://x.com/LexnLin/status/2122112228522623459"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "blender",
+        "python",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 10.4: Sunset or dusk castle on a cliff. Example post by @LexnLin: 作者让 Fable 5.2 在悬崖上建一座城堡，写明没用现成三维素材或贴图，大约是 9000 行 Python 在 Blender 里跑出来的，原帖带视频。",
+      "doubts": "Could also be stories (a cinematic). Classified as an environment piece."
+    },
+    {
+      "repo": "Leonxlnx/koi-pond-keycap",
+      "repo_url": "https://github.com/Leonxlnx/koi-pond-keycap",
+      "example_post": {
+        "id": "2123174205306908806",
+        "url": "https://x.com/LexnLin/status/2123174205306908806"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "blender",
+        "nature"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 52.3: A tiny koi pond built inside a keyboard keycap. Example post by @LexnLin: 作者称用 Fable 5.2 在 Blender 里做了键盘键帽里的锦鲤池，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "Leonxlnx/mechanical-moon",
+      "repo_url": "https://github.com/Leonxlnx/mechanical-moon",
+      "example_post": {
+        "id": "2122823164635881853",
+        "url": "https://x.com/LexnLin/status/2122823164635881853"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "blender",
+        "space"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 12.1: A mechanical moon or planet above a dark ocean. Example post by @LexnLin: 作者展示用 Fable 5.2 在 Blender 里做的机械月亮，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "Leonxlnx/room-at-dawn",
+      "repo_url": "https://github.com/Leonxlnx/room-at-dawn",
+      "example_post": {
+        "id": "2120910879361548565",
+        "url": "https://x.com/LexnLin/status/2120910879361548565"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "threejs",
+        "interior"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 4.0: Dark bedroom with dawn light in the window. Example post by @LexnLin: 作者用 Fable 5.2 在 Three.js 里搭了一个写实卧室，并写明眼前的东西全是代码，没有用现成的三维素材或贴图。原帖带视频。本轮互动最高（236 赞、6 转、41 回复）。",
+      "doubts": ""
+    },
+    {
+      "repo": "madebysourasith-sudo/red-wing-jet",
+      "repo_url": "https://github.com/madebysourasith-sudo/red-wing-jet",
+      "example_post": {
+        "id": "2121259736217911357",
+        "url": "https://x.com/titepommee/status/2121259736217911357"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "interior",
+        "vehicle",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 145.1: Red-and-white private jet on a tarmac. Example post by @titepommee: 作者花两天用 Claude Fable 5.2 做了一架可走进去的私人飞机，门、楼梯和舱内都能点。原帖带视频。",
+      "doubts": "Walkable interactive jet, not framed as a game."
+    },
+    {
+      "repo": "moelsaka01/dubai-in-code",
+      "repo_url": "https://github.com/moelsaka01/dubai-in-code",
+      "example_post": {
+        "id": "2122671394400194731",
+        "url": "https://x.com/moelsaka01/status/2122671394400194731"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "city",
+        "map"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x299, luminance 58.9: Dusk city of many towers, Dubai-like, with long shadows. Example post by @moelsaka01: 作者写明自己只负责导演，代码由 Claude Fable 5.2 写，用 OpenStreetMap 数据做成迪拜三维，没有 3D 软件和模型，原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "moh4696/sea-port",
+      "repo_url": "https://github.com/moh4696/sea-port",
+      "example_post": {
+        "id": "2121656886797709445",
+        "url": "https://x.com/exploraX_/status/2121656886797709445"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "vehicle",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 136.9: Container ship and cranes at a seaport. Example post by @exploraX_: 作者写明 Fable 5.2 用了 30 分钟，完全用代码做出这座海港，没有 3D 资产，并说源码在评论区。原帖带视频，这是明确的代码成片。",
+      "doubts": ""
+    },
+    {
+      "repo": "moritzkremb/lumen-isles",
+      "repo_url": "https://github.com/moritzkremb/lumen-isles",
+      "example_post": {
+        "id": "2122380646748442963",
+        "url": "https://x.com/moritzkremb/status/2122380646748442963"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "html",
+        "interactive",
+        "single-file"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x331, luminance 41.9: Floating islands under the title LUMEN ISLES. Example post by @moritzkremb: 作者写明 Fable 5.2 给自己做了一个可飞的阿凡达风格世界，全部装在单个 69 KB 的 HTML 文件里，原帖带视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "muratozturkdev/homescape",
+      "repo_url": "https://github.com/muratozturkdev/homescape",
+      "example_post": {
+        "id": "2120885454270529983",
+        "url": "https://x.com/muratozturkdev/status/2120885454270529983"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "threejs",
+        "interior",
+        "interactive",
+        "realtime"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x360, luminance 41.3: Night-time 3D house and pool, a live home model. Example post by @muratozturkdev: 作者在 Claude Code 里用 Fable 5.2 把 Home Assistant 做成可互动的三维家：拨真实开关，房间就会亮。并写明每个物体都是代码、没有现成三维模型，还附了演示和 GitHub。原帖带视频。",
+      "doubts": "Also a live Home Assistant product; interfaces is a fair alternative."
+    },
+    {
+      "repo": "Noniv/abyssal-garden",
+      "repo_url": "https://github.com/Noniv/abyssal-garden",
+      "example_post": {
+        "id": "2121650419172810846",
+        "url": "https://x.com/tirthaexe/status/2121650419172810846"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "html",
+        "underwater",
+        "interactive",
+        "single-file",
+        "public-prompt"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 125.0: Sunlit underwater kelp or garden, explorers' view. Example post by @tirthaexe: 作者展示用 Claude Fable 5.2 做的可探索水下世界。原帖带视频。",
+      "doubts": "Same GitHub repo as noniv/abyssal-garden (case-variant duplicate in the 123-item list). Deduplicate before shipping.",
+      "pm_override": "Merged case-variant duplicate noniv/abyssal-garden into this row. One card only; combine citing posts from both source records. Same GitHub repo."
+    },
+    {
+      "repo": "qbtrix/token-town",
+      "repo_url": "https://github.com/qbtrix/token-town",
+      "example_post": {
+        "id": "2122369105789702296",
+        "url": "https://x.com/prakashd88/status/2122369105789702296"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 48.0: Factory interior with a neon sign, UN BELIEV. Example post by @prakashd88: 作者写明整座三维工厂没有现成模型和引擎，只有 80 KB 代码，由 Fable 5.2 做出，原帖带视频。",
+      "doubts": "",
+      "pm_override": "Dropped typography: tag is only for type/title/logo-led work, not incidental on-screen text."
+    },
+    {
+      "repo": "siliconjungle/shapeshift-labs-ink-studio",
+      "repo_url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio",
+      "example_post": {
+        "id": "2121348545924210736",
+        "url": "https://x.com/JungleSilicon/status/2121348545924210736"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "public-prompt"
+      ],
+      "confidence": "medium",
+      "evidence": "Official still 640x323, luminance 81.1: Voxel or 3D pixel-art landscape with trees and blocky figures. Example post by @JungleSilicon: 作者用 Fable 5.2 把墨水瓶做成三维像素风，并用高斯溅射来表现，说这让他想起童年。原帖带视频，互动较高。",
+      "doubts": "The repo name sounds like a studio or tool; the example is a childhood inkwell rendered as 3D pixel art."
+    },
+    {
+      "repo": "StarKnightt/tiny-planet",
+      "repo_url": "https://github.com/StarKnightt/tiny-planet",
+      "example_post": {
+        "id": "2120188077855613174",
+        "url": "https://x.com/prasenx/status/2120188077855613174"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "nature",
+        "interactive"
+      ],
+      "confidence": "high",
+      "evidence": "Official still 640x360, luminance 53.2: A small cloudy planet or globe in space. Example post by @prasenx: 作者只用一句提示、没有再插手，让 Fable 5.2 从零搭出一颗小行星，自己拍了预告片，作者还能走进去。未写具体渲染引擎，但原帖带视频。",
+      "doubts": ""
+    },
+    {
+      "repo": "TheLightingEmperor/Vanraj",
+      "repo_url": "https://github.com/TheLightingEmperor/Vanraj",
+      "example_post": {
+        "id": "2121661361650626647",
+        "url": "https://x.com/KaranKo66645113/status/2121661361650626647"
+      },
+      "category": "worlds",
+      "category_label": "Worlds & environments",
+      "tags": [
+        "threejs",
+        "blender",
+        "nature"
+      ],
+      "confidence": "low",
+      "evidence": "Official still 640x360, luminance 18.4: Very dark forest path, a faint figure or vehicle in the trees. Example post by @KaranKo66645113: 作者写明用 three.js、Fable 5.2 和 Blender 做了这段，并给出了全部源码。原帖带视频，这是混合三维管线。 GitHub (read-only): no description. Language: HTML.",
+      "doubts": "The post only names the pipeline (three.js + Blender). Content is hard to read on the official still."
+    }
+  ]
+}

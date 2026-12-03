@@ -6,6 +6,7 @@ import videoPosters from '../../data/preview-posters.json';
 import imagePosters from '../../data/image-preview-posters.json';
 import MiniSearch from 'minisearch';
 import { FABLE_SPOTLIGHT_ID, FABLE_SPOTLIGHT_PAGE_DESCRIPTION, FABLE_SPOTLIGHT_PAGE_TITLE, FABLE_SPOTLIGHT_PATH } from './fableSpotlight';
+import { FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH } from './fableResearchRepos';
 import { isCompletePreview, resolvePreview, type ResourcePreview } from './preview';
 
 /**
@@ -253,7 +254,7 @@ export function filterResources({q='',kind='',project='',use='',sort='curated',v
  else if(matches) out=[...out].sort((a,b)=>scores.get(a.id)!-scores.get(b.id)!);
  return out;
 }
-export type Route = {type:'home'|'library'|'projects'|'collections'|'about'|'saved'|'notfound'} | {type:'resource'|'project'|'collection'|'spotlight',id:string};
+export type Route = {type:'home'|'library'|'projects'|'collections'|'about'|'saved'|'notfound'} | {type:'resource'|'project'|'collection'|'spotlight'|'spotlight-projects',id:string};
 export function routeForPath(path:string,base='/'):Route {
  if(!path.startsWith(base)) return {type:'notfound'};
  const parts=path.slice(base.length).replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
@@ -266,14 +267,16 @@ export function routeForPath(path:string,base='/'):Route {
   if(section==='collections' && collections.some(c=>c.id===id))return {type:'collection',id};
   if(section==='spotlight' && id===FABLE_SPOTLIGHT_ID)return {type:'spotlight',id};
  }
+ if(parts.length===3 && parts[0]==='spotlight' && parts[1]===FABLE_SPOTLIGHT_ID && parts[2]==='projects')return {type:'spotlight-projects',id:parts[1]};
  return {type:'notfound'};
 }
-export function allPaths(){return ['','library/','projects/','collections/','about/','saved/',FABLE_SPOTLIGHT_PATH,...resources.map(r=>`resources/${r.id}/`),...projects.map(p=>`projects/${p.id}/`),...collections.map(c=>`collections/${c.id}/`)];}
+export function allPaths(){return ['','library/','projects/','collections/','about/','saved/',FABLE_SPOTLIGHT_PATH,FABLE_RESEARCH_PROJECTS_PATH,...resources.map(r=>`resources/${r.id}/`),...projects.map(p=>`projects/${p.id}/`),...collections.map(c=>`collections/${c.id}/`)];}
 export function pageMeta(route:Route){
  if(route.type==='resource'){const r=resources.find(r=>r.id===route.id)!;return {title:`${r.name} — ${kindNames[r.kind]} | Awesome Code Video`,description:r.description};}
  if(route.type==='project'){const p=projects.find(p=>p.id===route.id)!;return {title:`${p.name} Resources | Awesome Code Video`,description:`Explore selected ${p.name} resources, reuse notes, and reviewed source links for making videos with code.`};}
  if(route.type==='collection'){const c=collections.find(c=>c.id===route.id)!;return {title:`${c.name} for Videos Made with Code | Awesome Code Video`,description:c.description};}
  if(route.type==='spotlight')return {title:FABLE_SPOTLIGHT_PAGE_TITLE,description:FABLE_SPOTLIGHT_PAGE_DESCRIPTION};
+ if(route.type==='spotlight-projects')return {title:FABLE_RESEARCH_PROJECTS_PAGE_TITLE,description:FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION};
  const names:Record<string,string>={home:'Awesome Code Video — AI + Code Video Resources',library:'Explore the Library | Awesome Code Video',projects:'Source Projects | Awesome Code Video',collections:'Video Use Cases | Awesome Code Video',about:'Why We Built This | Awesome Code Video',saved:'Your Saved Resources | Awesome Code Video',notfound:'Page Not Found | Awesome Code Video'};
  const descriptions:Record<string,string>={
   home:'Discover curated videos, tools, open-source projects, shot recipes and visual styles for making videos with AI and code, with original sources and reuse notes.',
