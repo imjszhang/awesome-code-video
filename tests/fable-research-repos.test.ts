@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import React, {act} from 'react';
 import {JSDOM} from 'jsdom';
 import {renderToString} from 'react-dom/server';
 import {App} from '../web/src/App';
 import {FABLE_SPOTLIGHT_PATH, fableSpotlightItems, spotlightFrame, spotlightStill} from '../web/src/fableSpotlight';
-import {FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchRepos, researchAttribution, researchAttributionCounts, researchExampleItem, researchLicense, researchPostLinks, researchRepositoryLink, researchSubtreeLinks} from '../web/src/fableResearchRepos';
+import {FABLE_RESEARCH_METRICS_NOTE, FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchRepos, formatResearchCount, researchAttribution, researchAttributionCounts, researchCardMetrics, researchExampleItem, researchLicense, researchPostLinks, researchReposByMetrics, researchRepositoryLink, researchSubtreeLinks} from '../web/src/fableResearchRepos';
 import {allPaths, kindCount, pageMeta, projects, resources, routeForPath} from '../web/src/model';
 import {pageSeoHead} from '../web/src/seo';
 import {SPOTLIGHT_PREVIEW_CAP, rectIntersectsViewport, selectSpotlightPreviews, viewportCenterDistance, type SpotlightPreviewCandidate} from '../web/src/spotlightPreview';
@@ -36,9 +37,13 @@ test('research repos stay isolated from the curated catalog files', () => {
   const catalogText = catalogFiles.map(file => read(file)).join('\n');
   assert.equal(catalogText.includes('fable-52-research-repos'), false);
   assert.equal(catalogText.includes('voyager-so/vork'), false);
+  assert.equal(catalogText.includes('fable-52-research-post-metrics'), false);
   assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-repos.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-post-metrics.json'), true);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-post-metrics'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-post-metrics'), false);
   assert.equal(resources.length, 313);
   assert.equal(projects.length, 54);
   assert.equal(projects.some(project => project.github?.full_name?.toLowerCase() === 'voyager-so/vork'), false);
@@ -78,6 +83,9 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(html, /113 author-shared, 5 mixed, 5 mentioned only/);
   assert.match(html, /Mentioned only means a post cited the repository\. It does not mean the repo author shared it\./);
   assert.match(html, /Ledger updated 2026-12-03 02:06 \(Asia\/Shanghai\)\. Exported 2026-12-03 16:21\./);
+  assert.match(html, /Public original-post metrics are a snapshot from 2026-12-03 19:58 \(Asia\/Shanghai\), not a live API\. Two repositories have no usable metrics and are listed at the end\./);
+  assert.equal(FABLE_RESEARCH_METRICS_NOTE.includes('2026-12-03 19:58 (Asia/Shanghai)'), true);
+  assert.doesNotMatch(html, /\b0 views\b/);
   assert.doesNotMatch(html, /prompt_status|link-only|repo_attribution|I spent some time exploring it/);
   assert.doesNotMatch(html, /SPDX|license confirmed|passed the main-index|已渲染实测|verified render/i);
   assert.equal([...html.matchAll(/<video\b/g)].length, 0);
@@ -85,7 +93,21 @@ test('research page lists every repository without prompt text or curated-index 
   assert.doesNotMatch(html, /github\.com\/[^"']+\.(?:png|jpe?g|webp|gif)/i);
   const cards = [...html.matchAll(/data-research-repo="([^"]+)"/g)].map(match => match[1]);
   assert.equal(cards.length, 123);
-  assert.deepEqual(cards, fableResearchRepos.map(repo => repo.repo));
+  const ordered = researchReposByMetrics();
+  assert.deepEqual(cards, ordered.map(repo => repo.repo));
+  assert.deepEqual(cards.slice(0, 10), [
+    'voyager-so/vork',
+    'Noniv/abyssal-garden',
+    'viktorkav/uno-com-escada',
+    'siliconjungle/shapeshift-labs-ink-studio',
+    'apekshik/anymachine',
+    'Mixar-AI/mixar-app',
+    'remorses/castle-valley',
+    'ChetasLua/crimson-loong',
+    'xikhar/papertrails',
+    'kociden/sakurai-skill',
+  ]);
+  assert.deepEqual(cards.slice(-2), ['emollick/ai-portals', 'tanskeran/starship-deck']);
   let portraits = 0;
   let squares = 0;
   for (const repo of fableResearchRepos) {
@@ -133,6 +155,16 @@ test('research page lists every repository without prompt text or curated-index 
       assert.match(piece, /Not marked as shared by the repo author/);
       assert.doesNotMatch(piece, /Author shared/);
     }
+    const metrics = researchCardMetrics(repo);
+    if (!metrics.available) {
+      assert.match(piece, /Metrics unavailable/);
+      assert.doesNotMatch(piece, /\bviews\b/);
+    } else {
+      assert.match(piece, new RegExp(`${formatResearchCount(metrics.views).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} views`));
+      assert.match(piece, new RegExp(`${formatResearchCount(metrics.likes).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} likes`));
+      assert.doesNotMatch(piece, /Metrics unavailable/);
+      if (metrics.unavailablePosts > 0) assert.match(piece, new RegExp(`${metrics.unavailablePosts} post unavailable`));
+    }
   }
   const vork = card(html, 'voyager-so/vork');
   assert.match(vork, /href="https:\/\/github\.com\/voyager-so\/vork"/);
@@ -159,7 +191,30 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(card(html, 'Philmist/oto-wo-miru'), /src="\/spotlight\/fable-5-2\/2122118751797887406\.webp"/);
   assert.match(card(html, 'ethanplusai/caddi'), /src="\/spotlight\/fable-5-2\/2123134630366785818\.webp"/);
   assert.match(card(html, 'voyager-so/vork'), /src="\/spotlight\/fable-5-2\/2121015959662317758\.webp"/);
+  assert.match(card(html, 'voyager-so/vork'), /823,038 views/);
+  assert.match(card(html, 'voyager-so/vork'), /5,668 likes/);
   assert.doesNotMatch(card(html, 'voyager-so/vork'), /Also in the curated catalog/);
+  assert.match(card(html, 'Noniv/abyssal-garden'), /722,679 views/);
+  assert.match(card(html, 'Noniv/abyssal-garden'), /1 post unavailable/);
+  const posters = JSON.parse(read('data/fable-52-posters.json')) as {id: string; source_url: string; poster_sha256: string; still_note?: string}[];
+  const replaced = {
+    '2122118751797887406': ['ea6f6e38cdeb51ebe8e352f9b4805674d23bffc6a1295bda3c7427dead6afe10', 23856, 'https://pbs.twimg.com/amplify_video_thumb/2122118131581943808/img/arxzKvKEaPrtEyPY.jpg'],
+    '2123134630366785818': ['09a976aa1d95334e69f4b1d720b23a5dcfe00f1b69d5ed6d9bc72e85f3680e5c', 8882, 'https://pbs.twimg.com/amplify_video_thumb/2123133064754634752/img/o2X1UYfV_5eFNsNL.jpg'],
+    '2121752688048377902': ['768177674b2fae7c0fec4e9808b87c1794b04fa25a46e97ff9d243a9697d1397', 48998, 'https://pbs.twimg.com/amplify_video_thumb/2121751825212997632/img/xK3gzfSZ8TYgXezJ.jpg'],
+  } as const;
+  for (const [id, [hash, size, source]] of Object.entries(replaced)) {
+    const record = posters.find(item => item.id === id);
+    assert.ok(record, id);
+    assert.equal(record.poster_sha256, hash);
+    assert.equal(record.source_url, source);
+    assert.match(record.still_note ?? '', /official video_url/);
+    const bytes = readFileSync(new URL(`../web/public/spotlight/fable-5-2/${id}.webp`, import.meta.url));
+    assert.equal(bytes.length, size);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
+  }
+  const gallery = JSON.parse(read('data/fable-52-gallery.json')) as {items: {id: string; created_at_utc: string}[]};
+  const film = [...gallery.items].sort((a, b) => Date.parse(b.created_at_utc) - Date.parse(a.created_at_utc) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+  assert.deepEqual(fableSpotlightItems().map(item => item.id), film.map(item => item.id));
   const css = read('web/src/styles.css');
   assert.match(css, /\.research-repo-layout \{[^}]*grid-template-columns: 160px minmax\(0, 1fr\)/);
   assert.match(css, /\.research-media \{[^}]*overflow: hidden/);

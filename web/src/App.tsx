@@ -5,7 +5,7 @@ import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacemen
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
-import {curatedProjectFor,fableResearch,fableResearchRepos,researchAttribution,researchAttributionCounts,researchExampleItem,researchGalleryItem,researchLicense,researchPostLinks,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
+import {curatedProjectFor,fableResearch,fableResearchRepos,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchExampleItem,researchGalleryItem,researchLicense,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
 import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
@@ -296,6 +296,7 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
  const posts=researchPostLinks(repo);
  const subtrees=researchSubtreeLinks(repo,link.href);
  const curated=curatedProjectFor(repo,projects);
+ const metrics=researchCardMetrics(repo);
  const still=item?spotlightStill(item,href)||'':'';
  const frame=item?spotlightFrame(item):'landscape';
  const root=useCallback((node:HTMLElement|null)=>{if(item)bind(item.id,node);},[bind,item]);
@@ -312,6 +313,7 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
    <div className="research-copy">
     <p className="research-kicker">{attribution.kicker}</p>
     <h2><External href={link.href}>{link.label}</External></h2>
+    {metrics.available?<p className="research-metrics"><span>{`${formatResearchCount(metrics.views)} views`}</span><span>{`${formatResearchCount(metrics.likes)} likes`}</span>{metrics.unavailablePosts>0?<span className="research-metrics-gap">{`${metrics.unavailablePosts} ${metrics.unavailablePosts===1?'post':'posts'} unavailable`}</span>:null}</p>:<p className="research-metrics">Metrics unavailable</p>}
     {link.kind==='cited'?<p className="research-repository">Cited repository. The research record does not include a canonical github.com address.</p>:null}
     <p className="research-attribution">{attribution.detail}</p>
     <div className="research-posts">
@@ -342,9 +344,10 @@ function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
     <p>{`${fableResearchRepos.length} repositories cited across ${fableResearch.citing_post_count} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
     <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
     <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
+    <p>{FABLE_RESEARCH_METRICS_NOTE}</p>
    </div>
    <div className="research-repo-list">
-    {fableResearchRepos.map(repo=>{
+    {researchReposByMetrics().map(repo=>{
      const item=researchExampleItem(repo);
      return <ResearchRepoCard key={repo.example_post} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
     })}

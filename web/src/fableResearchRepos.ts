@@ -1,4 +1,5 @@
 import research from '../../data/fable-52-research-repos.json';
+import metricsFile from '../../data/fable-52-research-post-metrics.json';
 import {fableSpotlight, FABLE_SPOTLIGHT_PATH, type FableSpotlightItem} from './fableSpotlight';
 
 /**
@@ -209,4 +210,61 @@ export function curatedProjectFor(repo: Pick<FableResearchRepo, 'repo' | 'repo_u
     for (const slug of slugs) if (names.has(slug)) return project;
   }
   return null;
+}
+
+type ResearchMetricsRecord = {
+  repo: string;
+  post_count: number;
+  fetched_post_count: number;
+  totals: {view_count: number; like_count: number};
+  missing_ids: string[];
+};
+
+type ResearchMetricsFile = {
+  metadata: {fetched_at_shanghai: string};
+  repos: ResearchMetricsRecord[];
+};
+
+/** Public X snapshot for this page only. Not a curated catalog entry. */
+export const fableResearchMetrics = metricsFile as ResearchMetricsFile;
+const metricsByRepo = new Map(fableResearchMetrics.repos.map(record => [record.repo, record]));
+
+/** Visible note. Counts come from the snapshot, not a live API. */
+export const FABLE_RESEARCH_METRICS_NOTE = `Public original-post metrics are a snapshot from ${fableResearchMetrics.metadata.fetched_at_shanghai}, not a live API. Two repositories have no usable metrics and are listed at the end.`;
+
+export type ResearchCardMetrics =
+  | {available: false}
+  | {available: true; views: number; likes: number; unavailablePosts: number};
+
+/** Missing example posts stay unavailable. They are not measured zeros. */
+export function researchCardMetrics(repo: Pick<FableResearchRepo, 'repo'>): ResearchCardMetrics {
+  const record = metricsByRepo.get(repo.repo);
+  if (!record || record.fetched_post_count < 1) return {available: false};
+  return {
+    available: true,
+    views: record.totals.view_count,
+    likes: record.totals.like_count,
+    unavailablePosts: record.missing_ids.length,
+  };
+}
+
+export function formatResearchCount(value: number): string {
+  return new Intl.NumberFormat('en-US').format(value);
+}
+
+/**
+ * Views, then likes, then citing-post count, then repository name.
+ * Repositories with no fetched posts stay at the end.
+ */
+export function researchReposByMetrics(repos: readonly FableResearchRepo[] = fableResearchRepos): FableResearchRepo[] {
+  return [...repos].sort((a, b) => {
+    const left = researchCardMetrics(a);
+    const right = researchCardMetrics(b);
+    if (left.available !== right.available) return left.available ? -1 : 1;
+    if (!left.available || !right.available) return a.repo.localeCompare(b.repo, 'en');
+    if (left.views !== right.views) return right.views - left.views;
+    if (left.likes !== right.likes) return right.likes - left.likes;
+    if (a.post_count !== b.post_count) return b.post_count - a.post_count;
+    return a.repo.localeCompare(b.repo, 'en');
+  });
 }
