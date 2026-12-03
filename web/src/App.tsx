@@ -5,7 +5,7 @@ import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacemen
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
-import {curatedProjectFor,fableResearch,fableResearchRepos,researchAttribution,researchAttributionCounts,researchLicense,researchPostLinks,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
+import {curatedProjectFor,fableResearch,fableResearchRepos,researchAttribution,researchAttributionCounts,researchExampleItem,researchGalleryItem,researchLicense,researchPostLinks,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
 import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
@@ -288,32 +288,52 @@ function FableSpotlightPage({href}:{href:(path?:string)=>string}){
  </>;
 }
 
-function ResearchRepoCard({repo,href}:{repo:FableResearchRepo,href:(path?:string)=>string}){
+function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResearchRepo,href:(path?:string)=>string,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void,onOpen:()=>void}){
+ const item=researchExampleItem(repo);
  const link=researchRepositoryLink(repo);
  const attribution=researchAttribution(repo);
  const license=researchLicense(repo.license_status);
  const posts=researchPostLinks(repo);
  const subtrees=researchSubtreeLinks(repo,link.href);
  const curated=curatedProjectFor(repo,projects);
- return <article className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared}>
-  <p className="research-kicker">{attribution.kicker}</p>
-  <h2><External href={link.href}>{link.label}</External></h2>
-  {link.kind==='cited'?<p className="research-repository">Cited repository. The research record does not include a canonical github.com address.</p>:null}
-  <p className="research-attribution">{attribution.detail}</p>
-  <div className="research-posts">
-   {repo.post_count>1?<p className="research-count">{`Cited in ${repo.post_count} posts`}</p>:null}
-   <div className="research-links">
-    {posts.map(post=><External key={post.url} href={post.url}>{post.example?`Example post by @${post.author}`:`Post by @${post.author}`}</External>)}
+ const still=item?spotlightStill(item,href)||'':'';
+ const frame=item?spotlightFrame(item):'landscape';
+ const root=useCallback((node:HTMLElement|null)=>{if(item)bind(item.id,node);},[bind,item]);
+ return <article ref={root} className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared} data-spotlight-id={item?.id} data-frame={frame}>
+  <div className="research-repo-layout">
+   <div className="research-media" data-frame={frame}>
+    <div className="art-frame">
+     <button type="button" className="art-link" aria-label={`Open preview of ${repo.repo}`} onClick={onOpen} disabled={!item}>
+      {still?<img className="preview-media preview-poster" src={still} alt="" loading="lazy" decoding="async"/>:null}
+      {active&&item?.video_url?<SpotlightLoopVideo url={item.video_url} poster={still} onFail={()=>onFail(item.id)}/>:null}
+     </button>
+    </div>
+   </div>
+   <div className="research-copy">
+    <p className="research-kicker">{attribution.kicker}</p>
+    <h2><External href={link.href}>{link.label}</External></h2>
+    {link.kind==='cited'?<p className="research-repository">Cited repository. The research record does not include a canonical github.com address.</p>:null}
+    <p className="research-attribution">{attribution.detail}</p>
+    <div className="research-posts">
+     {repo.post_count>1?<p className="research-count">{`Cited in ${repo.post_count} posts`}</p>:null}
+     <div className="research-links">
+      {posts.map(post=><External key={post.url} href={post.url}>{post.example?`Example post by @${post.author}`:`Post by @${post.author}`}</External>)}
+     </div>
+    </div>
+    {subtrees.length>0&&<div className="research-subtree"><p>Path cited in a post</p><div className="research-links">{subtrees.map(url=>{let label=url;try{const parsed=new URL(url);label=parsed.pathname.replace(/^\//,'');}catch{/* Keep the URL. */}return <External key={url} href={url}>{label}</External>;})}</div></div>}
+    <p className="research-license">{license.pending?<><b>Unreviewed</b><span>{license.recorded}</span></>:<><b>Recorded status</b><span>{`${license.recorded}. This recorded note is not a completed license review and does not admit the repository to the curated index.`}</span></>}</p>
+    {curated?<p className="research-curated"><a href={href(`projects/${curated.id}/`)}>Also in the curated catalog</a></p>:null}
    </div>
   </div>
-  {subtrees.length>0&&<div className="research-subtree"><p>Path cited in a post</p><div className="research-links">{subtrees.map(url=>{let label=url;try{const parsed=new URL(url);label=parsed.pathname.replace(/^\//,'');}catch{/* Keep the URL. */}return <External key={url} href={url}>{label}</External>;})}</div></div>}
-  <p className="research-license">{license.pending?<><b>Unreviewed</b><span>{license.recorded}</span></>:<><b>Recorded status</b><span>{`${license.recorded}. This recorded note is not a completed license review and does not admit the repository to the curated index.`}</span></>}</p>
-  {curated?<p className="research-curated"><a href={href(`projects/${curated.id}/`)}>Also in the curated catalog</a></p>:null}
  </article>;
 }
 
 function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
  const counts=researchAttributionCounts();
+ const [openId,setOpenId]=useState<string|null>(null);
+ const close=useCallback(()=>setOpenId(null),[]);
+ const previews=useSpotlightPreviews(openId===null);
+ const open=openId?researchGalleryItem(openId):null;
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><a href={href(FABLE_SPOTLIGHT_PATH)}>{FABLE_SPOTLIGHT_HEADING}</a><span>/</span><span>{FABLE_RESEARCH_PROJECTS_HEADING}</span></nav>
   <Intro label="Fable 5.2 research" title={FABLE_RESEARCH_PROJECTS_HEADING} text={FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION}/>
@@ -324,9 +344,13 @@ function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
     <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
    </div>
    <div className="research-repo-list">
-    {fableResearchRepos.map(repo=><ResearchRepoCard key={repo.example_post} repo={repo} href={href}/>)}
+    {fableResearchRepos.map(repo=>{
+     const item=researchExampleItem(repo);
+     return <ResearchRepoCard key={repo.example_post} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
+    })}
    </div>
   </section>
+  {open?<SpotlightModal item={open} href={href} onClose={close}/>:null}
  </>;
 }
 

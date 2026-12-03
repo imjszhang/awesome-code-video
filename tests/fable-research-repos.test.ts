@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import React from 'react';
+import React, {act} from 'react';
+import {JSDOM} from 'jsdom';
 import {renderToString} from 'react-dom/server';
 import {App} from '../web/src/App';
-import {FABLE_SPOTLIGHT_PATH, fableSpotlightItems} from '../web/src/fableSpotlight';
-import {FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchRepos, researchAttribution, researchAttributionCounts, researchLicense, researchPostLinks, researchRepositoryLink, researchSubtreeLinks} from '../web/src/fableResearchRepos';
+import {FABLE_SPOTLIGHT_PATH, fableSpotlightItems, spotlightFrame, spotlightStill} from '../web/src/fableSpotlight';
+import {FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchRepos, researchAttribution, researchAttributionCounts, researchExampleItem, researchLicense, researchPostLinks, researchRepositoryLink, researchSubtreeLinks} from '../web/src/fableResearchRepos';
 import {allPaths, kindCount, pageMeta, projects, resources, routeForPath} from '../web/src/model';
 import {pageSeoHead} from '../web/src/seo';
+import {SPOTLIGHT_PREVIEW_CAP, rectIntersectsViewport, selectSpotlightPreviews, viewportCenterDistance, type SpotlightPreviewCandidate} from '../web/src/spotlightPreview';
 
 function read(path: string) {
   return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -78,12 +80,29 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(html, /Ledger updated 2026-12-03 02:06 \(Asia\/Shanghai\)\. Exported 2026-12-03 16:21\./);
   assert.doesNotMatch(html, /prompt_status|link-only|repo_attribution|I spent some time exploring it/);
   assert.doesNotMatch(html, /SPDX|license confirmed|passed the main-index|已渲染实测|verified render/i);
-  assert.doesNotMatch(html, /<video\b|data-spotlight-id=/);
+  assert.equal([...html.matchAll(/<video\b/g)].length, 0);
+  assert.doesNotMatch(html, /video\.twimg\.com|pbs\.twimg\.com|class="spotlight-open"/);
+  assert.doesNotMatch(html, /github\.com\/[^"']+\.(?:png|jpe?g|webp|gif)/i);
   const cards = [...html.matchAll(/data-research-repo="([^"]+)"/g)].map(match => match[1]);
   assert.equal(cards.length, 123);
   assert.deepEqual(cards, fableResearchRepos.map(repo => repo.repo));
+  let portraits = 0;
+  let squares = 0;
   for (const repo of fableResearchRepos) {
+    const example = researchExampleItem(repo);
+    assert.ok(example, repo.repo);
+    const frame = spotlightFrame(example);
+    if (frame === 'portrait') portraits += 1;
+    if (frame === 'square') squares += 1;
     const piece = card(html, repo.repo);
+    assert.equal([...piece.matchAll(/data-spotlight-id="/g)].length, 1, repo.repo);
+    assert.match(piece, new RegExp(`data-spotlight-id="${example.id}"`));
+    assert.match(piece, new RegExp(`data-frame="${frame}"`));
+    const images = [...piece.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+    assert.equal(images.length, 1, repo.repo);
+    assert.match(images[0], new RegExp(`src="${spotlightStill(example, path => `/${path}`)}"`));
+    assert.match(images[0], new RegExp(`src="/spotlight/fable-5-2/${example.id}\\.webp"`));
+    assert.doesNotMatch(piece, /<video\b/);
     const link = researchRepositoryLink(repo);
     assert.match(piece, new RegExp(`href="${link.href}"`));
     assert.match(piece, /target="_blank"/);
@@ -131,7 +150,24 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(subtree, /href="https:\/\/github\.com\/BubbleBrainBB\/awesome-fable-5\.2\/tree\/main\/cat-garden"/);
   assert.match(card(html, 'Leonxlnx/cinetic'), /href="\/projects\/cinetic\/"/);
   assert.match(card(html, 'nexu-io/openmotion'), /href="\/projects\/openmotion\/"/);
+  assert.equal(portraits, 13);
+  assert.equal(squares, 6);
   assert.equal(researchAttribution(fableResearchRepos.find(repo => repo.author_shared === 'mentioned_only')!).kicker, 'Mentioned only');
+  const garden = card(html, 'Noniv/abyssal-garden');
+  assert.match(garden, /Cited in 7 posts/);
+  assert.equal([...garden.matchAll(/<img\b/g)].length, 1);
+  assert.match(card(html, 'Philmist/oto-wo-miru'), /src="\/spotlight\/fable-5-2\/2122118751797887406\.webp"/);
+  assert.match(card(html, 'ethanplusai/caddi'), /src="\/spotlight\/fable-5-2\/2123134630366785818\.webp"/);
+  assert.match(card(html, 'voyager-so/vork'), /src="\/spotlight\/fable-5-2\/2121015959662317758\.webp"/);
+  assert.doesNotMatch(card(html, 'voyager-so/vork'), /Also in the curated catalog/);
+  const css = read('web/src/styles.css');
+  assert.match(css, /\.research-repo-layout \{[^}]*grid-template-columns: 160px minmax\(0, 1fr\)/);
+  assert.match(css, /\.research-media \{[^}]*overflow: hidden/);
+  assert.match(css, /\.research-media\[data-frame='portrait'\] \.art-link \{[^}]*aspect-ratio: 9 \/ 16/);
+  assert.match(css, /\.research-media\[data-frame='square'\] \.art-link \{[^}]*aspect-ratio: 1 \/ 1/);
+  assert.match(css, /\.research-media \.preview-poster,\s*\.research-media \.preview-player \{[^}]*object-fit: cover/);
+  assert.match(css, /@media \(max-width: 640px\) \{\s*\.research-repo-layout \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.doesNotMatch(css, /\.research-[\w-]+[^{]*\{[^}]*white-space:\s*nowrap/);
 });
 
 test('spotlight and homepage keep the film list and the curated counts', () => {
@@ -164,4 +200,123 @@ test('spotlight and homepage keep the film list and the curated counts', () => {
   const index = renderToString(React.createElement(App, {path: '/projects/'}));
   assert.equal([...index.matchAll(/class="project-row"/g)].length, 54);
   assert.doesNotMatch(index, /data-research-repo=|voyager-so\/vork|fable-5-2\/projects/);
+});
+
+const domGlobals = ['window', 'document', 'navigator', 'localStorage', 'HTMLElement', 'Node', 'IS_REACT_ACT_ENVIRONMENT'] as const;
+
+async function withResearchPage(run: (dom: JSDOM) => Promise<void>) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url: 'https://awesomecodevideo.com/spotlight/fable-5-2/projects/'});
+  const previous = new Map(domGlobals.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  const values: Record<string, unknown> = {window: dom.window, document: dom.window.document, navigator: dom.window.navigator, localStorage: dom.window.localStorage, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true};
+  for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, {value, writable: true, configurable: true});
+  const {createRoot} = await import('react-dom/client');
+  const root = createRoot(dom.window.document.getElementById('root')!);
+  try {
+    await act(async () => {root.render(React.createElement(App, {path: `/${FABLE_RESEARCH_PROJECTS_PATH}`}));});
+    await run(dom);
+  } finally {
+    await act(async () => {root.unmount();});
+    dom.window.close();
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+}
+
+function mediaBox(rect: {left: number; top: number; width: number; height: number}) {
+  return {...rect, x: rect.left, y: rect.top, right: rect.left + rect.width, bottom: rect.top + rect.height, toJSON() { return rect; }};
+}
+
+function placeResearchCards(dom: JSDOM, layout: ReadonlyMap<string, {top: number}>) {
+  const viewport = {width: dom.window.innerWidth, height: dom.window.innerHeight};
+  const candidates: SpotlightPreviewCandidate[] = [];
+  for (const card of dom.window.document.querySelectorAll<HTMLElement>('.research-repo')) {
+    const id = card.getAttribute('data-spotlight-id') ?? '';
+    const placed = layout.get(id);
+    const rect = placed ? {left: 24, top: placed.top, width: 160, height: 90} : {left: 0, top: 8000, width: 160, height: 90};
+    card.getBoundingClientRect = () => mediaBox(rect);
+    if (placed && rectIntersectsViewport(rect, viewport)) candidates.push({id, intersecting: true, distanceToCenter: viewportCenterDistance(rect, viewport)});
+  }
+  return candidates;
+}
+
+async function settleResearchViewport(dom: JSDOM) {
+  await act(async () => {
+    dom.window.dispatchEvent(new dom.window.Event('scroll'));
+    for (let step = 0; step < 8; step += 1) await new Promise(resolve => setTimeout(resolve, 0));
+  });
+}
+
+test('research covers stay still until a capped muted preview enters the viewport', async () => {
+  const calls: {url: string; referrerPolicy?: string}[] = [];
+  const previousFetch = globalThis.fetch;
+  const previousCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+  const previousRevoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+  let serial = 0;
+  Object.defineProperty(URL, 'createObjectURL', {configurable: true, writable: true, value: () => `blob:spotlight-${++serial}`});
+  Object.defineProperty(URL, 'revokeObjectURL', {configurable: true, writable: true, value: () => {}});
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({url: String(input), referrerPolicy: init?.referrerPolicy});
+    return new Response(new Uint8Array([1, 2, 3]), {status: 200, headers: {'Content-Type': 'video/mp4'}});
+  }) as typeof fetch;
+  try {
+    await withResearchPage(async dom => {
+      Object.defineProperty(dom.window, 'innerWidth', {configurable: true, value: 1280});
+      Object.defineProperty(dom.window, 'innerHeight', {configurable: true, value: 800});
+      const proto = dom.window.HTMLMediaElement.prototype;
+      proto.play = function play() { return Promise.resolve(); };
+      proto.pause = function pause() {};
+      proto.load = function load() {};
+      assert.equal(dom.window.document.querySelector('.research-repo video'), null);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 123);
+      const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.research-repo')];
+      const visible = cards.slice(0, 8).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 20 + index * 70}] as const);
+      const candidates = placeResearchCards(dom, new Map(visible));
+      await settleResearchViewport(dom);
+      const expected = selectSpotlightPreviews(candidates);
+      assert.equal(expected.length, SPOTLIGHT_PREVIEW_CAP);
+      const videos = [...dom.window.document.querySelectorAll('.research-repo video')];
+      assert.equal(videos.length, SPOTLIGHT_PREVIEW_CAP);
+      for (const id of expected) {
+        const card = dom.window.document.querySelector(`[data-research-repo][data-spotlight-id="${id}"]`)!;
+        const video = card.querySelector('video')!;
+        const item = researchExampleItem(fableResearchRepos.find(repo => researchExampleItem(repo)?.id === id)!)!;
+        assert.match(video.getAttribute('src') || '', /^blob:spotlight-/);
+        assert.equal(video.muted, true);
+        assert.equal(video.loop, true);
+        assert.equal(video.hasAttribute('playsinline'), true);
+        assert.equal(video.hasAttribute('autoplay'), false);
+        assert.equal(video.hasAttribute('controls'), false);
+        assert.equal(video.getAttribute('referrerpolicy'), 'no-referrer');
+        assert.equal(video.getAttribute('poster'), `/spotlight/fable-5-2/${id}.webp`);
+        assert.equal(card.querySelector('img')?.getAttribute('src'), spotlightStill(item, path => `/${path}`));
+        assert.equal(calls.some(call => call.url === item.video_url && call.referrerPolicy === 'no-referrer'), true);
+      }
+      assert.equal(calls.filter(call => call.url.startsWith('https://video.twimg.com/')).length, SPOTLIGHT_PREVIEW_CAP);
+      placeResearchCards(dom, new Map());
+      await settleResearchViewport(dom);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo video').length, 0);
+      const reopened = cards.slice(0, 2).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 40 + index * 80}] as const);
+      placeResearchCards(dom, new Map(reopened));
+      await settleResearchViewport(dom);
+      const cover = dom.window.document.querySelector<HTMLButtonElement>('.research-media button.art-link')!;
+      const openedId = cover.closest('.research-repo')?.getAttribute('data-spotlight-id');
+      await act(async () => {cover.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));});
+      const dialog = dom.window.document.querySelector('[role="dialog"]')!;
+      assert.equal(dialog.getAttribute('data-frame'), spotlightFrame(researchExampleItem(fableResearchRepos.find(repo => researchExampleItem(repo)?.id === openedId)!)!));
+      const modalVideo = dialog.querySelector('video')!;
+      assert.equal(modalVideo.hasAttribute('controls'), true);
+      assert.equal(modalVideo.hasAttribute('loop'), false);
+      assert.equal(modalVideo.muted, true);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo video').length, 0, 'opening the viewer releases card previews');
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 123);
+    });
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousCreate) Object.defineProperty(URL, 'createObjectURL', previousCreate);
+    else delete (URL as {createObjectURL?: unknown}).createObjectURL;
+    if (previousRevoke) Object.defineProperty(URL, 'revokeObjectURL', previousRevoke);
+    else delete (URL as {revokeObjectURL?: unknown}).revokeObjectURL;
+  }
 });

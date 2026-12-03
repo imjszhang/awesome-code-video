@@ -1,5 +1,5 @@
 import research from '../../data/fable-52-research-repos.json';
-import {FABLE_SPOTLIGHT_PATH} from './fableSpotlight';
+import {fableSpotlight, FABLE_SPOTLIGHT_PATH, type FableSpotlightItem} from './fableSpotlight';
 
 /**
  * GitHub projects shared or cited in public Fable 5.2 posts.
@@ -168,6 +168,28 @@ function githubSlug(value: string): string | null {
     if (!owner || !name) return null;
     return `${owner}/${name}`.toLowerCase();
   } catch { return null; }
+}
+
+const galleryById = new Map(fableSpotlight.items.map(item => [item.id, item]));
+
+/** Numeric status id for the example post. Other citing posts stay text links. */
+export function researchExampleId(repo: Pick<FableResearchRepo, 'example_post' | 'posts'>): string | null {
+  const match = repo.example_post.match(/\/status\/(\d+)/);
+  if (match) return match[1];
+  return repo.posts.find(post => post.url === repo.example_post)?.id ?? null;
+}
+
+/**
+ * Official gallery record for the example post.
+ * Cards use its still and video only. Post text stays off the card.
+ */
+export function researchGalleryItem(id: string): FableSpotlightItem | null {
+  return galleryById.get(id) ?? null;
+}
+
+export function researchExampleItem(repo: Pick<FableResearchRepo, 'example_post' | 'posts'>): FableSpotlightItem | null {
+  const id = researchExampleId(repo);
+  return id ? researchGalleryItem(id) : null;
 }
 
 /** Public curated project for this repository, when one already has a project page. */
