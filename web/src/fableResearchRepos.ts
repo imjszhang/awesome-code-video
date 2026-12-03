@@ -1,5 +1,6 @@
 import research from '../../data/fable-52-research-repos.json';
 import metricsFile from '../../data/fable-52-research-post-metrics.json';
+import classificationFile from '../../data/fable-52-research-classification.json';
 import {fableSpotlight, FABLE_SPOTLIGHT_PATH, type FableSpotlightItem} from './fableSpotlight';
 
 /**
@@ -82,7 +83,8 @@ export function researchRepositoryLink(repo: Pick<FableResearchRepo, 'repo' | 'r
   let label = repo.repo;
   try {
     const url = new URL(href);
-    label = `${url.hostname}${url.pathname.replace(/\.git$/, '').replace(/\/$/, '')}`;
+    const parts = url.pathname.replace(/\.git$/, '').split('/').filter(Boolean);
+    label = parts.length >= 2 ? parts.slice(-2).join('/') : `${url.hostname}${url.pathname.replace(/\/$/, '')}`;
   } catch { /* Keep the recorded label. */ }
   return {href, label, kind: 'cited'};
 }
@@ -220,14 +222,163 @@ type ResearchMetricsRecord = {
   missing_ids: string[];
 };
 
+type ResearchMetricsPost = {id: string; metrics: {view_count: number; like_count: number}};
+
 type ResearchMetricsFile = {
   metadata: {fetched_at_shanghai: string};
+  posts: ResearchMetricsPost[];
   repos: ResearchMetricsRecord[];
 };
 
 /** Public X snapshot for this page only. Not a curated catalog entry. */
 export const fableResearchMetrics = metricsFile as ResearchMetricsFile;
-const metricsByRepo = new Map(fableResearchMetrics.repos.map(record => [record.repo, record]));
+const metricsPostById = new Map(fableResearchMetrics.posts.map(post => [post.id, post]));
+
+type ResearchClassRow = {
+  repo: string;
+  repo_url: string;
+  example_post?: {id: string; url: string};
+  category: string;
+  category_label: string;
+  tags: string[];
+};
+
+type ResearchClassificationFile = {
+  vocabulary_version: string;
+  vocabulary: {categories: {slug: string; label: string}[]; tags: string[]};
+  repos: ResearchClassRow[];
+};
+
+/** Locked categories for this page only. Internal notes stay off the cards. */
+export const fableResearchClassification = classificationFile as ResearchClassificationFile;
+const classByRepo = new Map(fableResearchClassification.repos.map(row => [row.repo, row]));
+
+const researchTagLabels: Record<string, string> = {
+  threejs: 'Three.js',
+  blender: 'Blender',
+  html: 'HTML',
+  python: 'Python',
+  webgl: 'WebGL',
+  webgpu: 'WebGPU',
+  remotion: 'Remotion',
+  svg: 'SVG',
+  space: 'Space',
+  underwater: 'Underwater',
+  city: 'City',
+  nature: 'Nature',
+  interior: 'Interior',
+  vehicle: 'Vehicle',
+  robot: 'Robot',
+  typography: 'Typography',
+  map: 'Map',
+  music: 'Music',
+  interactive: 'Interactive',
+  realtime: 'Realtime',
+  'single-file': 'Single file',
+  'public-prompt': 'Public prompt',
+};
+
+export function researchTagLabel(slug: string): string {
+  return researchTagLabels[slug] ?? slug;
+}
+
+export function researchCategories() {
+  return fableResearchClassification.vocabulary.categories;
+}
+
+function repoIdentity(repo: {repo: string; repo_url: string}): string {
+  for (const value of [repo.repo_url, repo.repo]) {
+    try {
+      const url = new URL(value);
+      if (url.hostname.toLowerCase() === 'github.com') {
+        const [owner, name] = url.pathname.split('/').filter(Boolean);
+        if (owner && name) return `github:${owner}/${name}`.toLowerCase();
+      }
+    } catch { /* A owner/name string is handled below. */ }
+  }
+  if (/^[^/\s]+\/[^/\s]+$/.test(repo.repo)) return `github:${repo.repo.toLowerCase()}`;
+  return `raw:${repo.repo}`;
+}
+
+function classRowFor(repo: {repo: string; repo_url: string}): ResearchClassRow | undefined {
+  return classByRepo.get(repo.repo) ?? fableResearchClassification.repos.find(row => repoIdentity(row) === repoIdentity(repo));
+}
+
+function mergedAuthorShared(posts: readonly FableResearchPost[]): FableResearchRepo['author_shared'] {
+  if (posts.every(post => post.repo_author_shared)) return 'author_shared';
+  if (posts.some(post => post.repo_author_shared)) return 'mixed';
+  return 'mentioned_only';
+}
+
+/** One card per GitHub repository. Case-variant rows keep every citing post. */
+export function researchDisplayRepos(repos: readonly FableResearchRepo[] = fableResearchRepos): FableResearchRepo[] {
+  const groups = new Map<string, FableResearchRepo[]>();
+  for (const repo of repos) {
+    const key = repoIdentity(repo);
+    const list = groups.get(key) ?? [];
+    list.push(repo);
+    groups.set(key, list);
+  }
+  return [...groups.values()].map(group => {
+    const canonical = group.find(repo => classByRepo.has(repo.repo)) ?? group[0];
+    const info = classRowFor(canonical) ?? classRowFor(group[0]);
+    if (group.length === 1 && info) return {...canonical, repo: info.repo, repo_url: info.repo_url, example_post: info.example_post?.url ?? canonical.example_post};
+    const seen = new Set<string>();
+    const posts: FableResearchPost[] = [];
+    const exampleId = info?.example_post?.id;
+    const ordered = [...group].sort((a, b) => Number(b.repo === info?.repo) - Number(a.repo === info?.repo));
+    const example = ordered.flatMap(repo => repo.posts).find(post => post.id === exampleId);
+    if (example) { posts.push(example); seen.add(example.id); }
+    for (const post of ordered.flatMap(repo => repo.posts)) {
+      if (seen.has(post.id)) continue;
+      seen.add(post.id);
+      posts.push(post);
+    }
+    return {
+      ...canonical,
+      repo: info?.repo ?? canonical.repo,
+      repo_url: info?.repo_url ?? canonical.repo_url,
+      example_post: info?.example_post?.url ?? canonical.example_post,
+      posts,
+      post_count: posts.length,
+      authors: [...new Set(ordered.flatMap(repo => repo.authors))],
+      author_shared: mergedAuthorShared(posts),
+      cited_urls: [...new Set(ordered.flatMap(repo => repo.cited_urls))],
+      subtree_urls: [...new Set(ordered.flatMap(repo => repo.subtree_urls))],
+    };
+  });
+}
+
+export type ResearchClassification = {category: string; category_label: string; tags: string[]};
+
+export function researchClassification(repo: Pick<FableResearchRepo, 'repo' | 'repo_url'>): ResearchClassification {
+  const row = classRowFor(repo);
+  return {category: row?.category ?? '', category_label: row?.category_label ?? '', tags: row?.tags ?? []};
+}
+
+export function researchCategoryCounts(repos: readonly FableResearchRepo[] = researchDisplayRepos()) {
+  return researchCategories().map(category => ({
+    ...category,
+    count: repos.filter(repo => researchClassification(repo).category === category.slug).length,
+  }));
+}
+
+/** Tags with no repositories in the current category stay off the filter. */
+export function researchTagCounts(category = '', repos: readonly FableResearchRepo[] = researchDisplayRepos()) {
+  const scoped = repos.filter(repo => !category || researchClassification(repo).category === category);
+  const counts = new Map<string, number>();
+  for (const repo of scoped) for (const tag of researchClassification(repo).tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return fableResearchClassification.vocabulary.tags.flatMap(slug => {
+    const count = counts.get(slug) ?? 0;
+    return count > 0 ? [{slug, label: researchTagLabel(slug), count}] : [];
+  });
+}
+
+export function researchMatchesFilters(repo: FableResearchRepo, category = '', tags: readonly string[] = []): boolean {
+  const info = researchClassification(repo);
+  if (category && info.category !== category) return false;
+  return tags.every(tag => info.tags.includes(tag));
+}
 
 /** Visible note. Counts come from the snapshot, not a live API. */
 export const FABLE_RESEARCH_METRICS_NOTE = `Public original-post metrics are a snapshot from ${fableResearchMetrics.metadata.fetched_at_shanghai}, not a live API. Two repositories have no usable metrics and are listed at the end.`;
@@ -236,15 +387,18 @@ export type ResearchCardMetrics =
   | {available: false}
   | {available: true; views: number; likes: number; unavailablePosts: number};
 
-/** Missing example posts stay unavailable. They are not measured zeros. */
-export function researchCardMetrics(repo: Pick<FableResearchRepo, 'repo'>): ResearchCardMetrics {
-  const record = metricsByRepo.get(repo.repo);
-  if (!record || record.fetched_post_count < 1) return {available: false};
+/** Missing posts stay unavailable. They are not measured zeros. */
+export function researchCardMetrics(repo: Pick<FableResearchRepo, 'posts'>): ResearchCardMetrics {
+  const fetched = repo.posts.flatMap(post => {
+    const record = metricsPostById.get(post.id);
+    return record ? [record] : [];
+  });
+  if (!fetched.length) return {available: false};
   return {
     available: true,
-    views: record.totals.view_count,
-    likes: record.totals.like_count,
-    unavailablePosts: record.missing_ids.length,
+    views: fetched.reduce((sum, post) => sum + post.metrics.view_count, 0),
+    likes: fetched.reduce((sum, post) => sum + post.metrics.like_count, 0),
+    unavailablePosts: repo.posts.length - fetched.length,
   };
 }
 
@@ -256,7 +410,7 @@ export function formatResearchCount(value: number): string {
  * Views, then likes, then citing-post count, then repository name.
  * Repositories with no fetched posts stay at the end.
  */
-export function researchReposByMetrics(repos: readonly FableResearchRepo[] = fableResearchRepos): FableResearchRepo[] {
+export function researchReposByMetrics(repos: readonly FableResearchRepo[] = researchDisplayRepos()): FableResearchRepo[] {
   return [...repos].sort((a, b) => {
     const left = researchCardMetrics(a);
     const right = researchCardMetrics(b);

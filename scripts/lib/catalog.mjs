@@ -132,6 +132,8 @@ export async function loadCatalog(root) {
   // repositories cited by those posts. Do not load it into the catalog.
   // data/fable-52-research-post-metrics.json is public X metrics for that
   // research page only. Do not load it into the catalog.
+  // data/fable-52-research-classification.json is the locked category and
+  // tag list for that page. Do not load it into the catalog.
   const files = { projects: 'data/projects.json', resources: 'data/resources.json', evidence: 'data/evidence.json', candidates: 'research/candidates.json' };
   const catalog = {};
   await Promise.all(Object.entries(files).map(async ([key, file]) => {

@@ -7,7 +7,7 @@ import {JSDOM} from 'jsdom';
 import {renderToString} from 'react-dom/server';
 import {App} from '../web/src/App';
 import {FABLE_SPOTLIGHT_PATH, fableSpotlightItems, spotlightFrame, spotlightStill} from '../web/src/fableSpotlight';
-import {FABLE_RESEARCH_METRICS_NOTE, FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchRepos, formatResearchCount, researchAttribution, researchAttributionCounts, researchCardMetrics, researchExampleItem, researchLicense, researchPostLinks, researchReposByMetrics, researchRepositoryLink, researchSubtreeLinks} from '../web/src/fableResearchRepos';
+import {FABLE_RESEARCH_METRICS_NOTE, FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchClassification, fableResearchRepos, formatResearchCount, researchAttribution, researchAttributionCounts, researchCardMetrics, researchCategoryCounts, researchClassification, researchDisplayRepos, researchExampleItem, researchLicense, researchMatchesFilters, researchPostLinks, researchReposByMetrics, researchRepositoryLink, researchSubtreeLinks, researchTagCounts} from '../web/src/fableResearchRepos';
 import {allPaths, kindCount, pageMeta, projects, resources, routeForPath} from '../web/src/model';
 import {pageSeoHead} from '../web/src/seo';
 import {SPOTLIGHT_PREVIEW_CAP, rectIntersectsViewport, selectSpotlightPreviews, viewportCenterDistance, type SpotlightPreviewCandidate} from '../web/src/spotlightPreview';
@@ -26,6 +26,8 @@ function card(html: string, repo: string) {
 test('research repos stay isolated from the curated catalog files', () => {
   assert.equal(fableResearch.unique_repo_count, 123);
   assert.equal(fableResearchRepos.length, 123);
+  assert.equal(researchDisplayRepos().length, 122);
+  assert.equal(fableResearchClassification.vocabulary_version, 'pm-v1-locked-2026-12-03');
   assert.equal(fableResearch.citing_post_count, 160);
   assert.equal(fableResearch.source_gallery_posts, 3207);
   assert.equal(fableResearch.ledger_updated_at_shanghai, '2026-12-03 02:06');
@@ -40,6 +42,10 @@ test('research repos stay isolated from the curated catalog files', () => {
   assert.equal(catalogText.includes('fable-52-research-post-metrics'), false);
   assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-repos.json'), true);
   assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-post-metrics.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-classification.json'), true);
+  assert.equal(catalogText.includes('fable-52-research-classification'), false);
+  assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-classification'), false);
+  assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-classification'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-repos'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-post-metrics'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-repos'), false);
@@ -80,7 +86,9 @@ test('research page lists every repository without prompt text or curated-index 
   const html = renderToString(React.createElement(App, {path: `/${FABLE_RESEARCH_PROJECTS_PATH}`}));
   assert.match(html, /<h1>Projects found in these posts<\/h1>/);
   assert.match(html, /GitHub projects shared or cited in public Fable 5\.2 posts\. Research findings from the official gallery; not yet in the curated main index\. Licenses are mostly still unreviewed\. This is not a local render test\./);
-  assert.match(html, /113 author-shared, 5 mixed, 5 mentioned only/);
+  const attribution = researchAttributionCounts(researchDisplayRepos());
+  assert.deepEqual(attribution, {author_shared: 112, mixed: 5, mentioned_only: 5});
+  assert.match(html, /112 author-shared, 5 mixed, 5 mentioned only/);
   assert.match(html, /Mentioned only means a post cited the repository\. It does not mean the repo author shared it\./);
   assert.match(html, /Ledger updated 2026-12-03 02:06 \(Asia\/Shanghai\)\. Exported 2026-12-03 16:21\./);
   assert.match(html, /Public original-post metrics are a snapshot from 2026-12-03 19:58 \(Asia\/Shanghai\), not a live API\. Two repositories have no usable metrics and are listed at the end\./);
@@ -92,7 +100,10 @@ test('research page lists every repository without prompt text or curated-index 
   assert.doesNotMatch(html, /video\.twimg\.com|pbs\.twimg\.com|class="spotlight-open"/);
   assert.doesNotMatch(html, /github\.com\/[^"']+\.(?:png|jpe?g|webp|gif)/i);
   const cards = [...html.matchAll(/data-research-repo="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(cards.length, 123);
+  assert.match(html, /122 unique repositories cited across 160 posts/);
+  assert.equal(cards.length, 122);
+  assert.equal(cards.filter(repo => repo.toLowerCase() === 'noniv/abyssal-garden').length, 1);
+  assert.equal(cards.includes('noniv/abyssal-garden'), false);
   const ordered = researchReposByMetrics();
   assert.deepEqual(cards, ordered.map(repo => repo.repo));
   assert.deepEqual(cards.slice(0, 10), [
@@ -108,9 +119,32 @@ test('research page lists every repository without prompt text or curated-index 
     'kociden/sakurai-skill',
   ]);
   assert.deepEqual(cards.slice(-2), ['emollick/ai-portals', 'tanskeran/starship-deck']);
+  assert.deepEqual(researchCategoryCounts().map(item => [item.slug, item.count]), [
+    ['worlds', 22], ['characters', 3], ['interfaces', 10], ['motion-graphics', 6], ['games', 33], ['simulations', 10], ['stories', 9], ['tools', 27], ['other', 2],
+  ]);
+  assert.match(html, /data-research-category="games"[^>]*>Games &amp; playable(?:<!-- -->)? <span>33<\/span>/);
+  assert.match(html, /data-research-category="tools"[^>]*>Tools &amp; kits(?:<!-- -->)? <span>27<\/span>/);
+  assert.match(html, /data-research-category="characters"[^>]*>Characters &amp; creatures(?:<!-- -->)? <span>3<\/span>/);
+  assert.match(html, /data-research-category="other"[^>]*>Other(?:<!-- -->)? <span>2<\/span>/);
+  assert.match(html, /aria-pressed="true"[^>]*>All <span>122<\/span>/);
+  const offeredTags = [...html.matchAll(/data-research-tag="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(offeredTags, researchTagCounts().map(item => item.slug));
+  assert.equal(offeredTags.includes('webgpu'), false);
+  assert.equal(offeredTags.includes('remotion'), false);
+  assert.equal(offeredTags.includes('svg'), false);
+  assert.doesNotMatch(html, /pm_override|data-confidence|doubts/);
+  const tools = researchDisplayRepos().filter(repo => researchMatchesFilters(repo, 'tools', ['blender', 'robot']));
+  assert.equal(tools.some(repo => repo.repo === 'apekshik/anymachine'), true);
+  assert.equal(tools.some(repo => repo.repo === 'voyager-so/vork'), false);
+  for (const repo of researchDisplayRepos()) {
+    const locked = fableResearchClassification.repos.find(row => row.repo === repo.repo);
+    assert.ok(locked, repo.repo);
+    assert.equal(researchClassification(repo).category, locked.category);
+    assert.deepEqual([...researchClassification(repo).tags], [...locked.tags]);
+  }
   let portraits = 0;
   let squares = 0;
-  for (const repo of fableResearchRepos) {
+  for (const repo of researchDisplayRepos()) {
     const example = researchExampleItem(repo);
     assert.ok(example, repo.repo);
     const frame = spotlightFrame(example);
@@ -132,6 +166,9 @@ test('research page lists every repository without prompt text or curated-index 
     const posts = researchPostLinks(repo);
     assert.equal(posts[0]?.example, true);
     assert.match(piece, new RegExp(`href="${posts[0].url}"`));
+    assert.match(piece, new RegExp(`data-category="${researchClassification(repo).category}"`));
+    assert.match(piece, new RegExp(researchClassification(repo).category_label.replace(/&/g, '&amp;')));
+    assert.deepEqual([...piece.matchAll(/data-tag="([^"]+)"/g)].map(match => match[1]), researchClassification(repo).tags);
     assert.match(piece, new RegExp(`Example post by @${posts[0].author}`));
     if (repo.post_count > 1) assert.match(piece, new RegExp(`Cited in ${repo.post_count} posts`));
     else assert.doesNotMatch(piece, /Cited in 1 post/);
@@ -170,12 +207,14 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(vork, /href="https:\/\/github\.com\/voyager-so\/vork"/);
   assert.match(vork, /<b>Unreviewed<\/b>/);
   assert.doesNotMatch(vork, /Also in the curated catalog|Recorded status/);
-  const fogon = fableResearchRepos.find(repo => repo.repo.includes('git.fogon.gg'));
+  const fogon = researchDisplayRepos().find(repo => repo.repo.includes('git.fogon.gg'));
   assert.ok(fogon);
   const fogonCard = card(html, fogon.repo);
+  assert.equal(fogon.repo_url, 'https://git.fogon.gg/mormon/weapons.git');
   assert.match(fogonCard, /href="https:\/\/git\.fogon\.gg\/mormon\/weapons\.git"/);
-  assert.match(fogonCard, /does not include a canonical github\.com address/);
-  assert.doesNotMatch(fogonCard, /github\.com\/https/);
+  assert.match(fogonCard, /mormon\/weapons/);
+  assert.match(fogonCard, /data-category="other"/);
+  assert.doesNotMatch(fogonCard, /github\.com/);
   const subtree = card(html, 'BubbleBrainBB/awesome-fable-5.2');
   assert.match(subtree, /href="https:\/\/github\.com\/BubbleBrainBB\/awesome-fable-5\.2"/);
   assert.match(subtree, /href="https:\/\/github\.com\/BubbleBrainBB\/awesome-fable-5\.2\/tree\/main\/mountain-hike"/);
@@ -186,15 +225,23 @@ test('research page lists every repository without prompt text or curated-index 
   assert.equal(squares, 6);
   assert.equal(researchAttribution(fableResearchRepos.find(repo => repo.author_shared === 'mentioned_only')!).kicker, 'Mentioned only');
   const garden = card(html, 'Noniv/abyssal-garden');
-  assert.match(garden, /Cited in 7 posts/);
+  assert.match(garden, /Cited in 8 posts/);
+  assert.match(garden, /href="https:\/\/x\.com\/AINoSleep\/status\/2121650617911533666"/);
+  assert.match(garden, /data-category="worlds"/);
   assert.equal([...garden.matchAll(/<img\b/g)].length, 1);
   assert.match(card(html, 'Philmist/oto-wo-miru'), /src="\/spotlight\/fable-5-2\/2122118751797887406\.webp"/);
   assert.match(card(html, 'ethanplusai/caddi'), /src="\/spotlight\/fable-5-2\/2123134630366785818\.webp"/);
   assert.match(card(html, 'voyager-so/vork'), /src="\/spotlight\/fable-5-2\/2121015959662317758\.webp"/);
   assert.match(card(html, 'voyager-so/vork'), /823,038 views/);
   assert.match(card(html, 'voyager-so/vork'), /5,668 likes/);
+  assert.match(card(html, 'voyager-so/vork'), /data-category="tools"/);
+  assert.match(card(html, 'voyager-so/vork'), /Tools &amp; kits/);
   assert.doesNotMatch(card(html, 'voyager-so/vork'), /Also in the curated catalog/);
-  assert.match(card(html, 'Noniv/abyssal-garden'), /722,679 views/);
+  const gardenMetrics = researchCardMetrics(researchDisplayRepos().find(repo => repo.repo === 'Noniv/abyssal-garden')!);
+  assert.equal(gardenMetrics.available && gardenMetrics.views, 722910);
+  assert.equal(gardenMetrics.available && gardenMetrics.likes, 10121);
+  assert.equal(gardenMetrics.available && gardenMetrics.unavailablePosts, 1);
+  assert.match(card(html, 'Noniv/abyssal-garden'), /722,910 views/);
   assert.match(card(html, 'Noniv/abyssal-garden'), /1 post unavailable/);
   const posters = JSON.parse(read('data/fable-52-posters.json')) as {id: string; source_url: string; poster_sha256: string; still_note?: string}[];
   const replaced = {
@@ -241,7 +288,7 @@ test('spotlight and homepage keep the film list and the curated counts', () => {
   const section = home.slice(spotlightStart, spotlightEnd);
   assert.match(section, new RegExp(`All ${fableSpotlightItems().length} posts`));
   assert.match(section, new RegExp(`href="/${FABLE_RESEARCH_PROJECTS_PATH}"`));
-  assert.match(section, /123 projects found in these posts/);
+  assert.match(section, /122 projects found in these posts/);
   assert.equal([...section.matchAll(/data-spotlight-id="/g)].length, 24);
   assert.doesNotMatch(section, /data-research-repo=/);
   const nav = home.slice(home.indexOf('id="site-navigation"'), home.indexOf('</nav>', home.indexOf('id="site-navigation"')));
@@ -250,7 +297,7 @@ test('spotlight and homepage keep the film list and the curated counts', () => {
   assert.equal([...films.matchAll(/data-spotlight-id="/g)].length, 3207);
   assert.match(films, /3207 public posts, newest first/);
   assert.match(films, new RegExp(`href="/${FABLE_RESEARCH_PROJECTS_PATH}"`));
-  assert.match(films, /123 projects found in these posts/);
+  assert.match(films, /122 projects found in these posts/);
   assert.doesNotMatch(films, /data-research-repo=/);
   const index = renderToString(React.createElement(App, {path: '/projects/'}));
   assert.equal([...index.matchAll(/class="project-row"/g)].length, 54);
@@ -324,7 +371,7 @@ test('research covers stay still until a capped muted preview enters the viewpor
       proto.pause = function pause() {};
       proto.load = function load() {};
       assert.equal(dom.window.document.querySelector('.research-repo video'), null);
-      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 123);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 122);
       const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.research-repo')];
       const visible = cards.slice(0, 8).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 20 + index * 70}] as const);
       const candidates = placeResearchCards(dom, new Map(visible));
@@ -365,7 +412,7 @@ test('research covers stay still until a capped muted preview enters the viewpor
       assert.equal(modalVideo.hasAttribute('loop'), false);
       assert.equal(modalVideo.muted, true);
       assert.equal(dom.window.document.querySelectorAll('.research-repo video').length, 0, 'opening the viewer releases card previews');
-      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 123);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 122);
     });
   } finally {
     globalThis.fetch = previousFetch;

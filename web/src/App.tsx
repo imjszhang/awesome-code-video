@@ -5,7 +5,7 @@ import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacemen
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
-import {curatedProjectFor,fableResearch,fableResearchRepos,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchExampleItem,researchGalleryItem,researchLicense,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
+import {curatedProjectFor,fableResearch,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchCategoryCounts,researchClassification,researchDisplayRepos,researchExampleItem,researchGalleryItem,researchLicense,researchMatchesFilters,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,researchTagCounts,researchTagLabel,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
 import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
@@ -268,7 +268,7 @@ function FableSpotlightHome({href}:{href:(path?:string)=>string}){
    </div>
    <div className="featured-tools">
     <a href={href(FABLE_SPOTLIGHT_PATH)}>{`All ${fableSpotlightItems().length} posts `}<Arrow/></a>
-    <a className="fable-research-link" href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${fableResearchRepos.length} projects found in these posts `}<Arrow/></a>
+    <a className="fable-research-link" href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a>
    </div>
   </header>
   <SpotlightFrames items={items} href={href} heading="h3"/>
@@ -280,7 +280,7 @@ function FableSpotlightPage({href}:{href:(path?:string)=>string}){
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><span>{FABLE_SPOTLIGHT_HEADING}</span></nav>
   <Intro label={fableSpotlight.eyebrow} title={FABLE_SPOTLIGHT_HEADING} text={fableSpotlight.description}/>
-  <div className="page-actions"><a href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${fableResearchRepos.length} projects found in these posts `}<Arrow/></a></div>
+  <div className="page-actions"><a href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a></div>
   <section className="spotlight-index" aria-label={FABLE_SPOTLIGHT_HEADING}>
    <p className="spotlight-count">{`${items.length} public posts, newest first`}</p>
    <SpotlightFrames items={items} href={href} heading="h2"/>
@@ -297,10 +297,11 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
  const subtrees=researchSubtreeLinks(repo,link.href);
  const curated=curatedProjectFor(repo,projects);
  const metrics=researchCardMetrics(repo);
+ const classification=researchClassification(repo);
  const still=item?spotlightStill(item,href)||'':'';
  const frame=item?spotlightFrame(item):'landscape';
  const root=useCallback((node:HTMLElement|null)=>{if(item)bind(item.id,node);},[bind,item]);
- return <article ref={root} className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared} data-spotlight-id={item?.id} data-frame={frame}>
+ return <article ref={root} className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared} data-category={classification.category} data-spotlight-id={item?.id} data-frame={frame}>
   <div className="research-repo-layout">
    <div className="research-media" data-frame={frame}>
     <div className="art-frame">
@@ -312,9 +313,10 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
    </div>
    <div className="research-copy">
     <p className="research-kicker">{attribution.kicker}</p>
+    <p className="research-category">{classification.category_label}</p>
+    {classification.tags.length>0?<ul className="research-tags">{classification.tags.map(tag=><li key={tag} data-tag={tag}>{researchTagLabel(tag)}</li>)}</ul>:null}
     <h2><External href={link.href}>{link.label}</External></h2>
     {metrics.available?<p className="research-metrics"><span>{`${formatResearchCount(metrics.views)} views`}</span><span>{`${formatResearchCount(metrics.likes)} likes`}</span>{metrics.unavailablePosts>0?<span className="research-metrics-gap">{`${metrics.unavailablePosts} ${metrics.unavailablePosts===1?'post':'posts'} unavailable`}</span>:null}</p>:<p className="research-metrics">Metrics unavailable</p>}
-    {link.kind==='cited'?<p className="research-repository">Cited repository. The research record does not include a canonical github.com address.</p>:null}
     <p className="research-attribution">{attribution.detail}</p>
     <div className="research-posts">
      {repo.post_count>1?<p className="research-count">{`Cited in ${repo.post_count} posts`}</p>:null}
@@ -331,25 +333,54 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
 }
 
 function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
- const counts=researchAttributionCounts();
+ const display=researchDisplayRepos();
+ const counts=researchAttributionCounts(display);
+ const citingPosts=new Set(display.flatMap(repo=>repo.posts.map(post=>post.id))).size;
+ const [category,setCategory]=useState('');
+ const [tags,setTags]=useState<string[]>([]);
  const [openId,setOpenId]=useState<string|null>(null);
  const close=useCallback(()=>setOpenId(null),[]);
  const previews=useSpotlightPreviews(openId===null);
  const open=openId?researchGalleryItem(openId):null;
+ const tagOptions=researchTagCounts(category,display);
+ const visible=researchReposByMetrics(display.filter(repo=>researchMatchesFilters(repo,category,tags)));
+ function chooseCategory(next:string){
+  setCategory(next);
+  setTags(current=>current.filter(tag=>researchTagCounts(next,display).some(option=>option.slug===tag)));
+ }
+ function toggleTag(slug:string){
+  setTags(current=>current.includes(slug)?current.filter(tag=>tag!==slug):[...current,slug]);
+ }
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><a href={href(FABLE_SPOTLIGHT_PATH)}>{FABLE_SPOTLIGHT_HEADING}</a><span>/</span><span>{FABLE_RESEARCH_PROJECTS_HEADING}</span></nav>
   <Intro label="Fable 5.2 research" title={FABLE_RESEARCH_PROJECTS_HEADING} text={FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION}/>
   <section className="research-repos" aria-label={FABLE_RESEARCH_PROJECTS_HEADING}>
    <div className="research-summary">
-    <p>{`${fableResearchRepos.length} repositories cited across ${fableResearch.citing_post_count} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
+    <p>{`${display.length} unique repositories cited across ${citingPosts} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
     <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
     <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
     <p>{FABLE_RESEARCH_METRICS_NOTE}</p>
    </div>
+   <div className="research-filters">
+    <div className="research-filter" role="group" aria-label="Category">
+     <p>Category</p>
+     <div className="research-filter-row">
+      <button type="button" data-research-category="" aria-pressed={category===''} onClick={()=>chooseCategory('')}>All <span>{display.length}</span></button>
+      {researchCategoryCounts(display).map(item=><button key={item.slug} type="button" data-research-category={item.slug} aria-pressed={category===item.slug} onClick={()=>chooseCategory(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+     </div>
+    </div>
+    <div className="research-filter" role="group" aria-label="Tags">
+     <p>Tags</p>
+     <p className="research-filter-note">Selected tags all have to match.</p>
+     <div className="research-filter-row">
+      {tagOptions.map(item=><button key={item.slug} type="button" data-research-tag={item.slug} aria-pressed={tags.includes(item.slug)} onClick={()=>toggleTag(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+     </div>
+    </div>
+   </div>
    <div className="research-repo-list">
-    {researchReposByMetrics().map(repo=>{
+    {visible.map(repo=>{
      const item=researchExampleItem(repo);
-     return <ResearchRepoCard key={repo.example_post} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
+     return <ResearchRepoCard key={repo.repo} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
     })}
    </div>
   </section>
