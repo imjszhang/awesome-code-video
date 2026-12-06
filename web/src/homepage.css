@@ -134,7 +134,8 @@
 
 /* Featured: a contact sheet you can play. */
 .home-site .featured-gallery { margin-top: 72px; }
-.home-site .featured-tools { display: flex; align-items: center; gap: 24px; flex-shrink: 0; }
+.home-site .featured-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; flex-shrink: 0; }
+.home-site .featured-heading a.fable-research-link { color: var(--soft); white-space: normal; }
 .home-site .featured-steps { display: flex; gap: 8px; }
 .home-site .featured-steps button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--hair-strong); border-radius: 8px; background: transparent; color: var(--text); font: 17px/1 var(--display); transition: background .15s, border-color .15s; }
 .home-site .featured-steps button:hover { background: rgba(241, 238, 231, .07); border-color: rgba(241, 238, 231, .4); }
