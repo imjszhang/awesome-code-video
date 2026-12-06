@@ -58,6 +58,8 @@ export type FableSpotlightPoster = {
   source_sha256: string;
   poster: string;
   poster_sha256: string;
+  /** Present when a blank official thumb was replaced by a later frame of the same video. */
+  still_note?: string;
 };
 
 export const fableSpotlightPosters = posters as FableSpotlightPoster[];
