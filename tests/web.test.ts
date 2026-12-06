@@ -168,19 +168,19 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.deepEqual(tagFilterVocabulary.groups.map(group=>group.id),['stack','genre']);
  const tagged=resources.filter(resource=>resource.tags);
  const untagged=resources.filter(resource=>!resource.tags);
- assert.equal(tagged.length,215);
- assert.equal(untagged.length,98);
- assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,203);
- assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,21);
- assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,9);
+ assert.equal(tagged.length,231);
+ assert.equal(untagged.length,82);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,219);
+ assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,22);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,10);
  const open=filterResources();
  assert.equal(open.length,313);
  assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags));
  assert.deepEqual(tagFilterVocabulary.groups[0].options.map(option=>[option.value,option.count]),[
-  ['remotion',146],['hyperframes',45],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',1],['html',2],['python',2],['manim',1],
+  ['remotion',155],['hyperframes',51],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',2],['html',5],['python',3],['manim',1],
  ]);
  assert.deepEqual(tagFilterVocabulary.groups[1].options.map(option=>[option.value,option.count]),[
-  ['short-film',1],['game',2],['interactive',1],['explainer',17],['motion-graphics',2],
+  ['short-film',1],['game',2],['interactive',1],['explainer',17],['motion-graphics',3],
  ]);
  const offered=new Set(tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>option.value)));
  for(const rejected of ['source','method','fable-5-2','blender','unreal','unity','music-video','simulation'])assert.equal(offered.has(rejected),false,rejected);
