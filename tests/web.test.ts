@@ -8,8 +8,10 @@ import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type PreviewMe
 import resourceData from '../data/resources.json';
 import projectData from '../data/projects.json';
 import {isolationRule} from '../scripts/lib/public-display.mjs';
+import {RESOURCE_TAG_VALUES} from '../scripts/lib/catalog.mjs';
 import {CHART_TOTAL} from '../web/src/heroReel';
-import {allPaths,resources,projects,collections,filterResources,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
+import {FABLE_SPOTLIGHT_PATH,fableSpotlightHomeItems,fableSpotlightItems} from '../web/src/fableSpotlight';
+import {allPaths,resources,projects,collections,filterResources,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,kindNames,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterAllowlist,tagFilterVocabulary,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
 
 function renderGalleryCard(resource:Resource,base='/') {
  return renderToString(React.createElement(GalleryCard,{
@@ -99,6 +101,135 @@ test('every public resource and project has exactly one stable route',()=>{
  for(const r of resources){assert(paths.includes(`resources/${r.id}/`));assert.equal(routeForPath(`/resources/${r.id}/`).type,'resource');}
  assert.equal(coreCount,resources.filter(isCore).length);
  for(const c of collections)for(const id of c.ids)assert(resources.some(r=>r.id===id),`Unknown collection resource ${id}`);
+});
+test('library filters split films from scenes and read stored completeness fields',()=>{
+ assert.equal(resources.length,313);
+ assert.equal(projects.length,54);
+ assert.equal(coreCount,267);
+ assert.equal(kindCount('film'),37);
+ assert.equal(kindCount('scene'),105);
+ assert.equal(kindCount('film','scene'),142);
+ const grouped=kindGroups.flatMap(group=>group.kinds.map(kind=>kind.id));
+ assert.deepEqual(new Set(grouped),new Set(Object.keys(kindNames)));
+ assert.equal(new Set(grouped).size,grouped.length);
+ assert.deepEqual(kindGroups.find(group=>group.id==='core')!.kinds.map(kind=>kind.id),['film','scene','shot','preset','style']);
+ assert.deepEqual(kindGroups.find(group=>group.id==='reference')!.kinds.map(kind=>kind.id),['workflow','generative_prompt','framework','tool','collection']);
+ assert.equal(filterResources({kind:'film'}).length,37);
+ assert.equal(filterResources({kind:'scene'}).length,105);
+ assert.ok(filterResources({kind:'film'}).every(resource=>resource.kind==='film'));
+ assert.ok(filterResources({kind:'scene'}).every(resource=>resource.kind==='scene'));
+ for(const item of completenessFilters){
+  const matched=filterResources({[item.id]:'1'});
+  assert.equal(matched.length,resources.filter(resource=>matchesCompleteness(resource,item.id)).length,item.id);
+  assert.ok(matched.every(resource=>matchesCompleteness(resource,item.id)),item.id);
+ }
+ const prompted=filterResources({prompt:'1'});
+ assert.equal(prompted.length,kindCount('generative_prompt'));
+ assert.ok(prompted.every(resource=>resource.kind==='generative_prompt'&&matchesCompleteness(resource,'prompt')));
+ const filmsWithVideo=filterResources({kind:'film',video:'1'});
+ assert.equal(filmsWithVideo.length,resources.filter(resource=>resource.kind==='film'&&resource.preview?.kind==='video').length);
+ assert.equal(filterResources({package:'1'}).length,resources.length,'a missing project-package field does not filter');
+ assert.equal(projectPackageFilter.active,false);
+ assert.equal(tagFilterVocabulary.status,'ready');
+ const library=renderToString(React.createElement(App,{path:'/library/'}));
+ assert.ok(library.indexOf('kind-group-core')<library.indexOf('kind-group-reference'));
+ assert.match(library,/Films<span>37<\/span>/);
+ assert.match(library,/Scenes<span>105<\/span>/);
+ assert.match(library,/Map animation presets<span>6<\/span>/);
+ assert.match(library,/Shot recipes<span>73<\/span>/);
+ assert.match(library,/Visual styles<span>46<\/span>/);
+ assert.match(library,/Optional stack and genre tags\. Some resources have none\. Filtering does not change the catalog\./);
+ assert.match(library,/Stack and genre tags are optional, and some resources have none\. Filtering does not change the catalog itself\./);
+ assert.doesNotMatch(library,/Waiting for the controlled vocabulary/);
+ assert.doesNotMatch(library,/Tags stay off/);
+ assert.match(library,/No project-package field is stored/);
+ const tagField=library.slice(library.indexOf('<fieldset class="filter-tags"'),library.indexOf('</fieldset>',library.indexOf('<fieldset class="filter-tags"')));
+ assert.equal(tagField.includes('disabled'),false);
+ assert.match(library,/<input[^>]*disabled[^>]*aria-describedby="package-filter-note"/);
+ assert.doesNotMatch(library,/<option[^>]*>Film \(/);
+ assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,resources.length);
+ const about=renderToString(React.createElement(App,{path:'/about/'}));
+ assert.ok(about.indexOf('kind-group-copy-core')<about.indexOf('kind-group-copy-reference'));
+ assert.match(about,/These groups are not new catalog sections/);
+ assert.match(about,/The README still lists films and scenes together/);
+ const home=renderToString(React.createElement(App,{path:'/'})).replace(/<!--[\s\S]*?-->/g,'');
+ const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
+ assert.match(signal,/<b>313<\/b><span>curated resources<\/span>/);
+ assert.match(signal,/<b>142<\/b><span>films &amp; scenes<\/span>/);
+ assert.match(signal,/<b>54<\/b><span>source projects<\/span>/);
+ assert.doesNotMatch(signal,/<b>296<\/b>/);
+ assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
+ assert.match(home,/href="\/library\/\?kind=film">37 /);
+ assert.match(home,/href="\/library\/\?kind=scene">105 /);
+});
+test('library tag filters list used public stack and genre values only',()=>{
+ assert.deepEqual([...tagFilterAllowlist.stack],[...RESOURCE_TAG_VALUES.stack]);
+ assert.deepEqual([...tagFilterAllowlist.genre],[...RESOURCE_TAG_VALUES.genre]);
+ assert.deepEqual(tagFilterVocabulary.groups.map(group=>group.id),['stack','genre']);
+ const tagged=resources.filter(resource=>resource.tags);
+ const untagged=resources.filter(resource=>!resource.tags);
+ assert.equal(tagged.length,231);
+ assert.equal(untagged.length,82);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,219);
+ assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,22);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,10);
+ const open=filterResources();
+ assert.equal(open.length,313);
+ assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags));
+ assert.deepEqual(tagFilterVocabulary.groups[0].options.map(option=>[option.value,option.count]),[
+  ['remotion',155],['hyperframes',51],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',2],['html',5],['python',3],['manim',1],
+ ]);
+ assert.deepEqual(tagFilterVocabulary.groups[1].options.map(option=>[option.value,option.count]),[
+  ['short-film',1],['game',2],['interactive',1],['explainer',17],['motion-graphics',3],
+ ]);
+ const offered=new Set(tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>option.value)));
+ for(const rejected of ['source','method','fable-5-2','blender','unreal','unity','music-video','simulation'])assert.equal(offered.has(rejected),false,rejected);
+ const stackOr=filterResources({stack:'html,threejs'});
+ const stackUnion=new Set([...filterResources({stack:'html'}),...filterResources({stack:'threejs'})].map(resource=>resource.id));
+ assert.deepEqual(stackOr.map(resource=>resource.id).sort(),[...stackUnion].sort());
+ assert.ok(stackOr.some(resource=>resource.id==='huashu-motion'));
+ assert.ok(stackOr.some(resource=>resource.id==='edulab'));
+ assert.equal(stackOr.some(resource=>resource.id==='map-motion-globe-to-location'),false);
+ const genreOr=filterResources({genre:'explainer,game'});
+ assert.ok(genreOr.some(resource=>resource.id==='claude-quest'));
+ assert.ok(genreOr.some(resource=>resource.id==='butterfly-life'));
+ assert.equal(genreOr.some(resource=>resource.id==='gvp-modern-rural-healing'),false);
+ assert.deepEqual(genreOr.map(resource=>resource.id).sort(),[...new Set([...filterResources({genre:'game'}),...filterResources({genre:'explainer'})].map(resource=>resource.id))].sort());
+ const both=filterResources({stack:'hyperframes',genre:'explainer'});
+ assert.ok(both.every(resource=>resource.tags?.stack?.includes('hyperframes')&&resource.tags?.genre?.includes('explainer')));
+ assert.ok(both.some(resource=>resource.id==='paper-cut-five-layer-motion'));
+ assert.equal(both.some(resource=>resource.id==='butterfly-life'),false);
+ assert.equal(both.some(resource=>resource.id==='gvp-character-intro-mogra'),false);
+ const htmlExplainers=filterResources({stack:'html,threejs',genre:'explainer'});
+ assert.deepEqual(htmlExplainers.map(resource=>resource.id),['edulab']);
+ assert.deepEqual(filterResources({kind:'film',genre:'game'}).map(resource=>resource.id),['claude-quest']);
+ const filmsWithVideo=filterResources({kind:'film',genre:'game',video:'1'});
+ assert.deepEqual(filmsWithVideo.map(resource=>resource.id),filterResources({kind:'film',genre:'game'}).filter(resource=>matchesCompleteness(resource,'video')).map(resource=>resource.id));
+ const remotionFilms=filterResources({kind:'film',stack:'remotion',video:'1'});
+ assert.ok(remotionFilms.some(resource=>resource.id==='ink-press'));
+ assert.ok(remotionFilms.every(resource=>resource.kind==='film'&&resource.tags?.stack?.includes('remotion')&&matchesCompleteness(resource,'video')));
+ assert.deepEqual(filterResources({stack:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
+ assert.deepEqual(filterResources({stack:'source,method',genre:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
+ assert.deepEqual(filterResources({stack:'blender,unreal,unity',genre:'music-video,simulation'}).length,313);
+ assert.deepEqual(filterResources({stack:'remotion,fable-5-2'}).map(resource=>resource.id),filterResources({stack:'remotion'}).map(resource=>resource.id));
+ assert.equal(filterResources({package:'1',stack:'remotion'}).length,filterResources({stack:'remotion'}).length);
+ const library=renderToString(React.createElement(App,{path:'/library/'}));
+ const tagField=library.slice(library.indexOf('class="filter-tags"'),library.indexOf('What are you making?'));
+ const controls=[...tagField.matchAll(/name="(stack|genre)" value="([^"]+)"[\s\S]*?<span class="filter-count">(\d+)<\/span>/g)].map(match=>[match[1],match[2],Number(match[3])]);
+ assert.deepEqual(controls,tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>[group.id,option.value,option.count])));
+ assert.doesNotMatch(tagField,/fable-5-2|value="source"|value="method"|name="source"|name="method"|disabled/);
+ assert.doesNotMatch(library,/fable-5-2/);
+ const home=renderToString(React.createElement(App,{path:'/'}));
+ const spotlightStart=home.indexOf('class="fable-spotlight"');
+ const spotlightEnd=home.indexOf('id="featured"');
+ const teaser=home.slice(spotlightStart,spotlightEnd);
+ assert.equal([...teaser.matchAll(/data-spotlight-id="/g)].length,fableSpotlightHomeItems().length);
+ assert.doesNotMatch(teaser,/filter-tags|tag-group|name="stack"|name="genre"/);
+ assert.doesNotMatch(home,/class="filter-tags"/);
+ const spotlight=renderToString(React.createElement(App,{path:`/${FABLE_SPOTLIGHT_PATH}`}));
+ assert.equal([...spotlight.matchAll(/data-spotlight-id="/g)].length,fableSpotlightItems().length);
+ assert.doesNotMatch(spotlight,/class="filter-tags"|tag-group-|name="stack"|name="genre"/);
+ assert.match(spotlight,/public posts, newest first/);
 });
 test('search combines query, kind, project and use case filters',()=>{
  assert(filterResources({q:'watercolor'}).some(r=>r.id==='lemo-watercolor'));

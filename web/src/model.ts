@@ -32,6 +32,29 @@ export const resources: Resource[] = publicResourceData.map(readResource);
 export const evidence = evidenceData.filter(item => item.project_id !== isolatedProjectId);
 export const repo = 'https://github.com/imjszhang/awesome-code-video';
 export const kindNames: Record<string, string> = {film:'Film',scene:'Scene',preset:'Preset',shot:'Shot recipe',style:'Visual style',framework:'Framework',tool:'Motion design tool',workflow:'Workflow',collection:'Related list',generative_prompt:'Generative prompt'};
+/**
+ * Library navigation only. These groups are not catalog sections.
+ * Film and scene stay separate filters; the README still lists them together.
+ * Core is the primary weight. Reference and tools stay in the same index, lighter.
+ */
+export const kindGroups = [
+ {id:'core',name:'Reusable core',kinds:[
+  {id:'film',label:'Films'},
+  {id:'scene',label:'Scenes'},
+  {id:'shot',label:'Shot recipes'},
+  {id:'preset',label:'Map animation presets'},
+  {id:'style',label:'Visual styles'},
+ ]},
+ {id:'reference',name:'Reference and tools',kinds:[
+  {id:'workflow',label:'Workflows'},
+  {id:'generative_prompt',label:'Generative prompts'},
+  {id:'framework',label:'Frameworks'},
+  {id:'tool',label:'Motion tools'},
+  {id:'collection',label:'Related lists'},
+ ]},
+] as const;
+export type KindGroupId = (typeof kindGroups)[number]['id'];
+const coreKindIds = new Set<string>(kindGroups[0].kinds.map(kind => kind.id));
 export const kindGuides: Record<string, string> = {
  film:'An editable film project. Adapt its story, assets, scene code, and timing to your subject.',
  scene:'A self-contained scene or composition. Replace its content and integrate it into your film.',
@@ -113,7 +136,7 @@ export function homePreviewGroups(list: readonly Resource[] = resources) {
 export function homeGalleryItems(list: readonly Resource[] = resources): Resource[] {
  return homePreviewGroups(list).videos;
 }
-export const isCore = (r:Resource) => ['film','scene','preset','shot','style'].includes(r.kind);
+export const isCore = (r:Resource) => coreKindIds.has(r.kind);
 export const coreCount = resources.filter(isCore).length;
 export const projectFor = (r:Resource) => projects.find(p=>p.id===r.project_id)!;
 export const collectionsFor = (r:Resource) => collections.filter(c=>c.ids.includes(r.id));
@@ -137,10 +160,95 @@ export function resourceMeta(r:Resource) {
 }
 const index = new MiniSearch({fields:['name','description','project','topics'],storeFields:['id'],searchOptions:{prefix:true,fuzzy:0.15,boost:{name:3,topics:2}}});
 index.addAll(resources.map(r=>({...r,project:projectFor(r).name,topics:collectionsFor(r).map(c=>c.name).join(' ')})));
-export function filterResources({q='',kind='',project='',use='',sort='curated'}:Record<string,string>) {
+function recordedText(resource: Resource, key: 'prompt' | 'license'): string {
+ const value = (resource as {prompt?: unknown; license?: unknown})[key];
+ return typeof value === 'string' ? value.trim() : '';
+}
+/** Completeness filters read stored fields. They do not add catalog kinds or entries. */
+export const completenessFilters = [
+ {id:'video',name:'Video preview',note:'preview.kind is video: a direct video file, not an embed or image.'},
+ {id:'prompt',name:'Prompts',note:'The resource stores a nonempty prompt string.'},
+ {id:'license',name:'License',note:'A nonempty license on the resource or on preview.license.'},
+ {id:'redistributable',name:'Redistributable preview',note:'preview.redistributable is true.'},
+] as const;
+export type CompletenessFilterId = (typeof completenessFilters)[number]['id'];
+/**
+ * No resource field records a project package. Descriptions sometimes say so in prose.
+ * That text is not a filter, and this control stays inactive.
+ */
+export const projectPackageFilter = {
+ id:'package',
+ name:'Project package',
+ active:false as const,
+ reason:'No project-package field is stored. Mentioning a package in a description does not filter the index.',
+};
+/**
+ * Display filter for optional catalog tags. The allowlist is the catalog:check
+ * vocabulary: stack and genre only. source, method, and fable-5-2 are rejected.
+ * Options are values that appear on public Library resources. Filtering does not
+ * change catalog membership.
+ */
+export const tagFilterAllowlist = {
+ stack:['remotion','hyperframes','motion-canvas','revideo','theatre-js','blender','unreal','unity','threejs','html','python','manim'],
+ genre:['short-film','game','interactive','explainer','music-video','motion-graphics','simulation'],
+} as const;
+export type TagFilterGroup = keyof typeof tagFilterAllowlist;
+const rejectedTagValues = new Set(['source','method','fable-5-2']);
+export type TagFilterOption = {value:string; count:number};
+export type TagFilterVocabulary = {status:'ready'; groups:readonly {id:TagFilterGroup; label:string; options:readonly TagFilterOption[]}[]};
+function tagList(resource: Resource, group: TagFilterGroup): string[] {
+ const tags = (resource as {tags?: unknown}).tags;
+ if (!tags || typeof tags !== 'object' || Array.isArray(tags)) return [];
+ const values = (tags as Record<string, unknown>)[group];
+ if (!Array.isArray(values)) return [];
+ const allowed = new Set<string>(tagFilterAllowlist[group]);
+ return values.filter((value): value is string => typeof value === 'string' && !rejectedTagValues.has(value) && allowed.has(value));
+}
+const tagFilterGroups: readonly {id:TagFilterGroup; label:string}[] = [{id:'stack',label:'Stack'},{id:'genre',label:'Genre'}];
+export const tagFilterVocabulary: TagFilterVocabulary = {
+ status:'ready',
+ groups:tagFilterGroups.map(group => ({
+  id:group.id,
+  label:group.label,
+  options:tagFilterAllowlist[group.id].flatMap(value => {
+   if (rejectedTagValues.has(value)) return [];
+   const count = resources.filter(resource => tagList(resource, group.id).includes(value)).length;
+   return count > 0 ? [{value, count}] : [];
+  }),
+ })),
+};
+/** Values from `raw` that the Library actually offers, in allowlist order. Unknown tokens are dropped. */
+export function tagSelection(group: TagFilterGroup, raw: string): string[] {
+ const allowed = tagFilterVocabulary.groups.find(item => item.id === group)?.options.map(option => option.value) ?? [];
+ const requested = new Set(raw.split(',').map(part => part.trim()).filter(part => part.length > 0));
+ return allowed.filter(value => requested.has(value));
+}
+/** Canonical query value: offered tags only, allowlist order, comma-separated. */
+export function tagQueryValue(group: TagFilterGroup, raw: string): string {
+ return tagSelection(group, raw).join(',');
+}
+/** Analytics and the URL may list offered values in any order. Rejected and unused values fail. */
+export function isListedTagFilter(group: TagFilterGroup, value: string): boolean {
+ if (value === '') return true;
+ const parts = value.split(',');
+ if (parts.some(part => part.length === 0) || new Set(parts).size !== parts.length) return false;
+ const allowed = new Set(tagFilterVocabulary.groups.find(item => item.id === group)?.options.map(option => option.value));
+ return parts.every(part => allowed.has(part));
+}
+function matchesTagGroup(resource: Resource, group: TagFilterGroup, raw: string): boolean {
+ const selected = tagSelection(group, raw);
+ return selected.length === 0 || selected.some(value => tagList(resource, group).includes(value));
+}
+export function matchesCompleteness(resource: Resource, id: CompletenessFilterId): boolean {
+ if (id === 'video') return resource.preview?.kind === 'video';
+ if (id === 'prompt') return recordedText(resource, 'prompt').length > 0;
+ if (id === 'license') return recordedText(resource, 'license').length > 0 || Boolean(resource.preview?.license?.trim());
+ return resource.preview?.redistributable === true;
+}
+export function filterResources({q='',kind='',project='',use='',sort='curated',video='',prompt='',license='',redistributable='',stack='',genre=''}:Record<string,string> = {}) {
  const matches = q.trim() ? index.search(q.trim()) : null;
  const scores = new Map(matches?.map((r,i)=>[r.id,i]));
- let out = resources.filter(r=>(!matches || scores.has(r.id)) && (!kind || r.kind===kind) && (!project || r.project_id===project) && (!use || collections.find(c=>c.id===use)?.ids.includes(r.id)));
+ let out = resources.filter(r=>(!matches || scores.has(r.id)) && (!kind || r.kind===kind) && (!project || r.project_id===project) && (!use || collections.find(c=>c.id===use)?.ids.includes(r.id)) && (video!=='1' || matchesCompleteness(r,'video')) && (prompt!=='1' || matchesCompleteness(r,'prompt')) && (license!=='1' || matchesCompleteness(r,'license')) && (redistributable!=='1' || matchesCompleteness(r,'redistributable')) && matchesTagGroup(r,'stack',stack) && matchesTagGroup(r,'genre',genre));
  if (sort==='name') out=[...out].sort((a,b)=>a.name.localeCompare(b.name));
  else if(matches) out=[...out].sort((a,b)=>scores.get(a.id)!-scores.get(b.id)!);
  return out;
