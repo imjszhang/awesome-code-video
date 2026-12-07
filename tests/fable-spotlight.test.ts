@@ -34,9 +34,9 @@ function spotlightSection(html: string) {
 
 test('standalone gallery keeps every post and stays out of the catalog files', () => {
   const items = fableSpotlightItems();
-  assert.equal(fableSpotlight.item_count, 3207);
-  assert.equal(items.length, 3207);
-  assert.equal(new Set(items.map(item => item.id)).size, 3207);
+  assert.equal(fableSpotlight.item_count, 2812);
+  assert.equal(items.length, 2812);
+  assert.equal(new Set(items.map(item => item.id)).size, 2812);
   assert.equal(fableSpotlight.eyebrow, 'Now trending');
   assert.equal(fableSpotlight.title, 'Fable 5.2');
   assert.match(fableSpotlight.description, /public posts of code videos made with Claude Fable 5\.2/i);
@@ -46,7 +46,7 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
     assert.ok(Date.parse(items[index - 1].created_at_utc) >= Date.parse(items[index].created_at_utc));
   }
   const missingPreview = items.filter(item => !item.preview).map(item => item.id);
-  assert.deepEqual(missingPreview, ['2120872572325928987']);
+  assert.deepEqual(missingPreview, []);
   for (const item of items) {
     assert.equal(new URL(item.url).hostname, 'x.com', item.id);
     assert.equal(new URL(item.video_url).hostname, 'video.twimg.com', item.id);
@@ -66,28 +66,15 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
   for (const item of items) assert.equal(posters.some(name => name.includes(item.id)), false, item.id);
   const stills = new Map(fableSpotlightPosters.map(record => [record.id, record]));
   const withPreview = items.filter(item => item.preview);
-  assert.equal(withPreview.length, 3206);
-  // These four preview URLs return HTTP 404, so they stay in the gallery without a local still.
-  const previewDownloadFailed = ['2122301405394276846', '2122337092130992542', '2122397021583855657', '2122700074958594335'];
-  const withPoster = withPreview.filter(item => !previewDownloadFailed.includes(item.id));
-  assert.equal(withPoster.length, 3202);
-  assert.equal(stills.size, withPoster.length);
-  for (const item of withPoster) {
+  assert.equal(withPreview.length, 2812);
+  assert.equal(stills.size, withPreview.length);
+  for (const item of withPreview) {
     const still = stills.get(item.id);
     assert.ok(still, item.id);
     assert.equal(still.source_url, item.preview);
     assert.equal(still.poster, `/spotlight/fable-5-2/${item.id}.webp`);
     assert.equal(existsSync(new URL(`../web/public${still.poster}`, import.meta.url)), true, item.id);
     assert.equal(spotlightStill(item, path => `/${path}`), still.poster);
-  }
-  assert.equal(stills.has('2120872572325928987'), false);
-  for (const id of previewDownloadFailed) {
-    const item = items.find(entry => entry.id === id);
-    assert.ok(item, id);
-    assert.equal(Boolean(item.preview), true, id);
-    assert.equal(stills.has(id), false, id);
-    assert.equal(existsSync(new URL(`../web/public/spotlight/fable-5-2/${id}.webp`, import.meta.url)), false, id);
-    assert.equal(spotlightStill(item), item.preview);
   }
   assert.equal(spotlightStill({id: 'missing-post', preview: 'https://pbs.twimg.com/a.jpg'}), 'https://pbs.twimg.com/a.jpg');
 });
@@ -224,11 +211,11 @@ test('spotlight index lists all posts, keeps catalog routes unchanged, and is a 
   const cards = [...html.matchAll(/data-spotlight-id="(\d+)"/g)].map(match => match[1]);
   const blocks = fableSpotlightBlocks(items);
   assert.deepEqual(cards, blocks.flatMap(block => block.items.map(item => item.id)));
-  assert.equal(cards.length, 3207);
+  assert.equal(cards.length, 2812);
   const rendered = frameSections(html);
   assert.deepEqual(rendered.map(block => block.frame), blocks.map(block => block.frame));
   for (const block of rendered) assert.ok(block.frames.every(frame => frame === block.frame));
-  assert.equal(rendered.reduce((sum, block) => sum + block.ids.length, 0), 3207);
+  assert.equal(rendered.reduce((sum, block) => sum + block.ids.length, 0), 2812);
   assert.match(html, /href="https:\/\/x\.com\//);
   assert.equal([...html.matchAll(/role="dialog"/g)].length, 0);
   assert.equal([...html.matchAll(/<video\b/g)].length, 0, 'static HTML does not mount a player for every post');
@@ -241,11 +228,8 @@ test('spotlight index lists all posts, keeps catalog routes unchanged, and is a 
   assert.match(html, /data-frame="portrait"/);
   assert.match(html, /data-frame="square"/);
   assert.match(html, /data-frame="landscape"/);
-  const missingAt = html.indexOf('data-spotlight-id="2120872572325928987"');
-  assert.ok(missingAt > 0);
-  const missingCard = html.slice(missingAt, html.indexOf('</article>', missingAt));
-  assert.doesNotMatch(missingCard, /<video\b|<img\b/);
-  assert.match(missingCard, /href="https:\/\/x\.com\/webasamoah\/status\/2120872572325928987"/);
+  assert.equal(html.includes('2120872572325928987'), false);
+  assert.equal([...html.matchAll(/class="preview-media preview-poster"/g)].length, items.length);
   const resourcePages = paths.filter(entry => entry.startsWith('resources/'));
   assert.equal(resourcePages.length, resources.length);
 });
