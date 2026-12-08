@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>شريحة برتقال جيلي</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage" aria-label="عرض تفاعلي لشريحة برتقال جيلي ثلاثية الأبعاد">
+    <canvas id="gl-canvas" aria-label="شريحة برتقال جيلي تفاعلية — انقر أو اسحب لهزّها"></canvas>
+    <canvas id="fallback-canvas" hidden aria-label="شريحة برتقال جيلي تفاعلية"></canvas>
+
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>شريحة برتقال جيلي</h1>
+          <p class="subtitle">محاكاة جيلي ثلاثية الأبعاد بفيزياء مرنة وانكسار ضوئي</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-sound" class="icon-pill" type="button" aria-pressed="true" title="تبديل الصوت">
+          <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>الصوت</span>
+        </button>
+
+        <button id="btn-panel" class="icon-pill" type="button" aria-expanded="false" aria-controls="tune-drawer" title="تخصيص الجيلي">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>تخصيص</span>
+        </button>
+      </div>
+    </header>
+
+    <aside id="tune-drawer" class="tune-drawer" hidden aria-label="خيارات تخصيص الجيلي">
+      <div class="drawer-section">
+        <span class="drawer-label">شكل الشريحة</span>
+        <div class="segmented" role="group" aria-label="شكل الشريحة">
+          <button class="seg-btn active" type="button" data-shape="crescent" aria-pressed="true">هلالية</button>
+          <button class="seg-btn" type="button" data-shape="round" aria-pressed="false">دائرية</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">ملمس الجيلي</span>
+        <div class="segmented" role="group" aria-label="ملمس الجيلي">
+          <button class="seg-btn active" type="button" data-finish="fresh" aria-pressed="true">طازج</button>
+          <button class="seg-btn" type="button" data-finish="crystal" aria-pressed="false">بلوري</button>
+          <button class="seg-btn" type="button" data-finish="sugared" aria-pressed="false">بالسكر</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="slider-head">
+          <label class="drawer-label" for="slider-softness">ليونة الجيلي</label>
+          <span id="label-softness" class="slider-val">متوسطة</span>
+        </div>
+        <input id="slider-softness" type="range" min="0" max="100" value="58" step="1">
+      </div>
+
+      <div class="drawer-section">
+        <div class="slider-head">
+          <label class="drawer-label" for="slider-light">زاوية الشمس</label>
+          <span id="label-light" class="slider-val">خلفي دافئ</span>
+        </div>
+        <input id="slider-light" type="range" min="-180" max="180" value="-38" step="1">
+      </div>
+    </aside>
+
+    <div class="bottom-dock">
+      <p id="hint-pill" class="hint-pill">انقر أو اسحب الشريحة لهزّها · اسحب الخلفية لتدوير الكاميرا</p>
+
+      <nav class="action-bar" aria-label="تفاعلات الجيلي">
+        <button id="btn-poke" class="action-btn primary" type="button">
+          <span class="btn-emoji" aria-hidden="true">✦</span>
+          <span>نقر الجيلي</span>
+        </button>
+        <button id="btn-drop" class="action-btn" type="button">
+          <span class="btn-emoji" aria-hidden="true">↓</span>
+          <span>إسقاط</span>
+        </button>
+        <button id="btn-shake" class="action-btn" type="button">
+          <span class="btn-emoji" aria-hidden="true">≋</span>
+          <span>هزّ الطبق</span>
+        </button>
+        <span class="bar-divider" aria-hidden="true"></span>
+        <button id="btn-shape-quick" class="action-btn subtle" type="button" title="تبديل بين الشريحة الهلالية والدائرية">
+          <span id="shape-quick-text">شريحة دائرية</span>
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <script src="audio.js"></script>
+  <script src="physics.js"></script>
+  <script src="shaders.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

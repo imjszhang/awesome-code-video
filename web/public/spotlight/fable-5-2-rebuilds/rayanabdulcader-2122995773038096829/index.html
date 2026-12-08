@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arctic Fox Under the Aurora</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #030712;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Deterministic PRNG for harmonious procedural layout
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  // Viewport & animation state
+  let W = 1280;
+  let H = 720;
+  let dpr = 1;
+  let S = 140; // Hero fox reference scale
+  let groundBaseY = 576;
+  let foxScreenX = 550;
+
+  let time = 18.4; // Start mid-aurora choreography
+  let worldX = 420;
+  let gaitPhase = 0.7;
+  let paused = false;
+
+  // Interactive subtle parallax & aurora shimmer surge
+  const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+  let auroraSurge = 0;
+  let gazeTriggerTimer = 0;
+
+  // Dynamic ambient aurora color sampled per frame for world lighting
+  const auroraLight = {
+    energy: 0.85,
+    r: 56,
+    g: 245,
+    b: 175
+  };
+
+  // Offscreen canvases for performance & velvety optical glow
+  const auroraCanvas = document.createElement('canvas');
+  const actx = auroraCanvas.getContext('2d');
+  let aw = 640;
+  let ah = 468;
+
+  // Pre-rendered procedural sprites
+  const rayTextures = [];
+  let snowSprite = null;
+  let sparkleSprite = null;
+  const treeBank = { far: [], mid: [], near: [], birch: [], fg: [] };
+
+  // World entities
+  let stars = [];
+  let mountainPointsFar = [];
+  let mountainPointsNear = [];
+  let forestLayers = [];
+  let snowFlakes = [];
+  let groundSparkles = [];
+  let groundGrass = [];
+  let pawPrints = [];
+  let snowPuffs = [];
+  let breathPuffs = [];
+  let shootingStars = [];
+
+  // Fox expressive & biomechanical state
+  const GAIT_FREQ = 1.62; // Natural crisp fox trot cycles/sec
+  const STANCE = 0.54;    // Soft-snow trot stance duty factor
+
+  const foxState = {
+    prevU: [0, 0.5, 0.5, 0], // FL(near), FR(far), BL(near), BR(far)
+    breathTimer: 0.4,
+    blinkTimer: 2.2,
+    blinkAmount: 0,
+    blinking: false,
+    blinkProgress: 0,
+    gazeTimer: 3.4,
+    gazeActive: false,
+    gazeProgress: 0,
+    gazeDuration: 3.2,
+    headPitch: 0,
+    earTwitchTimer: 1.9,
+    earTwitch: 0,
+    earTwitchPhase: 0,
+    noseX: 0,
+    noseY: 0,
+    tailNodes: []
+  };
+
+  // ---------------------------------------------------------------------------
+  // Pre-baked procedural textures (pure code, zero external images)
+  // ---------------------------------------------------------------------------
+
+  function buildAuroraRayTexture(stops) {
+    const c = document.createElement('canvas');
+    const tw = 32;
+    const th = 256;
+    c.width = tw;
+    c.height = th;
+    const gctx = c.getContext('2d');
+
+    // Vertical spectral emission profile
+    const vgrad = gctx.createLinearGradient(0, th, 0, 0);
+    for (const [pos, col] of stops) {
+      vgrad.addColorStop(pos, col);
+    }
+    gctx.fillStyle = vgrad;
+    gctx.fillRect(0, 0, tw, th);
+
+    // Horizontal Gaussian mask so rays merge seamlessly into glowing curtains
+    gctx.globalCompositeOperation = 'destination-in';
+    const hgrad = gctx.createLinearGradient(0, 0, tw, 0);
+    hgrad.addColorStop(0.0, 'rgba(0,0,0,0)');
+    hgrad.addColorStop(0.22, 'rgba(0,0,0,0.36)');
+    hgrad.addColorStop(0.5, 'rgba(0,0,0,1)');
+    hgrad.addColorStop(0.78, 'rgba(0,0,0,0.36)');
+    hgrad.addColorStop(1.0, 'rgba(0,0,0,0)');
+    gctx.fillStyle = hgrad;
+    gctx.fillRect(0, 0, tw, th);
+
+    return c;
+  }
+
+  function buildParticleSprites() {
+    // Soft glowing snowflake orb
+    const sc = document.createElement('canvas');
+    sc.width = 24;
+    sc.height = 24;
+    const sctx = sc.getContext('2d');
+    const sg = sctx.createRadialGradient(12, 12, 0.5, 12, 12, 11.5);
+    sg.addColorStop(0.0, 'rgba(245, 252, 255, 1)');
+    sg.addColorStop(0.32, 'rgba(218, 240, 255, 0.78)');
+    sg.addColorStop(0.68, 'rgba(170, 218, 245, 0.22)');
+    sg.addColorStop(1.0, 'rgba(150, 210, 240, 0)');
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 24, 24);
+    snowSprite = sc;
+
+    // Crystalline snow glint star
+    const kc = document.createElement('canvas');
+    kc.width = 24;
+    kc.height = 24;
+    const kctx = kc.getContext('2d');
+    const kg = kctx.createRadialGradient(12, 12, 0, 12, 12, 9);
+    kg.addColorStop(0, 'rgba(255,255,255,1)');
+    kg.addColorStop(0.25, 'rgba(195,248,240,0.75)');
+    kg.addColorStop(1, 'rgba(140,220,240,0)');
+    kctx.fillStyle = kg;
+    kctx.fillRect(0, 0, 24, 24);
+    kctx.strokeStyle = 'rgba(235, 255, 252, 0.9)';
+    kctx.lineWidth = 1.1;
+    kctx.beginPath();
+    kctx.moveTo(12, 2);
+    kctx.lineTo(12, 22);
+    kctx.moveTo(2, 12);
+    kctx.lineTo(22, 12);
+    kctx.stroke();
+    sparkleSprite = kc;
+  }
+
+  function buildProceduralSpruce(seed, style) {
+    const rand = mulberry32(seed);
+    const c = document.createElement('canvas');
+    const cw = style.width;
+    const ch = style.height;
+    c.width = cw;
+    c.height = ch;
+    const tctx = c.getContext('2d');
+
+    const cx = cw * 0.5;
+    const baseY = ch - 6;
+    const topY = ch * (0.06 + rand() * 0.06);
+    const treeH = baseY - topY;
+    const lean = (rand() - 0.5) * cw * 0.04;
+
+    // Trunk
+    const trunkBaseW = cw * (style.trunkW || 0.085);
+    const trunkTopW = trunkBaseW * 0.22;
+    const trunkGrad = tctx.createLinearGradient(cx - trunkBaseW, 0, cx + trunkBaseW, 0);
+    trunkGrad.addColorStop(0, style.trunkDark);
+    trunkGrad.addColorStop(0.65, style.trunkMid);
+    trunkGrad.addColorStop(1, style.trunkRim);
+
+    tctx.fillStyle = trunkGrad;
+    tctx.beginPath();
+    tctx.moveTo(cx - trunkBaseW * 0.5, baseY);
+    tctx.lineTo(cx + lean - trunkTopW * 0.5, topY + treeH * 0.15);
+    tctx.lineTo(cx + lean + trunkTopW * 0.5, topY + treeH * 0.15);
+    tctx.lineTo(cx + trunkBaseW * 0.5, baseY);
+    tctx.closePath();
+    tctx.fill();
+
+    // Overlapping snowy spruce boughs from bottom up
+    const tiers = style.tiersMin + Math.floor(rand() * (style.tiersMax - style.tiersMin + 1));
+    const crownBottom = baseY - treeH * (0.11 + rand() * 0.07);
+    const crownH = crownBottom - topY;
+
+    for (let i = 0; i < tiers; i++) {
+      const f = i / (tiers - 1); // 0 = bottom, 1 = crown tip
+      const ty = crownBottom - f * crownH;
+      const tierCenterX = cx + lean * f + (rand() - 0.5) * cw * 0.025;
+      const halfSpan = cw * (0.45 * Math.pow(1 - f * 0.86, 0.88)) * (0.86 + rand() * 0.28);
+      const droop = (14 + (1 - f) * 26) * (ch / 300) * (0.85 + rand() * 0.35);
+      const boughThick = (10 + (1 - f) * 18) * (ch / 300);
+
+      const leftSpan = halfSpan * (0.88 + rand() * 0.24);
+      const rightSpan = halfSpan * (0.88 + rand() * 0.24);
+
+      // Dark pine needle bough underside with ragged organic needle scallops
+      const foliageGrad = tctx.createLinearGradient(
+        tierCenterX,
+        ty - boughThick * 0.4,
+        tierCenterX,
+        ty + droop + boughThick * 0.9
+      );
+      foliageGrad.addColorStop(0, style.foliageTop);
+      foliageGrad.addColorStop(0.55, style.foliageMid);
+      foliageGrad.addColorStop(1, style.foliageDark);
+
+      tctx.fillStyle = foliageGrad;
+      tctx.beginPath();
+      tctx.moveTo(tierCenterX, ty - boughThick * 0.45);
+      tctx.quadraticCurveTo(
+        tierCenterX + rightSpan * 0.48,
+        ty + droop * 0.25,
+        tierCenterX + rightSpan,
+        ty + droop
+      );
+
+      // Ragged pine needle clusters along underside from right to left
+      const scallops = 5 + Math.floor((1 - f) * 5);
+      for (let s = 1; s <= scallops; s++) {
+        const u = s / scallops;
+        const sx = lerp(tierCenterX + rightSpan, tierCenterX - leftSpan, u);
+        const arch = Math.sin(u * Math.PI);
+        const sy = ty + droop + arch * boughThick * 0.82 + (rand() - 0.5) * boughThick * 0.28;
+        const prevU = (s - 0.5) / scallops;
+        const mx = lerp(tierCenterX + rightSpan, tierCenterX - leftSpan, prevU);
+        const my = ty + droop + Math.sin(prevU * Math.PI) * boughThick * 0.32;
+        tctx.quadraticCurveTo(mx, my, sx, sy);
+      }
+
+      tctx.quadraticCurveTo(
+        tierCenterX - leftSpan * 0.48,
+        ty + droop * 0.25,
+        tierCenterX,
+        ty - boughThick * 0.45
+      );
+      tctx.closePath();
+      tctx.fill();
+
+      // Thick rounded snow pillows resting on top of each pine bough
+      if (style.snowAlpha > 0.02) {
+        const snowGrad = tctx.createLinearGradient(
+          tierCenterX,
+          ty - boughThick * 0.6,
+          tierCenterX,
+          ty + droop * 0.95
+        );
+        snowGrad.addColorStop(0, style.snowTop);
+        snowGrad.addColorStop(0.58, style.snowMid);
+        snowGrad.addColorStop(1, style.snowShadow);
+
+        tctx.fillStyle = snowGrad;
+        tctx.beginPath();
+        tctx.moveTo(tierCenterX, ty - boughThick * 0.55);
+        tctx.bezierCurveTo(
+          tierCenterX + rightSpan * 0.34,
+          ty - boughThick * 0.2,
+          tierCenterX + rightSpan * 0.72,
+          ty + droop * 0.28,
+          tierCenterX + rightSpan * 0.92,
+          ty + droop * 0.86
+        );
+
+        // Soft scalloped snow cushion edge
+        const snowLobes = 4 + Math.floor((1 - f) * 3);
+        for (let l = 1; l <= snowLobes; l++) {
+          const u = l / snowLobes;
+          const lx = lerp(tierCenterX + rightSpan * 0.92, tierCenterX - leftSpan * 0.92, u);
+          const arch = Math.sin(u * Math.PI);
+          const ly =
+            ty +
+            droop * (0.86 - arch * 0.36) +
+            boughThick * (0.2 + arch * 0.26) +
+            (rand() - 0.5) * 3;
+          const mu = (l - 0.5) / snowLobes;
+          const mx = lerp(tierCenterX + rightSpan * 0.92, tierCenterX - leftSpan * 0.92, mu);
+          const my =
+            ty +
+            droop * (0.86 - Math.sin(mu * Math.PI) * 0.36) +
+            boughThick * (0.42 + Math.sin(mu * Math.PI) * 0.25);
+          tctx.quadraticCurveTo(mx, my, lx, ly);
+        }
+
+        tctx.bezierCurveTo(
+          tierCenterX - leftSpan * 0.72,
+          ty + droop * 0.28,
+          tierCenterX - leftSpan * 0.34,
+          ty - boughThick * 0.2,
+          tierCenterX,
+          ty - boughThick * 0.55
+        );
+        tctx.closePath();
+        tctx.fill();
+
+        // Crisp luminous moonlight & aurora rim along upper snow ridge
+        tctx.strokeStyle = style.snowRim;
+        tctx.lineWidth = 1.2 + (1 - f) * 0.8;
+        tctx.beginPath();
+        tctx.moveTo(tierCenterX - leftSpan * 0.82, ty + droop * 0.72);
+        tctx.quadraticCurveTo(
+          tierCenterX - leftSpan * 0.32,
+          ty - boughThick * 0.16,
+          tierCenterX,
+          ty - boughThick * 0.52
+        );
+        tctx.quadraticCurveTo(
+          tierCenterX + rightSpan * 0.32,
+          ty - boughThick * 0.16,
+          tierCenterX + rightSpan * 0.82,
+          ty + droop * 0.72
+        );
+        tctx.stroke();
+      }
+    }
+
+    // Delicate snow-capped spire at crown tip
+    tctx.fillStyle = style.foliageTop;
+    tctx.beginPath();
+    tctx.moveTo(cx + lean, topY - 12 * (ch / 300));
+    tctx.lineTo(cx + lean + cw * 0.055, topY + 18 * (ch / 300));
+    tctx.lineTo(cx + lean - cw * 0.055, topY + 18 * (ch / 300));
+    tctx.closePath();
+    tctx.fill();
+
+    if (style.snowAlpha > 0.02) {
+      tctx.fillStyle = style.snowTop;
+      tctx.beginPath();
+      tctx.moveTo(cx + lean, topY - 11 * (ch / 300));
+      tctx.lineTo(cx + lean + cw * 0.036, topY + 10 * (ch / 300));
+      tctx.quadraticCurveTo(cx + lean, topY + 13 * (ch / 300), cx + lean - cw * 0.036, topY + 10 * (ch / 300));
+      tctx.closePath();
+      tctx.fill();
+    }
+
+    return c;
+  }
+
+  function buildProceduralBirch(seed) {
+    const rand = mulberry32(seed);
+    const c = document.createElement('canvas');
+    const cw = 150;
+    const ch = 360;
+    c.width = cw;
+    c.height = ch;
+    const tctx = c.getContext('2d');
+
+    const cx = cw * 0.5;
+    const baseY = ch - 4;
+    const bend = (rand() - 0.5) * 26;
+    const baseW = 11 + rand() * 5;
+    const topW = 3.2;
+
+    // Graceful curved silver-birch trunk
+    const spine = [];
+    const steps = 18;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const sx = cx + Math.sin(u * Math.PI * 0.85) * bend + (u * u * bend * 0.35);
+      const sy = lerp(baseY, 18, u);
+      const sw = lerp(baseW, topW, Math.pow(u, 0.78));
+      spine.push({ x: sx, y: sy, w: sw });
+    }
+
+    const barkGrad = tctx.createLinearGradient(cx - 14, 0, cx + 14, 0);
+    barkGrad.addColorStop(0, '#364d68');
+    barkGrad.addColorStop(0.42, '#7c9bb8');
+    barkGrad.addColorStop(0.78, '#b5d5e8');
+    barkGrad.addColorStop(1, '#5d83a2');
+
+    tctx.fillStyle = barkGrad;
+    tctx.beginPath();
+    tctx.moveTo(spine[0].x - spine[0].w * 0.5, spine[0].y);
+    for (let i = 1; i <= steps; i++) {
+      tctx.lineTo(spine[i].x - spine[i].w * 0.5, spine[i].y);
+    }
+    for (let i = steps; i >= 0; i--) {
+      tctx.lineTo(spine[i].x + spine[i].w * 0.5, spine[i].y);
+    }
+    tctx.closePath();
+    tctx.fill();
+
+    // Signature dark horizontal birch bark lenticels
+    tctx.strokeStyle = 'rgba(13, 22, 36, 0.72)';
+    for (let i = 1; i < steps * 3; i++) {
+      const u = i / (steps * 3);
+      const idx = Math.min(steps - 1, Math.floor(u * steps));
+      const f = u * steps - idx;
+      const bx = lerp(spine[idx].x, spine[idx + 1].x, f);
+      const by = lerp(spine[idx].y, spine[idx + 1].y, f);
+      const bw = lerp(spine[idx].w, spine[idx + 1].w, f);
+      if (rand() < 0.65) {
+        const dashW = bw * (0.28 + rand() * 0.52);
+        const offset = (rand() - 0.5) * (bw - dashW);
+        tctx.lineWidth = 1.0 + rand() * 1.4;
+        tctx.beginPath();
+        tctx.moveTo(bx + offset - dashW * 0.5, by);
+        tctx.lineTo(bx + offset + dashW * 0.5, by + (rand() - 0.5) * 1.2);
+        tctx.stroke();
+      }
+    }
+
+    // Frost-dusted delicate winter birch branches
+    for (let b = 0; b < 9; b++) {
+      const u = 0.28 + (b / 9) * 0.64 + (rand() - 0.5) * 0.04;
+      const idx = clamp(Math.floor(u * steps), 1, steps - 1);
+      const pt = spine[idx];
+      const dir = b % 2 === 0 ? 1 : -1;
+      const len = (24 + (1 - u) * 38) * (0.7 + rand() * 0.5);
+      const endX = pt.x + dir * len;
+      const endY = pt.y - len * (0.42 + rand() * 0.25);
+
+      tctx.strokeStyle = '#334d68';
+      tctx.lineWidth = 2.0 * (1 - u * 0.5);
+      tctx.beginPath();
+      tctx.moveTo(pt.x, pt.y);
+      tctx.quadraticCurveTo(pt.x + dir * len * 0.55, pt.y - len * 0.14, endX, endY);
+      tctx.stroke();
+
+      // Frosted snow edge atop branch
+      tctx.strokeStyle = 'rgba(182, 224, 240, 0.72)';
+      tctx.lineWidth = 1.2;
+      tctx.beginPath();
+      tctx.moveTo(pt.x, pt.y - 1.2);
+      tctx.quadraticCurveTo(pt.x + dir * len * 0.55, pt.y - len * 0.14 - 1.2, endX, endY - 1.0);
+      tctx.stroke();
+
+      // Fine twig fork
+      tctx.strokeStyle = 'rgba(130, 172, 202, 0.45)';
+      tctx.lineWidth = 0.9;
+      tctx.beginPath();
+      tctx.moveTo(pt.x + dir * len * 0.5, pt.y - len * 0.22);
+      tctx.lineTo(pt.x + dir * len * 0.85, pt.y - len * 0.52);
+      tctx.stroke();
+    }
+
+    return c;
+  }
+
+  function initAssets() {
+    rayTextures.length = 0;
+
+    // 1. Vibrant oxygen emerald-mint curtain -> aqua -> subtle violet crown
+    rayTextures.push(
+      buildAuroraRayTexture([
+        [0.0, 'rgba(70, 255, 175, 0)'],
+        [0.06, 'rgba(92, 255, 180, 0.92)'],
+        [0.16, 'rgba(42, 244, 172, 0.78)'],
+        [0.36, 'rgba(18, 205, 198, 0.48)'],
+        [0.62, 'rgba(46, 128, 224, 0.24)'],
+        [0.82, 'rgba(135, 70, 238, 0.16)'],
+        [0.93, 'rgba(205, 68, 172, 0.08)'],
+        [1.0, 'rgba(160, 40, 180, 0)']
+      ])
+    );
+
+    // 2. Electric teal-cyan curtain with rich magenta-violet upper rays
+    rayTextures.push(
+      buildAuroraRayTexture([
+        [0.0, 'rgba(45, 245, 200, 0)'],
+        [0.07, 'rgba(65, 255, 198, 0.85)'],
+        [0.2, 'rgba(26, 215, 208, 0.65)'],
+        [0.44, 'rgba(78, 118, 240, 0.36)'],
+        [0.68, 'rgba(154, 68, 248, 0.26)'],
+        [0.86, 'rgba(225, 76, 168, 0.14)'],
+        [1.0, 'rgba(185, 45, 160, 0)']
+      ])
+    );
+
+    // 3. Ethereal lower seafoam-mint shimmering ribbon
+    rayTextures.push(
+      buildAuroraRayTexture([
+        [0.0, 'rgba(95, 255, 190, 0)'],
+        [0.08, 'rgba(128, 255, 196, 0.88)'],
+        [0.24, 'rgba(54, 235, 186, 0.62)'],
+        [0.52, 'rgba(24, 180, 200, 0.28)'],
+        [0.8, 'rgba(96, 88, 220, 0.11)'],
+        [1.0, 'rgba(80, 50, 180, 0)']
+      ])
+    );
+
+    buildParticleSprites();
+
+    // Generate varied spruce & birch sprite libraries
+    treeBank.far = [];
+    treeBank.mid = [];
+    treeBank.near = [];
+    treeBank.birch = [];
+    treeBank.fg = [];
+
+    for (let i = 0; i < 6; i++) {
+      treeBank.far.push(
+        buildProceduralSpruce(101 + i * 37, {
+          width: 110,
+          height: 220,
+          tiersMin: 6,
+          tiersMax: 8,
+          trunkW: 0.08,
+          trunkDark: '#0b182d',
+          trunkMid: '#10213c',
+          trunkRim: '#193152',
+          foliageTop: '#162d4c',
+          foliageMid: '#10233e',
+          foliageDark: '#0b1930',
+          snowAlpha: 0.6,
+          snowTop: 'rgba(124, 178, 208, 0.58)',
+          snowMid: 'rgba(76, 122, 162, 0.45)',
+          snowShadow: 'rgba(34, 64, 102, 0.35)',
+          snowRim: 'rgba(155, 220, 228, 0.42)'
+        })
+      );
+    }
+
+    for (let i = 0; i < 7; i++) {
+      treeBank.mid.push(
+        buildProceduralSpruce(307 + i * 43, {
+          width: 160,
+          height: 310,
+          tiersMin: 7,
+          tiersMax: 10,
+          trunkW: 0.085,
+          trunkDark: '#08111f',
+          trunkMid: '#112036',
+          trunkRim: '#213a58',
+          foliageTop: '#122841',
+          foliageMid: '#0b1c30',
+          foliageDark: '#06111f',
+          snowAlpha: 0.9,
+          snowTop: '#9ecae2',
+          snowMid: '#6393b8',
+          snowShadow: '#2a4b72',
+          snowRim: 'rgba(170, 245, 232, 0.62)'
+        })
+      );
+    }
+
+    for (let i = 0; i < 7; i++) {
+      treeBank.near.push(
+        buildProceduralSpruce(619 + i * 53, {
+          width: 210,
+          height: 410,
+          tiersMin: 8,
+          tiersMax: 11,
+          trunkW: 0.09,
+          trunkDark: '#070d17',
+          trunkMid: '#121d2d',
+          trunkRim: '#273f59',
+          foliageTop: '#102438',
+          foliageMid: '#091827',
+          foliageDark: '#040c16',
+          snowAlpha: 1.0,
+          snowTop: '#c4e4f4',
+          snowMid: '#7aa9ca',
+          snowShadow: '#32557d',
+          snowRim: 'rgba(182, 255, 234, 0.72)'
+        })
+      );
+    }
+
+    for (let i = 0; i < 4; i++) {
+      treeBank.birch.push(buildProceduralBirch(911 + i * 71));
+    }
+
+    // Dark silhouetted foreground framing trees
+    for (let i = 0; i < 4; i++) {
+      treeBank.fg.push(
+        buildProceduralSpruce(1213 + i * 59, {
+          width: 230,
+          height: 440,
+          tiersMin: 7,
+          tiersMax: 9,
+          trunkW: 0.11,
+          trunkDark: '#02050c',
+          trunkMid: '#040914',
+          trunkRim: '#0a1628',
+          foliageTop: '#050c18',
+          foliageMid: '#030812',
+          foliageDark: '#02050b',
+          snowAlpha: 0.55,
+          snowTop: 'rgba(72, 114, 146, 0.65)',
+          snowMid: 'rgba(34, 62, 92, 0.5)',
+          snowShadow: 'rgba(14, 28, 48, 0.45)',
+          snowRim: 'rgba(122, 224, 212, 0.32)'
+        })
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // World generation & responsive layout
+  // ---------------------------------------------------------------------------
+
+  function getTerrainOffset(wx) {
+    const amp = Math.min(H * 0.028, 24);
+    return (
+      Math.sin(wx * 0.0023) * amp * 0.58 +
+      Math.sin(wx * 0.0056 + 1.35) * amp * 0.29 +
+      Math.sin(wx * 0.0112 + 3.05) * amp * 0.13
+    );
+  }
+
+  function getGroundY(screenX) {
+    const wx = worldX + (screenX - foxScreenX);
+    return groundBaseY + getTerrainOffset(wx);
+  }
+
+  function initWorldElements() {
+    const rand = mulberry32(42026);
+
+    // Starfield with subtle color temperatures & occasional bright diffraction stars
+    stars = [];
+    const starCount = Math.floor(clamp((W * H) / 3600, 160, 320));
+    const starColors = [
+      [226, 240, 255],
+      [255, 248, 232],
+      [186, 222, 255],
+      [205, 250, 242],
+      [255, 234, 214]
+    ];
+    for (let i = 0; i < starCount; i++) {
+      const bright = rand() > 0.945;
+      const col = starColors[Math.floor(rand() * starColors.length)];
+      stars.push({
+        x: rand(),
+        y: Math.pow(rand(), 1.38) * 0.68,
+        r: bright ? 1.5 + rand() * 1.15 : 0.45 + rand() * 1.1,
+        baseAlpha: bright ? 0.78 + rand() * 0.22 : 0.22 + rand() * 0.56,
+        twinkleSpeed: 0.7 + rand() * 2.4,
+        phase: rand() * Math.PI * 2,
+        col,
+        glint: bright
+      });
+    }
+
+    // Two layered alpine mountain ridges (seamless repeating wave + crags)
+    mountainPointsFar = [];
+    mountainPointsNear = [];
+    const mSegs = 64;
+    for (let i = 0; i <= mSegs; i++) {
+      const u = i / mSegs;
+      const hFar =
+        Math.sin(u * Math.PI * 4) * 0.32 +
+        Math.sin(u * Math.PI * 10 + 1.2) * 0.22 +
+        Math.abs(Math.sin(u * Math.PI * 6 + 0.5)) * 0.34 +
+        (rand() - 0.5) * 0.14;
+      mountainPointsFar.push(hFar);
+
+      const hNear =
+        Math.sin(u * Math.PI * 6 + 2.1) * 0.28 +
+        Math.abs(Math.cos(u * Math.PI * 8 + 0.7)) * 0.36 +
+        (rand() - 0.5) * 0.12;
+      mountainPointsNear.push(hNear);
+    }
+    mountainPointsFar[mSegs] = mountainPointsFar[0];
+    mountainPointsNear[mSegs] = mountainPointsNear[0];
+
+    // Parallax forest layers
+    const span = Math.max(W * 1.85, 2200);
+    forestLayers = [
+      // Layer 0: Distant misty treeline
+      createForestLayer(rand, {
+        parallax: 0.08,
+        span,
+        count: 42,
+        sprites: treeBank.far,
+        scaleMin: 0.44,
+        scaleMax: 0.78,
+        baseOffsetY: -H * 0.125,
+        yJitter: H * 0.032,
+        swayAmp: 0.008
+      }),
+      // Layer 1: Mid-background snow-laden forest
+      createForestLayer(rand, {
+        parallax: 0.23,
+        span,
+        count: 28,
+        sprites: treeBank.mid,
+        scaleMin: 0.58,
+        scaleMax: 1.02,
+        baseOffsetY: -H * 0.082,
+        yJitter: H * 0.038,
+        swayAmp: 0.015
+      }),
+      // Layer 2: Near-background tall pines & occasional silver birches
+      createForestLayer(rand, {
+        parallax: 0.48,
+        span,
+        count: 19,
+        sprites: treeBank.near,
+        altSprites: treeBank.birch,
+        altChance: 0.24,
+        scaleMin: 0.68,
+        scaleMax: 1.15,
+        baseOffsetY: -H * 0.035,
+        yJitter: H * 0.028,
+        swayAmp: 0.022
+      }),
+      // Layer 3: Occasional dramatic foreground silhouette framing trees
+      createForestLayer(rand, {
+        parallax: 1.42,
+        span: Math.max(W * 2.6, 3000),
+        count: 5,
+        sprites: treeBank.fg,
+        scaleMin: 0.95,
+        scaleMax: 1.38,
+        baseOffsetY: H * 0.25,
+        yJitter: H * 0.06,
+        swayAmp: 0.028,
+        isForeground: true
+      })
+    ];
+
+    // Snowfall particles across 3 depth tiers
+    snowFlakes = [];
+    const tiers = [
+      { count: 85, depth: 0, sizeMin: 1.2, sizeMax: 2.6, speedY: 16, driftX: 18, alphaMin: 0.24, alphaMax: 0.52 },
+      { count: 90, depth: 1, sizeMin: 2.2, sizeMax: 4.5, speedY: 32, driftX: 46, alphaMin: 0.45, alphaMax: 0.85 },
+      { count: 32, depth: 2, sizeMin: 6.5, sizeMax: 15.0, speedY: 56, driftX: 110, alphaMin: 0.14, alphaMax: 0.34 }
+    ];
+    for (const tier of tiers) {
+      for (let i = 0; i < tier.count; i++) {
+        snowFlakes.push({
+          x: rand() * W,
+          y: rand() * H,
+          depth: tier.depth,
+          size: lerp(tier.sizeMin, tier.sizeMax, rand()),
+          vy: tier.speedY * (0.72 + rand() * 0.6),
+          vx: tier.driftX * (0.7 + rand() * 0.6),
+          alpha: lerp(tier.alphaMin, tier.alphaMax, rand()),
+          wobbleFreq: 0.8 + rand() * 1.8,
+          wobbleAmp: (6 + tier.depth * 9) * (0.6 + rand() * 0.8),
+          phase: rand() * Math.PI * 2,
+          tint: rand() > 0.55
+        });
+      }
+    }
+
+    // Diamond snow sparkles embedded along the snowy ground
+    groundSparkles = [];
+    for (let i = 0; i < 65; i++) {
+      groundSparkles.push({
+        wx: rand() * 2400,
+        depthY: 0.04 + Math.pow(rand(), 1.3) * 0.92,
+        phase: rand() * Math.PI * 2,
+        speed: 1.4 + rand() * 2.8,
+        size: 5 + rand() * 9
+      });
+    }
+
+    // Frosted winter grass / sedge tufts along the foreground edge
+    groundGrass = [];
+    for (let i = 0; i < 42; i++) {
+      const blades = [];
+      const count = 3 + Math.floor(rand() * 4);
+      for (let b = 0; b < count; b++) {
+        blades.push({
+          angle: -0.45 + rand() * 0.9,
+          len: (14 + rand() * 24) * clamp(H / 720, 0.75, 1.3),
+          curve: (rand() - 0.5) * 14
+        });
+      }
+      groundGrass.push({
+        wx: rand() * 2600,
+        offsetY: 0.25 + rand() * 0.7,
+        phase: rand() * Math.PI * 2,
+        blades
+      });
+    }
+
+    // Seed initial paw prints trailing behind the fox so frame 1 feels alive
+    pawPrints = [];
+    const stride = 0.50 * S;
+    for (let i = 1; i <= 11; i++) {
+      const px = worldX - i * (stride * 0.52);
+      pawPrints.push({
+        wx: px,
+        yShift: i % 2 === 0 ? 3.5 : -2.5,
+        alpha: clamp(1 - i * 0.075, 0.15, 0.95),
+        size: S * 0.068
+      });
+    }
+  }
+
+  function createForestLayer(rand, cfg) {
+    const items = [];
+    const step = cfg.span / cfg.count;
+    for (let i = 0; i < cfg.count; i++) {
+      const useAlt = cfg.altSprites && rand() < (cfg.altChance || 0);
+      const bank = useAlt ? cfg.altSprites : cfg.sprites;
+      const sprite = bank[Math.floor(rand() * bank.length)];
+      items.push({
+        x: i * step + (rand() - 0.5) * step * 0.72,
+        sprite,
+        isBirch: !!useAlt,
+        scale: lerp(cfg.scaleMin, cfg.scaleMax, rand()) * clamp(H / 760, 0.68, 1.28),
+        yOffset: cfg.baseOffsetY + (rand() - 0.5) * cfg.yJitter,
+        flip: rand() > 0.5 ? -1 : 1,
+        swayPhase: rand() * Math.PI * 2,
+        swayRate: 0.75 + rand() * 0.65
+      });
+    }
+    // Sort by yOffset so lower (closer) trees draw over higher (farther) trees within a layer
+    items.sort((a, b) => a.yOffset - b.yOffset);
+    return { ...cfg, items };
+  }
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+
+    aw = Math.max(240, Math.ceil(W * 0.5));
+    ah = Math.max(180, Math.ceil(H * 0.68));
+    auroraCanvas.width = aw;
+    auroraCanvas.height = ah;
+
+    S = clamp(Math.min(W * 0.125, H * 0.215), 76, 208);
+    groundBaseY = H * 0.805;
+    foxScreenX = W * 0.43;
+
+    initWorldElements();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sky, Stars, Moon, Shooting Stars & Aurora Borealis
+  // ---------------------------------------------------------------------------
+
+  function drawSkyAndStars(t) {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, groundBaseY + H * 0.06);
+    skyGrad.addColorStop(0.0, '#020510');
+    skyGrad.addColorStop(0.32, '#050d22');
+    skyGrad.addColorStop(0.66, '#0a1c3b');
+    skyGrad.addColorStop(0.88, '#102b4d');
+    skyGrad.addColorStop(1.0, '#173a5c');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle atmospheric aurora bounce wash above the horizon
+    const glowAlpha = (0.14 + auroraLight.energy * 0.13);
+    const horizonGlow = ctx.createRadialGradient(
+      W * 0.52 + pointer.x * 0.3,
+      groundBaseY * 0.84,
+      W * 0.05,
+      W * 0.52,
+      groundBaseY * 0.78,
+      W * 0.72
+    );
+    horizonGlow.addColorStop(
+      0,
+      `rgba(${Math.round(auroraLight.r)}, ${Math.round(auroraLight.g)}, ${Math.round(auroraLight.b)}, ${glowAlpha.toFixed(3)})`
+    );
+    horizonGlow.addColorStop(0.55, `rgba(24, 118, 148, ${(glowAlpha * 0.42).toFixed(3)})`);
+    horizonGlow.addColorStop(1, 'rgba(6, 18, 42, 0)');
+    ctx.fillStyle = horizonGlow;
+    ctx.fillRect(0, 0, W, groundBaseY + 40);
+
+    // Subtle diagonal Milky Way frost band
+    ctx.save();
+    ctx.translate(W * 0.48, H * 0.22);
+    ctx.rotate(-0.34);
+    const mwGrad = ctx.createLinearGradient(0, -H * 0.14, 0, H * 0.14);
+    mwGrad.addColorStop(0, 'rgba(130, 175, 225, 0)');
+    mwGrad.addColorStop(0.5, 'rgba(135, 182, 232, 0.045)');
+    mwGrad.addColorStop(1, 'rgba(130, 175, 225, 0)');
+    ctx.fillStyle = mwGrad;
+    ctx.fillRect(-W * 0.75, -H * 0.14, W * 1.5, H * 0.28);
+    ctx.restore();
+
+    // Twinkling stars
+    const pxOff = pointer.x * 0.12;
+    const pyOff = pointer.y * 0.12;
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      const sx = ((st.x * W - worldX * 0.004 + pxOff) % W + W) % W;
+      const sy = st.y * H + pyOff;
+      const twinkle = 0.62 + 0.38 * Math.sin(t * st.twinkleSpeed + st.phase);
+      const a = st.baseAlpha * twinkle * (1 - smoothstep(0.52, 0.70, st.y));
+      if (a <= 0.02) continue;
+
+      const [r, g, b] = st.col;
+      ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (st.glint && twinkle > 0.78) {
+        const gl = st.r * (3.2 + twinkle * 2.2);
+        ctx.strokeStyle = `rgba(${r},${g},${b},${(a * 0.48).toFixed(3)})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sx - gl, sy);
+        ctx.lineTo(sx + gl, sy);
+        ctx.moveTo(sx, sy - gl);
+        ctx.lineTo(sx, sy + gl);
+        ctx.stroke();
+      }
+    }
+
+    // Luminous arctic crescent moon with frosted halo (upper right)
+    const moonX = W * 0.835 + pointer.x * 0.18;
+    const moonY = H * 0.175 + pointer.y * 0.15;
+    const moonR = clamp(Math.min(W, H) * 0.027, 14, 28);
+
+    const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, moonR * 5.8);
+    halo.addColorStop(0, 'rgba(210, 238, 255, 0.26)');
+    halo.addColorStop(0.32, 'rgba(138, 198, 236, 0.10)');
+    halo.addColorStop(0.7, 'rgba(84, 152, 206, 0.03)');
+    halo.addColorStop(1, 'rgba(20, 50, 90, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR * 5.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw crisp illuminated crescent via subtle earthshine + sunlit arc
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(120, 165, 208, 0.09)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, -Math.PI * 0.72, Math.PI * 0.72, false);
+    ctx.arc(moonX - moonR * 0.42, moonY - moonR * 0.12, moonR * 0.88, Math.PI * 0.56, -Math.PI * 0.56, true);
+    ctx.closePath();
+    const moonGrad = ctx.createRadialGradient(
+      moonX + moonR * 0.3,
+      moonY - moonR * 0.2,
+      moonR * 0.1,
+      moonX,
+      moonY,
+      moonR * 1.15
+    );
+    moonGrad.addColorStop(0, '#ffffff');
+    moonGrad.addColorStop(0.6, '#def2ff');
+    moonGrad.addColorStop(1, '#a6d2ee');
+    ctx.fillStyle = moonGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Shooting stars
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const sh = shootingStars[i];
+      const lifeRatio = sh.age / sh.life;
+      if (lifeRatio >= 1) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+      const alpha = Math.sin(lifeRatio * Math.PI) * 0.92;
+      const tailX = sh.x - sh.vx * sh.tailLen;
+      const tailY = sh.y - sh.vy * sh.tailLen;
+      const sg = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+      sg.addColorStop(0, `rgba(240, 255, 252, ${alpha.toFixed(3)})`);
+      sg.addColorStop(0.35, `rgba(145, 240, 232, ${(alpha * 0.5).toFixed(3)})`);
+      sg.addColorStop(1, 'rgba(90, 175, 220, 0)');
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+    }
+  }
+
+  function drawAurora(t) {
+    actx.clearRect(0, 0, aw, ah);
+    actx.globalCompositeOperation = 'lighter';
+
+    const surgeBoost = 1 + auroraSurge * 0.55;
+    const pxShift = pointer.x * 0.18;
+
+    // Three depth-layered magnetic aurora curtains with folded drapery geometry
+    const curtains = [
+      {
+        tex: rayTextures[1],
+        steps: 135,
+        baseY: ah * 0.50,
+        slope: -0.09,
+        rayHBase: ah * 0.46,
+        foldAmp: 0.085,
+        speed: 0.17,
+        phase: 0.4,
+        alpha: 0.24 * surgeBoost,
+        widthMul: 3.1
+      },
+      {
+        tex: rayTextures[0],
+        steps: 165,
+        baseY: ah * 0.61,
+        slope: 0.07,
+        rayHBase: ah * 0.52,
+        foldAmp: 0.115,
+        speed: 0.23,
+        phase: 2.35,
+        alpha: 0.32 * surgeBoost,
+        widthMul: 2.85
+      },
+      {
+        tex: rayTextures[2],
+        steps: 120,
+        baseY: ah * 0.69,
+        slope: -0.04,
+        rayHBase: ah * 0.34,
+        foldAmp: 0.075,
+        speed: 0.31,
+        phase: 4.9,
+        alpha: 0.22 * surgeBoost,
+        widthMul: 2.6
+      }
+    ];
+
+    let totalEnergy = 0;
+
+    for (let c = 0; c < curtains.length; c++) {
+      const cur = curtains[c];
+      const baseStripW = (aw / cur.steps) * cur.widthMul;
+
+      for (let i = 0; i <= cur.steps; i++) {
+        const u = -0.06 + (i / cur.steps) * 1.12;
+        const env = Math.sin(clamp((u + 0.06) / 1.12, 0, 1) * Math.PI);
+        if (env <= 0.01) continue;
+
+        // Sinuous 3D ribbon projection: horizontal waves create bright overlapping aurora folds
+        const fold1 = Math.sin(u * 5.2 + t * cur.speed + cur.phase);
+        const fold2 = Math.sin(u * 10.8 - t * (cur.speed * 0.72) + cur.phase * 1.7);
+        const x =
+          u * aw +
+          fold1 * aw * cur.foldAmp +
+          fold2 * aw * (cur.foldAmp * 0.36) +
+          pxShift * (0.4 + c * 0.3);
+
+        const y =
+          cur.baseY +
+          (u - 0.5) * ah * cur.slope +
+          Math.sin(u * 4.3 - t * (cur.speed * 0.9) + cur.phase) * ah * 0.125 +
+          Math.cos(u * 8.6 + t * (cur.speed * 1.25) + cur.phase * 0.6) * ah * 0.052;
+
+        // Traveling shimmering pillars along magnetic field lines
+        const macroWave =
+          0.55 + 0.45 * Math.sin(u * 16.5 - t * 1.15 + cur.phase) * Math.cos(u * 7.5 + t * 0.65);
+        const fineRays =
+          0.62 +
+          0.38 *
+            Math.sin(u * 66.0 + t * 2.15 + Math.sin(u * 11.0 - t * 0.9) * 2.4);
+        const curtainBreath = 0.78 + 0.22 * Math.sin(t * 0.42 + cur.phase + u * 3.0);
+
+        const intensity = env * macroWave * fineRays * curtainBreath;
+        const rayH = cur.rayHBase * (0.58 + 0.56 * macroWave) * (0.88 + 0.22 * fineRays);
+        const rayA = cur.alpha * intensity;
+
+        if (rayA < 0.012) continue;
+        totalEnergy += rayA;
+
+        // Subtle magnetic zenith convergence tilt
+        const tilt = ((x - aw * 0.48) / aw) * 0.16;
+
+        actx.save();
+        actx.globalAlpha = clamp(rayA, 0, 0.85);
+        actx.translate(x, y);
+        actx.rotate(tilt);
+        actx.drawImage(cur.tex, -baseStripW * 0.5, -rayH, baseStripW, rayH);
+        actx.restore();
+      }
+    }
+
+    // Update live ambient aurora lighting values for the rest of the world
+    const normEnergy = clamp(totalEnergy / 46, 0.55, 1.35);
+    auroraLight.energy = lerp(auroraLight.energy, normEnergy, 0.08);
+    const colorShift = 0.5 + 0.5 * Math.sin(t * 0.27);
+    auroraLight.r = lerp(42, 92, colorShift);
+    auroraLight.g = lerp(246, 224, colorShift);
+    auroraLight.b = lerp(172, 226, colorShift);
+
+    // Composite aurora onto sky: crisp draped curtains + soft atmospheric bloom
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.96;
+    ctx.drawImage(auroraCanvas, 0, 0, W, H * 0.74);
+
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.22 + auroraSurge * 0.14;
+    ctx.drawImage(auroraCanvas, -W * 0.015, -H * 0.01, W * 1.03, H * 0.77);
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mountains, Forest Parallax Layers & Atmospheric Mist
+  // ---------------------------------------------------------------------------
+
+  function drawMountainRange(points, parallax, baseY, maxH, fillTop, fillBot, rimColor) {
+    const span = Math.max(W * 1.45, 1700);
+    const segs = points.length - 1;
+    const shift = ((worldX * parallax - pointer.x * parallax * 1.8) % span + span) % span;
+
+    for (let rep = -1; rep <= 1; rep++) {
+      const startX = -shift + rep * span;
+      if (startX > W + 40 || startX + span < -40) continue;
+
+      const mGrad = ctx.createLinearGradient(0, baseY - maxH, 0, baseY + 30);
+      mGrad.addColorStop(0, fillTop);
+      mGrad.addColorStop(1, fillBot);
+
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.moveTo(startX, baseY + 60);
+      for (let i = 0; i <= segs; i++) {
+        const px = startX + (i / segs) * span;
+        const py = baseY - Math.max(0.05, points[i]) * maxH;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(startX + span, baseY + 60);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle moonlit & aurora-tinted snow ridge rim on peaks
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const px = startX + (i / segs) * span;
+        const py = baseY - Math.max(0.05, points[i]) * maxH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawMistBand(yCenter, bandH, alpha, tintShift) {
+    const r = Math.round(lerp(95, auroraLight.r, tintShift));
+    const g = Math.round(lerp(158, auroraLight.g, tintShift));
+    const b = Math.round(lerp(205, auroraLight.b, tintShift));
+    const grad = ctx.createLinearGradient(0, yCenter - bandH, 0, yCenter + bandH);
+    grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+    grad.addColorStop(0.5, `rgba(${r},${g},${b},${alpha.toFixed(3)})`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, yCenter - bandH, W, bandH * 2);
+  }
+
+  function drawDistantSnowSlope(parallax, baseY, amp, topColor, botColor) {
+    const grad = ctx.createLinearGradient(0, baseY - amp, 0, baseY + H * 0.25);
+    grad.addColorStop(0, topColor);
+    grad.addColorStop(1, botColor);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const step = Math.max(16, W / 56);
+    for (let x = 0; x <= W + step; x += step) {
+      const wx = worldX * parallax + x - pointer.x * parallax * 1.4;
+      const y =
+        baseY +
+        Math.sin(wx * 0.0018) * amp * 0.65 +
+        Math.sin(wx * 0.0044 + 2.1) * amp * 0.35;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W + step, H);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawForestLayer(layer, t) {
+    const span = layer.span;
+    const scroll = ((worldX * layer.parallax - pointer.x * layer.parallax * 1.5) % span + span) % span;
+    const windGust = Math.sin(t * 0.55) * 0.5 + Math.sin(t * 1.25) * 0.25 + 0.35;
+
+    for (let i = 0; i < layer.items.length; i++) {
+      const tree = layer.items[i];
+      let sx = tree.x - scroll;
+      if (sx < -320) sx += span;
+      if (sx > W + 320) sx -= span;
+      if (sx < -320 || sx > W + 320) continue;
+
+      const drawW = tree.sprite.width * tree.scale;
+      const drawH = tree.sprite.height * tree.scale;
+
+      // Ground elevation matches layer depth
+      const wxForY = worldX * layer.parallax + sx;
+      const slopeWave = Math.sin(wxForY * 0.0022) * H * 0.016;
+      const anchorY = groundBaseY + tree.yOffset + slopeWave;
+
+      // Gentle elastic wind sway shearing upper crown around trunk base
+      const sway =
+        (Math.sin(t * tree.swayRate + tree.swayPhase) * 0.65 + windGust * 0.35) *
+        layer.swayAmp;
+
+      ctx.save();
+      ctx.translate(sx, anchorY);
+      ctx.transform(tree.flip, 0, sway, 1, 0, 0);
+      ctx.drawImage(tree.sprite, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Snowy Hero Ground, Paw Prints, Sparkles & Foreground Framing
+  // ---------------------------------------------------------------------------
+
+  function drawHeroSnowGround(t) {
+    // Primary undulating snowy clearing floor
+    const aMix = clamp(auroraLight.energy * 0.24, 0.12, 0.34);
+    const snowTopR = Math.round(lerp(154, auroraLight.r * 0.55 + 125, aMix));
+    const snowTopG = Math.round(lerp(202, auroraLight.g * 0.45 + 148, aMix));
+    const snowTopB = Math.round(lerp(232, auroraLight.b * 0.42 + 168, aMix));
+
+    const snowGrad = ctx.createLinearGradient(0, groundBaseY - 38, 0, H);
+    snowGrad.addColorStop(0.0, `rgb(${snowTopR},${snowTopG},${snowTopB})`);
+    snowGrad.addColorStop(0.18, '#6e9ac0');
+    snowGrad.addColorStop(0.55, '#345880');
+    snowGrad.addColorStop(1.0, '#162a47');
+
+    ctx.fillStyle = snowGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    const step = 14;
+    for (let x = 0; x <= W + step; x += step) {
+      ctx.lineTo(x, getGroundY(x) - 10);
+    }
+    ctx.lineTo(W + step, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft sculpted snowbank contour ribbons across the trail for depth & texture
+    ctx.save();
+    ctx.strokeStyle = `rgba(${Math.round(lerp(215, auroraLight.r + 120, 0.35))}, ${Math.round(lerp(242, 255, 0.5))}, 255, 0.48)`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let x = 0; x <= W + step; x += step) {
+      const y = getGroundY(x) - 9.5;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Subtle shaded snow trail depression where the fox runs
+    const trailGrad = ctx.createLinearGradient(0, groundBaseY - 6, 0, groundBaseY + 26);
+    trailGrad.addColorStop(0, 'rgba(32, 58, 92, 0)');
+    trailGrad.addColorStop(0.5, 'rgba(32, 58, 92, 0.24)');
+    trailGrad.addColorStop(1, 'rgba(32, 58, 92, 0)');
+    ctx.fillStyle = trailGrad;
+    ctx.beginPath();
+    for (let x = 0; x <= W + step; x += step) {
+      const y = getGroundY(x) - 4;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    for (let x = W + step; x >= 0; x -= step) {
+      ctx.lineTo(x, getGroundY(x) + 18);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Crystalline snow surface sparkles (glinting as camera angle shifts)
+    const sparkleSpan = 2400;
+    for (let i = 0; i < groundSparkles.length; i++) {
+      const sp = groundSparkles[i];
+      let sx = ((sp.wx - worldX) % sparkleSpan + sparkleSpan) % sparkleSpan - 200;
+      if (sx < -20 || sx > W + 20) continue;
+      const gy = getGroundY(sx) - 6;
+      const sy = gy + sp.depthY * (H - gy - 6);
+      const glint = Math.pow(Math.max(0, Math.sin(t * sp.speed + sp.phase + sx * 0.014)), 7);
+      if (glint < 0.06) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = glint * (0.45 + auroraLight.energy * 0.35);
+      const sz = sp.size * (0.65 + glint * 0.55);
+      ctx.drawImage(sparkleSprite, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+      ctx.restore();
+    }
+
+    // Persistent recessed fox paw prints indented in the snow
+    for (let i = pawPrints.length - 1; i >= 0; i--) {
+      const pp = pawPrints[i];
+      const sx = foxScreenX + (pp.wx - worldX);
+      if (sx < -60) {
+        pawPrints.splice(i, 1);
+        continue;
+      }
+      pp.alpha = Math.max(0, pp.alpha - 0.00055);
+      if (pp.alpha <= 0.01) {
+        pawPrints.splice(i, 1);
+        continue;
+      }
+      const sy = getGroundY(sx) + pp.yShift;
+      const rx = pp.size;
+      const ry = pp.size * 0.42;
+
+      // Shadowed recessed snow depression
+      ctx.fillStyle = `rgba(18, 38, 66, ${(pp.alpha * 0.48).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle frosted snow lip around trailing rim
+      ctx.strokeStyle = `rgba(198, 236, 250, ${(pp.alpha * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(sx - rx * 0.14, sy + ry * 0.25, rx * 0.92, ry * 0.85, 0, 0.2, Math.PI - 0.1);
+      ctx.stroke();
+    }
+  }
+
+  function drawForegroundLipAndGrass(t) {
+    // Low rolling foreground snow ridge along very bottom for cinematic depth
+    const step = 18;
+    const fgBaseY = H * 0.935;
+    const fgGrad = ctx.createLinearGradient(0, fgBaseY - 24, 0, H);
+    fgGrad.addColorStop(0, '#223d60');
+    fgGrad.addColorStop(0.45, '#11223b');
+    fgGrad.addColorStop(1, '#07101f');
+
+    ctx.fillStyle = fgGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W + step; x += step) {
+      const wx = worldX * 1.28 + x - pointer.x * 1.6;
+      const ridgeY =
+        fgBaseY +
+        Math.sin(wx * 0.0031 + 0.8) * 14 +
+        Math.sin(wx * 0.0078 + 2.4) * 6;
+      ctx.lineTo(x, ridgeY);
+    }
+    ctx.lineTo(W + step, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle moonlit snow ridge edge
+    ctx.strokeStyle = 'rgba(130, 194, 224, 0.26)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let x = 0; x <= W + step; x += step) {
+      const wx = worldX * 1.28 + x - pointer.x * 1.6;
+      const ridgeY =
+        fgBaseY +
+        Math.sin(wx * 0.0031 + 0.8) * 14 +
+        Math.sin(wx * 0.0078 + 2.4) * 6;
+      if (x === 0) ctx.moveTo(x, ridgeY);
+      else ctx.lineTo(x, ridgeY);
+    }
+    ctx.stroke();
+
+    // Swaying frosted winter sedge grass tufts along foreground bank
+    const grassSpan = 2600;
+    const wind = Math.sin(t * 1.4) * 0.14 + Math.sin(t * 2.9) * 0.06 + 0.12;
+    for (let i = 0; i < groundGrass.length; i++) {
+      const tuft = groundGrass[i];
+      const sx = ((tuft.wx - worldX * 1.28 + pointer.x * 1.6) % grassSpan + grassSpan) % grassSpan - 120;
+      if (sx < -40 || sx > W + 40) continue;
+      const wx = worldX * 1.28 + sx - pointer.x * 1.6;
+      const baseRidgeY =
+        fgBaseY +
+        Math.sin(wx * 0.0031 + 0.8) * 14 +
+        Math.sin(wx * 0.0078 + 2.4) * 6 +
+        tuft.offsetY * (H - fgBaseY + 12);
+
+      for (let b = 0; b < tuft.blades.length; b++) {
+        const bl = tuft.blades[b];
+        const sway = wind + Math.sin(t * 2.2 + tuft.phase + b) * 0.08;
+        const tipX = sx + Math.sin(bl.angle + sway) * bl.len + bl.curve * 0.4;
+        const tipY = baseRidgeY - Math.cos(bl.angle + sway) * bl.len;
+        const ctrlX = sx + Math.sin(bl.angle + sway * 0.5) * bl.len * 0.45;
+        const ctrlY = baseRidgeY - bl.len * 0.55;
+
+        ctx.strokeStyle = '#0e1f36';
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, baseRidgeY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+        ctx.stroke();
+
+        // Frost rim on upper blade tip
+        ctx.strokeStyle = 'rgba(154, 224, 232, 0.34)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(ctrlX + 0.6, ctrlY);
+        ctx.lineTo(tipX + 0.6, tipY);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Biomechanical 2-Bone IK & Anatomically Sculpted Trotting Red Fox
+  // ---------------------------------------------------------------------------
+
+  // Analytical 2-bone IK in Canvas 2D (+x right, +y down)
+  // bendDir = +1 bends backward (-x, front elbow); bendDir = -1 bends forward (+x, hind knee)
+  function solveIK2(ax, ay, bx, by, l1, l2, bendDir) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const rawDist = Math.hypot(dx, dy);
+    const minD = Math.abs(l1 - l2) + 0.001;
+    const maxD = (l1 + l2) * 0.994;
+    const d = clamp(rawDist, minD, maxD);
+    const baseAngle = Math.atan2(dy, dx);
+    const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    const angleA = Math.acos(cosA);
+    const jAngle = baseAngle + bendDir * angleA;
+    return {
+      x: ax + Math.cos(jAngle) * l1,
+      y: ay + Math.sin(jAngle) * l1
+    };
+  }
+
+  // Smooth tapered anatomical limb renderer using shared coat gradient (seamless at any bend)
+  function drawTaperedSegment(x0, y0, r0, x1, y1, r1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.001) return;
+    const nx = -dy / len;
+    const ny = dx / len;
+
+    ctx.beginPath();
+    ctx.moveTo(x0 + nx * r0, y0 + ny * r0);
+    ctx.lineTo(x1 + nx * r1, y1 + ny * r1);
+    ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+    ctx.lineTo(x0 - nx * r0, y0 - ny * r0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x0, y0, r0, 0, Math.PI * 2);
+    ctx.arc(x1, y1, r1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function spawnSnowBurst(wx, yShift, count, isLiftoff) {
+    for (let i = 0; i < count; i++) {
+      const randA = Math.random();
+      const randB = Math.random();
+      snowPuffs.push({
+        wx: wx + (randA - 0.5) * S * 0.06,
+        yOff: yShift - 2,
+        vx: isLiftoff ? -(36 + randA * 78) : (randA - 0.5) * 44,
+        vy: isLiftoff ? -(42 + randB * 62) : -(18 + randB * 36),
+        r: (1.4 + randB * 2.4) * (S / 140),
+        age: 0,
+        life: 0.42 + randA * 0.34
+      });
+    }
+  }
+
+  function computeLegPose(legIdx, phase, jointX, jointY, isFront, foxGroundY) {
+    const u = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
+    const prevU = foxState.prevU[legIdx];
+
+    const strideHalf = 0.25 * S;
+    const strideCenter = isFront ? 0.03 * S : -0.04 * S;
+    const liftH = (isFront ? 0.165 : 0.155) * S;
+    const snowSink = 0.028 * S;
+
+    let footDX = 0;
+    let footDY = 0;
+    let inStance = false;
+
+    if (u < STANCE) {
+      inStance = true;
+      const st = u / STANCE; // 0 -> 1 linearly matches worldSpeed for zero foot-slide
+      footDX = strideCenter + strideHalf * (1 - 2 * st);
+      footDY = Math.sin(st * Math.PI) * snowSink;
+    } else {
+      const sw = (u - STANCE) / (1 - STANCE);
+      const smoothSw = sw * sw * (3 - 2 * sw);
+      footDX = strideCenter + lerp(-strideHalf, strideHalf, smoothSw);
+      const liftCurve = Math.pow(Math.sin(sw * Math.PI), 1.15);
+      footDY = -liftH * liftCurve;
+    }
+
+    const pawX = jointX + footDX;
+    const localGroundY = getGroundY(foxScreenX + pawX) - foxGroundY;
+    const pawY = localGroundY + footDY;
+
+    // Trigger footprints & kicked snow dust on exact touchdown / liftoff transitions
+    const pawWorldX = worldX + pawX;
+    const isNear = legIdx === 0 || legIdx === 2;
+    if (prevU > 0.8 && u < 0.2) {
+      pawPrints.push({
+        wx: pawWorldX,
+        yShift: isNear ? 3.5 : -2.5,
+        alpha: 0.96,
+        size: S * 0.068
+      });
+      spawnSnowBurst(pawWorldX, isNear ? 2 : -2, 4, false);
+    } else if (prevU < STANCE && u >= STANCE) {
+      spawnSnowBurst(pawWorldX, isNear ? 2 : -2, 6, true);
+    }
+    foxState.prevU[legIdx] = u;
+
+    if (isFront) {
+      // Articulated pastern (paw -> wrist) + 2-bone IK (shoulder -> elbow -> wrist)
+      const pasternLen = 0.135 * S;
+      let pasternAngle;
+      if (inStance) {
+        const st = u / STANCE;
+        pasternAngle = -Math.PI * 0.5 + lerp(-0.18, 0.30, st);
+      } else {
+        const sw = (u - STANCE) / (1 - STANCE);
+        pasternAngle = -Math.PI * 0.5 + lerp(0.30, -0.18, sw) + Math.sin(sw * Math.PI) * 0.54;
+      }
+
+      const wristX = pawX + Math.cos(pasternAngle) * pasternLen;
+      const wristY = pawY + Math.sin(pasternAngle) * pasternLen;
+      const elbow = solveIK2(jointX, jointY, wristX, wristY, 0.275 * S, 0.295 * S, +1);
+
+      return {
+        isFront: true,
+        p0: { x: jointX, y: jointY },
+        p1: elbow,
+        p2: { x: wristX, y: wristY },
+        p3: { x: pawX, y: pawY },
+        inStance,
+        pawAngle: inStance ? 0 : lerp(0.45, -0.22, (u - STANCE) / (1 - STANCE))
+      };
+    } else {
+      // Digitigrade canine hind leg: hip -> knee (forward) -> hock (backward) -> paw
+      const metaLen = 0.232 * S;
+      let metaAngle;
+      if (inStance) {
+        const st = u / STANCE;
+        metaAngle = -Math.PI * 0.5 + lerp(-0.24, 0.28, st);
+      } else {
+        const sw = (u - STANCE) / (1 - STANCE);
+        metaAngle = -Math.PI * 0.5 + lerp(0.28, -0.24, sw) - Math.sin(sw * Math.PI) * 0.24;
+      }
+
+      const hockX = pawX + Math.cos(metaAngle) * metaLen;
+      const hockY = pawY + Math.sin(metaAngle) * metaLen;
+      const knee = solveIK2(jointX, jointY, hockX, hockY, 0.275 * S, 0.288 * S, -1);
+
+      return {
+        isFront: false,
+        p0: { x: jointX, y: jointY },
+        p1: knee,
+        p2: { x: hockX, y: hockY },
+        p3: { x: pawX, y: pawY },
+        inStance,
+        pawAngle: inStance ? 0 : lerp(0.55, -0.18, (u - STANCE) / (1 - STANCE))
+      };
+    }
+  }
+
+  function drawFoxLeg(pose, isNear) {
+    const { isFront, p0, p1, p2, p3, pawAngle } = pose;
+
+    // Coat gradient from rich russet-orange upper leg into sleek charcoal-black fox stockings
+    const legGrad = ctx.createLinearGradient(p0.x, p0.y - 0.05 * S, p3.x, p3.y + 0.03 * S);
+    if (isNear) {
+      legGrad.addColorStop(0.0, '#e06224');
+      legGrad.addColorStop(0.42, '#c84b1a');
+      legGrad.addColorStop(0.60, '#5a2315');
+      legGrad.addColorStop(0.73, '#1e1824');
+      legGrad.addColorStop(1.0, '#120e17');
+    } else {
+      legGrad.addColorStop(0.0, '#8f3518');
+      legGrad.addColorStop(0.42, '#6d2512');
+      legGrad.addColorStop(0.60, '#301514');
+      legGrad.addColorStop(0.74, '#14101a');
+      legGrad.addColorStop(1.0, '#0c0a12');
+    }
+
+    ctx.fillStyle = legGrad;
+
+    if (isFront) {
+      // Sculpted shoulder muscle & sleek foreleg
+      drawTaperedSegment(p0.x, p0.y, 0.072 * S, p1.x, p1.y, 0.044 * S);
+      drawTaperedSegment(p1.x, p1.y, 0.042 * S, p2.x, p2.y, 0.027 * S);
+      drawTaperedSegment(p2.x, p2.y, 0.026 * S, p3.x, p3.y, 0.023 * S);
+    } else {
+      // Lush muscular fox thigh tapering cleanly through stifle and hock
+      drawTaperedSegment(p0.x - 0.015 * S, p0.y - 0.01 * S, 0.092 * S, p1.x, p1.y, 0.052 * S);
+      drawTaperedSegment(p1.x, p1.y, 0.048 * S, p2.x, p2.y, 0.030 * S);
+      drawTaperedSegment(p2.x, p2.y, 0.028 * S, p3.x, p3.y, 0.022 * S);
+    }
+
+    // Dainty fox paw cushioned with tiny frost highlights
+    ctx.save();
+    ctx.translate(p3.x + 0.012 * S, p3.y - 0.004 * S);
+    ctx.rotate(pawAngle);
+    ctx.fillStyle = isNear ? '#141019' : '#0c0911';
+    ctx.beginPath();
+    ctx.ellipse(0.008 * S, 0, 0.036 * S, 0.022 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Faint snow-dusted toe edge
+    if (isNear) {
+      ctx.strokeStyle = 'rgba(182, 224, 240, 0.36)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0.016 * S, 0.003 * S, 0.022 * S, -0.5, 1.1);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle aurora rim light on leading edge of near legs
+    if (isNear) {
+      ctx.strokeStyle = `rgba(${Math.round(lerp(130, auroraLight.r + 70, 0.55))}, ${Math.round(lerp(248, 255, 0.5))}, 225, ${(0.22 * auroraLight.energy).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1.1, S * 0.011);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p0.x + (isFront ? 0.045 : 0.055) * S, p0.y + 0.01 * S);
+      ctx.quadraticCurveTo(p1.x + 0.035 * S, p1.y, p2.x + 0.02 * S, p2.y);
+      ctx.stroke();
+    }
+  }
+
+  function drawFoxTail(rumpX, rumpY, bodyBob, t) {
+    const N = 12;
+    const totalLen = 0.96 * S;
+    const segLen = totalLen / N;
+    const nodes = [];
+
+    let tx = rumpX + 0.03 * S;
+    let ty = rumpY + 0.015 * S;
+    nodes.push({ x: tx, y: ty });
+
+    for (let i = 1; i <= N; i++) {
+      const f = i / N;
+      // Traveling damped elastic wave driven by trot cadence + arctic breeze
+      const trotWave = Math.sin(gaitPhase * 2 - f * 3.1) * (0.04 + f * 0.14);
+      const breezeWave = Math.sin(t * 1.45 - f * 2.2) * (0.03 + f * 0.08);
+      // Natural buoyant S-arch of a trotting red fox brush
+      const baseAngle =
+        Math.PI - 0.18 + Math.sin(f * Math.PI * 1.15) * 0.24 - f * 0.14 + trotWave + breezeWave;
+      tx += Math.cos(baseAngle) * segLen;
+      ty += Math.sin(baseAngle) * segLen + (bodyBob * 0.18 * f);
+      nodes.push({ x: tx, y: ty });
+    }
+
+    // Lush fox-brush width envelope along tail length
+    const upper = [];
+    const lower = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N;
+      const pPrev = nodes[Math.max(0, i - 1)];
+      const pNext = nodes[Math.min(N, i + 1)];
+      const dx = pNext.x - pPrev.x;
+      const dy = pNext.y - pPrev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      // Normal pointing UP (-y) since tail extends leftward (-x)
+      const nx = dy / len;
+      const ny = -dx / len;
+
+      const bushiness =
+        f < 0.1
+          ? lerp(0.052, 0.082, f / 0.1)
+          : Math.sin(Math.pow((f - 0.04) / 0.96, 0.72) * Math.PI) * 0.138 + (1 - f) * 0.025;
+      const r = Math.max(0.008, bushiness) * S;
+
+      // Subtle organic fur-tuft ripple along the lush underside
+      const tuftRipple = i > 1 && i < N ? (i % 2 === 0 ? 1.07 : 0.94) : 1.0;
+
+      upper.push({ x: nodes[i].x + nx * r * 0.94, y: nodes[i].y + ny * r * 0.94 });
+      lower.push({ x: nodes[i].x - nx * r * 1.06 * tuftRipple, y: nodes[i].y - ny * r * 1.06 * tuftRipple });
+    }
+
+    function traceTailPath() {
+      ctx.beginPath();
+      ctx.moveTo(upper[0].x, upper[0].y);
+      for (let i = 1; i < N; i++) {
+        const mx = (upper[i].x + upper[i + 1].x) * 0.5;
+        const my = (upper[i].y + upper[i + 1].y) * 0.5;
+        ctx.quadraticCurveTo(upper[i].x, upper[i].y, mx, my);
+      }
+      ctx.lineTo(nodes[N].x, nodes[N].y);
+      for (let i = N - 1; i >= 1; i--) {
+        const mx = (lower[i].x + lower[i - 1].x) * 0.5;
+        const my = (lower[i].y + lower[i - 1].y) * 0.5;
+        ctx.quadraticCurveTo(lower[i].x, lower[i].y, mx, my);
+      }
+      ctx.lineTo(lower[0].x, lower[0].y);
+      ctx.closePath();
+    }
+
+    ctx.save();
+    traceTailPath();
+
+    // Main fiery fox brush gradient
+    const tailGrad = ctx.createLinearGradient(
+      nodes[0].x,
+      nodes[3].y - 0.14 * S,
+      nodes[N].x,
+      nodes[5].y + 0.16 * S
+    );
+    tailGrad.addColorStop(0.0, '#d8551f');
+    tailGrad.addColorStop(0.35, '#e66c2c');
+    tailGrad.addColorStop(0.68, '#b53b16');
+    tailGrad.addColorStop(1.0, '#8d2a12');
+    ctx.fillStyle = tailGrad;
+    ctx.fill();
+
+    // Clip interior shading, guard-hairs & iconic snowy-white tail tip
+    ctx.clip();
+
+    // Soft dark dorsal guard-hair sheen along mid-tail
+    ctx.strokeStyle = 'rgba(42, 16, 14, 0.36)';
+    ctx.lineWidth = 0.08 * S;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(nodes[1].x, nodes[1].y - 0.04 * S);
+    ctx.quadraticCurveTo(nodes[4].x, nodes[4].y - 0.05 * S, nodes[8].x, nodes[8].y - 0.03 * S);
+    ctx.stroke();
+
+    // Iconic red-fox snowy-white tail tip with feathery jagged fur transition
+    const tipIdx = 7;
+    const tipBase = nodes[tipIdx];
+    const tipEnd = nodes[N];
+    const whiteGrad = ctx.createLinearGradient(
+      tipBase.x,
+      tipBase.y - 0.14 * S,
+      tipEnd.x,
+      tipEnd.y + 0.14 * S
+    );
+    whiteGrad.addColorStop(0.0, '#eff7ff');
+    whiteGrad.addColorStop(0.55, '#cde2f2');
+    whiteGrad.addColorStop(1.0, '#8ca8c7');
+
+    ctx.fillStyle = whiteGrad;
+    ctx.beginPath();
+    ctx.moveTo(tipEnd.x - 0.12 * S, tipEnd.y - 0.22 * S);
+    ctx.lineTo(tipBase.x + 0.02 * S, tipBase.y - 0.18 * S);
+    // Feathery fur tuft boundary between orange brush and white tip
+    ctx.lineTo(tipBase.x - 0.05 * S, tipBase.y - 0.08 * S);
+    ctx.lineTo(tipBase.x + 0.035 * S, tipBase.y - 0.02 * S);
+    ctx.lineTo(tipBase.x - 0.055 * S, tipBase.y + 0.04 * S);
+    ctx.lineTo(tipBase.x + 0.025 * S, tipBase.y + 0.09 * S);
+    ctx.lineTo(tipBase.x - 0.04 * S, tipBase.y + 0.18 * S);
+    ctx.lineTo(tipEnd.x - 0.12 * S, tipEnd.y + 0.22 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cool nocturnal shadow along underside of entire brush
+    ctx.strokeStyle = 'rgba(18, 24, 48, 0.34)';
+    ctx.lineWidth = 0.075 * S;
+    ctx.beginPath();
+    ctx.moveTo(lower[0].x, lower[0].y + 0.01 * S);
+    for (let i = 1; i <= N; i++) {
+      ctx.lineTo(lower[i].x, lower[i].y + 0.015 * S);
+    }
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Glowing emerald-mint aurora rim highlight along upper edge of brush
+    ctx.strokeStyle = `rgba(${Math.round(lerp(130, auroraLight.r + 80, 0.55))}, 255, 224, ${(0.42 * auroraLight.energy).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.4, S * 0.014);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(upper[1].x, upper[1].y);
+    for (let i = 2; i < N; i++) {
+      const mx = (upper[i].x + upper[i + 1].x) * 0.5;
+      const my = (upper[i].y + upper[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(upper[i].x, upper[i].y, mx, my);
+    }
+    ctx.lineTo(nodes[N].x, nodes[N].y);
+    ctx.stroke();
+  }
+
+  function drawFox(t) {
+    const foxGroundY = getGroundY(foxScreenX);
+    const dyTerrain = getTerrainOffset(worldX + 24) - getTerrainOffset(worldX - 24);
+    const terrainSlope = Math.atan2(dyTerrain, 48);
+
+    // 2-beat diagonal trot vertical bounce & supple spine pitch
+    const bodyBob = Math.sin(gaitPhase * 2 - 0.55) * 0.036 * S;
+    const trotPitch = Math.cos(gaitPhase * 2 - 0.2) * 0.026;
+    const bodyPitch = terrainSlope * 0.85 + trotPitch;
+    const cosP = Math.cos(bodyPitch);
+    const sinP = Math.sin(bodyPitch);
+
+    // Body center anchor
+    const cx = 0;
+    const cy = -0.615 * S + bodyBob;
+
+    const toBody = (lx, ly) => ({
+      x: cx + lx * cosP - ly * sinP,
+      y: cy + lx * sinP + ly * cosP
+    });
+
+    const shoulder = toBody(0.34 * S, -0.012 * S);
+    const hip = toBody(-0.36 * S, 0.006 * S);
+    const rump = toBody(-0.48 * S, -0.045 * S);
+    const neckBase = toBody(0.40 * S, -0.075 * S);
+
+    // Stabilized fox head anchor (head glides smoothly while shoulders bounce)
+    const headBase = toBody(0.565 * S, -0.22 * S);
+    headBase.y -= bodyBob * 0.42;
+
+    // 2-beat diagonal trot leg phases:
+    // Pair A: Front-Right (far, idx 1) + Back-Left (near, idx 2) -> gaitPhase + PI
+    // Pair B: Front-Left (near, idx 0) + Back-Right (far, idx 3) -> gaitPhase
+    const legNearFront = computeLegPose(0, gaitPhase, shoulder.x, shoulder.y, true, foxGroundY);
+    const legFarFront = computeLegPose(
+      1,
+      gaitPhase + Math.PI,
+      shoulder.x + 0.022 * S,
+      shoulder.y - 0.018 * S,
+      true,
+      foxGroundY
+    );
+    const legNearBack = computeLegPose(2, gaitPhase + Math.PI, hip.x, hip.y, false, foxGroundY);
+    const legFarBack = computeLegPose(
+      3,
+      gaitPhase,
+      hip.x + 0.024 * S,
+      hip.y - 0.018 * S,
+      false,
+      foxGroundY
+    );
+
+    ctx.save();
+    ctx.translate(foxScreenX, foxGroundY);
+
+    // 1. Soft nocturnal snow contact shadow beneath fox
+    const shadowStretch = 1 + Math.abs(Math.cos(gaitPhase)) * 0.14;
+    const shadowGrad = ctx.createRadialGradient(
+      -0.06 * S,
+      0.015 * S,
+      0.05 * S,
+      -0.06 * S,
+      0.015 * S,
+      0.64 * S * shadowStretch
+    );
+    shadowGrad.addColorStop(0, 'rgba(12, 26, 52, 0.48)');
+    shadowGrad.addColorStop(0.55, 'rgba(14, 30, 58, 0.22)');
+    shadowGrad.addColorStop(1, 'rgba(14, 30, 58, 0)');
+    ctx.save();
+    ctx.scale(1, 0.22);
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.arc(-0.06 * S, 0.06 * S, 0.64 * S * shadowStretch, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Far-side legs (drawn behind torso)
+    drawFoxLeg(legFarBack, false);
+    drawFoxLeg(legFarFront, false);
+
+    // 3. Magnificent bushy white-tipped tail
+    drawFoxTail(rump.x, rump.y, bodyBob, t);
+
+    // 4. Sculpted anatomical fox torso & fluffy winter chest ruff
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(bodyPitch);
+
+    const torsoGrad = ctx.createLinearGradient(0, -0.18 * S, 0, 0.17 * S);
+    torsoGrad.addColorStop(0.0, '#f07c36');
+    torsoGrad.addColorStop(0.28, '#e36324');
+    torsoGrad.addColorStop(0.68, '#be4218');
+    torsoGrad.addColorStop(1.0, '#782714');
+
+    function traceTorsoPath() {
+      ctx.beginPath();
+      // Back spine from rump through slightly arched lumbar to withers & neck
+      ctx.moveTo(-0.49 * S, -0.03 * S);
+      ctx.bezierCurveTo(-0.46 * S, -0.14 * S, -0.24 * S, -0.165 * S, -0.02 * S, -0.145 * S);
+      ctx.bezierCurveTo(0.16 * S, -0.13 * S, 0.30 * S, -0.165 * S, 0.45 * S, -0.125 * S);
+      // Prominent fluffy chest curving down to ribcage
+      ctx.bezierCurveTo(0.54 * S, -0.075 * S, 0.54 * S, 0.075 * S, 0.40 * S, 0.135 * S);
+      // Deep chest tapering neatly into slender tucked fox waist & groin
+      ctx.bezierCurveTo(0.22 * S, 0.175 * S, 0.02 * S, 0.145 * S, -0.16 * S, 0.115 * S);
+      ctx.bezierCurveTo(-0.34 * S, 0.095 * S, -0.49 * S, 0.08 * S, -0.49 * S, -0.03 * S);
+      ctx.closePath();
+    }
+
+    traceTorsoPath();
+    ctx.fillStyle = torsoGrad;
+    ctx.fill();
+
+    // Clipped coat shading, belly cream fur, and fluffy white winter chest bib
+    ctx.save();
+    traceTorsoPath();
+    ctx.clip();
+
+    // Subtle rich warm russet dorsal saddle along upper back
+    const dorsalGrad = ctx.createLinearGradient(0, -0.18 * S, 0, -0.03 * S);
+    dorsalGrad.addColorStop(0, 'rgba(130, 34, 14, 0.46)');
+    dorsalGrad.addColorStop(1, 'rgba(130, 34, 14, 0)');
+    ctx.fillStyle = dorsalGrad;
+    ctx.fillRect(-0.55 * S, -0.2 * S, 1.15 * S, 0.18 * S);
+
+    // Creamy-white underside belly & plush chest bib with soft fur-tuft edge
+    const bibGrad = ctx.createLinearGradient(0.45 * S, -0.06 * S, 0.1 * S, 0.18 * S);
+    bibGrad.addColorStop(0, '#eef6fc');
+    bibGrad.addColorStop(0.55, '#c6dced');
+    bibGrad.addColorStop(1, '#8ca8c6');
+    ctx.fillStyle = bibGrad;
+    ctx.beginPath();
+    ctx.moveTo(0.49 * S, -0.11 * S);
+    ctx.bezierCurveTo(0.56 * S, -0.02 * S, 0.56 * S, 0.14 * S, 0.34 * S, 0.17 * S);
+    ctx.lineTo(-0.38 * S, 0.17 * S);
+    ctx.lineTo(-0.38 * S, 0.095 * S);
+    // Feathery fur transition between copper flank and creamy belly
+    ctx.quadraticCurveTo(-0.14 * S, 0.115 * S, 0.05 * S, 0.095 * S);
+    ctx.quadraticCurveTo(0.24 * S, 0.08 * S, 0.34 * S, 0.03 * S);
+    ctx.quadraticCurveTo(0.40 * S, -0.03 * S, 0.42 * S, -0.11 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    // Soft painterly fur wisps along flank & chest ruff
+    ctx.strokeStyle = 'rgba(255, 168, 102, 0.25)';
+    ctx.lineWidth = Math.max(1, S * 0.009);
+    ctx.lineCap = 'round';
+    for (let f = 0; f < 5; f++) {
+      const fx = (-0.26 + f * 0.14) * S;
+      const fy = (-0.08 + (f % 2) * 0.035) * S;
+      ctx.beginPath();
+      ctx.moveTo(fx + 0.05 * S, fy);
+      ctx.quadraticCurveTo(fx, fy + 0.015 * S, fx - 0.06 * S, fy + 0.008 * S);
+      ctx.stroke();
+    }
+
+    // Dynamic glowing aurora rim highlight along fox spine
+    ctx.strokeStyle = `rgba(${Math.round(lerp(132, auroraLight.r + 80, 0.58))}, 255, 224, ${(0.52 * auroraLight.energy).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.5, S * 0.015);
+    ctx.beginPath();
+    ctx.moveTo(-0.46 * S, -0.055 * S);
+    ctx.bezierCurveTo(-0.41 * S, -0.145 * S, -0.22 * S, -0.165 * S, -0.02 * S, -0.145 * S);
+    ctx.bezierCurveTo(0.16 * S, -0.13 * S, 0.30 * S, -0.162 * S, 0.44 * S, -0.125 * S);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // 5. Near-side legs (seamless over torso)
+    drawFoxLeg(legNearBack, true);
+    drawFoxLeg(legNearFront, true);
+
+    // Blend subtle muscular haunch & shoulder fur tufts over leg origins
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(bodyPitch);
+    const blendGrad = ctx.createRadialGradient(-0.34 * S, -0.01 * S, 0.01 * S, -0.34 * S, -0.01 * S, 0.14 * S);
+    blendGrad.addColorStop(0, 'rgba(227, 99, 36, 0.82)');
+    blendGrad.addColorStop(1, 'rgba(227, 99, 36, 0)');
+    ctx.fillStyle = blendGrad;
+    ctx.beginPath();
+    ctx.arc(-0.34 * S, -0.01 * S, 0.14 * S, 0, Math.PI * 2);
+    ctx.fill();
+
+    const shBlend = ctx.createRadialGradient(0.34 * S, -0.015 * S, 0.01 * S, 0.34 * S, -0.015 * S, 0.13 * S);
+    shBlend.addColorStop(0, 'rgba(232, 106, 40, 0.78)');
+    shBlend.addColorStop(1, 'rgba(232, 106, 40, 0)');
+    ctx.fillStyle = shBlend;
+    ctx.beginPath();
+    ctx.arc(0.34 * S, -0.015 * S, 0.13 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 6. Neck bridging torso to head (with fluffy white winter throat ruff)
+    const neckGrad = ctx.createLinearGradient(
+      neckBase.x,
+      headBase.y - 0.06 * S,
+      neckBase.x + 0.12 * S,
+      neckBase.y + 0.14 * S
+    );
+    neckGrad.addColorStop(0, '#ec7632');
+    neckGrad.addColorStop(0.65, '#d4551f');
+    neckGrad.addColorStop(1, '#b53f16');
+
+    ctx.fillStyle = neckGrad;
+    ctx.beginPath();
+    ctx.moveTo(neckBase.x - 0.07 * S, neckBase.y - 0.04 * S);
+    ctx.quadraticCurveTo(
+      lerp(neckBase.x, headBase.x, 0.45) - 0.04 * S,
+      lerp(neckBase.y, headBase.y, 0.55) - 0.06 * S,
+      headBase.x - 0.03 * S,
+      headBase.y - 0.075 * S
+    );
+    ctx.lineTo(headBase.x + 0.06 * S, headBase.y + 0.07 * S);
+    ctx.quadraticCurveTo(
+      neckBase.x + 0.14 * S,
+      neckBase.y + 0.06 * S,
+      neckBase.x + 0.04 * S,
+      neckBase.y + 0.14 * S
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    // Fluffy creamy-white winter throat ruff along front of neck
+    const ruffGrad = ctx.createLinearGradient(headBase.x, headBase.y, neckBase.x + 0.1 * S, neckBase.y + 0.16 * S);
+    ruffGrad.addColorStop(0, '#f0f7fd');
+    ruffGrad.addColorStop(0.6, '#c5dced');
+    ruffGrad.addColorStop(1, '#92b0ce');
+    ctx.fillStyle = ruffGrad;
+    ctx.beginPath();
+    ctx.moveTo(headBase.x + 0.045 * S, headBase.y + 0.035 * S);
+    ctx.bezierCurveTo(
+      headBase.x + 0.095 * S,
+      headBase.y + 0.095 * S,
+      neckBase.x + 0.175 * S,
+      neckBase.y + 0.05 * S,
+      neckBase.x + 0.09 * S,
+      neckBase.y + 0.175 * S
+    );
+    ctx.quadraticCurveTo(
+      neckBase.x + 0.04 * S,
+      neckBase.y + 0.12 * S,
+      headBase.x - 0.01 * S,
+      headBase.y + 0.06 * S
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    // Aurora rim light along back of neck
+    ctx.strokeStyle = `rgba(${Math.round(lerp(132, auroraLight.r + 80, 0.58))}, 255, 224, ${(0.48 * auroraLight.energy).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.4, S * 0.014);
+    ctx.beginPath();
+    ctx.moveTo(neckBase.x - 0.05 * S, neckBase.y - 0.045 * S);
+    ctx.quadraticCurveTo(
+      lerp(neckBase.x, headBase.x, 0.48) - 0.04 * S,
+      lerp(neckBase.y, headBase.y, 0.55) - 0.065 * S,
+      headBase.x - 0.03 * S,
+      headBase.y - 0.075 * S
+    );
+    ctx.stroke();
+
+    // 7. Expressive Sculpted Fox Head (with aurora-gazing pitch, ear twitches & blinks)
+    const headAngle = foxState.headPitch + terrainSlope * 0.35 + Math.sin(gaitPhase * 2 - 1.1) * 0.015;
+    ctx.save();
+    ctx.translate(headBase.x, headBase.y);
+    ctx.rotate(headAngle);
+
+    // Far ear (large upright pointed red-fox ear, slightly forward/behind skull)
+    ctx.save();
+    ctx.translate(0.018 * S, -0.072 * S);
+    ctx.rotate(0.14 - foxState.earTwitch * 0.45);
+    const farEarGrad = ctx.createLinearGradient(0, -0.22 * S, 0, 0.02 * S);
+    farEarGrad.addColorStop(0.0, '#131019');
+    farEarGrad.addColorStop(0.42, '#291a1d');
+    farEarGrad.addColorStop(0.85, '#9d3918');
+    farEarGrad.addColorStop(1.0, '#b5461d');
+    ctx.fillStyle = farEarGrad;
+    ctx.beginPath();
+    ctx.moveTo(-0.045 * S, 0.02 * S);
+    ctx.quadraticCurveTo(-0.04 * S, -0.12 * S, 0.018 * S, -0.215 * S);
+    ctx.quadraticCurveTo(0.065 * S, -0.10 * S, 0.055 * S, 0.02 * S);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Main fox skull & sleek pointed snout
+    const headGrad = ctx.createLinearGradient(-0.08 * S, -0.12 * S, 0.28 * S, 0.1 * S);
+    headGrad.addColorStop(0.0, '#f2823a');
+    headGrad.addColorStop(0.45, '#e26124');
+    headGrad.addColorStop(0.85, '#c64619');
+    headGrad.addColorStop(1.0, '#a33513');
+
+    function traceHeadPath() {
+      ctx.beginPath();
+      ctx.moveTo(-0.095 * S, -0.03 * S);
+      // Rounded crown & alert forehead sloping cleanly into pointed snout
+      ctx.bezierCurveTo(-0.08 * S, -0.115 * S, 0.03 * S, -0.122 * S, 0.11 * S, -0.075 * S);
+      ctx.bezierCurveTo(0.19 * S, -0.055 * S, 0.265 * S, -0.036 * S, 0.315 * S, -0.014 * S);
+      // Pointed nose tip & neat lower muzzle
+      ctx.quadraticCurveTo(0.322 * S, 0.008 * S, 0.285 * S, 0.025 * S);
+      ctx.quadraticCurveTo(0.20 * S, 0.048 * S, 0.12 * S, 0.062 * S);
+      // Fluffy swept-back fox cheek ruff
+      ctx.bezierCurveTo(0.05 * S, 0.098 * S, -0.04 * S, 0.108 * S, -0.105 * S, 0.065 * S);
+      ctx.quadraticCurveTo(-0.085 * S, 0.032 * S, -0.115 * S, 0.012 * S);
+      ctx.quadraticCurveTo(-0.105 * S, -0.008 * S, -0.095 * S, -0.03 * S);
+      ctx.closePath();
+    }
+
+    traceHeadPath();
+    ctx.fillStyle = headGrad;
+    ctx.fill();
+
+    // Classic red-fox creamy white cheek mask & lower jaw
+    ctx.save();
+    traceHeadPath();
+    ctx.clip();
+
+    const maskGrad = ctx.createLinearGradient(0.05 * S, -0.01 * S, 0.02 * S, 0.11 * S);
+    maskGrad.addColorStop(0, '#f3f9ff');
+    maskGrad.addColorStop(0.65, '#d2e4f3');
+    maskGrad.addColorStop(1, '#9ab7d2');
+    ctx.fillStyle = maskGrad;
+    ctx.beginPath();
+    ctx.moveTo(0.32 * S, 0.004 * S);
+    ctx.quadraticCurveTo(0.21 * S, 0.016 * S, 0.125 * S, 0.012 * S);
+    ctx.quadraticCurveTo(0.04 * S, 0.012 * S, -0.05 * S, 0.032 * S);
+    ctx.lineTo(-0.13 * S, 0.045 * S);
+    ctx.lineTo(-0.13 * S, 0.14 * S);
+    ctx.lineTo(0.34 * S, 0.14 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle dark vulpine muzzle stripe between eye & nose
+    ctx.fillStyle = 'rgba(42, 18, 16, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(0.11 * S, -0.02 * S);
+    ctx.quadraticCurveTo(0.20 * S, -0.014 * S, 0.29 * S, -0.004 * S);
+    ctx.quadraticCurveTo(0.20 * S, 0.008 * S, 0.11 * S, 0.004 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    // Glossy charcoal fox nose button with icy moonlight glint
+    ctx.fillStyle = '#120e16';
+    ctx.beginPath();
+    ctx.ellipse(0.312 * S, -0.009 * S, 0.022 * S, 0.016 * S, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(220, 250, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(0.316 * S, -0.014 * S, 0.006 * S, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Delicate fox mouth line
+    ctx.strokeStyle = 'rgba(28, 18, 26, 0.65)';
+    ctx.lineWidth = Math.max(0.9, S * 0.008);
+    ctx.beginPath();
+    ctx.moveTo(0.288 * S, 0.012 * S);
+    ctx.quadraticCurveTo(0.22 * S, 0.024 * S, 0.155 * S, 0.019 * S);
+    ctx.stroke();
+
+    // Subtle fine whiskers
+    ctx.strokeStyle = 'rgba(218, 238, 252, 0.34)';
+    ctx.lineWidth = 0.75;
+    for (let w = 0; w < 3; w++) {
+      const wy = (0.002 + w * 0.009) * S;
+      ctx.beginPath();
+      ctx.moveTo(0.245 * S, wy);
+      ctx.quadraticCurveTo(0.285 * S, wy + 0.006 * S, 0.33 * S, wy + (0.016 + w * 0.01) * S);
+      ctx.stroke();
+    }
+
+    // Expressive glowing amber-gold fox eye with vertical blink
+    const eyeX = 0.105 * S;
+    const eyeY = -0.036 * S;
+    const eyeOpen = Math.max(0.06, 1 - foxState.blinkAmount);
+
+    ctx.save();
+    ctx.translate(eyeX, eyeY);
+    ctx.scale(1, eyeOpen);
+
+    // Dark almond eye socket rim
+    ctx.fillStyle = '#160f16';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 0.031 * S, 0.022 * S, -0.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (eyeOpen > 0.16) {
+      // Warm amber iris
+      const irisGrad = ctx.createRadialGradient(0.004 * S, -0.003 * S, 0.002 * S, 0, 0, 0.022 * S);
+      irisGrad.addColorStop(0, '#ffd068');
+      irisGrad.addColorStop(0.55, '#e88e25');
+      irisGrad.addColorStop(1, '#8c3c0e');
+      ctx.fillStyle = irisGrad;
+      ctx.beginPath();
+      ctx.ellipse(0.002 * S, 0, 0.023 * S, 0.017 * S, -0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Alert vertical-oval fox pupil
+      const gazeShiftY = foxState.headPitch * 0.025 * S;
+      ctx.fillStyle = '#0d0910';
+      ctx.beginPath();
+      ctx.ellipse(0.006 * S, gazeShiftY, 0.0085 * S, 0.014 * S, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Luminous aurora-white eye catchlight
+      ctx.fillStyle = '#e8fffb';
+      ctx.beginPath();
+      ctx.arc(0.011 * S, -0.005 * S + gazeShiftY * 0.5, 0.0052 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Near ear (tall pointed fox ear, velvety black tips, creamy inner fluff, alert twitch!)
+    ctx.save();
+    ctx.translate(-0.042 * S, -0.072 * S);
+    ctx.rotate(-0.18 - foxState.earTwitch);
+
+    const earGrad = ctx.createLinearGradient(-0.04 * S, -0.24 * S, 0.04 * S, 0.03 * S);
+    earGrad.addColorStop(0.0, '#120f18');
+    earGrad.addColorStop(0.36, '#1f161c');
+    earGrad.addColorStop(0.68, '#b8421a');
+    earGrad.addColorStop(1.0, '#e36324');
+
+    ctx.fillStyle = earGrad;
+    ctx.beginPath();
+    ctx.moveTo(-0.052 * S, 0.03 * S);
+    ctx.quadraticCurveTo(-0.072 * S, -0.11 * S, -0.016 * S, -0.235 * S);
+    ctx.quadraticCurveTo(0.056 * S, -0.11 * S, 0.058 * S, 0.025 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft creamy-peach inner ear cavity & delicate ear tufts
+    const innerEarGrad = ctx.createLinearGradient(0, -0.16 * S, 0, 0.02 * S);
+    innerEarGrad.addColorStop(0, '#d8c5be');
+    innerEarGrad.addColorStop(0.55, '#eef4fa');
+    innerEarGrad.addColorStop(1, '#c5d6e6');
+    ctx.fillStyle = innerEarGrad;
+    ctx.beginPath();
+    ctx.moveTo(-0.02 * S, 0.015 * S);
+    ctx.quadraticCurveTo(-0.028 * S, -0.08 * S, 0.002 * S, -0.155 * S);
+    ctx.quadraticCurveTo(0.036 * S, -0.075 * S, 0.036 * S, 0.015 * S);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp aurora rim along outer back of ear
+    ctx.strokeStyle = `rgba(${Math.round(lerp(135, auroraLight.r + 80, 0.55))}, 255, 224, ${(0.52 * auroraLight.energy).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.2, S * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(-0.05 * S, 0.01 * S);
+    ctx.quadraticCurveTo(-0.07 * S, -0.11 * S, -0.016 * S, -0.235 * S);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Aurora rim glow along crown & bridge of fox's snout
+    ctx.strokeStyle = `rgba(${Math.round(lerp(135, auroraLight.r + 80, 0.55))}, 255, 224, ${(0.55 * auroraLight.energy).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.3, S * 0.013);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-0.04 * S, -0.098 * S);
+    ctx.bezierCurveTo(0.03 * S, -0.118 * S, 0.10 * S, -0.08 * S, 0.16 * S, -0.062 * S);
+    ctx.quadraticCurveTo(0.23 * S, -0.044 * S, 0.30 * S, -0.022 * S);
+    ctx.stroke();
+
+    // Record exact world/screen coordinates of fox nostrils for breath vapor
+    const cosH = Math.cos(headAngle);
+    const sinH = Math.sin(headAngle);
+    const noseLX = 0.315 * S;
+    const noseLY = -0.005 * S;
+    foxState.noseX = foxScreenX + headBase.x + noseLX * cosH - noseLY * sinH;
+    foxState.noseY = foxGroundY + headBase.y + noseLX * sinH + noseLY * cosH;
+
+    ctx.restore(); // End head transform
+    ctx.restore(); // End fox transform
+  }
+
+  // ---------------------------------------------------------------------------
+  // Atmospheric Particles: Breath Vapor, Kicked Snow Powder & Multi-Depth Snow
+  // ---------------------------------------------------------------------------
+
+  function drawBreathAndSnowPuffs() {
+    // Warm exhaled breath puffs curling into the freezing night air
+    for (let i = breathPuffs.length - 1; i >= 0; i--) {
+      const bp = breathPuffs[i];
+      const u = bp.age / bp.life;
+      if (u >= 1) {
+        breathPuffs.splice(i, 1);
+        continue;
+      }
+      const alpha = Math.sin(u * Math.PI) * (1 - u * 0.45) * 0.27;
+      const r = bp.r0 + u * bp.rGrow;
+      const bg = ctx.createRadialGradient(bp.x, bp.y, r * 0.1, bp.x, bp.y, r);
+      const gr = Math.round(lerp(200, auroraLight.r + 125, 0.3));
+      const gg = Math.round(lerp(235, 255, 0.5));
+      bg.addColorStop(0, `rgba(${gr}, ${gg}, 252, ${alpha.toFixed(3)})`);
+      bg.addColorStop(0.55, `rgba(175, 224, 242, ${(alpha * 0.52).toFixed(3)})`);
+      bg.addColorStop(1, 'rgba(155, 210, 238, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bp.x, bp.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Crisp kicked-up snow powder particles around trotting paws
+    for (let i = snowPuffs.length - 1; i >= 0; i--) {
+      const sp = snowPuffs[i];
+      const u = sp.age / sp.life;
+      if (u >= 1) {
+        snowPuffs.splice(i, 1);
+        continue;
+      }
+      const sx = foxScreenX + (sp.wx - worldX);
+      const sy = getGroundY(sx) + sp.yOff;
+      const alpha = (1 - u * u) * 0.85;
+      const r = sp.r * (1 + u * 0.45);
+      ctx.fillStyle = `rgba(218, 244, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawSnowDepth(targetDepth, t) {
+    ctx.save();
+    for (let i = 0; i < snowFlakes.length; i++) {
+      const sf = snowFlakes[i];
+      if (sf.depth !== targetDepth) continue;
+      const wobX = Math.sin(t * sf.wobbleFreq + sf.phase) * sf.wobbleAmp;
+      const sx = sf.x + wobX;
+      const sy = sf.y;
+      ctx.globalAlpha = sf.alpha * (sf.tint ? 0.92 + auroraLight.energy * 0.14 : 1);
+      const d = sf.size * 2;
+      ctx.drawImage(snowSprite, sx - sf.size, sy - sf.size, d, d);
+    }
+    ctx.restore();
+  }
+
+  function drawCinematicVignette() {
+    const vig = ctx.createRadialGradient(
+      W * 0.5,
+      H * 0.48,
+      Math.min(W, H) * 0.34,
+      W * 0.5,
+      H * 0.5,
+      Math.hypot(W, H) * 0.62
+    );
+    vig.addColorStop(0, 'rgba(2, 6, 16, 0)');
+    vig.addColorStop(0.76, 'rgba(2, 6, 16, 0.12)');
+    vig.addColorStop(1, 'rgba(2, 5, 14, 0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Simulation Step (clamped dt, zero foot-slide lock, expressive life)
+  // ---------------------------------------------------------------------------
+
+  function update(dt) {
+    time += dt;
+
+    // Smooth pointer parallax damping & aurora surge decay
+    pointer.x = lerp(pointer.x, pointer.tx, Math.min(1, dt * 3.5));
+    pointer.y = lerp(pointer.y, pointer.ty, Math.min(1, dt * 3.5));
+    auroraSurge = Math.max(0, auroraSurge - dt * 0.55);
+
+    // Exact ground speed synchronized to fox stance travel (guarantees zero foot-slide)
+    const strideLen = 0.50 * S;
+    const worldSpeed = (strideLen * GAIT_FREQ) / STANCE;
+    worldX += worldSpeed * dt;
+    gaitPhase = (gaitPhase + dt * GAIT_FREQ * Math.PI * 2) % (Math.PI * 200);
+
+    // Fox periodic natural eye blinks
+    if (!foxState.blinking) {
+      foxState.blinkTimer -= dt;
+      if (foxState.blinkTimer <= 0) {
+        foxState.blinking = true;
+        foxState.blinkProgress = 0;
+      }
+    } else {
+      foxState.blinkProgress += dt / 0.16;
+      if (foxState.blinkProgress >= 1) {
+        foxState.blinking = false;
+        foxState.blinkAmount = 0;
+        foxState.blinkTimer = 3.2 + Math.random() * 3.6;
+      } else {
+        foxState.blinkAmount = Math.sin(foxState.blinkProgress * Math.PI);
+      }
+    }
+
+    // Fox periodic curious glance up at the dancing Aurora overhead
+    if (gazeTriggerTimer > 0) {
+      gazeTriggerTimer = 0;
+      foxState.gazeActive = true;
+      foxState.gazeProgress = 0;
+      foxState.gazeDuration = 2.8;
+    }
+    if (!foxState.gazeActive) {
+      foxState.gazeTimer -= dt;
+      if (foxState.gazeTimer <= 0) {
+        foxState.gazeActive = true;
+        foxState.gazeProgress = 0;
+        foxState.gazeDuration = 2.6 + Math.random() * 1.8;
+      }
+      foxState.headPitch = lerp(foxState.headPitch, 0.02 + Math.sin(time * 0.9) * 0.025, dt * 3.2);
+    } else {
+      foxState.gazeProgress += dt / foxState.gazeDuration;
+      if (foxState.gazeProgress >= 1) {
+        foxState.gazeActive = false;
+        foxState.gazeTimer = 4.8 + Math.random() * 5.2;
+      } else {
+        const upCurve = Math.sin(foxState.gazeProgress * Math.PI);
+        const targetPitch = -0.24 * Math.pow(upCurve, 0.72);
+        foxState.headPitch = lerp(foxState.headPitch, targetPitch, dt * 4.5);
+      }
+    }
+
+    // Independent crisp alert fox ear twitches
+    foxState.earTwitchTimer -= dt;
+    if (foxState.earTwitchTimer <= 0) {
+      foxState.earTwitchPhase = 0.001;
+      foxState.earTwitchTimer = 2.4 + Math.random() * 4.2;
+    }
+    if (foxState.earTwitchPhase > 0) {
+      foxState.earTwitchPhase += dt / 0.24;
+      if (foxState.earTwitchPhase >= 1) {
+        foxState.earTwitchPhase = 0;
+        foxState.earTwitch = 0;
+      } else {
+        foxState.earTwitch = Math.sin(foxState.earTwitchPhase * Math.PI) * 0.24;
+      }
+    }
+
+    // Rhythmic warm breath puffs from fox nostrils into freezing night air
+    foxState.breathTimer -= dt;
+    if (foxState.breathTimer <= 0 && foxState.noseX > 0) {
+      foxState.breathTimer = 1.55 + Math.random() * 0.45;
+      for (let b = 0; b < 3; b++) {
+        breathPuffs.push({
+          x: foxState.noseX + b * 2.5,
+          y: foxState.noseY + (Math.random() - 0.5) * 3,
+          vx: 26 - b * 9 + (Math.random() - 0.5) * 8,
+          vy: -(12 + Math.random() * 14),
+          r0: (3.8 + b * 1.4) * (S / 140),
+          rGrow: (19 + Math.random() * 14) * (S / 140),
+          age: -b * 0.06,
+          life: 1.25 + Math.random() * 0.45
+        });
+      }
+    }
+
+    for (let i = 0; i < breathPuffs.length; i++) {
+      const bp = breathPuffs[i];
+      bp.age += dt;
+      if (bp.age < 0) continue;
+      // Quickly entrained into chilly passing air and rises gently
+      bp.vx = lerp(bp.vx, -worldSpeed * 0.74, dt * 3.8);
+      bp.vy = lerp(bp.vy, -18, dt * 1.4);
+      bp.x += bp.vx * dt;
+      bp.y += bp.vy * dt;
+    }
+
+    // Kicked snow powder physics
+    for (let i = 0; i < snowPuffs.length; i++) {
+      const sp = snowPuffs[i];
+      sp.age += dt;
+      sp.wx += sp.vx * dt;
+      sp.yOff += sp.vy * dt;
+      sp.vy += 195 * dt; // Gravity back toward snowpack
+      sp.vx *= 1 - Math.min(0.9, dt * 1.8);
+    }
+
+    // Snowfall drift across depth layers
+    const breeze = 1 + Math.sin(time * 0.45) * 0.35;
+    for (let i = 0; i < snowFlakes.length; i++) {
+      const sf = snowFlakes[i];
+      const parallaxDrag = sf.depth === 0 ? 0.14 : sf.depth === 1 ? 0.42 : 1.15;
+      sf.x -= (sf.vx * breeze + worldSpeed * parallaxDrag) * dt;
+      sf.y += sf.vy * dt;
+      if (sf.x < -30) sf.x += W + 60;
+      if (sf.y > H + 30) {
+        sf.y = -24;
+        sf.x = Math.random() * (W + 120);
+      }
+    }
+
+    // Occasional delicate shooting star across the midnight sky
+    if (shootingStars.length === 0 && Math.random() < dt * 0.12) {
+      const startX = W * (0.18 + Math.random() * 0.68);
+      const startY = H * (0.04 + Math.random() * 0.22);
+      const angle = Math.PI * (0.68 + Math.random() * 0.18);
+      const speed = 520 + Math.random() * 280;
+      shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        tailLen: 0.12 + Math.random() * 0.08,
+        age: 0,
+        life: 0.55 + Math.random() * 0.35
+      });
+    }
+    for (let i = 0; i < shootingStars.length; i++) {
+      const sh = shootingStars[i];
+      sh.age += dt;
+      sh.x += sh.vx * dt;
+      sh.y += sh.vy * dt;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Master Frame Render
+  // ---------------------------------------------------------------------------
+
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 1. Arctic night sky, stars, crescent moon & shooting stars
+    drawSkyAndStars(time);
+
+    // 2. Shimmering multi-curtain Aurora Borealis
+    drawAurora(time);
+
+    // 3. Distant snow-capped Nordic mountain ranges
+    const ar = Math.round(lerp(130, auroraLight.r + 75, 0.5));
+    const ag = Math.round(lerp(208, auroraLight.g + 40, 0.5));
+    const ab = Math.round(lerp(235, auroraLight.b + 40, 0.45));
+    drawMountainRange(
+      mountainPointsFar,
+      0.028,
+      groundBaseY - H * 0.115,
+      H * 0.23,
+      '#152b4a',
+      '#0b1a34',
+      `rgba(${ar},${ag},${ab},${(0.24 + auroraLight.energy * 0.14).toFixed(3)})`
+    );
+    drawMountainRange(
+      mountainPointsNear,
+      0.052,
+      groundBaseY - H * 0.092,
+      H * 0.165,
+      '#102440',
+      '#08162c',
+      `rgba(${ar},${ag},${ab},${(0.20 + auroraLight.energy * 0.12).toFixed(3)})`
+    );
+
+    // 4. Far misty alpine forest & valley haze
+    drawForestLayer(forestLayers[0], time);
+    drawMistBand(groundBaseY - H * 0.12, H * 0.085, 0.16 + auroraLight.energy * 0.07, 0.45);
+
+    // 5. Mid-background snow slope & snowy spruce forest
+    drawDistantSnowSlope(0.18, groundBaseY - H * 0.088, H * 0.022, '#2b4d74', '#162f4f');
+    drawForestLayer(forestLayers[1], time);
+    drawSnowDepth(0, time);
+    drawMistBand(groundBaseY - H * 0.075, H * 0.075, 0.13 + auroraLight.energy * 0.06, 0.55);
+
+    // 6. Near-background snow slope, detailed spruces & silver birches
+    drawDistantSnowSlope(0.42, groundBaseY - H * 0.045, H * 0.018, '#466f96', '#213f63');
+    drawForestLayer(forestLayers[2], time);
+
+    // Soft glowing forest-floor mist behind the fox so the warm orange coat pops crisply
+    drawMistBand(groundBaseY - H * 0.03, H * 0.068, 0.14 + auroraLight.energy * 0.08, 0.62);
+
+    // 7. Hero snowy trail, sparkles & fresh paw prints
+    drawHeroSnowGround(time);
+
+    // 8. Hero Trotting Red Fox
+    drawFox(time);
+
+    // 9. Warm breath vapor & kicked-up snow powder
+    drawBreathAndSnowPuffs();
+
+    // 10. Mid snowfall layer
+    drawSnowDepth(1, time);
+
+    // 11. Foreground snow ridge, swaying frosted grass & passing dark forest silhouettes
+    drawForegroundLipAndGrass(time);
+    drawForestLayer(forestLayers[3], time);
+
+    // 12. Near bokeh snowflakes & subtle cinema vignette
+    drawSnowDepth(2, time);
+    drawCinematicVignette();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Subtle Non-Intrusive Interaction & Main Loop
+  // ---------------------------------------------------------------------------
+
+  window.addEventListener('resize', resize);
+
+  window.addEventListener('pointermove', (e) => {
+    pointer.tx = ((e.clientX / Math.max(1, W)) - 0.5) * 32;
+    pointer.ty = ((e.clientY / Math.max(1, H)) - 0.5) * 18;
+  });
+
+  window.addEventListener('pointerleave', () => {
+    pointer.tx = 0;
+    pointer.ty = 0;
+  });
+
+  // Gentle click/tap triggers an aurora shimmer swell & inquisitive upward glance
+  window.addEventListener('pointerdown', () => {
+    auroraSurge = Math.min(1.2, auroraSurge + 0.75);
+    gazeTriggerTimer = 1;
+    foxState.earTwitchTimer = 0;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      paused = !paused;
+    }
+  });
+
+  initAssets();
+  resize();
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    if (!paused) {
+      update(dt);
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  // Render first rich frame immediately
+  update(0.016);
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

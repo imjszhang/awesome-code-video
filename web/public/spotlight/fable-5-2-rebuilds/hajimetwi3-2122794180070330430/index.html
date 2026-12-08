@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Oceanus Organum — Twilight Mirror Sea</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #06091a;
+    color: #f4ead6;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .hud {
+    position: fixed; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 22px 16px;
+    transition: opacity 0.4s ease;
+  }
+  .hud.minimal .hud-hideable { opacity: 0; pointer-events: none; }
+
+  .top-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .brand {
+    pointer-events: auto;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+    transition: opacity 0.35s ease;
+  }
+  .brand h1 {
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase;
+    color: #f6dfaf;
+    line-height: 1.15;
+  }
+  .brand .sub {
+    margin-top: 3px;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(232, 206, 168, 0.65);
+    display: flex; align-items: center; gap: 10px;
+  }
+  #note-badge {
+    display: inline-block; min-width: 44px; padding: 1px 7px;
+    border-radius: 999px; text-align: center;
+    font-size: 10px; letter-spacing: 0.1em; font-weight: 600;
+    background: rgba(255, 194, 96, 0.16);
+    border: 1px solid rgba(255, 205, 120, 0.42);
+    color: #ffe3a8;
+    opacity: 0; transform: translateY(1px);
+    transition: opacity 0.18s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  #note-badge.on { opacity: 1; }
+
+  .top-controls {
+    pointer-events: auto;
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px;
+  }
+  .pill-bar {
+    pointer-events: auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    background: rgba(11, 10, 27, 0.56);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(236, 198, 134, 0.24);
+    border-radius: 999px;
+    padding: 5px 8px;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 186, 0.09);
+    transition: opacity 0.35s ease;
+  }
+  .divider {
+    width: 1px; height: 20px; margin: 0 4px;
+    background: linear-gradient(180deg, transparent, rgba(238, 199, 134, 0.35), transparent);
+  }
+  .group-label {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(226, 199, 158, 0.55);
+    padding: 0 4px 0 6px;
+  }
+  button {
+    appearance: none; border: 1px solid transparent; background: transparent;
+    color: rgba(244, 231, 206, 0.84);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    padding: 6px 12px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease;
+  }
+  button:hover {
+    background: rgba(255, 224, 168, 0.11);
+    color: #fff5e1;
+  }
+  button:active { transform: scale(0.96); }
+  button.active {
+    background: rgba(255, 190, 92, 0.2);
+    border-color: rgba(255, 206, 122, 0.58);
+    color: #ffebc0;
+    box-shadow: 0 0 16px rgba(255, 182, 78, 0.24);
+  }
+  button.preset-flute.active {
+    background: rgba(116, 228, 255, 0.18);
+    border-color: rgba(145, 236, 255, 0.58);
+    color: #daf8ff;
+    box-shadow: 0 0 16px rgba(110, 225, 255, 0.25);
+  }
+  button.preset-brass.active {
+    background: rgba(248, 122, 188, 0.2);
+    border-color: rgba(255, 152, 206, 0.58);
+    color: #ffe0f0;
+    box-shadow: 0 0 16px rgba(242, 118, 188, 0.26);
+  }
+  button.play-btn.active {
+    background: linear-gradient(135deg, rgba(255, 198, 102, 0.3), rgba(226, 128, 86, 0.28));
+    border-color: rgba(255, 214, 138, 0.68);
+    color: #fff3d6;
+  }
+  .chip {
+    background: rgba(11, 10, 27, 0.52);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(236, 198, 134, 0.22);
+    padding: 5px 11px; font-size: 10.5px; letter-spacing: 0.08em;
+  }
+  .chip.active {
+    background: rgba(255, 194, 98, 0.22);
+    border-color: rgba(255, 208, 128, 0.55);
+  }
+
+  .bottom-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .hint {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 10px; letter-spacing: 0.11em;
+    color: rgba(238, 218, 186, 0.58);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    text-align: center;
+    transition: opacity 0.35s ease;
+  }
+  .hint kbd {
+    font-family: inherit; font-size: 9.5px;
+    padding: 1px 5px; margin: 0 1px; border-radius: 4px;
+    background: rgba(255, 232, 192, 0.1);
+    border: 1px solid rgba(240, 206, 148, 0.26);
+    color: #f7e4be;
+  }
+
+  #key-tooltip {
+    position: fixed; pointer-events: none; z-index: 20;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(12, 10, 26, 0.82);
+    border: 1px solid rgba(245, 206, 134, 0.45);
+    color: #ffe9be;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+    transform: translate(-50%, -140%);
+    opacity: 0; transition: opacity 0.12s ease;
+    white-space: nowrap;
+  }
+  #key-tooltip.show { opacity: 1; }
+
+  @media (max-width: 780px) {
+    .hud { padding: 12px 12px 10px; }
+    .pill-bar { border-radius: 18px; padding: 6px 8px; gap: 4px; }
+    .divider, .group-label { display: none; }
+    button { padding: 5px 9px; font-size: 10.5px; }
+    .hint { font-size: 9px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="key-tooltip"></div>
+
+<div class="hud" id="hud">
+  <div class="top-row">
+    <div class="brand hud-hideable">
+      <h1>Oceanus Organum</h1>
+      <div class="sub">
+        <span>Twilight Mirror Sea</span>
+        <span id="note-badge">—</span>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="chip cam-btn active hud-hideable" data-cam="cathedral">Cathedral</button>
+      <button class="chip cam-btn hud-hideable" data-cam="keys">Console</button>
+      <button class="chip cam-btn hud-hideable" data-cam="horizon">Horizon</button>
+      <button class="chip hud-hideable" id="btn-orbit" title="Toggle gentle orbit">Orbit</button>
+      <button class="chip hud-hideable active" id="btn-sea" title="Toggle ocean ambience">Sea</button>
+      <button class="chip" id="btn-ui" title="Toggle interface">HUD</button>
+    </div>
+  </div>
+
+  <div class="bottom-wrap">
+    <div class="pill-bar hud-hideable">
+      <span class="group-label">Stops</span>
+      <button class="stop-btn preset-cathedral active" data-stop="cathedral">Grand Cathedral</button>
+      <button class="stop-btn preset-flute" data-stop="flute">Baroque Flute</button>
+      <button class="stop-btn preset-brass" data-stop="brass">Celestial Brass</button>
+      <div class="divider"></div>
+      <span class="group-label">Play</span>
+      <button class="play-btn" id="btn-bach">&#9654; Bach Toccata</button>
+      <button class="play-btn" id="btn-ambient">&#10022; Ambient</button>
+    </div>
+    <div class="hint hud-hideable">
+      Click or drag keys &middot; <kbd>A</kbd>&ndash;<kbd>K</kbd> / <kbd>W</kbd>&ndash;<kbd>U</kbd> (C4&ndash;C5) &middot; <kbd>Z</kbd>&ndash;<kbd>M</kbd> / <kbd>2</kbd>&ndash;<kbd>7</kbd> (C3&ndash;B3) &middot; Click 3D stops &middot; Drag sea to orbit
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ============================================================================
+// 1. CONSTANTS, NOTE TABLE & STOP PRESETS
+// ============================================================================
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const IS_BLACK = [false,true,false,true,false,false,true,false,true,false,true,false];
+const MIDI_START = 48; // C3
+const MIDI_END = 72;   // C5 (25 keys = 2 full octaves)
+const NOTE_COUNT = MIDI_END - MIDI_START + 1;
+
+const KEY_CODE_TO_MIDI = {
+  // Lower octave C3 - B3
+  KeyZ: 48, Digit2: 49, KeyX: 50, Digit3: 51, KeyC: 52,
+  KeyV: 53, Digit5: 54, KeyB: 55, Digit6: 56, KeyN: 57, Digit7: 58, KeyM: 59,
+  // Upper octave C4 - C5 (A-K / W-U)
+  KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64,
+  KeyF: 65, KeyT: 66, KeyG: 67, KeyY: 68, KeyH: 69, KeyU: 70, KeyJ: 71, KeyK: 72
+};
+
+const MIDI_KEY_LABEL = {
+  48:'Z', 49:'2', 50:'X', 51:'3', 52:'C', 53:'V', 54:'5', 55:'B', 56:'6', 57:'N', 58:'7', 59:'M',
+  60:'A', 61:'W', 62:'S', 63:'E', 64:'D', 65:'F', 66:'T', 67:'G', 68:'Y', 69:'H', 70:'U', 71:'J', 72:'K'
+};
+
+function midiToName(midi) {
+  return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+}
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+const PRESETS = {
+  cathedral: {
+    id: 'cathedral',
+    label: 'Grand Cathedral',
+    primaryColor: new THREE.Color(0xffbe54),
+    secondaryColor: new THREE.Color(0xff7e38),
+    ringColor: new THREE.Color(0xffd27a),
+    badgeBorder: 'rgba(255, 205, 120, 0.5)',
+    badgeText: '#ffe3a8',
+    reverbWet: 0.56,
+    filterHz: 5400,
+    attack: 0.045,
+    release: 0.52,
+    detune: 3.6,
+    chiff: 0.075,
+    subLevel: 0.42,
+    octLevel: 0.34,
+    fifthLevel: 0.14
+  },
+  flute: {
+    id: 'flute',
+    label: 'Baroque Flute',
+    primaryColor: new THREE.Color(0x7be8ff),
+    secondaryColor: new THREE.Color(0xbcecff),
+    ringColor: new THREE.Color(0x9ff2ff),
+    badgeBorder: 'rgba(130, 232, 255, 0.52)',
+    badgeText: '#d4f7ff',
+    reverbWet: 0.48,
+    filterHz: 3200,
+    attack: 0.065,
+    release: 0.42,
+    detune: 2.2,
+    chiff: 0.11,
+    subLevel: 0.12,
+    octLevel: 0.28,
+    fifthLevel: 0.09
+  },
+  brass: {
+    id: 'brass',
+    label: 'Celestial Brass',
+    primaryColor: new THREE.Color(0xff78b8),
+    secondaryColor: new THREE.Color(0xb87cff),
+    ringColor: new THREE.Color(0xffb6d8),
+    badgeBorder: 'rgba(255, 145, 202, 0.54)',
+    badgeText: '#ffdcf0',
+    reverbWet: 0.62,
+    filterHz: 6800,
+    attack: 0.032,
+    release: 0.64,
+    detune: 6.8,
+    chiff: 0.05,
+    subLevel: 0.48,
+    octLevel: 0.42,
+    fifthLevel: 0.20
+  }
+};
+
+let currentPresetKey = 'cathedral';
+const activeGlowColor = PRESETS.cathedral.primaryColor.clone();
+const activeRingColor = PRESETS.cathedral.ringColor.clone();
+
+// ============================================================================
+// 2. WEB AUDIO PIPE ORGAN ENGINE (ZERO EXTERNAL SAMPLES)
+// ============================================================================
+class PipeOrganAudio {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.dryBus = null;
+    this.wetBus = null;
+    this.convolver = null;
+    this.noiseBuf = null;
+    this.seaGain = null;
+    this.seaEnabled = true;
+    this.waves = {};
+    this.voices = new Map();
+  }
+
+  ensure() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      const ctx = new AudioCtx();
+      this.ctx = ctx;
+
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 18;
+      comp.ratio.value = 4.5;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.22;
+
+      const warmth = ctx.createBiquadFilter();
+      warmth.type = 'lowshelf';
+      warmth.frequency.value = 180;
+      warmth.gain.value = 3.2;
+
+      this.master = ctx.createGain();
+      this.master.gain.value = 0.68;
+
+      this.dryBus = ctx.createGain();
+      this.dryBus.gain.value = 0.62;
+
+      this.wetBus = ctx.createGain();
+      this.wetBus.gain.value = PRESETS[currentPresetKey].reverbWet;
+
+      this.convolver = ctx.createConvolver();
+      this.convolver.buffer = this._makeCathedralIR(ctx, 4.4);
+
+      this.dryBus.connect(warmth);
+      this.wetBus.connect(this.convolver);
+      this.convolver.connect(warmth);
+      warmth.connect(comp);
+      comp.connect(this.master);
+      this.master.connect(ctx.destination);
+
+      this.noiseBuf = this._makeNoiseBuffer(ctx, 2.5);
+      this._buildPeriodicWaves(ctx);
+      this._startOceanAmbience(ctx);
+      return ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _makeCathedralIR(ctx, duration) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * duration);
+    const buf = ctx.createBuffer(2, len, rate);
+    const early = [0.023, 0.041, 0.067, 0.097, 0.131, 0.179, 0.223];
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      let seed = ch === 0 ? 13371 : 98237;
+      for (let i = 0; i < len; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const rnd = (seed / 4294967295) * 2 - 1;
+        const t = i / rate;
+        const env = Math.pow(1 - t / duration, 2.5) * Math.exp(-t * 1.15);
+        const damp = Math.max(0.06, 0.42 - t * 0.085);
+        lp += damp * (rnd - lp);
+        const pre = t < 0.022 ? t / 0.022 : 1.0;
+        data[i] = lp * env * pre * 0.72;
+      }
+      for (let e = 0; e < early.length; e++) {
+        const idx = Math.floor((early[e] + ch * 0.006) * rate);
+        if (idx < len) data[idx] += (e % 2 === 0 ? 1 : -1) * 0.16 * Math.exp(-e * 0.28);
+      }
+    }
+    return buf;
+  }
+
+  _makeNoiseBuffer(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      d[i] = (b0 + b1 + b2 + w * 0.14) * 0.6;
+    }
+    return buf;
+  }
+
+  _buildPeriodicWaves(ctx) {
+    // Principal Diapason (Grand Cathedral)
+    const cR = new Float32Array(17), cI = new Float32Array(17);
+    const cH = [0, 1.0, 0.72, 0.56, 0.44, 0.26, 0.30, 0.11, 0.22, 0.08, 0.12, 0.05, 0.10, 0.04, 0.06, 0.03, 0.05];
+    for (let i = 1; i < cH.length; i++) cI[i] = cH[i];
+    this.waves.cathedral = ctx.createPeriodicWave(cR, cI, { disableNormalization: false });
+
+    // Gedackt / Rohrflöte (hollow woody Baroque Flute)
+    const fR = new Float32Array(13), fI = new Float32Array(13);
+    const fH = [0, 1.0, 0.14, 0.42, 0.08, 0.18, 0.04, 0.07, 0.02, 0.03, 0.01, 0.015, 0.008];
+    for (let i = 1; i < fH.length; i++) fI[i] = fH[i];
+    this.waves.flute = ctx.createPeriodicWave(fR, fI, { disableNormalization: false });
+
+    // Trompette / Bombarde (Celestial Brass reed)
+    const bR = new Float32Array(21), bI = new Float32Array(21);
+    for (let i = 1; i < 21; i++) {
+      bI[i] = (1 / Math.pow(i, 0.72)) * (i % 2 === 1 ? 1.0 : 0.86);
+    }
+    this.waves.brass = ctx.createPeriodicWave(bR, bI, { disableNormalization: false });
+  }
+
+  _startOceanAmbience(ctx) {
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 340;
+    lp.Q.value = 0.7;
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.13;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 175;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lp.frequency);
+
+    this.seaGain = ctx.createGain();
+    this.seaGain.gain.value = this.seaEnabled ? 0.06 : 0.0;
+
+    const seaVolLfo = ctx.createOscillator();
+    seaVolLfo.frequency.value = 0.09;
+    const svGain = ctx.createGain();
+    svGain.gain.value = 0.018;
+    const mod = ctx.createGain();
+    mod.gain.value = 0.9;
+    seaVolLfo.connect(svGain);
+    svGain.connect(mod.gain);
+
+    src.connect(lp);
+    lp.connect(mod);
+    mod.connect(this.seaGain);
+    this.seaGain.connect(this.master);
+
+    src.start();
+    lfo.start();
+    seaVolLfo.start();
+  }
+
+  setSeaEnabled(on) {
+    this.seaEnabled = on;
+    if (this.ctx && this.seaGain) {
+      this.seaGain.gain.setTargetAtTime(on ? 0.06 : 0.0, this.ctx.currentTime, 0.35);
+    }
+  }
+
+  setPreset(key) {
+    if (this.ctx && this.wetBus) {
+      this.wetBus.gain.setTargetAtTime(PRESETS[key].reverbWet, this.ctx.currentTime, 0.15);
+    }
+  }
+
+  noteOn(midi, velocity = 0.82) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    if (this.voices.has(midi)) this.noteOff(midi, 0.05);
+
+    const p = PRESETS[currentPresetKey];
+    const now = ctx.currentTime;
+    const freq = midiToFreq(midi);
+    const wave = this.waves[currentPresetKey];
+
+    const voiceGain = ctx.createGain();
+    voiceGain.gain.setValueAtTime(0.0001, now);
+    const peak = 0.155 * Math.min(1.15, Math.max(0.2, velocity));
+    voiceGain.gain.linearRampToValueAtTime(peak, now + p.attack);
+    voiceGain.gain.setTargetAtTime(peak * 0.86, now + p.attack, 0.25);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const pitchScale = 0.72 + ((midi - MIDI_START) / NOTE_COUNT) * 0.55;
+    const targetHz = Math.min(12000, p.filterHz * pitchScale);
+    if (currentPresetKey === 'brass') {
+      filter.Q.value = 1.9;
+      filter.frequency.setValueAtTime(targetHz * 0.24, now);
+      filter.frequency.linearRampToValueAtTime(targetHz * 1.15, now + 0.16);
+      filter.frequency.setTargetAtTime(targetHz * 0.88, now + 0.2, 0.35);
+    } else {
+      filter.Q.value = 0.65;
+      filter.frequency.setValueAtTime(targetHz, now);
+    }
+
+    const panner = ctx.createStereoPanner();
+    panner.pan.value = ((midi - 60) / 14) * 0.38;
+
+    const nodes = [];
+    const addOsc = (mult, detuneCents, gainVal, customWave, type = 'sine') => {
+      const osc = ctx.createOscillator();
+      if (customWave) osc.setPeriodicWave(customWave);
+      else osc.type = type;
+      osc.frequency.setValueAtTime(freq * mult, now);
+      osc.detune.setValueAtTime(detuneCents, now);
+      const g = ctx.createGain();
+      g.gain.value = gainVal;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(now);
+      nodes.push(osc);
+      return osc;
+    };
+
+    // Dual slightly detuned 8' principal ranks
+    addOsc(1.0, -p.detune, 0.52, wave);
+    addOsc(1.0, p.detune, 0.48, wave);
+    // 16' sub-octave foundation
+    addOsc(0.5, 0.8, p.subLevel, currentPresetKey === 'brass' ? wave : null, 'triangle');
+    // 4' upper octave rank
+    addOsc(2.0, -p.detune * 0.65, p.octLevel, currentPresetKey === 'flute' ? null : wave, 'sine');
+    // 2 2/3' Nazard / Twelfth harmonic
+    if (freq * 3 < 7200) {
+      addOsc(3.0, 1.5, p.fifthLevel, null, 'sine');
+    }
+
+    // Subtle organic wind-chest tremulant for Flute & Brass
+    if (currentPresetKey !== 'cathedral') {
+      const vib = ctx.createOscillator();
+      vib.frequency.value = currentPresetKey === 'flute' ? 4.8 : 5.4;
+      const vg = ctx.createGain();
+      vg.gain.value = currentPresetKey === 'flute' ? 2.4 : 3.2;
+      vib.connect(vg);
+      vg.connect(nodes[0].detune);
+      vg.connect(nodes[1].detune);
+      vib.start(now);
+      nodes.push(vib);
+    }
+
+    // Authentic pipe "chiff" air burst on attack
+    const chiff = ctx.createBufferSource();
+    chiff.buffer = this.noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = Math.min(4800, freq * (currentPresetKey === 'flute' ? 2.1 : 3.0));
+    bp.Q.value = 3.2;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.0001, now);
+    cg.gain.linearRampToValueAtTime(p.chiff * velocity, now + 0.012);
+    cg.gain.setTargetAtTime(0.0001, now + 0.018, 0.032);
+    chiff.connect(bp);
+    bp.connect(cg);
+    cg.connect(voiceGain);
+    chiff.start(now, Math.random() * 1.2, 0.25);
+    nodes.push(chiff);
+
+    filter.connect(voiceGain);
+    voiceGain.connect(panner);
+    panner.connect(this.dryBus);
+    panner.connect(this.wetBus);
+
+    this.voices.set(midi, { nodes, voiceGain, release: p.release, released: false });
+  }
+
+  noteOff(midi, customRelease) {
+    const v = this.voices.get(midi);
+    if (!v || v.released || !this.ctx) return;
+    v.released = true;
+    this.voices.delete(midi);
+    const now = this.ctx.currentTime;
+    const rel = customRelease !== undefined ? customRelease : v.release;
+    v.voiceGain.gain.cancelScheduledValues(now);
+    v.voiceGain.gain.setValueAtTime(Math.max(0.0001, v.voiceGain.gain.value), now);
+    v.voiceGain.gain.setTargetAtTime(0.0001, now, rel * 0.28);
+    const stopAt = now + rel * 1.6 + 0.1;
+    for (let i = 0; i < v.nodes.length; i++) {
+      try { v.nodes[i].stop(stopAt); } catch (_) {}
+    }
+  }
+
+  allNotesOff() {
+    for (const midi of Array.from(this.voices.keys())) {
+      this.noteOff(midi, 0.14);
+    }
+  }
+}
+
+const audio = new PipeOrganAudio();
+
+// ============================================================================
+// 3. PROCEDURAL CANVAS TEXTURES (ZERO EXTERNAL ASSETS)
+// ============================================================================
+function makeMahoganyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3c1610';
+  g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y++) {
+    const wave = Math.sin(y * 0.055) * 0.5 + Math.sin(y * 0.17 + 1.3) * 0.3 + Math.sin(y * 0.43) * 0.2;
+    const r = Math.floor(62 + wave * 24 + (Math.random() - 0.5) * 8);
+    const gr = Math.floor(21 + wave * 10 + (Math.random() - 0.5) * 4);
+    const b = Math.floor(14 + wave * 6);
+    g.fillStyle = `rgb(${r},${gr},${b})`;
+    g.fillRect(0, y, 512, 1);
+  }
+  g.globalAlpha = 0.14;
+  for (let i = 0; i < 60; i++) {
+    const x = Math.random() * 512;
+    g.strokeStyle = i % 2 === 0 ? '#180604' : '#6c2c1c';
+    g.lineWidth = 1 + Math.random() * 2.5;
+    g.beginPath();
+    for (let y = 0; y <= 512; y += 32) {
+      const ox = x + Math.sin(y * 0.02 + i) * 14;
+      if (y === 0) g.moveTo(ox, y); else g.lineTo(ox, y);
+    }
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeBrushedBrassTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0.0, '#cfa04e');
+  grad.addColorStop(0.3, '#f0cc7c');
+  grad.addColorStop(0.6, '#c89747');
+  grad.addColorStop(0.85, '#e8c272');
+  grad.addColorStop(1.0, '#cfa04e');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 2) {
+    const a = 0.03 + Math.random() * 0.04;
+    g.fillStyle = Math.random() > 0.5 ? `rgba(255,246,210,${a})` : `rgba(80,52,18,${a})`;
+    g.fillRect(0, y, 256, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makeStoneDeckTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext('2d');
+  const cx = 512, cy = 512;
+  const bg = g.createRadialGradient(cx, cy, 40, cx, cy, 520);
+  bg.addColorStop(0, '#444157');
+  bg.addColorStop(0.55, '#333144');
+  bg.addColorStop(0.88, '#252435');
+  bg.addColorStop(1, '#1a1b28');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 1024, 1024);
+
+  // Subtle marble / travertine veining
+  for (let i = 0; i < 420; i++) {
+    const x = Math.random() * 1024, y = Math.random() * 1024;
+    const rad = 18 + Math.random() * 75;
+    g.fillStyle = i % 2 === 0 ? 'rgba(215,205,225,0.022)' : 'rgba(12,12,24,0.04)';
+    g.beginPath();
+    g.arc(x, y, rad, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Concentric stone joints & inlaid gilded compass rose rings
+  const rings = [140, 220, 310, 390, 448, 488];
+  rings.forEach((r, idx) => {
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.strokeStyle = idx % 2 === 1 ? 'rgba(222, 180, 102, 0.55)' : 'rgba(14, 13, 24, 0.55)';
+    g.lineWidth = idx % 2 === 1 ? 3.5 : 2.5;
+    g.stroke();
+  });
+
+  // Radial octagonal slabs & golden compass lines
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8 + Math.PI / 8;
+    g.beginPath();
+    g.moveTo(cx + Math.cos(a) * 140, cy + Math.sin(a) * 140);
+    g.lineTo(cx + Math.cos(a) * 498, cy + Math.sin(a) * 498);
+    g.strokeStyle = i % 2 === 0 ? 'rgba(218, 178, 104, 0.42)' : 'rgba(15, 14, 26, 0.48)';
+    g.lineWidth = i % 2 === 0 ? 3 : 2;
+    g.stroke();
+  }
+
+  // Decorative brass octagon border inlay
+  g.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const a = (i * Math.PI) / 4 + Math.PI / 8;
+    const px = cx + Math.cos(a) * 468;
+    const py = cy + Math.sin(a) * 468;
+    if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+  }
+  g.strokeStyle = 'rgba(235, 192, 108, 0.65)';
+  g.lineWidth = 4;
+  g.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSheetMusicTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const pg = g.createLinearGradient(0, 0, 512, 0);
+  pg.addColorStop(0.0, '#ebd9b5');
+  pg.addColorStop(0.47, '#f7ebd1');
+  pg.addColorStop(0.5, '#cbb184');
+  pg.addColorStop(0.53, '#f7ebd1');
+  pg.addColorStop(1.0, '#e6d2ab');
+  g.fillStyle = pg;
+  g.fillRect(0, 0, 512, 256);
+
+  g.fillStyle = '#3b2414';
+  g.font = 'italic 13px Georgia, serif';
+  g.textAlign = 'center';
+  g.fillText('Toccata in D minor', 128, 28);
+  g.fillText('BWV 565', 384, 28);
+
+  const drawPage = (ox) => {
+    g.strokeStyle = 'rgba(65, 42, 24, 0.58)';
+    g.lineWidth = 1;
+    for (let s = 0; s < 4; s++) {
+      const sy = 50 + s * 48;
+      for (let l = 0; l < 5; l++) {
+        g.beginPath();
+        g.moveTo(ox + 18, sy + l * 6);
+        g.lineTo(ox + 226, sy + l * 6);
+        g.stroke();
+      }
+      g.fillStyle = '#2d1a0d';
+      for (let n = 0; n < 10; n++) {
+        const nx = ox + 32 + n * 19;
+        const ny = sy + ((s * 5 + n * 3) % 8) * 3;
+        g.beginPath();
+        g.ellipse(nx, ny, 3.6, 2.5, -0.35, 0, Math.PI * 2);
+        g.fill();
+        g.fillRect(nx + 2.5, ny - 16, 1.2, 16);
+      }
+      g.fillRect(ox + 34, sy - 6, 76, 2.2);
+      g.fillRect(ox + 129, sy - 4, 76, 2.2);
+    }
+  };
+  drawPage(6);
+  drawPage(260);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeKeyLabelTexture(label, isBlack) {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 192;
+  const g = c.getContext('2d');
+  if (isBlack) {
+    const gr = g.createLinearGradient(0, 0, 0, 192);
+    gr.addColorStop(0, '#121018');
+    gr.addColorStop(0.85, '#1d1924');
+    gr.addColorStop(1, '#2b2433');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 192);
+    g.strokeStyle = 'rgba(220, 185, 118, 0.25)';
+    g.lineWidth = 2;
+    g.strokeRect(4, 4, 56, 184);
+    g.fillStyle = 'rgba(235, 204, 142, 0.66)';
+    g.font = '600 22px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(label, 32, 168);
+  } else {
+    const gr = g.createLinearGradient(0, 0, 0, 192);
+    gr.addColorStop(0, '#ede2c8');
+    gr.addColorStop(0.6, '#f6eedb');
+    gr.addColorStop(1, '#fbf5e8');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 192);
+    g.fillStyle = 'rgba(104, 72, 34, 0.56)';
+    g.font = '600 22px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(label, 32, 174);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeGlowSpriteTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  rad.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+  rad.addColorStop(0.22, 'rgba(255,244,218,0.72)');
+  rad.addColorStop(0.55, 'rgba(255,212,150,0.18)');
+  rad.addColorStop(1.0, 'rgba(255,190,120,0.0)');
+  g.fillStyle = rad;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// ============================================================================
+// 4. SCENE, RENDERER, PMREM TWILIGHT ENVIRONMENT & LIGHTING
+// ============================================================================
+const wrap = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.14;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c0e24);
+scene.fog = new THREE.FogExp2(0x1c1530, 0.0082);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.15, 520);
+camera.position.set(0.3, 7.6, 22.8);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 6.2, -0.5);
+controls.enableDamping = true;
+controls.dampingFactor = 0.055;
+controls.minDistance = 3.2;
+controls.maxDistance = 58.0;
+controls.maxPolarAngle = Math.PI * 0.488;
+controls.minPolarAngle = 0.14;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.28;
+controls.update();
+
+// Procedural PMREM environment map for lustrous metallic brass reflections
+{
+  const envScene = new THREE.Scene();
+  const envGeo = new THREE.SphereGeometry(28, 24, 16);
+  const envMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vDir;
+      void main() {
+        float h = vDir.y;
+        vec3 zenith = vec3(0.14, 0.18, 0.55);
+        vec3 mid = vec3(0.55, 0.30, 0.68);
+        vec3 horiz = vec3(2.4, 1.15, 0.62);
+        vec3 col = mix(horiz, mid, smoothstep(-0.02, 0.26, h));
+        col = mix(col, zenith, smoothstep(0.22, 0.82, h));
+        if (h < 0.0) {
+          col = mix(horiz * 0.72, vec3(0.12, 0.14, 0.32), smoothstep(0.0, -0.55, h));
+        }
+        // Bright specular reflection ribbons for crisp gleaming pipe streaks
+        float sunRim = pow(max(dot(vDir, normalize(vec3(0.2, 0.12, -1.0))), 0.0), 10.0);
+        float frontWarm = pow(max(dot(vDir, normalize(vec3(0.45, 0.28, 0.85))), 0.0), 7.0);
+        float moonCool = pow(max(dot(vDir, normalize(vec3(-0.62, 0.46, -0.64))), 0.0), 14.0);
+        col += vec3(3.4, 1.85, 0.85) * sunRim;
+        col += vec3(2.2, 1.45, 0.75) * frontWarm;
+        col += vec3(1.1, 1.55, 2.9) * moonCool;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const envMesh = new THREE.Mesh(envGeo, envMat);
+  envScene.add(envMesh);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(envScene, 0.025);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 1.15;
+  envGeo.dispose();
+  envMat.dispose();
+  pmrem.dispose();
+}
+
+const SUN_DIR = new THREE.Vector3(0.18, 0.048, -0.982).normalize();
+const MOON_DIR = new THREE.Vector3(-0.46, 0.31, -0.83).normalize();
+
+// Balanced twilight cinema lighting
+const hemiLight = new THREE.HemisphereLight(0x7c86d4, 0x3b2638, 1.05);
+scene.add(hemiLight);
+
+// Warm front-right key light (like reflected golden sea-sky) casting crisp shadows
+const keyLight = new THREE.DirectionalLight(0xffcb8c, 2.2);
+keyLight.position.set(14, 21, 18);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 4;
+keyLight.shadow.camera.far = 65;
+keyLight.shadow.camera.left = -15;
+keyLight.shadow.camera.right = 15;
+keyLight.shadow.camera.top = 22;
+keyLight.shadow.camera.bottom = -4;
+keyLight.shadow.bias = -0.00045;
+scene.add(keyLight);
+
+// Rose-amber twilight horizon rim backlight
+const rimLight = new THREE.DirectionalLight(0xff8456, 2.1);
+rimLight.position.set(8, 9, -24);
+scene.add(rimLight);
+
+// Cool moonlit fill from upper left
+const moonLight = new THREE.DirectionalLight(0x88b4ff, 1.1);
+moonLight.position.set(-18, 19, -14);
+scene.add(moonLight);
+
+// Warm intimate light illuminating the keyboard & Bach score
+const consoleLight = new THREE.PointLight(0xffcf82, 18, 11, 1.5);
+consoleLight.position.set(0, 4.15, 2.15);
+scene.add(consoleLight);
+
+// Dynamic reactive organ-pipe light washing the console & stone terrace
+const pipePulseLight = new THREE.PointLight(0xffbe54, 6, 28, 1.35);
+pipePulseLight.position.set(0, 9.2, 2.6);
+scene.add(pipePulseLight);
+
+// Soft warm lantern accent lights
+const frontLanternLightL = new THREE.PointLight(0xffae52, 22, 16, 1.6);
+frontLanternLightL.position.set(-4.44, 2.8, 10.72);
+scene.add(frontLanternLightL);
+
+const frontLanternLightR = new THREE.PointLight(0xffae52, 22, 16, 1.6);
+frontLanternLightR.position.set(4.44, 2.8, 10.72);
+scene.add(frontLanternLightR);
+
+// ============================================================================
+// 5. TWILIGHT SKY DOME SHADER (STARS, MOON, AURORA-DUSK CLOUDS, SUNSET HORIZON)
+// ============================================================================
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  fog: false,
+  uniforms: {
+    uTime: { value: 0 },
+    uSunDir: { value: SUN_DIR.clone() },
+    uMoonDir: { value: MOON_DIR.clone() }
+  },
+  vertexShader: `
+    varying vec3 vDir;
+    void main() {
+      vDir = normalize(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uSunDir;
+    uniform vec3 uMoonDir;
+    varying vec3 vDir;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    float noise2(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    }
+
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float amp = 0.5;
+      mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+      for (int i = 0; i < 4; i++) {
+        v += amp * noise2(p);
+        p = rot * p * 2.05 + vec2(7.1, 3.4);
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    void main() {
+      vec3 d = normalize(vDir);
+      float h = clamp(d.y, -0.2, 1.0);
+
+      // Rich twilight gradient
+      vec3 zenith  = vec3(0.022, 0.032, 0.115);
+      vec3 upper   = vec3(0.085, 0.075, 0.245);
+      vec3 mid     = vec3(0.28, 0.135, 0.34);
+      vec3 rose    = vec3(0.68, 0.28, 0.34);
+      vec3 amber   = vec3(0.98, 0.56, 0.33);
+
+      vec3 col = mix(amber, rose, smoothstep(-0.01, 0.085, h));
+      col = mix(col, mid, smoothstep(0.075, 0.22, h));
+      col = mix(col, upper, smoothstep(0.20, 0.46, h));
+      col = mix(col, zenith, smoothstep(0.42, 0.88, h));
+
+      // Warm twilight sunset glow concentrated behind the organ
+      float sunAmt = max(dot(d, uSunDir), 0.0);
+      float horizBand = exp(-abs(d.y - 0.01) * 7.8);
+      col += vec3(1.0, 0.48, 0.22) * pow(sunAmt, 3.0) * horizBand * 0.85;
+      col += vec3(1.0, 0.82, 0.52) * pow(sunAmt, 24.0) * horizBand * 0.95;
+
+      // Subtle cool indigo darkening on opposite horizon
+      float antiSun = max(dot(d, -uSunDir), 0.0);
+      col = mix(col, vec3(0.06, 0.07, 0.20), antiSun * smoothstep(0.28, -0.02, h) * 0.52);
+
+      // Soft dusk cirrus clouds
+      if (d.y > 0.01) {
+        vec2 cuv = d.xz / (d.y + 0.17) * 1.15;
+        cuv.x += uTime * 0.0045;
+        cuv.y -= uTime * 0.002;
+        float cl = fbm(cuv * 1.45);
+        float cl2 = fbm(cuv * 2.9 + vec2(4.2, -1.8));
+        float cloudMask = smoothstep(0.48, 0.78, cl * 0.7 + cl2 * 0.3) * smoothstep(0.01, 0.14, d.y) * smoothstep(0.72, 0.16, d.y);
+        vec3 cloudLit = mix(vec3(0.22, 0.15, 0.34), vec3(1.0, 0.58, 0.42), pow(sunAmt, 1.5) * 0.85 + 0.15);
+        cloudLit += vec3(0.45, 0.56, 0.9) * pow(max(dot(d, uMoonDir), 0.0), 4.0) * 0.45;
+        col = mix(col, cloudLit, cloudMask * 0.48);
+      }
+
+      // Subtle shimmering aurora veil high in the twilight sky
+      if (d.y > 0.08) {
+        vec2 auv = vec2(atan(d.x, -d.z) * 2.2, d.y * 5.0);
+        float band = sin(auv.x * 2.5 + fbm(vec2(auv.x * 1.2, uTime * 0.04)) * 4.0);
+        float aur = smoothstep(0.55, 0.98, band) * smoothstep(0.09, 0.28, d.y) * smoothstep(0.58, 0.25, d.y);
+        vec3 aurCol = mix(vec3(0.24, 0.72, 0.85), vec3(0.76, 0.36, 0.86), sin(auv.x + 1.1) * 0.5 + 0.5);
+        col += aurCol * aur * 0.11;
+      }
+
+      // Luminous twilight moon with subtle lunar texture & atmospheric halo
+      float mDot = dot(d, uMoonDir);
+      float moonGlow = pow(max(mDot, 0.0), 12.0) * 0.32 + pow(max(mDot, 0.0), 90.0) * 0.55;
+      col += vec3(0.72, 0.84, 1.0) * moonGlow;
+      float moonEdge = smoothstep(0.99855, 0.99892, mDot);
+      if (moonEdge > 0.001) {
+        vec3 mRight = normalize(cross(vec3(0.0, 1.0, 0.0), uMoonDir));
+        vec3 mUp = cross(uMoonDir, mRight);
+        vec2 mUV = vec2(dot(d - uMoonDir, mRight), dot(d - uMoonDir, mUp)) * 42.0;
+        float maria = fbm(mUV * 1.4 + vec2(2.3, 1.7));
+        vec3 moonCol = mix(vec3(0.84, 0.89, 0.98), vec3(1.22, 1.18, 1.08), smoothstep(0.32, 0.72, maria));
+        col = mix(col, moonCol, moonEdge);
+      }
+
+      // Twinkling starfield
+      if (d.y > 0.04) {
+        float phi = atan(d.x, d.z);
+        float theta = asin(clamp(d.y, -1.0, 1.0));
+        vec2 sGrid = vec2(phi * 46.0, theta * 46.0);
+        vec2 sid = floor(sGrid);
+        vec2 sf = fract(sGrid) - vec2(0.5);
+        float r = hash21(sid);
+        if (r > 0.955) {
+          vec2 jitter = (vec2(hash21(sid + vec2(11.3, 4.1)), hash21(sid + vec2(2.7, 19.8))) - vec2(0.5)) * 0.65;
+          float sd = length(sf - jitter);
+          float bright = smoothstep(0.11, 0.01, sd) * ((r - 0.955) / 0.045);
+          float tw = 0.62 + 0.38 * sin(uTime * (1.4 + hash21(sid + vec2(5.0, 9.0)) * 3.2) + r * 60.0);
+          float vis = smoothstep(0.05, 0.34, d.y) * (1.0 - moonEdge);
+          vec3 sTint = mix(vec3(0.82, 0.89, 1.0), vec3(1.0, 0.90, 0.74), hash21(sid + vec2(8.1, 1.2)));
+          col += sTint * bright * tw * vis * 1.15;
+        }
+      }
+
+      // Blend slightly below horizon for seamless fog transition
+      if (d.y < 0.0) {
+        col = mix(col, vec3(0.11, 0.08, 0.19), smoothstep(0.0, -0.14, d.y));
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(260, 48, 32), skyMat);
+scene.add(skyDome);
+
+// ============================================================================
+// 6. SHIMMERING TWILIGHT MIRROR OCEAN SHADER (WITH DYNAMIC LANTERN, PIPE & RIPPLE REFLECTIONS)
+// ============================================================================
+const LANTERN_TOTAL = 16; // 8 platform lanterns + 8 floating sea lanterns
+const lanternPositions = [];
+for (let i = 0; i < LANTERN_TOTAL; i++) lanternPositions.push(new THREE.Vector3());
+
+const rippleUniforms = [];
+for (let i = 0; i < 4; i++) rippleUniforms.push(new THREE.Vector4(-100, 0, 0, 0));
+let nextRippleIdx = 0;
+
+function jsWaveHeight(x, z, t) {
+  const dist = Math.hypot(x, z);
+  const calm = Math.min(1, Math.max(0, (dist - 12.2) / 9.0));
+  const w1 = Math.sin(x * 0.17 + z * 0.11 + t * 0.95) * 0.085;
+  const w2 = Math.sin(-x * 0.12 + z * 0.21 + t * 0.78) * 0.065;
+  const w3 = Math.sin(x * 0.31 - z * 0.25 + t * 1.32) * 0.032;
+  return (w1 + w2 + w3) * (0.25 + 0.75 * calm);
+}
+
+const oceanGeo = new THREE.PlaneGeometry(420, 420, 170, 170);
+oceanGeo.rotateX(-Math.PI / 2);
+
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uSunDir: { value: SUN_DIR.clone() },
+    uMoonDir: { value: MOON_DIR.clone() },
+    uGlowColor: { value: activeGlowColor.clone() },
+    uPipeEnergy: { value: 0 },
+    uZoneGlow: { value: [0, 0, 0, 0, 0, 0, 0] },
+    uLanternPos: { value: lanternPositions },
+    uRipples: { value: rippleUniforms },
+    uFogColor: { value: new THREE.Color(0x1f1632) }
+  },
+  vertexShader: `
+    uniform float uTime;
+    uniform vec4 uRipples[4];
+    varying vec3 vWorldPos;
+
+    float waveH(vec2 p, float t) {
+      float dist = length(p);
+      float calm = smoothstep(12.2, 21.2, dist);
+      float w = 0.0;
+      w += sin(dot(p, vec2(0.17, 0.11)) + t * 0.95) * 0.085;
+      w += sin(dot(p, vec2(-0.12, 0.21)) + t * 0.78) * 0.065;
+      w += sin(dot(p, vec2(0.31, -0.25)) + t * 1.32) * 0.032;
+      w += sin(dot(p, vec2(-0.42, -0.18)) + t * 1.65) * 0.016;
+      w *= (0.25 + 0.75 * calm);
+
+      // Subtle concentric acoustic ripples emitted from the platform
+      for (int i = 0; i < 4; i++) {
+        float age = t - uRipples[i].x;
+        if (age > 0.0 && age < 6.5 && dist > 11.4) {
+          float front = 12.2 + age * 8.2;
+          float diff = dist - front;
+          float env = exp(-diff * diff * 0.16) * exp(-age * 0.58) * uRipples[i].y;
+          w += sin(diff * 2.5) * env * 0.11;
+        }
+      }
+      return w;
+    }
+
+    void main() {
+      vec3 pos = position;
+      pos.y += waveH(pos.xz, uTime);
+      vec4 wp = modelMatrix * vec4(pos, 1.0);
+      vWorldPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uSunDir;
+    uniform vec3 uMoonDir;
+    uniform vec3 uGlowColor;
+    uniform float uPipeEnergy;
+    uniform float uZoneGlow[7];
+    uniform vec3 uLanternPos[16];
+    uniform vec4 uRipples[4];
+    uniform vec3 uFogColor;
+    varying vec3 vWorldPos;
+
+    float sdOctagon(vec2 p, float r) {
+      vec3 k = vec3(-0.9238795325, 0.3826834323, 0.4142135623);
+      p = abs(p);
+      p -= 2.0 * min(dot(vec2(k.x, k.y), p), 0.0) * vec2(k.x, k.y);
+      p -= 2.0 * min(dot(vec2(-k.x, k.y), p), 0.0) * vec2(-k.x, k.y);
+      p -= vec2(clamp(p.x, -k.z * r, k.z * r), r);
+      return length(p) * sign(p.y);
+    }
+
+    float fineWave(vec2 p, float t, float fade) {
+      float w = 0.0;
+      w += sin(dot(p, vec2(0.17, 0.11)) + t * 0.95) * 0.085;
+      w += sin(dot(p, vec2(-0.12, 0.21)) + t * 0.78) * 0.065;
+      w += sin(dot(p, vec2(0.31, -0.25)) + t * 1.32) * 0.032;
+      w += sin(dot(p, vec2(-0.42, -0.18)) + t * 1.65) * 0.016;
+      // Silky capillary mirror ripples
+      w += sin(dot(p, vec2(0.88, 0.54)) + t * 1.95) * 0.0085 * fade;
+      w += sin(dot(p, vec2(-0.72, 1.12)) - t * 2.15) * 0.0072 * fade;
+      w += sin(dot(p, vec2(1.55, -0.95)) + t * 2.60) * 0.0040 * fade;
+      w += sin(dot(p, vec2(-1.35, -1.62)) + t * 2.35) * 0.0032 * fade;
+
+      float dist = length(p);
+      for (int i = 0; i < 4; i++) {
+        float age = t - uRipples[i].x;
+        if (age > 0.0 && age < 6.5 && dist > 11.4) {
+          float front = 12.2 + age * 8.2;
+          float diff = dist - front;
+          float env = exp(-diff * diff * 0.20) * exp(-age * 0.56) * uRipples[i].y;
+          w += sin(diff * 2.65) * env * 0.095;
+        }
+      }
+      return w;
+    }
+
+    vec3 sampleSky(vec3 d) {
+      float h = clamp(d.y, 0.0, 1.0);
+      vec3 zenith = vec3(0.025, 0.038, 0.128);
+      vec3 upper  = vec3(0.09, 0.08, 0.26);
+      vec3 mid    = vec3(0.29, 0.14, 0.35);
+      vec3 rose   = vec3(0.70, 0.29, 0.35);
+      vec3 amber  = vec3(1.00, 0.57, 0.33);
+      vec3 col = mix(amber, rose, smoothstep(0.0, 0.09, h));
+      col = mix(col, mid, smoothstep(0.08, 0.24, h));
+      col = mix(col, upper, smoothstep(0.22, 0.50, h));
+      col = mix(col, zenith, smoothstep(0.45, 0.90, h));
+      float sunAmt = max(dot(d, uSunDir), 0.0);
+      float horiz = exp(-abs(d.y - 0.01) * 7.2);
+      col += vec3(1.0, 0.50, 0.24) * pow(sunAmt, 3.0) * horiz * 0.95;
+      col += vec3(1.0, 0.85, 0.55) * pow(sunAmt, 24.0) * horiz * 1.15;
+      float anti = max(dot(d, -uSunDir), 0.0);
+      col = mix(col, vec3(0.06, 0.08, 0.22), anti * smoothstep(0.32, 0.0, h) * 0.50);
+      return col;
+    }
+
+    void main() {
+      vec2 xz = vWorldPos.xz;
+      float camDist = length(cameraPosition - vWorldPos);
+      float detailFade = 1.0 - smoothstep(18.0, 115.0, camDist);
+
+      float eps = 0.14;
+      float hC = fineWave(xz, uTime, detailFade);
+      float hX = fineWave(xz + vec2(eps, 0.0), uTime, detailFade);
+      float hZ = fineWave(xz + vec2(0.0, eps), uTime, detailFade);
+      vec3 N = normalize(vec3(hC - hX, eps * 1.48, hC - hZ));
+
+      vec3 V = normalize(cameraPosition - vWorldPos);
+      vec3 R = reflect(-V, N);
+      R.y = max(R.y, 0.002);
+
+      // Mirror sky reflection & deep indigo abyss refraction
+      vec3 skyRefl = sampleSky(normalize(R));
+      vec3 deepSea = vec3(0.018, 0.032, 0.075);
+      float ndv = max(dot(N, V), 0.0);
+      float fresnel = 0.14 + 0.86 * pow(1.0 - ndv, 3.6);
+      vec3 col = mix(deepSea, skyRefl, fresnel);
+
+      // Crisp moon path shimmering across the mirror sea
+      float mSpec = pow(max(dot(R, uMoonDir), 0.0), 220.0);
+      float mWide = pow(max(dot(R, uMoonDir), 0.0), 22.0);
+      col += vec3(0.95, 0.97, 1.05) * mSpec * 2.4;
+      col += vec3(0.58, 0.72, 1.0) * mWide * 0.34;
+
+      // Golden sunset specular shimmer
+      float sSpec = pow(max(dot(R, uSunDir), 0.0), 110.0);
+      col += vec3(1.0, 0.74, 0.42) * sSpec * 1.4;
+
+      // Subtle dark reflection silhouette of the cathedral organ tower
+      float radialDist = length(xz);
+      float orgBand = smoothstep(8.2, 2.2, abs(xz.x)) * smoothstep(10.5, 17.5, radialDist) * smoothstep(42.0, 18.0, radialDist);
+      col *= (1.0 - orgBand * 0.24);
+
+      // Luminous reflection ribbons of the 7 symmetric pipe zones
+      float baseBrassRefl = smoothstep(7.2, 0.8, abs(xz.x + N.x * 6.5)) * smoothstep(11.0, 16.0, radialDist) * smoothstep(46.0, 15.0, radialDist);
+      col += vec3(0.85, 0.56, 0.26) * baseBrassRefl * 0.14;
+
+      for (int z = 0; z < 7; z++) {
+        float g = uZoneGlow[z];
+        if (g > 0.005) {
+          float zx = -4.95 + float(z) * 1.65;
+          vec3 srcPos = vec3(zx, 9.5, -0.2);
+          vec3 toS = srcPos - vWorldPos;
+          float dS = length(toS);
+          vec3 L = toS / max(dS, 0.001);
+          float spec = pow(max(dot(R, L), 0.0), 42.0);
+          float ribbon = exp(-pow((xz.x - zx + N.x * 7.2) * 0.92, 2.0)) * exp(-max(0.0, dS - 11.0) * 0.055);
+          col += uGlowColor * (spec * 1.15 + ribbon * 0.34) * g;
+        }
+      }
+
+      // Dynamic flickering reflections of all 16 brass lanterns (8 platform + 8 floating sea)
+      for (int i = 0; i < 16; i++) {
+        vec3 lp = uLanternPos[i];
+        vec3 toL = lp - vWorldPos;
+        float dist2 = dot(toL, toL);
+        if (dist2 < 1450.0) {
+          float dL = sqrt(dist2);
+          vec3 L = toL / max(dL, 0.001);
+          float flick = 0.88 + 0.12 * sin(uTime * 3.1 + float(i) * 2.17);
+          float pSpec = pow(max(dot(R, L), 0.0), 75.0) * (15.0 / (dist2 * 0.14 + 3.8));
+          float halo = 1.0 / (dist2 * 0.32 + 1.8);
+          vec3 warm = vec3(1.0, 0.66, 0.28);
+          col += warm * (pSpec * 1.85 + halo * 0.28) * flick;
+        }
+      }
+
+      // Acoustic ring luminescence gliding over the dark mirror water
+      for (int i = 0; i < 4; i++) {
+        float age = uTime - uRipples[i].x;
+        if (age > 0.0 && age < 6.5 && radialDist > 11.6) {
+          float front = 12.2 + age * 8.2;
+          float diff = abs(radialDist - front);
+          float ring = exp(-diff * diff * 0.85) * exp(-age * 0.65) * uRipples[i].y;
+          col += uGlowColor * ring * 0.28;
+        }
+      }
+
+      // Delicate shoreline shimmer hugging the octagonal stone sea-platform
+      float octD = sdOctagon(xz, 12.55);
+      if (octD > -0.8 && octD < 2.8) {
+        float lap = sin(octD * 7.5 - uTime * 2.4 + sin(xz.x * 1.1 + xz.y * 0.9) * 1.6);
+        float foam = smoothstep(1.35, 0.0, abs(octD)) * (0.42 + 0.38 * lap);
+        vec3 shoreCol = mix(vec3(0.55, 0.64, 0.86), uGlowColor, 0.35 + uPipeEnergy * 0.45);
+        col += shoreCol * max(0.0, foam) * 0.26;
+      }
+
+      // Seamless horizon fog matching twilight sky
+      vec3 horFog = mix(uFogColor, vec3(0.56, 0.29, 0.34), pow(max(dot(-V, uSunDir), 0.0), 2.2) * 0.68);
+      float fogF = 1.0 - exp(-pow(camDist * 0.0080, 2.0));
+      col = mix(col, horFog, clamp(fogF, 0.0, 1.0));
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+
+const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+ocean.position.set(0, 0, 0);
+scene.add(ocean);
+
+// ============================================================================
+// 7. SHARED PBR MATERIALS
+// ============================================================================
+const mahoganyTex = makeMahoganyTexture();
+const brassTex = makeBrushedBrassTexture();
+const stoneDeckTex = makeStoneDeckTexture();
+const glowTex = makeGlowSpriteTexture();
+
+const matMahogany = new THREE.MeshStandardMaterial({
+  map: mahoganyTex, color: 0xb87662, roughness: 0.34, metalness: 0.08
+});
+const matMahoganyDark = new THREE.MeshStandardMaterial({
+  map: mahoganyTex, color: 0x6c3e32, roughness: 0.42, metalness: 0.06
+});
+const matBrass = new THREE.MeshStandardMaterial({
+  map: brassTex, color: 0xf6d384, roughness: 0.20, metalness: 0.94
+});
+const matBrassAntique = new THREE.MeshStandardMaterial({
+  color: 0xb98d44, roughness: 0.34, metalness: 0.88
+});
+const matPewter = new THREE.MeshStandardMaterial({
+  map: brassTex, color: 0xdce0eb, roughness: 0.22, metalness: 0.92
+});
+const matGold = new THREE.MeshStandardMaterial({
+  color: 0xffd97d, roughness: 0.16, metalness: 0.97
+});
+const matIvoryTrim = new THREE.MeshStandardMaterial({
+  color: 0xf2e6cc, roughness: 0.28, metalness: 0.04
+});
+const matStone = new THREE.MeshStandardMaterial({
+  color: 0x454259, roughness: 0.68, metalness: 0.06
+});
+const matStoneWet = new THREE.MeshStandardMaterial({
+  color: 0x1e2030, roughness: 0.26, metalness: 0.15
+});
+const matStoneDeck = new THREE.MeshStandardMaterial({
+  map: stoneDeckTex, roughness: 0.46, metalness: 0.16
+});
+const matVelvet = new THREE.MeshStandardMaterial({
+  color: 0x5c1828, roughness: 0.86, metalness: 0.02
+});
+
+function addShadow(mesh, cast = true, recv = true) {
+  mesh.castShadow = cast;
+  mesh.receiveShadow = recv;
+  return mesh;
+}
+
+function makeHaloSprite(colorHex, scale, opacity = 0.78) {
+  const sm = new THREE.SpriteMaterial({
+    map: glowTex, color: colorHex, transparent: true, opacity,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const sp = new THREE.Sprite(sm);
+  sp.scale.set(scale, scale, 1);
+  return sp;
+}
+
+// ============================================================================
+// 8. OCTAGONAL STONE SEA-PLATFORM, LANTERNS & DISTANT SEA MONOLITHS
+// ============================================================================
+const platformGroup = new THREE.Group();
+scene.add(platformGroup);
+
+// Submerged wet basalt plinth
+const baseSub = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(13.4, 15.0, 2.8, 8), matStoneWet), false, true);
+baseSub.rotation.set(0, Math.PI / 8, 0);
+baseSub.position.set(0, -1.24, 0);
+platformGroup.add(baseSub);
+
+// Main octagonal stone terrace
+const mainOct = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(12.6, 13.15, 0.58, 8), matStone), true, true);
+mainOct.rotation.set(0, Math.PI / 8, 0);
+mainOct.position.set(0, 0.29, 0);
+platformGroup.add(mainOct);
+
+// Inlaid compass-rose deck disc
+const deckInlay = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(12.35, 12.35, 0.04, 8), matStoneDeck), false, true);
+deckInlay.rotation.set(0, Math.PI / 8, 0);
+deckInlay.position.set(0, 0.58, 0);
+platformGroup.add(deckInlay);
+
+// Rim brass coping band around main octagon
+const rimRing = new THREE.Mesh(new THREE.TorusGeometry(12.52, 0.075, 8, 8), matBrassAntique);
+rimRing.rotation.set(Math.PI / 2, 0, Math.PI / 8);
+rimRing.position.set(0, 0.59, 0);
+platformGroup.add(rimRing);
+
+// Second elevated octagonal dais
+const daisOct = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.6, 0.40, 8), matStone), true, true);
+daisOct.rotation.set(0, Math.PI / 8, 0);
+daisOct.position.set(0, 0.79, 0);
+platformGroup.add(daisOct);
+
+const daisBrass = new THREE.Mesh(new THREE.TorusGeometry(9.22, 0.055, 8, 8), matBrass);
+daisBrass.rotation.set(Math.PI / 2, 0, Math.PI / 8);
+daisBrass.position.set(0, 1.0, 0);
+platformGroup.add(daisBrass);
+
+// Front ceremonial stone steps bridging terrace to dais
+for (let s = 0; s < 3; s++) {
+  const step = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(5.0 + s * 0.45, 0.14, 0.52),
+    s % 2 === 0 ? matStone : matStoneDeck
+  ), true, true);
+  step.position.set(0, 0.91 - s * 0.13, 8.62 + s * 0.46);
+  platformGroup.add(step);
+}
+
+// Organ altar stage plinth (top at y = 1.28)
+const stageBase = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.55, 0.30, 8), matStoneWet), true, true);
+stageBase.rotation.set(0, Math.PI / 8, 0);
+stageBase.position.set(0, 1.13, -0.45);
+platformGroup.add(stageBase);
+
+const stageTrim = new THREE.Mesh(new THREE.TorusGeometry(7.22, 0.045, 8, 8), matGold);
+stageTrim.rotation.set(Math.PI / 2, 0, Math.PI / 8);
+stageTrim.position.set(0, 1.29, -0.45);
+platformGroup.add(stageTrim);
+
+// Helper to build an ornate brass cathedral lantern
+const lanternVisuals = [];
+function buildBrassLantern(scale = 1.0) {
+  const g = new THREE.Group();
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 0.22 * scale, 8), matBrassAntique);
+  foot.position.set(0, 0.11 * scale, 0);
+  g.add(foot);
+
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0xffd788, emissive: 0xff9b32, emissiveIntensity: 3.1, roughness: 0.15, metalness: 0.05
+  });
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.18 * scale, 0.56 * scale, 6), glassMat);
+  glass.position.set(0, 0.49 * scale, 0);
+  g.add(glass);
+
+  // Delicate corner brass ribs
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.016 * scale, 0.016 * scale, 0.58 * scale, 5), matBrass);
+    rib.position.set(Math.cos(a) * 0.22 * scale, 0.49 * scale, Math.sin(a) * 0.22 * scale);
+    g.add(rib);
+  }
+
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.34 * scale, 0.34 * scale, 6), matBrassAntique);
+  roof.position.set(0, 0.92 * scale, 0);
+  g.add(roof);
+
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.065 * scale, 8, 8), matGold);
+  finial.position.set(0, 1.12 * scale, 0);
+  g.add(finial);
+
+  const halo = makeHaloSprite(0xffae4a, 2.7 * scale, 0.72);
+  halo.position.set(0, 0.50 * scale, 0);
+  g.add(halo);
+
+  lanternVisuals.push({ glassMat, halo, baseScale: 2.7 * scale, phase: lanternVisuals.length * 1.9 });
+  return g;
+}
+
+// 8 Octagonal Corner Stone Pedestals + Lanterns + Draped Brass Chains
+const cornerCoords = [];
+for (let k = 0; k < 8; k++) {
+  const ang = (k * Math.PI) / 4 + Math.PI / 8;
+  const r = 11.55;
+  const x = Math.sin(ang) * r;
+  const z = Math.cos(ang) * r;
+  cornerCoords.push(new THREE.Vector3(x, 0.58, z));
+
+  const ped = new THREE.Group();
+  ped.position.set(x, 0.58, z);
+  ped.rotation.set(0, ang, 0);
+
+  const plinth = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.68, 0.34, 8), matStone), true, true);
+  plinth.position.set(0, 0.17, 0);
+  ped.add(plinth);
+
+  const shaft = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.46, 1.35, 8), matStone), true, true);
+  shaft.position.set(0, 0.98, 0);
+  ped.add(shaft);
+
+  const cap = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.42, 0.24, 8), matStone), true, true);
+  cap.position.set(0, 1.72, 0);
+  ped.add(cap);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 6, 8), matBrass);
+  collar.rotation.set(Math.PI / 2, 0, 0);
+  collar.position.set(0, 1.60, 0);
+  ped.add(collar);
+
+  const lan = buildBrassLantern(1.08);
+  lan.position.set(0, 1.84, 0);
+  ped.add(lan);
+
+  platformGroup.add(ped);
+  lanternPositions[k].set(x, 2.92, z);
+}
+
+// Draped catenary brass chains on 7 sides (leave front entrance open between k=7 and k=0)
+for (let k = 0; k < 7; k++) {
+  const a = cornerCoords[k];
+  const b = cornerCoords[k + 1];
+  const pts = [];
+  for (let s = 0; s <= 10; s++) {
+    const t = s / 10;
+    const p = new THREE.Vector3().lerpVectors(a, b, t);
+    const sag = Math.sin(t * Math.PI) * 0.72;
+    p.y = 1.72 - sag;
+    pts.push(p);
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const chain = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.042, 6, false), matBrassAntique);
+  platformGroup.add(chain);
+}
+
+// 8 Floating Sea-Lanterns gently bobbing on the surrounding mirror sea
+const seaLanterns = [];
+const seaSpecs = [
+  [-17.5, 11.2, 0.85], [-13.2, 18.4, 0.76], [11.8, 17.6, 0.82], [18.8, 10.4, 0.88],
+  [-21.2, -5.8, 0.90], [21.6, -6.5, 0.86], [-15.8, -19.5, 0.92], [16.5, -18.8, 0.90]
+];
+seaSpecs.forEach(([sx, sz, sc], idx) => {
+  const fg = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * sc, 0.45 * sc, 0.16 * sc, 8), matMahoganyDark);
+  base.position.set(0, 0.04, 0);
+  fg.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.60 * sc, 0.04 * sc, 6, 8), matBrass);
+  ring.rotation.set(Math.PI / 2, 0, 0);
+  ring.position.set(0, 0.10 * sc, 0);
+  fg.add(ring);
+
+  const lan = buildBrassLantern(sc * 0.92);
+  lan.position.set(0, 0.12 * sc, 0);
+  fg.add(lan);
+
+  fg.position.set(sx, 0, sz);
+  scene.add(fg);
+  seaLanterns.push({ group: fg, x: sx, z: sz, sc, phase: idx * 1.15, uniformIdx: 8 + idx });
+  lanternPositions[8 + idx].set(sx, 0.65 * sc, sz);
+});
+
+// 4 Distant atmospheric stone sea-beacons for surreal horizon scale
+[[-36, -24, 5.2], [38, -22, 6.0], [-44, 12, 4.1], [46, 14, 4.5]].forEach(([bx, bz, bh]) => {
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.05, bh, 8), matStoneWet);
+  pillar.position.set(bx, bh * 0.5 - 1.2, bz);
+  scene.add(pillar);
+  const beacon = makeHaloSprite(0xffb566, 3.2, 0.48);
+  beacon.position.set(bx, bh - 0.85, bz);
+  scene.add(beacon);
+});
+
+// ============================================================================
+// 9. MONUMENTAL CATHEDRAL PIPE ORGAN (CASEWORK, ROSE WINDOW, 50 PIPES, CONSOLE)
+// ============================================================================
+const organGroup = new THREE.Group();
+organGroup.position.set(0, 1.28, 0); // rests cleanly on altar stage (world y = 1.28)
+scene.add(organGroup);
+
+// --- Lower carved mahogany wainscot casework ---
+const lowerCase = addShadow(new THREE.Mesh(new THREE.BoxGeometry(11.6, 3.35, 3.2), matMahogany), true, true);
+lowerCase.position.set(0, 1.675, -1.65);
+organGroup.add(lowerCase);
+
+// Lower plinth molding & gilt banding
+const caseBaseTrim = addShadow(new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.34, 3.65), matMahoganyDark), true, true);
+caseBaseTrim.position.set(0, 0.17, -1.65);
+organGroup.add(caseBaseTrim);
+
+const caseBrassLine = new THREE.Mesh(new THREE.BoxGeometry(12.28, 0.08, 3.72), matBrass);
+caseBrassLine.position.set(0, 0.35, -1.65);
+organGroup.add(caseBrassLine);
+
+// Recessed decorative Gothic front & back wainscot panels + fluted pilasters
+for (const sideZ of [-0.04, -3.26]) {
+  for (let i = -5; i <= 5; i++) {
+    if (sideZ > -1 && Math.abs(i) <= 2) continue; // open front center for console
+    const pil = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.05, 0.14), matMahoganyDark), true, true);
+    pil.position.set(i * 1.04, 1.72, sideZ);
+    organGroup.add(pil);
+
+    const gCap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.18), matGold);
+    gCap.position.set(i * 1.04, 3.22, sideZ);
+    organGroup.add(gCap);
+  }
+  for (let p = -4.5; p <= 4.5; p += 1.04) {
+    if (sideZ > -1 && Math.abs(p) < 2.5) continue;
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.2, 0.06), matMahoganyDark);
+    panel.position.set(p, 1.72, sideZ);
+    organGroup.add(panel);
+    const inlay = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.98, 0.075), matBrassAntique);
+    inlay.position.set(p, 1.72, sideZ);
+    organGroup.add(inlay);
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.88, 0.088), matMahogany);
+    inner.position.set(p, 1.72, sideZ);
+    organGroup.add(inner);
+  }
+}
+
+// Sculpted side flying buttresses anchoring the organ to the stone stage
+for (const dir of [-1, 1]) {
+  const bCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(dir * 6.55, 0.05, -1.65),
+    new THREE.Vector3(dir * 6.32, 2.0, -1.65),
+    new THREE.Vector3(dir * 5.88, 3.65, -1.65)
+  ]);
+  const buttress = addShadow(new THREE.Mesh(new THREE.TubeGeometry(bCurve, 14, 0.22, 8, false), matMahoganyDark), true, true);
+  organGroup.add(buttress);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.34, 8), matBrassAntique);
+  foot.position.set(dir * 6.55, 0.17, -1.65);
+  organGroup.add(foot);
+
+  // Decorative brass scroll wing flanking each outer pipe tower
+  const earCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(dir * 6.18, 4.4, -0.35),
+    new THREE.Vector3(dir * 6.95, 6.2, -0.45),
+    new THREE.Vector3(dir * 6.65, 8.6, -0.45),
+    new THREE.Vector3(dir * 6.90, 10.6, -0.42),
+    new THREE.Vector3(dir * 6.08, 11.9, -0.35)
+  ]);
+  const ear = new THREE.Mesh(new THREE.TubeGeometry(earCurve, 22, 0.085, 8, false), matGold);
+  organGroup.add(ear);
+}
+
+// Main impost / windchest deck ledge at y = 3.35..3.85 (world y = 4.63..5.13)
+const impost = addShadow(new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.44, 3.85), matMahoganyDark), true, true);
+impost.position.set(0, 3.56, -1.55);
+organGroup.add(impost);
+
+const impostGoldTop = new THREE.Mesh(new THREE.BoxGeometry(12.82, 0.09, 4.02), matGold);
+impostGoldTop.position.set(0, 3.81, -1.55);
+organGroup.add(impostGoldTop);
+
+const impostGoldBot = new THREE.Mesh(new THREE.BoxGeometry(12.72, 0.07, 3.92), matBrass);
+impostGoldBot.position.set(0, 3.34, -1.55);
+organGroup.add(impostGoldBot);
+
+// Upper rear structural windchest frame & exposed curved brass wind-conduits (360-degree beauty!)
+const backSpine = addShadow(new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.72, 1.35), matMahoganyDark), true, true);
+backSpine.position.set(0, 4.18, -2.25);
+organGroup.add(backSpine);
+
+for (const bx of [-4.6, -2.5, 2.5, 4.6]) {
+  const cCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(bx, 1.2, -3.28),
+    new THREE.Vector3(bx * 0.96, 2.6, -3.72),
+    new THREE.Vector3(bx * 0.92, 4.15, -3.45),
+    new THREE.Vector3(bx * 0.92, 4.35, -2.85)
+  ]);
+  const conduit = new THREE.Mesh(new THREE.TubeGeometry(cCurve, 16, 0.13, 10, false), matBrassAntique);
+  organGroup.add(conduit);
+}
+
+// Helper: build a cathedral turret tower (corbel base + columns + tiered crown + Gothic spire finial)
+function buildPipeTower(x, z, radius, crownY, spireH) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  // Carved tapered corbel bracket supporting the turret beneath the windchest
+  const corbelPts = [
+    new THREE.Vector2(0.14, 1.95),
+    new THREE.Vector2(0.32, 2.25),
+    new THREE.Vector2(0.68, 2.75),
+    new THREE.Vector2(1.06, 3.18),
+    new THREE.Vector2(radius * 0.98, 3.45),
+    new THREE.Vector2(radius * 1.07, 3.82)
+  ];
+  const corbel = addShadow(new THREE.Mesh(new THREE.LatheGeometry(corbelPts, 16), matMahoganyDark), true, true);
+  g.add(corbel);
+
+  const corbelTip = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), matGold);
+  corbelTip.position.set(0, 1.88, 0);
+  g.add(corbelTip);
+
+  const toeRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.04, 0.06, 8, 24), matGold);
+  toeRing.rotation.set(Math.PI / 2, 0, 0);
+  toeRing.position.set(0, 3.83, 0);
+  g.add(toeRing);
+
+  // Flanking fluted columns framing the pipes
+  for (const s of [-1, 1]) {
+    const a = s * 1.24;
+    const cx = Math.sin(a) * radius * 0.96;
+    const cz = Math.cos(a) * radius * 0.96 - 0.15;
+    const colH = crownY - 3.82;
+    const col = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, colH, 10), matMahogany), true, true);
+    col.position.set(cx, 3.82 + colH * 0.5, cz);
+    g.add(col);
+    const colGold = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), matGold);
+    colGold.position.set(cx, crownY - 0.12, cz);
+    g.add(colGold);
+  }
+
+  // Ornate gilded pipe-shade valance & tiered cornice crown
+  const crownPts = [
+    new THREE.Vector2(radius * 0.96, 0.0),
+    new THREE.Vector2(radius * 1.12, 0.28),
+    new THREE.Vector2(radius * 1.24, 0.56),
+    new THREE.Vector2(radius * 1.08, 0.78),
+    new THREE.Vector2(radius * 0.86, 1.08),
+    new THREE.Vector2(0.18, 1.52)
+  ];
+  const crown = addShadow(new THREE.Mesh(new THREE.LatheGeometry(crownPts, 12), matMahoganyDark), true, true);
+  crown.position.set(0, crownY, 0);
+  g.add(crown);
+
+  const crownRim1 = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.14, 0.055, 8, 24), matGold);
+  crownRim1.rotation.set(Math.PI / 2, 0, 0);
+  crownRim1.position.set(0, crownY + 0.28, 0);
+  g.add(crownRim1);
+
+  const crownRim2 = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.25, 0.065, 8, 24), matBrass);
+  crownRim2.rotation.set(Math.PI / 2, 0, 0);
+  crownRim2.position.set(0, crownY + 0.56, 0);
+  g.add(crownRim2);
+
+  // Decorative scalloped golden pipe-shade drops hanging just below the crown
+  for (let i = -3; i <= 3; i++) {
+    const a = i * 0.28;
+    const drop = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 6), matGold);
+    drop.rotation.set(Math.PI, 0, 0);
+    drop.position.set(Math.sin(a) * radius * 0.96, crownY - 0.18, Math.cos(a) * radius * 0.96);
+    g.add(drop);
+  }
+
+  // Soaring Gothic spire & celestial star-orb finial
+  const spire = addShadow(new THREE.Mesh(new THREE.ConeGeometry(radius * 0.26, spireH, 8), matBrass), true, false);
+  spire.position.set(0, crownY + 1.4 + spireH * 0.5, 0);
+  g.add(spire);
+
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), matGold);
+  orb.position.set(0, crownY + 1.45 + spireH, 0);
+  g.add(orb);
+
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.025, 6, 20), matGold);
+  ring.position.set(0, crownY + 1.45 + spireH, 0);
+  g.add(ring);
+
+  // Subtle side pinnacle spirelets
+  for (const s of [-1, 1]) {
+    const mini = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.95, 6), matGold);
+    mini.position.set(s * radius * 0.95, crownY + 1.05, 0.22);
+    g.add(mini);
+  }
+
+  organGroup.add(g);
+}
+
+// 3 Heroic Cathedral Towers
+buildPipeTower(0, -0.05, 1.56, 14.1, 2.8);      // Central Great Tower
+buildPipeTower(-4.95, -0.25, 1.28, 11.9, 2.2);  // Left Bass Tower
+buildPipeTower(4.95, -0.25, 1.28, 11.9, 2.2);   // Right Bass Tower
+
+// Framing arches & golden lancet tracery spanning the 2 inner flats
+for (const dir of [-1, 1]) {
+  const fx = dir * 2.58;
+  const fBeam = addShadow(new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.34, 1.05), matMahoganyDark), true, true);
+  fBeam.position.set(fx, 10.75, -0.58);
+  fBeam.rotation.set(0, 0, -dir * 0.14);
+  organGroup.add(fBeam);
+
+  const fGold = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.08, 1.12), matGold);
+  fGold.position.set(fx, 10.95, -0.58);
+  fGold.rotation.set(0, 0, -dir * 0.14);
+  organGroup.add(fGold);
+
+  // Sweeping brass arch pipe-shade inside each flat
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.055, 8, 24, Math.PI), matGold);
+  arch.position.set(fx, 9.55, -0.22);
+  organGroup.add(arch);
+
+  // Mid pinnacle between flat and tower
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.25, 6), matBrass);
+  pin.position.set(fx, 11.58, -0.55);
+  organGroup.add(pin);
+}
+
+// --- Luminous Backlit Gothic Rose Window Medallion (behind the central pipes!) ---
+const roseMat = new THREE.ShaderMaterial({
+  transparent: true,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  uniforms: {
+    uTime: { value: 0 },
+    uGlowColor: { value: activeGlowColor.clone() },
+    uEnergy: { value: 0 }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv * 2.0 - vec2(1.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uGlowColor;
+    uniform float uEnergy;
+    varying vec2 vUv;
+    void main() {
+      float r = length(vUv);
+      if (r > 1.0) discard;
+      float a = atan(vUv.y, vUv.x);
+      float petals12 = abs(cos(a * 6.0));
+      float petals24 = abs(cos(a * 12.0 + uTime * 0.08));
+      float leadRing = smoothstep(0.025, 0.05, abs(r - 0.34))
+                     * smoothstep(0.022, 0.048, abs(r - 0.68))
+                     * smoothstep(0.03, 0.06, abs(r - 0.94));
+      float spokes = smoothstep(0.06, 0.14, petals12);
+      float outerLace = r > 0.68 ? smoothstep(0.12, 0.28, petals24) : 1.0;
+
+      vec3 innerCol = mix(vec3(1.0, 0.78, 0.42), uGlowColor, 0.55);
+      vec3 midCol = mix(vec3(0.55, 0.24, 0.68), uGlowColor, 0.42);
+      vec3 rimCol = vec3(0.28, 0.42, 0.88);
+      vec3 glass = mix(innerCol, midCol, smoothstep(0.18, 0.68, r));
+      glass = mix(glass, rimCol, smoothstep(0.68, 0.96, r));
+      float shimmer = 0.85 + 0.15 * sin(a * 12.0 - uTime * 0.9 + r * 6.0);
+      float alpha = (0.30 + uEnergy * 0.48) * (1.0 - r * 0.22) * leadRing * (0.28 + 0.72 * spokes * outerLace) * smoothstep(1.0, 0.93, r);
+      gl_FragColor = vec4(glass * shimmer * (1.15 + uEnergy * 1.4), alpha);
+    }
+  `
+});
+
+const roseGroup = new THREE.Group();
+roseGroup.position.set(0, 9.6, -2.42);
+organGroup.add(roseGroup);
+
+const roseGlass = new THREE.Mesh(new THREE.CircleGeometry(3.85, 48), roseMat);
+roseGroup.add(roseGlass);
+
+const roseFrameOuter = new THREE.Mesh(new THREE.TorusGeometry(3.92, 0.14, 10, 48), matBrassAntique);
+roseGroup.add(roseFrameOuter);
+const roseFrameInner = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.075, 8, 36), matGold);
+roseGroup.add(roseFrameInner);
+const roseFrameCore = new THREE.Mesh(new THREE.TorusGeometry(1.30, 0.065, 8, 24), matGold);
+roseGroup.add(roseFrameCore);
+for (let i = 0; i < 12; i++) {
+  const a = (i * Math.PI) / 6;
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.85, 6), matBrass);
+  sp.rotation.set(0, 0, a - Math.PI / 2);
+  sp.position.set(Math.cos(a) * 1.92, Math.sin(a) * 1.92, 0);
+  roseGroup.add(sp);
+}
+
+// --- 25 Hero Front Façade Organ Pipes + 25 Shimmering Rear Harmonic Pipes ---
+const pipeSlots = [];
+// Center Great Tower (5 hero pipes)
+[
+  { a: -0.92, h: 7.55, r: 0.165, zone: 3 },
+  { a: -0.46, h: 8.55, r: 0.190, zone: 3 },
+  { a:  0.00, h: 9.55, r: 0.225, zone: 3 },
+  { a:  0.46, h: 8.55, r: 0.190, zone: 3 },
+  { a:  0.92, h: 7.55, r: 0.165, zone: 3 }
+].forEach(s => {
+  pipeSlots.push({
+    x: Math.sin(s.a) * 1.15,
+    z: -0.05 + Math.cos(s.a) * 1.15,
+    y: 3.84, h: s.h, r: s.r, zone: s.zone, metal: 'brass', faceY: s.a
+  });
+});
+
+// Left & Right Outer Bass Towers (3 hero pipes each)
+for (const dir of [-1, 1]) {
+  [
+    { a: -0.76, h: 6.45, r: 0.162 },
+    { a:  0.00, h: 7.45, r: 0.198 },
+    { a:  0.76, h: 6.45, r: 0.162 }
+  ].forEach(s => {
+    pipeSlots.push({
+      x: dir * 4.95 + Math.sin(s.a) * 0.92,
+      z: -0.25 + Math.cos(s.a) * 0.92,
+      y: 3.84, h: s.h, r: s.r, zone: dir < 0 ? 0 : 6, metal: 'brass', faceY: s.a
+    });
+  });
+}
+
+// Left & Right Sweeping Inner Flats (7 graduated pipes each)
+const flatHeights = [5.85, 5.15, 4.48, 3.88, 4.25, 4.85, 5.52];
+for (const dir of [-1, 1]) {
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6; // 0 = outer side, 1 = inner side near center tower
+    const x = dir * (3.55 - t * 1.90);
+    const z = -0.34 - Math.sin(t * Math.PI) * 0.24;
+    const h = flatHeights[i];
+    const r = 0.088 + (h - 3.6) * 0.015;
+    const zone = dir < 0 ? (i < 4 ? 1 : 2) : (i < 4 ? 5 : 4);
+    pipeSlots.push({
+      x, z, y: 3.84, h, r, zone,
+      metal: i % 2 === 1 ? 'pewter' : 'brass',
+      faceY: 0
+    });
+  }
+}
+
+// Sort longest-to-shortest with alternating left/right symmetry (classic C-side / C#-side cathedral order)
+pipeSlots.sort((a, b) => {
+  if (Math.abs(b.h - a.h) > 0.01) return b.h - a.h;
+  return a.x - b.x;
+});
+
+// Vertical additive light beam material generator for playing pipes
+const beamGeo = new THREE.CylinderGeometry(0.42, 0.14, 4.8, 12, 1, true);
+beamGeo.translate(0, 2.4, 0);
+
+function makePipeBeamMat() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uColor: { value: activeGlowColor.clone() },
+      uAlpha: { value: 0.0 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      void main() {
+        float fade = pow(1.0 - vUv.y, 1.85) * smoothstep(0.0, 0.12, vUv.y);
+        gl_FragColor = vec4(uColor * 1.45, fade * uAlpha);
+      }
+    `
+  });
+}
+
+const pipesByMidi = new Map();
+
+pipeSlots.forEach((slot, idx) => {
+  const midi = MIDI_START + idx;
+  const footH = Math.min(1.25, slot.h * 0.17);
+  const bodyH = slot.h - footH;
+
+  const pg = new THREE.Group();
+  pg.position.set(slot.x, slot.y, slot.z);
+  pg.rotation.set(0, slot.faceY, 0);
+
+  // Brass toe-socket
+  const sock = new THREE.Mesh(new THREE.CylinderGeometry(slot.r * 0.56, slot.r * 0.72, 0.14, 10), matGold);
+  sock.position.set(0, 0.07, 0);
+  pg.add(sock);
+
+  // Conical pipe foot
+  const baseMat = slot.metal === 'pewter' ? matPewter : matBrass;
+  const pipeMat = baseMat.clone();
+  const foot = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(slot.r, slot.r * 0.36, footH, 16), pipeMat), true, true);
+  foot.position.set(0, footH * 0.5 + 0.08, 0);
+  pg.add(foot);
+
+  // Gleaming cylindrical resonator body
+  const body = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(slot.r, slot.r, bodyH, 18), pipeMat), true, true);
+  body.position.set(0, footH + bodyH * 0.5 + 0.08, 0);
+  pg.add(body);
+
+  // Sculpted labium (mouth) + emissive luminous core
+  const mouthMat = new THREE.MeshStandardMaterial({
+    color: 0x261408, emissive: activeGlowColor.clone(), emissiveIntensity: 0.22, roughness: 0.25
+  });
+  const mouthH = Math.max(0.24, slot.r * 2.1);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(slot.r * 1.15, mouthH, slot.r * 0.45), mouthMat);
+  mouth.position.set(0, footH + mouthH * 0.45 + 0.08, slot.r * 0.84);
+  pg.add(mouth);
+
+  // Upper & lower gilded labium lips
+  const lipLow = new THREE.Mesh(new THREE.BoxGeometry(slot.r * 1.32, 0.045, slot.r * 0.52), matGold);
+  lipLow.position.set(0, footH + 0.08, slot.r * 0.86);
+  pg.add(lipLow);
+
+  const lipUp = new THREE.Mesh(new THREE.ConeGeometry(slot.r * 0.72, mouthH * 0.75, 4), matGold);
+  lipUp.rotation.set(0, Math.PI / 4, 0);
+  lipUp.scale.set(1.05, 1.0, 0.38);
+  lipUp.position.set(0, footH + mouthH * 1.08 + 0.08, slot.r * 0.89);
+  pg.add(lipUp);
+
+  // Flared tuning crown collar at the top of the pipe
+  const crownRing = new THREE.Mesh(new THREE.TorusGeometry(slot.r * 1.08, slot.r * 0.16, 8, 18), matGold);
+  crownRing.rotation.set(Math.PI / 2, 0, 0);
+  crownRing.position.set(0, slot.h + 0.06, 0);
+  pg.add(crownRing);
+
+  const midBand = new THREE.Mesh(new THREE.TorusGeometry(slot.r * 1.03, 0.018, 6, 16), matGold);
+  midBand.rotation.set(Math.PI / 2, 0, 0);
+  midBand.position.set(0, footH + bodyH * 0.55, 0);
+  pg.add(midBand);
+
+  // Crown glow disc
+  const topGlow = new THREE.Mesh(new THREE.CircleGeometry(slot.r * 0.98, 14), mouthMat);
+  topGlow.rotation.set(-Math.PI / 2, 0, 0);
+  topGlow.position.set(0, slot.h + 0.09, 0);
+  pg.add(topGlow);
+
+  // Soft additive halo sprites at mouth & top crown
+  const mouthHalo = makeHaloSprite(0xffbe54, slot.r * 9.5, 0.06);
+  mouthHalo.position.set(0, footH + mouthH * 0.45 + 0.08, slot.r * 1.25);
+  pg.add(mouthHalo);
+
+  const crownHalo = makeHaloSprite(0xffd27a, slot.r * 12.0, 0.04);
+  crownHalo.position.set(0, slot.h + 0.28, 0);
+  pg.add(crownHalo);
+
+  // Upward luminous light shaft emerging from pipe top when played
+  const beamMat = makePipeBeamMat();
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.scale.set(slot.r * 5.2, 0.72 + slot.h * 0.07, slot.r * 5.2);
+  beam.position.set(0, slot.h + 0.05, 0);
+  pg.add(beam);
+
+  organGroup.add(pg);
+
+  // Secondary recessed rear harmonic companion pipe for lush 3D parallax depth
+  const rx = -5.1 + (idx / (NOTE_COUNT - 1)) * 10.2;
+  const rz = -1.52 - Math.cos(((idx / (NOTE_COUNT - 1)) - 0.5) * Math.PI) * 0.45;
+  const rh = 4.6 + Math.cos(((idx / (NOTE_COUNT - 1)) - 0.5) * Math.PI * 1.1) * 3.8;
+  const rr = 0.095 + (rh / 9) * 0.055;
+  const rearMat = (idx % 2 === 0 ? matPewter : matBrassAntique).clone();
+  const rearPipe = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr * 0.92, rh, 10), rearMat);
+  rearPipe.position.set(rx, 4.35 + rh * 0.5, rz);
+  organGroup.add(rearPipe);
+
+  const worldTop = new THREE.Vector3(slot.x, slot.y + slot.h + 1.42, slot.z);
+
+  pipesByMidi.set(midi, {
+    midi, slot, pipeMat, rearMat, mouthMat, mouthHalo, crownHalo, beamMat, crownRing,
+    worldTop, glow: 0, target: 0, ringCooldown: 0
+  });
+});
+
+// --- Grand Carved Mahogany Organ Console, Illuminated Bach Score, Stop Jambs & Bench ---
+const consoleGroup = new THREE.Group();
+consoleGroup.position.set(0, 0, 0.0);
+organGroup.add(consoleGroup);
+
+// Console body housing extending forward from lower case
+const conBody = addShadow(new THREE.Mesh(new THREE.BoxGeometry(5.45, 2.38, 1.55), matMahogany), true, true);
+conBody.position.set(0, 1.19, 0.65);
+consoleGroup.add(conBody);
+
+// Projecting keydesk shelf holding the 2-octave physical manual
+const keyDesk = addShadow(new THREE.Mesh(new THREE.BoxGeometry(5.12, 0.28, 1.72), matMahoganyDark), true, true);
+keyDesk.position.set(0, 1.32, 1.68);
+consoleGroup.add(keyDesk);
+
+const keyDeskGold = new THREE.Mesh(new THREE.BoxGeometry(5.18, 0.055, 1.78), matGold);
+keyDeskGold.position.set(0, 1.19, 1.68);
+consoleGroup.add(keyDeskGold);
+
+// Carved cheek blocks flanking left & right ends of the keyboard
+for (const s of [-1, 1]) {
+  const cheek = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.54, 1.74), matMahogany), true, true);
+  cheek.position.set(s * 2.36, 1.58, 1.68);
+  consoleGroup.add(cheek);
+  const cGold = new THREE.Mesh(new THREE.BoxGeometry(0.41, 0.06, 1.78), matGold);
+  cGold.position.set(s * 2.36, 1.86, 1.68);
+  consoleGroup.add(cGold);
+  // Sculpted console front support leg
+  const leg = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.24, 10), matMahoganyDark), true, true);
+  leg.position.set(s * 2.36, 0.62, 2.32);
+  consoleGroup.add(leg);
+  const legFoot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), matBrass);
+  legFoot.position.set(s * 2.36, 0.09, 2.32);
+  consoleGroup.add(legFoot);
+}
+
+// Rear ivory-gold nameboard behind the keys
+const nameBoard = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.32, 0.08), matMahoganyDark);
+nameBoard.position.set(0, 1.72, 1.12);
+consoleGroup.add(nameBoard);
+const feltStrip = new THREE.Mesh(new THREE.BoxGeometry(4.24, 0.045, 0.06), matVelvet);
+feltStrip.position.set(0, 1.58, 1.155);
+consoleGroup.add(feltStrip);
+
+// Ornate Music Desk + Glowing Bach Toccata Parchment Score
+const musicDesk = new THREE.Group();
+musicDesk.position.set(0, 2.34, 1.14);
+musicDesk.rotation.set(-0.26, 0, 0);
+consoleGroup.add(musicDesk);
+
+const deskBack = addShadow(new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.98, 0.07), matMahoganyDark), true, true);
+musicDesk.add(deskBack);
+const deskFrame = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.08, 0.16), matGold);
+deskFrame.position.set(0, -0.49, 0.06);
+musicDesk.add(deskFrame);
+
+const scoreTex = makeSheetMusicTexture();
+const scoreMat = new THREE.MeshStandardMaterial({
+  map: scoreTex, emissive: 0xffe4b2, emissiveMap: scoreTex, emissiveIntensity: 0.34, roughness: 0.72
+});
+const scorePage = new THREE.Mesh(new THREE.PlaneGeometry(2.12, 0.82), scoreMat);
+scorePage.position.set(0, 0.02, 0.045);
+musicDesk.add(scorePage);
+
+// Twin miniature brass console lamps illuminating the sheet music & ivory keys
+for (const s of [-1, 1]) {
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.036, 0.56, 8), matGold);
+  stem.position.set(s * 1.48, 2.66, 1.16);
+  consoleGroup.add(stem);
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffe6a6 })
+  );
+  bulb.position.set(s * 1.48, 2.94, 1.24);
+  consoleGroup.add(bulb);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.15, 10, 1, true), matBrass);
+  shade.position.set(s * 1.48, 3.01, 1.22);
+  shade.rotation.set(0.32, 0, -s * 0.22);
+  consoleGroup.add(shade);
+  const lHalo = makeHaloSprite(0xffd284, 0.95, 0.55);
+  lHalo.position.set(s * 1.48, 2.93, 1.25);
+  consoleGroup.add(lHalo);
+}
+
+// Physical 3D Clickable Drawstop Knobs (3 presets mirrored on left & right angled jambs!)
+const stopKnobInteractables = [];
+const stopKnobGroups = { cathedral: [], flute: [], brass: [] };
+const stopOrder = ['cathedral', 'flute', 'brass'];
+
+for (const s of [-1, 1]) {
+  const jamb = new THREE.Group();
+  jamb.position.set(s * 2.15, 2.16, 1.28);
+  jamb.rotation.set(0, -s * 0.34, 0);
+  consoleGroup.add(jamb);
+
+  const panel = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.05, 0.14), matMahoganyDark), true, true);
+  jamb.add(panel);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(0.81, 1.10, 0.10), matBrassAntique);
+  jamb.add(rim);
+
+  stopOrder.forEach((key, idx) => {
+    const kg = new THREE.Group();
+    const ky = 0.30 - idx * 0.30;
+    kg.position.set(0, ky, 0.08);
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.28, 8), matBrass);
+    shaft.rotation.set(Math.PI / 2, 0, 0);
+    shaft.position.set(0, 0, -0.04);
+    kg.add(shaft);
+
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.068, 0.09, 14), matMahogany);
+    head.rotation.set(Math.PI / 2, 0, 0);
+    head.position.set(0, 0, 0.10);
+    head.userData.stopKey = key;
+    kg.add(head);
+
+    const faceMat = new THREE.MeshStandardMaterial({
+      color: 0xf6ebd4,
+      emissive: PRESETS[key].primaryColor.clone(),
+      emissiveIntensity: key === currentPresetKey ? 1.1 : 0.06,
+      roughness: 0.22
+    });
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.066, 14), faceMat);
+    face.position.set(0, 0, 0.148);
+    face.userData.stopKey = key;
+    kg.add(face);
+
+    jamb.add(kg);
+    stopKnobInteractables.push(head, face);
+    stopKnobGroups[key].push({ group: kg, faceMat, curZ: key === currentPresetKey ? 0.20 : 0.06 });
+  });
+}
+
+// Concave oak-and-brass pedalboard beneath the console (reacts to bass notes!)
+const pedals = [];
+for (let i = 0; i < 13; i++) {
+  const t = (i - 6) / 6;
+  const piv = new THREE.Group();
+  piv.position.set(t * 1.48, 0.14, 0.92);
+  const pMesh = addShadow(new THREE.Mesh(
+    new THREE.BoxGeometry(0.095, 0.075, 1.05),
+    IS_BLACK[i % 12] ? matBrassAntique : matMahoganyDark
+  ), true, true);
+  pMesh.position.set(0, IS_BLACK[i % 12] ? 0.05 : 0.0, 0.52);
+  piv.add(pMesh);
+  consoleGroup.add(piv);
+  pedals.push({ piv, cur: 0 });
+}
+
+// Ornate low-profile carved organ bench positioned slightly back so keys stay unobstructed
+const bench = new THREE.Group();
+bench.position.set(0, 0, 3.42);
+const bTop = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.12, 0.72), matMahogany), true, true);
+bTop.position.set(0, 0.80, 0);
+bench.add(bTop);
+const bCush = addShadow(new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.09, 0.60), matVelvet), true, true);
+bCush.position.set(0, 0.89, 0);
+bench.add(bCush);
+const bTrim = new THREE.Mesh(new THREE.BoxGeometry(3.30, 0.035, 0.76), matBrass);
+bTrim.position.set(0, 0.75, 0);
+bench.add(bTrim);
+for (const s of [-1, 1]) {
+  const bLeg = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.76, 0.60), matMahoganyDark), true, true);
+  bLeg.position.set(s * 1.38, 0.38, 0);
+  bench.add(bLeg);
+}
+const bBar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.75, 8), matBrassAntique);
+bBar.rotation.set(0, 0, Math.PI / 2);
+bBar.position.set(0, 0.24, 0);
+bench.add(bBar);
+consoleGroup.add(bench);
+
+// ============================================================================
+// 10. PLAYABLE 2-OCTAVE PHYSICAL 3D KEYBOARD (C3–C5, 25 KEYS)
+// ============================================================================
+const keysByMidi = new Map();
+const keyMeshes = [];
+
+const WHITE_W = 0.256;
+const WHITE_PITCH = 0.278;
+const WHITE_LEN = 1.34;
+const WHITE_H = 0.13;
+const BLACK_W = 0.158;
+const BLACK_LEN = 0.82;
+const BLACK_H = 0.13;
+
+const totalWhites = 15;
+const startX = -((totalWhites - 1) * WHITE_PITCH) * 0.5;
+const keyboardY = 1.49; // local to organGroup (world y = 2.77)
+const keyboardZ = 1.15;
+
+let whiteIndex = 0;
+const whiteXPos = {};
+
+for (let midi = MIDI_START; midi <= MIDI_END; midi++) {
+  if (!IS_BLACK[midi % 12]) {
+    whiteXPos[midi] = startX + whiteIndex * WHITE_PITCH;
+    whiteIndex++;
+  }
+}
+
+for (let midi = MIDI_START; midi <= MIDI_END; midi++) {
+  const isBlack = IS_BLACK[midi % 12];
+  const label = MIDI_KEY_LABEL[midi] || '';
+  const topTex = makeKeyLabelTexture(label, isBlack);
+
+  const pivot = new THREE.Group();
+  const x = isBlack ? (whiteXPos[midi - 1] + whiteXPos[midi + 1]) * 0.5 : whiteXPos[midi];
+  pivot.position.set(x, isBlack ? keyboardY + 0.095 : keyboardY, keyboardZ);
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: isBlack ? 0x191522 : 0xf4ebd6,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+    roughness: isBlack ? 0.26 : 0.20,
+    metalness: isBlack ? 0.14 : 0.03
+  });
+  const topMat = new THREE.MeshStandardMaterial({
+    map: topTex,
+    color: 0xffffff,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+    roughness: isBlack ? 0.24 : 0.18,
+    metalness: isBlack ? 0.14 : 0.03
+  });
+
+  const w = isBlack ? BLACK_W : WHITE_W;
+  const h = isBlack ? BLACK_H : WHITE_H;
+  const len = isBlack ? BLACK_LEN : WHITE_LEN;
+
+  // BoxGeometry material order: +x, -x, +y (top), -y, +z (front), -z
+  const mats = [bodyMat, bodyMat, topMat, bodyMat, bodyMat, bodyMat];
+  const mesh = addShadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, len), mats), true, true);
+  mesh.position.set(0, h * 0.5, len * 0.5);
+  mesh.userData.midi = midi;
+  pivot.add(mesh);
+
+  // Subtle gilded front-lip accent under ivory white keys
+  if (!isBlack) {
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 0.022, 0.015), matGold);
+    lip.position.set(0, 0.012, len + 0.005);
+    pivot.add(lip);
+  }
+
+  consoleGroup.add(pivot);
+  keyMeshes.push(mesh);
+  keysByMidi.set(midi, {
+    midi, isBlack, pivot, bodyMat, topMat,
+    curRot: 0, pressedSources: new Set(), hovered: false, glow: 0
+  });
+}
+
+// ============================================================================
+// 11. EXPANDING LIGHT RINGS POOL & FLOATING LUMINOUS PARTICLES
+// ============================================================================
+const RING_POOL_SIZE = 44;
+const ringGeo = new THREE.PlaneGeometry(2.0, 2.0);
+ringGeo.rotateX(-Math.PI / 2);
+
+const ringPool = [];
+for (let i = 0; i < RING_POOL_SIZE; i++) {
+  const rMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: activeRingColor.clone() },
+      uLife: { value: 1.0 },
+      uSeed: { value: i * 1.73 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv * 2.0 - vec2(1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uLife;
+      uniform float uSeed;
+      varying vec2 vUv;
+      void main() {
+        float r = length(vUv);
+        if (r > 1.0) discard;
+        float a = atan(vUv.y, vUv.x);
+        float mainRing = exp(-pow((r - 0.78) * 14.5, 2.0));
+        float innerRing = exp(-pow((r - 0.52) * 18.0, 2.0)) * 0.48;
+        float halo = exp(-pow((r - 0.75) * 4.5, 2.0)) * 0.28;
+        float wave = 0.82 + 0.18 * sin(a * 6.0 + uSeed + uLife * 4.5);
+        float fade = smoothstep(0.0, 0.08, uLife) * pow(1.0 - uLife, 1.65);
+        float alpha = (mainRing + innerRing + halo) * wave * fade;
+        vec3 col = mix(vec3(1.0, 0.98, 0.92), uColor, smoothstep(0.0, 0.35, uLife));
+        gl_FragColor = vec4(col * 1.45, alpha);
+      }
+    `
+  });
+  const mesh = new THREE.Mesh(ringGeo, rMat);
+  mesh.visible = false;
+  scene.add(mesh);
+  ringPool.push({ mesh, mat: rMat, active: false, age: 0, maxAge: 2.1, startScale: 0.4, endScale: 3.4, riseSpeed: 1.8 });
+}
+
+let ringCursor = 0;
+function spawnLightRing(pos, pipeRadius, velocity = 0.85, colorObj) {
+  const item = ringPool[ringCursor];
+  ringCursor = (ringCursor + 1) % RING_POOL_SIZE;
+  item.active = true;
+  item.age = 0;
+  item.maxAge = 1.85 + Math.random() * 0.65;
+  item.startScale = Math.max(0.28, pipeRadius * 1.85);
+  item.endScale = (2.1 + pipeRadius * 8.2) * (0.78 + velocity * 0.35);
+  item.riseSpeed = 1.35 + velocity * 1.15;
+  item.mesh.position.set(pos.x, pos.y, pos.z);
+  item.mesh.rotation.set((Math.random() - 0.5) * 0.09, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.09);
+  item.mesh.scale.set(item.startScale, 1, item.startScale);
+  item.mat.uniforms.uColor.value.copy(colorObj);
+  item.mat.uniforms.uLife.value = 0.0;
+  item.mesh.visible = true;
+}
+
+// Floating twilight fireflies & sea-dust motes
+const MOTE_COUNT = 220;
+const motePos = new Float32Array(MOTE_COUNT * 3);
+const motePhase = new Float32Array(MOTE_COUNT);
+const moteSize = new Float32Array(MOTE_COUNT);
+for (let i = 0; i < MOTE_COUNT; i++) {
+  const ang = Math.random() * Math.PI * 2;
+  const rad = 3.5 + Math.random() * 28.0;
+  motePos[i * 3] = Math.cos(ang) * rad;
+  motePos[i * 3 + 1] = 0.6 + Math.random() * 18.5;
+  motePos[i * 3 + 2] = Math.sin(ang) * rad;
+  motePhase[i] = Math.random() * Math.PI * 2;
+  moteSize[i] = 1.6 + Math.random() * 3.0;
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+moteGeo.setAttribute('aPhase', new THREE.BufferAttribute(motePhase, 1));
+moteGeo.setAttribute('aSize', new THREE.BufferAttribute(moteSize, 1));
+
+const moteMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    uTime: { value: 0 },
+    uColor: { value: activeGlowColor.clone() },
+    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+  },
+  vertexShader: `
+    attribute float aPhase;
+    attribute float aSize;
+    uniform float uTime;
+    uniform float uPixelRatio;
+    varying float vTwinkle;
+    void main() {
+      vec3 p = position;
+      p.y += mod(uTime * 0.24 + aPhase * 2.5, 19.0) * 0.14;
+      p.x += sin(uTime * 0.42 + aPhase * 3.1) * 0.45;
+      p.z += cos(uTime * 0.36 + aPhase * 2.3) * 0.45;
+      vTwinkle = 0.32 + 0.68 * (0.5 + 0.5 * sin(uTime * 1.9 + aPhase * 7.0));
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_PointSize = aSize * uPixelRatio * (52.0 / max(-mv.z, 2.0));
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    varying float vTwinkle;
+    void main() {
+      vec2 c = gl_PointCoord - vec2(0.5);
+      float d = length(c);
+      if (d > 0.5) discard;
+      float soft = pow(1.0 - d * 2.0, 2.2);
+      vec3 col = mix(vec3(1.0, 0.94, 0.8), uColor, 0.52);
+      gl_FragColor = vec4(col, soft * vTwinkle * 0.72);
+    }
+  `
+});
+scene.add(new THREE.Points(moteGeo, moteMat));
+
+// Rising burst sparks from active pipe crowns
+const SPARK_COUNT = 120;
+const sparkPos = new Float32Array(SPARK_COUNT * 3);
+const sparkAlpha = new Float32Array(SPARK_COUNT);
+const sparkVel = [];
+for (let i = 0; i < SPARK_COUNT; i++) {
+  sparkPos[i * 3 + 1] = -999;
+  sparkAlpha[i] = 0;
+  sparkVel.push({ vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1 });
+}
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+sparkGeo.setAttribute('aAlpha', new THREE.BufferAttribute(sparkAlpha, 1));
+const sparkMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    uColor: { value: activeRingColor.clone() },
+    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+  },
+  vertexShader: `
+    attribute float aAlpha;
+    uniform float uPixelRatio;
+    varying float vAlpha;
+    void main() {
+      vAlpha = aAlpha;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = (3.8 * aAlpha + 1.0) * uPixelRatio * (56.0 / max(-mv.z, 2.0));
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    varying float vAlpha;
+    void main() {
+      if (vAlpha <= 0.01) discard;
+      vec2 c = gl_PointCoord - vec2(0.5);
+      float d = length(c);
+      if (d > 0.5) discard;
+      float g = pow(1.0 - d * 2.0, 2.0);
+      gl_FragColor = vec4(mix(vec3(1.0), uColor, 0.45) * 1.4, g * vAlpha);
+    }
+  `
+});
+scene.add(new THREE.Points(sparkGeo, sparkMat));
+
+let sparkCursor = 0;
+function spawnPipeSparks(pos, count = 4) {
+  for (let i = 0; i < count; i++) {
+    const idx = sparkCursor;
+    sparkCursor = (sparkCursor + 1) % SPARK_COUNT;
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 0.25 + Math.random() * 0.55;
+    sparkPos[idx * 3] = pos.x + Math.cos(ang) * 0.12;
+    sparkPos[idx * 3 + 1] = pos.y + 0.08;
+    sparkPos[idx * 3 + 2] = pos.z + Math.sin(ang) * 0.12;
+    sparkAlpha[idx] = 1.0;
+    sparkVel[idx].vx = Math.cos(ang) * spd;
+    sparkVel[idx].vy = 1.6 + Math.random() * 1.9;
+    sparkVel[idx].vz = Math.sin(ang) * spd;
+    sparkVel[idx].life = 0;
+    sparkVel[idx].maxLife = 1.1 + Math.random() * 0.8;
+  }
+}
+
+// ============================================================================
+// 12. NOTE TRIGGERING, STOP PRESETS & SEA ACOUSTIC RIPPLES
+// ============================================================================
+const noteBadge = document.getElementById('note-badge');
+let badgeTimer = null;
+let elapsedTime = 0;
+let lastRippleEmit = -10;
+
+function triggerSeaRipple(strength = 0.8) {
+  if (elapsedTime - lastRippleEmit < 0.34) return;
+  lastRippleEmit = elapsedTime;
+  oceanMat.uniforms.uRipples.value[nextRippleIdx].set(elapsedTime, strength, 0, 0);
+  nextRippleIdx = (nextRippleIdx + 1) % 4;
+}
+
+function updateNoteBadge() {
+  const held = [];
+  for (const [m, k] of keysByMidi) {
+    if (k.pressedSources.size > 0) held.push(midiToName(m));
+  }
+  if (held.length > 0) {
+    noteBadge.textContent = held.slice(0, 4).join(' ');
+    noteBadge.classList.add('on');
+    clearTimeout(badgeTimer);
+  } else {
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => noteBadge.classList.remove('on'), 650);
+  }
+}
+
+function pressNote(midi, source = 'mouse', velocity = 0.84) {
+  const k = keysByMidi.get(midi);
+  if (!k) return;
+  const wasActive = k.pressedSources.size > 0;
+  k.pressedSources.add(source);
+  if (!wasActive || source === 'auto') {
+    audio.noteOn(midi, velocity);
+    const pipe = pipesByMidi.get(midi);
+    if (pipe) {
+      pipe.target = 1.0;
+      pipe.glow = Math.max(pipe.glow, 0.85);
+      pipe.ringCooldown = 0.52;
+      const p = PRESETS[currentPresetKey];
+      const tCol = p.ringColor.clone().lerp(p.secondaryColor, (midi - MIDI_START) / NOTE_COUNT * 0.45);
+      spawnLightRing(pipe.worldTop, pipe.slot.r, velocity, tCol);
+      spawnPipeSparks(pipe.worldTop, 5);
+      triggerSeaRipple(midi < 57 ? 1.05 : 0.65);
+    }
+  }
+  updateNoteBadge();
+}
+
+function releaseNote(midi, source = 'mouse') {
+  const k = keysByMidi.get(midi);
+  if (!k) return;
+  k.pressedSources.delete(source);
+  if (k.pressedSources.size === 0) {
+    audio.noteOff(midi);
+    const pipe = pipesByMidi.get(midi);
+    if (pipe) pipe.target = 0.0;
+  }
+  updateNoteBadge();
+}
+
+function releaseSource(source) {
+  for (const [midi, k] of keysByMidi) {
+    if (k.pressedSources.has(source)) {
+      releaseNote(midi, source);
+    }
+  }
+}
+
+function setStopPreset(key) {
+  if (!PRESETS[key]) return;
+  currentPresetKey = key;
+  audio.setPreset(key);
+  document.querySelectorAll('.stop-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.stop === key);
+  });
+  noteBadge.style.borderColor = PRESETS[key].badgeBorder;
+  noteBadge.style.color = PRESETS[key].badgeText;
+}
+
+// ============================================================================
+// 13. BUILT-IN AUTO-PLAY SEQUENCES (BACH TOCCATA BWV 565 & TWILIGHT AMBIENT)
+// ============================================================================
+// All notes strictly within [48 (C3) .. 72 (C5)] so every key & pipe animates!
+const BACH_TOCCATA = {
+  loopLen: 26.8,
+  notes: [
+    // Opening Phrase 1 (upper manual): iconic mordent A4-G4-A4 + descending D minor
+    [0.00, 69, 0.13, 0.90], [0.13, 67, 0.13, 0.82], [0.26, 69, 1.15, 0.95],
+    [1.52, 67, 0.18, 0.82], [1.70, 65, 0.18, 0.82], [1.88, 64, 0.18, 0.82],
+    [2.06, 62, 0.22, 0.85], [2.28, 61, 0.62, 0.88], [2.92, 62, 1.38, 0.96],
+
+    // Opening Phrase 2 (lower octave cathedral echo)
+    [4.60, 57, 0.13, 0.88], [4.73, 55, 0.13, 0.80], [4.86, 57, 1.10, 0.92],
+    [6.06, 55, 0.18, 0.80], [6.24, 53, 0.18, 0.80], [6.42, 52, 0.18, 0.82],
+    [6.60, 50, 0.22, 0.86], [6.82, 49, 0.62, 0.90], [7.46, 50, 1.45, 0.98],
+
+    // Phrase 3 (grand two-octave unison statement)
+    [9.25, 57, 0.12, 0.86], [9.25, 69, 0.12, 0.92],
+    [9.37, 55, 0.12, 0.80], [9.37, 67, 0.12, 0.86],
+    [9.49, 57, 0.92, 0.96], [9.49, 69, 0.92, 0.98],
+    [10.50, 55, 0.15, 0.84], [10.50, 67, 0.15, 0.86],
+    [10.65, 53, 0.15, 0.84], [10.65, 65, 0.15, 0.86],
+    [10.80, 52, 0.15, 0.84], [10.80, 64, 0.15, 0.86],
+    [10.95, 50, 0.18, 0.88], [10.95, 62, 0.18, 0.90],
+    [11.14, 49, 0.56, 0.92], [11.14, 61, 0.56, 0.94],
+    [11.72, 50, 1.15, 1.00], [11.72, 62, 1.15, 0.98],
+
+    // Phrase 4: Famous sustained D pedal + unfolding diminished 7th stack
+    [13.15, 50, 4.15, 1.00],
+    [13.60, 61, 2.35, 0.84],
+    [14.05, 64, 1.90, 0.86],
+    [14.50, 67, 1.45, 0.90],
+    [14.95, 70, 1.00, 0.96],
+    // Resolve to dark D minor -> radiant D minor surge
+    [16.02, 57, 1.32, 0.88], [16.02, 62, 1.32, 0.92],
+    [16.02, 65, 1.32, 0.90], [16.02, 69, 1.32, 0.96],
+
+    // Phrase 5: Virtuosic cascading baroque arpeggios across the 2-octave keyboard
+    [17.65, 50, 2.20, 0.86],
+    [17.65, 69, 0.16, 0.82], [17.81, 65, 0.16, 0.78], [17.97, 62, 0.16, 0.76], [18.13, 65, 0.16, 0.80],
+    [18.29, 69, 0.16, 0.84], [18.45, 72, 0.18, 0.90], [18.63, 70, 0.16, 0.86], [18.79, 69, 0.16, 0.84],
+    [18.95, 67, 0.16, 0.82], [19.11, 65, 0.16, 0.80], [19.27, 64, 0.16, 0.82], [19.43, 67, 0.16, 0.84],
+    [19.59, 70, 0.18, 0.90], [19.77, 67, 0.16, 0.84], [19.93, 64, 0.16, 0.80], [20.09, 61, 0.18, 0.84],
+
+    // Dramatic pedal climb to triumphant Picardy-third D Major cathedral cadence
+    [20.28, 49, 1.35, 0.90],
+    [20.28, 64, 0.16, 0.82], [20.44, 67, 0.16, 0.84], [20.60, 70, 0.18, 0.88], [20.78, 69, 0.18, 0.86],
+    [20.96, 67, 0.18, 0.84], [21.14, 65, 0.18, 0.84], [21.32, 64, 0.22, 0.86], [21.54, 61, 0.36, 0.90],
+
+    // Grand dominant A7 chord
+    [21.96, 57, 1.30, 0.95], [21.96, 61, 1.30, 0.88], [21.96, 64, 1.30, 0.88], [21.96, 67, 1.30, 0.92], [21.96, 69, 1.30, 0.94],
+
+    // Final monumental D Major Picardy cathedral chord
+    [23.36, 50, 2.75, 1.00], [23.36, 57, 2.75, 0.92], [23.36, 62, 2.75, 0.95],
+    [23.36, 66, 2.75, 0.92], [23.36, 69, 2.75, 0.98]
+  ]
+};
+
+const AMBIENT_SEA = {
+  loopLen: 28.0,
+  notes: [
+    // Dm9 lush twilight swell
+    [0.0, 50, 6.2, 0.72], [0.0, 57, 6.2, 0.62], [0.5, 64, 5.6, 0.56],
+    [1.2, 65, 4.8, 0.54], [2.1, 69, 4.0, 0.58], [3.3, 72, 3.0, 0.52], [4.6, 67, 1.9, 0.48],
+
+    // Bb maj7#11 drifting reflection
+    [6.6, 58, 6.4, 0.70], [6.6, 53, 6.4, 0.60], [7.2, 62, 5.6, 0.55],
+    [8.0, 69, 4.8, 0.58], [9.1, 65, 3.8, 0.50], [10.4, 72, 2.6, 0.54], [11.6, 69, 1.6, 0.46],
+
+    // F maj9 shimmering horizon
+    [13.4, 53, 6.2, 0.72], [13.4, 48, 6.2, 0.64], [14.0, 60, 5.5, 0.56],
+    [14.8, 64, 4.6, 0.58], [15.9, 67, 3.6, 0.54], [17.1, 69, 2.6, 0.58], [18.3, 72, 1.6, 0.50],
+
+    // Gm11 -> A7sus4 celestial suspension
+    [20.2, 55, 3.4, 0.70], [20.2, 50, 3.4, 0.62], [20.8, 62, 2.8, 0.56], [21.6, 65, 2.2, 0.54], [22.4, 69, 1.6, 0.56],
+    [23.8, 57, 3.6, 0.74], [23.8, 52, 3.6, 0.62], [24.4, 62, 2.9, 0.56], [25.2, 67, 2.2, 0.54], [26.2, 64, 1.4, 0.52]
+  ]
+};
+
+let autoMode = null; // null | 'bach' | 'ambient'
+let autoTime = 0;
+let autoScheduled = new Set();
+const activeAutoReleases = [];
+
+function stopAutoPlay() {
+  autoMode = null;
+  autoScheduled.clear();
+  activeAutoReleases.length = 0;
+  releaseSource('auto');
+  document.getElementById('btn-bach').classList.remove('active');
+  document.getElementById('btn-ambient').classList.remove('active');
+  document.getElementById('btn-bach').innerHTML = '&#9654; Bach Toccata';
+  document.getElementById('btn-ambient').innerHTML = '&#10022; Ambient';
+}
+
+function toggleAutoPlay(mode) {
+  audio.ensure();
+  if (autoMode === mode) {
+    stopAutoPlay();
+    return;
+  }
+  stopAutoPlay();
+  autoMode = mode;
+  autoTime = 0;
+  if (mode === 'bach') {
+    document.getElementById('btn-bach').classList.add('active');
+    document.getElementById('btn-bach').innerHTML = '&#9632; Stop Bach';
+  } else {
+    document.getElementById('btn-ambient').classList.add('active');
+    document.getElementById('btn-ambient').innerHTML = '&#9632; Stop Ambient';
+  }
+}
+
+function updateAutoPlay(dt) {
+  if (!autoMode) return;
+  const seq = autoMode === 'bach' ? BACH_TOCCATA : AMBIENT_SEA;
+  autoTime += dt;
+
+  // Release ended notes
+  for (let i = activeAutoReleases.length - 1; i >= 0; i--) {
+    activeAutoReleases[i].rem -= dt;
+    if (activeAutoReleases[i].rem <= 0) {
+      const m = activeAutoReleases[i].midi;
+      activeAutoReleases.splice(i, 1);
+      // Only release if no other active auto event owns the same midi note
+      if (!activeAutoReleases.some(e => e.midi === m)) {
+        releaseNote(m, 'auto');
+      }
+    }
+  }
+
+  for (let i = 0; i < seq.notes.length; i++) {
+    if (autoScheduled.has(i)) continue;
+    const [t, midi, dur, vel] = seq.notes[i];
+    if (autoTime >= t) {
+      autoScheduled.add(i);
+      pressNote(midi, 'auto', vel);
+      activeAutoReleases.push({ midi, rem: dur });
+    }
+  }
+
+  if (autoTime >= seq.loopLen) {
+    autoTime -= seq.loopLen;
+    autoScheduled.clear();
+  }
+}
+
+// ============================================================================
+// 14. INTERACTION (3D RAYCAST KEYS & GLISSANDO, 3D STOPS, KEYBOARD, CAMERA)
+// ============================================================================
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const tooltip = document.getElementById('key-tooltip');
+
+let isPlayingPointer = false;
+let pointerMidi = null;
+let hoveredMidi = null;
+
+function setPointerFromEvent(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.set(
+    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+    -((e.clientY - rect.top) / rect.height) * 2 + 1
+  );
+}
+
+function raycastKeyboard() {
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(keyMeshes, false);
+  return hits.length > 0 ? hits[0].object.userData.midi : null;
+}
+
+function raycastStops() {
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(stopKnobInteractables, false);
+  return hits.length > 0 ? hits[0].object.userData.stopKey : null;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  setPointerFromEvent(e);
+
+  const stopHit = raycastStops();
+  if (stopHit) {
+    audio.ensure();
+    setStopPreset(stopHit);
+    return;
+  }
+
+  const midi = raycastKeyboard();
+  if (midi !== null) {
+    isPlayingPointer = true;
+    controls.enabled = false;
+    pointerMidi = midi;
+    pressNote(midi, 'mouse', 0.88);
+    try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+  } else {
+    camTween = null; // yield camera animation immediately on user orbit
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  setPointerFromEvent(e);
+  const midi = raycastKeyboard();
+
+  if (isPlayingPointer) {
+    if (midi !== pointerMidi) {
+      if (pointerMidi !== null) releaseNote(pointerMidi, 'mouse');
+      pointerMidi = midi;
+      if (pointerMidi !== null) pressNote(pointerMidi, 'mouse', 0.84);
+    }
+  }
+
+  if (midi !== hoveredMidi) {
+    if (hoveredMidi !== null && keysByMidi.has(hoveredMidi)) {
+      keysByMidi.get(hoveredMidi).hovered = false;
+    }
+    hoveredMidi = midi;
+    if (hoveredMidi !== null && keysByMidi.has(hoveredMidi)) {
+      keysByMidi.get(hoveredMidi).hovered = true;
+    }
+  }
+
+  if (midi !== null) {
+    renderer.domElement.style.cursor = 'pointer';
+    const lbl = MIDI_KEY_LABEL[midi];
+    tooltip.textContent = lbl ? `${midiToName(midi)} · [${lbl}]` : midiToName(midi);
+    tooltip.style.left = `${e.clientX}px`;
+    tooltip.style.top = `${e.clientY}px`;
+    tooltip.classList.add('show');
+  } else {
+    const stopHit = raycastStops();
+    if (stopHit) {
+      renderer.domElement.style.cursor = 'pointer';
+      tooltip.textContent = `Stop: ${PRESETS[stopHit].label}`;
+      tooltip.style.left = `${e.clientX}px`;
+      tooltip.style.top = `${e.clientY}px`;
+      tooltip.classList.add('show');
+    } else {
+      renderer.domElement.style.cursor = 'grab';
+      tooltip.classList.remove('show');
+    }
+  }
+});
+
+function endPointerPlay() {
+  if (!isPlayingPointer) return;
+  isPlayingPointer = false;
+  controls.enabled = true;
+  if (pointerMidi !== null) {
+    releaseNote(pointerMidi, 'mouse');
+    pointerMidi = null;
+  }
+}
+window.addEventListener('pointerup', endPointerPlay);
+window.addEventListener('pointercancel', endPointerPlay);
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const midi = KEY_CODE_TO_MIDI[e.code];
+  if (midi !== undefined) {
+    e.preventDefault();
+    pressNote(midi, 'kbd:' + e.code, 0.88);
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const midi = KEY_CODE_TO_MIDI[e.code];
+  if (midi !== undefined) {
+    releaseNote(midi, 'kbd:' + e.code);
+  }
+});
+
+window.addEventListener('blur', () => {
+  endPointerPlay();
+  for (const [midi, k] of keysByMidi) {
+    for (const src of Array.from(k.pressedSources)) {
+      if (src !== 'auto') releaseNote(midi, src);
+    }
+  }
+});
+
+// Smooth camera presets
+const CAM_VIEWS = {
+  cathedral: { pos: new THREE.Vector3(0.3, 7.6, 22.8), target: new THREE.Vector3(0, 6.2, -0.5) },
+  keys:      { pos: new THREE.Vector3(0.0, 5.15, 5.55), target: new THREE.Vector3(0, 2.82, 1.48) },
+  horizon:   { pos: new THREE.Vector3(17.8, 3.6, 17.6), target: new THREE.Vector3(0, 6.8, -0.6) }
+};
+
+let camTween = null;
+function goToCamera(key) {
+  const v = CAM_VIEWS[key];
+  if (!v) return;
+  camTween = {
+    fromPos: camera.position.clone(),
+    toPos: v.pos.clone(),
+    fromTgt: controls.target.clone(),
+    toTgt: v.target.clone(),
+    t: 0,
+    dur: 1.25
+  };
+  document.querySelectorAll('.cam-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cam === key);
+  });
+}
+
+renderer.domElement.addEventListener('wheel', () => { camTween = null; }, { passive: true });
+
+// HUD button bindings
+document.querySelectorAll('.stop-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    audio.ensure();
+    setStopPreset(btn.dataset.stop);
+  });
+});
+document.querySelectorAll('.cam-btn').forEach(btn => {
+  btn.addEventListener('click', () => goToCamera(btn.dataset.cam));
+});
+document.getElementById('btn-bach').addEventListener('click', () => toggleAutoPlay('bach'));
+document.getElementById('btn-ambient').addEventListener('click', () => toggleAutoPlay('ambient'));
+
+const btnOrbit = document.getElementById('btn-orbit');
+btnOrbit.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  btnOrbit.classList.toggle('active', controls.autoRotate);
+});
+
+const btnSea = document.getElementById('btn-sea');
+btnSea.addEventListener('click', () => {
+  audio.ensure();
+  const next = !btnSea.classList.contains('active');
+  btnSea.classList.toggle('active', next);
+  audio.setSeaEnabled(next);
+});
+
+const hudEl = document.getElementById('hud');
+const btnUI = document.getElementById('btn-ui');
+btnUI.addEventListener('click', () => {
+  const min = hudEl.classList.toggle('minimal');
+  btnUI.textContent = min ? 'Show HUD' : 'HUD';
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  const pr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(pr);
+  moteMat.uniforms.uPixelRatio.value = pr;
+  sparkMat.uniforms.uPixelRatio.value = pr;
+});
+
+// ============================================================================
+// 15. MAIN ANIMATION LOOP
+// ============================================================================
+const clock = new THREE.Clock();
+const zoneAccum = [0, 0, 0, 0, 0, 0, 0];
+const tmpColor = new THREE.Color();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsedTime += dt;
+
+  // Smoothly transition palette toward active stop preset
+  const preset = PRESETS[currentPresetKey];
+  activeGlowColor.lerp(preset.primaryColor, Math.min(1, dt * 5.0));
+  activeRingColor.lerp(preset.ringColor, Math.min(1, dt * 5.0));
+
+  // Auto-play progression
+  updateAutoPlay(dt);
+
+  // Smooth camera preset transition
+  if (camTween) {
+    camTween.t += dt / camTween.dur;
+    const u = Math.min(1, camTween.t);
+    const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    camera.position.lerpVectors(camTween.fromPos, camTween.toPos, e);
+    controls.target.lerpVectors(camTween.fromTgt, camTween.toTgt, e);
+    if (u >= 1) camTween = null;
+  }
+  controls.update();
+
+  // Animate 3D drawstop knobs
+  for (const key of stopOrder) {
+    const isOn = key === currentPresetKey;
+    const goalZ = isOn ? 0.21 : 0.06;
+    const list = stopKnobGroups[key];
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      item.curZ += (goalZ - item.curZ) * Math.min(1, dt * 11);
+      item.group.position.set(item.group.position.x, item.group.position.y, item.curZ);
+      item.faceMat.emissiveIntensity += ((isOn ? 1.25 : 0.05) - item.faceMat.emissiveIntensity) * Math.min(1, dt * 8);
+    }
+  }
+
+  // Animate 25 physical keys & pedalboard
+  for (let i = 0; i < pedals.length; i++) {
+    const bassKey = keysByMidi.get(MIDI_START + i);
+    const goal = bassKey && bassKey.pressedSources.size > 0 ? 0.09 : 0.0;
+    pedals[i].cur += (goal - pedals[i].cur) * Math.min(1, dt * 14);
+    pedals[i].piv.rotation.set(pedals[i].cur, 0, 0);
+  }
+
+  for (const [, k] of keysByMidi) {
+    const down = k.pressedSources.size > 0;
+    const targetRot = down ? (k.isBlack ? 0.075 : 0.088) : 0.0;
+    k.curRot += (targetRot - k.curRot) * Math.min(1, dt * (down ? 28 : 15));
+    k.pivot.rotation.set(k.curRot, 0, 0);
+
+    const targetGlow = down ? 1.0 : (k.hovered ? 0.28 : 0.0);
+    k.glow += (targetGlow - k.glow) * Math.min(1, dt * (down ? 22 : 9));
+    k.bodyMat.emissive.copy(activeGlowColor);
+    k.topMat.emissive.copy(activeGlowColor);
+    k.bodyMat.emissiveIntensity = k.glow * (k.isBlack ? 0.95 : 0.62);
+    k.topMat.emissiveIntensity = k.glow * (k.isBlack ? 0.85 : 0.50);
+  }
+
+  // Animate 50 organ pipes (emissive glow, vertical light shafts, sustained secondary rings)
+  zoneAccum.fill(0);
+  let totalEnergy = 0;
+
+  for (const [midi, p] of pipesByMidi) {
+    const rate = p.target > p.glow ? 18.0 : 3.2;
+    p.glow += (p.target - p.glow) * Math.min(1, dt * rate);
+
+    // Subtle idle twilight breathing shimmer so pipes feel alive
+    const idle = 0.055 + 0.03 * Math.sin(elapsedTime * 1.15 + midi * 0.45);
+    const g = Math.max(0, p.glow);
+    totalEnergy += g;
+    zoneAccum[p.slot.zone] = Math.max(zoneAccum[p.slot.zone], g);
+
+    const pitchFrac = (midi - MIDI_START) / NOTE_COUNT;
+    tmpColor.copy(activeGlowColor).lerp(preset.secondaryColor, pitchFrac * 0.42);
+
+    p.mouthMat.emissive.copy(tmpColor);
+    p.mouthMat.emissiveIntensity = idle * 2.4 + g * 5.6;
+
+    p.pipeMat.emissive.copy(tmpColor);
+    p.pipeMat.emissiveIntensity = g * 0.58;
+
+    p.rearMat.emissive.copy(tmpColor);
+    p.rearMat.emissiveIntensity = g * 0.42;
+
+    p.mouthHalo.material.color.copy(tmpColor);
+    p.mouthHalo.material.opacity = idle * 0.7 + g * 0.82;
+    const ms = p.slot.r * (8.5 + g * 9.5);
+    p.mouthHalo.scale.set(ms, ms, 1);
+
+    p.crownHalo.material.color.copy(activeRingColor);
+    p.crownHalo.material.opacity = idle * 0.5 + g * 0.88;
+    const cs = p.slot.r * (9.5 + g * 13.5);
+    p.crownHalo.scale.set(cs, cs, 1);
+
+    // Subtle harmonic vibration pulse on top crown ring
+    const vib = 1.0 + g * (0.045 + 0.02 * Math.sin(elapsedTime * 28.0 + midi));
+    p.crownRing.scale.set(vib, vib, vib);
+
+    p.beamMat.uniforms.uColor.value.copy(tmpColor);
+    p.beamMat.uniforms.uAlpha.value = g * 0.44;
+
+    // Sustained notes periodically emit delicate follow-up light rings!
+    if (p.target > 0.5) {
+      p.ringCooldown -= dt;
+      if (p.ringCooldown <= 0) {
+        p.ringCooldown = 0.62;
+        spawnLightRing(p.worldTop, p.slot.r * 0.9, 0.55, tmpColor);
+        spawnPipeSparks(p.worldTop, 2);
+      }
+    }
+  }
+
+  const normEnergy = Math.min(1.0, totalEnergy / 4.2);
+  pipePulseLight.color.copy(activeGlowColor);
+  pipePulseLight.intensity = 6.0 + normEnergy * 78.0;
+
+  // Update expanding ascending light rings
+  for (let i = 0; i < RING_POOL_SIZE; i++) {
+    const r = ringPool[i];
+    if (!r.active) continue;
+    r.age += dt;
+    const life = r.age / r.maxAge;
+    if (life >= 1.0) {
+      r.active = false;
+      r.mesh.visible = false;
+      continue;
+    }
+    const easeOut = 1.0 - Math.pow(1.0 - life, 2.35);
+    const sc = r.startScale + (r.endScale - r.startScale) * easeOut;
+    r.mesh.scale.set(sc, 1, sc);
+    r.mesh.position.set(
+      r.mesh.position.x,
+      r.mesh.position.y + r.riseSpeed * (1.0 - life * 0.45) * dt,
+      r.mesh.position.z
+    );
+    r.mat.uniforms.uLife.value = life;
+  }
+
+  // Update rising pipe burst sparks
+  let sparksDirty = false;
+  for (let i = 0; i < SPARK_COUNT; i++) {
+    const sv = sparkVel[i];
+    if (sparkAlpha[i] <= 0) continue;
+    sparksDirty = true;
+    sv.life += dt;
+    const u = sv.life / sv.maxLife;
+    if (u >= 1.0) {
+      sparkAlpha[i] = 0;
+      sparkPos[i * 3 + 1] = -999;
+    } else {
+      sparkPos[i * 3] += sv.vx * dt + Math.sin(elapsedTime * 3.0 + i) * 0.008;
+      sparkPos[i * 3 + 1] += sv.vy * dt;
+      sparkPos[i * 3 + 2] += sv.vz * dt + Math.cos(elapsedTime * 2.6 + i) * 0.008;
+      sv.vy *= 0.992;
+      sparkAlpha[i] = (1.0 - u) * (1.0 - u);
+    }
+  }
+  if (sparksDirty) {
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.aAlpha.needsUpdate = true;
+  }
+
+  // Gentle flickering brass lanterns & bobbing floating sea-lanterns
+  for (let i = 0; i < lanternVisuals.length; i++) {
+    const lv = lanternVisuals[i];
+    const flick = 0.88 + 0.12 * Math.sin(elapsedTime * 3.1 + lv.phase) + 0.05 * Math.sin(elapsedTime * 7.3 + lv.phase * 2.1);
+    lv.glassMat.emissiveIntensity = 2.65 * flick;
+    lv.halo.material.opacity = 0.62 * flick;
+    const hs = lv.baseScale * (0.94 + 0.09 * flick);
+    lv.halo.scale.set(hs, hs, 1);
+  }
+  frontLanternLightL.intensity = 20 + Math.sin(elapsedTime * 3.2) * 3.2;
+  frontLanternLightR.intensity = 20 + Math.sin(elapsedTime * 3.2 + 1.9) * 3.2;
+
+  for (let i = 0; i < seaLanterns.length; i++) {
+    const sl = seaLanterns[i];
+    const wy = jsWaveHeight(sl.x, sl.z, elapsedTime);
+    const tiltX = Math.sin(elapsedTime * 1.15 + sl.phase) * 0.065;
+    const tiltZ = Math.cos(elapsedTime * 0.95 + sl.phase) * 0.065;
+    sl.group.position.set(sl.x, wy - 0.02, sl.z);
+    sl.group.rotation.set(tiltX, elapsedTime * 0.08 + sl.phase, tiltZ);
+    oceanMat.uniforms.uLanternPos.value[sl.uniformIdx].set(sl.x, wy + 0.58 * sl.sc, sl.z);
+  }
+
+  // Update ShaderMaterial uniforms strictly via .value / .value.copy()
+  skyMat.uniforms.uTime.value = elapsedTime;
+  skyDome.position.set(camera.position.x, 0, camera.position.z);
+
+  oceanMat.uniforms.uTime.value = elapsedTime;
+  oceanMat.uniforms.uGlowColor.value.copy(activeGlowColor);
+  oceanMat.uniforms.uPipeEnergy.value = normEnergy;
+  for (let z = 0; z < 7; z++) {
+    oceanMat.uniforms.uZoneGlow.value[z] = zoneAccum[z];
+  }
+
+  roseMat.uniforms.uTime.value = elapsedTime;
+  roseMat.uniforms.uGlowColor.value.copy(activeGlowColor);
+  roseMat.uniforms.uEnergy.value = normEnergy;
+
+  moteMat.uniforms.uTime.value = elapsedTime;
+  moteMat.uniforms.uColor.value.copy(activeGlowColor);
+  sparkMat.uniforms.uColor.value.copy(activeRingColor);
+
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+</body>
+</html>

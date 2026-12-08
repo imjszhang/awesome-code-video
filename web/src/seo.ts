@@ -1,4 +1,5 @@
 import {FABLE_SPOTLIGHT_HEADING} from './fableSpotlight';
+import {FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PATH} from './fableResearchRepos';
 import {collections,pageMeta,projects,resources,type Route} from './model';
 
 type StructuredNode = Record<string,unknown>;
@@ -33,6 +34,13 @@ export function pageStructuredData(route:Route,site:URL,base='/'):StructuredNode
   return [breadcrumbs([
    {name:'Home',path:''},
    {name:FABLE_SPOTLIGHT_HEADING,path:`spotlight/${route.id}/`}
+  ])];
+ }
+ if(route.type==='spotlight-projects'){
+  return [breadcrumbs([
+   {name:'Home',path:''},
+   {name:FABLE_SPOTLIGHT_HEADING,path:`spotlight/${route.id}/`},
+   {name:FABLE_RESEARCH_PROJECTS_HEADING,path:FABLE_RESEARCH_PROJECTS_PATH}
   ])];
  }
  if(route.type==='collection'){

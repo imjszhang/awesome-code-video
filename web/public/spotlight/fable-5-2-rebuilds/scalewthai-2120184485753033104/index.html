@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Orbital Sunrise — Procedural WebGL</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --glass: rgba(8, 12, 22, 0.48);
+    --glass-hi: rgba(18, 26, 46, 0.66);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-hi: rgba(255, 214, 153, 0.42);
+    --text: rgba(244, 247, 252, 0.92);
+    --muted: rgba(190, 206, 232, 0.62);
+    --accent: #f6b868;
+    --cyan: #6ec4ff;
+    --mono: 'SF Mono', ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #02040a;
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #gl {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #gl.dragging { cursor: grabbing; }
+
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hud.hidden { opacity: 0; }
+  .hud.hidden * { pointer-events: none !important; }
+
+  /* Top telemetry bar */
+  .top-bar {
+    position: absolute;
+    top: 18px; left: 22px; right: 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(5, 9, 18, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(246, 184, 104, 0.85);
+    transition: opacity 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  .live-dot.paused {
+    background: var(--muted);
+    box-shadow: none;
+    opacity: 0.55;
+  }
+  h1 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.94);
+  }
+  .phase-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(246, 184, 104, 0.11);
+    border: 1px solid rgba(246, 184, 104, 0.24);
+  }
+  .telemetry {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .telemetry b {
+    color: rgba(235, 242, 255, 0.86);
+    font-weight: 500;
+  }
+
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    color: var(--text);
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.12s;
+  }
+  .icon-btn:hover {
+    background: var(--glass-hi);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn.active {
+    border-color: var(--border-hi);
+    color: #ffe2b8;
+    background: rgba(246, 184, 104, 0.14);
+  }
+  .icon-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Floating Reveal button when HUD hidden */
+  #revealBtn {
+    position: fixed;
+    top: 18px; right: 22px;
+    z-index: 12;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  #revealBtn.visible {
+    opacity: 0.55;
+    pointer-events: auto;
+  }
+  #revealBtn.visible:hover { opacity: 1; }
+
+  /* Bottom dock */
+  .dock-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    width: min(760px, calc(100vw - 28px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  /* Collapsible tuning drawer */
+  .tune-panel {
+    pointer-events: auto;
+    width: min(460px, 100%);
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: rgba(7, 11, 21, 0.72);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    transform-origin: bottom center;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .tune-panel.closed {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    pointer-events: none;
+  }
+  .tune-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .tune-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tune-head span:last-child { color: var(--text); }
+
+  .dock {
+    pointer-events: auto;
+    width: 100%;
+    padding: 10px 14px 11px;
+    border-radius: 15px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .play-btn {
+    appearance: none;
+    width: 34px; height: 34px;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.12s;
+  }
+  .play-btn:hover {
+    background: rgba(246, 184, 104, 0.2);
+    border-color: var(--border-hi);
+  }
+  .play-btn:active { transform: scale(0.94); }
+  .play-btn svg { width: 13px; height: 13px; fill: currentColor; }
+
+  .scrub-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .scrub-track {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+  #sunSlider {
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg,
+      #101933 0%,
+      #1d4185 24%,
+      #b94e2c 36%,
+      #f8be64 46%,
+      #fff0cf 58%,
+      #78b9f8 82%,
+      #cce8ff 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  #sunSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: #fff9ee;
+    border: 2px solid #f6b868;
+    box-shadow: 0 0 14px rgba(255, 200, 120, 0.9), 0 1px 4px rgba(0, 0, 0, 0.6);
+    transition: transform 0.14s ease;
+  }
+  #sunSlider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+  #sunSlider::-moz-range-thumb {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: #fff9ee;
+    border: 2px solid #f6b868;
+    box-shadow: 0 0 14px rgba(255, 200, 120, 0.9), 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+
+  .mini-range {
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .mini-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #f2f6ff;
+    border: 1.5px solid var(--cyan);
+    box-shadow: 0 0 8px rgba(110, 196, 255, 0.55);
+  }
+  .mini-range::-moz-range-thumb {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #f2f6ff;
+    border: 1.5px solid var(--cyan);
+  }
+
+  .elev-readout {
+    flex: 0 0 64px;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #fff2da;
+    letter-spacing: 0.03em;
+  }
+  .elev-readout small {
+    display: block;
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .presets {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    appearance: none;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.11);
+  }
+  .pill.active {
+    color: #fff1d6;
+    background: rgba(246, 184, 104, 0.17);
+    border-color: rgba(246, 184, 104, 0.42);
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    color: rgba(190, 206, 232, 0.44);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fallback {
+    position: fixed;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 32px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 80%, #10244a, #02040a 70%);
+    color: var(--text);
+    z-index: 30;
+  }
+  .fallback.show { display: grid; }
+  .fallback-box {
+    max-width: 420px;
+    padding: 24px 28px;
+    border-radius: 16px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+  }
+  .fallback-box h2 { font-size: 16px; margin-bottom: 8px; font-weight: 600; }
+  .fallback-box p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  @media (max-width: 640px) {
+    .top-bar { top: 12px; left: 12px; right: 12px; }
+    .brand { padding: 8px 10px; }
+    .telemetry .hide-sm, .hint { display: none; }
+    .icon-btn span { display: none; }
+    .icon-btn { padding: 0 8px; }
+    .dock-wrap { bottom: 12px; width: calc(100vw - 20px); }
+    .tune-panel { grid-template-columns: 1fr; }
+    .elev-readout { flex: 0 0 54px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<button id="revealBtn" class="icon-btn" title="Show interface (H)" aria-label="Show interface">
+  <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <span>HUD</span>
+</button>
+
+<div id="hud" class="hud">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-row">
+        <span id="liveDot" class="live-dot"></span>
+        <h1>Orbital Sunrise</h1>
+        <span id="phaseTag" class="phase-tag">Diamond Ring</span>
+      </div>
+      <div class="telemetry">
+        <span>ALT <b>780 KM</b></span>
+        <span>VEL <b>7.46 KM/S</b></span>
+        <span>SUN <b id="telElev">+1.0&deg;</b></span>
+        <span class="hide-sm" id="telBackend"><b>WEBGL2</b> &middot; PURE GLSL</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="driftBtn" class="icon-btn active" title="Toggle orbital camera drift" aria-label="Toggle orbital camera drift">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12c3.5-4.5 14.5-4.5 18 0"/></svg>
+        <span>Drift</span>
+      </button>
+      <button id="tuneBtn" class="icon-btn" title="Atmosphere, clouds and speed controls" aria-label="Toggle tuning controls">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>
+        <span>Tune</span>
+      </button>
+      <button id="qualBtn" class="icon-btn" title="Cycle render resolution" aria-label="Cycle render quality">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+        <span id="qualLabel">HD</span>
+      </button>
+      <button id="hideBtn" class="icon-btn" title="Hide interface (H)" aria-label="Hide interface">
+        <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.7 21.7 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.35M1 1l22 22"/></svg>
+      </button>
+      <button id="fsBtn" class="icon-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="dock-wrap">
+    <div id="tunePanel" class="tune-panel closed">
+      <div class="tune-item">
+        <div class="tune-head"><span>Sun Azimuth</span><span id="valAzim">+0&deg;</span></div>
+        <input id="azimSlider" class="mini-range" type="range" min="-28" max="28" step="0.5" value="0">
+      </div>
+      <div class="tune-item">
+        <div class="tune-head"><span>Cloud Cover</span><span id="valCloud">56%</span></div>
+        <input id="cloudSlider" class="mini-range" type="range" min="0" max="100" step="1" value="56">
+      </div>
+      <div class="tune-item">
+        <div class="tune-head"><span>Orbit Speed</span><span id="valSpeed">1.0&times;</span></div>
+        <input id="speedSlider" class="mini-range" type="range" min="0" max="4" step="0.1" value="1">
+      </div>
+      <div class="tune-item">
+        <div class="tune-head"><span>Lens Flare</span><span id="valFlare">100%</span></div>
+        <input id="flareSlider" class="mini-range" type="range" min="0" max="150" step="5" value="100">
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="timeline-row">
+        <button id="playBtn" class="play-btn" title="Play / Pause sunrise (Space)" aria-label="Play or pause">
+          <svg id="playIcon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+        <div class="scrub-wrap">
+          <div class="scrub-track">
+            <input id="sunSlider" type="range" min="0" max="1" step="0.0005" value="0.435" aria-label="Sun angle timeline">
+          </div>
+        </div>
+        <div class="elev-readout">
+          <span id="elevNum">+1.0&deg;</span>
+          <small>ELEVATION</small>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <div class="presets">
+          <button class="pill" data-t="0.06">Night</button>
+          <button class="pill" data-t="0.26">Twilight</button>
+          <button class="pill active" data-t="0.435">Sunrise</button>
+          <button class="pill" data-t="0.63">Golden</button>
+          <button class="pill" data-t="0.90">Day</button>
+        </div>
+        <div class="hint">
+          <span>Drag: look</span>
+          <span>&middot;</span>
+          <span>Scroll: zoom</span>
+          <span>&middot;</span>
+          <span>R: reset</span>
+          <span>&middot;</span>
+          <span>H: HUD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="fallback" class="fallback">
+  <div class="fallback-box">
+    <h2>WebGL Unavailable</h2>
+    <p>This procedural orbital sunrise requires WebGL2 or WebGL1 hardware/software rendering. Please enable WebGL in your browser settings and reload.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('gl');
+  const fallbackEl = document.getElementById('fallback');
+
+  const ctxOpts = {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: false,
+    powerPreference: 'high-performance'
+  };
+
+  let gl = canvas.getContext('webgl2', ctxOpts);
+  let isWebGL2 = Boolean(gl);
+  if (!gl) {
+    gl = canvas.getContext('webgl', ctxOpts) || canvas.getContext('experimental-webgl', ctxOpts);
+  }
+  if (!gl) {
+    fallbackEl.classList.add('show');
+    return;
+  }
+
+  document.getElementById('telBackend').innerHTML =
+    '<b>' + (isWebGL2 ? 'WEBGL2' : 'WEBGL1') + '</b> &middot; PURE GLSL';
+
+  const SHADER_BODY = /* glsl */ `
+  uniform vec2  uRes;
+  uniform float uTime;
+  uniform float uEarthRot;
+  uniform float uSunElev;
+  uniform float uSunAzim;
+  uniform vec3  uCamAngles;
+  uniform float uFov;
+  uniform float uCloudCover;
+  uniform float uFlareStrength;
+  uniform float uExposure;
+
+  const float PI = 3.14159265359;
+  const float RE = 6.371;            // Earth radius (1 unit = 1000 km)
+  const float RATM = 6.578;          // Outer atmosphere sphere (+207 km)
+  const float RCLOUD_LO = 6.379;     // Cloud base (+8 km)
+  const float RCLOUD_HI = 6.394;     // Cloud top (+23 km, sculpted for orbital parallax)
+  const float CAM_ALT = 0.780;       // LEO altitude (780 km)
+
+  // Atmosphere physical scale heights (1 unit = 1000 km)
+  const float HR = 0.0138;           // Rayleigh scale height
+  const float HM = 0.0040;           // Mie aerosol scale height
+
+  // Physically-derived scattering & ozone Chappuis absorption coefficients
+  const vec3 BETA_R  = vec3(5.4, 13.0, 31.8);
+  const vec3 BETA_MS = vec3(4.2);
+  const vec3 BETA_ME = vec3(4.85);
+  const vec3 BETA_O  = vec3(1.18, 2.42, 0.14);
+
+  const float SUN_INTENSITY = 23.0;
+  const float SUN_RADIUS = 0.0092;   // Apparent angular radius (~0.53 deg for crisp cinema scale)
+
+  const mat3 M3 = mat3(
+       0.00,  0.80,  0.60,
+      -0.80,  0.36, -0.48,
+      -0.60, -0.48,  0.64
+  );
+
+  // Sin-free cross-GPU deterministic hashes
+  float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 hash32(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+      p3 += dot(p3, p3.yxz + 33.33);
+      return fract((p3.xxy + p3.yzz) * p3.zyx);
+  }
+
+  float hash13(vec3 p3) {
+      p3 = fract(p3 * 0.1031);
+      p3 += dot(p3, p3.zyx + 31.32);
+      return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float noise3(vec3 x) {
+      vec3 i = floor(x);
+      vec3 f = x - i;
+      vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+      float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
+      float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+      float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+      float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+      float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+      float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+      float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+      float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+
+      float nx00 = mix(n000, n100, u.x);
+      float nx10 = mix(n010, n110, u.x);
+      float nx01 = mix(n001, n101, u.x);
+      float nx11 = mix(n011, n111, u.x);
+
+      return mix(mix(nx00, nx10, u.y), mix(nx01, nx11, u.y), u.z);
+  }
+
+  float fbm3(vec3 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 3; i++) {
+          v += a * noise3(p);
+          p = M3 * p * 2.04 + vec3(13.1, 7.7, 5.3);
+          a *= 0.5;
+      }
+      return v;
+  }
+
+  float fbm4(vec3 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 4; i++) {
+          v += a * noise3(p);
+          p = M3 * p * 2.03 + vec3(11.4, 3.9, 8.2);
+          a *= 0.5;
+      }
+      return v;
+  }
+
+  float fbm5(vec3 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 5; i++) {
+          v += a * noise3(p);
+          p = M3 * p * 2.02 + vec3(7.3, 15.1, 2.9);
+          a *= 0.5;
+      }
+      return v;
+  }
+
+  float ridged3(vec3 p) {
+      float v = 0.0;
+      float a = 0.52;
+      float w = 1.0;
+      for (int i = 0; i < 3; i++) {
+          float n = 1.0 - abs(noise3(p) * 2.0 - 1.0);
+          n = n * n * w;
+          w = clamp(n * 1.6, 0.25, 1.0);
+          v += n * a;
+          p = M3 * p * 2.12 + vec3(4.1, 9.3, 6.7);
+          a *= 0.48;
+      }
+      return v;
+  }
+
+  vec3 rotX(vec3 p, float a) {
+      float c = cos(a);
+      float s = sin(a);
+      return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c);
+  }
+
+  vec3 rotY(vec3 p, float a) {
+      float c = cos(a);
+      float s = sin(a);
+      return vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
+  }
+
+  vec3 rotZ(vec3 p, float a) {
+      float c = cos(a);
+      float s = sin(a);
+      return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
+  }
+
+  // Exact singularity-free Rodrigues rotation around unit axis k
+  vec3 rotAround(vec3 p, vec3 k, float a) {
+      float c = cos(a);
+      float s = sin(a);
+      return p * c + cross(k, p) * s + k * dot(k, p) * (1.0 - c);
+  }
+
+  // Numerically stable ray-sphere intersection (prevents limb jitter)
+  vec2 raySphere(vec3 ro, vec3 rd, float r) {
+      float b = dot(ro, rd);
+      vec3 qc = ro - b * rd;
+      float h = r * r - dot(qc, qc);
+      if (h < 0.0) return vec2(-1.0);
+      h = sqrt(h);
+      return vec2(-b - h, -b + h);
+  }
+
+  // Henyey-Greenstein scattering phase function
+  float hgPhase(float mu, float g) {
+      float g2 = g * g;
+      float d = max(1.0 + g2 - 2.0 * g * mu, 1e-4);
+      return (1.0 - g2) / (4.0 * PI * d * sqrt(d));
+  }
+
+  // Interleaved gradient noise for banding-free dithering
+  float ign(vec2 p) {
+      return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+  }
+
+  // Transform world normal into Earth-fixed rotating frame (forward LEO ground track)
+  vec3 toEarthFrame(vec3 p) {
+      vec3 q = rotX(p, -uEarthRot);
+      q = rotZ(q, uEarthRot * 0.14);
+      return q;
+  }
+
+  // Atmosphere density: x = Rayleigh, y = Mie, z = Ozone (Chappuis layer)
+  vec3 atmoDensity(float h) {
+      float hc = max(h, 0.0);
+      float dR = exp(-hc / HR);
+      float dM = exp(-hc / HM);
+      float dO = max(0.0, 1.0 - abs(hc - 0.036) / 0.025);
+      return vec3(dR, dM, dO);
+  }
+
+  // Secondary optical depth along solar ray from point p to space
+  vec3 opticalDepthSun(vec3 p, vec3 sDir) {
+      vec2 tA = raySphere(p, sDir, RATM);
+      if (tA.y <= 0.0) return vec3(0.0);
+      float t0 = max(tA.x, 0.0);
+      float ds = (tA.y - t0) / 7.0;
+      vec3 od = vec3(0.0);
+      for (int i = 0; i < 7; i++) {
+          vec3 q = p + sDir * (t0 + (float(i) + 0.5) * ds);
+          float h = length(q) - RE;
+          od += atmoDensity(h) * ds;
+      }
+      return od;
+  }
+
+  // Fast 4-step solar transmittance for clouds & surface terminator tint
+  vec3 sunTransFast(vec3 p, vec3 sDir, out float shadow) {
+      float bS = dot(p, sDir);
+      float hMin = 1.0;
+      if (bS < 0.0) {
+          hMin = length(p - bS * sDir) - RE;
+      }
+      shadow = smoothstep(-0.012, 0.008, hMin);
+      if (shadow <= 0.001) return vec3(0.0);
+
+      vec2 tA = raySphere(p, sDir, RATM);
+      float t0 = max(tA.x, 0.0);
+      float ds = max(tA.y - t0, 0.0) / 4.0;
+      vec3 od = vec3(0.0);
+      for (int i = 0; i < 4; i++) {
+          vec3 q = p + sDir * (t0 + (float(i) + 0.5) * ds);
+          od += atmoDensity(length(q) - RE) * ds;
+      }
+      float refrExt = max(0.0, -hMin) * 120.0;
+      vec3 tau = BETA_R * (od.x + refrExt * 0.25) + BETA_ME * (od.y + refrExt * 0.15) + BETA_O * od.z;
+      return exp(-tau);
+  }
+
+  // Evaluate continental elevation & tectonic relief in Earth-fixed unit coordinates
+  float evalContinent(vec3 p, out vec3 pw) {
+      vec3 w = vec3(
+          fbm3(p * 3.2 + vec3(1.7, 9.2, 4.1)),
+          fbm3(p * 3.2 + vec3(8.3, 2.8, 6.4)),
+          fbm3(p * 3.2 + vec3(3.5, 5.7, 1.9))
+      ) - 0.5;
+      pw = normalize(p + w * 0.23);
+      float c = fbm5(pw * 3.8 + vec3(2.1, -1.3, 3.6));
+
+      // Gentle tectonic shaping for iconic orbital balance of coast, mountains & sun-glint sea
+      vec3 dSea1 = p - vec3(0.105, 0.927, -0.360);
+      c -= 0.23 * exp(-dot(dSea1, dSea1) / 0.025);
+      vec3 dSea2 = p - vec3(0.145, 0.962, -0.230);
+      c -= 0.14 * exp(-dot(dSea2, dSea2) / 0.015);
+
+      vec3 dWest = p - vec3(-0.155, 0.967, -0.200);
+      c += 0.21 * exp(-dot(dWest, dWest) / 0.028);
+      vec3 dBay = p - vec3(-0.045, 0.985, -0.165);
+      c -= 0.10 * exp(-dot(dBay, dBay) / 0.0045);
+      vec3 dPen = p - vec3(0.032, 0.986, -0.162);
+      c += 0.16 * exp(-dot(dPen, dPen) / 0.0085);
+
+      vec3 dNW = p - vec3(-0.245, 0.920, -0.305);
+      c += 0.23 * exp(-dot(dNW, dNW) / 0.022);
+      vec3 dEast = p - vec3(0.320, 0.903, -0.285);
+      c += 0.25 * exp(-dot(dEast, dEast) / 0.026);
+      vec3 dIsl = p - vec3(0.175, 0.973, -0.152);
+      c += 0.12 * exp(-dot(dIsl, dIsl) / 0.0032);
+
+      return c - 0.505;
+  }
+
+  float evalRelief(vec3 p, float rawH) {
+      float land = smoothstep(-0.01, 0.06, rawH);
+      if (land <= 0.001) return 0.0;
+      float chain = ridged3(p * 11.5 + vec3(4.2, 1.3, -2.7));
+      float detail = ridged3(p * 30.0 + vec3(-2.1, 6.4, 1.8));
+      float belt = smoothstep(0.015, 0.19, rawH) * smoothstep(0.28, 0.72, noise3(p * 7.2 + vec3(5.0)));
+      return rawH + belt * chain * 0.26 + land * detail * 0.042;
+  }
+
+  // Swirling synoptic cloud warp (cyclone vortices + trade winds)
+  vec3 warpCloudPos(vec3 p) {
+      float swirlT = uTime * 0.0016;
+
+      vec3 v1 = normalize(vec3(-0.145, 0.942, -0.302));
+      float d1 = length(p - v1);
+      if (d1 < 0.34) {
+          float fade1 = 1.0 - smoothstep(0.19, 0.34, d1);
+          float ang1 = (3.35 + swirlT) * exp(-d1 * d1 / 0.018) * fade1;
+          p = rotAround(p, v1, ang1);
+      }
+
+      vec3 v2 = normalize(vec3(0.235, 0.920, -0.314));
+      float d2 = length(p - v2);
+      if (d2 < 0.28) {
+          float fade2 = 1.0 - smoothstep(0.16, 0.28, d2);
+          float ang2 = -(2.85 + swirlT * 0.85) * exp(-d2 * d2 / 0.013) * fade2;
+          p = rotAround(p, v2, ang2);
+      }
+
+      vec3 v3 = normalize(vec3(-0.03, 0.72, -0.69));
+      float d3 = length(p - v3);
+      if (d3 < 0.36) {
+          float fade3 = 1.0 - smoothstep(0.22, 0.36, d3);
+          float ang3 = (3.0 + swirlT * 0.7) * exp(-d3 * d3 / 0.022) * fade3;
+          p = rotAround(p, v3, ang3);
+      }
+
+      return p;
+  }
+
+  // Volumetric cloud density inside [RCLOUD_LO, RCLOUD_HI]
+  float sampleCloud(vec3 pEarth, float hNorm, float cover) {
+      if (cover <= 0.01) return 0.0;
+
+      // Subtle atmospheric drift & vertical wind shear
+      vec3 driftP = rotY(pEarth, uTime * 0.00055);
+      vec3 pShear = normalize(driftP + vec3(0.0045, 0.0, -0.0028) * hNorm);
+      vec3 q = warpCloudPos(pShear);
+
+      // Large-scale flow warp for organic frontal arcs & jet streams
+      vec3 flow = vec3(
+          fbm3(q * 4.8 + vec3(3.1, 1.4, 7.2)),
+          fbm3(q * 4.8 + vec3(9.4, 5.2, 2.3)),
+          fbm3(q * 4.8 + vec3(1.8, 8.6, 4.9))
+      ) - 0.5;
+      vec3 qw = normalize(q + flow * 0.14);
+
+      // Gentle trade-wind zonal bands + macro weather systems
+      float band = 0.5 + 0.5 * sin(qw.z * 14.0 + flow.x * 4.2);
+      float macro = fbm4(qw * 5.6 + vec3(1.2, -3.4, 2.8)) * 0.82 + band * 0.18;
+
+      // Partial natural break over foreground bay & glint corridor so cities & sea shine
+      vec3 dClear1 = pEarth - vec3(-0.05, 0.980, -0.190);
+      macro -= 0.12 * exp(-dot(dClear1, dClear1) / 0.009);
+      vec3 dClear2 = pEarth - vec3(0.11, 0.942, -0.315);
+      macro -= 0.09 * exp(-dot(dClear2, dClear2) / 0.010);
+
+      // Billowing cumulus/stratocumulus deck
+      float thresh = mix(0.76, 0.34, cover);
+      float cumProf = smoothstep(0.0, 0.22, hNorm) * smoothstep(0.92, 0.38, hNorm);
+      float puffs = fbm3(qw * 17.5 + vec3(0.0, hNorm * 1.4, 0.0));
+      float base = smoothstep(thresh, thresh + 0.24, macro);
+      float cumulus = max(0.0, base - (1.0 - puffs) * 0.52) * cumProf;
+
+      // Fine high-altitude wispy cirrus streaks catching extended twilight
+      float cirProf = smoothstep(0.46, 0.72, hNorm) * smoothstep(1.0, 0.78, hNorm);
+      vec3 qc = qw * vec3(22.0, 12.0, 9.5);
+      float cirrusN = fbm3(qc + flow * 2.2);
+      float cirrus = smoothstep(thresh + 0.06, thresh + 0.34, macro * 0.65 + cirrusN * 0.45) * cirProf * 0.38;
+
+      return clamp(cumulus * 1.65 + cirrus, 0.0, 1.0);
+  }
+
+  // Night-side city lights (coastal clusters, metro hubs, highway webs, sparkling pinpoints)
+  vec3 sampleCities(vec3 p, float rawH, float elev, float ndv, out float softGlow) {
+      softGlow = 0.0;
+      float land = smoothstep(0.001, 0.018, rawH);
+      if (land <= 0.001) return vec3(0.0);
+
+      // Strong coastal & lowland preference; suppressed on jagged peaks
+      float coastPref = exp(-max(rawH, 0.0) * 14.0);
+      float mtnSuppress = smoothstep(0.26, 0.09, elev);
+      float region = smoothstep(0.28, 0.68, fbm3(p * 13.5 + vec3(6.2, -2.4, 4.1)));
+
+      // Boost habitability slightly along hero foreground curved bay
+      vec3 dHero = p - vec3(-0.06, 0.978, -0.195);
+      region = clamp(region + 0.34 * exp(-dot(dHero, dHero) / 0.028), 0.0, 1.0);
+
+      float habit = land * mtnSuppress * (0.26 + 0.92 * coastPref) * region;
+      if (habit <= 0.01) return vec3(0.0);
+
+      // Arterial highway spiderwebs linking urban hubs
+      float r1 = 1.0 - abs(noise3(p * 48.0 + vec3(1.2, 4.3, 2.7)) * 2.0 - 1.0);
+      float web1 = pow(max(r1, 0.0), 11.0);
+      float r2 = 1.0 - abs(noise3(p * 108.0 + vec3(8.1, 2.2, 5.4)) * 2.0 - 1.0);
+      float web2 = pow(max(r2, 0.0), 10.0) * 0.65;
+      float webs = (web1 + web2) * smoothstep(0.18, 0.62, noise3(p * 26.0));
+
+      // Intense metro downtown cores
+      float hubN = noise3(p * 78.0 + vec3(-3.4, 7.1, 1.9));
+      float hubs = pow(smoothstep(0.60, 0.94, hubN), 3.0) * 2.4;
+      float coreHalo = smoothstep(0.46, 0.88, hubN) * 0.42;
+
+      // Crisp multi-scale sparkling pinpoints (distance-antialiased near limb)
+      float aaMid = smoothstep(0.03, 0.20, ndv);
+      float aaFine = smoothstep(0.09, 0.34, ndv);
+      float sMid = pow(max(noise3(p * 210.0), 0.0), 6.0) * 3.2 * aaMid;
+      float sFine = pow(max(noise3(p * 470.0 + vec3(3.7)), 0.0), 8.0) * 5.8 * aaFine;
+      float coastRibbon = exp(-max(rawH, 0.0) * 55.0) * smoothstep(0.36, 0.78, noise3(p * 62.0)) * 0.85;
+
+      float webDensity = clamp(webs * 1.45 + hubs + coreHalo + coastRibbon, 0.0, 3.5);
+      float sparks = (sMid + sFine) * (0.18 + webDensity * 1.35);
+      float total = habit * (webDensity * 0.48 + sparks);
+
+      softGlow = habit * clamp(coreHalo * 1.3 + hubs * 0.55 + coastRibbon * 0.45 + webs * 0.35, 0.0, 1.4);
+
+      // Authentic blackbody variation: sodium-vapor amber -> warm gold -> ivory LED cores
+      float temp = noise3(p * 165.0 + vec3(5.2, 1.7, 9.1));
+      vec3 sodium = vec3(1.00, 0.49, 0.14);
+      vec3 gold   = vec3(1.00, 0.74, 0.34);
+      vec3 ivory  = vec3(1.00, 0.93, 0.80);
+      vec3 col = mix(sodium, gold, smoothstep(0.25, 0.75, temp));
+      col = mix(col, ivory, smoothstep(0.45, 1.9, hubs + sparks * 0.4));
+
+      return col * total * 1.85;
+  }
+
+  // Crisp cube-projected starfield (sub-pixel Airy points, zero polar pinch) + faint Milky Way
+  vec3 sampleStars(vec3 rd, float pixelAngle, float sunGlare) {
+      vec3 a = abs(rd);
+      vec2 uv;
+      float face;
+      if (a.x >= a.y && a.x >= a.z) {
+          uv = rd.yz / a.x;
+          face = rd.x > 0.0 ? 0.0 : 1.0;
+      } else if (a.y >= a.x && a.y >= a.z) {
+          uv = rd.xz / a.y;
+          face = rd.y > 0.0 ? 2.0 : 3.0;
+      } else {
+          uv = rd.xy / a.z;
+          face = rd.z > 0.0 ? 4.0 : 5.0;
+      }
+
+      // Gently compensate angular scale across cube face
+      float projScale = length(vec3(uv, 1.0));
+      vec3 stars = vec3(0.0);
+
+      // Layer 1: Bright hero stars with tiny optical halos
+      vec2 g1 = uv * 42.0;
+      vec2 id1 = floor(g1);
+      vec2 f1 = g1 - id1;
+      vec3 h1 = hash32(id1 + face * 137.3 + 11.7);
+      if (h1.z > 0.905) {
+          vec2 pos = 0.16 + 0.68 * h1.xy;
+          float d = length(f1 - pos) / (42.0 * projScale);
+          float mag = pow((h1.z - 0.905) / 0.095, 2.6);
+          float rCore = pixelAngle * (0.95 + 0.65 * mag);
+          float core = exp(-(d * d) / max(rCore * rCore, 1e-10));
+          float halo = exp(-d / max(pixelAngle * 3.8, 1e-6)) * 0.22 * mag;
+          float tint = hash12(id1 + face * 53.1);
+          vec3 sCol = mix(vec3(0.68, 0.83, 1.0), vec3(1.0, 0.96, 0.90), smoothstep(0.1, 0.55, tint));
+          sCol = mix(sCol, vec3(1.0, 0.74, 0.48), smoothstep(0.65, 0.98, tint));
+          stars += sCol * (core + halo) * (0.38 + 2.2 * mag);
+      }
+
+      // Layer 2: Medium crisp field stars
+      vec2 g2 = uv * 115.0;
+      vec2 id2 = floor(g2);
+      vec2 f2 = g2 - id2;
+      vec3 h2 = hash32(id2 + face * 241.9 + 73.1);
+      if (h2.z > 0.87) {
+          vec2 pos = 0.18 + 0.64 * h2.xy;
+          float d = length(f2 - pos) / (115.0 * projScale);
+          float mag = pow((h2.z - 0.87) / 0.13, 2.2);
+          float rCore = pixelAngle * 0.82;
+          float core = exp(-(d * d) / max(rCore * rCore, 1e-10));
+          float tint = hash12(id2 + face * 91.7);
+          vec3 sCol = mix(vec3(0.75, 0.86, 1.0), vec3(1.0, 0.84, 0.66), tint);
+          stars += sCol * core * (0.14 + 0.85 * mag);
+      }
+
+      // Layer 3: Subtle faint deep-field star dust
+      vec2 g3 = uv * 240.0;
+      vec2 id3 = floor(g3);
+      vec2 f3 = g3 - id3;
+      vec3 h3 = hash32(id3 + face * 389.3 + 19.4);
+      if (h3.z > 0.84) {
+          vec2 pos = 0.20 + 0.60 * h3.xy;
+          float d = length(f3 - pos) / (240.0 * projScale);
+          float mag = (h3.z - 0.84) / 0.16;
+          float rCore = pixelAngle * 0.72;
+          float core = exp(-(d * d) / max(rCore * rCore, 1e-10));
+          stars += vec3(0.84, 0.90, 1.0) * core * (0.04 + 0.24 * mag * mag);
+      }
+
+      // Delicate photographic Milky Way galactic band (restrained & authentic)
+      vec3 galDir = normalize(vec3(0.54, 0.68, 0.49));
+      float galLat = dot(rd, galDir);
+      float band = exp(-galLat * galLat * 22.0);
+      float cloud = fbm4(rd * 4.5 + vec3(2.3, 1.1, 4.7));
+      float rift = smoothstep(0.34, 0.64, fbm3(rd * 9.2 + vec3(6.1, 3.4, 0.9)));
+      float mw = band * smoothstep(0.28, 0.78, cloud) * (1.0 - 0.62 * rift * exp(-galLat * galLat * 110.0));
+      vec3 mwCol = mix(vec3(0.014, 0.021, 0.038), vec3(0.038, 0.034, 0.036), smoothstep(0.45, 0.85, cloud));
+
+      // Suppress stars smoothly inside the sun's intense veiling glare
+      float vis = 1.0 - clamp(sunGlare * 0.92, 0.0, 0.94);
+      return (stars + mwCol * mw * 0.95) * vis + vec3(0.0012, 0.0020, 0.0042);
+  }
+
+  // Physically-integrated Rayleigh + Mie + Ozone scattering + mesospheric airglow
+  vec3 computeAtmosphere(vec3 ro, vec3 rd, float tStart, float tEnd, vec3 sunDir, out vec3 viewTrans) {
+      const int ATM_STEPS = 24;
+      float ds = max(tEnd - tStart, 0.0) / float(ATM_STEPS);
+      vec3 odView = vec3(0.0);
+      vec3 scR = vec3(0.0);
+      vec3 scM = vec3(0.0);
+      vec3 scMS = vec3(0.0);
+      vec3 airglow = vec3(0.0);
+
+      for (int i = 0; i < ATM_STEPS; i++) {
+          float t = tStart + (float(i) + 0.5) * ds;
+          vec3 p = ro + rd * t;
+          float r = length(p);
+          float h = r - RE;
+          vec3 stepOd = atmoDensity(h) * ds;
+          vec3 odMid = odView + 0.5 * stepOd;
+
+          // Soft Earth shadow penumbra with slight atmospheric refraction bending
+          float bS = dot(p, sunDir);
+          float hMin = 1.0;
+          if (bS < 0.0) {
+              hMin = length(p - bS * sunDir) - RE;
+          }
+          float shadow = smoothstep(-0.017, 0.009, hMin);
+          float nds = dot(p / r, sunDir);
+
+          vec3 odSun = vec3(0.0);
+          if (shadow > 0.001 || nds > -0.26) {
+              odSun = opticalDepthSun(p, sunDir);
+          }
+
+          if (shadow > 0.001) {
+              float refrExt = max(0.0, -hMin) * 140.0;
+              vec3 tau = BETA_R * (odMid.x + odSun.x + refrExt * 0.24)
+                       + BETA_ME * (odMid.y + odSun.y + refrExt * 0.16)
+                       + BETA_O * (odMid.z + odSun.z);
+              vec3 atten = exp(-tau) * shadow;
+              scR += stepOd.x * atten;
+              scM += stepOd.y * atten;
+          }
+
+          // Smooth multiple-scattering approximation for rich twilight sapphire bounce
+          float msVis = smoothstep(-0.26, 0.14, nds);
+          if (msVis > 0.001) {
+              vec3 tauMS = BETA_R * (odMid.x + odSun.x * 0.34)
+                         + BETA_ME * (odMid.y + odSun.y * 0.44)
+                         + BETA_O * (odMid.z + odSun.z * 0.38);
+              scMS += (BETA_R * stepOd.x + BETA_MS * stepOd.y * 0.42) * exp(-tauMS) * msVis * 0.088;
+          }
+
+          // Atomic oxygen (557.7 nm emerald) + subtle OH amber night/twilight airglow shell
+          float dg = (h - 0.095) / 0.0105;
+          float da = (h - 0.079) / 0.0085;
+          float agG = exp(-dg * dg);
+          float agA = exp(-da * da);
+          if (agG + agA > 0.004) {
+              float nightAg = smoothstep(0.18, -0.05, nds);
+              float wave = 0.80 + 0.20 * sin(dot(p, vec3(21.0, 9.0, 26.0)) + uTime * 0.10);
+              vec3 agEmit = vec3(0.15, 0.94, 0.50) * agG * 0.30
+                          + vec3(0.96, 0.55, 0.22) * agA * 0.075;
+              airglow += agEmit * ds * nightAg * wave * exp(-BETA_R * odMid.x * 0.45);
+          }
+
+          odView += stepOd;
+      }
+
+      float mu = dot(rd, sunDir);
+      float phaseR = (3.0 / (16.0 * PI)) * (1.0 + mu * mu);
+      float phaseM = 0.72 * hgPhase(mu, 0.79) + 0.28 * hgPhase(mu, 0.38);
+
+      viewTrans = exp(-(BETA_R * odView.x + BETA_ME * odView.y + BETA_O * odView.z));
+      return SUN_INTENSITY * (scR * BETA_R * phaseR + scM * BETA_MS * phaseM + scMS) + airglow;
+  }
+
+  // Exact 7-point solar disc visibility & transmitted color across Earth's curved limb
+  vec3 computeSolarFlux(vec3 ro, vec3 sunDir, vec3 hUp) {
+      vec3 sRight = normalize(cross(sunDir, hUp));
+      vec3 sUp = cross(sRight, sunDir);
+
+      vec3 flux = vec3(0.0);
+      // Sample along vertical profile (most sensitive across horizon) + horizontal wings
+      for (int i = 0; i < 7; i++) {
+          vec2 off = vec2(0.0);
+          float wt = 0.12;
+          if (i == 0) { off = vec2(0.0,  0.00); wt = 0.26; }
+          if (i == 1) { off = vec2(0.0,  0.48); wt = 0.15; }
+          if (i == 2) { off = vec2(0.0, -0.48); wt = 0.15; }
+          if (i == 3) { off = vec2(0.0,  0.90); wt = 0.10; }
+          if (i == 4) { off = vec2(0.0, -0.90); wt = 0.10; }
+          if (i == 5) { off = vec2( 0.68, 0.0); wt = 0.12; }
+          if (i == 6) { off = vec2(-0.68, 0.0); wt = 0.12; }
+
+          vec3 sd = normalize(sunDir + (off.x * sRight + off.y * sUp) * SUN_RADIUS);
+          vec2 tE = raySphere(ro, sd, RE);
+          if (tE.x > 0.0) continue;
+
+          vec2 tA = raySphere(ro, sd, RATM);
+          if (tA.y <= 0.0) {
+              flux += vec3(wt);
+              continue;
+          }
+          float t0 = max(tA.x, 0.0);
+          float ds = (tA.y - t0) / 6.0;
+          vec3 od = vec3(0.0);
+          for (int j = 0; j < 6; j++) {
+              vec3 q = ro + sd * (t0 + (float(j) + 0.5) * ds);
+              od += atmoDensity(length(q) - RE) * ds;
+          }
+          vec3 tr = exp(-(BETA_R * od.x + BETA_ME * od.y + BETA_O * od.z));
+          flux += tr * wt;
+      }
+      return flux;
+  }
+
+  // ACES Filmic Tone Mapping (Narkowicz fit)
+  vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  void main() {
+      float aspect = uRes.x / max(uRes.y, 1.0);
+      // Gracefully widen vertical FOV on narrow portrait viewports so limb & sun stay framed
+      float portraitBoost = mix(1.0, 1.48, clamp((1.0 - aspect) * 1.4, 0.0, 1.0));
+      float fovScale = tan(uFov * 0.5) * portraitBoost;
+      vec2 pScr = vec2((vUv.x - 0.5) * 2.0 * aspect, (vUv.y - 0.5) * 2.0) * fovScale;
+      float pixelAngle = (2.0 * fovScale) / max(uRes.y, 1.0);
+
+      // Orbital camera frame sitting above Earth at +Y looking along -Z toward horizon
+      float altBob = 0.008 * sin(uTime * 0.17);
+      float dCam = RE + CAM_ALT + altBob;
+      vec3 ro = vec3(0.0, dCam, 0.0);
+      vec3 toCenter = vec3(0.0, -1.0, 0.0);
+
+      float sinH = RE / dCam;
+      float cosH = sqrt(max(1.0 - sinH * sinH, 0.0));
+      float thetaH = asin(clamp(sinH, -1.0, 1.0));
+
+      // Yaw sweeps smoothly along Earth's curved horizon; pitch tilts above/below limb; roll tilts cupola
+      float yaw = uCamAngles.x;
+      float pitch = uCamAngles.y;
+      float roll = uCamAngles.z;
+
+      vec3 h0 = vec3(sin(yaw) * sinH, -cosH, -cos(yaw) * sinH);
+      vec3 u0 = vec3(sin(yaw) * cosH,  sinH, -cos(yaw) * cosH);
+      vec3 r0 = normalize(cross(h0, u0));
+
+      vec3 camFwd = normalize(h0 * cos(pitch) + u0 * sin(pitch));
+      vec3 u1 = normalize(u0 * cos(pitch) - h0 * sin(pitch));
+      vec3 camRight = r0 * cos(roll) + u1 * sin(roll);
+      vec3 camUp    = -r0 * sin(roll) + u1 * cos(roll);
+
+      vec3 rd = normalize(camFwd + pScr.x * camRight + pScr.y * camUp);
+
+      // Exact sun direction parameterized by elevation above the curved horizon & azimuth
+      float cAz = cos(uSunAzim);
+      float sAz = sin(uSunAzim);
+      vec3 sHoriz = vec3(sAz * sinH, -cosH, -cAz * sinH);
+      vec3 sHUp   = vec3(sAz * cosH,  sinH, -cAz * cosH);
+      vec3 sunDir = normalize(sHoriz * cos(uSunElev) + sHUp * sin(uSunElev));
+
+      // Project sun into rectilinear camera coordinates for optical flare & ghosts
+      float sFwd = dot(sunDir, camFwd);
+      vec2 sunP = vec2(dot(sunDir, camRight), dot(sunDir, camUp)) / max(sFwd, 0.08);
+      float sunInFront = smoothstep(0.02, 0.25, sFwd);
+
+      // Transmitted total solar disc flux (drives diamond ring, corona & anamorphic lens flare)
+      vec3 sunFlux = computeSolarFlux(ro, sunDir, sHUp);
+      float fluxLum = dot(sunFlux, vec3(0.28, 0.57, 0.15));
+
+      // Intersect primary ray with atmosphere & Earth
+      vec2 tAtm = raySphere(ro, rd, RATM);
+      vec2 tEarth = raySphere(ro, rd, RE);
+      bool hitEarth = tEarth.x > 0.0;
+
+      // Signed angular height above geometric horizon (for analytic limb bloom & star clarity)
+      float cosTheta = clamp(dot(rd, toCenter), -1.0, 1.0);
+      float theta = acos(cosTheta);
+      float angAbove = theta - thetaH;
+
+      // Pre-compute rough sun glare for realistic star dimming near blinding dawn
+      float muSun = dot(rd, sunDir);
+      float sunAng = acos(clamp(muSun, -1.0, 1.0));
+      float starGlare = exp(-sunAng * 5.2) * (0.45 + 1.8 * fluxLum)
+                      + exp(-max(angAbove, 0.0) * 18.0) * smoothstep(-0.22, 0.08, uSunElev) * 0.75;
+
+      vec3 col = vec3(0.0);
+      vec3 viewTrans = vec3(1.0);
+
+      if (!hitEarth) {
+          // Deep space backdrop: crisp blackbody stars + faint Milky Way
+          col = sampleStars(rd, pixelAngle, starGlare);
+
+          // Atmospheric limb glow along chord clearing Earth
+          vec3 limbScatter = vec3(0.0);
+          if (tAtm.y > 0.0) {
+              float tA0 = max(tAtm.x, 0.0);
+              limbScatter = computeAtmosphere(ro, rd, tA0, tAtm.y, sunDir, viewTrans);
+          }
+
+          // Solar photosphere disc with limb darkening & subtle horizon refraction oblateness
+          if (muSun > 0.9965) {
+              vec3 dRight = normalize(cross(sunDir, sHUp));
+              vec3 dUp = cross(dRight, sunDir);
+              float dx = dot(rd - sunDir, dRight);
+              float dy = dot(rd - sunDir, dUp);
+              float bR = dot(ro, rd);
+              float hRay = max(0.0, length(ro - bR * rd) - RE);
+              float flatten = 1.0 + 0.46 * exp(-hRay / 0.019);
+              float angD = length(vec2(dx, dy * flatten));
+              float discEdge = 1.0 - smoothstep(SUN_RADIUS - pixelAngle * 1.4, SUN_RADIUS + pixelAngle * 1.4, angD);
+              if (discEdge > 0.0) {
+                  float rn = clamp(angD / SUN_RADIUS, 0.0, 1.0);
+                  float ld = pow(max(1.0 - rn * rn, 1e-4), 0.36);
+                  vec3 photoCol = mix(vec3(1.0, 0.86, 0.64), vec3(1.0, 0.98, 0.94), ld);
+                  col += photoCol * discEdge * 68.0 * (0.45 + 0.55 * ld);
+              }
+          }
+
+          col = col * viewTrans + limbScatter;
+      } else {
+          // Earth surface hit
+          vec3 pSurf = ro + rd * tEarth.x;
+          vec3 N = normalize(pSurf);
+          vec3 V = -rd;
+          float ndv = max(dot(N, V), 0.0);
+          float ndl = dot(N, sunDir);
+          vec3 pE = toEarthFrame(N);
+
+          // Procedural continents, relief & biome albedo
+          vec3 pw;
+          float rawH = evalContinent(pE, pw);
+          float landMask = smoothstep(-0.004, 0.008, rawH);
+          float elev = evalRelief(pE, rawH);
+
+          // Direct solar beam transmittance & soft terminator shadow
+          float surfShadow;
+          vec3 sunT = sunTransFast(pSurf, sunDir, surfShadow);
+          vec3 sunLight = SUN_INTENSITY * sunT * surfShadow;
+
+          // Build local tangent frame for relief bump mapping & ocean waves
+          vec3 upRef = abs(N.y) < 0.98 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+          vec3 t1 = normalize(cross(upRef, N));
+          vec3 t2 = cross(N, t1);
+
+          // Parallax-accurate cloud shadow projected onto Earth's surface
+          float cloudShad = 1.0;
+          if (uCloudCover > 0.01 && ndl > -0.14) {
+              vec3 sDirSh = normalize(sunDir + N * max(0.0, 0.14 - ndl));
+              float tMid = (RCLOUD_LO + 0.007 - RE) / max(dot(N, sDirSh), 0.12);
+              tMid = min(tMid, 0.095);
+              vec3 pShE = toEarthFrame(normalize(pSurf + sDirSh * tMid));
+              float cSh = sampleCloud(pShE, 0.45, uCloudCover);
+              cloudShad = exp(-cSh * 2.4);
+          }
+
+          // --- OCEAN SHADING ---
+          vec3 oceanCol = vec3(0.0);
+          if (landMask < 0.999) {
+              float shelf = smoothstep(-0.095, -0.002, rawH);
+              float coastFoam = smoothstep(-0.008, -0.001, rawH);
+              vec3 deepSea = vec3(0.006, 0.022, 0.068);
+              vec3 shallowSea = vec3(0.022, 0.145, 0.235);
+              vec3 waterAlb = mix(deepSea, shallowSea, shelf * shelf);
+              waterAlb = mix(waterAlb, vec3(0.18, 0.34, 0.40), coastFoam * 0.45);
+
+              // Subtle animated ocean swell & capillary glitter normal
+              float wAA = smoothstep(0.015, 0.24, ndv);
+              vec3 wp = pE * 220.0 + vec3(uTime * 0.08, 0.0, -uTime * 0.06);
+              float w0 = noise3(wp);
+              float wx = noise3(wp + vec3(0.7, 0.0, 0.0)) - w0;
+              float wy = noise3(wp + vec3(0.0, 0.0, 0.7)) - w0;
+              vec3 wp2 = pE * 520.0 - vec3(uTime * 0.14, uTime * 0.05, 0.0);
+              float g0 = noise3(wp2) - 0.5;
+              vec3 nW = normalize(N + (t1 * (wx + g0 * 0.25) + t2 * (wy - g0 * 0.25)) * 0.085 * wAA);
+
+              float nvW = max(dot(nW, V), 0.001);
+              float nlW = max(dot(nW, sunDir), 0.0);
+              float fresnel = 0.02 + 0.98 * pow(max(1.0 - nvW, 0.0), 5.0);
+
+              // Diffuse ocean bounce + twilight sky ambient
+              float twi = smoothstep(-0.20, 0.20, ndl);
+              vec3 skyAmb = mix(vec3(0.006, 0.012, 0.028), vec3(0.075, 0.155, 0.34), twi);
+              skyAmb += vec3(0.24, 0.09, 0.03) * exp(-pow((ndl + 0.03) / 0.11, 2.0)) * 0.45;
+              oceanCol = waterAlb * (sunLight * nlW * cloudShad / PI + skyAmb);
+
+              // Dual-lobe GGX direct solar specular glint path
+              if (surfShadow > 0.001 && nlW > 0.0) {
+                  vec3 hVec = normalize(sunDir + V);
+                  float nh = max(dot(nW, hVec), 0.0);
+                  float a1 = 0.052;
+                  float a1_2 = a1 * a1;
+                  float d1 = nh * nh * (a1_2 - 1.0) + 1.0;
+                  float spec1 = a1_2 / max(PI * d1 * d1, 1e-5);
+
+                  float a2 = 0.22;
+                  float a2_2 = a2 * a2;
+                  float d2 = nh * nh * (a2_2 - 1.0) + 1.0;
+                  float spec2 = a2_2 / max(PI * d2 * d2, 1e-5);
+
+                  float glitter = 0.72 + 0.56 * smoothstep(0.35, 0.85, noise3(pE * 680.0 + uTime * 0.25));
+                  float spec = (spec1 * 0.55 * glitter + spec2 * 0.38) * fresnel * nlW / max(4.0 * nvW * nlW + 0.08, 0.08);
+                  oceanCol += sunLight * spec * cloudShad * 1.45;
+              }
+
+              // Grazing Fresnel reflection of the blazing dawn/Mie horizon sky
+              vec3 refl = reflect(-V, nW);
+              float rMu = max(dot(refl, sunDir), 0.0);
+              float horizonNear = smoothstep(-0.26, 0.06, ndl);
+              float dawnBand = pow(rMu, 10.0) * 1.35 + pow(rMu, 42.0) * 3.8;
+              vec3 dawnSky = mix(vec3(0.14, 0.38, 0.88), vec3(1.0, 0.54, 0.20), pow(rMu, 2.6));
+              dawnSky = mix(dawnSky, vec3(1.0, 0.86, 0.58), pow(rMu, 14.0));
+              float glintMask = mix(0.22, 1.0, cloudShad);
+              oceanCol += dawnSky * dawnBand * fresnel * horizonNear * glintMask * (0.28 + 0.72 * smoothstep(-0.14, 0.04, uSunElev));
+          }
+
+          // --- CONTINENTAL LAND & RELIEF SHADING ---
+          vec3 landCol = vec3(0.0);
+          float cityGlow = 0.0;
+          if (landMask > 0.001) {
+              float moist = fbm3(pw * 6.4 + vec3(-4.2, 3.8, 1.5));
+              float aridity = smoothstep(0.38, 0.76, 1.0 - moist + 0.22 * sin(pE.x * 5.0 - pE.z * 4.0));
+
+              vec3 forest  = vec3(0.045, 0.098, 0.044);
+              vec3 steppe  = vec3(0.155, 0.142, 0.082);
+              vec3 desert  = vec3(0.375, 0.262, 0.148);
+              vec3 rock    = vec3(0.185, 0.165, 0.145);
+              vec3 snow    = vec3(0.76, 0.80, 0.86);
+
+              vec3 alb = mix(forest, steppe, smoothstep(0.22, 0.55, aridity));
+              alb = mix(alb, desert, smoothstep(0.52, 0.84, aridity));
+              // Fine natural terrain texture variation
+              float microTex = fbm3(pE * 46.0);
+              alb *= 0.78 + 0.44 * microTex;
+              alb = mix(alb, rock, smoothstep(0.14, 0.28, elev));
+              alb = mix(alb, snow, smoothstep(0.27, 0.39, elev + 0.06 * microTex));
+
+              // Tangent-space relief bump normal (carves crisp mountain ridges at grazing dawn)
+              vec3 nL = N;
+              if (ndl > -0.18) {
+                  float eps = 0.0013;
+                  vec3 pe1 = toEarthFrame(normalize(N + t1 * eps));
+                  vec3 pe2 = toEarthFrame(normalize(N + t2 * eps));
+                  float h1 = evalRelief(pe1, rawH + (noise3(pe1 * 18.0) - noise3(pE * 18.0)) * 0.05);
+                  float h2 = evalRelief(pe2, rawH + (noise3(pe2 * 18.0) - noise3(pE * 18.0)) * 0.05);
+                  float d1 = (h1 - elev) / eps;
+                  float d2 = (h2 - elev) / eps;
+                  nL = normalize(N - (t1 * d1 + t2 * d2) * 0.0115);
+              }
+
+              float nlL = max(dot(nL, sunDir), 0.0);
+              // Warm twilight wrap & cool night earthshine so dark landforms remain sculptural
+              float twiL = smoothstep(-0.22, 0.24, ndl);
+              vec3 ambL = mix(vec3(0.007, 0.013, 0.030), vec3(0.085, 0.155, 0.30), twiL);
+              float termBell = exp(-pow((ndl + 0.025) / 0.105, 2.0));
+              ambL += vec3(0.28, 0.10, 0.038) * termBell * (0.45 + 0.55 * max(dot(nL, sunDir) + 0.35, 0.0));
+
+              landCol = alb * (sunLight * nlL * cloudShad * 0.92 / PI + ambL);
+
+              // Night-side city lights fading organically into civil dawn
+              float nightMask = smoothstep(0.055, -0.115, ndl);
+              if (nightMask > 0.002) {
+                  float rawGlow;
+                  vec3 cities = sampleCities(pE, rawH, elev, ndv, rawGlow);
+                  landCol += cities * nightMask;
+                  cityGlow = rawGlow * nightMask;
+              }
+          }
+
+          vec3 surfCol = mix(oceanCol, landCol, landMask);
+
+          // --- VOLUMETRIC SWIRLING CLOUD SHELL ---
+          vec3 cloudAccum = vec3(0.0);
+          float cloudTrans = 1.0;
+          if (uCloudCover > 0.01) {
+              vec2 tChi = raySphere(ro, rd, RCLOUD_HI);
+              vec2 tClo = raySphere(ro, rd, RCLOUD_LO);
+              float tC0 = max(tChi.x, 0.0);
+              float tC1 = tClo.x > 0.0 ? tClo.x : tEarth.x;
+              float cLen = min(max(tC1 - tC0, 0.0), 0.30);
+
+              if (cLen > 0.0005) {
+                  const int C_STEPS = 6;
+                  float cds = cLen / float(C_STEPS);
+                  float cPhase = 0.68 * hgPhase(muSun, 0.66) + 0.32 * hgPhase(muSun, -0.16);
+                  // Soften phase so side-lit clouds remain lush ivory-gold
+                  float phaseBoost = 0.42 + 1.95 * cPhase;
+
+                  for (int i = 0; i < C_STEPS; i++) {
+                      float tc = tC0 + (float(i) + 0.5) * cds;
+                      vec3 pc = ro + rd * tc;
+                      float rc = length(pc);
+                      float hNorm = clamp((rc - RCLOUD_LO) / (RCLOUD_HI - RCLOUD_LO), 0.0, 1.0);
+                      vec3 pcE = toEarthFrame(pc / rc);
+
+                      float dens = sampleCloud(pcE, hNorm, uCloudCover);
+                      if (dens > 0.010) {
+                          // 2-step directional self-shadow march toward rising sun
+                          vec3 ps1 = pc + sunDir * 0.013;
+                          float h1 = clamp((length(ps1) - RCLOUD_LO) / (RCLOUD_HI - RCLOUD_LO), 0.0, 1.0);
+                          float dS1 = h1 < 0.99 ? sampleCloud(toEarthFrame(normalize(ps1)), h1, uCloudCover) : 0.0;
+
+                          vec3 ps2 = pc + sunDir * 0.036;
+                          float h2 = clamp((length(ps2) - RCLOUD_LO) / (RCLOUD_HI - RCLOUD_LO), 0.0, 1.0);
+                          float dS2 = h2 < 0.99 ? sampleCloud(toEarthFrame(normalize(ps2)), h2, uCloudCover) : 0.0;
+
+                          float odSunC = (dS1 * 0.016 + dS2 * 0.028) * 62.0;
+                          // Dual-octave multiple scatter + Beer-powder silver-lining
+                          float beer = exp(-odSunC) * 0.72 + exp(-odSunC * 0.26) * 0.28;
+                          float powder = 0.55 + 0.45 * (1.0 - exp(-dens * 3.5));
+
+                          // True 3D planetary shadow & atmospheric redness (high tops catch extended dawn!)
+                          float cShad;
+                          vec3 cSunT = sunTransFast(pc, sunDir, cShad);
+                          float cNdl = dot(pc / rc, sunDir);
+
+                          vec3 directC = SUN_INTENSITY * cSunT * cShad * beer * powder * phaseBoost * 0.145;
+
+                          // Rich ambient gradient: sunlit top vs deep indigo terminator underside
+                          float cTwi = smoothstep(-0.22, 0.18, cNdl);
+                          vec3 ambTop = mix(vec3(0.012, 0.022, 0.052), vec3(0.24, 0.37, 0.62), cTwi);
+                          vec3 ambBot = mix(vec3(0.004, 0.008, 0.022), vec3(0.07, 0.12, 0.24), cTwi);
+                          float termC = exp(-pow((cNdl + 0.045) / 0.105, 2.0));
+                          ambTop += vec3(0.46, 0.16, 0.075) * termC * (0.4 + 0.6 * hNorm);
+                          vec3 ambC = mix(ambBot, ambTop, 0.25 + 0.75 * hNorm);
+
+                          // Subtle warm amber urban light-pollution diffusing upward through night clouds
+                          vec3 cityBounce = vec3(1.0, 0.52, 0.16) * cityGlow * (1.0 - hNorm * 0.65) * 0.42;
+
+                          vec3 litC = directC + ambC + cityBounce;
+                          float stepA = 1.0 - exp(-dens * cds * 155.0);
+                          cloudAccum += cloudTrans * litC * stepA;
+                          cloudTrans *= (1.0 - stepA);
+                          if (cloudTrans < 0.02) break;
+                      }
+                  }
+              }
+          }
+
+          // Smoothly attenuate crisp pinpoints under dense clouds while preserving warm cloud-bottom glow
+          vec3 planetCol = surfCol * cloudTrans + cloudAccum;
+
+          // Atmospheric aerial perspective & horizon glow over Earth
+          float tA0 = max(tAtm.x, 0.0);
+          vec3 inScatter = computeAtmosphere(ro, rd, tA0, tEarth.x, sunDir, viewTrans);
+          // High sunlit cloud tops sit above densest ground haze near horizon
+          vec3 effTrans = mix(viewTrans, sqrt(max(viewTrans, vec3(1e-5))), 0.24 * (1.0 - cloudTrans));
+          col = planetCol * effTrans + inScatter;
+      }
+
+      // --- ANALYTIC OPTICAL HORIZON VEILING BLOOM (softly bleeds across both space & dark Earth limb) ---
+      vec3 tanDir = rd - dot(rd, toCenter) * toCenter;
+      float tanLen = length(tanDir);
+      tanDir = tanLen > 1e-5 ? (tanDir / tanLen) : vec3(0.0, 0.0, -1.0);
+      vec3 limbRay = cosH * toCenter + sinH * tanDir;
+      vec3 nLimb = normalize(ro + (dCam * cosH) * limbRay);
+      float limbSun = dot(nLimb, sunDir);
+      float limbFwd = max(dot(limbRay, sunDir), 0.0);
+      float limbLit = smoothstep(-0.18, 0.10, limbSun);
+      float cusp = pow(limbFwd, 8.0);
+      float wideCusp = pow(limbFwd, 2.4);
+
+      vec3 bloomTint = mix(vec3(0.16, 0.52, 1.0), vec3(1.0, 0.60, 0.24), clamp(cusp * 1.15, 0.0, 1.0));
+      bloomTint = mix(bloomTint, vec3(1.0, 0.90, 0.72), pow(limbFwd, 26.0) * (0.35 + 0.65 * fluxLum));
+
+      float tightLimb = exp(-abs(angAbove) * 44.0) * (0.045 + 0.24 * cusp);
+      float softLimb  = exp(-abs(angAbove) * 10.5) * (0.018 + 0.14 * wideCusp + 0.18 * cusp * fluxLum);
+      col += bloomTint * (tightLimb + softLimb) * limbLit * (0.45 + 0.55 * uFlareStrength);
+
+      // --- GOLDEN-BLUE SUNRISE FLARE, DIAMOND RING CORONA, ANAMORPHIC STREAK & LENS GHOSTS ---
+      if (sunInFront > 0.001 && uFlareStrength > 0.001) {
+          vec2 d = pScr - sunP;
+          float r2 = dot(d, d);
+          float r = sqrt(r2);
+
+          // Pre-breakthrough ruby-amber corona peeking just before solar disc clears the limb
+          float preVis = smoothstep(-0.065, 0.005, uSunElev) * (1.0 - clamp(fluxLum * 2.2, 0.0, 1.0));
+          vec3 preCol = vec3(1.0, 0.40, 0.11) * preVis * 0.55;
+          float aboveMask = smoothstep(-0.025, 0.025, angAbove);
+          col += preCol * (0.0018 / (r2 + 0.0018) + 0.22 * exp(-r * 7.5)) * (0.35 + 0.65 * aboveMask) * sunInFront * uFlareStrength;
+
+          if (fluxLum > 0.001) {
+              // Diamond-ring boost peaks dramatically while sun slices through the colored atmosphere
+              float chroma = clamp((sunFlux.r - sunFlux.b) * 1.6, 0.0, 1.0);
+              float ringBoost = 1.0 + 0.75 * chroma;
+              vec3 warmCore = mix(sunFlux, vec3(1.0, 0.92, 0.78), 0.35);
+              vec3 goldEdge = mix(vec3(1.0, 0.58, 0.22), vec3(1.0, 0.80, 0.48), fluxLum);
+              vec3 coolWing = vec3(0.24, 0.66, 1.0);
+
+              // Multi-scale physical solar corona aureole
+              float innerCorona = 0.00055 / (r2 + 0.00018);
+              float midCorona   = 0.011 / (r2 + 0.0085);
+              float outerVeil   = exp(-r * 3.1) * 0.34;
+              vec3 flare = warmCore * innerCorona * 1.15
+                         + mix(goldEdge, warmCore, exp(-r * 10.0)) * midCorona * 0.58 * ringBoost
+                         + mix(coolWing, goldEdge, exp(-r * 4.2)) * outerVeil * fluxLum;
+
+              // Delicate 6-point optical diffraction starburst
+              float ang = atan(d.y, d.x + 1e-6) + 0.21;
+              float sp1 = pow(max(abs(cos(ang * 3.0)), 0.0), 46.0) * exp(-r * 4.4);
+              float sp2 = pow(max(abs(cos(ang * 3.0 + 0.5236)), 0.0), 72.0) * exp(-r * 8.2) * 0.42;
+              vec3 spCol = mix(warmCore, coolWing, clamp(r * 1.8, 0.0, 0.65));
+              flare += spCol * (sp1 + sp2) * (0.42 + 0.65 * ringBoost) * fluxLum;
+
+              // Iconic cinema anamorphic golden-to-ice-blue lens streak
+              float streakCore = exp(-abs(d.y) * 165.0) * exp(-abs(d.x) * 3.4);
+              float streakWing = exp(-abs(d.y) * 62.0) * exp(-abs(d.x) * 1.35);
+              float streakSoft = exp(-abs(d.y) * 22.0) * exp(-abs(d.x) * 2.2);
+              flare += warmCore * streakCore * 0.95 * ringBoost
+                     + coolWing * streakWing * 0.28 * fluxLum
+                     + mix(coolWing, goldEdge, exp(-abs(d.x) * 3.2)) * streakSoft * 0.11 * fluxLum;
+
+              // Faint iris chromatic halo ring
+              float dr = (r - 0.175) / 0.016;
+              float drB = (r - 0.163) / 0.015;
+              vec3 haloRing = vec3(exp(-dr * dr), exp(-pow((r - 0.169) / 0.015, 2.0)), exp(-drB * drB));
+              flare += haloRing * 0.026 * fluxLum * ringBoost;
+
+              // Restrained optical axis cupola lens ghosts
+              vec2 g1 = pScr + sunP * 0.46;
+              float dg1 = length(g1);
+              float ring1 = smoothstep(0.048, 0.036, dg1) * (0.35 + 0.65 * smoothstep(0.022, 0.040, dg1));
+              flare += vec3(0.22, 0.72, 1.0) * ring1 * 0.042 * fluxLum;
+
+              vec2 g2 = pScr + sunP * 0.94;
+              float dg2 = length(g2);
+              float ring2 = smoothstep(0.072, 0.052, dg2) * (0.28 + 0.72 * smoothstep(0.038, 0.062, dg2));
+              flare += vec3(1.0, 0.62, 0.28) * ring2 * 0.030 * fluxLum;
+
+              vec2 g3 = pScr + sunP * 1.36;
+              float dg3 = length(g3);
+              flare += vec3(0.68, 0.56, 1.0) * exp(-dg3 * dg3 / 0.00024) * 0.055 * fluxLum;
+
+              col += flare * sunInFront * uFlareStrength;
+          }
+      }
+
+      // Exposure, subtle filmic color grading & ACES tone mapping
+      col = max(col, vec3(0.0)) * uExposure;
+      col = acesToneMap(col);
+
+      // Soft cinema corner vignette framing the curved limb
+      vec2 vPos = vUv * 2.0 - 1.0;
+      float vig = 1.0 - dot(vPos * vec2(0.72, 0.85), vPos * vec2(0.72, 0.85)) * 0.16;
+      col *= clamp(vig, 0.76, 1.0);
+
+      // Gentle perceptual sRGB conversion + triangular dithering (eliminates 8-bit sky banding)
+      col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+      float dith = ign(gl_FragCoord.xy) + ign(gl_FragCoord.xy + vec2(17.0, 31.0)) - 1.0;
+      col = clamp(col + dith * (0.75 / 255.0), 0.0, 1.0);
+
+      OUT_COLOR = vec4(col, 1.0);
+  }
+  `;
+
+  function buildShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(s);
+      gl.deleteShader(s);
+      throw new Error(log || 'Shader compile error');
+    }
+    return s;
+  }
+
+  function createProgram() {
+    const vsSrc = isWebGL2
+      ? '#version 300 es\nprecision highp float;\nin vec2 aPos;\nout vec2 vUv;\nvoid main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}'
+      : 'precision highp float;\nattribute vec2 aPos;\nvarying vec2 vUv;\nvoid main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
+    const fsHeader = isWebGL2
+      ? '#version 300 es\nprecision highp float;\nin vec2 vUv;\nout vec4 fragColor;\n#define OUT_COLOR fragColor\n'
+      : 'precision highp float;\nvarying vec2 vUv;\n#define OUT_COLOR gl_FragColor\n';
+
+    const vs = buildShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = buildShader(gl.FRAGMENT_SHADER, fsHeader + SHADER_BODY);
+    const p = gl.createProgram();
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(p);
+      gl.deleteProgram(p);
+      throw new Error(log || 'Program link error');
+    }
+    return p;
+  }
+
+  let prog, vao, vbo, loc;
+
+  function initGL() {
+    prog = createProgram();
+    gl.useProgram(prog);
+
+    // Single full-screen triangle (no diagonal quad seam)
+    const verts = new Float32Array([-1, -1, 3, -1, -1, 3]);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+
+    if (isWebGL2) {
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+    }
+    vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    loc = {
+      uRes: gl.getUniformLocation(prog, 'uRes'),
+      uTime: gl.getUniformLocation(prog, 'uTime'),
+      uEarthRot: gl.getUniformLocation(prog, 'uEarthRot'),
+      uSunElev: gl.getUniformLocation(prog, 'uSunElev'),
+      uSunAzim: gl.getUniformLocation(prog, 'uSunAzim'),
+      uCamAngles: gl.getUniformLocation(prog, 'uCamAngles'),
+      uFov: gl.getUniformLocation(prog, 'uFov'),
+      uCloudCover: gl.getUniformLocation(prog, 'uCloudCover'),
+      uFlareStrength: gl.getUniformLocation(prog, 'uFlareStrength'),
+      uExposure: gl.getUniformLocation(prog, 'uExposure')
+    };
+  }
+
+  try {
+    initGL();
+  } catch (err) {
+    // Graceful fallback attempt to WebGL1 if WebGL2 compile failed
+    if (isWebGL2) {
+      const gl1 = canvas.getContext('webgl', ctxOpts) || canvas.getContext('experimental-webgl', ctxOpts);
+      if (gl1) {
+        gl = gl1;
+        isWebGL2 = false;
+        try {
+          initGL();
+          document.getElementById('telBackend').innerHTML = '<b>WEBGL1</b> &middot; PURE GLSL';
+        } catch (e2) {
+          fallbackEl.classList.add('show');
+          return;
+        }
+      } else {
+        fallbackEl.classList.add('show');
+        return;
+      }
+    } else {
+      fallbackEl.classList.add('show');
+      return;
+    }
+  }
+
+  // Smooth non-linear sunrise curve with high precision across the diamond-ring horizon
+  function progressToElevDeg(t) {
+    const s = t - 0.44;
+    return 1.05 + 14.5 * s + 48.0 * s * s * s;
+  }
+
+  function getPhaseLabel(elevDeg) {
+    if (elevDeg < -4.2) return 'Orbital Night';
+    if (elevDeg < -1.1) return 'Blue Twilight';
+    if (elevDeg < 0.05) return 'Crimson Dawn';
+    if (elevDeg < 1.85) return 'Diamond Ring';
+    if (elevDeg < 7.2)  return 'Golden Rise';
+    return 'Orbital Morning';
+  }
+
+  // Interactive state (starts right at the iconic diamond-ring sunrise breakthrough!)
+  const state = {
+    playing: true,
+    drift: true,
+    hudHidden: false,
+    progress: 0.435,
+    targetProgress: 0.435,
+    scrubbing: false,
+    speed: 1.0,
+    azimOffsetDeg: 0.0,
+    cloudCover: 0.56,
+    flare: 1.0,
+    simTime: 0.0,
+    earthRot: 0.0,
+    // Camera manual look offsets (spring-damped)
+    yaw: 0.0, targetYaw: 0.0,
+    pitch: 0.0, targetPitch: 0.0,
+    fovDeg: 40.0, targetFovDeg: 40.0,
+    exposure: 1.18,
+    // Quality tiers (pixel-ratio caps)
+    qualIdx: 1,
+    quals: [
+      { label: 'PERF', cap: 0.85 },
+      { label: 'HD',   cap: 1.50 },
+      { label: 'ULTRA', cap: 2.25 }
+    ],
+    contextLost: false
+  };
+
+  // DOM bindings
+  const hudEl = document.getElementById('hud');
+  const revealBtn = document.getElementById('revealBtn');
+  const liveDot = document.getElementById('liveDot');
+  const phaseTag = document.getElementById('phaseTag');
+  const telElev = document.getElementById('telElev');
+  const elevNum = document.getElementById('elevNum');
+  const sunSlider = document.getElementById('sunSlider');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const driftBtn = document.getElementById('driftBtn');
+  const tuneBtn = document.getElementById('tuneBtn');
+  const tunePanel = document.getElementById('tunePanel');
+  const qualBtn = document.getElementById('qualBtn');
+  const qualLabel = document.getElementById('qualLabel');
+  const hideBtn = document.getElementById('hideBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const azimSlider = document.getElementById('azimSlider');
+  const cloudSlider = document.getElementById('cloudSlider');
+  const speedSlider = document.getElementById('speedSlider');
+  const flareSlider = document.getElementById('flareSlider');
+  const valAzim = document.getElementById('valAzim');
+  const valCloud = document.getElementById('valCloud');
+  const valSpeed = document.getElementById('valSpeed');
+  const valFlare = document.getElementById('valFlare');
+  const presetBtns = Array.from(document.querySelectorAll('.pill[data-t]'));
+
+  let renderW = 1, renderH = 1;
+  function resize() {
+    const cap = state.quals[state.qualIdx].cap;
+    const dpr = Math.min(window.devicePixelRatio || 1, cap);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (w !== renderW || h !== renderH) {
+      renderW = w;
+      renderH = h;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+
+  function syncPlayUI() {
+    playIcon.innerHTML = state.playing
+      ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+      : '<polygon points="7,4 20,12 7,20"/>';
+    liveDot.classList.toggle('paused', !state.playing);
+  }
+
+  function setHudHidden(hidden) {
+    state.hudHidden = hidden;
+    hudEl.classList.toggle('hidden', hidden);
+    revealBtn.classList.toggle('visible', hidden);
+    if (hidden) {
+      tunePanel.classList.add('closed');
+      tuneBtn.classList.remove('active');
+    }
+  }
+
+  function resetCamera() {
+    state.targetYaw = 0.0;
+    state.targetPitch = 0.0;
+    state.targetFovDeg = 40.0;
+  }
+
+  playBtn.addEventListener('click', () => {
+    state.playing = !state.playing;
+    syncPlayUI();
+  });
+
+  driftBtn.addEventListener('click', () => {
+    state.drift = !state.drift;
+    driftBtn.classList.toggle('active', state.drift);
+  });
+
+  tuneBtn.addEventListener('click', () => {
+    const isClosed = tunePanel.classList.toggle('closed');
+    tuneBtn.classList.toggle('active', !isClosed);
+  });
+
+  qualBtn.addEventListener('click', () => {
+    state.qualIdx = (state.qualIdx + 1) % state.quals.length;
+    qualLabel.textContent = state.quals[state.qualIdx].label;
+    resize();
+  });
+
+  hideBtn.addEventListener('click', () => setHudHidden(true));
+  revealBtn.addEventListener('click', () => setHudHidden(false));
+
+  fsBtn.addEventListener('click', () => {
+    try {
+      if (!document.fullscreenElement) {
+        const req = document.documentElement.requestFullscreen;
+        if (typeof req === 'function') {
+          const p = req.call(document.documentElement);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else if (typeof document.exitFullscreen === 'function') {
+        const p = document.exitFullscreen();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (_) {}
+  });
+
+  sunSlider.addEventListener('pointerdown', () => { state.scrubbing = true; });
+  window.addEventListener('pointerup', () => { state.scrubbing = false; });
+  sunSlider.addEventListener('input', () => {
+    const v = parseFloat(sunSlider.value);
+    state.progress = v;
+    state.targetProgress = v;
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.targetProgress = parseFloat(btn.dataset.t);
+    });
+  });
+
+  azimSlider.addEventListener('input', () => {
+    state.azimOffsetDeg = parseFloat(azimSlider.value);
+    const sign = state.azimOffsetDeg >= 0 ? '+' : '';
+    valAzim.textContent = sign + state.azimOffsetDeg.toFixed(0) + '\u00B0';
+  });
+  cloudSlider.addEventListener('input', () => {
+    state.cloudCover = parseFloat(cloudSlider.value) / 100.0;
+    valCloud.textContent = Math.round(state.cloudCover * 100) + '%';
+  });
+  speedSlider.addEventListener('input', () => {
+    state.speed = parseFloat(speedSlider.value);
+    valSpeed.textContent = state.speed.toFixed(1) + '\u00D7';
+  });
+  flareSlider.addEventListener('input', () => {
+    state.flare = parseFloat(flareSlider.value) / 100.0;
+    valFlare.textContent = Math.round(state.flare * 100) + '%';
+  });
+
+  // Canvas drag-to-look & scroll zoom
+  let dragging = false;
+  let dragId = -1;
+  let lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    dragId = e.pointerId;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== dragId) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    const scale = (state.fovDeg / 40.0) * 0.00145;
+    state.targetYaw = Math.max(-0.55, Math.min(0.55, state.targetYaw - dx * scale));
+    state.targetPitch = Math.max(-0.22, Math.min(0.28, state.targetPitch + dy * scale));
+  });
+
+  function endDrag(e) {
+    if (!dragging || e.pointerId !== dragId) return;
+    dragging = false;
+    dragId = -1;
+    canvas.classList.remove('dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('dblclick', resetCamera);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.targetFovDeg = Math.max(24.0, Math.min(58.0, state.targetFovDeg + e.deltaY * 0.022));
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      state.playing = !state.playing;
+      syncPlayUI();
+      return;
+    }
+    if (e.key === 'h' || e.key === 'H') {
+      setHudHidden(!state.hudHidden);
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      resetCamera();
+      return;
+    }
+    if (tag === 'INPUT') return;
+    if (e.key === 'ArrowRight') {
+      state.targetProgress = Math.min(1.0, state.targetProgress + 0.022);
+    } else if (e.key === 'ArrowLeft') {
+      state.targetProgress = Math.max(0.0, state.targetProgress - 0.022);
+    } else if (e.key >= '1' && e.key <= '5') {
+      const btn = presetBtns[parseInt(e.key, 10) - 1];
+      if (btn) state.targetProgress = parseFloat(btn.dataset.t);
+    }
+  });
+
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    state.contextLost = true;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    state.contextLost = false;
+    try { initGL(); resize(); } catch (_) { fallbackEl.classList.add('show'); }
+  });
+
+  // Main render loop
+  const DEG = Math.PI / 180.0;
+  let lastNow = performance.now();
+  let lastHudMs = 0;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (state.contextLost || document.hidden) {
+      lastNow = now;
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.0, (now - lastNow) * 0.001));
+    lastNow = now;
+
+    if (state.playing) {
+      state.simTime += dt * Math.max(state.speed, 0.15);
+      // Authentic gentle LEO ground-track gliding forward toward the sunrise
+      state.earthRot += dt * 0.0042 * state.speed;
+      if (!state.scrubbing) {
+        // Gentle full sunrise cycle (~135s at 1x) wrapping cleanly back to pre-dawn night
+        state.targetProgress += dt * 0.0074 * state.speed;
+        if (state.targetProgress > 1.0) {
+          state.targetProgress -= 1.0;
+          state.progress = state.targetProgress;
+        }
+      }
+    } else {
+      // Subtle atmospheric & wave life even when sunrise timeline is paused
+      state.simTime += dt * 0.18;
+    }
+
+    // Smooth critically-damped interpolation
+    const dampCam = 1.0 - Math.exp(-7.5 * dt);
+    const dampSun = 1.0 - Math.exp(-6.5 * dt);
+    state.yaw += (state.targetYaw - state.yaw) * dampCam;
+    state.pitch += (state.targetPitch - state.pitch) * dampCam;
+    state.fovDeg += (state.targetFovDeg - state.fovDeg) * dampCam;
+    if (!state.scrubbing) {
+      state.progress += (state.targetProgress - state.progress) * dampSun;
+    }
+
+    const elevDeg = progressToElevDeg(state.progress);
+    // Subtle inclined-orbit diagonal sunrise arc (places breakthrough near rule-of-thirds right)
+    const baseAzimRad = -0.05 + 0.50 * state.progress;
+    const sunAzimRad = baseAzimRad + state.azimOffsetDeg * DEG;
+
+    // Gentle autonomous ISS cupola micro-drift
+    const driftT = state.simTime;
+    const dYaw = state.drift ? (0.022 * Math.sin(driftT * 0.11) + 0.009 * Math.cos(driftT * 0.23)) : 0.0;
+    const dPitch = state.drift ? (0.011 * Math.sin(driftT * 0.08 + 0.9)) : 0.0;
+    const dRoll = state.drift ? (0.018 * Math.sin(driftT * 0.095 + 2.1)) : 0.0;
+
+    const basePitch = 0.032;   // Places sweeping curved horizon ~45% from bottom
+    const baseRoll = -0.096;   // Classic subtle -5.5 deg orbital cupola tilt
+
+    // Adaptive optical exposure: lifts night cities & airglow, reins in blazing orbital day
+    const dayBlend = Math.max(0.0, Math.min(1.0, (elevDeg + 6.0) / 20.0));
+    const targetExp = 1.42 - 0.44 * dayBlend;
+    state.exposure += (targetExp - state.exposure) * (1.0 - Math.exp(-3.5 * dt));
+
+    gl.useProgram(prog);
+    if (isWebGL2 && vao) gl.bindVertexArray(vao);
+    gl.uniform2f(loc.uRes, renderW, renderH);
+    gl.uniform1f(loc.uTime, state.simTime);
+    gl.uniform1f(loc.uEarthRot, state.earthRot);
+    gl.uniform1f(loc.uSunElev, elevDeg * DEG);
+    gl.uniform1f(loc.uSunAzim, sunAzimRad);
+    gl.uniform3f(loc.uCamAngles, state.yaw + dYaw, basePitch + state.pitch + dPitch, baseRoll + dRoll);
+    gl.uniform1f(loc.uFov, state.fovDeg * DEG);
+    gl.uniform1f(loc.uCloudCover, state.cloudCover);
+    gl.uniform1f(loc.uFlareStrength, state.flare);
+    gl.uniform1f(loc.uExposure, state.exposure);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Throttled HUD telemetry update (zero layout thrash)
+    if (now - lastHudMs > 55) {
+      lastHudMs = now;
+      if (!state.scrubbing) {
+        sunSlider.value = state.progress.toFixed(4);
+      }
+      const sign = elevDeg >= 0 ? '+' : '';
+      const eStr = sign + elevDeg.toFixed(1) + '\u00B0';
+      elevNum.textContent = eStr;
+      telElev.textContent = eStr;
+      phaseTag.textContent = getPhaseLabel(elevDeg);
+
+      let nearest = presetBtns[0];
+      let bestDist = 9;
+      for (let i = 0; i < presetBtns.length; i++) {
+        const dist = Math.abs(parseFloat(presetBtns[i].dataset.t) - state.progress);
+        if (dist < bestDist) { bestDist = dist; nearest = presetBtns[i]; }
+      }
+      for (let i = 0; i < presetBtns.length; i++) {
+        presetBtns[i].classList.toggle('active', presetBtns[i] === nearest && bestDist < 0.14);
+      }
+    }
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

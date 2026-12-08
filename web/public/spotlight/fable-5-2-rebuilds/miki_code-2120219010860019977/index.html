@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASML TWINSCAN EUV — 13.5 nm Lithography Scanner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d18'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%238b5cf6' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #060b14;
+      --glass: rgba(8, 15, 28, 0.72);
+      --glass-strong: rgba(10, 19, 36, 0.86);
+      --border: rgba(148, 197, 255, 0.17);
+      --border-hi: rgba(125, 211, 252, 0.45);
+      --text: #e6eef8;
+      --muted: #8ea4c2;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --asml: #1d6bf3;
+      --sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+    }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(ellipse at 52% 28%, #0f1c33 0%, #070d18 58%, #04070e 100%);
+      color: var(--text); font-family: var(--sans);
+      -webkit-font-smoothing: antialiased; user-select: none;
+    }
+    #app { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+    #app:active { cursor: grabbing; }
+    #app canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    /* Projected 3D Callout Labels */
+    #labels {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4;
+    }
+    .pin {
+      position: absolute; left: 0; top: 0;
+      transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      transition: opacity 0.25s ease; will-change: transform, opacity;
+    }
+    .pin-tag {
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #dbeafe;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1px solid rgba(148, 197, 255, 0.26);
+      padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .pin-tag.euv { border-color: rgba(167, 139, 250, 0.5); color: #ede9fe; }
+    .pin-tag.laser { border-color: rgba(248, 113, 113, 0.5); color: #fee2e2; }
+    .pin-tag.metro { border-color: rgba(52, 211, 153, 0.45); color: #d1fae5; }
+    .pin-stem { width: 1px; height: 11px; background: rgba(148, 197, 255, 0.45); }
+    .pin-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+    }
+    .pin.euv .pin-dot { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+    .pin.laser .pin-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    .pin.metro .pin-dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    /* HUD Layer */
+    .hud {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 18px 22px 20px;
+    }
+    .top-bar {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 12px; backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Brand Card */
+    .brand-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+    .brand {
+      padding: 11px 15px; display: flex; align-items: center; gap: 12px;
+      pointer-events: auto;
+    }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1d6bf3 0%, #6d28d9 65%, #38bdf8 100%);
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(109, 40, 217, 0.45);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13.5px; font-weight: 650; letter-spacing: 0.05em; color: #f8fafc;
+    }
+    .brand-sub {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em;
+      color: var(--muted); margin-top: 2px;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--mono); font-size: 9px; font-weight: 600;
+      letter-spacing: 0.09em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;
+    }
+    .status-pill.swap {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.4); color: #fde68a;
+    }
+    .status-pill.paused {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan); animation: pulse 1.4s ease-in-out infinite;
+    }
+    .status-pill.swap .status-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .status-pill.paused .status-dot { background: #94a3b8; box-shadow: none; animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Contextual Stage Note */
+    .stage-note {
+      padding: 8px 13px; font-size: 11.5px; line-height: 1.42; color: #cbd5e1;
+      border-left: 2px solid var(--violet);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .stage-note strong {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--cyan); display: block; margin-bottom: 2px;
+    }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: flex; align-items: stretch; overflow: hidden; pointer-events: auto;
+    }
+    .metric {
+      padding: 9px 13px; display: flex; flex-direction: column; justify-content: center;
+      border-right: 1px solid var(--border); min-width: 78px;
+    }
+    .metric:last-child { border-right: none; min-width: 112px; }
+    .metric-label {
+      font-family: var(--mono); font-size: 8.8px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .metric-val {
+      font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+      color: #f1f5f9; margin-top: 2px; font-variant-numeric: tabular-nums;
+    }
+    .metric-val.euv { color: #c4b5fd; }
+    .metric-val.cyan { color: #7dd3fc; }
+    .prog-track {
+      width: 100%; height: 3px; border-radius: 99px; margin-top: 5px;
+      background: rgba(148, 197, 255, 0.15); overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; width: 40%; border-radius: 99px;
+      background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+      transition: width 0.12s linear;
+    }
+
+    /* Bottom Dock */
+    .bottom-bar {
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .dock {
+      display: flex; align-items: center; gap: 4px; padding: 5px;
+      border-radius: 14px; pointer-events: auto;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      flex-wrap: wrap; justify-content: center;
+    }
+    .dock-btn {
+      appearance: none; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-family: var(--sans); font-size: 12px; font-weight: 550;
+      letter-spacing: 0.02em; padding: 7px 12px; border-radius: 9px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.18s ease; white-space: nowrap;
+    }
+    .dock-btn:hover { color: #f8fafc; background: rgba(148, 197, 255, 0.1); }
+    .dock-btn.active {
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(109, 40, 217, 0.22));
+      border-color: var(--border-hi);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
+    }
+    .dock-btn.toggle-on {
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(167, 139, 250, 0.48);
+    }
+    .dock-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .dock-sep {
+      width: 1px; height: 20px; background: var(--border); margin: 0 4px;
+    }
+    .hint {
+      position: absolute; right: 0; bottom: 8px;
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.04em;
+      color: rgba(142, 164, 194, 0.65);
+    }
+
+    @media (max-width: 880px) {
+      .hint { display: none; }
+      .telemetry { display: none; }
+      .hud { padding: 12px; }
+      .dock-btn { padding: 6px 9px; font-size: 11px; }
+      .stage-note { max-width: 290px; font-size: 10.5px; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="labels"></div>
+
+  <div class="hud">
+    <div class="top-bar">
+      <div class="brand-wrap">
+        <div class="panel brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8" stroke-opacity="0.85" />
+              <path d="M4 12h4M16 12h4M12 4v4M12 16v4" />
+              <circle cx="12" cy="12" r="2.2" fill="#38bdf8" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>TWINSCAN EUV</span>
+              <span class="status-pill" id="statusPill">
+                <span class="status-dot"></span>
+                <span id="statusText">STEP &amp; SCAN</span>
+              </span>
+            </div>
+            <div class="brand-sub">ASML-CLASS HIGH-NA · 13.5 nm LITHOGRAPHY</div>
+          </div>
+        </div>
+        <div class="panel stage-note" id="stageNote">
+          <strong id="noteTitle">Full Scanner Overview</strong>
+          <span id="noteBody">Extreme ultraviolet 13.5 nm light travels in ultra-high vacuum across Mo/Si Bragg mirrors to pattern 300 mm silicon wafers at 4× reduction.</span>
+        </div>
+      </div>
+
+      <div class="panel telemetry" aria-label="Scanner Telemetry">
+        <div class="metric">
+          <span class="metric-label">Wavelength</span>
+          <span class="metric-val euv">13.5 nm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Sn Source</span>
+          <span class="metric-val">50 kHz</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Wafer #</span>
+          <span class="metric-val cyan" id="waferNum">01</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Die Progress</span>
+          <span class="metric-val" id="dieReadout">13 / 33</span>
+          <div class="prog-track"><div class="prog-fill" id="dieProg"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="dock" role="toolbar" aria-label="Scanner Controls">
+        <button class="dock-btn active" data-focus="overview" title="Overview (1)">Overview</button>
+        <button class="dock-btn" data-focus="source" title="EUV Plasma Source (2)">Source</button>
+        <button class="dock-btn" data-focus="reticle" title="Reticle Stage (3)">Reticle</button>
+        <button class="dock-btn" data-focus="optics" title="Bragg &amp; Projection Optics (4)">Optics</button>
+        <button class="dock-btn" data-focus="wafer" title="Dual Wafer Stage (5)">Wafer</button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="dock-btn toggle-on" id="cutawayBtn" title="Toggle Cutaway (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M12 3v18M12 12h9" stroke-dasharray="2.5 2.5" />
+          </svg>
+          <span id="cutawayLabel">Cutaway</span>
+        </button>
+        <button class="dock-btn" id="playBtn" title="Play / Pause (Space)">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+          <span id="playLabel">Pause</span>
+        </button>
+      </div>
+      <div class="hint">Drag orbit · Scroll zoom · Keys 1–5 / C / Space</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // -------------------------------------------------------------------------
+    // Core Renderer, Scene, Camera & OrbitControls
+    // -------------------------------------------------------------------------
+    const container = document.getElementById('app');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060c16);
+    scene.fog = new THREE.FogExp2(0x060c16, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(37, window.innerWidth / window.innerHeight, 0.1, 80);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 1.8;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.target.set(0.05, 2.52, 0.0);
+
+    // Procedural Cleanroom Studio Environment Map (no external HDR)
+    function buildCleanroomEnvironment() {
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x0b1526);
+      const panelGeo = new THREE.PlaneGeometry(10, 2.4);
+      const stripMats = [
+        new THREE.MeshBasicMaterial({ color: 0xdbeafe, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({ color: 0x93c5fd, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({ color: 0xc4b5fd, side: THREE.DoubleSide })
+      ];
+      const configs = [
+        { p: [0, 8, 2], r: [Math.PI / 2, 0, 0], m: 2, s: [1.6, 1.0, 1] },
+        { p: [0, 8, -4], r: [Math.PI / 2, 0, 0], m: 0, s: [1.6, 0.9, 1] },
+        { p: [-10, 4, 4], r: [0, Math.PI / 2.4, 0], m: 1, s: [1.0, 1.4, 1] },
+        { p: [10, 4, 4], r: [0, -Math.PI / 2.4, 0], m: 0, s: [1.0, 1.4, 1] },
+        { p: [0, 3, -10], r: [0, 0, 0], m: 3, s: [1.5, 0.6, 1] },
+        { p: [0, -4, 0], r: [-Math.PI / 2, 0, 0], m: 1, s: [2.2, 2.2, 1] }
+      ];
+      for (const c of configs) {
+        const mesh = new THREE.Mesh(panelGeo, stripMats[c.m]);
+        mesh.position.set(c.p[0], c.p[1], c.p[2]);
+        mesh.rotation.set(c.r[0], c.r[1], c.r[2]);
+        mesh.scale.set(c.s[0], c.s[1], c.s[2]);
+        envScene.add(mesh);
+      }
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const rt = pmrem.fromScene(envScene, 0.04);
+      panelGeo.dispose();
+      stripMats.forEach(m => m.dispose());
+      pmrem.dispose();
+      return rt.texture;
+    }
+    scene.environment = buildCleanroomEnvironment();
+
+    // -------------------------------------------------------------------------
+    // Lighting Rig
+    // -------------------------------------------------------------------------
+    scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x132036, 0.85));
+
+    const keyLight = new THREE.DirectionalLight(0xf1f6ff, 2.35);
+    keyLight.position.set(7.5, 13.5, 9.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 32;
+    keyLight.shadow.camera.left = -8.5;
+    keyLight.shadow.camera.right = 8.5;
+    keyLight.shadow.camera.top = 8;
+    keyLight.shadow.camera.bottom = -4;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.02;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+    rimLight.position.set(-9, 7, -8);
+    scene.add(rimLight);
+
+    const warmFill = new THREE.DirectionalLight(0xffd7b0, 0.42);
+    warmFill.position.set(8, 3.5, -7);
+    scene.add(warmFill);
+
+    const plasmaLight = new THREE.PointLight(0x93c5fd, 8, 6.5, 1.5);
+    plasmaLight.position.set(-2.85, 2.15, 0);
+    scene.add(plasmaLight);
+
+    const chamberGlow = new THREE.PointLight(0x8b5cf6, 2.6, 5.5, 1.5);
+    chamberGlow.position.set(0.55, 3.35, 0.35);
+    scene.add(chamberGlow);
+
+    const pobGlow = new THREE.PointLight(0x7c3aed, 2.4, 4.2, 1.5);
+    pobGlow.position.set(2.15, 3.05, 0.35);
+    scene.add(pobGlow);
+
+    const exposeLight = new THREE.PointLight(0x60a5fa, 4.5, 3.0, 1.5);
+    exposeLight.position.set(2.15, 1.52, 0);
+    scene.add(exposeLight);
+
+    const metroLight = new THREE.PointLight(0x34d399, 1.9, 2.8, 1.5);
+    metroLight.position.set(4.30, 1.72, 0);
+    scene.add(metroLight);
+
+    // -------------------------------------------------------------------------
+    // Procedural Canvas Textures
+    // -------------------------------------------------------------------------
+    function makeGlowSpriteTexture(inner, mid, outer) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0.0, inner);
+      grad.addColorStop(0.26, mid);
+      grad.addColorStop(0.62, outer);
+      grad.addColorStop(1.0, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0e1726';
+      g.fillRect(0, 0, 512, 512);
+      // Tile seams (4x4 raised cleanroom floor tiles)
+      const step = 128;
+      for (let ty = 0; ty < 4; ty++) {
+        for (let tx = 0; tx < 4; tx++) {
+          const x0 = tx * step;
+          const y0 = ty * step;
+          g.fillStyle = (tx + ty) % 2 === 0 ? '#111d30' : '#0f1a2b';
+          g.fillRect(x0 + 2, y0 + 2, step - 4, step - 4);
+          // Perforated laminar airflow holes
+          g.fillStyle = '#070d16';
+          for (let py = 18; py < step - 12; py += 14) {
+            for (let px = 18; px < step - 12; px += 14) {
+              g.fillRect(x0 + px, y0 + py, 3, 3);
+            }
+          }
+          g.strokeStyle = 'rgba(148, 197, 255, 0.14)';
+          g.lineWidth = 1.5;
+          g.strokeRect(x0 + 1, y0 + 1, step - 2, step - 2);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(9, 7);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function makeStatorTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#121822';
+      g.fillRect(0, 0, 256, 256);
+      const cell = 32;
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          const even = (x + y) % 2 === 0;
+          g.fillStyle = even ? '#1c2432' : '#161d29';
+          g.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+          g.strokeStyle = even ? 'rgba(217, 155, 82, 0.42)' : 'rgba(100, 148, 210, 0.22)';
+          g.lineWidth = 1.4;
+          g.strokeRect(x * cell + 5, y * cell + 5, cell - 10, cell - 10);
+          g.strokeStyle = 'rgba(217, 155, 82, 0.18)';
+          g.strokeRect(x * cell + 10, y * cell + 10, cell - 20, cell - 20);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 3.5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBraggTexture(mode) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+      grad.addColorStop(0, '#c7d2fe');
+      grad.addColorStop(0.45, '#7c96d6');
+      grad.addColorStop(0.8, '#5a60a6');
+      grad.addColorStop(1, '#312e66');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+
+      if (mode === 'ffm') {
+        // Curved arc-shaped Field Facet Mirror micro-elements
+        g.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+        g.lineWidth = 2;
+        for (let row = 0; row < 11; row++) {
+          const y = 26 + row * 20;
+          for (let col = 0; col < 5; col++) {
+            const x = 18 + col * 45 + (row % 2) * 10;
+            g.fillStyle = (row + col) % 2 === 0 ? 'rgba(196,181,253,0.42)' : 'rgba(125,211,252,0.34)';
+            g.beginPath();
+            g.arc(x + 20, y + 36, 40, -Math.PI * 0.64, -Math.PI * 0.36);
+            g.arc(x + 20, y + 36, 28, -Math.PI * 0.36, -Math.PI * 0.64, true);
+            g.closePath();
+            g.fill();
+            g.stroke();
+          }
+        }
+      } else if (mode === 'pfm') {
+        // Honeycomb circular Pupil Facet Mirror array
+        const sp = 21;
+        for (let r = 0; r < 12; r++) {
+          for (let col = 0; col < 12; col++) {
+            const cx = 14 + col * sp + (r % 2) * (sp * 0.5);
+            const cy = 14 + r * (sp * 0.88);
+            const dx = cx - 128, dy = cy - 128;
+            if (dx * dx + dy * dy > 116 * 116) continue;
+            g.fillStyle = (r * 3 + col) % 3 === 0 ? 'rgba(224,231,255,0.65)' : 'rgba(147,197,253,0.45)';
+            g.beginPath();
+            g.arc(cx, cy, 7.6, 0, Math.PI * 2);
+            g.fill();
+            g.strokeStyle = 'rgba(15,23,42,0.75)';
+            g.lineWidth = 1.4;
+            g.stroke();
+          }
+        }
+      } else {
+        // Ultra-smooth Mo/Si multilayer rings
+        for (let rad = 16; rad < 126; rad += 14) {
+          g.strokeStyle = `rgba(224, 231, 255, ${0.14 + (rad % 28 === 0 ? 0.1 : 0)})`;
+          g.lineWidth = 1;
+          g.beginPath();
+          g.arc(128, 128, rad, 0, Math.PI * 2);
+          g.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCollectorTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0.0, '#6366f1');
+      grad.addColorStop(0.28, '#a5b4fc');
+      grad.addColorStop(0.52, '#f5d08a');
+      grad.addColorStop(0.76, '#93c5fd');
+      grad.addColorStop(1.0, '#4f46e5');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+      for (let y = 10; y < 512; y += 16) {
+        g.fillStyle = y % 32 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.12)';
+        g.fillRect(0, y, 512, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeReticleTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const g = c.getContext('2d');
+      // Dark quartz border
+      g.fillStyle = '#1b2030';
+      g.fillRect(0, 0, 512, 512);
+      // Reflective Mo/Si blank with golden-violet absorber border
+      g.fillStyle = '#2c2f59';
+      g.fillRect(36, 36, 440, 440);
+      g.strokeStyle = '#c4b5fd';
+      g.lineWidth = 4;
+      g.strokeRect(42, 42, 428, 428);
+
+      // 4 mirrored chip die patterns inside the 4x reticle field
+      const drawChipBlock = (ox, oy, w, h) => {
+        g.fillStyle = '#191c3a';
+        g.fillRect(ox, oy, w, h);
+        g.strokeStyle = '#fbbf24';
+        g.lineWidth = 1.6;
+        g.strokeRect(ox, oy, w, h);
+        // SRAM banks
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 3; col++) {
+            const bx = ox + 10 + col * (w - 28) / 3;
+            const by = oy + 10 + r * (h - 28) / 4;
+            const bw = (w - 38) / 3;
+            const bh = (h - 38) / 4;
+            g.fillStyle = (r + col) % 2 === 0 ? '#5b4eb8' : '#2d7fb8';
+            g.fillRect(bx, by, bw, bh);
+            g.fillStyle = 'rgba(253, 224, 71, 0.72)';
+            for (let s = 3; s < bh - 2; s += 5) {
+              g.fillRect(bx + 2, by + s, bw - 4, 1.5);
+            }
+          }
+        }
+        // Central interconnect bus
+        g.fillStyle = '#38bdf8';
+        g.fillRect(ox + w * 0.48, oy + 6, 4, h - 12);
+        g.fillRect(ox + 6, oy + h * 0.49, w - 12, 3);
+      };
+      drawChipBlock(64, 64, 180, 180);
+      drawChipBlock(268, 64, 180, 180);
+      drawChipBlock(64, 268, 180, 180);
+      drawChipBlock(268, 268, 180, 180);
+
+      // Alignment fiducial crosses in corners
+      g.strokeStyle = '#38bdf8';
+      g.lineWidth = 2;
+      for (const [fx, fy] of [[52, 52], [460, 52], [52, 460], [460, 460]]) {
+        g.beginPath();
+        g.moveTo(fx - 7, fy); g.lineTo(fx + 7, fy);
+        g.moveTo(fx, fy - 7); g.lineTo(fx, fy + 7);
+        g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBadgeTexture(title, sub, accent) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#dfe6ef';
+      g.fillRect(0, 0, 512, 128);
+      g.fillStyle = accent;
+      g.fillRect(0, 0, 18, 128);
+      g.fillRect(0, 108, 512, 20);
+      g.fillStyle = '#0f2342';
+      g.font = '700 44px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+      g.fillText(title, 38, 60);
+      g.fillStyle = '#3c5270';
+      g.font = '600 21px ui-monospace, Menlo, monospace';
+      g.fillText(sub, 40, 92);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // -------------------------------------------------------------------------
+    // Dynamic 300 mm Silicon Wafer Texture & Die Map
+    // -------------------------------------------------------------------------
+    const WAFER_RADIUS = 0.64;
+    const DIE_W = 0.152;
+    const DIE_H = 0.126;
+    const PITCH_X = 0.172;
+    const PITCH_Z = 0.144;
+
+    function buildDieGrid() {
+      const rows = new Map();
+      const maxR = WAFER_RADIUS - 0.045;
+      for (let gz = -4; gz <= 4; gz++) {
+        for (let gx = -4; gx <= 4; gx++) {
+          const x = gx * PITCH_X;
+          const z = gz * PITCH_Z;
+          const cx = Math.abs(x) + DIE_W * 0.5;
+          const cz = Math.abs(z) + DIE_H * 0.5;
+          if (Math.hypot(cx, cz) <= maxR) {
+            if (!rows.has(gz)) rows.set(gz, []);
+            rows.get(gz).push({ gx, gz, x, z, scanDir: 1 });
+          }
+        }
+      }
+      const list = [];
+      const sortedRows = Array.from(rows.keys()).sort((a, b) => a - b);
+      let scanDir = 1;
+      sortedRows.forEach((gz, idx) => {
+        const r = rows.get(gz).sort((a, b) => (idx % 2 === 0 ? a.gx - b.gx : b.gx - a.gx));
+        for (const d of r) {
+          d.scanDir = scanDir;
+          scanDir *= -1;
+          list.push(d);
+        }
+      });
+      return list;
+    }
+
+    const DIE_GRID = buildDieGrid();
+
+    class WaferSurface {
+      constructor(initialExposedCount = 0) {
+        this.size = 512;
+        this.canvas = document.createElement('canvas');
+        this.canvas.width = this.canvas.height = this.size;
+        this.ctx = this.canvas.getContext('2d');
+        this.texture = new THREE.CanvasTexture(this.canvas);
+        this.texture.colorSpace = THREE.SRGBColorSpace;
+        this.texture.anisotropy = 8;
+        this.states = new Float32Array(DIE_GRID.length); // 0 = raw, 0..1 = scanning, 1 = exposed
+        this.reset(initialExposedCount);
+      }
+
+      worldToCanvas(wx, wz) {
+        const s = this.size;
+        return [
+          (wx / WAFER_RADIUS * 0.5 + 0.5) * s,
+          (wz / WAFER_RADIUS * 0.5 + 0.5) * s
+        ];
+      }
+
+      drawBase() {
+        const g = this.ctx;
+        const s = this.size;
+        const half = s * 0.5;
+        const grad = g.createRadialGradient(half * 0.85, half * 0.78, 12, half, half, half);
+        grad.addColorStop(0, '#2a374f');
+        grad.addColorStop(0.65, '#192233');
+        grad.addColorStop(0.95, '#101725');
+        grad.addColorStop(1, '#3b4d6b');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, s, s);
+
+        // Subtle alignment exclusion ring
+        g.strokeStyle = 'rgba(148, 197, 255, 0.22)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(half, half, half - 10, 0, Math.PI * 2);
+        g.stroke();
+
+        // Orientation notch at front (+Z)
+        g.fillStyle = '#05080f';
+        g.beginPath();
+        g.arc(half, s - 2, 10, Math.PI, 0);
+        g.fill();
+      }
+
+      drawDie(index, progress, activeGlow = 0) {
+        const d = DIE_GRID[index];
+        const g = this.ctx;
+        const [cx, cy] = this.worldToCanvas(d.x, d.z);
+        const pw = (DIE_W / (WAFER_RADIUS * 2)) * this.size;
+        const ph = (DIE_H / (WAFER_RADIUS * 2)) * this.size;
+        const x0 = cx - pw * 0.5;
+        const y0 = cy - ph * 0.5;
+
+        // Raw silicon photoresist pad
+        g.fillStyle = '#182336';
+        g.fillRect(x0, y0, pw, ph);
+        g.strokeStyle = 'rgba(100, 130, 175, 0.24)';
+        g.lineWidth = 1;
+        g.strokeRect(x0 + 0.5, y0 + 0.5, pw - 1, ph - 1);
+
+        if (progress > 0.001) {
+          const fillH = ph * Math.min(1, progress);
+          const fy = d.scanDir > 0 ? y0 : (y0 + ph - fillH);
+
+          g.save();
+          g.beginPath();
+          g.rect(x0, fy, pw, fillH);
+          g.clip();
+
+          // Iridescent exposed diffraction-grating hue based on die position
+          const hue = (212 + d.gx * 16 + d.gz * 19 + 360) % 360;
+          const grad = g.createLinearGradient(x0, y0, x0 + pw, y0 + ph);
+          grad.addColorStop(0, `hsl(${hue}, 72%, 44%)`);
+          grad.addColorStop(0.5, `hsl(${(hue + 34) % 360}, 80%, 54%)`);
+          grad.addColorStop(1, `hsl(${(hue + 68) % 360}, 68%, 40%)`);
+          g.fillStyle = grad;
+          g.fillRect(x0, y0, pw, ph);
+
+          // Micro-circuit sub-blocks inside each printed die
+          g.fillStyle = 'rgba(10, 18, 36, 0.42)';
+          const subW = pw * 0.42, subH = ph * 0.39;
+          g.fillRect(x0 + pw * 0.05, y0 + ph * 0.07, subW, subH);
+          g.fillRect(x0 + pw * 0.53, y0 + ph * 0.07, subW, subH);
+          g.fillRect(x0 + pw * 0.05, y0 + ph * 0.54, subW, subH);
+          g.fillRect(x0 + pw * 0.53, y0 + ph * 0.54, subW, subH);
+
+          g.fillStyle = 'rgba(224, 242, 254, 0.45)';
+          for (let k = 1; k <= 4; k++) {
+            g.fillRect(x0 + 3, y0 + (ph * k) / 5, pw - 6, 1.1);
+          }
+          g.fillRect(x0 + pw * 0.49, y0 + 2, 1.4, ph - 4);
+          g.restore();
+
+          // Crisp exposed scribe border
+          g.strokeStyle = progress >= 1 ? 'rgba(167, 139, 250, 0.7)' : 'rgba(56, 189, 248, 0.95)';
+          g.lineWidth = progress >= 1 ? 1.1 : 1.8;
+          g.strokeRect(x0 + 0.5, y0 + 0.5, pw - 1, ph - 1);
+
+          // Bright exposure scan slit edge while actively printing
+          if (activeGlow > 0.01 && progress < 1) {
+            const slitY = d.scanDir > 0 ? (y0 + fillH) : (y0 + ph - fillH);
+            const glowGrad = g.createLinearGradient(0, slitY - 10, 0, slitY + 10);
+            glowGrad.addColorStop(0, 'rgba(139, 92, 246, 0)');
+            glowGrad.addColorStop(0.5, `rgba(224, 242, 254, ${0.95 * activeGlow})`);
+            glowGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            g.fillStyle = glowGrad;
+            g.fillRect(x0 - 1, slitY - 10, pw + 2, 20);
+          }
+        }
+      }
+
+      reset(initialExposedCount = 0) {
+        this.drawBase();
+        for (let i = 0; i < DIE_GRID.length; i++) {
+          const val = i < initialExposedCount ? 1 : 0;
+          this.states[i] = val;
+          this.drawDie(i, val, 0);
+        }
+        this.texture.needsUpdate = true;
+      }
+
+      updateDie(index, progress, activeGlow = 0) {
+        if (index < 0 || index >= DIE_GRID.length) return;
+        this.states[index] = progress;
+        this.drawDie(index, progress, activeGlow);
+        this.texture.needsUpdate = true;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Materials & Volumetric Beam Shader
+    // -------------------------------------------------------------------------
+    const matPanel = new THREE.MeshStandardMaterial({
+      color: 0xdce4ee, roughness: 0.34, metalness: 0.14
+    });
+    const matCobalt = new THREE.MeshStandardMaterial({
+      color: 0x0b43a8, roughness: 0.32, metalness: 0.35
+    });
+    const matFrame = new THREE.MeshStandardMaterial({
+      color: 0x1e293b, roughness: 0.45, metalness: 0.65
+    });
+    const matChamberDark = new THREE.MeshStandardMaterial({
+      color: 0x161f2e, roughness: 0.42, metalness: 0.78, side: THREE.DoubleSide
+    });
+    const matTitanium = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8, roughness: 0.24, metalness: 0.88
+    });
+    const matChrome = new THREE.MeshStandardMaterial({
+      color: 0xdbe5f0, roughness: 0.12, metalness: 0.96
+    });
+    const matGold = new THREE.MeshStandardMaterial({
+      color: 0xd4a44a, roughness: 0.24, metalness: 0.9
+    });
+    const matCopper = new THREE.MeshStandardMaterial({
+      color: 0xc87444, roughness: 0.28, metalness: 0.88
+    });
+    const matGranite = new THREE.MeshStandardMaterial({
+      color: 0x111722, roughness: 0.18, metalness: 0.28
+    });
+    const matZerodur = new THREE.MeshPhysicalMaterial({
+      color: 0xdce7f5, roughness: 0.06, metalness: 0.86, clearcoat: 1.0, clearcoatRoughness: 0.05
+    });
+    const matCutEdge = new THREE.MeshStandardMaterial({
+      color: 0x64748b, roughness: 0.3, metalness: 0.82
+    });
+
+    const braggStdTex = makeBraggTexture('std');
+    const braggFfmTex = makeBraggTexture('ffm');
+    const braggPfmTex = makeBraggTexture('pfm');
+    const collectorTex = makeCollectorTexture();
+    const reticleTex = makeReticleTexture();
+    const glowVioletTex = makeGlowSpriteTexture(
+      'rgba(255,255,255,1)', 'rgba(167,139,250,0.85)', 'rgba(56,189,248,0.22)'
+    );
+    const glowRedTex = makeGlowSpriteTexture(
+      'rgba(255,245,235,1)', 'rgba(248,113,113,0.75)', 'rgba(220,38,38,0.12)'
+    );
+    const glowCyanTex = makeGlowSpriteTexture(
+      'rgba(255,255,255,1)', 'rgba(56,189,248,0.85)', 'rgba(139,92,246,0.18)'
+    );
+
+    const beamMaterials = [];
+    const UP = new THREE.Vector3(0, 1, 0);
+
+    function createVolumetricBeam(pA, pB, rA, rB, opts = {}) {
+      const {
+        color = 0x7c3aed,
+        coreColor = 0xbae6fd,
+        baseIntensity = 0.56,
+        phase = 0,
+        speed = 9.0,
+        waveFreq = 16.0
+      } = opts;
+      const delta = new THREE.Vector3().subVectors(pB, pA);
+      const len = delta.length();
+      const geo = new THREE.CylinderGeometry(rB, rA, len, 28, 1, true);
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(color) },
+          uCoreColor: { value: new THREE.Color(coreColor) },
+          uTime: { value: 0 },
+          uIntensity: { value: baseIntensity },
+          uPhase: { value: phase },
+          uSpeed: { value: speed },
+          uWaveFreq: { value: waveFreq }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform vec3 uCoreColor;
+          uniform float uTime;
+          uniform float uIntensity;
+          uniform float uPhase;
+          uniform float uSpeed;
+          uniform float uWaveFreq;
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          void main() {
+            float ndotv = max(abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0001);
+            float edge = pow(ndotv, 1.35);
+            float ends = smoothstep(0.0, 0.07, vUv.y) * smoothstep(1.0, 0.93, vUv.y);
+            float wave = 0.74 + 0.26 * sin(vUv.y * uWaveFreq - uTime * uSpeed + uPhase);
+            float pulse = smoothstep(0.62, 1.0, sin(vUv.y * 6.28318 - uTime * (uSpeed * 0.72) + uPhase));
+            vec3 col = mix(uColor, uCoreColor, pow(ndotv, 2.1) * 0.72 + pulse * 0.35);
+            float alpha = edge * (0.28 + 0.72 * ends) * wave * uIntensity;
+            gl_FragColor = vec4(col * (1.05 + pulse * 0.48), clamp(alpha, 0.0, 0.95));
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.addVectors(pA, pB).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(UP, delta.normalize());
+      mesh.renderOrder = 3;
+      const entry = { mesh, mat, baseIntensity };
+      beamMaterials.push(entry);
+      return entry;
+    }
+
+    // Track cutaway parts for smooth animated reveal
+    const cutawayParts = [];
+    function registerCutaway(obj, slideOffset = [0, 0, 0.45]) {
+      const basePos = obj.position.clone();
+      const offset = new THREE.Vector3(slideOffset[0], slideOffset[1], slideOffset[2]);
+      const mats = [];
+      obj.traverse(child => {
+        if (child.isMesh && child.material) {
+          const m = child.material.clone();
+          m.transparent = true;
+          const baseOpacity = child.material.opacity !== undefined ? child.material.opacity : 1.0;
+          child.material = m;
+          child.castShadow = false;
+          mats.push({ mat: m, baseOpacity });
+        }
+      });
+      cutawayParts.push({ obj, basePos, offset, mats });
+      return obj;
+    }
+
+    // Precision Mo/Si Reflective Bragg Mirror Factory (front faces +Y)
+    function createBraggMirror({ radius = 0.28, thickness = 0.09, curvature = 0.035, type = 'std', backMounts = true }) {
+      const group = new THREE.Group();
+      // Reflective optical face (LatheGeometry from outer rim inward so normal points +Y)
+      const pts = [];
+      const steps = 14;
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const r = Math.max(0.002, t * radius);
+        const y = curvature * (t * t);
+        pts.push(new THREE.Vector2(r, y));
+      }
+      const faceGeo = new THREE.LatheGeometry(pts, 40);
+      faceGeo.computeVertexNormals();
+      const tex = type === 'ffm' ? braggFfmTex : type === 'pfm' ? braggPfmTex : braggStdTex;
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        color: 0xdbeafe,
+        metalness: 0.9,
+        roughness: 0.09,
+        iridescence: 1.0,
+        iridescenceIOR: 1.48,
+        iridescenceThicknessRange: [190, 460],
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.08,
+        emissive: new THREE.Color(0x4c1d95),
+        emissiveIntensity: 0.24,
+        side: THREE.DoubleSide
+      });
+      const face = new THREE.Mesh(faceGeo, faceMat);
+      group.add(face);
+
+      // Machined Zerodur substrate body
+      const bodyGeo = new THREE.CylinderGeometry(radius * 1.03, radius * 0.97, thickness, 36);
+      const body = new THREE.Mesh(bodyGeo, matTitanium);
+      body.position.y = -thickness * 0.5 + Math.min(0, curvature);
+      group.add(body);
+
+      // Gold retaining bezel ring
+      const bezelGeo = new THREE.TorusGeometry(radius * 1.02, 0.016, 12, 40);
+      const bezel = new THREE.Mesh(bezelGeo, matGold);
+      bezel.rotation.x = Math.PI / 2;
+      bezel.position.y = curvature * 0.85;
+      group.add(bezel);
+
+      // Hexapod actuator backing struts
+      if (backMounts) {
+        const backPlate = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius * 0.62, radius * 0.66, 0.025, 24),
+          matFrame
+        );
+        backPlate.position.y = -thickness - 0.11;
+        group.add(backPlate);
+
+        const strutGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.14, 8);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const strut = new THREE.Mesh(strutGeo, matCopper);
+          strut.position.set(
+            Math.cos(a) * radius * 0.56,
+            -thickness - 0.055,
+            Math.sin(a) * radius * 0.56
+          );
+          strut.rotation.z = (i % 2 === 0 ? 0.24 : -0.24) * Math.cos(a);
+          strut.rotation.x = (i % 2 === 0 ? -0.24 : 0.24) * Math.sin(a);
+          group.add(strut);
+        }
+      }
+      return { group, faceMat };
+    }
+
+    function orientMirrorByReflection(mirrorObj, pos, prevPos, nextPos) {
+      const vIn = new THREE.Vector3().subVectors(prevPos, pos).normalize();
+      const vOut = new THREE.Vector3().subVectors(nextPos, pos).normalize();
+      const n = new THREE.Vector3().addVectors(vIn, vOut);
+      if (n.lengthSq() < 1e-6) n.set(0, 1, 0);
+      else n.normalize();
+      mirrorObj.position.copy(pos);
+      mirrorObj.quaternion.setFromUnitVectors(UP, n);
+    }
+
+    // -------------------------------------------------------------------------
+    // Cleanroom Architecture & Floor
+    // -------------------------------------------------------------------------
+    const floorTex = makeFloorTexture();
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 34),
+      new THREE.MeshStandardMaterial({
+        map: floorTex, roughness: 0.32, metalness: 0.42
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Subtle glowing floor safety perimeter outline under the scanner
+    const perimPts = [
+      new THREE.Vector3(-6.0, 0.008, -2.25),
+      new THREE.Vector3(5.65, 0.008, -2.25),
+      new THREE.Vector3(5.65, 0.008, 2.25),
+      new THREE.Vector3(-6.0, 0.008, 2.25)
+    ];
+    const perimGeo = new THREE.BufferGeometry().setFromPoints(perimPts);
+    scene.add(new THREE.LineLoop(
+      perimGeo,
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.36 })
+    ));
+
+    // Distant cleanroom columns & overhead linear light baffles
+    const bgGroup = new THREE.Group();
+    const colGeo = new THREE.BoxGeometry(0.45, 11, 0.45);
+    const colMat = new THREE.MeshStandardMaterial({ color: 0x0f1a2c, roughness: 0.6, metalness: 0.35 });
+    for (let x = -14; x <= 14; x += 7) {
+      const col = new THREE.Mesh(colGeo, colMat);
+      col.position.set(x, 5.5, -9.5);
+      bgGroup.add(col);
+    }
+    const stripGeo = new THREE.BoxGeometry(5.2, 0.08, 0.28);
+    const stripMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+    for (let x = -9; x <= 9; x += 6) {
+      const lightBar = new THREE.Mesh(stripGeo, stripMat);
+      lightBar.position.set(x, 8.6, -4.5);
+      bgGroup.add(lightBar);
+    }
+    scene.add(bgGroup);
+
+    // -------------------------------------------------------------------------
+    // Exact 3D Optical Path Coordinates
+    // -------------------------------------------------------------------------
+    const P_LASER_IN = new THREE.Vector3(-5.55, 2.15, 0);
+    const P_COLLECTOR = new THREE.Vector3(-3.62, 2.15, 0);
+    const P_COLL_RIM = new THREE.Vector3(-3.42, 2.15, 0);
+    const P_PLASMA = new THREE.Vector3(-2.85, 2.15, 0);
+    const P_IF = new THREE.Vector3(-1.25, 2.15, 0);
+
+    // Illuminator reflective Bragg mirrors
+    const P_I1 = new THREE.Vector3(-0.30, 2.15, 0);   // Field Facet Mirror (FFM)
+    const P_I2 = new THREE.Vector3(0.18, 4.25, 0);    // Pupil Facet Mirror (PFM)
+    const P_I3 = new THREE.Vector3(1.38, 3.45, 0);    // Relay Condenser Mirror
+
+    // Scanning Reflective Photomask / Reticle (underside, normal straight down)
+    const P_RETICLE = new THREE.Vector3(2.05, 4.95, 0);
+
+    // Zeiss 6-Mirror 4x Reduction Projection Optics Box (POB)
+    const P_M1 = new THREE.Vector3(2.53, 3.88, 0);
+    const P_M2 = new THREE.Vector3(1.68, 4.10, 0);
+    const P_M3 = new THREE.Vector3(2.64, 3.28, 0);
+    const P_M4 = new THREE.Vector3(1.54, 2.98, 0);
+    const P_M5 = new THREE.Vector3(2.15, 1.98, 0);    // Convex center mirror facing UP
+    const P_M6 = new THREE.Vector3(2.15, 2.72, 0);    // Giant concave final mirror facing DOWN
+    const P_WAFER = new THREE.Vector3(2.15, 1.345, 0);
+
+    const machine = new THREE.Group();
+    scene.add(machine);
+
+    // -------------------------------------------------------------------------
+    // 1. Sub-Frame Plinths & CO2 Drive Laser + LPP EUV Source Vessel
+    // -------------------------------------------------------------------------
+    const sourceSub = new THREE.Mesh(new THREE.BoxGeometry(4.45, 0.72, 2.55), matFrame);
+    sourceSub.position.set(-3.42, 0.36, 0);
+    sourceSub.castShadow = true;
+    sourceSub.receiveShadow = true;
+    machine.add(sourceSub);
+
+    const sourceBand = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.1, 2.58), matCobalt);
+    sourceBand.position.set(-3.42, 0.69, 0);
+    machine.add(sourceBand);
+
+    // Sub-fab cryo / turbo-molecular exhaust pumps beneath vessel
+    for (const px of [-3.65, -2.15]) {
+      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.85, 20), matTitanium);
+      pump.position.set(px, 0.92, -0.55);
+      pump.castShadow = true;
+      machine.add(pump);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 20), matGold);
+      collar.position.set(px, 1.18, -0.55);
+      machine.add(collar);
+    }
+
+    // Drive Laser Beam Delivery Unit (far left)
+    const laserCab = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.85, 1.95), matPanel);
+    laserCab.position.set(-5.15, 2.15, 0);
+    laserCab.castShadow = true;
+    laserCab.receiveShadow = true;
+    machine.add(laserCab);
+
+    const laserStripe = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 1.98), matCobalt);
+    laserStripe.position.set(-5.15, 3.22, 0);
+    machine.add(laserStripe);
+
+    const laserBadge = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.24),
+      new THREE.MeshBasicMaterial({ map: makeBadgeTexture('CO₂ DRIVE', '10.6 µm · 30 kW', '#dc2626') })
+    );
+    laserBadge.position.set(-5.15, 2.68, 0.985);
+    machine.add(laserBadge);
+
+    // Armored CO2 beam delivery tube & optics collar entering vessel
+    const laserTube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 24), matTitanium);
+    laserTube.rotation.z = Math.PI / 2;
+    laserTube.position.set(-4.35, 2.15, 0);
+    machine.add(laserTube);
+    for (const rx of [-4.52, -4.18, -3.95]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.024, 12, 28), matGold);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(rx, 2.15, 0);
+      machine.add(ring);
+    }
+
+    // Source Vacuum Vessel (back half permanent, front half cutaway)
+    const vesselGroup = new THREE.Group();
+    vesselGroup.position.set(-2.95, 2.15, 0);
+    machine.add(vesselGroup);
+
+    const vesselBackCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.06, 1.06, 2.15, 40, 1, true, Math.PI * 0.5, Math.PI),
+      matChamberDark
+    );
+    vesselBackCyl.rotation.z = -Math.PI / 2;
+    vesselBackCyl.position.x = -0.05;
+    vesselGroup.add(vesselBackCyl);
+
+    // Vessel rear endcap
+    const vesselRearCap = new THREE.Mesh(
+      new THREE.RingGeometry(0.16, 1.07, 40),
+      matTitanium
+    );
+    vesselRearCap.rotation.y = Math.PI / 2;
+    vesselRearCap.position.x = -1.12;
+    vesselGroup.add(vesselRearCap);
+
+    // Conical transition to Intermediate Focus (IF) at x = -1.25 (local +1.70)
+    const coneBack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 1.06, 0.68, 40, 1, true, Math.PI * 0.5, Math.PI),
+      matChamberDark
+    );
+    coneBack.rotation.z = -Math.PI / 2;
+    coneBack.position.x = 1.36;
+    vesselGroup.add(coneBack);
+
+    // Structural cutaway steel edge ribs along z = 0
+    for (const sy of [-1.06, 1.06]) {
+      const edgeBar = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.055, 0.065), matCutEdge);
+      edgeBar.position.set(-0.05, sy, 0);
+      vesselGroup.add(edgeBar);
+    }
+    // External vessel stiffening flanges (back half)
+    for (const fx of [-1.08, -0.35, 0.35, 1.02]) {
+      const rib = new THREE.Mesh(
+        new THREE.TorusGeometry(1.09, 0.036, 10, 32, Math.PI),
+        fx === 1.02 ? matGold : matTitanium
+      );
+      rib.rotation.y = Math.PI / 2;
+      rib.rotation.x = Math.PI / 2;
+      rib.position.x = fx;
+      vesselGroup.add(rib);
+    }
+
+    // Dynamic Gas Lock / Intermediate Focus aperture ring
+    const ifRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 14, 32), matGold);
+    ifRing.rotation.y = Math.PI / 2;
+    ifRing.position.copy(P_IF);
+    machine.add(ifRing);
+
+    // Source vessel front cutaway shell
+    const vesselFrontCut = new THREE.Group();
+    vesselFrontCut.position.set(-2.95, 2.15, 0);
+    const vfCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.09, 1.09, 2.15, 40, 1, true, -Math.PI * 0.5, Math.PI),
+      matTitanium
+    );
+    vfCyl.rotation.z = -Math.PI / 2;
+    vfCyl.position.x = -0.05;
+    vesselFrontCut.add(vfCyl);
+    const vfCone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 1.09, 0.68, 40, 1, true, -Math.PI * 0.5, Math.PI),
+      matTitanium
+    );
+    vfCone.rotation.z = -Math.PI / 2;
+    vfCone.position.x = 1.36;
+    vesselFrontCut.add(vfCone);
+    machine.add(registerCutaway(vesselFrontCut, [0, 0, 0.75]));
+
+    // Ellipsoidal Multi-Layer Collector Mirror (with central CO2 laser bore)
+    const collectorGroup = new THREE.Group();
+    collectorGroup.position.copy(P_COLLECTOR);
+    collectorGroup.rotation.z = -Math.PI / 2; // local +Y -> world +X
+    const collPts = [];
+    for (let i = 20; i >= 0; i--) {
+      const t = i / 20;
+      const r = 0.145 + t * 0.565; // inner bore 0.145, outer rim 0.71
+      const y = -0.26 + Math.pow(t, 1.65) * 0.46;
+      collPts.push(new THREE.Vector2(r, y));
+    }
+    const collGeo = new THREE.LatheGeometry(collPts, 52);
+    collGeo.computeVertexNormals();
+    const collMat = new THREE.MeshPhysicalMaterial({
+      map: collectorTex,
+      color: 0xf1f5ff,
+      metalness: 0.92,
+      roughness: 0.08,
+      iridescence: 1.0,
+      iridescenceIOR: 1.5,
+      iridescenceThicknessRange: [180, 480],
+      emissive: new THREE.Color(0x4c1d95),
+      emissiveIntensity: 0.22,
+      side: THREE.DoubleSide
+    });
+    collectorGroup.add(new THREE.Mesh(collGeo, collMat));
+
+    // Collector outer rim collar & inner bore ring + copper water-cooling manifold
+    const collOuterRim = new THREE.Mesh(new THREE.TorusGeometry(0.71, 0.028, 12, 48), matGold);
+    collOuterRim.rotation.x = Math.PI / 2;
+    collOuterRim.position.y = 0.20;
+    collectorGroup.add(collOuterRim);
+
+    const collInnerRim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.022, 10, 28), matGold);
+    collInnerRim.rotation.x = Math.PI / 2;
+    collInnerRim.position.y = -0.26;
+    collectorGroup.add(collInnerRim);
+
+    for (const rCool of [0.34, 0.52]) {
+      const cool = new THREE.Mesh(new THREE.TorusGeometry(rCool, 0.02, 10, 36), matCopper);
+      cool.rotation.x = Math.PI / 2;
+      cool.position.y = -0.25 + (rCool - 0.145) * 0.45;
+      collectorGroup.add(cool);
+    }
+    machine.add(collectorGroup);
+
+    // Tin (Sn) Droplet Generator (mounted directly above P_PLASMA)
+    const dropGen = new THREE.Group();
+    dropGen.position.set(-2.85, 3.25, 0);
+    dropGen.add(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.52, 24), matTitanium));
+    const genFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 24), matGold);
+    genFlange.position.y = -0.08;
+    dropGen.add(genFlange);
+    const genNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.055, 0.42, 16), matChrome);
+    genNozzle.position.y = -0.34;
+    dropGen.add(genNozzle);
+    const genCap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.14, 24), matCobalt);
+    genCap.position.y = 0.30;
+    dropGen.add(genCap);
+    machine.add(dropGen);
+
+    // Molten Tin Catcher Funnel (directly below P_PLASMA)
+    const catcher = new THREE.Group();
+    catcher.position.set(-2.85, 1.18, 0);
+    const catchCone = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.09, 0.36, 24), matTitanium);
+    catcher.add(catchCone);
+    const catchRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.02, 10, 24), matCopper);
+    catchRing.rotation.x = Math.PI / 2;
+    catchRing.position.y = 0.18;
+    catcher.add(catchRing);
+    const catchGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.14, 20),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
+    );
+    catchGlow.rotation.x = -Math.PI / 2;
+    catchGlow.position.y = 0.175;
+    catcher.add(catchGlow);
+    machine.add(catcher);
+
+    // Falling Tin Droplet Pool (pre-allocated)
+    const DROP_COUNT = 10;
+    const DROP_TOP = 2.84;
+    const DROP_BOT = 1.35;
+    const DROP_SPAN = DROP_TOP - DROP_BOT;
+    const PULSE_PERIOD = 0.38; // seconds between laser strikes (visual slow-mo of 50 kHz)
+    const dropGeo = new THREE.SphereGeometry(0.032, 14, 14);
+    const dropMatRaw = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0, metalness: 0.98, roughness: 0.06, emissive: 0x38bdf8, emissiveIntensity: 0.18
+    });
+    const dropMatHot = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+    const droplets = [];
+    for (let i = 0; i < DROP_COUNT; i++) {
+      const m = new THREE.Mesh(dropGeo, dropMatRaw);
+      machine.add(m);
+      droplets.push(m);
+    }
+
+    // CO2 10.6 um Drive Laser Beam + Travelling Pulse Ring
+    const co2BeamOuter = createVolumetricBeam(P_LASER_IN, P_PLASMA, 0.048, 0.022, {
+      color: 0xdc2626, coreColor: 0xfecaca, baseIntensity: 0.25, speed: 22, waveFreq: 10
+    });
+    const co2BeamCore = createVolumetricBeam(P_LASER_IN, P_PLASMA, 0.018, 0.008, {
+      color: 0xf97316, coreColor: 0xffffff, baseIntensity: 0.35, speed: 28, waveFreq: 12
+    });
+    machine.add(co2BeamOuter.mesh, co2BeamCore.mesh);
+
+    const co2PulseBolt = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowRedTex, color: 0xff7755, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    co2PulseBolt.scale.set(0.55, 0.16, 1);
+    machine.add(co2PulseBolt);
+
+    // 13.5 nm Plasma Flash Sprites, Shockwave Ring & Debris Ion Sparks
+    const plasmaCoreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowVioletTex, color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    plasmaCoreSprite.position.copy(P_PLASMA);
+    machine.add(plasmaCoreSprite);
+
+    const plasmaHaloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowCyanTex, color: 0xa78bfa, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7
+    }));
+    plasmaHaloSprite.position.copy(P_PLASMA);
+    machine.add(plasmaHaloSprite);
+
+    const shockRingMat = new THREE.MeshBasicMaterial({
+      color: 0xc4b5fd, transparent: true, opacity: 0.8,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.115, 32), shockRingMat);
+    shockRing.position.copy(P_PLASMA);
+    shockRing.rotation.y = Math.PI / 2;
+    machine.add(shockRing);
+
+    const SPARK_COUNT = 22;
+    const sparkPositions = new Float32Array(SPARK_COUNT * 3);
+    const sparkDirs = [];
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const a = (i / SPARK_COUNT) * Math.PI * 2 + (i % 3) * 0.25;
+      const elev = ((i * 7) % 11 - 5) / 8;
+      sparkDirs.push(new THREE.Vector3(
+        elev * 0.55 + 0.12,
+        Math.sin(a) * 0.85,
+        Math.cos(a) * 0.85
+      ).normalize().multiplyScalar(0.32 + (i % 5) * 0.08));
+    }
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      map: glowCyanTex, size: 0.085, color: 0xe0e7ff,
+      transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const sparks = new THREE.Points(sparkGeo, sparkMat);
+    machine.add(sparks);
+
+    // Collector Double-Cone EUV Volume + Ellipsoidal Ray Trace Lines
+    const euvBeams = [];
+    const euvEmitCone = createVolumetricBeam(P_PLASMA, P_COLL_RIM, 0.04, 0.66, {
+      color: 0x6d28d9, coreColor: 0x7dd3fc, baseIntensity: 0.34, phase: 0.0, speed: 12
+    });
+    const euvFocusCone = createVolumetricBeam(P_COLL_RIM, P_IF, 0.66, 0.065, {
+      color: 0x7c3aed, coreColor: 0xbae6fd, baseIntensity: 0.44, phase: 0.8, speed: 11
+    });
+    machine.add(euvEmitCone.mesh, euvFocusCone.mesh);
+    euvBeams.push(euvEmitCone, euvFocusCone);
+
+    // Individual geometric ray lines showing plasma -> ellipsoidal collector -> IF pinhole
+    const rayPts = [];
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2;
+      const rHit = 0.56;
+      const hit = new THREE.Vector3(P_COLL_RIM.x - 0.04, 2.15 + Math.sin(ang) * rHit, Math.cos(ang) * rHit);
+      rayPts.push(P_PLASMA.clone(), hit, hit.clone(), P_IF.clone());
+    }
+    const collectorRaysMat = new THREE.LineBasicMaterial({
+      color: 0x93c5fd, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending
+    });
+    machine.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rayPts), collectorRaysMat));
+
+    // -------------------------------------------------------------------------
+    // 2. Main Vacuum Chamber & Reflective Illuminator Bragg Optics
+    // -------------------------------------------------------------------------
+    // Isolation legs raising illuminator chamber cleanly next to TWINSCAN base
+    for (const [lx, lz] of [[-0.98, -0.82], [-0.98, 0.82], [0.22, -0.82], [0.22, 0.82]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.48, 16), matFrame);
+      leg.position.set(lx, 0.74, lz);
+      leg.castShadow = true;
+      machine.add(leg);
+      const damper = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 16), matGold);
+      damper.position.set(lx, 0.34, lz);
+      machine.add(damper);
+    }
+
+    // Main vacuum chamber back/bottom/top walls (open in front for cutaway)
+    const chBack = new THREE.Mesh(new THREE.BoxGeometry(2.85, 3.85, 0.12), matChamberDark);
+    chBack.position.set(0.15, 3.38, -0.96);
+    chBack.receiveShadow = true;
+    machine.add(chBack);
+
+    const chLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.85, 1.92), matChamberDark);
+    chLeft.position.set(-1.24, 3.38, 0);
+    machine.add(chLeft);
+
+    const chFloor = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.12, 1.92), matChamberDark);
+    chFloor.position.set(0.12, 1.50, 0);
+    machine.add(chFloor);
+
+    const chRoof = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.14, 2.05), matFrame);
+    chRoof.position.set(1.06, 5.42, 0);
+    chRoof.castShadow = true;
+    machine.add(chRoof);
+
+    // Internal structural vacuum ribs along back wall
+    for (const rx of [-0.75, -0.1, 0.55, 1.18]) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.07, 3.7, 0.14), matFrame);
+      rib.position.set(rx, 3.38, -0.86);
+      machine.add(rib);
+    }
+
+    // Illuminator Bragg Mirrors (oriented automatically by exact law of reflection)
+    const mirrorI1 = createBraggMirror({ radius: 0.34, curvature: 0.04, type: 'ffm' });
+    orientMirrorByReflection(mirrorI1.group, P_I1, P_IF, P_I2);
+    machine.add(mirrorI1.group);
+
+    const mirrorI2 = createBraggMirror({ radius: 0.32, curvature: 0.035, type: 'pfm' });
+    orientMirrorByReflection(mirrorI2.group, P_I2, P_I1, P_I3);
+    machine.add(mirrorI2.group);
+
+    const mirrorI3 = createBraggMirror({ radius: 0.30, curvature: 0.03, type: 'std' });
+    orientMirrorByReflection(mirrorI3.group, P_I3, P_I2, P_RETICLE);
+    machine.add(mirrorI3.group);
+
+    // Support arms tying illuminator mirrors to back chamber wall
+    for (const p of [P_I1, P_I2, P_I3]) {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.85, 12), matTitanium);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(p.x, p.y, -0.52);
+      machine.add(arm);
+    }
+
+    // Illuminator EUV beam segments
+    const illumSegs = [
+      [P_IF, P_I1, 0.065, 0.24, 1.2],
+      [P_I1, P_I2, 0.24, 0.22, 2.0],
+      [P_I2, P_I3, 0.22, 0.19, 2.8],
+      [P_I3, P_RETICLE, 0.18, 0.14, 3.6]
+    ];
+    for (const [a, b, rA, rB, ph] of illumSegs) {
+      const seg = createVolumetricBeam(a, b, rA, rB, {
+        color: 0x7c3aed, coreColor: 0xbae6fd, baseIntensity: 0.56, phase: ph, speed: 10
+      });
+      machine.add(seg.mesh);
+      euvBeams.push(seg);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Scanning Photomask / Reticle Stage (4x counter-scan along Z)
+    // -------------------------------------------------------------------------
+    const reticleBridge = new THREE.Group();
+    reticleBridge.position.set(2.05, 5.18, 0);
+    machine.add(reticleBridge);
+
+    // Linear MagLev scan rails (running along Z)
+    for (const rx of [-0.62, 0.62]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 1.85), matTitanium);
+      rail.position.set(rx, 0.04, 0);
+      reticleBridge.add(rail);
+      const coil = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 1.78), matCopper);
+      coil.position.set(rx * 0.86, 0.04, 0);
+      reticleBridge.add(coil);
+    }
+
+    // Overhead bridge gantry side supports
+    for (const [bx, bz] of [[0.98, -0.82], [3.22, -0.82], [3.22, 0.82]]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.45, 0.16), matFrame);
+      post.position.set(bx, 3.16, bz);
+      post.castShadow = true;
+      machine.add(post);
+    }
+
+    // Reticle Library Carousel (upper-right rear detail)
+    const libDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.68, 24), matTitanium);
+    libDrum.position.set(3.55, 4.95, -0.45);
+    machine.add(libDrum);
+    const libCap = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.08, 24), matCobalt);
+    libCap.position.set(3.55, 5.31, -0.45);
+    machine.add(libCap);
+
+    // Moving Reticle Chuck holding the 6-inch patterned reflective EUV photomask
+    const reticleStage = new THREE.Group();
+    reticleStage.position.set(2.05, 5.04, 0);
+    machine.add(reticleStage);
+
+    const chuckFrame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.12, 1.04), matTitanium);
+    chuckFrame.position.y = 0.06;
+    reticleStage.add(chuckFrame);
+
+    const chuckMirrorEdge = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.07, 0.96), matZerodur);
+    chuckMirrorEdge.position.y = -0.01;
+    reticleStage.add(chuckMirrorEdge);
+
+    // Gold pellicle clamping bezel on underside
+    const pellicleRim = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.024, 0.88), matGold);
+    pellicleRim.position.y = -0.075;
+    reticleStage.add(pellicleRim);
+
+    // High-detail patterned microchip photomask facing DOWN toward the optical train
+    const reticleFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.82, 0.82),
+      new THREE.MeshPhysicalMaterial({
+        map: reticleTex,
+        metalness: 0.78,
+        roughness: 0.14,
+        iridescence: 0.9,
+        emissive: new THREE.Color(0x4f46e5),
+        emissiveMap: reticleTex,
+        emissiveIntensity: 0.38
+      })
+    );
+    reticleFace.rotation.x = Math.PI / 2; // faces -Y (downward)
+    reticleFace.position.y = -0.089;
+    reticleStage.add(reticleFace);
+
+    // Fixed curved EUV illumination arc slit glowing on the reticle underside
+    const reticleSlitMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe, transparent: true, opacity: 0.92,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const reticleSlit = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.085), reticleSlitMat);
+    reticleSlit.rotation.x = Math.PI / 2;
+    reticleSlit.position.set(2.05, 4.946, 0);
+    machine.add(reticleSlit);
+
+    // Reticle masking blades flanking the illumination slit
+    for (const bz of [-0.14, 0.14]) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.016, 0.06), matFrame);
+      blade.position.set(2.05, 4.91, bz);
+      machine.add(blade);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Zeiss Projection Optics Barrel (POB) — 6-Mirror 4x Reduction
+    // -------------------------------------------------------------------------
+    const pobGroup = new THREE.Group();
+    pobGroup.position.set(2.15, 3.04, 0);
+    machine.add(pobGroup);
+
+    // Back half of cylindrical multi-tiered precision vacuum barrel
+    const pobBack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 0.88, 2.52, 44, 1, true, Math.PI * 0.5, Math.PI),
+      matChamberDark
+    );
+    pobGroup.add(pobBack);
+
+    // Solid cutaway side trim bars at z = 0
+    for (const sx of [-0.88, 0.88]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.54, 0.07), matCutEdge);
+      bar.position.set(sx, 0, 0);
+      pobGroup.add(bar);
+    }
+
+    // External machined flange rings & copper cryo-cooling rings (back half)
+    for (const [ry, rad, mat] of [
+      [1.24, 0.93, matGold],
+      [0.62, 0.92, matTitanium],
+      [0.0, 0.94, matCobalt],
+      [-0.62, 0.92, matTitanium],
+      [-1.18, 0.93, matGold],
+      [0.32, 0.91, matCopper],
+      [-0.32, 0.91, matCopper]
+    ]) {
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.032, 10, 36, Math.PI),
+        mat
+      );
+      arc.rotation.x = Math.PI / 2;
+      arc.rotation.z = Math.PI;
+      arc.position.y = ry;
+      pobGroup.add(arc);
+    }
+
+    // Top ring aperture & lower tapered exit cone leading to wafer nozzle
+    const pobTopRim = new THREE.Mesh(new THREE.TorusGeometry(0.89, 0.04, 12, 40), matTitanium);
+    pobTopRim.rotation.x = Math.PI / 2;
+    pobTopRim.position.y = 1.26;
+    pobGroup.add(pobTopRim);
+
+    const pobBotBack = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.88, 0.36, 0.28, 40, 1, true, Math.PI * 0.5, Math.PI),
+      matTitanium
+    );
+    pobBotBack.position.y = -1.36;
+    pobGroup.add(pobBotBack);
+
+    // Lower mini-environment wafer exposure nozzle ring
+    const exitNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.14, 32, 1, true), matGold);
+    exitNozzle.position.set(2.15, 1.56, 0);
+    machine.add(exitNozzle);
+
+    // POB Front Cutaway Half-Barrel
+    const pobFrontCut = new THREE.Group();
+    pobFrontCut.position.set(2.15, 3.04, 0);
+    pobFrontCut.add(new THREE.Mesh(
+      new THREE.CylinderGeometry(0.91, 0.91, 2.52, 44, 1, true, -Math.PI * 0.5, Math.PI),
+      matTitanium
+    ));
+    const pobFrontBot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.91, 0.38, 0.28, 40, 1, true, -Math.PI * 0.5, Math.PI),
+      matTitanium
+    );
+    pobFrontBot.position.y = -1.36;
+    pobFrontCut.add(pobFrontBot);
+    for (const [ry, mat] of [[1.22, matGold], [0.0, matCobalt], [-1.18, matGold]]) {
+      const fArc = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.032, 10, 36, Math.PI), mat);
+      fArc.rotation.x = Math.PI / 2;
+      fArc.position.y = ry;
+      pobFrontCut.add(fArc);
+    }
+    machine.add(registerCutaway(pobFrontCut, [0, 0, 0.72]));
+
+    // 6-Mirror Zeiss Projection Train (M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> Wafer)
+    const m1 = createBraggMirror({ radius: 0.26, curvature: 0.032 });
+    orientMirrorByReflection(m1.group, P_M1, P_RETICLE, P_M2);
+
+    const m2 = createBraggMirror({ radius: 0.23, curvature: -0.026 });
+    orientMirrorByReflection(m2.group, P_M2, P_M1, P_M3);
+
+    const m3 = createBraggMirror({ radius: 0.26, curvature: 0.034 });
+    orientMirrorByReflection(m3.group, P_M3, P_M2, P_M4);
+
+    const m4 = createBraggMirror({ radius: 0.25, curvature: 0.03 });
+    orientMirrorByReflection(m4.group, P_M4, P_M3, P_M5);
+
+    const m5 = createBraggMirror({ radius: 0.15, thickness: 0.06, curvature: -0.025, backMounts: false });
+    orientMirrorByReflection(m5.group, P_M5, P_M4, P_M6);
+
+    const m6 = createBraggMirror({ radius: 0.39, thickness: 0.11, curvature: 0.062 });
+    m6.group.position.copy(P_M6);
+    m6.group.rotation.x = Math.PI; // Giant concave dish pointing straight DOWN (-Y)
+
+    machine.add(m1.group, m2.group, m3.group, m4.group, m5.group, m6.group);
+
+    // Precision spider strut holding M5 in the exit cone center
+    const m5Arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.82, 10), matTitanium);
+    m5Arm.rotation.x = Math.PI / 2;
+    m5Arm.position.set(P_M5.x, P_M5.y - 0.02, -0.44);
+    machine.add(m5Arm);
+
+    // POB EUV beam segments (coupled to exposure shutter during stepping/swapping)
+    const pobBeams = [];
+    const pobSegs = [
+      [P_RETICLE, P_M1, 0.14, 0.19, 4.2, 0.56],
+      [P_M1, P_M2, 0.19, 0.15, 5.0, 0.56],
+      [P_M2, P_M3, 0.15, 0.20, 5.8, 0.56],
+      [P_M3, P_M4, 0.20, 0.16, 6.6, 0.56],
+      [P_M4, P_M5, 0.15, 0.095, 7.4, 0.58],
+      [P_M5, P_M6, 0.095, 0.35, 8.2, 0.44],
+      [P_M6, P_WAFER, 0.36, 0.048, 9.0, 0.62]
+    ];
+    for (const [a, b, rA, rB, ph, inten] of pobSegs) {
+      const seg = createVolumetricBeam(a, b, rA, rB, {
+        color: 0x6d28d9, coreColor: 0x7dd3fc, baseIntensity: inten, phase: ph, speed: 12
+      });
+      machine.add(seg.mesh);
+      euvBeams.push(seg);
+      pobBeams.push(seg);
+    }
+
+    // Photon packet dots gliding continuously through the entire EUV optical train
+    const PATH_NODES = [P_IF, P_I1, P_I2, P_I3, P_RETICLE, P_M1, P_M2, P_M3, P_M4, P_M5, P_M6, P_WAFER];
+    const segLens = [];
+    let totalPathLen = 0;
+    for (let i = 0; i < PATH_NODES.length - 1; i++) {
+      const l = PATH_NODES[i].distanceTo(PATH_NODES[i + 1]);
+      segLens.push(l);
+      totalPathLen += l;
+    }
+    function sampleOpticalPath(t, out) {
+      let d = ((t % 1) + 1) % 1 * totalPathLen;
+      for (let i = 0; i < segLens.length; i++) {
+        if (d <= segLens[i] || i === segLens.length - 1) {
+          const u = segLens[i] > 0 ? d / segLens[i] : 0;
+          return out.lerpVectors(PATH_NODES[i], PATH_NODES[i + 1], u);
+        }
+        d -= segLens[i];
+      }
+      return out.copy(P_WAFER);
+    }
+
+    const PHOTON_COUNT = 26;
+    const photons = [];
+    const photonMat = new THREE.SpriteMaterial({
+      map: glowCyanTex, color: 0xe0f2fe, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    for (let i = 0; i < PHOTON_COUNT; i++) {
+      const sp = new THREE.Sprite(photonMat);
+      sp.scale.set(0.14, 0.14, 1);
+      machine.add(sp);
+      photons.push({ sp, offset: i / PHOTON_COUNT });
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. TWINSCAN Dual Silicon Wafer Stage & Metrology Bridge
+    // -------------------------------------------------------------------------
+    // Active vibration-isolation pedestals supporting the granite slab
+    for (const [gx, gz] of [[0.95, -1.28], [0.95, 1.28], [2.95, -1.28], [2.95, 1.28], [4.95, -1.28], [4.95, 1.28]]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.44, 18), matFrame);
+      foot.position.set(gx, 0.22, gz);
+      foot.castShadow = true;
+      machine.add(foot);
+      const airRing = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.10, 18), matCobalt);
+      airRing.position.set(gx, 0.30, gz);
+      machine.add(airRing);
+    }
+
+    // Massive black granite metrology base
+    const graniteBase = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.52, 3.16), matGranite);
+    graniteBase.position.set(2.96, 0.68, 0);
+    graniteBase.castShadow = true;
+    graniteBase.receiveShadow = true;
+    machine.add(graniteBase);
+
+    // Side metallic trim belt around granite slab
+    const graniteTrim = new THREE.Mesh(new THREE.BoxGeometry(4.66, 0.08, 3.20), matCobalt);
+    graniteTrim.position.set(2.96, 0.46, 0);
+    machine.add(graniteTrim);
+
+    // Planar MagLev electromagnetic stator bed
+    const statorBed = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.42, 2.94),
+      new THREE.MeshStandardMaterial({
+        map: makeStatorTexture(), roughness: 0.26, metalness: 0.62
+      })
+    );
+    statorBed.rotation.x = -Math.PI / 2;
+    statorBed.position.set(2.96, 0.943, 0);
+    statorBed.receiveShadow = true;
+    machine.add(statorBed);
+
+    // Dual Wafer Chuck Builder
+    function createWaferChuck(initialExposed, accentColor) {
+      const group = new THREE.Group();
+      // Air-bearing MagLev carrier
+      const carrier = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.15, 1.38), matFrame);
+      carrier.position.y = 1.03;
+      carrier.castShadow = true;
+      group.add(carrier);
+
+      // Corner Lorentz electromagnetic coils
+      for (const [cx, cz] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) {
+        const coil = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.24), matCopper);
+        coil.position.set(cx, 0.99, cz);
+        group.add(coil);
+      }
+
+      // Status accent trim line on front/back of chuck
+      const trimMat = new THREE.MeshBasicMaterial({ color: accentColor });
+      const trimF = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.025, 0.02), trimMat);
+      trimF.position.set(0, 1.04, 0.695);
+      group.add(trimF);
+
+      // Mirror-finished Zerodur metrology block (reflects laser interferometers)
+      const mirrorBlock = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.13, 1.30), matZerodur);
+      mirrorBlock.position.y = 1.17;
+      mirrorBlock.castShadow = true;
+      group.add(mirrorBlock);
+
+      // Electrostatic silicon chuck ring
+      const table = new THREE.Mesh(new THREE.CylinderGeometry(0.675, 0.69, 0.075, 48), matTitanium);
+      table.position.y = 1.275;
+      group.add(table);
+
+      const clampRing = new THREE.Mesh(new THREE.TorusGeometry(0.665, 0.016, 10, 48), matGold);
+      clampRing.rotation.x = Math.PI / 2;
+      clampRing.position.y = 1.318;
+      group.add(clampRing);
+
+      // Wafer edge cylinder
+      const waferEdge = new THREE.Mesh(new THREE.CylinderGeometry(WAFER_RADIUS, WAFER_RADIUS, 0.024, 56), matChrome);
+      waferEdge.position.y = 1.326;
+      group.add(waferEdge);
+
+      // Dynamic patterned 300 mm silicon wafer top surface
+      const surface = new WaferSurface(initialExposed);
+      const waferTop = new THREE.Mesh(
+        new THREE.CircleGeometry(WAFER_RADIUS, 56),
+        new THREE.MeshPhysicalMaterial({
+          map: surface.texture,
+          metalness: 0.62,
+          roughness: 0.14,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          iridescence: 0.65,
+          iridescenceIOR: 1.4,
+          emissive: new THREE.Color(0x1e293b),
+          emissiveMap: surface.texture,
+          emissiveIntensity: 0.35
+        })
+      );
+      waferTop.rotation.x = -Math.PI / 2;
+      waferTop.position.y = 1.34;
+      group.add(waferTop);
+
+      return { group, surface, trimMat };
+    }
+
+    const INITIAL_DONE = Math.floor(DIE_GRID.length * 0.40);
+    let exposeChuck = createWaferChuck(INITIAL_DONE, 0x38bdf8);
+    let measureChuck = createWaferChuck(0, 0x34d399);
+    exposeChuck.group.position.set(2.15, 0, 0);
+    measureChuck.group.position.set(4.30, 0, 0);
+    machine.add(exposeChuck.group, measureChuck.group);
+
+    // Active 3D Die Exposure Glow Slit (fixed beneath POB nozzle at x=2.15, z=0)
+    const slitGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.95,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const waferSlit = new THREE.Mesh(new THREE.PlaneGeometry(DIE_W * 1.02, 0.036), slitGlowMat);
+    waferSlit.rotation.x = -Math.PI / 2;
+    waferSlit.position.set(2.15, 1.347, 0);
+    machine.add(waferSlit);
+
+    const waferHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowCyanTex, color: 0x7dd3fc, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85
+    }));
+    waferHalo.position.set(2.15, 1.38, 0);
+    waferHalo.scale.set(0.46, 0.24, 1);
+    machine.add(waferHalo);
+
+    // Hairline red He-Ne laser interferometer tracking beams on Chuck A
+    const ifmGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.76, 1.17, -0.25), new THREE.Vector3(1.5, 1.17, -0.25),
+      new THREE.Vector3(0.76, 1.17, 0.25), new THREE.Vector3(1.5, 1.17, 0.25),
+      new THREE.Vector3(2.15, 1.17, -1.48), new THREE.Vector3(2.15, 1.17, -0.65)
+    ]);
+    const ifmLines = new THREE.LineSegments(
+      ifmGeo,
+      new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.65 })
+    );
+    machine.add(ifmLines);
+
+    // Interferometer emitter turret post on left granite edge
+    const ifmPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.72), matFrame);
+    ifmPost.position.set(0.74, 1.12, 0);
+    machine.add(ifmPost);
+
+    // Metrology / Alignment Sensor Bridge over Chuck B (right station)
+    const metroBridge = new THREE.Group();
+    metroBridge.position.set(4.30, 0, 0);
+    machine.add(metroBridge);
+
+    for (const sz of [-1.36, 1.36]) {
+      const mLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.38, 0.18), matPanel);
+      mLeg.position.set(0, 1.62, sz);
+      mLeg.castShadow = true;
+      metroBridge.add(mLeg);
+    }
+    const mBeam = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.30, 2.92), matPanel);
+    mBeam.position.set(0, 2.26, 0);
+    mBeam.castShadow = true;
+    metroBridge.add(mBeam);
+    const mStripe = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 2.94), matCobalt);
+    mStripe.position.set(0, 2.38, 0);
+    metroBridge.add(mStripe);
+
+    const sensorHead = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 0.28, 24), matFrame);
+    sensorHead.position.set(0, 1.98, 0);
+    metroBridge.add(sensorHead);
+    const sensorRing = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 10, 24), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+    sensorRing.rotation.x = Math.PI / 2;
+    sensorRing.position.set(0, 1.85, 0);
+    metroBridge.add(sensorRing);
+
+    // Sweeping green wafer-leveling optical alignment fan
+    const alignFanMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399, transparent: true, opacity: 0.24,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const alignFan = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.51, 24, 1, true), alignFanMat);
+    alignFan.position.set(0, 1.60, 0);
+    alignFan.scale.set(1.35, 1, 0.08);
+    metroBridge.add(alignFan);
+
+    const alignLineMat = new THREE.MeshBasicMaterial({
+      color: 0x6ee7b7, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const alignLine = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.022), alignLineMat);
+    alignLine.rotation.x = -Math.PI / 2;
+    alignLine.position.set(0, 1.346, 0);
+    metroBridge.add(alignLine);
+
+    // Overhead Signal Light Tower (classic fab cleanroom status stack)
+    const tower = new THREE.Group();
+    tower.position.set(3.22, 5.50, 0.78);
+    tower.add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.26, 14), matChrome));
+    const ledColors = [0x34d399, 0x38bdf8, 0xa78bfa];
+    const towerLeds = [];
+    ledColors.forEach((col, idx) => {
+      const m = new THREE.MeshStandardMaterial({
+        color: col, emissive: col, emissiveIntensity: idx === 1 ? 1.5 : 0.6, roughness: 0.2
+      });
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.12, 18), m);
+      seg.position.y = 0.20 + idx * 0.13;
+      tower.add(seg);
+      towerLeds.push(m);
+    });
+    machine.add(tower);
+
+    // -------------------------------------------------------------------------
+    // 6. Outer Cleanroom Enclosure (Full Shell for Cutaway OFF Mode)
+    // -------------------------------------------------------------------------
+    const enclosureFront = new THREE.Group();
+
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0d1b30, roughness: 0.08, metalness: 0.1,
+      transparent: true, opacity: 0.34, clearcoat: 1.0
+    });
+
+    // Main scanner cleanroom front facade panels + tinted observation window
+    const encTop = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.92, 0.14), matPanel);
+    encTop.position.set(1.12, 5.04, 1.62);
+    enclosureFront.add(encTop);
+
+    const encBand = new THREE.Mesh(new THREE.BoxGeometry(5.14, 0.22, 0.16), matCobalt);
+    encBand.position.set(1.12, 5.36, 1.62);
+    enclosureFront.add(encBand);
+
+    const encBadge = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.75, 0.44),
+      new THREE.MeshBasicMaterial({ map: makeBadgeTexture('TWINSCAN EUV', 'NXE / EXE · 13.5 nm', '#0b43a8') })
+    );
+    encBadge.position.set(0.25, 4.94, 1.705);
+    enclosureFront.add(encBadge);
+
+    const encLeft = new THREE.Mesh(new THREE.BoxGeometry(0.86, 4.18, 0.14), matPanel);
+    encLeft.position.set(-1.0, 2.50, 1.62);
+    enclosureFront.add(encLeft);
+
+    const encRight = new THREE.Mesh(new THREE.BoxGeometry(1.88, 2.90, 0.14), matPanel);
+    encRight.position.set(4.42, 1.48, 1.62);
+    enclosureFront.add(encRight);
+
+    const encGlass = new THREE.Mesh(new THREE.PlaneGeometry(4.12, 3.65), glassMat);
+    encGlass.position.set(1.50, 2.75, 1.61);
+    enclosureFront.add(encGlass);
+
+    const encBot = new THREE.Mesh(new THREE.BoxGeometry(4.24, 0.56, 0.14), matPanel);
+    encBot.position.set(1.50, 0.68, 1.62);
+    enclosureFront.add(encBot);
+
+    // Source vessel cleanroom white shroud front
+    const srcShroudTop = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.66, 0.14), matPanel);
+    srcShroudTop.position.set(-3.02, 3.32, 1.28);
+    enclosureFront.add(srcShroudTop);
+
+    const srcShroudBand = new THREE.Mesh(new THREE.BoxGeometry(3.28, 0.18, 0.16), matCobalt);
+    srcShroudBand.position.set(-3.02, 3.55, 1.28);
+    enclosureFront.add(srcShroudBand);
+
+    const srcGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 2.18), glassMat);
+    srcGlass.position.set(-3.02, 1.92, 1.27);
+    enclosureFront.add(srcGlass);
+
+    machine.add(registerCutaway(enclosureFront, [0, 0, 1.15]));
+
+    // -------------------------------------------------------------------------
+    // Subtle 3D Projected Callout Labels
+    // -------------------------------------------------------------------------
+    const labelsRoot = document.getElementById('labels');
+    const callouts = [
+      { text: 'CO₂ Laser 10.6µm', pos: new THREE.Vector3(-4.65, 2.68, 0), cls: 'laser', views: ['overview', 'source'] },
+      { text: 'Sn Plasma 13.5nm', pos: new THREE.Vector3(-2.85, 3.85, 0), cls: 'euv', views: ['overview', 'source'] },
+      { text: 'Collector Mirror', pos: new THREE.Vector3(-3.68, 1.18, 0), cls: '', views: ['source'] },
+      { text: 'Bragg Optics (Mo/Si)', pos: new THREE.Vector3(-0.05, 4.68, 0), cls: 'euv', views: ['overview', 'optics'] },
+      { text: 'Reticle Stage 4×', pos: new THREE.Vector3(2.05, 5.56, 0), cls: 'euv', views: ['overview', 'reticle'] },
+      { text: 'Projection Optics (M1–M6)', pos: new THREE.Vector3(2.15, 3.92, 0.45), cls: 'euv', views: ['optics'] },
+      { text: 'Expose Stage A', pos: new THREE.Vector3(2.15, 0.84, 0.72), cls: '', views: ['overview', 'wafer'] },
+      { text: 'Metrology Stage B', pos: new THREE.Vector3(4.30, 2.68, 0), cls: 'metro', views: ['overview', 'wafer'] }
+    ];
+    for (const c of callouts) {
+      const el = document.createElement('div');
+      el.className = `pin ${c.cls}`;
+      el.innerHTML = `<span class="pin-tag ${c.cls}">${c.text}</span><span class="pin-stem"></span><span class="pin-dot"></span>`;
+      labelsRoot.appendChild(el);
+      c.el = el;
+    }
+
+    // -------------------------------------------------------------------------
+    // Camera Presets & Smooth Interruptible Tweening
+    // -------------------------------------------------------------------------
+    const PRESETS = {
+      overview: {
+        pos: new THREE.Vector3(0.75, 3.85, 11.9),
+        target: new THREE.Vector3(0.05, 2.52, 0.0),
+        title: 'Full Scanner Overview',
+        body: 'Extreme ultraviolet 13.5 nm light travels in ultra-high vacuum across Mo/Si Bragg mirrors to pattern 300 mm silicon wafers at 4× reduction.'
+      },
+      source: {
+        pos: new THREE.Vector3(-2.65, 2.68, 4.35),
+        target: new THREE.Vector3(-2.90, 2.15, 0.0),
+        title: 'LPP EUV Plasma Source',
+        body: 'A CO₂ 10.6 µm pre-pulse flattens falling molten tin droplets before the main pulse vaporizes them into 13.5 nm plasma gathered by an ellipsoidal collector.'
+      },
+      reticle: {
+        pos: new THREE.Vector3(1.38, 4.42, 3.05),
+        target: new THREE.Vector3(2.05, 4.88, 0.0),
+        title: 'Scanning Photomask / Reticle',
+        body: 'The reflective microchip mask accelerates along MagLev rails at 4× the speed (opposite direction) of the silicon wafer to scan circuit patterns into the slit.'
+      },
+      optics: {
+        pos: new THREE.Vector3(1.12, 3.24, 5.45),
+        target: new THREE.Vector3(1.22, 3.20, 0.0),
+        title: 'Reflective Bragg & Projection Optics',
+        body: 'Because glass absorbs EUV, 40-bilayer Mo/Si mirrors shape illumination (FFM/PFM) and demagnify the reticle image 4× through a 6-mirror high-NA barrel.'
+      },
+      wafer: {
+        pos: new THREE.Vector3(3.15, 2.86, 3.92),
+        target: new THREE.Vector3(2.96, 1.32, 0.0),
+        title: 'TWINSCAN Dual Wafer Stage',
+        body: 'Stage A steps and scans each silicon die under the EUV slit while Stage B maps 3D nanometer wafer topology in parallel before executing a rapid chuck swap.'
+      }
+    };
+
+    let activeFocus = 'overview';
+    let camTween = null;
+
+    function getResponsivePos(basePos, target) {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (activeFocus === 'overview' && aspect < 1.45) {
+        const boost = Math.min(1.55, 1.45 / Math.max(0.65, aspect));
+        return basePos.clone().sub(target).multiplyScalar(boost).add(target);
+      }
+      return basePos.clone();
+    }
+
+    function applyFocus(name, immediate = false) {
+      const preset = PRESETS[name];
+      if (!preset) return;
+      activeFocus = name;
+
+      document.querySelectorAll('[data-focus]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === name);
+      });
+      document.getElementById('noteTitle').textContent = preset.title;
+      document.getElementById('noteBody').textContent = preset.body;
+
+      const destPos = getResponsivePos(preset.pos, preset.target);
+      if (immediate) {
+        camera.position.copy(destPos);
+        controls.target.copy(preset.target);
+        controls.update();
+        camTween = null;
+      } else {
+        camTween = {
+          startPos: camera.position.clone(),
+          endPos: destPos,
+          startTarget: controls.target.clone(),
+          endTarget: preset.target.clone(),
+          t: 0,
+          dur: 0.9
+        };
+      }
+    }
+
+    controls.addEventListener('start', () => { camTween = null; });
+    applyFocus('overview', true);
+
+    // -------------------------------------------------------------------------
+    // UI State & Controls Wiring
+    // -------------------------------------------------------------------------
+    let isPlaying = true;
+    let isCutaway = true;
+    let cutawayFade = 0; // 0 = fully cut away (open), 1 = fully enclosed
+
+    const cutawayBtn = document.getElementById('cutawayBtn');
+    const playBtn = document.getElementById('playBtn');
+    const playLabel = document.getElementById('playLabel');
+    const playIcon = document.getElementById('playIcon');
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const dieReadout = document.getElementById('dieReadout');
+    const dieProg = document.getElementById('dieProg');
+    const waferNumEl = document.getElementById('waferNum');
+
+    function setCutaway(open) {
+      isCutaway = open;
+      cutawayBtn.classList.toggle('toggle-on', open);
+    }
+
+    function setPlaying(play) {
+      isPlaying = play;
+      playLabel.textContent = play ? 'Pause' : 'Play';
+      playIcon.innerHTML = play
+        ? '<rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" />'
+        : '<polygon points="6,4 20,12 6,20" />';
+      updateStatusBadge();
+    }
+
+    document.querySelectorAll('[data-focus]').forEach(btn => {
+      btn.addEventListener('click', () => applyFocus(btn.dataset.focus));
+    });
+    cutawayBtn.addEventListener('click', () => setCutaway(!isCutaway));
+    playBtn.addEventListener('click', () => setPlaying(!isPlaying));
+
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') { e.preventDefault(); setPlaying(!isPlaying); }
+      else if (e.key === 'c' || e.key === 'C') setCutaway(!isCutaway);
+      else if (e.key === '1') applyFocus('overview');
+      else if (e.key === '2') applyFocus('source');
+      else if (e.key === '3') applyFocus('reticle');
+      else if (e.key === '4') applyFocus('optics');
+      else if (e.key === '5') applyFocus('wafer');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // -------------------------------------------------------------------------
+    // Step-and-Scan & TWINSCAN Dual-Stage Swap State Machine
+    // -------------------------------------------------------------------------
+    const STEP_DUR = 0.16;
+    const SCAN_DUR = 0.52;
+    const SWAP_DUR = 2.6;
+
+    const sim = {
+      time: 0,
+      waferNumber: 1,
+      mode: 'scan', // 'step' | 'scan' | 'swap'
+      modeTimer: 0.18, // start partway through an active die exposure for crisp frame 1
+      dieIndex: INITIAL_DONE,
+      prevPos: new THREE.Vector2(2.15 - DIE_GRID[INITIAL_DONE].x, -(DIE_GRID[INITIAL_DONE].z - DIE_H * 0.5 * DIE_GRID[INITIAL_DONE].scanDir)),
+      reticleZ: 0,
+      shutter: 1.0,
+      swapStartA: new THREE.Vector2(2.15, 0),
+      swapStartB: new THREE.Vector2(4.30, 0),
+      lastHudKey: ''
+    };
+
+    function updateStatusBadge() {
+      statusPill.classList.remove('swap', 'paused');
+      if (!isPlaying) {
+        statusPill.classList.add('paused');
+        statusText.textContent = 'PAUSED';
+      } else if (sim.mode === 'swap') {
+        statusPill.classList.add('swap');
+        statusText.textContent = 'STAGE SWAP';
+      } else {
+        statusText.textContent = 'STEP & SCAN';
+      }
+    }
+
+    function updateTelemetry() {
+      const done = sim.mode === 'swap' ? DIE_GRID.length : sim.dieIndex;
+      const key = `${sim.waferNumber}-${done}-${sim.mode}`;
+      if (key === sim.lastHudKey) return;
+      sim.lastHudKey = key;
+      waferNumEl.textContent = String(sim.waferNumber).padStart(2, '0');
+      dieReadout.textContent = `${done} / ${DIE_GRID.length}`;
+      dieProg.style.width = `${(done / DIE_GRID.length) * 100}%`;
+      updateStatusBadge();
+    }
+
+    function smoothstep(t) {
+      const x = Math.max(0, Math.min(1, t));
+      return x * x * (3 - 2 * x);
+    }
+
+    const tmpVec = new THREE.Vector3();
+    const projVec = new THREE.Vector3();
+
+    function updateSimulation(dt) {
+      sim.time += dt;
+
+      // 1. Tin droplets & CO2 dual-pulse plasma cycle
+      const cycle = (sim.time % PULSE_PERIOD) / PULSE_PERIOD; // 0 = main strike!
+      const plasmaFlash = Math.exp(-cycle * 7.8);
+      const prePulse = cycle > 0.78 && cycle < 0.91
+        ? Math.sin(((cycle - 0.78) / 0.13) * Math.PI)
+        : 0;
+
+      // Drop stream velocity matched so 1 droplet hits P_PLASMA every PULSE_PERIOD
+      const spacing = DROP_SPAN / DROP_COUNT;
+      const plasmaFrac = (DROP_TOP - P_PLASMA.y) / DROP_SPAN; // fraction down stream
+      for (let i = 0; i < DROP_COUNT; i++) {
+        const u = ((i + cycle) / DROP_COUNT + plasmaFrac) % 1;
+        const y = DROP_TOP - u * DROP_SPAN;
+        const drop = droplets[i];
+        drop.position.set(P_PLASMA.x, y, 0);
+
+        const distAbove = y - P_PLASMA.y;
+        if (distAbove > 0.09) {
+          drop.material = dropMatRaw;
+          drop.scale.set(1, 1, 1);
+          drop.visible = true;
+        } else if (distAbove > 0.004) {
+          // Pre-pulse flattens tin droplet into a thin vertical pancake facing the CO2 laser
+          const flat = 1 - distAbove / 0.09;
+          drop.material = dropMatRaw;
+          drop.scale.set(1 - flat * 0.68, 1 + flat * 0.85, 1 + flat * 0.85);
+          drop.visible = true;
+        } else if (distAbove > -0.09) {
+          // Vaporized at plasma flash
+          drop.visible = false;
+        } else {
+          // Small glowing tin residue micro-droplets falling into catcher
+          drop.material = dropMatHot;
+          drop.scale.set(0.45, 0.58, 0.45);
+          drop.visible = true;
+        }
+      }
+
+      // CO2 drive laser beam flash & travelling pulse bolt
+      const co2Power = 0.14 + plasmaFlash * 0.85 + prePulse * 0.34;
+      co2BeamOuter.mat.uniforms.uIntensity.value = co2Power * 0.72;
+      co2BeamCore.mat.uniforms.uIntensity.value = co2Power * 0.95;
+      const boltT = cycle > 0.82 ? (cycle - 0.82) / 0.18 : 1.0;
+      co2PulseBolt.visible = cycle > 0.82;
+      if (co2PulseBolt.visible) {
+        co2PulseBolt.position.lerpVectors(P_LASER_IN, P_PLASMA, boltT);
+        co2PulseBolt.material.opacity = 0.95;
+      }
+
+      // Plasma sprites, expanding shock ring & radial Sn ion sparks
+      const coreS = 0.22 + plasmaFlash * 0.56 + prePulse * 0.10;
+      plasmaCoreSprite.scale.set(coreS, coreS, 1);
+      plasmaCoreSprite.material.opacity = 0.55 + plasmaFlash * 0.45;
+      const haloS = 0.58 + plasmaFlash * 0.95;
+      plasmaHaloSprite.scale.set(haloS, haloS, 1);
+      plasmaHaloSprite.material.opacity = 0.30 + plasmaFlash * 0.62;
+
+      const ringGrow = 0.45 + cycle * 4.2;
+      shockRing.scale.set(ringGrow, ringGrow, 1);
+      shockRingMat.opacity = Math.max(0, (1 - cycle * 2.1) * 0.65);
+
+      const sparkAttr = sparkGeo.attributes.position;
+      const spT = Math.min(1, cycle * 1.45);
+      const drag = 1 - Math.pow(1 - spT, 2.2);
+      for (let i = 0; i < SPARK_COUNT; i++) {
+        const v = sparkDirs[i];
+        sparkAttr.setXYZ(i, P_PLASMA.x + v.x * drag, P_PLASMA.y + v.y * drag, v.z * drag);
+      }
+      sparkAttr.needsUpdate = true;
+      sparkMat.opacity = Math.max(0, (1 - spT) * 0.9);
+
+      plasmaLight.intensity = 3.2 + plasmaFlash * 15.0;
+      collMat.emissiveIntensity = 0.18 + plasmaFlash * 0.32;
+      collectorRaysMat.opacity = 0.16 + plasmaFlash * 0.28;
+
+      // 2. Step-and-Scan Wafer Stage & 4x Counter-Scanning Reticle Stage
+      sim.modeTimer += dt;
+      let activeSlitGlow = 0;
+
+      if (sim.mode === 'step') {
+        const d = DIE_GRID[sim.dieIndex];
+        const targetX = 2.15 - d.x;
+        const startScanZ = d.z - (DIE_H * 0.5) * d.scanDir;
+        const targetZ = -startScanZ;
+        const u = smoothstep(sim.modeTimer / STEP_DUR);
+        exposeChuck.group.position.set(
+          THREE.MathUtils.lerp(sim.prevPos.x, targetX, u),
+          0,
+          THREE.MathUtils.lerp(sim.prevPos.y, targetZ, u)
+        );
+        // Reposition reticle to opposite start edge of its 4x stroke
+        const targetRetZ = -0.22 * d.scanDir;
+        sim.reticleZ = THREE.MathUtils.lerp(sim.reticleZ, targetRetZ, Math.min(1, dt * 16));
+        sim.shutter = 0.22;
+        if (sim.modeTimer >= STEP_DUR) {
+          sim.mode = 'scan';
+          sim.modeTimer = 0;
+        }
+      } else if (sim.mode === 'scan') {
+        const d = DIE_GRID[sim.dieIndex];
+        const p = Math.min(1, sim.modeTimer / SCAN_DUR);
+        const scanZ = d.z + (p - 0.5) * DIE_H * d.scanDir;
+        const cx = 2.15 - d.x;
+        const cz = -scanZ;
+        exposeChuck.group.position.set(cx, 0, cz);
+        // Reticle counter-scans 4x faster in opposite direction along Z
+        sim.reticleZ = (p - 0.5) * 0.44 * d.scanDir;
+        sim.shutter = 1.0;
+        activeSlitGlow = 0.85 + 0.15 * plasmaFlash;
+        exposeChuck.surface.updateDie(sim.dieIndex, p, activeSlitGlow);
+
+        if (sim.modeTimer >= SCAN_DUR) {
+          exposeChuck.surface.updateDie(sim.dieIndex, 1.0, 0);
+          sim.prevPos.set(cx, cz);
+          sim.dieIndex++;
+          sim.modeTimer = 0;
+          if (sim.dieIndex >= DIE_GRID.length) {
+            sim.mode = 'swap';
+            sim.swapStartA.set(exposeChuck.group.position.x, exposeChuck.group.position.z);
+            sim.swapStartB.set(measureChuck.group.position.x, measureChuck.group.position.z);
+          } else {
+            sim.mode = 'step';
+          }
+          updateTelemetry();
+        }
+      } else if (sim.mode === 'swap') {
+        const u = smoothstep(sim.modeTimer / SWAP_DUR);
+        const arc = Math.sin(u * Math.PI) * 0.90;
+        // Exposed Chuck A arcs forward (+Z) toward metrology station; fresh Chuck B arcs rear (-Z) under lens
+        exposeChuck.group.position.set(
+          THREE.MathUtils.lerp(sim.swapStartA.x, 4.30, u),
+          0,
+          THREE.MathUtils.lerp(sim.swapStartA.y, 0, u) + arc
+        );
+        measureChuck.group.position.set(
+          THREE.MathUtils.lerp(sim.swapStartB.x, 2.15, u),
+          0,
+          THREE.MathUtils.lerp(sim.swapStartB.y, 0, u) - arc
+        );
+        sim.reticleZ = THREE.MathUtils.lerp(sim.reticleZ, 0, Math.min(1, dt * 5));
+        sim.shutter = 0.08;
+
+        if (sim.modeTimer >= SWAP_DUR) {
+          // Swap logical chucks & prepare unloaded/fresh wafer on metrology side
+          const tmp = exposeChuck;
+          exposeChuck = measureChuck;
+          measureChuck = tmp;
+          exposeChuck.trimMat.color.setHex(0x38bdf8);
+          measureChuck.trimMat.color.setHex(0x34d399);
+          exposeChuck.surface.reset(0);
+          sim.waferNumber++;
+          sim.dieIndex = 0;
+          sim.mode = 'step';
+          sim.modeTimer = 0;
+          sim.prevPos.set(exposeChuck.group.position.x, exposeChuck.group.position.z);
+          updateTelemetry();
+        }
+      }
+
+      reticleStage.position.z = sim.reticleZ;
+
+      // Clear finished wafer partway through metrology hold so next swap clearly brings raw silicon
+      if (sim.mode !== 'swap') {
+        const sweepZ = Math.sin(sim.time * 1.9) * 0.44;
+        const sweepX = Math.cos(sim.time * 0.65) * 0.14;
+        measureChuck.group.position.set(4.30 + sweepX, 0, sweepZ * 0.25);
+        alignFan.position.z = sweepZ;
+        alignLine.position.z = sweepZ;
+        const halfChord = Math.sqrt(Math.max(0.05, WAFER_RADIUS * WAFER_RADIUS - sweepZ * sweepZ));
+        alignLine.scale.x = (halfChord * 1.92) / 0.84;
+        alignFan.visible = true;
+        alignLine.visible = true;
+        metroLight.intensity = 1.9 + 0.4 * Math.sin(sim.time * 6.0);
+        if (sim.waferNumber > 1 && sim.dieIndex === 6 && measureChuck.surface.states[0] > 0.5) {
+          measureChuck.surface.reset(0);
+        }
+      } else {
+        alignFan.visible = false;
+        alignLine.visible = false;
+        metroLight.intensity = 0.4;
+      }
+
+      // Update laser interferometer hairline beams tracking Expose Chuck mirror block
+      const exX = exposeChuck.group.position.x;
+      const exZ = exposeChuck.group.position.z;
+      const ifmAttr = ifmGeo.attributes.position;
+      const showIfm = sim.mode !== 'swap';
+      ifmLines.visible = showIfm;
+      if (showIfm) {
+        ifmAttr.setXYZ(1, exX - 0.65, 1.17, exZ - 0.22);
+        ifmAttr.setXYZ(0, 0.78, 1.17, exZ - 0.22);
+        ifmAttr.setXYZ(3, exX - 0.65, 1.17, exZ + 0.22);
+        ifmAttr.setXYZ(2, 0.78, 1.17, exZ + 0.22);
+        ifmAttr.setXYZ(4, exX, 1.17, -1.48);
+        ifmAttr.setXYZ(5, exX, 1.17, exZ - 0.65);
+        ifmAttr.needsUpdate = true;
+      }
+
+      // 3. Modulate EUV Beams, Slits & Photon Packets
+      const euvPulse = 0.78 + 0.34 * plasmaFlash;
+      for (const b of beamMaterials) {
+        b.mat.uniforms.uTime.value = sim.time;
+      }
+      for (const b of euvBeams) {
+        b.mat.uniforms.uIntensity.value = b.baseIntensity * euvPulse;
+      }
+      for (const b of pobBeams) {
+        b.mat.uniforms.uIntensity.value = b.baseIntensity * euvPulse * (0.28 + 0.72 * sim.shutter);
+      }
+
+      reticleSlitMat.opacity = (0.35 + 0.60 * sim.shutter) * (0.82 + 0.18 * plasmaFlash);
+      slitGlowMat.opacity = activeSlitGlow;
+      waferSlit.visible = activeSlitGlow > 0.02;
+      waferHalo.visible = activeSlitGlow > 0.02;
+      waferHalo.material.opacity = activeSlitGlow * 0.82;
+      const haloScale = 0.42 + plasmaFlash * 0.14;
+      waferHalo.scale.set(haloScale, haloScale * 0.52, 1);
+      exposeLight.intensity = activeSlitGlow * (4.6 + plasmaFlash * 3.8);
+
+      // Signal tower subtle pulse
+      towerLeds[0].emissiveIntensity = sim.mode === 'swap' ? 0.2 : 1.1;
+      towerLeds[1].emissiveIntensity = 0.9 + 0.7 * plasmaFlash;
+      towerLeds[2].emissiveIntensity = sim.mode === 'swap' ? 1.8 : 0.35;
+
+      // Photons moving along optical path
+      for (const ph of photons) {
+        const u = (ph.offset + sim.time * 0.44) % 1;
+        sampleOpticalPath(u, tmpVec);
+        ph.sp.position.copy(tmpVec);
+        // Hide downstream photons softly when shuttered during swap
+        ph.sp.visible = sim.shutter > 0.15 || u < 0.42;
+      }
+    }
+
+    function updateCutaway(dt) {
+      const target = isCutaway ? 0 : 1;
+      cutawayFade = THREE.MathUtils.lerp(cutawayFade, target, Math.min(1, dt * 7.5));
+      if (Math.abs(cutawayFade - target) < 0.002) cutawayFade = target;
+
+      const eased = smoothstep(cutawayFade);
+      for (const part of cutawayParts) {
+        part.obj.visible = eased > 0.01;
+        if (!part.obj.visible) continue;
+        const slide = 1 - eased;
+        part.obj.position.copy(part.basePos).addScaledVector(part.offset, slide);
+        for (const entry of part.mats) {
+          entry.mat.opacity = entry.baseOpacity * eased;
+          entry.mat.depthWrite = eased > 0.92 && entry.baseOpacity > 0.9;
+        }
+      }
+    }
+
+    function updateLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (const c of callouts) {
+        const showForView = c.views.includes(activeFocus) && (isCutaway || activeFocus === 'overview');
+        if (!showForView) {
+          c.el.style.opacity = '0';
+          continue;
+        }
+        projVec.copy(c.pos).project(camera);
+        const onScreen = projVec.z > -1 && projVec.z < 1 &&
+          projVec.x > -0.92 && projVec.x < 0.92 &&
+          projVec.y > -0.82 && projVec.y < 0.84;
+        if (!onScreen) {
+          c.el.style.opacity = '0';
+          continue;
+        }
+        const sx = (projVec.x * 0.5 + 0.5) * w;
+        const sy = (-projVec.y * 0.5 + 0.5) * h;
+        c.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`;
+        c.el.style.opacity = isCutaway ? '0.92' : '0.45';
+      }
+    }
+
+    // Initialize frame 1 cleanly
+    updateTelemetry();
+    updateSimulation(0.016);
+    updateCutaway(1.0);
+
+    // -------------------------------------------------------------------------
+    // Main Render Loop
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (isPlaying) {
+        updateSimulation(dt);
+      }
+      updateCutaway(dt);
+
+      if (camTween) {
+        camTween.t += dt / camTween.dur;
+        const u = 1 - Math.pow(1 - Math.min(1, camTween.t), 3);
+        camera.position.lerpVectors(camTween.startPos, camTween.endPos, u);
+        controls.target.lerpVectors(camTween.startTarget, camTween.endTarget, u);
+        if (camTween.t >= 1) camTween = null;
+      }
+
+      controls.update();
+      updateLabels();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

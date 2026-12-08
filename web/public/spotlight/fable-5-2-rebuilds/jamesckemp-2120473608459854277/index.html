@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESCAPE 2 — The Meridian Sanctum</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fullscreen WebGL2 3D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Subtle UV Mode Border Vignette Indicator -->
+  <div id="uv-vignette" class="hidden"></div>
+
+  <!-- Dynamic Center Reticle & Interact Prompt -->
+  <div id="reticle-wrap" class="hidden">
+    <div id="reticle"></div>
+    <div id="interact-prompt" class="hidden">
+      <div id="interact-label"></div>
+      <div id="interact-action"></div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <header id="hud-top" class="hidden">
+    <div class="hud-left">
+      <div class="chapter-badge" id="hud-chapter">CHAPTER I</div>
+      <div class="chapter-meta">
+        <div id="hud-title">The Horologist's Study</div>
+        <div id="hud-timer">00:00</div>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn active" id="btn-flashlight" title="Toggle Flashlight [F]">🔦 Light [F]</button>
+      <button class="hud-btn locked" id="btn-uv" title="Toggle 365nm UV Blacklight [U]">🟣 UV [U]</button>
+      <button class="hud-btn" id="btn-journal" title="Open Clues Journal [J]">📖 Journal [J]</button>
+      <button class="hud-btn" id="btn-hint" title="Request Progressive Hint [H]">💡 Hint [H]</button>
+      <button class="hud-btn" id="btn-menu" title="Menu / Chapters / Settings [ESC]">☰ Menu</button>
+    </div>
+  </header>
+
+  <!-- Bottom Inventory Hotbar & Controls Legend -->
+  <footer id="hud-bottom" class="hidden">
+    <div class="inventory-bar" id="inventory-bar"></div>
+    <div class="controls-strip">
+      <span><b>WASD</b> Move</span>
+      <span><b>Drag / Click</b> Look &amp; Interact</span>
+      <span><b>C</b> Crouch</span>
+      <span><b>F</b> Torch</span>
+      <span><b>U</b> UV 365nm</span>
+      <span><b>J</b> Journal</span>
+      <span><b>H</b> Hint</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Chapter Intro Banner Overlay -->
+  <div id="chapter-banner" class="hidden">
+    <div class="banner-eyebrow" id="banner-eyebrow">CHAPTER I</div>
+    <h2 id="banner-title">The Horologist's Study</h2>
+    <p id="banner-sub"></p>
+  </div>
+
+  <!-- Diegetic Close-Up Puzzle Inspection Modal -->
+  <div id="puzzle-modal" class="modal-backdrop hidden">
+    <div class="puzzle-card">
+      <div class="puzzle-header">
+        <div>
+          <h3 id="puzzle-title">Mechanism</h3>
+          <div id="puzzle-subtitle"></div>
+        </div>
+        <div class="puzzle-header-actions">
+          <button class="btn-uv-pill hidden" id="puzzle-uv-toggle">UV 365nm: OFF</button>
+          <button class="btn-close-x" id="puzzle-close-btn" title="Close [ESC]">✕</button>
+        </div>
+      </div>
+      <div class="puzzle-body" id="puzzle-body"></div>
+    </div>
+  </div>
+
+  <!-- Journal / Clues Modal -->
+  <div id="journal-modal" class="modal-backdrop hidden">
+    <div class="puzzle-card wide">
+      <div class="puzzle-header">
+        <div>
+          <h3>Investigation Journal &amp; Discovered Clues</h3>
+          <div>Automatically logs notes, UV phosphor readings, and observations</div>
+        </div>
+        <button class="btn-close-x" id="journal-close-btn">✕</button>
+      </div>
+      <div class="puzzle-body" id="journal-body"></div>
+    </div>
+  </div>
+
+  <!-- Title / Pause / Chapters / Settings Screen -->
+  <div id="menu-overlay">
+    <div class="menu-panel">
+      <div class="menu-crest">✦ THE MERIDIAN SANCTUM ✦</div>
+      <h1 class="game-logo">ESCAPE <span>2</span></h1>
+      <p class="menu-tagline">First-Person WebGL2 PBR Escape Room · Real-Time Shadows, 365nm UV Blacklight, Raytraced Lasers &amp; 4 Interconnected Chambers</p>
+
+      <div id="menu-main-view">
+        <div class="menu-btn-stack">
+          <button class="btn-primary-hero hidden" id="btn-resume-play">Resume Current Chamber</button>
+          <button class="btn-primary-hero" id="btn-start-new">Begin Expedition (Chapter I)</button>
+          <div class="menu-row-2">
+            <button class="btn-glass" id="btn-open-chapters">Chapters (1–4)</button>
+            <button class="btn-glass" id="btn-open-settings">Graphics &amp; Audio</button>
+          </div>
+        </div>
+        <div class="menu-foot-note">
+          Tip: Click anywhere in-world to lock mouse look, or click-and-drag freely. Press <b>ESC</b> anytime for Menu.
+        </div>
+      </div>
+
+      <!-- Chapters View -->
+      <div id="menu-chapters-view" class="hidden">
+        <div class="subview-head">
+          <h4>Select Chamber</h4>
+          <label class="explorer-toggle">
+            <input type="checkbox" id="toggle-explorer-mode">
+            <span>Unlock All 4 Chapters (Explorer Mode)</span>
+          </label>
+        </div>
+        <div class="chapters-grid" id="chapters-grid"></div>
+        <button class="btn-glass" id="btn-back-from-chapters" style="margin-top:14px;width:100%;">← Back</button>
+      </div>
+
+      <!-- Settings View -->
+      <div id="menu-settings-view" class="hidden">
+        <h4>Graphics, Audio &amp; Controls</h4>
+        <div class="settings-grid">
+          <label>Graphics Quality
+            <select id="set-quality">
+              <option value="performance">Performance (Fast, No Shadow Pass)</option>
+              <option value="high" selected>High (PCF Soft Shadows + Bloom)</option>
+              <option value="ultra">Ultra (Full Retina DPR + Soft Shadows)</option>
+            </select>
+          </label>
+          <label>Field of View (<span id="lbl-fov">66°</span>)
+            <input type="range" id="set-fov" min="55" max="88" value="66">
+          </label>
+          <label>Mouse Sensitivity (<span id="lbl-sens">1.0×</span>)
+            <input type="range" id="set-sens" min="0.4" max="2.2" step="0.1" value="1.0">
+          </label>
+          <label>Master Audio Volume (<span id="lbl-vol">65%</span>)
+            <input type="range" id="set-vol" min="0" max="1" step="0.05" value="0.65">
+          </label>
+          <label class="check-row"><input type="checkbox" id="set-mute"> Mute All Audio</label>
+          <label class="check-row"><input type="checkbox" id="set-invert"> Invert Y-Axis Look</label>
+        </div>
+        <button class="btn-glass" id="btn-back-from-settings" style="margin-top:16px;width:100%;">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Escape Finale Screen -->
+  <div id="victory-overlay" class="modal-backdrop hidden">
+    <div class="menu-panel victory-panel">
+      <div class="menu-crest">☀ SURFACE DAYLIGHT REACHED ☀</div>
+      <h1 class="game-logo">ESCAPED</h1>
+      <p class="menu-tagline">You conquered all four chambers of Dr. Alistair Vance's Meridian Sanctum and emerged into the morning light.</p>
+      <div class="victory-stats" id="victory-stats"></div>
+      <div class="menu-btn-stack" style="margin-top:20px;">
+        <button class="btn-primary-hero" id="btn-victory-replay">New Speedrun (Chapter I)</button>
+        <button class="btn-glass" id="btn-victory-chapters">Replay Any Chamber</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL2 Error Fallback -->
+  <div id="webgl-error" class="hidden">
+    <h2>WebGL2 Required</h2>
+    <p id="webgl-error-msg">Your browser could not initialize a WebGL2 context.</p>
+  </div>
+
+  <!-- Ordered Classic Scripts (works over BOTH file:// and http:// with zero build step!) -->
+  <script src="src/engine/math.js"></script>
+  <script src="src/engine/mesh.js"></script>
+  <script src="src/engine/shaders.js"></script>
+  <script src="src/engine/textures.js"></script>
+  <script src="src/engine/renderer.js"></script>
+  <script src="src/engine/audio.js"></script>
+  <script src="src/game/state.js"></script>
+  <script src="src/game/controller.js"></script>
+  <script src="src/puzzles/puzzleUI.js"></script>
+  <script src="src/puzzles/level1Puzzles.js"></script>
+  <script src="src/levels/level1.js"></script>
+  <script src="src/puzzles/level2Puzzles.js"></script>
+  <script src="src/levels/level2.js"></script>
+  <script src="src/puzzles/level3Puzzles.js"></script>
+  <script src="src/levels/level3.js"></script>
+  <script src="src/puzzles/level4Puzzles.js"></script>
+  <script src="src/levels/level4.js"></script>
+  <script src="src/game/main.js"></script>
+</body>
+</html>

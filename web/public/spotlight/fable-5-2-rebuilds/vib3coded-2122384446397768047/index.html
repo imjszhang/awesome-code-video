@@ -1,0 +1,3262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Purin Lab — Soft-Body Jelly Physics Playground</title>
+<style>
+  :root {
+    --accent: #e9395d;
+    --accent-rgb: 233, 57, 93;
+    --ink: #2b2124;
+    --ink-soft: rgba(43, 33, 36, 0.62);
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --shadow-sm: 0 4px 14px rgba(45, 28, 32, 0.08);
+    --shadow-md: 0 12px 34px rgba(45, 28, 32, 0.11);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #fbf3f2;
+    color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #stage {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #stage.grabbing {
+    cursor: grabbing;
+  }
+
+  #stage.hover-empty {
+    cursor: default;
+  }
+
+  .hud-top,
+  .hud-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    padding: 0 14px;
+  }
+
+  .hud-top {
+    top: 14px;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-bottom {
+    bottom: 14px;
+    align-items: flex-end;
+  }
+
+  .pill-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(18px) saturate(1.45);
+    -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  }
+
+  .brand {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 10px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(18px) saturate(1.45);
+    -webkit-backdrop-filter: blur(18px) saturate(1.45);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand-drop {
+    width: 19px;
+    height: 19px;
+    border-radius: 52% 48% 54% 46% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.1) 28%, rgba(var(--accent-rgb), 0.95) 68%, rgba(0, 0, 0, 0.22) 100%);
+    background-color: var(--accent);
+    box-shadow: 0 3px 9px rgba(var(--accent-rgb), 0.42), inset 0 -2px 4px rgba(255, 255, 255, 0.45);
+    transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .brand:hover .brand-drop {
+    transform: scale(1.16, 0.86);
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.85;
+    margin-left: -2px;
+    transition: color 0.35s ease;
+  }
+
+  button.btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding: 6px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  button.btn:hover {
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  button.btn:active {
+    transform: scale(0.94, 0.9);
+  }
+
+  button.btn.active {
+    background: var(--glass-strong);
+    border-color: rgba(var(--accent-rgb), 0.32);
+    box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 #fff;
+    color: var(--ink);
+  }
+
+  button.btn.toggle-on {
+    background: rgba(var(--accent-rgb), 0.14);
+    border-color: rgba(var(--accent-rgb), 0.42);
+    color: var(--accent);
+    box-shadow: 0 3px 12px rgba(var(--accent-rgb), 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  button.btn.icon-only {
+    padding: 6px 9px;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    stroke-width: 2.1;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.22), 0 1.5px 4px rgba(0, 0, 0, 0.16);
+  }
+
+  .swatch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2.5px;
+    width: 4.2px;
+    height: 2.6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    transform: rotate(-28deg);
+  }
+
+  .swatch.mix {
+    background: conic-gradient(#f04468, #f89d1c, #2cc372, #6ea032, #18a8ea, #f04468);
+  }
+
+  .dock {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 8px 12px;
+    border-radius: 26px;
+    max-width: min(1060px, calc(100vw - 24px));
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  }
+
+  .dock-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dock-group.spawn .btn {
+    background: rgba(255, 255, 255, 0.56);
+    border-color: rgba(43, 33, 36, 0.06);
+    box-shadow: 0 2px 6px rgba(45, 28, 32, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .dock-group.spawn .btn:hover {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(var(--accent-rgb), 0.28);
+    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.14), inset 0 1px 0 #fff;
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 24px;
+    background: rgba(43, 33, 36, 0.1);
+    flex-shrink: 0;
+  }
+
+  .sliders {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 4px;
+  }
+
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 102px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink-soft);
+  }
+
+  .slider-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  input[type="range"].jelly-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(
+      90deg,
+      rgba(var(--accent-rgb), 0.85) 0%,
+      rgba(var(--accent-rgb), 0.85) var(--pct, 50%),
+      rgba(43, 33, 36, 0.11) var(--pct, 50%),
+      rgba(43, 33, 36, 0.11) 100%
+    );
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  input[type="range"].jelly-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, #ffffff 0%, rgba(255, 255, 255, 0.35) 26%, var(--accent) 72%);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 7px rgba(var(--accent-rgb), 0.42), 0 1px 2px rgba(0, 0, 0, 0.14);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  input[type="range"].jelly-range:hover::-webkit-slider-thumb,
+  input[type="range"].jelly-range:active::-webkit-slider-thumb {
+    transform: scale(1.22, 1.1);
+  }
+
+  input[type="range"].jelly-range::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, #ffffff 0%, rgba(255, 255, 255, 0.35) 26%, var(--accent) 72%);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 7px rgba(var(--accent-rgb), 0.42), 0 1px 2px rgba(0, 0, 0, 0.14);
+  }
+
+  .hint {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    pointer-events: none;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+
+  .hint.hidden {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  .sfx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(43, 33, 36, 0.24);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn.toggle-on .sfx-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.75);
+  }
+
+  @media (max-width: 900px) {
+    .hud-top { top: 10px; gap: 6px; }
+    .hud-bottom { bottom: 10px; }
+    .dock { border-radius: 20px; padding: 7px 9px; gap: 6px 8px; }
+    .dock-sep { display: none; }
+    .sliders { width: 100%; justify-content: space-between; gap: 10px; padding-top: 2px; }
+    .slider-wrap { flex: 1; min-width: 82px; }
+    button.btn { font-size: 11.5px; padding: 5px 9px; gap: 5px; }
+    .brand { padding: 6px 11px 6px 8px; font-size: 12.5px; }
+    .hint { top: 104px; font-size: 10.5px; }
+  }
+
+  @media (max-width: 560px) {
+    .flavor-label { display: none; }
+    .swatch { width: 15px; height: 15px; }
+    button.btn.flavor-btn { padding: 5px 6px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Interactive Soft-Body Jelly Physics Playground"></canvas>
+
+<header class="hud-top">
+  <div class="brand" id="brandBadge" title="Click to give every jelly a bounce!">
+    <span class="brand-drop"></span>
+    <span>Purin Lab</span>
+    <span class="brand-tag">XPBD</span>
+  </div>
+
+  <div class="pill-bar" id="flavorBar" role="group" aria-label="Flavor presets">
+    <button class="btn flavor-btn active" data-flavor="strawberry" title="Strawberry (1)">
+      <span class="swatch" style="background: radial-gradient(circle at 35% 30%, #ff8fa8, #e9395d 68%, #9b0f30)"></span>
+      <span class="flavor-label">Strawberry</span>
+    </button>
+    <button class="btn flavor-btn" data-flavor="mango" title="Mango (2)">
+      <span class="swatch" style="background: radial-gradient(circle at 35% 30%, #ffe66d, #f59816 68%, #b34906)"></span>
+      <span class="flavor-label">Mango</span>
+    </button>
+    <button class="btn flavor-btn" data-flavor="melon" title="Melon (3)">
+      <span class="swatch" style="background: radial-gradient(circle at 35% 30%, #a5f3b0, #28be6d 68%, #0e6f3d)"></span>
+      <span class="flavor-label">Melon</span>
+    </button>
+    <button class="btn flavor-btn" data-flavor="matcha" title="Matcha (4)">
+      <span class="swatch" style="background: radial-gradient(circle at 35% 30%, #bedc7a, #63962e 68%, #294c12)"></span>
+      <span class="flavor-label">Matcha</span>
+    </button>
+    <button class="btn flavor-btn" data-flavor="soda" title="Soda (5)">
+      <span class="swatch" style="background: radial-gradient(circle at 35% 30%, #9ef0ff, #14a5e8 68%, #085496)"></span>
+      <span class="flavor-label">Soda</span>
+    </button>
+    <button class="btn flavor-btn" data-flavor="mix" title="Mix all flavors (6)">
+      <span class="swatch mix"></span>
+      <span class="flavor-label">Mix</span>
+    </button>
+  </div>
+
+  <div class="pill-bar" role="group" aria-label="Utilities">
+    <button class="btn" id="btnSfx" title="Toggle squish sound effects (M)" aria-pressed="false">
+      <svg id="iconSfx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <span>SFX</span>
+      <span class="sfx-dot"></span>
+    </button>
+    <button class="btn icon-only" id="btnClear" title="Clear stage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        <path d="M10 11v6"></path>
+        <path d="M14 11v6"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="hint" id="hint">Poke, drag, or fling &middot; Double-click space to spawn &middot; Space to jiggle</div>
+
+<footer class="hud-bottom">
+  <div class="dock" id="controlDock">
+    <div class="dock-group spawn" role="group" aria-label="Spawn jelly shapes">
+      <button class="btn" id="btnCube" title="Spawn Cube (C)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="5"></rect>
+          <path d="M8.5 8.5h3" opacity="0.7"></path>
+        </svg>
+        <span>Cube</span>
+      </button>
+      <button class="btn" id="btnDome" title="Spawn Dome (D)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 18.5h16c0-4.2-1.8-12.5-8-12.5S4 14.3 4 18.5Z"></path>
+          <path d="M8 10.5c1.5 1 2.7 0.2 4 0.8s2.5-0.1 4-0.8" opacity="0.65"></path>
+        </svg>
+      <span>Dome</span>
+      </button>
+      <button class="btn" id="btnStack" title="Spawn Pudding Stack (P)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5.2" r="2.2"></circle>
+          <path d="M7.2 13h9.6c-.4-2.8-1.8-5.2-4.8-5.2S7.6 10.2 7.2 13Z"></path>
+          <path d="M4 19.5h16c-.4-3.3-2.2-6.5-8-6.5s-7.6 3.2-8 6.5Z"></path>
+        </svg>
+        <span>Pudding Stack</span>
+      </button>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <div class="dock-group" role="group" aria-label="Physics modes">
+      <button class="btn" id="btnBounce" title="Toggle trampoline floor bounce (B)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16"></path>
+          <path d="M6 12l6 5 6-5"></path>
+          <path d="M12 4v11"></path>
+        </svg>
+        <span>Floor Bounce</span>
+      </button>
+      <button class="btn" id="btnZeroG" title="Toggle Zero-G float mode (Z)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)"></ellipse>
+        </svg>
+        <span>Zero-G</span>
+      </button>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <div class="sliders">
+      <label class="slider-wrap">
+        <span class="slider-head"><span>Stiffness</span><span class="slider-val" id="valStiffness">52%</span></span>
+        <input class="jelly-range" id="rngStiffness" type="range" min="0.10" max="1.00" step="0.01" value="0.52">
+      </label>
+      <label class="slider-wrap">
+        <span class="slider-head"><span>Damping</span><span class="slider-val" id="valDamping">24%</span></span>
+        <input class="jelly-range" id="rngDamping" type="range" min="0.00" max="1.00" step="0.01" value="0.24">
+      </label>
+      <label class="slider-wrap">
+        <span class="slider-head"><span>Gravity</span><span class="slider-val" id="valGravity">1.0g</span></span>
+        <input class="jelly-range" id="rngGravity" type="range" min="0.0" max="2.0" step="0.05" value="1.0">
+      </label>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Flavors & Color Utilities -------------------------------------------
+  const FLAVOR_KEYS = ['strawberry', 'mango', 'melon', 'matcha', 'soda'];
+  const FLAVORS = {
+    strawberry: {
+      accent: '#e9395d',
+      accentRgb: [233, 57, 93],
+      top: [255, 134, 160],
+      mid: [236, 46, 86],
+      deep: [148, 12, 46],
+      sss: [255, 178, 138],
+      caustic: [255, 68, 108],
+      glaze: [122, 8, 36],
+      bgTop: [255, 246, 245],
+      bgBot: [246, 229, 228],
+      tableTop: [253, 243, 241],
+      tableBot: [238, 219, 218],
+      milky: 0.14,
+      pitch: 1.04,
+      type: 'strawberry'
+    },
+    mango: {
+      accent: '#e8870c',
+      accentRgb: [232, 135, 12],
+      top: [255, 232, 104],
+      mid: [250, 152, 22],
+      deep: [174, 68, 6],
+      sss: [255, 244, 138],
+      caustic: [255, 172, 24],
+      glaze: [126, 42, 8],
+      bgTop: [255, 250, 240],
+      bgBot: [247, 236, 214],
+      tableTop: [254, 247, 234],
+      tableBot: [240, 225, 198],
+      milky: 0.24,
+      pitch: 0.94,
+      type: 'mango'
+    },
+    melon: {
+      accent: '#22a65f',
+      accentRgb: [34, 166, 95],
+      top: [158, 246, 168],
+      mid: [40, 196, 112],
+      deep: [12, 106, 58],
+      sss: [206, 255, 142],
+      caustic: [58, 224, 126],
+      glaze: [12, 92, 50],
+      bgTop: [244, 253, 246],
+      bgBot: [224, 242, 229],
+      tableTop: [240, 251, 243],
+      tableBot: [215, 236, 221],
+      milky: 0.12,
+      pitch: 1.08,
+      type: 'melon'
+    },
+    matcha: {
+      accent: '#5b8c28',
+      accentRgb: [91, 140, 40],
+      top: [176, 214, 108],
+      mid: [96, 148, 46],
+      deep: [38, 72, 16],
+      sss: [224, 242, 144],
+      caustic: [132, 186, 62],
+      glaze: [64, 30, 12],
+      bgTop: [248, 249, 242],
+      bgBot: [232, 235, 218],
+      tableTop: [245, 246, 237],
+      tableBot: [224, 227, 209],
+      milky: 0.34,
+      pitch: 0.88,
+      type: 'matcha'
+    },
+    soda: {
+      accent: '#0c96d6',
+      accentRgb: [12, 150, 214],
+      top: [148, 240, 255],
+      mid: [20, 168, 236],
+      deep: [8, 82, 148],
+      sss: [182, 254, 255],
+      caustic: [30, 200, 255],
+      glaze: [10, 68, 140],
+      bgTop: [243, 250, 255],
+      bgBot: [220, 238, 249],
+      tableTop: [239, 248, 254],
+      tableBot: [212, 231, 245],
+      milky: 0.06,
+      pitch: 1.16,
+      type: 'soda'
+    }
+  };
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const cloneRgb = (c) => [c[0], c[1], c[2]];
+  const shiftRgb = (c, shift) => {
+    if (shift >= 0) {
+      return [
+        lerp(c[0], 255, shift),
+        lerp(c[1], 252, shift),
+        lerp(c[2], 246, shift)
+      ];
+    }
+    const k = 1 + shift;
+    return [c[0] * k, c[1] * k, c[2] * k];
+  };
+  const lerpRgbInto = (dst, src, t) => {
+    dst[0] += (src[0] - dst[0]) * t;
+    dst[1] += (src[1] - dst[1]) * t;
+    dst[2] += (src[2] - dst[2]) * t;
+  };
+  const rgba = (c, a = 1) =>
+    `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+
+  // --- Procedural Web Audio Squish Synth -----------------------------------
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.noiseBuf = null;
+      this.enabled = false;
+      this.explicitMuted = false;
+      this.lastPlay = 0;
+    }
+
+    ensureContext() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        this.ctx = new AC();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.14;
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.24;
+        this.master.connect(comp);
+        comp.connect(this.ctx.destination);
+
+        const len = Math.floor(this.ctx.sampleRate * 0.25);
+        this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    unlockOnGesture() {
+      if (this.explicitMuted) return;
+      if (this.ensureContext() && !this.enabled) {
+        this.enabled = true;
+        updateSfxButton();
+      }
+    }
+
+    toggle() {
+      if (this.enabled) {
+        this.enabled = false;
+        this.explicitMuted = true;
+      } else {
+        this.explicitMuted = false;
+        if (this.ensureContext()) {
+          this.enabled = true;
+          this.playChime(1.1);
+        }
+      }
+      updateSfxButton();
+    }
+
+    canPlay(minGap = 0.042) {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return false;
+      const now = this.ctx.currentTime;
+      if (now - this.lastPlay < minGap) return false;
+      this.lastPlay = now;
+      return true;
+    }
+
+    playSquish(intensity = 0.5, sizeScale = 1, pitchMul = 1, bouncy = false) {
+      if (!this.canPlay(0.038)) return;
+      try {
+        const now = this.ctx.currentTime;
+        const amp = clamp(intensity, 0.06, 1);
+        const stiffBoost = 0.78 + state.stiffness * 0.48;
+        const base = clamp((215 / Math.max(0.55, sizeScale)) * stiffBoost * pitchMul, 95, 580);
+        const dur = bouncy ? 0.21 : 0.14 + (1 - state.damping) * 0.08;
+
+        // Rubbery resonant bloop body
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base * (1.06 + amp * 0.2), now);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.62, now + dur * 0.34);
+        osc.frequency.exponentialRampToValueAtTime(base * (bouncy ? 1.48 : 1.18), now + dur * 0.85);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.92, now + dur);
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp * 0.38, now + 0.009);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+
+        // Subtle second harmonic wobble
+        const osc2 = this.ctx.createOscillator();
+        const g2 = this.ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(base * 1.9, now);
+        osc2.frequency.exponentialRampToValueAtTime(base * 1.15, now + dur * 0.55);
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(amp * 0.07, now + 0.006);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.6);
+        osc2.connect(g2);
+        g2.connect(this.master);
+        osc2.start(now);
+        osc2.stop(now + dur * 0.65);
+
+        // Soft glossy wet noise kiss
+        if (this.noiseBuf && amp > 0.16) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 5.2;
+          bp.frequency.setValueAtTime(520 * pitchMul, now);
+          bp.frequency.exponentialRampToValueAtTime(1850 * pitchMul, now + 0.048);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.0001, now);
+          ng.gain.linearRampToValueAtTime(amp * 0.11, now + 0.007);
+          ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.058);
+          src.connect(bp);
+          bp.connect(ng);
+          ng.connect(this.master);
+          src.start(now);
+          src.stop(now + 0.065);
+        }
+      } catch (_) {}
+    }
+
+    playPoke(sizeScale = 1, pitchMul = 1, strong = false) {
+      if (!this.canPlay(0.025)) return;
+      try {
+        const now = this.ctx.currentTime;
+        const base = clamp((280 / Math.max(0.55, sizeScale)) * pitchMul, 150, 620);
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base * 0.85, now);
+        osc.frequency.exponentialRampToValueAtTime(base * (strong ? 1.65 : 1.38), now + 0.045);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.05, now + 0.12);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(strong ? 0.28 : 0.15, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      } catch (_) {}
+    }
+
+    playSpawn(tier = 0, pitchMul = 1) {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+      try {
+        const now = this.ctx.currentTime + tier * 0.055;
+        const ratios = [1, 1.25, 1.5, 1.875];
+        const f = 290 * ratios[tier % ratios.length] * pitchMul;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f * 0.72, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.18, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(f, now + 0.13);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.16, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (_) {}
+    }
+
+    playChime(pitchMul = 1) {
+      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+      try {
+        const now = this.ctx.currentTime;
+        const f = 520 * pitchMul;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.12, now + 0.09);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (_) {}
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // --- Global State & Canvas Setup -----------------------------------------
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const dockEl = document.getElementById('controlDock');
+  const hintEl = document.getElementById('hint');
+
+  const state = {
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    floorY: window.innerHeight - 96,
+    wallPad: 18,
+    stiffness: 0.52,
+    damping: 0.24,
+    gravity: 1.0,
+    savedGravity: 1.0,
+    floorBounce: false,
+    zeroG: false,
+    zeroGBlend: 0,
+    bounceBlend: 0,
+    activeFlavor: 'strawberry',
+    mixMode: false,
+    mixCursor: 0,
+    spawnSlot: 0,
+    interacted: false,
+    time: 0,
+    nextBodyId: 1
+  };
+
+  const MAX_BODIES = 14;
+  const SUBSTEPS = 10;
+  const BASE_GRAVITY = 960;
+  const LIGHT_X = -0.58;
+  const LIGHT_Y = -0.8146;
+  const RIM_X = 0.54;
+  const RIM_Y = 0.8417;
+
+  const sceneBg = {
+    bgTop: cloneRgb(FLAVORS.strawberry.bgTop),
+    bgBot: cloneRgb(FLAVORS.strawberry.bgBot),
+    tableTop: cloneRgb(FLAVORS.strawberry.tableTop),
+    tableBot: cloneRgb(FLAVORS.strawberry.tableBot),
+    caustic: cloneRgb(FLAVORS.strawberry.caustic)
+  };
+
+  let bodies = [];
+  const droplets = [];
+  const floorRings = [];
+  const tapRipples = [];
+  const motes = Array.from({ length: 28 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.8 + Math.random() * 4.2,
+    speed: 0.014 + Math.random() * 0.028,
+    drift: Math.random() * Math.PI * 2,
+    alpha: 0.16 + Math.random() * 0.34
+  }));
+
+  // Reusable spline sample buffers (zero per-frame array churn)
+  const MAX_SAMPLES = 96;
+  const sampX = new Float32Array(MAX_SAMPLES);
+  const sampY = new Float32Array(MAX_SAMPLES);
+  const normX = new Float32Array(MAX_SAMPLES);
+  const normY = new Float32Array(MAX_SAMPLES);
+  const sNormX = new Float32Array(MAX_SAMPLES);
+  const sNormY = new Float32Array(MAX_SAMPLES);
+  const insetX = new Float32Array(MAX_SAMPLES);
+  const insetY = new Float32Array(MAX_SAMPLES);
+  const dotArr = new Float32Array(MAX_SAMPLES);
+  const handleOut = new Float32Array(4);
+  const polyGradX = new Float32Array(32);
+  const polyGradY = new Float32Array(32);
+
+  function getScale() {
+    return clamp(Math.min(state.width / 1040, state.height / 680), 0.68, 1.16);
+  }
+
+  function updateLayout() {
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(state.width * state.dpr));
+    canvas.height = Math.max(1, Math.floor(state.height * state.dpr));
+
+    const dockRect = dockEl.getBoundingClientRect();
+    const dockHeight = dockRect.height || 60;
+    const margin = Math.max(24, Math.min(44, state.height * 0.048));
+    state.floorY = Math.max(180, state.height - dockHeight - margin - 14);
+    state.wallPad = state.width < 560 ? 10 : 18;
+
+    // Smoothly keep bodies inside resized arena
+    for (const b of bodies) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const n of b.nodes) {
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+      }
+      let sx = 0, sy = 0;
+      if (maxX > state.width - state.wallPad) sx = (state.width - state.wallPad) - maxX;
+      if (minX + sx < state.wallPad) sx = state.wallPad - minX;
+      if (maxY > state.floorY) sy = state.floorY - maxY;
+      if (minY + sy < state.wallPad) sy = state.wallPad - minY;
+      if (sx !== 0 || sy !== 0) {
+        for (const n of b.nodes) {
+          n.x += sx; n.px += sx;
+          n.y += sy; n.py += sy;
+        }
+      }
+    }
+  }
+
+  // --- Soft-Body XPBD Mesh Factory -----------------------------------------
+  function makeColorState(flavorKey, toneShift) {
+    const f = FLAVORS[flavorKey];
+    return {
+      top: shiftRgb(f.top, toneShift * 0.9),
+      mid: shiftRgb(f.mid, toneShift),
+      deep: shiftRgb(f.deep, toneShift * 0.6),
+      sss: shiftRgb(f.sss, toneShift * 0.5),
+      caustic: shiftRgb(f.caustic, toneShift * 0.5),
+      glaze: shiftRgb(f.glaze, toneShift * 0.35),
+      milky: clamp(f.milky + Math.max(0, toneShift) * 0.35, 0.04, 0.55)
+    };
+  }
+
+  function createJellyBody(opts) {
+    const {
+      kind, // 'cube' | 'dome' | 'pearl'
+      nx,
+      ny,
+      cx,
+      cy,
+      width,
+      height,
+      flavorKey,
+      toneShift = 0,
+      hasGlaze = false,
+      massMul = 1,
+      angle = 0
+    } = opts;
+
+    const nodes = [];
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    const invMass = 1 / Math.max(0.25, massMul);
+
+    for (let j = 0; j < ny; j++) {
+      const v = j / (ny - 1); // 0 = top, 1 = bottom
+      for (let i = 0; i < nx; i++) {
+        const u = (i / (nx - 1)) * 2 - 1; // -1 = left, 1 = right
+        let lx = 0;
+        let ly = 0;
+
+        if (kind === 'cube') {
+          const sv = v * 2 - 1;
+          // Gentle corner pillowing for juicy molded jelly block
+          const isCorner = Math.abs(u) > 0.99 && Math.abs(sv) > 0.99;
+          const shrink = isCorner ? 0.9 : 1.0;
+          const bulge = 1 + 0.035 * (1 - sv * sv) * Math.abs(u);
+          lx = u * (width * 0.5) * shrink * bulge;
+          ly = sv * (height * 0.5) * shrink;
+        } else if (kind === 'dome') {
+          // Tapered glossy Japanese purin / fruit jelly dome
+          const t = Math.pow(v, 0.82);
+          const halfW = width * 0.5 * (0.58 + 0.42 * Math.sin(t * Math.PI * 0.5));
+          const shoulderBoost = 1 + 0.06 * Math.sin(v * Math.PI);
+          lx = u * halfW * shoulderBoost;
+          const topArch = (1 - v) * (1 - v) * height * 0.16 * (1 - u * u);
+          const cornerSoft = v === 0 && Math.abs(u) > 0.99 ? height * 0.06 : 0;
+          const baseLift = v === 1 && Math.abs(u) > 0.99 ? -height * 0.035 : 0;
+          ly = (v - 0.5) * height - topArch + cornerSoft + baseLift;
+        } else {
+          // Squircle mapping for smooth round cherry / jelly pearl
+          const sv = v * 2 - 1;
+          const sx = u * Math.sqrt(Math.max(0.01, 1 - 0.48 * sv * sv));
+          const sy = sv * Math.sqrt(Math.max(0.01, 1 - 0.48 * u * u));
+          lx = sx * (width * 0.5);
+          ly = sy * (height * 0.5);
+        }
+
+        const rx = cx + lx * cosA - ly * sinA;
+        const ry = cy + lx * sinA + ly * cosA;
+        nodes.push({ x: rx, y: ry, px: rx, py: ry, vx: 0, vy: 0, invMass });
+      }
+    }
+
+    // Perimeter indices in strict clockwise order (screen coords: +x right, +y down)
+    const perim = [];
+    for (let i = 0; i < nx; i++) perim.push(i);
+    for (let j = 1; j < ny; j++) perim.push(j * nx + (nx - 1));
+    for (let i = nx - 2; i >= 0; i--) perim.push((ny - 1) * nx + i);
+    for (let j = ny - 2; j >= 1; j--) perim.push(j * nx);
+
+    // Distance constraints: structural, cross-bracing shear, and bending
+    const springs = [];
+    const seen = new Set();
+    const addSpring = (a, b, stiffMul, isDamped) => {
+      if (a === b) return;
+      const key = a < b ? (a << 8) | b : (b << 8) | a;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const na = nodes[a];
+      const nb = nodes[b];
+      const rest = Math.hypot(nb.x - na.x, nb.y - na.y);
+      if (rest < 1e-3) return;
+      springs.push({ a, b, rest, stiffMul, isDamped });
+    };
+
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const id = j * nx + i;
+        if (i + 1 < nx) addSpring(id, id + 1, 1.0, true);
+        if (j + 1 < ny) addSpring(id, id + nx, 1.0, true);
+        if (i + 1 < nx && j + 1 < ny) {
+          addSpring(id, id + nx + 1, 0.88, true);
+          addSpring(id + 1, id + nx, 0.88, true);
+        }
+        if (i + 2 < nx) addSpring(id, id + 2, 0.42, false);
+        if (j + 2 < ny) addSpring(id, id + nx * 2, 0.42, false);
+      }
+    }
+    // Perimeter 2-hop bending braces for extra plump corners
+    for (let k = 0; k < perim.length; k++) {
+      addSpring(perim[k], perim[(k + 2) % perim.length], 0.36, false);
+    }
+
+    // Quad triangles (all 4 overlapping triangles per quad = isotropic anti-inversion)
+    const tris = [];
+    const addTri = (a, b, c) => {
+      const na = nodes[a], nb = nodes[b], nc = nodes[c];
+      const area = 0.5 * ((nb.x - na.x) * (nc.y - na.y) - (nb.y - na.y) * (nc.x - na.x));
+      if (area > 1e-2) tris.push({ a, b, c, rest: area });
+    };
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        const tl = j * nx + i;
+        const tr = tl + 1;
+        const br = tl + nx + 1;
+        const bl = tl + nx;
+        addTri(tl, tr, br);
+        addTri(tl, br, bl);
+        addTri(tl, tr, bl);
+        addTri(tr, br, bl);
+      }
+    }
+
+    // Rest signed area of perimeter polygon
+    let restArea = 0;
+    for (let k = 0; k < perim.length; k++) {
+      const p0 = nodes[perim[k]];
+      const p1 = nodes[perim[(k + 1) % perim.length]];
+      restArea += p0.x * p1.y - p1.x * p0.y;
+    }
+    restArea = Math.max(10, restArea * 0.5);
+
+    // Suspended barycentric micro-bubbles & flavor-authentic inclusions
+    const inclusions = [];
+    const baseTris = Math.max(1, (nx - 1) * (ny - 1) * 2);
+    const incCount = kind === 'pearl' ? 8 : Math.round(clamp((width * height) / 720, 16, 34));
+    for (let k = 0; k < incCount; k++) {
+      const quadIdx = Math.floor(Math.random() * (nx - 1) * (ny - 1));
+      const triIdx = quadIdx * 4 + (Math.random() < 0.5 ? 0 : 1);
+      if (triIdx >= tris.length) continue;
+      let r1 = Math.random();
+      let r2 = Math.random();
+      if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+      // Pull slightly away from extreme triangle vertices
+      const u = 0.14 + 0.72 * (1 - r1 - r2);
+      const v = 0.14 + 0.72 * r1;
+      const w = 1 - u - v;
+      inclusions.push({
+        triIdx,
+        u, v, w,
+        r: (0.9 + Math.pow(Math.random(), 1.9) * 3.1) * (kind === 'pearl' ? 0.65 : 1),
+        seed: Math.random() * Math.PI * 2,
+        isSpark: k % 3 === 0,
+        alpha: 0.28 + Math.random() * 0.45
+      });
+    }
+
+    const refRadius = Math.sqrt(restArea / Math.PI);
+    const body = {
+      id: state.nextBodyId++,
+      kind,
+      nx,
+      ny,
+      nodes,
+      perim,
+      springs,
+      tris,
+      restArea,
+      refRadius,
+      sizeScale: clamp(refRadius / 62, 0.46, 1.55),
+      flavorKey,
+      toneShift,
+      cur: makeColorState(flavorKey, toneShift),
+      tgt: makeColorState(flavorKey, toneShift),
+      hasGlaze,
+      dripSeed: Math.random() * Math.PI * 2,
+      dripLobes: kind === 'dome' ? (4 + Math.floor(Math.random() * 2)) : 3,
+      inclusions,
+      minX: 0, maxX: 0, minY: 0, maxY: 0,
+      cx, cy,
+      strain: 0,
+      lastSfxTime: -1,
+      spawnPop: 0.72,
+      dying: false,
+      life: 1,
+      pokeGlow: 0,
+      pokeX: cx,
+      pokeY: cy
+    };
+    computeBounds(body);
+    return body;
+  }
+
+  function computeBounds(b) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    let sx = 0, sy = 0;
+    const ns = b.nodes;
+    for (let i = 0; i < ns.length; i++) {
+      const n = ns[i];
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+      sx += n.x;
+      sy += n.y;
+    }
+    const inv = 1 / ns.length;
+    b.minX = minX; b.maxX = maxX;
+    b.minY = minY; b.maxY = maxY;
+    b.cx = sx * inv;
+    b.cy = sy * inv;
+  }
+
+  function translateBody(b, dx, dy) {
+    for (const n of b.nodes) {
+      n.x += dx; n.px += dx;
+      n.y += dy; n.py += dy;
+    }
+    b.minX += dx; b.maxX += dx;
+    b.minY += dy; b.maxY += dy;
+    b.cx += dx; b.cy += dy;
+  }
+
+  function setBodyFlavor(b, flavorKey, wobble = false) {
+    b.flavorKey = flavorKey;
+    b.tgt = makeColorState(flavorKey, b.toneShift);
+    if (wobble) {
+      const kick = 65 + Math.random() * 55;
+      for (const n of b.nodes) {
+        const dx = n.x - b.cx;
+        const dy = n.y - b.cy;
+        const d = Math.hypot(dx, dy) || 1;
+        n.vx += (dx / d) * kick * 0.45;
+        n.vy += (dy / d) * kick * 0.3 - (state.zeroG ? 0 : 70);
+      }
+      b.strain = Math.min(1, b.strain + 0.45);
+    }
+  }
+
+  function nextSpawnFlavor() {
+    if (!state.mixMode) return state.activeFlavor;
+    const key = FLAVOR_KEYS[state.mixCursor % FLAVOR_KEYS.length];
+    state.mixCursor++;
+    return key;
+  }
+
+  function nextSpawnX(margin = 130) {
+    const lo = Math.min(state.width * 0.5, state.wallPad + margin);
+    const hi = Math.max(state.width * 0.5, state.width - state.wallPad - margin);
+    const fracs = [0.5, 0.28, 0.72, 0.39, 0.61, 0.2, 0.8];
+    const f = fracs[state.spawnSlot % fracs.length];
+    state.spawnSlot++;
+    return lerp(lo, hi, f) + (Math.random() - 0.5) * 34;
+  }
+
+  function enforceBodyLimit(incoming = 1) {
+    let alive = bodies.filter((b) => !b.dying);
+    while (alive.length + incoming > MAX_BODIES) {
+      const victim = alive.find((b) => b !== pointer.body);
+      if (!victim) break;
+      victim.dying = true;
+      emitDroplets(victim.cx, victim.cy, victim.cur.mid, 8, 170);
+      alive = alive.filter((b) => b !== victim);
+    }
+  }
+
+  function spawnCube(x, y, flavorOverride, angleOverride, silent = false) {
+    enforceBodyLimit(1);
+    const s = getScale();
+    const size = (116 + Math.random() * 14) * s;
+    const fk = flavorOverride || nextSpawnFlavor();
+    const sx = x !== undefined ? clamp(x, state.wallPad + size * 0.6, state.width - state.wallPad - size * 0.6) : nextSpawnX(size * 0.8);
+    const sy = y !== undefined ? clamp(y, 90, state.floorY - size * 0.6) : (state.zeroG ? state.floorY * 0.46 : Math.max(125, state.floorY - size * 1.9));
+    const ang = angleOverride !== undefined ? angleOverride : (Math.random() - 0.5) * 0.26;
+    const b = createJellyBody({
+      kind: 'cube',
+      nx: 5, ny: 5,
+      cx: sx, cy: sy,
+      width: size, height: size,
+      flavorKey: fk,
+      toneShift: 0,
+      hasGlaze: false,
+      massMul: 1.05,
+      angle: ang
+    });
+    if (state.zeroG) {
+      const vx = (Math.random() - 0.5) * 90;
+      const vy = (Math.random() - 0.5) * 70;
+      for (const n of b.nodes) { n.vx = vx; n.vy = vy; }
+    }
+    bodies.push(b);
+    if (!silent) sound.playSpawn(0, FLAVORS[fk].pitch);
+    return b;
+  }
+
+  function spawnDome(x, y, flavorOverride, silent = false) {
+    enforceBodyLimit(1);
+    const s = getScale();
+    const w = (152 + Math.random() * 14) * s;
+    const h = (104 + Math.random() * 10) * s;
+    const fk = flavorOverride || nextSpawnFlavor();
+    const sx = x !== undefined ? clamp(x, state.wallPad + w * 0.58, state.width - state.wallPad - w * 0.58) : nextSpawnX(w * 0.72);
+    const sy = y !== undefined ? clamp(y, 90, state.floorY - h * 0.6) : (state.zeroG ? state.floorY * 0.5 : Math.max(125, state.floorY - h * 2.1));
+    const b = createJellyBody({
+      kind: 'dome',
+      nx: 6, ny: 5,
+      cx: sx, cy: sy,
+      width: w, height: h,
+      flavorKey: fk,
+      toneShift: 0,
+      hasGlaze: true,
+      massMul: 1.25,
+      angle: (Math.random() - 0.5) * 0.08
+    });
+    if (state.zeroG) {
+      const vx = (Math.random() - 0.5) * 80;
+      const vy = (Math.random() - 0.5) * 60;
+      for (const n of b.nodes) { n.vx = vx; n.vy = vy; }
+    }
+    bodies.push(b);
+    if (!silent) sound.playSpawn(1, FLAVORS[fk].pitch);
+    return b;
+  }
+
+  function spawnPuddingStack(x, flavorOverride, silent = false) {
+    enforceBodyLimit(3);
+    const s = getScale();
+    const w0 = 186 * s, h0 = 104 * s;
+    const w1 = 128 * s, h1 = 78 * s;
+    const d2 = 52 * s;
+    const fkBase = flavorOverride || nextSpawnFlavor();
+    const fkMid = state.mixMode && !flavorOverride ? nextSpawnFlavor() : fkBase;
+    const fkTop = state.mixMode && !flavorOverride ? nextSpawnFlavor() : fkBase;
+
+    const sx = x !== undefined ? clamp(x, state.wallPad + w0 * 0.6, state.width - state.wallPad - w0 * 0.6) : nextSpawnX(w0 * 0.68);
+    const baseBottom = state.zeroG ? state.floorY * 0.74 : state.floorY - 20 * s;
+
+    const t0 = createJellyBody({
+      kind: 'dome', nx: 6, ny: 5,
+      cx: sx, cy: baseBottom - h0 * 0.5,
+      width: w0, height: h0,
+      flavorKey: fkBase,
+      toneShift: 0,
+      hasGlaze: true,
+      massMul: 1.85
+    });
+    translateBody(t0, 0, baseBottom - t0.maxY);
+
+    const t1 = createJellyBody({
+      kind: 'dome', nx: 6, ny: 5,
+      cx: sx, cy: t0.minY - h1 * 0.5,
+      width: w1, height: h1,
+      flavorKey: fkMid,
+      toneShift: state.mixMode && !flavorOverride ? 0.04 : 0.22,
+      hasGlaze: true,
+      massMul: 1.0
+    });
+    translateBody(t1, 0, (t0.minY - 7 * s) - t1.maxY);
+
+    const t2 = createJellyBody({
+      kind: 'pearl', nx: 4, ny: 4,
+      cx: sx, cy: t1.minY - d2 * 0.5,
+      width: d2, height: d2 * 0.92,
+      flavorKey: fkTop,
+      toneShift: state.mixMode && !flavorOverride ? -0.06 : -0.14,
+      hasGlaze: false,
+      massMul: 0.48
+    });
+    translateBody(t2, 0, (t1.minY - 7 * s) - t2.maxY);
+
+    // Subtle tiny playful stagger wobble on landing
+    if (state.zeroG) {
+      for (const t of [t0, t1, t2]) {
+        const vx = (Math.random() - 0.5) * 45;
+        const vy = -18 - Math.random() * 25;
+        for (const n of t.nodes) { n.vx = vx; n.vy = vy; }
+      }
+    } else {
+      for (const n of t1.nodes) n.vx = 18;
+      for (const n of t2.nodes) n.vx = -22;
+    }
+
+    bodies.push(t0, t1, t2);
+    if (!silent) {
+      sound.playSpawn(0, FLAVORS[fkBase].pitch);
+      sound.playSpawn(1, FLAVORS[fkMid].pitch);
+      sound.playSpawn(2, FLAVORS[fkTop].pitch);
+    }
+  }
+
+  function spawnInitialShowcase() {
+    bodies = [];
+    const s = getScale();
+    const cx = state.width * 0.5;
+    const spread = Math.min(state.width * 0.29, 300 * s);
+
+    // Centerpiece glossy Strawberry 3-tier pudding stack
+    spawnPuddingStack(cx, 'strawberry', true);
+
+    if (state.width >= 520) {
+      // Left: sunny Mango jelly cube with playful tilt
+      const c = spawnCube(cx - spread, state.floorY - 195 * s, 'mango', 0.14, true);
+      for (const n of c.nodes) n.vx = 24;
+
+      // Right: sparkling Ramune Soda glazed dome
+      const d = spawnDome(cx + spread, state.floorY - 220 * s, 'soda', true);
+      for (const n of d.nodes) n.vx = -20;
+    } else {
+      spawnCube(cx - 105 * s, state.floorY - 290 * s, 'mango', 0.12, true);
+    }
+    state.spawnSlot = 1;
+  }
+
+  // --- FX Emitters ---------------------------------------------------------
+  function emitDroplets(x, y, rgb, count = 5, speed = 220) {
+    for (let i = 0; i < count; i++) {
+      if (droplets.length > 90) droplets.shift();
+      const ang = -Math.PI * 0.1 - Math.random() * Math.PI * 0.8 + (Math.random() - 0.5) * 0.6;
+      const spd = speed * (0.35 + Math.random() * 0.85);
+      droplets.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        r: 2.2 + Math.random() * 3.8,
+        rgb: cloneRgb(rgb),
+        life: 1,
+        decay: 1.2 + Math.random() * 0.9
+      });
+    }
+  }
+
+  function emitFloorRing(x, radius, rgb, strength = 1) {
+    if (floorRings.length > 18) floorRings.shift();
+    floorRings.push({
+      x,
+      y: state.floorY + 3,
+      r: radius * 0.45,
+      maxR: radius * (1.55 + strength * 0.7),
+      rgb: cloneRgb(rgb),
+      life: 1,
+      strength: clamp(strength, 0.3, 1.2)
+    });
+  }
+
+  function emitTapRipple(x, y, rgb, big = false) {
+    if (tapRipples.length > 16) tapRipples.shift();
+    tapRipples.push({
+      x,
+      y,
+      r: big ? 10 : 6,
+      maxR: big ? 68 : 40,
+      rgb: cloneRgb(rgb),
+      life: 1
+    });
+  }
+
+  // --- Pointer Interaction -------------------------------------------------
+  const pointer = {
+    active: false,
+    id: -1,
+    x: 0,
+    y: 0,
+    prevX: 0,
+    prevY: 0,
+    vx: 0,
+    vy: 0,
+    downX: 0,
+    downY: 0,
+    downTime: 0,
+    movedDist: 0,
+    body: null,
+    grabNodes: [],
+    hoverBody: null,
+    lastEmptyTapTime: 0,
+    lastEmptyTapX: 0,
+    lastEmptyTapY: 0,
+    altSpawn: 0
+  };
+
+  function pointInBody(x, y, b, pad = 12) {
+    if (x < b.minX - pad || x > b.maxX + pad || y < b.minY - pad || y > b.maxY + pad) return false;
+    const perim = b.perim;
+    const ns = b.nodes;
+    let inside = false;
+    let minD2 = Infinity;
+    const m = perim.length;
+    for (let k = 0; k < m; k++) {
+      const a = ns[perim[k]];
+      const c = ns[perim[(k + 1) % m]];
+      if ((a.y > y) !== (c.y > y)) {
+        const ix = ((c.x - a.x) * (y - a.y)) / (c.y - a.y) + a.x;
+        if (x < ix) inside = !inside;
+      }
+      const dx = c.x - a.x, dy = c.y - a.y;
+      const l2 = dx * dx + dy * dy || 1e-6;
+      const t = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1);
+      const px = a.x + t * dx, py = a.y + t * dy;
+      const d2 = (x - px) * (x - px) + (y - py) * (y - py);
+      if (d2 < minD2) minD2 = d2;
+    }
+    return inside || minD2 <= pad * pad;
+  }
+
+  function findBodyAt(x, y) {
+    for (let i = bodies.length - 1; i >= 0; i--) {
+      const b = bodies[i];
+      if (!b.dying && pointInBody(x, y, b, 15)) return b;
+    }
+    return null;
+  }
+
+  function dismissHint() {
+    if (!state.interacted) {
+      state.interacted = true;
+      hintEl.classList.add('hidden');
+    }
+  }
+
+  function getCanvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    sound.unlockOnGesture();
+    dismissHint();
+
+    const pos = getCanvasPos(e);
+    pointer.active = true;
+    pointer.id = e.pointerId;
+    pointer.x = pointer.prevX = pointer.downX = pos.x;
+    pointer.y = pointer.prevY = pointer.downY = pos.y;
+    pointer.vx = 0;
+    pointer.vy = 0;
+    pointer.downTime = performance.now();
+    pointer.movedDist = 0;
+
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const hit = findBodyAt(pos.x, pos.y);
+    if (hit) {
+      // Bring grabbed jelly to front
+      const idx = bodies.indexOf(hit);
+      if (idx >= 0 && idx < bodies.length - 1) {
+        bodies.splice(idx, 1);
+        bodies.push(hit);
+      }
+      pointer.body = hit;
+      pointer.grabNodes = [];
+      const sigma = Math.max(28, hit.refRadius * 0.62);
+      const inv2Sig2 = 1 / (2 * sigma * sigma);
+      for (let i = 0; i < hit.nodes.length; i++) {
+        const n = hit.nodes[i];
+        const dx = n.x - pos.x;
+        const dy = n.y - pos.y;
+        const w = Math.exp(-(dx * dx + dy * dy) * inv2Sig2);
+        if (w > 0.08) {
+          pointer.grabNodes.push({ idx: i, ox: dx, oy: dy, w });
+        }
+      }
+      if (pointer.grabNodes.length === 0) {
+        let best = 0, bestD = Infinity;
+        for (let i = 0; i < hit.nodes.length; i++) {
+          const d = Math.hypot(hit.nodes[i].x - pos.x, hit.nodes[i].y - pos.y);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        pointer.grabNodes.push({
+          idx: best,
+          ox: hit.nodes[best].x - pos.x,
+          oy: hit.nodes[best].y - pos.y,
+          w: 1
+        });
+      }
+      hit.pokeGlow = 1;
+      hit.pokeX = pos.x;
+      hit.pokeY = pos.y;
+      emitTapRipple(pos.x, pos.y, hit.cur.top, false);
+      sound.playPoke(hit.sizeScale, FLAVORS[hit.flavorKey].pitch, false);
+      canvas.classList.add('grabbing');
+      canvas.classList.remove('hover-empty');
+    } else {
+      pointer.body = null;
+      pointer.grabNodes = [];
+      // Double-tap / double-click empty space spawns a fresh jelly right there
+      const now = performance.now();
+      if (
+        now - pointer.lastEmptyTapTime < 340 &&
+        Math.hypot(pos.x - pointer.lastEmptyTapX, pos.y - pointer.lastEmptyTapY) < 38
+      ) {
+        pointer.lastEmptyTapTime = 0;
+        const b = (pointer.altSpawn++ % 2 === 0)
+          ? spawnDome(pos.x, pos.y)
+          : spawnCube(pos.x, pos.y);
+        emitTapRipple(pos.x, pos.y, b.cur.mid, true);
+      } else {
+        pointer.lastEmptyTapTime = now;
+        pointer.lastEmptyTapX = pos.x;
+        pointer.lastEmptyTapY = pos.y;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pos = getCanvasPos(e);
+    if (!pointer.active) {
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+      pointer.hoverBody = findBodyAt(pos.x, pos.y);
+      canvas.classList.toggle('hover-empty', !pointer.hoverBody);
+      return;
+    }
+    if (e.pointerId !== pointer.id) return;
+    const dx = pos.x - pointer.x;
+    const dy = pos.y - pointer.y;
+    pointer.movedDist += Math.hypot(dx, dy);
+    pointer.prevX = pointer.x;
+    pointer.prevY = pointer.y;
+    pointer.x = pos.x;
+    pointer.y = pos.y;
+  });
+
+  function releasePointer(e) {
+    if (!pointer.active) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== pointer.id) return;
+    const b = pointer.body;
+    if (b && !b.dying) {
+      const elapsed = performance.now() - pointer.downTime;
+      if (pointer.movedDist < 12 && elapsed < 270) {
+        // Juicy radial poke impulse on quick click/tap
+        const rMax = b.refRadius * 1.35;
+        for (const n of b.nodes) {
+          const dx = n.x - pointer.x;
+          const dy = n.y - pointer.y;
+          const d = Math.hypot(dx, dy);
+          if (d < rMax) {
+            const f = Math.pow(1 - d / rMax, 1.3);
+            const nx = d > 1 ? dx / d : 0;
+            const ny = d > 1 ? dy / d : -1;
+            n.vx += nx * f * 310 + (Math.random() - 0.5) * 45;
+            n.vy += ny * f * 240 - f * 290;
+          }
+        }
+        b.strain = Math.min(1, b.strain + 0.72);
+        b.pokeGlow = 1;
+        b.pokeX = pointer.x;
+        b.pokeY = pointer.y;
+        emitTapRipple(pointer.x, pointer.y, b.cur.sss, true);
+        emitDroplets(pointer.x, pointer.y, b.cur.top, 4, 190);
+        sound.playPoke(b.sizeScale, FLAVORS[b.flavorKey].pitch, true);
+      } else {
+        // Smooth elastic fling boost
+        const spd = Math.hypot(pointer.vx, pointer.vy);
+        if (spd > 60) {
+          const maxSpd = 1620;
+          const scale = spd > maxSpd ? maxSpd / spd : 1;
+          const fvx = pointer.vx * scale;
+          const fvy = pointer.vy * scale;
+          for (const g of pointer.grabNodes) {
+            const n = b.nodes[g.idx];
+            const blend = 0.25 + 0.55 * g.w;
+            n.vx = lerp(n.vx, fvx, blend);
+            n.vy = lerp(n.vy, fvy, blend);
+          }
+          if (spd > 360) {
+            sound.playSquish(clamp(spd / 1400, 0.18, 0.65), b.sizeScale, FLAVORS[b.flavorKey].pitch * 1.12, false);
+          }
+        }
+      }
+    }
+    pointer.active = false;
+    pointer.id = -1;
+    pointer.body = null;
+    pointer.grabNodes = [];
+    canvas.classList.remove('grabbing');
+  }
+
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+  window.addEventListener('blur', () => releasePointer());
+
+  // --- XPBD Soft-Body Physics Solver ---------------------------------------
+  function resolvePairCollision(A, B, h, impactTracker) {
+    const margin = 3.2;
+    if (
+      A.maxX + margin < B.minX ||
+      A.minX - margin > B.maxX ||
+      A.maxY + margin < B.minY ||
+      A.minY - margin > B.maxY
+    ) return;
+
+    projectNodesAgainstBody(A, B, margin, h, impactTracker);
+    projectNodesAgainstBody(B, A, margin, h, impactTracker);
+
+    // Subtle vertex-vertex cushion to prevent sharp corner pass-through
+    const minNodeDist = 9.0;
+    const minNodeDist2 = minNodeDist * minNodeDist;
+    const pa = A.perim, pb = B.perim;
+    const na = A.nodes, nb = B.nodes;
+    for (let i = 0; i < pa.length; i++) {
+      const p = na[pa[i]];
+      if (p.x < B.minX - minNodeDist || p.x > B.maxX + minNodeDist ||
+          p.y < B.minY - minNodeDist || p.y > B.maxY + minNodeDist) continue;
+      for (let j = 0; j < pb.length; j++) {
+        const q = nb[pb[j]];
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minNodeDist2 && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          const pen = (minNodeDist - d) * 0.35;
+          const wSum = p.invMass + q.invMass;
+          const nx = dx / d, ny = dy / d;
+          const k = pen / wSum;
+          p.x += nx * k * p.invMass;
+          p.y += ny * k * p.invMass;
+          q.x -= nx * k * q.invMass;
+          q.y -= ny * k * q.invMass;
+        }
+      }
+    }
+  }
+
+  function projectNodesAgainstBody(A, B, margin, h, impactTracker) {
+    const pa = A.perim;
+    const na = A.nodes;
+    const pb = B.perim;
+    const nb = B.nodes;
+    const mB = pb.length;
+    const m2 = margin * margin;
+
+    for (let i = 0; i < pa.length; i++) {
+      const p = na[pa[i]];
+      if (
+        p.x < B.minX - margin || p.x > B.maxX + margin ||
+        p.y < B.minY - margin || p.y > B.maxY + margin
+      ) continue;
+
+      let inside = false;
+      let bestD2 = Infinity;
+      let bestK = -1;
+      let bestT = 0;
+      let bestQx = 0, bestQy = 0;
+      let bestNx = 0, bestNy = -1;
+
+      for (let k = 0; k < mB; k++) {
+        const b0 = nb[pb[k]];
+        const b1 = nb[pb[(k + 1) % mB]];
+
+        if ((b0.y > p.y) !== (b1.y > p.y)) {
+          const ix = ((b1.x - b0.x) * (p.y - b0.y)) / (b1.y - b0.y) + b0.x;
+          if (p.x < ix) inside = !inside;
+        }
+
+        const dx = b1.x - b0.x;
+        const dy = b1.y - b0.y;
+        const l2 = dx * dx + dy * dy;
+        if (l2 < 1e-6) continue;
+        const t = clamp(((p.x - b0.x) * dx + (p.y - b0.y) * dy) / l2, 0, 1);
+        const qx = b0.x + t * dx;
+        const qy = b0.y + t * dy;
+        const rx = p.x - qx;
+        const ry = p.y - qy;
+        const d2 = rx * rx + ry * ry;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestK = k;
+          bestT = t;
+          bestQx = qx;
+          bestQy = qy;
+          const invL = 1 / Math.sqrt(l2);
+          // Outward normal for CW polygon in screen space (+y down)
+          bestNx = dy * invL;
+          bestNy = -dx * invL;
+        }
+      }
+
+      if (bestK < 0 || (!inside && bestD2 >= m2)) continue;
+
+      const dist = Math.sqrt(bestD2);
+      let nx = bestNx;
+      let ny = bestNy;
+      let pen = 0;
+      if (inside) {
+        pen = Math.min(dist + margin, 22);
+      } else {
+        if (dist > 1e-4) {
+          nx = (p.x - bestQx) / dist;
+          ny = (p.y - bestQy) / dist;
+          if (nx * bestNx + ny * bestNy < -0.3) continue;
+        }
+        pen = margin - dist;
+      }
+      if (pen <= 0) continue;
+
+      const b0 = nb[pb[bestK]];
+      const b1 = nb[pb[(bestK + 1) % mB]];
+      const w0 = 1 - bestT;
+      const w1 = bestT;
+
+      // Measure relative motion before correction for friction & impact sound
+      const rvx = (p.x - p.px) - (w0 * (b0.x - b0.px) + w1 * (b1.x - b1.px));
+      const rvy = (p.y - p.py) - (w0 * (b0.y - b0.py) + w1 * (b1.y - b1.py));
+      const relInSpd = -(rvx * nx + rvy * ny) / h;
+
+      const denom = p.invMass + b0.invMass * w0 * w0 + b1.invMass * w1 * w1;
+      if (denom < 1e-8) continue;
+      const corr = (pen * 0.66) / denom;
+
+      p.x += nx * corr * p.invMass;
+      p.y += ny * corr * p.invMass;
+      b0.x -= nx * corr * b0.invMass * w0;
+      b0.y -= ny * corr * b0.invMass * w0;
+      b1.x -= nx * corr * b1.invMass * w1;
+      b1.y -= ny * corr * b1.invMass * w1;
+
+      // Wet sticky tangential friction keeps pudding stacks stable yet jiggly
+      const tx = -ny;
+      const ty = nx;
+      const vt = rvx * tx + rvy * ty;
+      const maxFric = Math.abs(vt);
+      const fric = clamp(vt * 0.36, -maxFric, maxFric) / denom;
+      p.x -= tx * fric * p.invMass;
+      p.y -= ty * fric * p.invMass;
+      b0.x += tx * fric * b0.invMass * w0;
+      b0.y += ty * fric * b0.invMass * w0;
+      b1.x += tx * fric * b1.invMass * w1;
+      b1.y += ty * fric * b1.invMass * w1;
+
+      if (relInSpd > impactTracker.speed) {
+        impactTracker.speed = relInSpd;
+        impactTracker.x = bestQx;
+        impactTracker.y = bestQy;
+        impactTracker.body = A;
+      }
+    }
+  }
+
+  function stepPhysics(dt) {
+    // Update smoothed pointer velocity
+    if (pointer.active && dt > 1e-4) {
+      const ivx = (pointer.x - pointer.prevX) / dt;
+      const ivy = (pointer.y - pointer.prevY) / dt;
+      pointer.vx = lerp(pointer.vx, ivx, 0.42);
+      pointer.vy = lerp(pointer.vy, ivy, 0.42);
+      pointer.prevX = pointer.x;
+      pointer.prevY = pointer.y;
+    }
+
+    const h = dt / SUBSTEPS;
+    const h2 = h * h;
+    const gravY = state.zeroG ? 0 : state.gravity * BASE_GRAVITY;
+
+    // Exponential stiffness mapping: soft runny custard -> snappy firm gummy
+    const kBase = 480 * Math.pow(52, state.stiffness);
+    const alphaBase = 1 / kBase;
+    const tildeBase = alphaBase / h2;
+
+    // Internal viscoelastic spring damping (kills wobble without dragging free-fall)
+    const springDampRate = 1.2 + Math.pow(state.damping, 1.35) * 44;
+    const dampFactor = clamp(springDampRate * h, 0, 0.44);
+    const airDrag = Math.exp(-(state.zeroG ? 0.24 : 0.08) * h);
+
+    const minXBound = state.wallPad;
+    const maxXBound = state.width - state.wallPad;
+    const minYBound = state.wallPad;
+    const floorY = state.floorY;
+
+    const floorImpacts = new Map();
+    const pairImpact = { speed: 0, x: 0, y: 0, body: null };
+    const fingerActive = pointer.active && !pointer.body;
+    const fingerR = 30;
+    const fingerR2 = fingerR * fingerR;
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      // 1. Predict node positions
+      for (let bi = 0; bi < bodies.length; bi++) {
+        const b = bodies[bi];
+        const ns = b.nodes;
+        // Subtle weightless buoyancy wave in Zero-G
+        const floatAx = state.zeroG ? Math.sin(state.time * 0.9 + b.id * 1.7) * 18 : 0;
+        const floatAy = state.zeroG ? Math.cos(state.time * 0.75 + b.id * 2.3) * 16 : 0;
+        for (let i = 0; i < ns.length; i++) {
+          const n = ns[i];
+          n.px = n.x;
+          n.py = n.y;
+          n.vx = (n.vx + floatAx * h) * airDrag;
+          n.vy = (n.vy + (gravY + floatAy) * h) * airDrag;
+          n.x += n.vx * h;
+          n.y += n.vy * h;
+        }
+      }
+
+      // 2. Interactive pointer grab constraint (soft localized elastic pinch)
+      if (pointer.active && pointer.body && !pointer.body.dying) {
+        const b = pointer.body;
+        const pullBase = clamp(0.19 + state.stiffness * 0.11, 0.16, 0.34);
+        const maxPull = b.refRadius * 2.4;
+        for (let i = 0; i < pointer.grabNodes.length; i++) {
+          const g = pointer.grabNodes[i];
+          const n = b.nodes[g.idx];
+          const tx = pointer.x + g.ox * 0.92;
+          const ty = pointer.y + g.oy * 0.92;
+          let dx = tx - n.x;
+          let dy = ty - n.y;
+          const d = Math.hypot(dx, dy);
+          if (d > maxPull && d > 1e-4) {
+            const k = maxPull / d;
+            dx *= k; dy *= k;
+          }
+          const kPull = pullBase * g.w;
+          n.x += dx * kPull;
+          n.y += dy * kPull;
+        }
+        b.pokeGlow = lerp(b.pokeGlow, 0.85, 0.14);
+        b.pokeX = lerp(b.pokeX, pointer.x, 0.3);
+        b.pokeY = lerp(b.pokeY, pointer.y, 0.3);
+      }
+
+      // 3. Empty-space finger swipe poke brush
+      if (fingerActive) {
+        for (let bi = 0; bi < bodies.length; bi++) {
+          const b = bodies[bi];
+          if (b.dying) continue;
+          const ns = b.nodes;
+          for (let i = 0; i < ns.length; i++) {
+            const n = ns[i];
+            const dx = n.x - pointer.x;
+            const dy = n.y - pointer.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < fingerR2 && d2 > 1e-6) {
+              const d = Math.sqrt(d2);
+              const push = (fingerR - d) * 0.55;
+              n.x += (dx / d) * push;
+              n.y += (dy / d) * push;
+              b.pokeGlow = Math.max(b.pokeGlow, 0.65);
+              b.pokeX = pointer.x;
+              b.pokeY = pointer.y;
+              if (state.time - b.lastSfxTime > 0.18 && Math.hypot(pointer.vx, pointer.vy) > 160) {
+                b.lastSfxTime = state.time;
+                sound.playPoke(b.sizeScale, FLAVORS[b.flavorKey].pitch, false);
+              }
+            }
+          }
+        }
+      }
+
+      // 4. Solve internal XPBD constraints (distance, triangle area + anti-inversion, global volume)
+      for (let bi = 0; bi < bodies.length; bi++) {
+        const b = bodies[bi];
+        const ns = b.nodes;
+
+        // 4a. Structural, cross-bracing shear, and bending distance constraints
+        const sps = b.springs;
+        for (let i = 0; i < sps.length; i++) {
+          const s = sps[i];
+          const a = ns[s.a];
+          const c = ns[s.b];
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 1e-5) continue;
+          const err = d - s.rest;
+          const wSum = a.invMass + c.invMass;
+          const tildeAlpha = tildeBase / s.stiffMul;
+          const lambda = -err / (wSum + tildeAlpha);
+          const px = (dx / d) * lambda;
+          const py = (dy / d) * lambda;
+          a.x -= px * a.invMass;
+          a.y -= py * a.invMass;
+          c.x += px * c.invMass;
+          c.y += py * c.invMass;
+        }
+
+        // 4b. Per-triangle hydrostatic area + strict anti-inversion recovery
+        const tris = b.tris;
+        const triSoft = 0.05 + 0.18 * (1 - state.stiffness);
+        for (let i = 0; i < tris.length; i++) {
+          const tr = tris[i];
+          const a = ns[tr.a];
+          const c = ns[tr.b];
+          const d = ns[tr.c];
+          const area = 0.5 * ((c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x));
+          const minSafe = tr.rest * 0.38;
+          const target = area < minSafe ? tr.rest * 0.48 : tr.rest;
+          const C = area - target;
+          const gax = 0.5 * (c.y - d.y), gay = 0.5 * (d.x - c.x);
+          const gcx = 0.5 * (d.y - a.y), gcy = 0.5 * (a.x - d.x);
+          const gdx = 0.5 * (a.y - c.y), gdy = 0.5 * (c.x - a.x);
+          const denom =
+            a.invMass * (gax * gax + gay * gay) +
+            c.invMass * (gcx * gcx + gcy * gcy) +
+            d.invMass * (gdx * gdx + gdy * gdy);
+          if (denom < 1e-6) continue;
+          // Near-rigid resistance if a triangle approaches inversion
+          const tilde = area < minSafe ? denom * 0.04 : tr.rest * triSoft;
+          const lam = -C / (denom + tilde);
+          a.x += gax * lam * a.invMass;
+          a.y += gay * lam * a.invMass;
+          c.x += gcx * lam * c.invMass;
+          c.y += gcy * lam * c.invMass;
+          d.x += gdx * lam * d.invMass;
+          d.y += gdy * lam * d.invMass;
+        }
+
+        // 4c. Global perimeter signed area (incompressible gelatin Poisson bulge)
+        const perim = b.perim;
+        const m = perim.length;
+        let area = 0;
+        let gradSum = 0;
+        for (let k = 0; k < m; k++) {
+          const prev = ns[perim[(k - 1 + m) % m]];
+          const curr = ns[perim[k]];
+          const next = ns[perim[(k + 1) % m]];
+          area += curr.x * next.y - next.x * curr.y;
+          const gx = 0.5 * (next.y - prev.y);
+          const gy = 0.5 * (prev.x - next.x);
+          polyGradX[k] = gx;
+          polyGradY[k] = gy;
+          gradSum += curr.invMass * (gx * gx + gy * gy);
+        }
+        area *= 0.5;
+        const Cpoly = area - b.restArea;
+        if (gradSum > 1e-5) {
+          const lam = -Cpoly / (gradSum * 1.08);
+          for (let k = 0; k < m; k++) {
+            const curr = ns[perim[k]];
+            curr.x += polyGradX[k] * lam * curr.invMass;
+            curr.y += polyGradY[k] * lam * curr.invMass;
+          }
+        }
+
+        computeBounds(b);
+      }
+
+      // 5. Inter-body soft-body collisions
+      for (let i = 0; i < bodies.length; i++) {
+        if (bodies[i].dying) continue;
+        for (let j = i + 1; j < bodies.length; j++) {
+          if (bodies[j].dying) continue;
+          resolvePairCollision(bodies[i], bodies[j], h, pairImpact);
+        }
+      }
+
+      // 6. Arena floor & wall collisions
+      const floorRest = state.floorBounce ? 0.85 : 0.14;
+      const wallRest = state.floorBounce ? 0.72 : 0.28;
+      const floorFric = state.floorBounce ? 0.90 : 0.80;
+
+      for (let bi = 0; bi < bodies.length; bi++) {
+        const b = bodies[bi];
+        const ns = b.nodes;
+        for (let i = 0; i < ns.length; i++) {
+          const n = ns[i];
+          const vx = (n.x - n.px) / h;
+          const vy = (n.y - n.py) / h;
+
+          if (n.y > floorY) {
+            n.y = floorY;
+            n.px = n.x - (n.x - n.px) * floorFric;
+            if (vy > (state.floorBounce ? 85 : 220)) {
+              const outVy = -vy * floorRest;
+              n.py = n.y - outVy * h;
+            }
+            if (vy > 95) {
+              const prev = floorImpacts.get(b);
+              if (!prev || vy > prev.vy) floorImpacts.set(b, { vy, x: n.x });
+            }
+          } else if (n.y < minYBound) {
+            n.y = minYBound;
+            if (vy < -140) {
+              n.py = n.y - (-vy * wallRest) * h;
+              const prev = floorImpacts.get(b);
+              if (!prev || -vy * 0.7 > prev.vy) floorImpacts.set(b, { vy: -vy * 0.7, x: n.x, wall: true });
+            }
+          }
+
+          if (n.x < minXBound) {
+            n.x = minXBound;
+            if (vx < -140) {
+              n.px = n.x - (-vx * wallRest) * h;
+              const prev = floorImpacts.get(b);
+              if (!prev || -vx * 0.75 > prev.vy) floorImpacts.set(b, { vy: -vx * 0.75, x: n.x, wall: true });
+            }
+          } else if (n.x > maxXBound) {
+            n.x = maxXBound;
+            if (vx > 140) {
+              n.px = n.x - (-vx * wallRest) * h;
+              const prev = floorImpacts.get(b);
+              if (!prev || vx * 0.75 > prev.vy) floorImpacts.set(b, { vy: vx * 0.75, x: n.x, wall: true });
+            }
+          }
+        }
+      }
+
+      // 7. Derive velocities & apply internal viscoelastic spring damping
+      const invH = 1 / h;
+      const maxVel = 2200;
+      for (let bi = 0; bi < bodies.length; bi++) {
+        const b = bodies[bi];
+        const ns = b.nodes;
+        for (let i = 0; i < ns.length; i++) {
+          const n = ns[i];
+          let vx = (n.x - n.px) * invH;
+          let vy = (n.y - n.py) * invH;
+          const s2 = vx * vx + vy * vy;
+          if (s2 > maxVel * maxVel) {
+            const k = maxVel / Math.sqrt(s2);
+            vx *= k; vy *= k;
+          }
+          n.vx = vx;
+          n.vy = vy;
+        }
+
+        // Damper along structural & shear springs only (preserves free-fall & spin)
+        if (dampFactor > 1e-4) {
+          const sps = b.springs;
+          for (let i = 0; i < sps.length; i++) {
+            const s = sps[i];
+            if (!s.isDamped) continue;
+            const a = ns[s.a];
+            const c = ns[s.b];
+            const dx = c.x - a.x;
+            const dy = c.y - a.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 1e-5) continue;
+            const nx = dx / d;
+            const ny = dy / d;
+            const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+            const imp = rv * dampFactor * 0.5;
+            a.vx += nx * imp;
+            a.vy += ny * imp;
+            c.vx -= nx * imp;
+            c.vy -= ny * imp;
+          }
+        }
+
+        // Gentle velocity stabilization on grabbed cluster
+        if (pointer.active && pointer.body === b) {
+          for (let i = 0; i < pointer.grabNodes.length; i++) {
+            const g = pointer.grabNodes[i];
+            const n = ns[g.idx];
+            const damp = 1 - g.w * 0.14;
+            n.vx *= damp;
+            n.vy *= damp;
+          }
+        }
+      }
+    }
+
+    // Post-substep updates: bounds, dynamic strain, color lerp, SFX & splashes
+    const colLerp = 1 - Math.exp(-9.5 * dt);
+    for (let bi = bodies.length - 1; bi >= 0; bi--) {
+      const b = bodies[bi];
+      computeBounds(b);
+
+      // Compute visual strain from spring deformation
+      let sumSq = 0;
+      const sps = b.springs;
+      const ns = b.nodes;
+      for (let i = 0; i < sps.length; i++) {
+        const s = sps[i];
+        const d = Math.hypot(ns[s.b].x - ns[s.a].x, ns[s.b].y - ns[s.a].y);
+        const rel = (d - s.rest) / s.rest;
+        sumSq += rel * rel;
+      }
+      const rms = Math.sqrt(sumSq / sps.length);
+      b.strain = lerp(b.strain, clamp(rms * 4.2, 0, 1), 0.25);
+      b.spawnPop = lerp(b.spawnPop, 1, 1 - Math.exp(-16 * dt));
+      b.pokeGlow = Math.max(0, b.pokeGlow - dt * 2.4);
+
+      // Smooth color transition on flavor switch
+      lerpRgbInto(b.cur.top, b.tgt.top, colLerp);
+      lerpRgbInto(b.cur.mid, b.tgt.mid, colLerp);
+      lerpRgbInto(b.cur.deep, b.tgt.deep, colLerp);
+      lerpRgbInto(b.cur.sss, b.tgt.sss, colLerp);
+      lerpRgbInto(b.cur.caustic, b.tgt.caustic, colLerp);
+      lerpRgbInto(b.cur.glaze, b.tgt.glaze, colLerp);
+      b.cur.milky = lerp(b.cur.milky, b.tgt.milky, colLerp);
+
+      if (b.dying) {
+        b.life -= dt * 4.2;
+        if (b.life <= 0) {
+          if (pointer.body === b) releasePointer();
+          bodies.splice(bi, 1);
+          continue;
+        }
+      }
+
+      const imp = floorImpacts.get(b);
+      if (imp && imp.vy > 135 && state.time - b.lastSfxTime > 0.11) {
+        b.lastSfxTime = state.time;
+        const norm = clamp((imp.vy - 120) / 760, 0.1, 1);
+        sound.playSquish(norm, b.sizeScale, FLAVORS[b.flavorKey].pitch, state.floorBounce);
+        if (!imp.wall) {
+          if (state.floorBounce || imp.vy > 210) {
+            emitFloorRing(imp.x, b.refRadius, b.cur.caustic, norm * (state.floorBounce ? 1.2 : 0.75));
+          }
+          if (imp.vy > 290) {
+            emitDroplets(imp.x, floorY - 3, b.cur.top, Math.min(7, Math.floor(norm * 8)), 160 + norm * 160);
+          }
+        } else if (imp.vy > 360) {
+          emitDroplets(imp.x, b.cy, b.cur.top, 4, 150);
+        }
+      }
+    }
+
+    if (pairImpact.body && pairImpact.speed > 175 && state.time - pairImpact.body.lastSfxTime > 0.12) {
+      pairImpact.body.lastSfxTime = state.time;
+      const norm = clamp((pairImpact.speed - 150) / 680, 0.08, 0.85);
+      sound.playSquish(norm, pairImpact.body.sizeScale, FLAVORS[pairImpact.body.flavorKey].pitch * 1.06, false);
+      if (pairImpact.speed > 340) {
+        emitDroplets(pairImpact.x, pairImpact.y, pairImpact.body.cur.top, 3, 140);
+      }
+    }
+
+    // Update FX particles
+    const dropGrav = state.zeroG ? -25 : BASE_GRAVITY * 0.72 * Math.max(0.25, state.gravity);
+    for (let i = droplets.length - 1; i >= 0; i--) {
+      const p = droplets[i];
+      p.vy += dropGrav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.y > floorY - p.r * 0.5) {
+        p.y = floorY - p.r * 0.5;
+        p.vy *= -0.35;
+        p.vx *= 0.78;
+      }
+      p.life -= p.decay * dt;
+      if (p.life <= 0) droplets.splice(i, 1);
+    }
+
+    for (let i = floorRings.length - 1; i >= 0; i--) {
+      const r = floorRings[i];
+      r.life -= dt * 2.1;
+      r.r = lerp(r.maxR, r.r, Math.exp(-7 * dt));
+      if (r.life <= 0) floorRings.splice(i, 1);
+    }
+
+    for (let i = tapRipples.length - 1; i >= 0; i--) {
+      const r = tapRipples[i];
+      r.life -= dt * 3.1;
+      r.r = lerp(r.maxR, r.r, Math.exp(-9 * dt));
+      if (r.life <= 0) tapRipples.splice(i, 1);
+    }
+
+    // Smooth ambient studio transitions
+    const tf = FLAVORS[state.activeFlavor];
+    const bgLerp = 1 - Math.exp(-4.5 * dt);
+    lerpRgbInto(sceneBg.bgTop, tf.bgTop, bgLerp);
+    lerpRgbInto(sceneBg.bgBot, tf.bgBot, bgLerp);
+    lerpRgbInto(sceneBg.tableTop, tf.tableTop, bgLerp);
+    lerpRgbInto(sceneBg.tableBot, tf.tableBot, bgLerp);
+    lerpRgbInto(sceneBg.caustic, tf.caustic, bgLerp);
+    state.zeroGBlend = lerp(state.zeroGBlend, state.zeroG ? 1 : 0, bgLerp);
+    state.bounceBlend = lerp(state.bounceBlend, state.floorBounce ? 1 : 0, bgLerp);
+  }
+
+  // --- Spline Geometry Helpers ---------------------------------------------
+  function computeHandles(p0, p1, p2, p3, tension) {
+    const s = tension / 3;
+    const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const maxH = segLen * 0.43;
+
+    let h1x = (p2.x - p0.x) * s;
+    let h1y = (p2.y - p0.y) * s;
+    const l1 = Math.hypot(h1x, h1y);
+    if (l1 > maxH && l1 > 1e-6) {
+      const k = maxH / l1;
+      h1x *= k; h1y *= k;
+    }
+
+    let h2x = (p3.x - p1.x) * s;
+    let h2y = (p3.y - p1.y) * s;
+    const l2 = Math.hypot(h2x, h2y);
+    if (l2 > maxH && l2 > 1e-6) {
+      const k = maxH / l2;
+      h2x *= k; h2y *= k;
+    }
+
+    handleOut[0] = p1.x + h1x;
+    handleOut[1] = p1.y + h1y;
+    handleOut[2] = p2.x - h2x;
+    handleOut[3] = p2.y - h2y;
+  }
+
+  function traceClosedSpline(b, tension = 0.52) {
+    const perim = b.perim;
+    const ns = b.nodes;
+    const m = perim.length;
+    ctx.beginPath();
+    const first = ns[perim[0]];
+    ctx.moveTo(first.x, first.y);
+    for (let k = 0; k < m; k++) {
+      const p0 = ns[perim[(k - 1 + m) % m]];
+      const p1 = ns[perim[k]];
+      const p2 = ns[perim[(k + 1) % m]];
+      const p3 = ns[perim[(k + 2) % m]];
+      computeHandles(p0, p1, p2, p3, tension);
+      ctx.bezierCurveTo(handleOut[0], handleOut[1], handleOut[2], handleOut[3], p2.x, p2.y);
+    }
+    ctx.closePath();
+  }
+
+  function samplePerimeterSpline(b, tension = 0.52) {
+    const perim = b.perim;
+    const ns = b.nodes;
+    const m = perim.length;
+    const subs = Math.min(4, Math.floor(MAX_SAMPLES / m));
+    const total = m * subs;
+    let idx = 0;
+
+    for (let k = 0; k < m; k++) {
+      const p0 = ns[perim[(k - 1 + m) % m]];
+      const p1 = ns[perim[k]];
+      const p2 = ns[perim[(k + 1) % m]];
+      const p3 = ns[perim[(k + 2) % m]];
+      computeHandles(p0, p1, p2, p3, tension);
+      const c1x = handleOut[0], c1y = handleOut[1];
+      const c2x = handleOut[2], c2y = handleOut[3];
+
+      for (let s = 0; s < subs; s++) {
+        const t = s / subs;
+        const it = 1 - t;
+        const b0 = it * it * it;
+        const b1 = 3 * it * it * t;
+        const b2 = 3 * it * t * t;
+        const b3 = t * t * t;
+        sampX[idx] = b0 * p1.x + b1 * c1x + b2 * c2x + b3 * p2.x;
+        sampY[idx] = b0 * p1.y + b1 * c1y + b2 * c2y + b3 * p2.y;
+        idx++;
+      }
+    }
+
+    // Outward normals (CW winding in screen coords -> (ty, -tx))
+    for (let i = 0; i < total; i++) {
+      const prev = (i - 1 + total) % total;
+      const next = (i + 1) % total;
+      const tx = sampX[next] - sampX[prev];
+      const ty = sampY[next] - sampY[prev];
+      const len = Math.hypot(tx, ty) || 1;
+      normX[i] = ty / len;
+      normY[i] = -tx / len;
+    }
+
+    // Smooth normals across neighbors so specular ribbons glide silkily
+    const insetDist = clamp(b.refRadius * 0.118, 4.2, 9.4);
+    for (let i = 0; i < total; i++) {
+      const p1 = (i - 1 + total) % total;
+      const n1 = (i + 1) % total;
+      const sx = normX[p1] + normX[i] * 2 + normX[n1];
+      const sy = normY[p1] + normY[i] * 2 + normY[n1];
+      const len = Math.hypot(sx, sy) || 1;
+      sNormX[i] = sx / len;
+      sNormY[i] = sy / len;
+      insetX[i] = sampX[i] - sNormX[i] * insetDist;
+      insetY[i] = sampY[i] - sNormY[i] * insetDist;
+    }
+    return total;
+  }
+
+  function drawCrescentRibbon(total, lx, ly, thresh, maxHalf, fillStyle, extraInset = 0) {
+    let darkIdx = -1;
+    for (let i = 0; i < total; i++) {
+      const d = sNormX[i] * lx + sNormY[i] * ly;
+      dotArr[i] = d;
+      if (d <= thresh && darkIdx < 0) darkIdx = i;
+    }
+    if (darkIdx < 0) return;
+
+    const invSpan = 1 / Math.max(0.05, 1 - thresh);
+    ctx.fillStyle = fillStyle;
+    let runStart = -1;
+    let runLen = 0;
+
+    for (let step = 0; step <= total; step++) {
+      const idx = (darkIdx + step) % total;
+      const lit = step < total && dotArr[idx] > thresh;
+      if (lit) {
+        if (runStart < 0) runStart = step;
+        runLen++;
+      } else if (runLen >= 2) {
+        const startIdx = (darkIdx + runStart - 1 + total) % total;
+        const endIdx = (darkIdx + runStart + runLen) % total;
+        ctx.beginPath();
+        ctx.moveTo(
+          insetX[startIdx] - sNormX[startIdx] * extraInset,
+          insetY[startIdx] - sNormY[startIdx] * extraInset
+        );
+        // Outer edge of tapered crescent
+        for (let r = 0; r < runLen; r++) {
+          const k = (darkIdx + runStart + r) % total;
+          const u = clamp((dotArr[k] - thresh) * invSpan, 0, 1);
+          const hw = maxHalf * Math.pow(u, 1.32);
+          const bx = insetX[k] - sNormX[k] * extraInset;
+          const by = insetY[k] - sNormY[k] * extraInset;
+          ctx.lineTo(bx + sNormX[k] * hw, by + sNormY[k] * hw);
+        }
+        ctx.lineTo(
+          insetX[endIdx] - sNormX[endIdx] * extraInset,
+          insetY[endIdx] - sNormY[endIdx] * extraInset
+        );
+        // Inner edge returning backward
+        for (let r = runLen - 1; r >= 0; r--) {
+          const k = (darkIdx + runStart + r) % total;
+          const u = clamp((dotArr[k] - thresh) * invSpan, 0, 1);
+          const hw = maxHalf * Math.pow(u, 1.32);
+          const bx = insetX[k] - sNormX[k] * extraInset;
+          const by = insetY[k] - sNormY[k] * extraInset;
+          ctx.lineTo(bx - sNormX[k] * hw, by - sNormY[k] * hw);
+        }
+        ctx.closePath();
+        ctx.fill();
+        runStart = -1;
+        runLen = 0;
+      } else {
+        runStart = -1;
+        runLen = 0;
+      }
+    }
+  }
+
+  // --- Studio Backdrop & Jelly Renderer ------------------------------------
+  function drawBackdrop() {
+    const w = state.width;
+    const h = state.height;
+    const fy = state.floorY;
+    const horizonY = fy - Math.min(54, h * 0.075);
+
+    // Sunlit wall gradient (shifts softly cooler & dreamier in Zero-G)
+    const zg = state.zeroGBlend;
+    const topC = [
+      lerp(sceneBg.bgTop[0], 234, zg * 0.45),
+      lerp(sceneBg.bgTop[1], 242, zg * 0.38),
+      lerp(sceneBg.bgTop[2], 255, zg * 0.55)
+    ];
+    const botC = [
+      lerp(sceneBg.bgBot[0], 216, zg * 0.35),
+      lerp(sceneBg.bgBot[1], 226, zg * 0.32),
+      lerp(sceneBg.bgBot[2], 248, zg * 0.48)
+    ];
+
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+    wallGrad.addColorStop(0, rgba(topC, 1));
+    wallGrad.addColorStop(1, rgba(botC, 1));
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, w, horizonY + 2);
+
+    // Upper-left warm window sun glow
+    const sunR = Math.max(w, h) * 0.72;
+    const sunGrad = ctx.createRadialGradient(w * 0.14, h * 0.06, 0, w * 0.14, h * 0.06, sunR);
+    sunGrad.addColorStop(0, 'rgba(255,255,255,0.72)');
+    sunGrad.addColorStop(0.45, 'rgba(255,255,255,0.16)');
+    sunGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 0, w, horizonY);
+
+    // Soft diagonal sunlit window shafts
+    ctx.save();
+    const sway = Math.sin(state.time * 0.25) * 26;
+    for (let i = 0; i < 3; i++) {
+      const x0 = w * (0.04 + i * 0.24) + sway * (i === 1 ? -0.6 : 1);
+      const bw = w * (0.09 + (i % 2) * 0.05);
+      const shaftGrad = ctx.createLinearGradient(x0, 0, x0 + h * 0.42, horizonY);
+      shaftGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
+      shaftGrad.addColorStop(0.75, 'rgba(255,255,255,0.06)');
+      shaftGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = shaftGrad;
+      ctx.beginPath();
+      ctx.moveTo(x0, 0);
+      ctx.lineTo(x0 + bw, 0);
+      ctx.lineTo(x0 + bw + horizonY * 0.56, horizonY);
+      ctx.lineTo(x0 + horizonY * 0.56, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Floating dreamy bokeh light motes (subtle always, boosted in Zero-G)
+    const moteBoost = 0.28 + zg * 0.9;
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      const yNorm = (m.y - state.time * m.speed * (0.3 + zg * 1.4)) % 1;
+      const py = (yNorm < 0 ? yNorm + 1 : yNorm) * (fy - 20);
+      const px = (m.x * w) + Math.sin(state.time * 0.65 + m.drift) * (14 + zg * 20);
+      ctx.fillStyle = `rgba(255,255,255,${(m.alpha * moteBoost).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, m.r * (0.8 + zg * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glazed porcelain studio tabletop
+    const tblGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+    tblGrad.addColorStop(0, rgba(sceneBg.tableTop, 1));
+    tblGrad.addColorStop(0.28, rgba(sceneBg.tableTop, 1));
+    tblGrad.addColorStop(1, rgba(sceneBg.tableBot, 1));
+    ctx.fillStyle = tblGrad;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Subtle tabletop perspective sheen lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+    ctx.lineWidth = 1;
+    const cols = 8;
+    for (let i = -cols; i <= cols; i++) {
+      const tx = w * 0.5 + i * (w / 7);
+      const bx = w * 0.5 + i * (w / 4.2);
+      ctx.beginPath();
+      ctx.moveTo(tx, horizonY);
+      ctx.lineTo(bx, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Soft crisp porcelain horizon seam
+    const seam = ctx.createLinearGradient(0, horizonY - 4, 0, horizonY + 12);
+    seam.addColorStop(0, 'rgba(65,44,48,0)');
+    seam.addColorStop(0.32, `rgba(65,44,48,${(0.065 * (1 - zg * 0.4)).toFixed(3)})`);
+    seam.addColorStop(0.42, 'rgba(255,255,255,0.72)');
+    seam.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = seam;
+    ctx.fillRect(0, horizonY - 4, w, 16);
+
+    // Active floor-contact glossy baseline & subtle trampoline aura in Floor Bounce mode
+    if (state.bounceBlend > 0.01) {
+      const aura = ctx.createLinearGradient(0, fy - 8, 0, fy + 26);
+      aura.addColorStop(0, rgba(sceneBg.caustic, 0));
+      aura.addColorStop(0.32, rgba(sceneBg.caustic, 0.22 * state.bounceBlend));
+      aura.addColorStop(1, rgba(sceneBg.caustic, 0));
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, fy - 8, w, 34);
+
+      ctx.strokeStyle = rgba(sceneBg.caustic, 0.34 * state.bounceBlend);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(state.wallPad + 16, fy + 1.5);
+      ctx.lineTo(w - state.wallPad - 16, fy + 1.5);
+      ctx.stroke();
+    }
+  }
+
+  function drawFloorShadowsAndCaustics() {
+    const fy = state.floorY;
+
+    // Expanding bounce ripple rings on the porcelain surface
+    for (let i = 0; i < floorRings.length; i++) {
+      const r = floorRings[i];
+      ctx.save();
+      ctx.strokeStyle = rgba(r.rgb, r.life * 0.48 * r.strength);
+      ctx.lineWidth = 1.2 + r.life * 2.2;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.r, r.r * 0.16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      const hAbove = Math.max(0, fy - b.maxY);
+      const prox = 1 / (1 + hAbove / 170);
+      const span = Math.max(24, (b.maxX - b.minX) * 0.52);
+      const alphaScale = b.life * b.spawnPop;
+
+      // Subtle glossy tabletop reflection when close to the floor
+      if (prox > 0.34) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, fy, state.width, state.height - fy);
+        ctx.clip();
+        ctx.translate(0, fy * 2 + 2);
+        ctx.scale(1, -0.34);
+        ctx.globalAlpha = Math.pow((prox - 0.34) / 0.66, 1.5) * 0.22 * alphaScale;
+        traceClosedSpline(b, 0.52);
+        ctx.fillStyle = rgba(b.cur.mid, 1);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Soft ambient occlusion contact shadow
+      const shW = span * (0.98 + (1 - prox) * 0.42);
+      const shH = Math.max(6, shW * 0.17);
+      const shX = b.cx + 7 + hAbove * 0.12;
+      const shGrad = ctx.createRadialGradient(shX, fy + 2, 0, shX, fy + 2, shW);
+      shGrad.addColorStop(0, `rgba(48,28,34,${(0.24 * prox * prox * alphaScale).toFixed(3)})`);
+      shGrad.addColorStop(0.55, `rgba(48,28,34,${(0.09 * prox * alphaScale).toFixed(3)})`);
+      shGrad.addColorStop(1, 'rgba(48,28,34,0)');
+      ctx.save();
+      ctx.translate(shX, fy + 3);
+      ctx.scale(1, shH / shW);
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, shW, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Vibrant transmitted colored caustic glow pool (shifted opposite upper-left sun!)
+      const cX = b.cx + 22 + hAbove * 0.30;
+      const cW = span * (0.94 + (1 - prox) * 0.52);
+      const cH = Math.max(7, cW * 0.19);
+      const cBoost = 1 + b.strain * 0.38;
+      const cGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, cW);
+      cGrad.addColorStop(0, rgba(b.cur.sss, Math.min(0.65, 0.46 * prox * cBoost * alphaScale)));
+      cGrad.addColorStop(0.42, rgba(b.cur.caustic, Math.min(0.52, 0.34 * prox * cBoost * alphaScale)));
+      cGrad.addColorStop(1, rgba(b.cur.caustic, 0));
+      ctx.save();
+      ctx.translate(cX, fy + 5);
+      ctx.scale(1, cH / cW);
+      ctx.fillStyle = cGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, cW, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Crisp inner caustic light ribbon shimmer
+      if (prox > 0.55) {
+        const ribA = ((prox - 0.55) / 0.45) * (0.34 + b.strain * 0.22) * alphaScale;
+        const ribW = span * 0.46;
+        ctx.save();
+        ctx.fillStyle = `rgba(255,255,255,${ribA.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(cX + 4, fy + 4.5, ribW, Math.max(2.2, ribW * 0.11), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawGlazeCap(b) {
+    const nx = b.nx;
+    const ns = b.nodes;
+    const samples = (nx - 1) * 6;
+
+    // Sample wavy dripping syrup border directly in deformed mesh coordinates
+    const dripPts = [];
+    for (let s = 0; s <= samples; s++) {
+      const f = (s / samples) * (nx - 1);
+      const i = Math.min(nx - 2, Math.floor(f));
+      const frac = f - i;
+      const u = s / samples;
+
+      const r0x = lerp(ns[i].x, ns[i + 1].x, frac);
+      const r0y = lerp(ns[i].y, ns[i + 1].y, frac);
+      const r1x = lerp(ns[nx + i].x, ns[nx + i + 1].x, frac);
+      const r1y = lerp(ns[nx + i].y, ns[nx + i + 1].y, frac);
+      const r2x = lerp(ns[nx * 2 + i].x, ns[nx * 2 + i + 1].x, frac);
+      const r2y = lerp(ns[nx * 2 + i].y, ns[nx * 2 + i + 1].y, frac);
+
+      // Smooth scalloped syrup drips along the upper dome shoulder
+      const wave = 0.5 + 0.5 * Math.sin(u * Math.PI * (b.dripLobes * 2 - 1) + b.dripSeed);
+      const edgeDrop = 0.22 * Math.sin(u * Math.PI);
+      const depth = 0.62 + 0.56 * Math.pow(wave, 1.35) + edgeDrop; // in row units [0..2]
+      let dx, dy;
+      if (depth <= 1) {
+        dx = lerp(r0x, r1x, depth);
+        dy = lerp(r0y, r1y, depth);
+      } else {
+        const dt = Math.min(1, depth - 1);
+        dx = lerp(r1x, r2x, dt);
+        dy = lerp(r1y, r2y, dt);
+      }
+      dripPts.push(dx, dy);
+    }
+
+    // Outward expansion above top row (clipped cleanly by outer body spline)
+    const midTop = ns[Math.floor(nx * 0.5)];
+    const midNext = ns[nx + Math.floor(nx * 0.5)];
+    const upX = midTop.x - midNext.x;
+    const upY = midTop.y - midNext.y;
+    const upL = Math.hypot(upX, upY) || 1;
+    const padX = (upX / upL) * 44;
+    const padY = (upY / upL) * 44;
+
+    const sideLX = ns[0].x - ns[1].x;
+    const sideLY = ns[0].y - ns[1].y;
+    const sideRX = ns[nx - 1].x - ns[nx - 2].x;
+    const sideRY = ns[nx - 1].y - ns[nx - 2].y;
+
+    ctx.beginPath();
+    ctx.moveTo(ns[0].x + padX + sideLX * 1.4, ns[0].y + padY + sideLY * 1.4);
+    for (let i = 0; i < nx; i++) {
+      ctx.lineTo(ns[i].x + padX, ns[i].y + padY);
+    }
+    ctx.lineTo(ns[nx - 1].x + padX + sideRX * 1.4, ns[nx - 1].y + padY + sideRY * 1.4);
+    ctx.lineTo(dripPts[dripPts.length - 2] + sideRX * 1.4, dripPts[dripPts.length - 1] + sideRY * 1.4);
+    for (let s = dripPts.length - 2; s >= 0; s -= 2) {
+      ctx.lineTo(dripPts[s], dripPts[s + 1]);
+    }
+    ctx.lineTo(dripPts[0] + sideLX * 1.4, dripPts[1] + sideLY * 1.4);
+    ctx.closePath();
+
+    const gGrad = ctx.createLinearGradient(
+      midTop.x, midTop.y - 10,
+      midNext.x + (midNext.x - midTop.x) * 0.9, midNext.y + (midNext.y - midTop.y) * 0.9
+    );
+    gGrad.addColorStop(0, rgba(b.cur.glaze, 0.92));
+    gGrad.addColorStop(0.68, rgba(b.cur.glaze, 0.78));
+    gGrad.addColorStop(1, rgba(b.cur.deep, 0.56));
+    ctx.fillStyle = gGrad;
+    ctx.fill();
+
+    // Subtle glossy lower rim along the syrup drips
+    ctx.beginPath();
+    ctx.moveTo(dripPts[0], dripPts[1]);
+    for (let s = 2; s < dripPts.length; s += 2) {
+      ctx.lineTo(dripPts[s], dripPts[s + 1]);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function drawInclusions(b) {
+    const fType = FLAVORS[b.flavorKey].type;
+    const ns = b.nodes;
+    const tris = b.tris;
+    const incs = b.inclusions;
+
+    for (let i = 0; i < incs.length; i++) {
+      const inc = incs[i];
+      const tr = tris[inc.triIdx];
+      if (!tr) continue;
+      const a = ns[tr.a], c = ns[tr.b], d = ns[tr.c];
+      const x = inc.u * a.x + inc.v * c.x + inc.w * d.x;
+      const y = inc.u * a.y + inc.v * c.y + inc.w * d.y;
+
+      if (fType === 'strawberry' && inc.isSpark) {
+        // Tiny golden-cream strawberry seed speck
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(inc.seed);
+        ctx.fillStyle = `rgba(255,232,174,${(inc.alpha * 0.62).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, inc.r * 0.68, inc.r * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (fType === 'matcha' && inc.isSpark) {
+        // Delicate velvety matcha tea-leaf fleck
+        ctx.fillStyle = `rgba(28,58,12,${(inc.alpha * 0.34).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, inc.r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (fType === 'mango' && inc.isSpark) {
+        // Warm golden nectar micro-shimmer
+        ctx.fillStyle = `rgba(255,248,195,${(inc.alpha * 0.45).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, inc.r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Glossy suspended micro-bubble (extra lively & bright for Soda!)
+        const isSoda = fType === 'soda';
+        const r = inc.r * (isSoda ? 1.18 : 0.86);
+        const aRing = inc.alpha * (isSoda ? 0.85 : 0.42);
+        if (!isSoda && i % 2 === 1) continue;
+        ctx.strokeStyle = `rgba(255,255,255,${aRing.toFixed(3)})`;
+        ctx.lineWidth = isSoda ? 1.05 : 0.75;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        if (r > 1.7) {
+          ctx.fillStyle = `rgba(255,255,255,${Math.min(0.95, aRing * 1.25).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawJelly(b) {
+    const r = Math.max(16, b.refRadius);
+    const scaleAnim = b.dying ? Math.max(0.01, b.life) : b.spawnPop;
+    const alphaAll = b.dying ? clamp(b.life, 0, 1) : 1;
+
+    ctx.save();
+    if (alphaAll < 0.999) ctx.globalAlpha = alphaAll;
+    if (Math.abs(scaleAnim - 1) > 0.002) {
+      ctx.translate(b.cx, b.cy);
+      ctx.scale(scaleAnim, scaleAnim);
+      ctx.translate(-b.cx, -b.cy);
+    }
+
+    // 1. Soft outer subsurface halo bleed
+    const haloR = r * 1.48;
+    const halo = ctx.createRadialGradient(
+      b.cx + r * 0.14, b.cy + r * 0.18, r * 0.2,
+      b.cx + r * 0.14, b.cy + r * 0.18, haloR
+    );
+    halo.addColorStop(0, rgba(b.cur.caustic, 0.18 + b.strain * 0.1));
+    halo.addColorStop(0.65, rgba(b.cur.caustic, 0.05));
+    halo.addColorStop(1, rgba(b.cur.caustic, 0));
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(b.cx + r * 0.14, b.cy + r * 0.18, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Clipped translucent multi-layered jelly interior
+    ctx.save();
+    traceClosedSpline(b, 0.52);
+    ctx.clip();
+
+    // Base Beer-Lambert refractive body gradient (bright sunlit top-left -> juicy deep mid -> backlit warm bottom-right)
+    const baseGrad = ctx.createLinearGradient(
+      b.cx - r * 0.95, b.cy - r * 1.0,
+      b.cx + r * 0.92, b.cy + r * 1.05
+    );
+    const bodyAlpha = 0.85 + b.cur.milky * 0.25;
+    baseGrad.addColorStop(0, rgba(b.cur.top, Math.min(0.95, bodyAlpha)));
+    baseGrad.addColorStop(0.42, rgba(b.cur.mid, Math.min(0.94, bodyAlpha)));
+    baseGrad.addColorStop(0.78, rgba(b.cur.mid, Math.min(0.90, bodyAlpha * 0.96)));
+    baseGrad.addColorStop(1, rgba(b.cur.sss, Math.min(0.94, bodyAlpha * 0.94)));
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(b.minX - 24, b.minY - 24, (b.maxX - b.minX) + 48, (b.maxY - b.minY) + 48);
+
+    // Rich internal core absorption tint (gives juicy thick 3D depth)
+    const coreGrad = ctx.createRadialGradient(
+      b.cx - r * 0.15, b.cy - r * 0.18, r * 0.06,
+      b.cx, b.cy, r * 1.25
+    );
+    coreGrad.addColorStop(0, rgba(b.cur.deep, 0.16));
+    coreGrad.addColorStop(0.6, rgba(b.cur.mid, 0.05));
+    coreGrad.addColorStop(1, rgba(b.cur.deep, 0.42));
+    ctx.fillStyle = coreGrad;
+    ctx.fillRect(b.minX - 24, b.minY - 24, (b.maxX - b.minX) + 48, (b.maxY - b.minY) + 48);
+
+    // Luminous lower-right backlit subsurface scatter belly (brightens dynamically with squash strain!)
+    const sssX = b.cx + r * 0.26;
+    const sssY = b.cy + r * 0.34;
+    const sssR = r * (0.95 + b.strain * 0.18);
+    const sssGrad = ctx.createRadialGradient(sssX, sssY, r * 0.04, sssX, sssY, sssR);
+    sssGrad.addColorStop(0, rgba(b.cur.sss, clamp(0.62 + b.strain * 0.28, 0, 0.92)));
+    sssGrad.addColorStop(0.45, rgba(b.cur.sss, clamp(0.28 + b.strain * 0.16, 0, 0.6)));
+    sssGrad.addColorStop(1, rgba(b.cur.sss, 0));
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = sssGrad;
+    ctx.beginPath();
+    ctx.arc(sssX, sssY, sssR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft upper-left translucent milk/light entry patch
+    const topGlow = ctx.createRadialGradient(
+      b.cx - r * 0.38, b.cy - r * 0.42, 0,
+      b.cx - r * 0.32, b.cy - r * 0.35, r * 0.78
+    );
+    topGlow.addColorStop(0, `rgba(255,255,255,${(0.36 + b.cur.milky * 0.22).toFixed(3)})`);
+    topGlow.addColorStop(0.55, `rgba(255,255,255,${(0.09 + b.cur.milky * 0.08).toFixed(3)})`);
+    topGlow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = topGlow;
+    ctx.beginPath();
+    ctx.arc(b.cx - r * 0.32, b.cy - r * 0.35, r * 0.78, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle deformed internal caustic bevel lines for crystal cube feel
+    if (b.kind === 'cube') {
+      const ns = b.nodes;
+      const nx = b.nx;
+      const ny = b.ny;
+      const innerTL = ns[nx + 1];
+      const innerTR = ns[nx + (nx - 2)];
+      const innerBR = ns[(ny - 2) * nx + (nx - 2)];
+      const innerBL = ns[(ny - 2) * nx + 1];
+      ctx.strokeStyle = `rgba(255,255,255,${(0.16 + b.strain * 0.12).toFixed(3)})`;
+      ctx.lineWidth = Math.max(2, r * 0.06);
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(innerTL.x, innerTL.y);
+      ctx.lineTo(innerTR.x, innerTR.y);
+      ctx.lineTo(innerBR.x, innerBR.y);
+      ctx.lineTo(innerBL.x, innerBL.y);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Suspended barycentric micro-bubbles & seeds (ride exact elastic deformation)
+    drawInclusions(b);
+
+    // Glossy dripping syrup / caramel glaze cap on domes
+    if (b.hasGlaze) {
+      drawGlazeCap(b);
+    }
+
+    // Interactive tactile poke / grab subsurface dimple glow
+    if (b.pokeGlow > 0.02) {
+      const pr = r * 0.56;
+      const pg = ctx.createRadialGradient(b.pokeX, b.pokeY, 0, b.pokeX, b.pokeY, pr);
+      pg.addColorStop(0, `rgba(255,255,255,${(b.pokeGlow * 0.44).toFixed(3)})`);
+      pg.addColorStop(0.5, rgba(b.cur.sss, b.pokeGlow * 0.22));
+      pg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(b.pokeX, b.pokeY, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Thick inner dark-edge Beer-Lambert absorption rim
+    traceClosedSpline(b, 0.52);
+    ctx.strokeStyle = rgba(b.cur.deep, 0.36);
+    ctx.lineWidth = clamp(r * 0.23, 8, 17);
+    ctx.stroke();
+
+    // Inner bright refractive rim sheen
+    traceClosedSpline(b, 0.52);
+    ctx.strokeStyle = rgba(b.cur.top, 0.26);
+    ctx.lineWidth = clamp(r * 0.08, 2.5, 5.5);
+    ctx.stroke();
+
+    // 3. Normal-driven wet double-specular highlight ribbons (glide as jelly wobbles!)
+    const total = samplePerimeterSpline(b, 0.52);
+    const sFac = clamp(r / 60, 0.46, 1.25);
+
+    // Lower-right warm tabletop caustic bounce rim light
+    drawCrescentRibbon(total, RIM_X, RIM_Y, 0.34, 4.6 * sFac, rgba(b.cur.sss, 0.42), 0.5);
+    drawCrescentRibbon(total, RIM_X, RIM_Y, 0.62, 1.9 * sFac, 'rgba(255,255,255,0.58)', -1.2);
+
+    // Primary upper-left soft broad wet sheen
+    drawCrescentRibbon(total, LIGHT_X, LIGHT_Y, 0.26, 6.2 * sFac, 'rgba(255,255,255,0.34)', 1.2);
+    // Razor-sharp liquid-mirror specular ribbon
+    drawCrescentRibbon(total, LIGHT_X, LIGHT_Y, 0.56, 2.75 * sFac, 'rgba(255,255,255,0.92)', -0.4);
+
+    // Signature glossy window glint capsule + trailing bead near peak light normal
+    let bestI = 0, bestDot = -2;
+    for (let i = 0; i < total; i++) {
+      const d = sNormX[i] * LIGHT_X + sNormY[i] * LIGHT_Y;
+      if (d > bestDot) { bestDot = d; bestI = i; }
+    }
+    if (bestDot > 0.55) {
+      const gx = insetX[bestI] - sNormX[bestI] * (6.2 * sFac);
+      const gy = insetY[bestI] - sNormY[bestI] * (6.2 * sFac);
+      const ang = Math.atan2(sNormY[bestI], sNormX[bestI]) + Math.PI * 0.5;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(255,255,255,0.84)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8.8 * sFac, 3.1 * sFac, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath();
+      ctx.arc(13.5 * sFac, 0.6 * sFac, 2.1 * sFac, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore(); // end clip
+
+    // 4. Crisp outer translucent meniscus edge stroke
+    traceClosedSpline(b, 0.52);
+    ctx.strokeStyle = rgba(b.cur.deep, 0.34);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawForegroundFX() {
+    // Glossy impact micro-droplets
+    for (let i = 0; i < droplets.length; i++) {
+      const p = droplets[i];
+      const r = p.r * (0.45 + 0.55 * p.life);
+      ctx.save();
+      ctx.globalAlpha = clamp(p.life * 1.15, 0, 0.9);
+      ctx.fillStyle = rgba(p.rgb, 0.92);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath();
+      ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Expanding glossy poke ripples
+    for (let i = 0; i < tapRipples.length; i++) {
+      const r = tapRipples[i];
+      ctx.save();
+      ctx.strokeStyle = rgba(r.rgb, r.life * 0.55);
+      ctx.lineWidth = 1.5 + r.life * 1.8;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle elastic grab tether & finger cursor aura
+    if (pointer.active && pointer.body && !pointer.body.dying) {
+      const b = pointer.body;
+      let ax = 0, ay = 0, wSum = 0;
+      for (const g of pointer.grabNodes) {
+        const n = b.nodes[g.idx];
+        ax += n.x * g.w;
+        ay += n.y * g.w;
+        wSum += g.w;
+      }
+      if (wSum > 0) {
+        ax /= wSum; ay /= wSum;
+        const dist = Math.hypot(pointer.x - ax, pointer.y - ay);
+        if (dist > 14) {
+          ctx.save();
+          ctx.strokeStyle = rgba(b.cur.mid, clamp((dist - 14) / 140, 0.08, 0.34));
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillStyle = rgba(b.cur.top, 0.25);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (pointer.active && !pointer.body) {
+      // Soft glass swipe poke ring when dragging across empty space
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    drawBackdrop();
+    drawFloorShadowsAndCaustics();
+    for (let i = 0; i < bodies.length; i++) {
+      drawJelly(bodies[i]);
+    }
+    drawForegroundFX();
+  }
+
+  // --- UI Controls & Wiring ------------------------------------------------
+  const rootStyle = document.documentElement.style;
+  const flavorBtns = Array.from(document.querySelectorAll('.flavor-btn'));
+  const btnSfx = document.getElementById('btnSfx');
+  const iconSfx = document.getElementById('iconSfx');
+  const btnClear = document.getElementById('btnClear');
+  const btnCube = document.getElementById('btnCube');
+  const btnDome = document.getElementById('btnDome');
+  const btnStack = document.getElementById('btnStack');
+  const btnBounce = document.getElementById('btnBounce');
+  const btnZeroG = document.getElementById('btnZeroG');
+  const brandBadge = document.getElementById('brandBadge');
+
+  const rngStiffness = document.getElementById('rngStiffness');
+  const rngDamping = document.getElementById('rngDamping');
+  const rngGravity = document.getElementById('rngGravity');
+  const valStiffness = document.getElementById('valStiffness');
+  const valDamping = document.getElementById('valDamping');
+  const valGravity = document.getElementById('valGravity');
+
+  function syncRangeVisual(el) {
+    const min = parseFloat(el.min);
+    const max = parseFloat(el.max);
+    const val = parseFloat(el.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    el.style.setProperty('--pct', pct.toFixed(1) + '%');
+  }
+
+  function updateAccent(flavorKey) {
+    const f = FLAVORS[flavorKey];
+    rootStyle.setProperty('--accent', f.accent);
+    rootStyle.setProperty('--accent-rgb', f.accentRgb.join(', '));
+  }
+
+  function updateSfxButton() {
+    btnSfx.classList.toggle('toggle-on', sound.enabled);
+    btnSfx.setAttribute('aria-pressed', String(sound.enabled));
+    iconSfx.innerHTML = sound.enabled
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+  }
+
+  function selectFlavor(key) {
+    sound.unlockOnGesture();
+    dismissHint();
+    for (const btn of flavorBtns) {
+      btn.classList.toggle('active', btn.dataset.flavor === key);
+    }
+
+    if (key === 'mix') {
+      state.mixMode = true;
+      bodies.forEach((b, i) => {
+        if (!b.dying) setBodyFlavor(b, FLAVOR_KEYS[i % FLAVOR_KEYS.length], true);
+      });
+      sound.playChime(1.22);
+      return;
+    }
+
+    state.mixMode = false;
+    state.activeFlavor = key;
+    updateAccent(key);
+    bodies.forEach((b) => {
+      if (!b.dying) setBodyFlavor(b, key, true);
+    });
+    sound.playChime(FLAVORS[key].pitch);
+  }
+
+  function toggleFloorBounce() {
+    sound.unlockOnGesture();
+    dismissHint();
+    state.floorBounce = !state.floorBounce;
+    btnBounce.classList.toggle('toggle-on', state.floorBounce);
+    btnBounce.setAttribute('aria-pressed', String(state.floorBounce));
+
+    if (state.floorBounce) {
+      // Celebratory trampoline hop on activation
+      for (const b of bodies) {
+        if (b.dying) continue;
+        const hop = state.zeroG ? 140 : (340 + Math.random() * 130);
+        const tilt = (Math.random() - 0.5) * 90;
+        for (const n of b.nodes) {
+          n.vy -= hop;
+          n.vx += tilt;
+        }
+        emitFloorRing(b.cx, b.refRadius, b.cur.caustic, 0.9);
+      }
+      sound.playSquish(0.55, 0.9, 1.15, true);
+    }
+  }
+
+  function setZeroG(on, applyLift = true) {
+    state.zeroG = on;
+    btnZeroG.classList.toggle('toggle-on', on);
+    btnZeroG.setAttribute('aria-pressed', String(on));
+    if (on) {
+      rngGravity.value = '0';
+      valGravity.textContent = '0.0g';
+      syncRangeVisual(rngGravity);
+      if (applyLift) {
+        for (const b of bodies) {
+          if (b.dying) continue;
+          const lift = 95 + Math.random() * 115;
+          const drift = (Math.random() - 0.5) * 95;
+          const spin = (Math.random() - 0.5) * 1.4;
+          for (const n of b.nodes) {
+            n.vx += drift - (n.y - b.cy) * spin;
+            n.vy -= lift - (n.x - b.cx) * spin;
+          }
+        }
+        sound.playChime(1.34);
+      }
+    } else {
+      state.gravity = Math.max(0.2, state.savedGravity || 1.0);
+      rngGravity.value = state.gravity.toFixed(2);
+      valGravity.textContent = state.gravity.toFixed(1) + 'g';
+      syncRangeVisual(rngGravity);
+    }
+  }
+
+  function jiggleAll() {
+    sound.unlockOnGesture();
+    dismissHint();
+    for (const b of bodies) {
+      if (b.dying) continue;
+      const up = state.zeroG ? (Math.random() - 0.5) * 260 : -(270 + Math.random() * 160);
+      const side = (Math.random() - 0.5) * 210;
+      for (const n of b.nodes) {
+        n.vx += side + (n.x - b.cx) * 1.4;
+        n.vy += up + (n.y - b.cy) * 0.9;
+      }
+      b.strain = Math.min(1, b.strain + 0.5);
+      if (!state.zeroG && state.floorY - b.maxY < 45) {
+        emitFloorRing(b.cx, b.refRadius, b.cur.caustic, 0.7);
+      }
+    }
+    if (bodies.length > 0) sound.playSquish(0.5, 1, FLAVORS[state.activeFlavor].pitch, state.floorBounce);
+  }
+
+  flavorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectFlavor(btn.dataset.flavor));
+  });
+
+  btnSfx.addEventListener('click', () => sound.toggle());
+  btnClear.addEventListener('click', () => {
+    sound.unlockOnGesture();
+    dismissHint();
+    for (const b of bodies) {
+      if (!b.dying) {
+        b.dying = true;
+        emitDroplets(b.cx, b.cy, b.cur.mid, 6, 180);
+      }
+    }
+    sound.playChime(0.82);
+  });
+
+  btnCube.addEventListener('click', () => { sound.unlockOnGesture(); dismissHint(); spawnCube(); });
+  btnDome.addEventListener('click', () => { sound.unlockOnGesture(); dismissHint(); spawnDome(); });
+  btnStack.addEventListener('click', () => { sound.unlockOnGesture(); dismissHint(); spawnPuddingStack(); });
+  btnBounce.addEventListener('click', toggleFloorBounce);
+  btnZeroG.addEventListener('click', () => { sound.unlockOnGesture(); dismissHint(); setZeroG(!state.zeroG, true); });
+  brandBadge.style.cursor = 'pointer';
+  brandBadge.addEventListener('click', () => {
+    if (bodies.filter((b) => !b.dying).length === 0) {
+      sound.unlockOnGesture();
+      spawnInitialShowcase();
+      sound.playSpawn(1, 1);
+    } else {
+      jiggleAll();
+    }
+  });
+
+  rngStiffness.addEventListener('input', () => {
+    state.stiffness = parseFloat(rngStiffness.value);
+    valStiffness.textContent = Math.round(state.stiffness * 100) + '%';
+    syncRangeVisual(rngStiffness);
+  });
+
+  rngDamping.addEventListener('input', () => {
+    state.damping = parseFloat(rngDamping.value);
+    valDamping.textContent = Math.round(state.damping * 100) + '%';
+    syncRangeVisual(rngDamping);
+  });
+
+  rngGravity.addEventListener('input', () => {
+    const v = parseFloat(rngGravity.value);
+    if (v <= 0.001) {
+      state.gravity = 0;
+      setZeroG(true, false);
+    } else {
+      state.gravity = v;
+      state.savedGravity = v;
+      if (state.zeroG) {
+        state.zeroG = false;
+        btnZeroG.classList.remove('toggle-on');
+        btnZeroG.setAttribute('aria-pressed', 'false');
+      }
+      valGravity.textContent = v.toFixed(1) + 'g';
+      syncRangeVisual(rngGravity);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === '1') selectFlavor('strawberry');
+    else if (k === '2') selectFlavor('mango');
+    else if (k === '3') selectFlavor('melon');
+    else if (k === '4') selectFlavor('matcha');
+    else if (k === '5') selectFlavor('soda');
+    else if (k === '6') selectFlavor('mix');
+    else if (k === 'c') { sound.unlockOnGesture(); dismissHint(); spawnCube(); }
+    else if (k === 'd') { sound.unlockOnGesture(); dismissHint(); spawnDome(); }
+    else if (k === 'p') { sound.unlockOnGesture(); dismissHint(); spawnPuddingStack(); }
+    else if (k === 'b') toggleFloorBounce();
+    else if (k === 'z') { sound.unlockOnGesture(); dismissHint(); setZeroG(!state.zeroG, true); }
+    else if (k === 'm') sound.toggle();
+    else if (k === ' ') { e.preventDefault(); jiggleAll(); }
+  });
+
+  window.addEventListener('resize', updateLayout);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(updateLayout).observe(dockEl);
+  }
+
+  // --- Boot & Main Fixed-Timestep Loop -------------------------------------
+  syncRangeVisual(rngStiffness);
+  syncRangeVisual(rngDamping);
+  syncRangeVisual(rngGravity);
+  updateAccent(state.activeFlavor);
+  updateSfxButton();
+  updateLayout();
+  spawnInitialShowcase();
+
+  // Gently fade out intro hint after 9 seconds even before interaction
+  setTimeout(() => hintEl.classList.add('hidden'), 9000);
+
+  let lastTime = performance.now();
+  let accumulator = 0;
+  const FIXED_DT = 1 / 60;
+
+  function frame(now) {
+    const rawDt = Math.min((now - lastTime) * 0.001, 0.05);
+    lastTime = now;
+    accumulator += rawDt;
+
+    let ticks = 0;
+    while (accumulator >= FIXED_DT && ticks < 3) {
+      state.time += FIXED_DT;
+      stepPhysics(FIXED_DT);
+      accumulator -= FIXED_DT;
+      ticks++;
+    }
+    if (ticks === 3) accumulator = 0;
+
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

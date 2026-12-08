@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WALL·E — A 35-Second Voxel Short Film</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #050608;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #050608;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #fxCanvas { pointer-events: none; }
+
+  #soundHint {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    z-index: 20;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(12, 15, 22, 0.62);
+    border: 1px solid rgba(255, 224, 175, 0.24);
+    color: rgba(255, 240, 214, 0.9);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: opacity 0.4s ease, transform 0.2s ease, background 0.2s ease;
+  }
+  #soundHint:hover { background: rgba(28, 34, 48, 0.85); transform: translateY(-1px); }
+  #soundHint.hidden { opacity: 0; pointer-events: none; }
+
+  #hud {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: min(760px, calc(100vw - 32px));
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(10, 12, 18, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #eef2f8;
+    opacity: 0.28;
+    transition: opacity 0.35s ease;
+  }
+  #hud:hover, #hud.active { opacity: 0.96; }
+
+  .hud-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f4f6fa;
+    font-size: 13px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .hud-btn:active { transform: scale(0.94); }
+
+  .timeline-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .timeline-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(235, 240, 248, 0.78);
+    text-transform: uppercase;
+  }
+  #chapterLabel {
+    color: #f7c774;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #timeLabel {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  #scrubTrack {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    overflow: visible;
+  }
+  #scrubFill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e59b34 0%, #57dcff 72%, #ffd27a 100%);
+    pointer-events: none;
+  }
+  #scrubThumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(87, 220, 255, 0.8);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .chapter-tick {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 1.5px;
+    background: rgba(8, 10, 15, 0.65);
+    pointer-events: none;
+  }
+
+  #fallbackMsg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    color: #f2dfc4;
+    background: #14110f;
+    text-align: center;
+    padding: 24px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="glCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+  <button id="soundHint" title="Enable procedural soundtrack & sound effects">♪ Click for Sound</button>
+  <div id="hud">
+    <button id="playBtn" class="hud-btn" title="Play / Pause (Space)">❚❚</button>
+    <button id="replayBtn" class="hud-btn" title="Replay (R)">↻</button>
+    <div class="timeline-wrap">
+      <div class="timeline-top">
+        <span id="chapterLabel">I · A Lonely World</span>
+        <span id="timeLabel">00:00 / 00:35</span>
+      </div>
+      <div id="scrubTrack">
+        <div id="scrubFill"></div>
+        <div id="scrubThumb"></div>
+      </div>
+    </div>
+    <button id="muteBtn" class="hud-btn" title="Toggle Audio (M)">🔇</button>
+  </div>
+  <div id="fallbackMsg">WebGL is required to play this 3D voxel short film.</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   *  CONSTANTS & TIMELINE CHAPTERS
+   * ========================================================================= */
+  const DURATION = 35.0;
+  const LOOP_HOLD = 2.0;
+
+  const CHAPTERS = [
+    { t: 0.0,  name: 'I · A Lonely World' },
+    { t: 6.5,  name: 'II · The Green Discovery' },
+    { t: 12.5, name: 'III · Arrival from the Stars' },
+    { t: 18.5, name: 'IV · First Contact' },
+    { t: 24.4, name: 'V · Define Dancing' },
+    { t: 31.4, name: 'VI · Directive: Home' }
+  ];
+
+  /* =========================================================================
+   *  MATH & DETERMINISTIC PRNG UTILITIES
+   * ========================================================================= */
+  const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const smootherstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInCubic = t => { const c = clamp(t, 0, 1); return c * c * c; };
+  const easeOutBack = t => {
+    const c = clamp(t, 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash3(x, y, z) {
+    let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0;
+    h = (h ^ (h >> 13)) * 1274126177;
+    return ((h ^ (h >> 16)) >>> 0) / 4294967296;
+  }
+
+  function hexRGB(hex, jitter = 0, seed = 0) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = ((n >> 16) & 255) / 255;
+    let g = ((n >> 8) & 255) / 255;
+    let b = (n & 255) / 255;
+    if (jitter > 0) {
+      const d = (seed - 0.5) * 2 * jitter;
+      r = clamp(r + d, 0, 1);
+      g = clamp(g + d * 0.92, 0, 1);
+      b = clamp(b + d * 0.85, 0, 1);
+    }
+    return [r, g, b];
+  }
+
+  /* =========================================================================
+   *  COLUMN-MAJOR MAT4 LIBRARY (ZERO ALLOCATION IN HOT PATHS)
+   * ========================================================================= */
+  function m4Create() {
+    const m = new Float32Array(16);
+    m[0] = m[5] = m[10] = m[15] = 1;
+    return m;
+  }
+  function m4Identity(m) {
+    m.fill(0); m[0] = m[5] = m[10] = m[15] = 1; return m;
+  }
+  function m4Copy(out, a) { out.set(a); return out; }
+  function m4Mul(out, a, b) {
+    const a00=a[0],a01=a[1],a02=a[2],a03=a[3],
+          a10=a[4],a11=a[5],a12=a[6],a13=a[7],
+          a20=a[8],a21=a[9],a22=a[10],a23=a[11],
+          a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+    for (let c = 0; c < 4; c++) {
+      const i = c * 4;
+      const b0=b[i], b1=b[i+1], b2=b[i+2], b3=b[i+3];
+      out[i]   = a00*b0 + a10*b1 + a20*b2 + a30*b3;
+      out[i+1] = a01*b0 + a11*b1 + a21*b2 + a31*b3;
+      out[i+2] = a02*b0 + a12*b1 + a22*b2 + a32*b3;
+      out[i+3] = a03*b0 + a13*b1 + a23*b2 + a33*b3;
+    }
+    return out;
+  }
+  function m4Translate(out, m, x, y, z) {
+    if (out !== m) out.set(m);
+    out[12] = m[0]*x + m[4]*y + m[8]*z + m[12];
+    out[13] = m[1]*x + m[5]*y + m[9]*z + m[13];
+    out[14] = m[2]*x + m[6]*y + m[10]*z + m[14];
+    out[15] = m[3]*x + m[7]*y + m[11]*z + m[15];
+    return out;
+  }
+  function m4Scale(out, m, sx, sy, sz) {
+    out[0]=m[0]*sx; out[1]=m[1]*sx; out[2]=m[2]*sx; out[3]=m[3]*sx;
+    out[4]=m[4]*sy; out[5]=m[5]*sy; out[6]=m[6]*sy; out[7]=m[7]*sy;
+    out[8]=m[8]*sz; out[9]=m[9]*sz; out[10]=m[10]*sz; out[11]=m[11]*sz;
+    out[12]=m[12];  out[13]=m[13];  out[14]=m[14];  out[15]=m[15];
+    return out;
+  }
+  function m4RotateX(out, m, rad) {
+    const s = Math.sin(rad), c = Math.cos(rad);
+    const a10=m[4],a11=m[5],a12=m[6],a13=m[7],
+          a20=m[8],a21=m[9],a22=m[10],a23=m[11];
+    if (out !== m) out.set(m);
+    out[4] = a10*c + a20*s; out[5] = a11*c + a21*s; out[6] = a12*c + a22*s; out[7] = a13*c + a23*s;
+    out[8] = a20*c - a10*s; out[9] = a21*c - a11*s; out[10]= a22*c - a12*s; out[11]= a23*c - a13*s;
+    return out;
+  }
+  function m4RotateY(out, m, rad) {
+    const s = Math.sin(rad), c = Math.cos(rad);
+    const a00=m[0],a01=m[1],a02=m[2],a03=m[3],
+          a20=m[8],a21=m[9],a22=m[10],a23=m[11];
+    if (out !== m) out.set(m);
+    out[0] = a00*c - a20*s; out[1] = a01*c - a21*s; out[2] = a02*c - a22*s; out[3] = a03*c - a23*s;
+    out[8] = a00*s + a20*c; out[9] = a01*s + a21*c; out[10]= a02*s + a22*c; out[11]= a03*s + a23*c;
+    return out;
+  }
+  function m4RotateZ(out, m, rad) {
+    const s = Math.sin(rad), c = Math.cos(rad);
+    const a00=m[0],a01=m[1],a02=m[2],a03=m[3],
+          a10=m[4],a11=m[5],a12=m[6],a13=m[7];
+    if (out !== m) out.set(m);
+    out[0] = a00*c + a10*s; out[1] = a01*c + a11*s; out[2] = a02*c + a12*s; out[3] = a03*c + a13*s;
+    out[4] = a10*c - a00*s; out[5] = a11*c - a01*s; out[6] = a12*c - a02*s; out[7] = a13*c - a03*s;
+    return out;
+  }
+  function m4Perspective(out, fovy, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovy * 0.5);
+    const nf = 1.0 / (near - far);
+    out.fill(0);
+    out[0] = f / aspect;
+    out[5] = f;
+    out[10] = (far + near) * nf;
+    out[11] = -1;
+    out[14] = 2 * far * near * nf;
+    return out;
+  }
+  function m4Ortho(out, l, r, b, t, n, f) {
+    const lr = 1 / (l - r), bt = 1 / (b - t), nf = 1 / (n - f);
+    out.fill(0);
+    out[0] = -2 * lr;
+    out[5] = -2 * bt;
+    out[10] = 2 * nf;
+    out[12] = (l + r) * lr;
+    out[13] = (t + b) * bt;
+    out[14] = (f + n) * nf;
+    out[15] = 1;
+    return out;
+  }
+  function m4LookAt(out, eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let zl = Math.hypot(zx, zy, zz) || 1;
+    zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    let xl = Math.hypot(xx, xy, xz) || 1;
+    xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    out[0]=xx; out[1]=yx; out[2]=zx; out[3]=0;
+    out[4]=xy; out[5]=yy; out[6]=zy; out[7]=0;
+    out[8]=xz; out[9]=yz; out[10]=zz; out[11]=0;
+    out[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);
+    out[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);
+    out[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);
+    out[15]=1;
+    return out;
+  }
+  function transformPoint(m, x, y, z) {
+    return [
+      m[0]*x + m[4]*y + m[8]*z + m[12],
+      m[1]*x + m[5]*y + m[9]*z + m[13],
+      m[2]*x + m[6]*y + m[10]*z + m[14]
+    ];
+  }
+  function projectToScreen(vp, x, y, z, w, h) {
+    const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+    const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+    const cz = vp[2]*x + vp[6]*y + vp[10]*z + vp[14];
+    const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+    if (cw <= 0.05) return null;
+    const nx = cx / cw, ny = cy / cw, nz = cz / cw;
+    return {
+      x: (nx * 0.5 + 0.5) * w,
+      y: (0.5 - ny * 0.5) * h,
+      depth: nz,
+      w: cw,
+      visible: nx >= -1.35 && nx <= 1.35 && ny >= -1.35 && ny <= 1.35 && nz >= -1 && nz <= 1
+    };
+  }
+
+  /* =========================================================================
+   *  WEBGL INITIALIZATION & SHADER PROGRAMS
+   * ========================================================================= */
+  const glCanvas = document.getElementById('glCanvas');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fx = fxCanvas.getContext('2d');
+
+  const gl = glCanvas.getContext('webgl', {
+    antialias: true,
+    alpha: false,
+    depth: true,
+    powerPreference: 'high-performance'
+  }) || glCanvas.getContext('experimental-webgl', { antialias: true, alpha: false, depth: true });
+
+  if (!gl) {
+    document.getElementById('fallbackMsg').style.display = 'grid';
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('soundHint').style.display = 'none';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(s));
+      throw new Error(gl.getShaderInfoLog(s));
+    }
+    return s;
+  }
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(p));
+      throw new Error(gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  const PRECISION_HDR = `#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n`;
+
+  /* --- 1. SHADOW DEPTH SHADER (24-bit RGB packed, universal WebGL1) --- */
+  const shadowProg = createProgram(
+    `attribute vec3 aPos;
+     uniform mat4 uLightVP;
+     uniform mat4 uModel;
+     void main() {
+       gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
+     }`,
+    PRECISION_HDR +
+    `vec4 packDepth(float v) {
+       float d = clamp(v, 0.0, 0.999998);
+       float r = floor(d * 255.0);
+       float rem1 = d * 255.0 - r;
+       float g = floor(rem1 * 255.0);
+       float b = floor((rem1 * 255.0 - g) * 255.0);
+       return vec4(r / 255.0, g / 255.0, b / 255.0, 1.0);
+     }
+     void main() {
+       gl_FragColor = packDepth(gl_FragCoord.z);
+     }`
+  );
+
+  /* --- 2. MAIN CINEMATIC VOXEL SHADER --- */
+  const mainProg = createProgram(
+    `attribute vec3 aPos;
+     attribute vec3 aNorm;
+     attribute vec3 aCol;
+     attribute vec4 aMeta; // u, v, ao, emissive
+
+     uniform mat4 uVP;
+     uniform mat4 uModel;
+     uniform mat4 uLightVP;
+
+     varying vec3 vWorldPos;
+     varying vec3 vNorm;
+     varying vec3 vCol;
+     varying vec4 vMeta;
+     varying vec4 vShadowCoord;
+
+     void main() {
+       vec4 wp = uModel * vec4(aPos, 1.0);
+       vWorldPos = wp.xyz;
+       // Orthogonal/uniform-scale normal transform
+       vNorm = normalize((uModel * vec4(aNorm, 0.0)).xyz);
+       vCol = aCol;
+       vMeta = aMeta;
+       vShadowCoord = uLightVP * wp;
+       gl_Position = uVP * wp;
+     }`,
+    PRECISION_HDR +
+    `varying vec3 vWorldPos;
+     varying vec3 vNorm;
+     varying vec3 vCol;
+     varying vec4 vMeta;
+     varying vec4 vShadowCoord;
+
+     uniform vec3 uCamPos;
+     uniform vec3 uSunDir;
+     uniform vec3 uSunColor;
+     uniform vec3 uSkyColor;
+     uniform vec3 uGroundColor;
+     uniform vec3 uRimColor;
+     uniform vec3 uFogColor;
+     uniform vec3 uFogSunColor;
+     uniform float uFogDensity;
+     uniform float uShadowStrength;
+     uniform float uUseShadow;
+     uniform sampler2D uShadowMap;
+     uniform vec3 uPointPos;
+     uniform vec3 uPointColor;
+     uniform float uPointRadius;
+     uniform vec3 uPoint2Pos;
+     uniform vec3 uPoint2Color;
+     uniform float uPoint2Radius;
+     uniform vec3 uTint;
+
+     float unpackDepth(vec4 c) {
+       return c.r + c.g / 255.0 + c.b / 65025.0;
+     }
+
+     float sampleShadow(vec4 sc, float ndl) {
+       if (uUseShadow < 0.5) return 1.0;
+       vec3 proj = sc.xyz / sc.w * 0.5 + 0.5;
+       if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.998) {
+         return 1.0;
+       }
+       float bias = max(0.0020, 0.0052 * (1.0 - max(ndl, 0.0)));
+       float texel = 1.0 / 1024.0;
+       float lit = 0.0;
+       // 5-tap rotated PCF
+       vec2 o0 = vec2(0.0, 0.0);
+       vec2 o1 = vec2(texel * 1.15, texel * 0.45);
+       vec2 o2 = vec2(-texel * 1.15, -texel * 0.45);
+       vec2 o3 = vec2(-texel * 0.45, texel * 1.15);
+       vec2 o4 = vec2(texel * 0.45, -texel * 1.15);
+       lit += (proj.z - bias <= unpackDepth(texture2D(uShadowMap, proj.xy + o0))) ? 1.0 : 0.0;
+       lit += (proj.z - bias <= unpackDepth(texture2D(uShadowMap, proj.xy + o1))) ? 1.0 : 0.0;
+       lit += (proj.z - bias <= unpackDepth(texture2D(uShadowMap, proj.xy + o2))) ? 1.0 : 0.0;
+       lit += (proj.z - bias <= unpackDepth(texture2D(uShadowMap, proj.xy + o3))) ? 1.0 : 0.0;
+       lit += (proj.z - bias <= unpackDepth(texture2D(uShadowMap, proj.xy + o4))) ? 1.0 : 0.0;
+       float edgeFade = smoothstep(0.01, 0.09, min(min(proj.x, 1.0 - proj.x), min(proj.y, 1.0 - proj.y)));
+       return mix(1.0, lit * 0.2, edgeFade);
+     }
+
+     vec3 acesToneMap(vec3 x) {
+       const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+       return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+     }
+
+     void main() {
+       vec3 N = normalize(vNorm);
+       vec3 V = normalize(uCamPos - vWorldPos);
+       float dist = length(uCamPos - vWorldPos);
+
+       // Micro-voxel tactile edge bevel (fades gently at distance to avoid shimmer)
+       vec2 edgeD = min(vMeta.xy, 1.0 - vMeta.xy);
+       float minEdge = min(edgeD.x, edgeD.y);
+       float bevelFade = 1.0 - smoothstep(10.0, 26.0, dist);
+       float bevel = mix(1.0, mix(0.89, 1.0, smoothstep(0.0, 0.085, minEdge)), bevelFade);
+
+       float ao = vMeta.z;
+       float emissive = vMeta.w;
+       vec3 baseCol = vCol * uTint * bevel;
+
+       // Directional Sun + Soft PCF Shadow
+       float ndl = dot(N, uSunDir);
+       float diff = max(ndl, 0.0);
+       float sh = mix(1.0, sampleShadow(vShadowCoord, ndl), uShadowStrength);
+
+       // Hemisphere ambient + AO
+       vec3 hemi = mix(uGroundColor, uSkyColor, N.y * 0.5 + 0.5) * ao;
+
+       // Subtle glossy specular for sleek surfaces (EVE, glass lenses, ship)
+       vec3 H = normalize(uSunDir + V);
+       float spec = pow(max(dot(N, H), 0.0), 28.0) * 0.22 * sh;
+
+       // Rim lighting to separate silhouettes cinematically
+       float rim = pow(1.0 - max(dot(N, V), 0.0), 3.2) * (0.45 + 0.55 * max(dot(N, uSunDir) * 0.5 + 0.5, 0.0));
+
+       // Dynamic Point Light 1
+       vec3 pLight = vec3(0.0);
+       if (uPointRadius > 0.01) {
+         vec3 toL = uPointPos - vWorldPos;
+         float dL = length(toL);
+         float att = clamp(1.0 - dL / uPointRadius, 0.0, 1.0);
+         att = att * att;
+         float pDiff = max(dot(N, toL / max(dL, 0.001)), 0.0) * 0.78 + 0.22;
+         pLight += uPointColor * att * pDiff;
+       }
+       // Dynamic Point Light 2
+       if (uPoint2Radius > 0.01) {
+         vec3 toL2 = uPoint2Pos - vWorldPos;
+         float dL2 = length(toL2);
+         float att2 = clamp(1.0 - dL2 / uPoint2Radius, 0.0, 1.0);
+         att2 = att2 * att2;
+         float pDiff2 = max(dot(N, toL2 / max(dL2, 0.001)), 0.0) * 0.78 + 0.22;
+         pLight += uPoint2Color * att2 * pDiff2;
+       }
+
+       vec3 lit = baseCol * (hemi + uSunColor * diff * sh + pLight) + uSunColor * spec + uRimColor * rim * 0.28;
+       // Emissive radiance bypasses shadow darkness
+       vec3 col = mix(lit, baseCol * (1.28 + emissive * 0.95), clamp(emissive, 0.0, 1.0));
+
+       // Atmospheric aerial perspective fog with solar inscattering
+       if (uFogDensity > 0.0001) {
+         float hFactor = exp(-max(vWorldPos.y, 0.0) * 0.045);
+         float fogAmt = 1.0 - exp(-dist * uFogDensity * (0.65 + 0.45 * hFactor));
+         fogAmt = clamp(fogAmt * (1.0 - clamp(emissive * 0.65, 0.0, 0.65)), 0.0, 0.94);
+         float sunScatter = pow(max(dot(-V, uSunDir), 0.0), 5.0);
+         vec3 fCol = mix(uFogColor, uFogSunColor, sunScatter * 0.72);
+         col = mix(col, fCol, fogAmt);
+       }
+
+       col = acesToneMap(col);
+       col = pow(col, vec3(1.0 / 2.2));
+       gl_FragColor = vec4(col, 1.0);
+     }`
+  );
+
+  /* --- 3. PROCEDURAL SKY DOME + COSMOS + CRESCENT EARTH SHADER --- */
+  const skyProg = createProgram(
+    `attribute vec2 aQuad;
+     varying vec2 vNDC;
+     void main() {
+       vNDC = aQuad;
+       gl_Position = vec4(aQuad, 0.9999, 1.0);
+     }`,
+    PRECISION_HDR +
+    `varying vec2 vNDC;
+     uniform vec3 uCamRight;
+     uniform vec3 uCamUp;
+     uniform vec3 uCamFwd;
+     uniform float uTanHalfFov;
+     uniform float uAspect;
+     uniform vec3 uSunDir;
+     uniform float uSpaceBlend;
+     uniform float uSunriseBlend;
+     uniform float uTime;
+
+     float hash21(vec2 p) {
+       p = fract(p * vec2(123.34, 456.21));
+       p += dot(p, p + 45.32);
+       return fract(p.x * p.y);
+     }
+     float noise2(vec2 p) {
+       vec2 i = floor(p), f = fract(p);
+       f = f * f * (3.0 - 2.0 * f);
+       float a = hash21(i);
+       float b = hash21(i + vec2(1.0, 0.0));
+       float c = hash21(i + vec2(0.0, 1.0));
+       float d = hash21(i + vec2(1.0, 1.0));
+       return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+     }
+     float fbm(vec2 p) {
+       float v = 0.0, amp = 0.5;
+       for (int i = 0; i < 4; i++) {
+         v += amp * noise2(p);
+         p = p * 2.03 + vec2(13.1, 7.7);
+         amp *= 0.5;
+       }
+       return v;
+     }
+     vec3 aces(vec3 x) {
+       return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+     }
+
+     void main() {
+       vec3 dir = normalize(
+         uCamFwd +
+         uCamRight * (vNDC.x * uAspect * uTanHalfFov) +
+         uCamUp * (vNDC.y * uTanHalfFov)
+       );
+
+       float y = clamp(dir.y, -0.25, 1.0);
+       float hy = clamp(dir.y, 0.0, 1.0);
+
+       // Earth dusty wasteland sunset sky
+       vec3 dustHorizon = vec3(1.18, 0.72, 0.36);
+       vec3 dustMid     = vec3(0.76, 0.45, 0.25);
+       vec3 dustZenith  = vec3(0.24, 0.19, 0.19);
+       vec3 earthSky = mix(dustHorizon, dustMid, smoothstep(0.0, 0.28, hy));
+       earthSky = mix(earthSky, dustZenith, smoothstep(0.22, 0.85, hy));
+       earthSky = mix(vec3(0.38, 0.24, 0.14), earthSky, smoothstep(-0.18, 0.02, y));
+
+       // Hopeful Sunrise Sky (Act 6)
+       vec3 riseHorizon = vec3(1.42, 0.88, 0.48);
+       vec3 riseMid     = vec3(0.66, 0.76, 0.94);
+       vec3 riseZenith  = vec3(0.18, 0.36, 0.68);
+       vec3 riseSky = mix(riseHorizon, riseMid, smoothstep(0.0, 0.34, hy));
+       riseSky = mix(riseSky, riseZenith, smoothstep(0.28, 0.92, hy));
+       riseSky = mix(vec3(0.45, 0.30, 0.18), riseSky, smoothstep(-0.18, 0.02, y));
+
+       vec3 daySky = mix(earthSky, riseSky, uSunriseBlend);
+
+       // Dusty cloud bands on Earth
+       vec2 cloudUV = dir.xz / (abs(dir.y) + 0.28) * 1.15 + vec2(uTime * 0.014, 0.0);
+       float cl = fbm(cloudUV);
+       float cloudMask = smoothstep(0.02, 0.22, hy) * (1.0 - smoothstep(0.45, 0.95, hy));
+       vec3 cloudTint = mix(vec3(1.12, 0.68, 0.36), vec3(1.28, 0.96, 0.78), uSunriseBlend);
+       daySky = mix(daySky, cloudTint, smoothstep(0.42, 0.82, cl) * cloudMask * 0.36);
+
+       // Solar disc + corona
+       float sDot = max(dot(dir, uSunDir), 0.0);
+       vec3 sunCol = mix(vec3(1.8, 1.05, 0.45), vec3(2.2, 1.55, 0.88), uSunriseBlend);
+       daySky += sunCol * (pow(sDot, 12.0) * 0.42 + pow(sDot, 180.0) * 1.65 + smoothstep(0.9972, 0.9992, sDot) * 2.4);
+
+       // Deep Space Nebula + Distant Stars + Crescent Earth (Act 5)
+       vec3 spaceSky = vec3(0.012, 0.018, 0.042);
+       if (uSpaceBlend > 0.001) {
+         vec2 spUV = vec2(atan(dir.x, dir.z) * 1.1, dir.y * 2.6);
+         float n1 = fbm(spUV * 1.35 + vec2(1.4, 0.3));
+         float n2 = fbm(spUV * 2.2 - vec2(2.7, 1.1));
+         float band = exp(-pow(dir.y * 2.2 - dir.x * 0.55 + 0.12, 2.0) * 2.4);
+         spaceSky += vec3(0.06, 0.17, 0.34) * n1 * band * 1.35;
+         spaceSky += vec3(0.20, 0.07, 0.28) * smoothstep(0.45, 0.88, n2) * band * 0.95;
+         spaceSky += vec3(0.04, 0.26, 0.32) * smoothstep(0.54, 0.92, n1 * n2 * 1.6) * 1.1;
+
+         // Crisp pinpoint background stars
+         vec2 sg = floor(vec2(atan(dir.x, dir.z) * 120.0, asin(clamp(dir.y, -1.0, 1.0)) * 120.0));
+         float st = hash21(sg);
+         if (st > 0.992) {
+           float tw = 0.65 + 0.35 * sin(uTime * 3.5 + st * 900.0);
+           vec3 stCol = mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.92, 0.78), fract(st * 173.0));
+           spaceSky += stCol * tw * 1.3;
+         }
+
+         // Distant glowing crescent Earth in the cosmos
+         vec3 earthDir = normalize(vec3(-0.56, 0.34, -0.76));
+         float ed = dot(dir, earthDir);
+         float eAng = acos(clamp(ed, -1.0, 1.0));
+         float eRad = 0.095;
+         if (eAng < eRad * 1.65) {
+           // Atmospheric blue-amber rim glow
+           float halo = exp(-max(eAng - eRad, 0.0) * 34.0) * 0.55;
+           spaceSky += vec3(0.28, 0.58, 0.95) * halo;
+           if (eAng < eRad) {
+             vec3 eRight = normalize(cross(vec3(0.0, 1.0, 0.0), earthDir));
+             vec3 eUp = cross(earthDir, eRight);
+             vec2 p = vec2(dot(dir - earthDir, eRight), dot(dir - earthDir, eUp)) / eRad;
+             float pz = sqrt(max(0.0, 1.0 - dot(p, p)));
+             vec3 sNorm = normalize(eRight * p.x + eUp * p.y - earthDir * pz);
+             float litE = smoothstep(-0.18, 0.55, dot(sNorm, normalize(vec3(0.7, 0.45, 0.55))));
+             float swirls = fbm(p * 3.5 + vec2(1.2, 2.3));
+             vec3 surf = mix(vec3(0.32, 0.25, 0.18), vec3(0.18, 0.46, 0.72), smoothstep(0.35, 0.65, swirls));
+             surf = mix(surf, vec3(0.85, 0.88, 0.92), smoothstep(0.58, 0.82, fbm(p * 5.2 + 3.0)) * 0.55);
+             float rimE = pow(1.0 - pz, 3.0);
+             spaceSky = surf * (0.04 + litE * 1.25) + vec3(0.35, 0.68, 1.0) * rimE * litE * 0.85;
+           }
+         }
+       }
+
+       vec3 col = mix(daySky, spaceSky, uSpaceBlend);
+       col = aces(col);
+       col = pow(col, vec3(1.0 / 2.2));
+       gl_FragColor = vec4(col, 1.0);
+     }`
+  );
+
+  /* --- 4. TRANSLUCENT ENERGY / SCAN CONE / BEAM SHADER --- */
+  const fxProg = createProgram(
+    `attribute vec3 aPos;
+     attribute float aAlpha;
+     uniform mat4 uVP;
+     uniform mat4 uModel;
+     varying float vAlpha;
+     void main() {
+       vAlpha = aAlpha;
+       gl_Position = uVP * uModel * vec4(aPos, 1.0);
+     }`,
+    PRECISION_HDR +
+    `varying float vAlpha;
+     uniform vec4 uColor;
+     void main() {
+       gl_FragColor = vec4(uColor.rgb, uColor.a * vAlpha);
+     }`
+  );
+
+  /* --- UNIFORM & ATTRIBUTE LOCATIONS --- */
+  const locShadow = {
+    aPos: gl.getAttribLocation(shadowProg, 'aPos'),
+    uLightVP: gl.getUniformLocation(shadowProg, 'uLightVP'),
+    uModel: gl.getUniformLocation(shadowProg, 'uModel')
+  };
+  const locMain = {
+    aPos: gl.getAttribLocation(mainProg, 'aPos'),
+    aNorm: gl.getAttribLocation(mainProg, 'aNorm'),
+    aCol: gl.getAttribLocation(mainProg, 'aCol'),
+    aMeta: gl.getAttribLocation(mainProg, 'aMeta'),
+    uVP: gl.getUniformLocation(mainProg, 'uVP'),
+    uModel: gl.getUniformLocation(mainProg, 'uModel'),
+    uLightVP: gl.getUniformLocation(mainProg, 'uLightVP'),
+    uCamPos: gl.getUniformLocation(mainProg, 'uCamPos'),
+    uSunDir: gl.getUniformLocation(mainProg, 'uSunDir'),
+    uSunColor: gl.getUniformLocation(mainProg, 'uSunColor'),
+    uSkyColor: gl.getUniformLocation(mainProg, 'uSkyColor'),
+    uGroundColor: gl.getUniformLocation(mainProg, 'uGroundColor'),
+    uRimColor: gl.getUniformLocation(mainProg, 'uRimColor'),
+    uFogColor: gl.getUniformLocation(mainProg, 'uFogColor'),
+    uFogSunColor: gl.getUniformLocation(mainProg, 'uFogSunColor'),
+    uFogDensity: gl.getUniformLocation(mainProg, 'uFogDensity'),
+    uShadowStrength: gl.getUniformLocation(mainProg, 'uShadowStrength'),
+    uUseShadow: gl.getUniformLocation(mainProg, 'uUseShadow'),
+    uShadowMap: gl.getUniformLocation(mainProg, 'uShadowMap'),
+    uPointPos: gl.getUniformLocation(mainProg, 'uPointPos'),
+    uPointColor: gl.getUniformLocation(mainProg, 'uPointColor'),
+    uPointRadius: gl.getUniformLocation(mainProg, 'uPointRadius'),
+    uPoint2Pos: gl.getUniformLocation(mainProg, 'uPoint2Pos'),
+    uPoint2Color: gl.getUniformLocation(mainProg, 'uPoint2Color'),
+    uPoint2Radius: gl.getUniformLocation(mainProg, 'uPoint2Radius'),
+    uTint: gl.getUniformLocation(mainProg, 'uTint')
+  };
+  const locSky = {
+    aQuad: gl.getAttribLocation(skyProg, 'aQuad'),
+    uCamRight: gl.getUniformLocation(skyProg, 'uCamRight'),
+    uCamUp: gl.getUniformLocation(skyProg, 'uCamUp'),
+    uCamFwd: gl.getUniformLocation(skyProg, 'uCamFwd'),
+    uTanHalfFov: gl.getUniformLocation(skyProg, 'uTanHalfFov'),
+    uAspect: gl.getUniformLocation(skyProg, 'uAspect'),
+    uSunDir: gl.getUniformLocation(skyProg, 'uSunDir'),
+    uSpaceBlend: gl.getUniformLocation(skyProg, 'uSpaceBlend'),
+    uSunriseBlend: gl.getUniformLocation(skyProg, 'uSunriseBlend'),
+    uTime: gl.getUniformLocation(skyProg, 'uTime')
+  };
+  const locFx = {
+    aPos: gl.getAttribLocation(fxProg, 'aPos'),
+    aAlpha: gl.getAttribLocation(fxProg, 'aAlpha'),
+    uVP: gl.getUniformLocation(fxProg, 'uVP'),
+    uModel: gl.getUniformLocation(fxProg, 'uModel'),
+    uColor: gl.getUniformLocation(fxProg, 'uColor')
+  };
+
+  // Safe attribute switcher to prevent stale enabled vertex attrib arrays
+  const enabledAttribs = new Set();
+  function setActiveAttribs(locs) {
+    for (const loc of enabledAttribs) {
+      if (!locs.includes(loc)) {
+        gl.disableVertexAttribArray(loc);
+        enabledAttribs.delete(loc);
+      }
+    }
+    for (const loc of locs) {
+      if (loc >= 0 && !enabledAttribs.has(loc)) {
+        gl.enableVertexAttribArray(loc);
+        enabledAttribs.add(loc);
+      }
+    }
+  }
+
+  /* --- SHADOW MAP FBO SETUP (1024x1024) --- */
+  const SHADOW_SIZE = 1024;
+  const shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW_SIZE, SHADOW_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const shadowDepthRB = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, shadowDepthRB);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW_SIZE, SHADOW_SIZE);
+
+  const shadowFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shadowTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, shadowDepthRB);
+  const shadowSupported = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+
+  /* --- FULLSCREEN SKY QUAD BUFFER --- */
+  const skyQuadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyQuadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+  /* --- CONE & CYLINDER BUFFERS FOR TRANSLUCENT BEAMS --- */
+  function buildConeMesh(segs, rTop, rBot, height, aTop, aBot) {
+    const arr = [];
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      // Top is y=0, bottom is y=-height (cone expands downward/forward)
+      const t0 = [c0*rTop, 0, s0*rTop, aTop];
+      const t1 = [c1*rTop, 0, s1*rTop, aTop];
+      const b0 = [c0*rBot, -height, s0*rBot, aBot];
+      const b1 = [c1*rBot, -height, s1*rBot, aBot];
+      arr.push(...t0, ...b0, ...b1, ...t0, ...b1, ...t1);
+    }
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    return { buf, count: arr.length / 4 };
+  }
+  const scanConeMesh = buildConeMesh(24, 0.14, 1.75, 4.2, 0.55, 0.02);
+  const sunConeMesh  = buildConeMesh(24, 0.55, 2.35, 9.0, 0.24, 0.0);
+  const beamCylMesh  = buildConeMesh(16, 0.14, 0.14, 1.0, 0.95, 0.95);
+
+  /* =========================================================================
+   *  VOXEL BUILDER WITH CULLED FACES & BAKED PER-VERTEX AMBIENT OCCLUSION
+   * ========================================================================= */
+  // All 6 faces verified for strict CCW outward winding & matching (T1, T2) tangents
+  const FACES = [
+    { // +X
+      n: [1, 0, 0], t1: [0, 0, -1], t2: [0, 1, 0],
+      v: [[1,0,1],[1,0,0],[1,1,0],[1,1,1]]
+    },
+    { // -X
+      n: [-1, 0, 0], t1: [0, 0, 1], t2: [0, 1, 0],
+      v: [[0,0,0],[0,0,1],[0,1,1],[0,1,0]]
+    },
+    { // +Y
+      n: [0, 1, 0], t1: [1, 0, 0], t2: [0, 0, -1],
+      v: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]]
+    },
+    { // -Y
+      n: [0, -1, 0], t1: [1, 0, 0], t2: [0, 0, 1],
+      v: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]]
+    },
+    { // +Z
+      n: [0, 0, 1], t1: [1, 0, 0], t2: [0, 1, 0],
+      v: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]]
+    },
+    { // -Z
+      n: [0, 0, -1], t1: [-1, 0, 0], t2: [0, 1, 0],
+      v: [[1,0,0],[0,0,0],[0,1,0],[1,1,0]]
+    }
+  ];
+  const AO_CURVE = [1.0, 0.80, 0.62, 0.44];
+  const CORNER_UV = [[0,0],[1,0],[1,1],[0,1]];
+
+  class VoxelGrid {
+    constructor(sx, sy, sz) {
+      this.sx = sx; this.sy = sy; this.sz = sz;
+      const total = sx * sy * sz;
+      this.solid = new Uint8Array(total);
+      this.r = new Uint8Array(total);
+      this.g = new Uint8Array(total);
+      this.b = new Uint8Array(total);
+      this.e = new Uint8Array(total); // 0..255 -> 0..2.55 emissive
+    }
+    idx(x, y, z) { return x + this.sx * (z + this.sz * y); }
+    inBounds(x, y, z) {
+      return x >= 0 && y >= 0 && z >= 0 && x < this.sx && y < this.sy && z < this.sz;
+    }
+    has(x, y, z) {
+      return this.inBounds(x, y, z) ? this.solid[this.idx(x, y, z)] : 0;
+    }
+    set(x, y, z, col, emissive = 0) {
+      x = Math.round(x); y = Math.round(y); z = Math.round(z);
+      if (!this.inBounds(x, y, z)) return;
+      const i = this.idx(x, y, z);
+      this.solid[i] = 1;
+      this.r[i] = clamp(Math.round(col[0] * 255), 0, 255);
+      this.g[i] = clamp(Math.round(col[1] * 255), 0, 255);
+      this.b[i] = clamp(Math.round(col[2] * 255), 0, 255);
+      this.e[i] = clamp(Math.round(emissive * 100), 0, 255);
+    }
+    clear(x, y, z) {
+      x = Math.round(x); y = Math.round(y); z = Math.round(z);
+      if (!this.inBounds(x, y, z)) return;
+      this.solid[this.idx(x, y, z)] = 0;
+    }
+    box(x0, y0, z0, x1, y1, z1, hex, jitter = 0, emissive = 0) {
+      for (let y = y0; y <= y1; y++)
+        for (let z = z0; z <= z1; z++)
+          for (let x = x0; x <= x1; x++)
+            this.set(x, y, z, hexRGB(hex, jitter, hash3(x, y, z)), emissive);
+    }
+    clearBox(x0, y0, z0, x1, y1, z1) {
+      for (let y = y0; y <= y1; y++)
+        for (let z = z0; z <= z1; z++)
+          for (let x = x0; x <= x1; x++)
+            this.clear(x, y, z);
+    }
+    buildMesh(ox, oy, oz, scale) {
+      const verts = [];
+      const { sx, sy, sz, solid, r, g, b, e } = this;
+      for (let y = 0; y < sy; y++) {
+        for (let z = 0; z < sz; z++) {
+          for (let x = 0; x < sx; x++) {
+            const idx = x + sx * (z + sz * y);
+            if (!solid[idx]) continue;
+            const cr = r[idx] / 255, cg = g[idx] / 255, cb = b[idx] / 255, ce = e[idx] / 100;
+            for (let f = 0; f < 6; f++) {
+              const F = FACES[f];
+              const nx = x + F.n[0], ny = y + F.n[1], nz = z + F.n[2];
+              if (this.has(nx, ny, nz)) continue;
+
+              const aos = [1, 1, 1, 1];
+              for (let c = 0; c < 4; c++) {
+                const su = CORNER_UV[c][0] ? 1 : -1;
+                const sv = CORNER_UV[c][1] ? 1 : -1;
+                const s1 = this.has(nx + su * F.t1[0], ny + su * F.t1[1], nz + su * F.t1[2]);
+                const s2 = this.has(nx + sv * F.t2[0], ny + sv * F.t2[1], nz + sv * F.t2[2]);
+                const cn = this.has(
+                  nx + su * F.t1[0] + sv * F.t2[0],
+                  ny + su * F.t1[1] + sv * F.t2[1],
+                  nz + su * F.t1[2] + sv * F.t2[2]
+                );
+                const occ = (s1 && s2) ? 3 : (s1 + s2 + cn);
+                aos[c] = AO_CURVE[occ];
+              }
+
+              // Flip quad diagonal to eliminate anisotropic AO artifacts
+              const triIdx = (aos[0] + aos[2] > aos[1] + aos[3])
+                ? [0, 1, 2, 0, 2, 3]
+                : [1, 2, 3, 1, 3, 0];
+
+              for (let k = 0; k < 6; k++) {
+                const ci = triIdx[k];
+                const cv = F.v[ci];
+                verts.push(
+                  (x + cv[0] - ox) * scale,
+                  (y + cv[1] - oy) * scale,
+                  (z + cv[2] - oz) * scale,
+                  F.n[0], F.n[1], F.n[2],
+                  cr, cg, cb,
+                  CORNER_UV[ci][0], CORNER_UV[ci][1], aos[ci], ce
+                );
+              }
+            }
+          }
+        }
+      }
+      const data = new Float32Array(verts);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      return { buf, count: data.length / 13 };
+    }
+  }
+
+  /* =========================================================================
+   *  DYNAMIC PARTICLE / VOXEL-CUBE BATCHER (SINGLE FAST DRAW CALL)
+   * ========================================================================= */
+  const MAX_DYN_CUBES = 1600;
+  const FLOATS_PER_CUBE = 36 * 13;
+  const dynData = new Float32Array(MAX_DYN_CUBES * FLOATS_PER_CUBE);
+  const dynBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, dynData.byteLength, gl.DYNAMIC_DRAW);
+  let dynCount = 0;
+
+  function pushDynCube(cx, cy, cz, size, col, emissive = 0, yaw = 0) {
+    if (dynCount >= MAX_DYN_CUBES) return;
+    const h = size * 0.5;
+    const cyaw = yaw ? Math.cos(yaw) : 1;
+    const syaw = yaw ? Math.sin(yaw) : 0;
+    let off = dynCount * FLOATS_PER_CUBE;
+    const cr = col[0], cg = col[1], cb = col[2];
+    for (let f = 0; f < 6; f++) {
+      const F = FACES[f];
+      const nx = F.n[0] * cyaw + F.n[2] * syaw;
+      const ny = F.n[1];
+      const nz = -F.n[0] * syaw + F.n[2] * cyaw;
+      const order = [0, 1, 2, 0, 2, 3];
+      for (let k = 0; k < 6; k++) {
+        const ci = order[k];
+        const cv = F.v[ci];
+        const lx = (cv[0] - 0.5) * size;
+        const ly = (cv[1] - 0.5) * size;
+        const lz = (cv[2] - 0.5) * size;
+        dynData[off++] = cx + lx * cyaw + lz * syaw;
+        dynData[off++] = cy + ly;
+        dynData[off++] = cz - lx * syaw + lz * cyaw;
+        dynData[off++] = nx;
+        dynData[off++] = ny;
+        dynData[off++] = nz;
+        dynData[off++] = cr;
+        dynData[off++] = cg;
+        dynData[off++] = cb;
+        dynData[off++] = CORNER_UV[ci][0];
+        dynData[off++] = CORNER_UV[ci][1];
+        dynData[off++] = 1.0;
+        dynData[off++] = emissive;
+      }
+    }
+    dynCount++;
+  }
+
+  /* =========================================================================
+   *  PROCEDURAL VOXEL ASSET LIBRARY (HERO CHARACTERS, SHIPS, PROPS, WORLDS)
+   * ========================================================================= */
+  const CHAR_SCALE = 0.095;
+
+  // --- 1. WALL-E BODY ---
+  function buildWalleBody() {
+    const g = new VoxelGrid(14, 13, 14);
+    // Main iconic ochre weathered compactor cube
+    g.box(0, 0, 0, 13, 12, 13, '#D8962B', 0.045);
+    // Slight beveled industrial corners
+    for (let y = 0; y <= 12; y++) {
+      if (y === 0 || y === 12) {
+        g.clear(0, y, 0); g.clear(13, y, 0); g.clear(0, y, 13); g.clear(13, y, 13);
+      }
+    }
+    // Weathered rust bottom scuffing
+    g.box(1, 0, 1, 12, 1, 12, '#7D4E24', 0.05);
+    g.box(0, 0, 2, 0, 1, 11, '#8C5928', 0.04);
+    g.box(13, 0, 2, 13, 1, 11, '#8C5928', 0.04);
+    // Top rim frame & recessed neck socket
+    g.box(1, 12, 1, 12, 12, 12, '#A87324', 0.03);
+    g.box(4, 12, 4, 9, 12, 9, '#4D5158', 0.03);
+    // Side industrial grooves & arm rail slots
+    g.box(0, 7, 3, 0, 9, 11, '#4C5057', 0.02);
+    g.box(13, 7, 3, 13, 9, 11, '#4C5057', 0.02);
+    // Back engine grille & exhaust louvers
+    g.box(2, 2, 0, 11, 10, 0, '#444850', 0.03);
+    for (let y = 3; y <= 9; y += 2) {
+      g.box(3, y, 0, 10, y, 0, '#2B2E34', 0.02);
+    }
+    // Recessed dark compactor chamber behind front door
+    g.clearBox(2, 2, 12, 11, 8, 13);
+    g.box(2, 2, 11, 11, 8, 11, '#262320', 0.02);
+    // Front upper brow panel (grey metallic with solar charge gauge & red badge)
+    g.box(1, 9, 13, 12, 11, 13, '#585C64', 0.025);
+    g.box(2, 10, 13, 6, 10, 13, '#22262C', 0.01);
+    // Emissive solar charge LED bars (warm golden-amber!)
+    g.set(2, 10, 13, hexRGB('#FFE159'), 1.25);
+    g.set(3, 10, 13, hexRGB('#FFE159'), 1.25);
+    g.set(4, 10, 13, hexRGB('#FFC93C'), 1.25);
+    g.set(5, 10, 13, hexRGB('#FFAA2B'), 1.1);
+    // Iconic red circular indicator dot on right chest
+    g.box(10, 10, 13, 11, 10, 13, '#D9342B', 0.02, 0.35);
+    // Hazard stripes at upper front edge
+    for (let x = 1; x <= 12; x++) {
+      g.set(x, 11, 13, hexRGB(x % 2 === 0 ? '#E5A82E' : '#26282C'));
+    }
+    return g.buildMesh(7, 0, 7, CHAR_SCALE);
+  }
+
+  // --- 2. WALL-E COMPACTOR FRONT DOOR ---
+  function buildWalleDoor() {
+    const g = new VoxelGrid(10, 7, 2);
+    // Off-white weathered chest plate with classic dark "W · E" graphic + red dot
+    g.box(0, 0, 0, 9, 6, 1, '#D5CFC1', 0.03);
+    g.box(0, 0, 1, 9, 0, 1, '#B8842A', 0.03);
+    g.box(0, 6, 1, 9, 6, 1, '#C58A28', 0.03);
+    // Minimal blocky "W" left
+    g.box(1, 2, 1, 1, 4, 1, '#262930');
+    g.set(2, 2, 1, hexRGB('#262930'));
+    g.box(3, 2, 1, 3, 4, 1, '#262930');
+    // Iconic red dot divider
+    g.set(5, 3, 1, hexRGB('#D9342B'), 0.25);
+    // Minimal blocky "E" right
+    g.box(7, 2, 1, 7, 4, 1, '#262930');
+    g.set(8, 4, 1, hexRGB('#262930'));
+    g.set(8, 3, 1, hexRGB('#262930'));
+    g.set(8, 2, 1, hexRGB('#262930'));
+    return g.buildMesh(5, 0, 0, CHAR_SCALE);
+  }
+
+  // --- 3. WALL-E TRIANGULAR CATERPILLAR TREAD ---
+  function buildWalleTread() {
+    const g = new VoxelGrid(4, 8, 14);
+    for (let z = 0; z < 14; z++) {
+      // Iconic triangular tank-tread silhouette (flat bottom, taller rear wheel, slanted front)
+      let topY = 4;
+      if (z <= 5) topY = Math.min(7, 2 + z);
+      else if (z <= 9) topY = 7;
+      else topY = Math.max(2, 7 - (z - 9) * 1.4);
+      const maxY = Math.floor(topY);
+      for (let y = 0; y <= maxY; y++) {
+        const isBelt = (y === 0 || y === maxY || z === 0 || z === 13);
+        if (isBelt) {
+          const cleat = ((z + y) % 2 === 0) ? '#292C32' : '#3C4048';
+          g.box(0, y, z, 3, y, z, cleat, 0.02);
+        } else {
+          // Inner suspension & ochre drive hubs
+          const isHub = (y >= 2 && y <= 5 && z >= 4 && z <= 8) || (y >= 1 && y <= 2 && (z === 2 || z === 11));
+          g.box(1, y, z, 2, y, z, isHub ? '#C48426' : '#585D66', 0.03);
+        }
+      }
+    }
+    return g.buildMesh(2, 0, 7, CHAR_SCALE);
+  }
+
+  // --- 4. WALL-E NECK STALK ---
+  function buildWalleNeck() {
+    const g = new VoxelGrid(4, 9, 4);
+    g.box(1, 0, 1, 2, 7, 2, '#5F646D', 0.03);
+    g.box(0, 0, 0, 3, 1, 3, '#454950', 0.02);
+    // Hydraulic cylinder accent
+    g.box(1, 2, 2, 2, 6, 3, '#888E98', 0.02);
+    // Upper binocular yoke bar
+    g.box(0, 7, 1, 3, 8, 2, '#737882', 0.025);
+    return g.buildMesh(2, 0, 2, CHAR_SCALE);
+  }
+
+  // --- 5. WALL-E BINOCULAR EYE (SEPARATE L/R FOR PUPPY-DOG EXPRESSION) ---
+  function buildWalleEye(isLeft) {
+    const g = new VoxelGrid(6, 5, 8);
+    // Rounded binocular metal tube housing
+    g.box(0, 1, 1, 5, 3, 6, '#9EA4AE', 0.03);
+    g.box(1, 0, 1, 4, 4, 6, '#9399A3', 0.03);
+    // Back tapered lens barrel
+    g.box(1, 1, 0, 4, 3, 0, '#6A707A', 0.03);
+    // Subtle dark brow visor rim on top front
+    g.box(1, 4, 5, 4, 4, 7, '#585E67', 0.02);
+    // Front metallic lens bezel
+    g.box(0, 1, 7, 5, 3, 7, '#676D77', 0.02);
+    g.box(1, 0, 7, 4, 0, 7, '#676D77', 0.02);
+    // Deep sapphire-indigo optical camera glass
+    g.box(1, 1, 7, 4, 3, 7, '#142033', 0.01);
+    g.box(2, 1, 7, 3, 3, 7, '#1B2D48', 0.01);
+    // Inner aperture iris ring + bright sky-blue specular glint (gives WALL-E his soul!)
+    const glintX = isLeft ? 2 : 3;
+    g.set(glintX, 3, 7, hexRGB('#C8F0FF'), 1.25);
+    g.set(isLeft ? 3 : 2, 2, 7, hexRGB('#3B6D99'), 0.4);
+    g.set(isLeft ? 4 : 1, 1, 7, hexRGB('#7AB8D6'), 0.45);
+    // Pivot slightly toward inner bridge
+    return g.buildMesh(isLeft ? 0.4 : 5.6, 2.3, 3.5, CHAR_SCALE);
+  }
+
+  // --- 6. WALL-E ARTICULATED CLAW ARM ---
+  function buildWalleArm(isLeft) {
+    const g = new VoxelGrid(4, 4, 11);
+    // Shoulder mount
+    g.box(0, 1, 0, 3, 2, 2, '#626770', 0.025);
+    // Extendable steel forearm bar
+    g.box(1, 1, 2, 2, 2, 7, '#8E949E', 0.03);
+    // Ochre wrist cuff
+    g.box(0, 1, 6, 3, 2, 7, '#CC8B28', 0.03);
+    // 2-prong articulated pincer hand + thumb
+    g.box(0, 2, 8, 3, 2, 10, '#6B7079', 0.025);
+    g.box(0, 0, 8, 2, 1, 10, '#555A63', 0.025);
+    g.clear(1, 1, 10);
+    return g.buildMesh(isLeft ? 0.5 : 3.5, 1.5, 1.0, CHAR_SCALE);
+  }
+
+  // --- 7. EVE GLOSSY OVOID BODY (WITH OPTIONAL PLANT CHEST ICON) ---
+  function buildEveBody(withPlantGlow) {
+    const g = new VoxelGrid(13, 17, 13);
+    const cx = 6, cz = 6;
+    for (let y = 0; y < 17; y++) {
+      const ty = y / 16; // 0 = tapered tip, 1 = shoulder
+      // Iconic streamlined egg-teardrop profile
+      const r = Math.sin(Math.pow(ty, 0.72) * Math.PI * 0.94) * 5.65;
+      if (r < 0.7) continue;
+      for (let z = 0; z < 13; z++) {
+        for (let x = 0; x < 13; x++) {
+          const d = Math.hypot(x - cx, z - cz);
+          if (d <= r) {
+            const shade = y < 5 ? '#DCE5F0' : (y > 12 ? '#F7FAFE' : '#EEF3F9');
+            g.set(x, y, z, hexRGB(shade, 0.008, hash3(x, y, z)));
+          }
+        }
+      }
+    }
+    // Subtle dark neck collar bevel at top
+    g.box(4, 16, 4, 8, 16, 8, '#D0DAE8', 0.01);
+
+    if (withPlantGlow) {
+      // Glowing emerald holographic plant directive indicator on front chest (+Z)
+      for (let y = 9; y <= 13; y++) {
+        for (let x = 4; x <= 8; x++) {
+          // Find front surface z
+          for (let z = 12; z >= 7; z--) {
+            if (g.has(x, y, z)) {
+              const isIcon = (x === 6 && y >= 9 && y <= 12) ||
+                             (x === 5 && y === 12) || (x === 7 && y === 12) ||
+                             (x === 4 && y === 13) || (x === 8 && y === 13);
+              if (isIcon) {
+                g.set(x, y, z, hexRGB('#36FF78'), 1.85);
+              } else if (x >= 5 && x <= 7 && y >= 10 && y <= 12) {
+                g.set(x, y, z, hexRGB('#0D2B1B'), 0.15);
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
+    return g.buildMesh(6.5, 0, 6.5, CHAR_SCALE);
+  }
+
+  // --- 8. EVE FLOATING HEAD & BLACK GLASS VISOR ---
+  function buildEveHead() {
+    const g = new VoxelGrid(13, 10, 12);
+    const cx = 6, cy = 4.2, cz = 5.5;
+    for (let y = 0; y < 10; y++) {
+      for (let z = 0; z < 12; z++) {
+        for (let x = 0; x < 13; x++) {
+          const dx = (x - cx) / 5.7;
+          const dy = (y - cy) / (y > cy ? 4.8 : 3.9);
+          const dz = (z - cz) / 5.1;
+          const dist = dx*dx + dy*dy + dz*dz;
+          if (dist <= 1.0) {
+            // Glossy black face visor inset on front (+Z)
+            const inVisor = (z >= 8 && Math.abs(x - cx) <= 4.1 && y >= 2 && y <= 6 &&
+                             ((x - cx)*(x - cx)/17.5 + (y - 4.0)*(y - 4.0)/5.6 <= 1.0));
+            if (inVisor) {
+              g.set(x, y, z, hexRGB('#090E18'), 0.02);
+            } else {
+              const c = y > 6 ? '#F8FBFF' : '#EBF1F8';
+              g.set(x, y, z, hexRGB(c, 0.008, hash3(x, y, z)));
+            }
+          }
+        }
+      }
+    }
+    return g.buildMesh(6.5, 1.0, 6.0, CHAR_SCALE);
+  }
+
+  // --- 9. EVE EXPRESSIVE GLOWING CYAN LED EYES (4 EXPRESSIONS) ---
+  function buildEveEyes(mode) {
+    const g = new VoxelGrid(13, 10, 12);
+    const putEye = (x, y) => {
+      // Place slightly proud on front visor curvature
+      const z = Math.abs(x - 6) >= 3 ? 10 : 11;
+      g.set(x, y, z, hexRGB('#54F0FF'), 2.1);
+    };
+    if (mode === 'normal') {
+      // Soft friendly glowing cyan oval eyes
+      for (const sx of [3, 4, 8, 9]) { putEye(sx, 4); putEye(sx, 5); }
+    } else if (mode === 'happy') {
+      // Joyful upward crescent arcs (^ ^)
+      putEye(2, 4); putEye(3, 5); putEye(4, 5); putEye(5, 4);
+      putEye(7, 4); putEye(8, 5); putEye(9, 5); putEye(10, 4);
+    } else if (mode === 'alert') {
+      // Sharp narrowed laser-targeting eyes
+      putEye(2, 5); putEye(3, 5); putEye(4, 4); putEye(5, 4);
+      putEye(7, 4); putEye(8, 4); putEye(9, 5); putEye(10, 5);
+    } else {
+      // Blink
+      for (const sx of [3, 4, 8, 9]) putEye(sx, 4);
+    }
+    return g.buildMesh(6.5, 1.0, 6.0, CHAR_SCALE);
+  }
+
+  // --- 10. EVE FLOATING WING-ARM & PLASMA CANNON ARM ---
+  function buildEveArm(isLeft, isCannon = false) {
+    const g = new VoxelGrid(5, 13, 5);
+    for (let y = 0; y < 13; y++) {
+      const ty = y / 12;
+      const w = ty > 0.2 ? (ty < 0.85 ? 2 : 1.5) : 1.0;
+      const d = ty > 0.15 ? 2.1 : 1.2;
+      for (let z = 0; z < 5; z++) {
+        for (let x = 0; x < 5; x++) {
+          const dx = (x - 2) / w;
+          const dz = (z - 2) / d;
+          if (dx*dx + dz*dz <= 1.0) {
+            if (isCannon && y <= 3) {
+              const isCore = (x === 2 && z === 2);
+              g.set(x, y, z, hexRGB(isCore ? '#88FFFF' : '#1E2C3E'), isCore ? 2.2 : 0.1);
+            } else if (isCannon && y === 5) {
+              g.set(x, y, z, hexRGB('#4BE8FF'), 1.7);
+            } else {
+              g.set(x, y, z, hexRGB(y > 8 ? '#F6FAFF' : '#E7EEF6', 0.008, hash3(x,y,z)));
+            }
+          }
+        }
+      }
+    }
+    return g.buildMesh(2.5, 11.5, 2.5, CHAR_SCALE);
+  }
+
+  // --- 11. HAL THE COCKROACH ---
+  function buildHal() {
+    const g = new VoxelGrid(5, 4, 7);
+    g.box(1, 0, 1, 3, 1, 5, '#6E3618', 0.05);
+    g.box(2, 1, 2, 2, 1, 5, '#8A4822', 0.04);
+    // Cute bobbing antennae
+    g.set(1, 2, 6, hexRGB('#4A220E'));
+    g.set(3, 2, 6, hexRGB('#4A220E'));
+    g.set(0, 3, 6, hexRGB('#3D1C0B'));
+    g.set(4, 3, 6, hexRGB('#3D1C0B'));
+    return g.buildMesh(2.5, 0, 3.5, 0.055);
+  }
+
+  // --- 12. WORK BOOT & SPROUTING GREEN PLANT (YOUNG & GROWN) ---
+  function buildBootWithPlant(grown = false) {
+    const g = new VoxelGrid(9, 17, 11);
+    // Chunky worn rubber sole
+    g.box(2, 0, 1, 6, 1, 9, '#2A211C', 0.03);
+    // Toe box & vamp (weathered dusty brown leather)
+    g.box(2, 2, 5, 6, 3, 9, '#623E26', 0.05);
+    g.box(3, 4, 6, 5, 4, 8, '#734B2F', 0.04);
+    // Boot ankle shaft
+    g.box(2, 2, 1, 6, 7, 5, '#593722', 0.05);
+    // Hollow dark interior filled with rich moist soil
+    g.clearBox(3, 5, 2, 5, 7, 4);
+    g.box(3, 5, 2, 5, 6, 4, '#362215', 0.04);
+    // Little tan shoelace accents
+    g.set(3, 5, 5, hexRGB('#9C7E58'));
+    g.set(5, 5, 5, hexRGB('#9C7E58'));
+    g.set(4, 6, 5, hexRGB('#9C7E58'));
+
+    // Vibrant emerald-green seedling plant! (The jewel of life)
+    g.box(4, 7, 3, 4, 10, 3, '#32BA38', 0.03, 0.25);
+    // Left graceful curving leaf
+    g.set(3, 10, 3, hexRGB('#48DC44'), 0.45);
+    g.set(2, 11, 3, hexRGB('#5EF252'), 0.55);
+    g.set(1, 11, 4, hexRGB('#52E549'), 0.50);
+    g.set(2, 11, 4, hexRGB('#42CC3E'), 0.40);
+    // Right graceful curving leaf
+    g.set(5, 10, 3, hexRGB('#48DC44'), 0.45);
+    g.set(6, 11, 3, hexRGB('#66F758'), 0.60);
+    g.set(7, 11, 2, hexRGB('#52E549'), 0.50);
+    g.set(6, 11, 2, hexRGB('#42CC3E'), 0.40);
+
+    if (grown) {
+      // Act 6 hopeful grown sprout with extra radiant upper leaves!
+      g.box(4, 11, 3, 4, 13, 3, '#38C83E', 0.03, 0.35);
+      g.set(3, 13, 2, hexRGB('#62F456'), 0.55);
+      g.set(2, 14, 2, hexRGB('#7AFF6B'), 0.65);
+      g.set(5, 13, 4, hexRGB('#62F456'), 0.55);
+      g.set(6, 14, 4, hexRGB('#7AFF6B'), 0.65);
+      g.set(4, 14, 3, hexRGB('#88FF78'), 0.70);
+      g.set(4, 15, 2, hexRGB('#6EF260'), 0.55);
+    }
+    return g.buildMesh(4.5, 0, 5.0, 0.068);
+  }
+
+  // --- 13. COMPACTED TRASH CUBE ---
+  function buildTrashCube(seed = 1) {
+    const g = new VoxelGrid(6, 6, 6);
+    const pal = ['#7B5434', '#8F633C', '#5C5752', '#A67A44', '#6E452A', '#4D5C62', '#B55038'];
+    for (let y = 0; y < 6; y++)
+      for (let z = 0; z < 6; z++)
+        for (let x = 0; x < 6; x++) {
+          const h = hash3(x + seed * 17, y + seed * 31, z + seed * 13);
+          const hex = pal[Math.floor(h * pal.length)];
+          g.set(x, y, z, hexRGB(hex, 0.05, h));
+        }
+    return g.buildMesh(3, 0, 3, 0.088);
+  }
+
+  // --- 14. TARGET SCRAP PILE (DESTROYED BY EVE'S LASER IN ACT 4) ---
+  function buildScrapPile() {
+    const g = new VoxelGrid(16, 12, 16);
+    const pal = ['#6E4A2F', '#565A62', '#8B5B34', '#7C3E2A', '#9A784A', '#3F454E'];
+    for (let y = 0; y < 11; y++) {
+      const rMax = Math.max(1.5, 6.8 - y * 0.62);
+      for (let z = 0; z < 16; z++) {
+        for (let x = 0; x < 16; x++) {
+          const d = Math.hypot(x - 7.5, z - 7.5) + (hash3(x, y, z) - 0.5) * 2.2;
+          if (d <= rMax) {
+            const hex = pal[Math.floor(hash3(x*3, y*7, z*5) * pal.length)];
+            g.set(x, y, z, hexRGB(hex, 0.05, hash3(x, y, z)));
+          }
+        }
+      }
+    }
+    // Sticking-out rusted girder beam
+    g.box(9, 6, 7, 13, 7, 8, '#7A3D29', 0.04);
+    g.box(4, 8, 6, 6, 11, 7, '#585F6B', 0.04);
+    return g.buildMesh(8, 0, 8, 0.16);
+  }
+
+  // --- 15. CHARRED CRATER AFTER LASER BLAST ---
+  function buildCharredCrater() {
+    const g = new VoxelGrid(16, 4, 16);
+    for (let z = 0; z < 16; z++) {
+      for (let x = 0; x < 16; x++) {
+        const d = Math.hypot(x - 7.5, z - 7.5);
+        if (d < 6.4 && d > 3.2) {
+          const h = hash3(x, 1, z) > 0.45 ? 1 : 0;
+          g.box(x, 0, z, x, h, z, '#2A2524', 0.04);
+        } else if (d <= 3.2) {
+          const hot = hash3(x, 2, z) > 0.72;
+          g.set(x, 0, z, hexRGB(hot ? '#FF6B24' : '#1E1A1A'), hot ? 1.55 : 0);
+        }
+      }
+    }
+    return g.buildMesh(8, 0, 8, 0.16);
+  }
+
+  // --- 16. AXIOM PROBE SHIP (ACT 3 LANDER) ---
+  function buildProbeShip() {
+    const g = new VoxelGrid(22, 28, 22);
+    const cx = 10.5, cz = 10.5;
+    for (let y = 3; y < 27; y++) {
+      const ty = (y - 3) / 24;
+      // Sleek tapered futuristic probe hull
+      const rad = ty < 0.25
+        ? lerp(7.8, 9.2, ty / 0.25)
+        : lerp(9.2, 2.2, Math.pow((ty - 0.25) / 0.75, 1.15));
+      for (let z = 0; z < 22; z++) {
+        for (let x = 0; x < 22; x++) {
+          const d = Math.hypot(x - cx, z - cz);
+          if (d <= rad) {
+            // Hull paneling & dark mechanical ring accents
+            let hex = '#E7ECF2';
+            let em = 0;
+            if (y === 6 || y === 13 || y === 20) hex = '#3E4756';
+            else if (y <= 5) hex = '#4A5362';
+            else if (y >= 24) hex = '#38414F';
+            // Glowing cyan navigation stripes
+            if ((y === 14 || y === 15) && (Math.abs(x - cx) < 1.2 || Math.abs(z - cz) < 1.2) && d > rad - 1.3) {
+              hex = '#4CE8FF'; em = 1.65;
+            }
+            // Front docking ramp glowing cyan bay (+Z)
+            if (z > 15 && y >= 5 && y <= 11 && Math.abs(x - cx) <= 2.6) {
+              hex = y >= 6 && y <= 10 && Math.abs(x - cx) <= 1.8 ? '#55F0FF' : '#26303E';
+              em = (hex === '#55F0FF') ? 1.75 : 0;
+            }
+            g.set(x, y, z, hexRGB(hex, 0.015, hash3(x, y, z)), em);
+          }
+        }
+      }
+    }
+    // 4 heavy landing struts touching y=0
+    const legs = [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]];
+    for (const [lx, lz] of legs) {
+      const gx = Math.round(cx + lx), gz = Math.round(cz + lz);
+      g.box(gx - 1, 0, gz - 1, gx + 1, 1, gz + 1, '#39414E', 0.02);
+      g.box(gx, 1, gz, gx, 5, gz, '#687282', 0.02);
+    }
+    // Underside plasma thruster ring
+    for (let z = 7; z <= 14; z++) {
+      for (let x = 7; x <= 14; x++) {
+        const d = Math.hypot(x - cx, z - cz);
+        if (d < 3.6) g.set(x, 2, z, hexRGB('#5AF2FF'), 2.1);
+      }
+    }
+    return g.buildMesh(11, 0, 11, 0.34);
+  }
+
+  // --- 17. AXIOM STARLINER (ACT 5 DEEP SPACE MONUMENT) ---
+  function buildAxiomStarliner() {
+    const g = new VoxelGrid(42, 18, 24);
+    const cx = 20.5, cy = 8.5, cz = 11.5;
+    for (let x = 0; x < 42; x++) {
+      const tx = x / 41; // 0 = rear engines, 1 = sleek nose
+      const halfZ = tx < 0.2 ? lerp(7.5, 10.5, tx / 0.2) : lerp(10.5, 1.5, Math.pow((tx - 0.2) / 0.8, 1.2));
+      const halfY = tx < 0.25 ? lerp(5.5, 7.6, tx / 0.25) : lerp(7.6, 1.8, Math.pow((tx - 0.25) / 0.75, 1.15));
+      for (let y = 0; y < 18; y++) {
+        for (let z = 0; z < 24; z++) {
+          const dy = (y - cy) / halfY;
+          const dz = (z - cz) / halfZ;
+          if (dy*dy + dz*dz <= 1.0) {
+            let hex = y > cy ? '#D8E1EC' : '#4C5668';
+            let em = 0;
+            // Illuminated terraced deck strips along flanks
+            if (Math.abs(dz) > 0.78 && (y === 8 || y === 10 || y === 12) && x > 6 && x < 35) {
+              if (x % 2 === 0) { hex = '#FFE194'; em = 1.6; }
+            }
+            // Central biosphere glowing turquoise glass canopy on upper deck
+            if (y > cy + 2 && Math.abs(dz) < 0.45 && x > 10 && x < 31 && dy > 0.65) {
+              hex = '#4FE8FF'; em = 1.45;
+            }
+            // Rear 4 colossal glowing ion thrusters!
+            if (x <= 1) {
+              const e1 = Math.hypot(y - 6, z - 8) < 2.2 || Math.hypot(y - 6, z - 15) < 2.2 ||
+                         Math.hypot(y - 11, z - 8) < 2.2 || Math.hypot(y - 11, z - 15) < 2.2;
+              if (e1) { hex = '#64F4FF'; em = 2.35; }
+              else hex = '#29303C';
+            }
+            g.set(x, y, z, hexRGB(hex, 0.015, hash3(x, y, z)), em);
+          }
+        }
+      }
+    }
+    return g.buildMesh(21, 9, 12, 0.72);
+  }
+
+  // --- 18. RED FIRE EXTINGUISHER (ACT 5 SPACE DANCE!) ---
+  function buildFireExtinguisher() {
+    const g = new VoxelGrid(4, 9, 4);
+    g.box(1, 0, 1, 2, 6, 2, '#E02822', 0.025);
+    g.set(1, 3, 2, hexRGB('#F2ECE1')); // white instruction label
+    g.set(2, 3, 2, hexRGB('#F2ECE1'));
+    g.box(1, 7, 1, 2, 7, 2, '#C8CFD8', 0.02); // brass/steel valve neck
+    g.box(1, 8, 2, 2, 8, 3, '#2B2F36', 0.02); // cone spray nozzle pointing +Z
+    return g.buildMesh(2, 4, 2, 0.095);
+  }
+
+  // --- 19. EARTH WASTELAND ENVIRONMENT (PLAZA, DUNES, TRASH SKYSCRAPERS, BnL SIGN) ---
+  function buildEarthWasteland() {
+    // Ground & dune chunks built directly into one crisp world mesh
+    const verts = [];
+    const rand = mulberry32(4219);
+    const pushBox = (x0, y0, z0, x1, y1, z1, col, em = 0, aoBot = 0.78) => {
+      const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0;
+      const cr = col[0], cg = col[1], cb = col[2];
+      for (let f = 0; f < 6; f++) {
+        const F = FACES[f];
+        const order = [0, 1, 2, 0, 2, 3];
+        for (let k = 0; k < 6; k++) {
+          const ci = order[k];
+          const cv = F.v[ci];
+          const ao = cv[1] === 0 ? aoBot : 1.0;
+          verts.push(
+            x0 + cv[0] * sx, y0 + cv[1] * sy, z0 + cv[2] * sz,
+            F.n[0], F.n[1], F.n[2],
+            cr, cg, cb,
+            CORNER_UV[ci][0], CORNER_UV[ci][1], ao, em
+          );
+        }
+      }
+    };
+
+    // Base horizon ground slab (wide so no void edge ever shows)
+    pushBox(-90, -1.2, -90, 90, -0.02, 90, hexRGB('#8F663E'), 0, 0.85);
+
+    // Textured dusty voxel tiles across the main plaza & surrounding dunes
+    const groundPal = ['#A3774B', '#966A40', '#B08455', '#885F39', '#7D5A3B'];
+    for (let gx = -26; gx <= 26; gx++) {
+      for (let gz = -26; gz <= 20; gz++) {
+        const x = gx * 1.4, z = gz * 1.4;
+        const dist = Math.hypot(x, z + 2.0);
+        if (dist > 38) continue;
+        const hSeed = hash3(gx + 50, 3, gz + 50);
+        const col = hexRGB(groundPal[Math.floor(hSeed * groundPal.length)], 0.035, hSeed);
+        if (dist < 11.5) {
+          // Flat walkable dusty plaza flush at y = 0.0
+          pushBox(x - 0.7, -0.25, z - 0.7, x + 0.7, 0.0, z + 0.7, col, 0, 0.92);
+        } else {
+          // Stepped rolling voxel trash dunes encircling the plaza
+          const duneH = Math.floor(Math.min(4, (dist - 11.5) * 0.16 + hSeed * 1.6)) * 0.45;
+          if (duneH > 0.05) {
+            pushBox(x - 0.72, -0.1, z - 0.72, x + 0.72, duneH, z + 0.72, col, 0, 0.72);
+          }
+        }
+      }
+    }
+
+    // Scattered flat debris & weathered scrap near WALL-E's work zone & boot alcove
+    const scrapPal = ['#6A4B31', '#585A60', '#865A34', '#4B5058', '#986C3F'];
+    for (let i = 0; i < 42; i++) {
+      const ang = rand() * Math.PI * 2;
+      const rad = 5.2 + rand() * 7.0;
+      const px = Math.cos(ang) * rad;
+      const pz = Math.sin(ang) * rad - 1.5;
+      // Keep clear of hero stage & probe ship landing pad
+      if (Math.hypot(px, pz) < 4.5 || Math.hypot(px - 0.2, pz + 6.2) < 4.4) continue;
+      const w = 0.35 + rand() * 0.55;
+      const h = 0.22 + rand() * 0.48;
+      pushBox(px - w*0.5, 0, pz - w*0.5, px + w*0.5, h, pz + w*0.5,
+        hexRGB(scrapPal[Math.floor(rand() * scrapPal.length)], 0.04, rand()), 0, 0.65);
+    }
+
+    // Rustic junk alcove behind the Boot & Plant at (2.8, 0, -1.6)
+    pushBox(2.2, 0, -2.5, 4.1, 1.55, -1.35, hexRGB('#6E5B4C', 0.03, 0.4), 0, 0.65);
+    pushBox(2.35, 0.15, -1.35, 3.95, 1.4, -1.25, hexRGB('#9B8F82'), 0, 0.8); // old fridge door!
+    pushBox(3.7, 0.75, -1.25, 3.85, 1.05, -1.16, hexRGB('#3B3E44'));
+    pushBox(3.75, 0, -2.2, 4.8, 0.9, -0.9, hexRGB('#7D4B2B'), 0, 0.68);
+
+    // 20 Monumental Voxel Trash Skyscrapers framing the dusty golden horizon!
+    const towerSpecs = [
+      // Far horizon canyon wall
+      [-28, -32, 6.2, 26], [-19, -36, 7.0, 32], [-9, -39, 6.5, 29], [3, -41, 7.4, 34],
+      [14, -37, 6.8, 28], [25, -33, 6.4, 24], [35, -24, 6.2, 22], [-36, -20, 6.2, 23],
+      // Mid-ground cathedral of compressed garbage towers
+      [-21, -20, 4.6, 17], [-13, -24, 4.4, 20], [12, -23, 4.8, 19], [21, -18, 4.5, 16],
+      [-24, -7, 4.4, 15], [24, -6, 4.6, 16], [-19, 8, 4.8, 14], [20, 9, 4.5, 13],
+      [-32, 3, 5.6, 20], [32, 4, 5.4, 19], [-11, -30, 5.2, 24], [26, -26, 5.5, 22]
+    ];
+    const towerPal = ['#7C593A', '#6B4C33', '#8A6340', '#5E4B3C', '#936B44', '#6E5A4B', '#58534E'];
+    for (let ti = 0; ti < towerSpecs.length; ti++) {
+      const [tx, tz, baseW, totalH] = towerSpecs[ti];
+      let curY = 0;
+      const tiers = 4 + Math.floor(rand() * 3);
+      for (let k = 0; k < tiers; k++) {
+        const frac = k / tiers;
+        const w = baseW * lerp(1.0, 0.42, frac);
+        const h = (totalH / tiers) * (0.82 + rand() * 0.36);
+        const ox = (rand() - 0.5) * 0.5;
+        const oz = (rand() - 0.5) * 0.5;
+        const hex = towerPal[Math.floor(rand() * towerPal.length)];
+        pushBox(tx + ox - w*0.5, curY, tz + oz - w*0.5, tx + ox + w*0.5, curY + h, tz + oz + w*0.5,
+          hexRGB(hex, 0.04, rand()), 0, 0.7);
+        // Chunky protruding cube accents along tower walls (classic compressed garbage look!)
+        for (let b = 0; b < 3; b++) {
+          const bx = tx + ox + (rand() - 0.5) * w * 0.95;
+          const bz = tz + oz + (rand() - 0.5) * w * 0.95;
+          const by = curY + rand() * (h - 0.8);
+          const bs = 0.65 + rand() * 0.7;
+          pushBox(bx - bs*0.5, by, bz - bs*0.5, bx + bs*0.5, by + bs, bz + bs*0.5,
+            hexRGB(towerPal[Math.floor(rand() * towerPal.length)], 0.06, rand()), 0, 0.75);
+        }
+        curY += h;
+      }
+    }
+
+    // Weathered BnL (Buy n Large) Ruined Billboard on right mid-ground
+    const bx = 9.2, bz = -11.5;
+    pushBox(bx - 0.25, 0, bz - 0.25, bx + 0.25, 4.4, bz + 0.25, hexRGB('#4E4B49'), 0, 0.75);
+    pushBox(bx + 2.8, 0, bz - 0.5, bx + 3.3, 4.1, bz, hexRGB('#4E4B49'), 0, 0.75);
+    // Billboard frame (red-white-blue BnL palette)
+    pushBox(bx - 0.7, 2.8, bz - 0.35, bx + 3.8, 5.2, bz + 0.15, hexRGB('#D9D0C1'), 0, 0.82);
+    pushBox(bx - 0.6, 4.5, bz + 0.15, bx + 3.7, 5.1, bz + 0.24, hexRGB('#B8372F'), 0.1);
+    pushBox(bx - 0.6, 2.9, bz + 0.15, bx + 3.7, 3.45, bz + 0.24, hexRGB('#2C5682'), 0.05);
+    // Blocky red "BnL" stripes
+    pushBox(bx + 0.0, 3.6, bz + 0.15, bx + 0.85, 4.35, bz + 0.26, hexRGB('#C23930'));
+    pushBox(bx + 1.15, 3.6, bz + 0.15, bx + 2.0, 4.35, bz + 0.26, hexRGB('#2F5B88'));
+    pushBox(bx + 2.3, 3.6, bz + 0.15, bx + 3.1, 4.35, bz + 0.26, hexRGB('#C23930'));
+
+    const data = new Float32Array(verts);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return { buf, count: data.length / 13 };
+  }
+
+  // --- 20. ACT 6 HOPEFUL SUNRISE HILLTOP WORLD ---
+  function buildSunriseWorld() {
+    const verts = [];
+    const rand = mulberry32(9901);
+    const pushBox = (x0, y0, z0, x1, y1, z1, col, em = 0, aoBot = 0.8) => {
+      const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0;
+      const cr = col[0], cg = col[1], cb = col[2];
+      for (let f = 0; f < 6; f++) {
+        const F = FACES[f];
+        const order = [0, 1, 2, 0, 2, 3];
+        for (let k = 0; k < 6; k++) {
+          const ci = order[k];
+          const cv = F.v[ci];
+          const ao = cv[1] === 0 ? aoBot : 1.0;
+          verts.push(
+            x0 + cv[0]*sx, y0 + cv[1]*sy, z0 + cv[2]*sz,
+            F.n[0], F.n[1], F.n[2],
+            cr, cg, cb,
+            CORNER_UV[ci][0], CORNER_UV[ci][1], ao, em
+          );
+        }
+      }
+    };
+
+    // Wide sunrise valley floor below the hilltop
+    pushBox(-90, -2.5, -90, 90, -1.6, 90, hexRGB('#785A42'), 0, 0.85);
+    // Clean terraced voxel hilltop where WALL-E, EVE, and the grown plant rest
+    const soilPal = ['#7C5E44', '#6E533B', '#88674A', '#624A35'];
+    for (let gx = -11; gx <= 11; gx++) {
+      for (let gz = -11; gz <= 11; gz++) {
+        const x = gx * 0.9, z = gz * 0.9;
+        const d = Math.hypot(x, z);
+        if (d > 10.5) continue;
+        const h = d < 4.5 ? 0.0 : -Math.floor((d - 4.5) * 0.45) * 0.35;
+        const hs = hash3(gx + 20, 5, gz + 20);
+        // Subtle hopeful little patches of fresh mossy green near the boot!
+        const nearBoot = Math.hypot(x, z - 0.3) < 2.2 && hs > 0.62;
+        const col = nearBoot
+          ? hexRGB('#5B8A43', 0.04, hs)
+          : hexRGB(soilPal[Math.floor(hs * soilPal.length)], 0.03, hs);
+        pushBox(x - 0.46, h - 1.7, z - 0.46, x + 0.46, h, z + 0.46, col, 0, 0.82);
+      }
+    }
+    // Distant silhouetted towers far across the sunrise valley
+    for (let i = 0; i < 18; i++) {
+      const tx = -42 + i * 5.0 + (rand() - 0.5) * 2.2;
+      const tz = -38 - rand() * 16;
+      const w = 2.6 + rand() * 3.0;
+      const h = 8 + rand() * 19;
+      pushBox(tx - w*0.5, -2.0, tz - w*0.5, tx + w*0.5, h, tz + w*0.5, hexRGB('#614D4A', 0.03, rand()), 0, 0.8);
+    }
+
+    const data = new Float32Array(verts);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return { buf, count: data.length / 13 };
+  }
+
+  // Build all procedural voxel meshes once at startup!
+  const MESH = {
+    earthWorld:   buildEarthWasteland(),
+    sunriseWorld: buildSunriseWorld(),
+    walleBody:    buildWalleBody(),
+    walleDoor:    buildWalleDoor(),
+    walleTread:   buildWalleTread(),
+    walleNeck:    buildWalleNeck(),
+    walleEyeL:    buildWalleEye(true),
+    walleEyeR:    buildWalleEye(false),
+    walleArmL:    buildWalleArm(true),
+    walleArmR:    buildWalleArm(false),
+    eveBody:      buildEveBody(false),
+    eveBodyPlant: buildEveBody(true),
+    eveHead:      buildEveHead(),
+    eveEyesNorm:  buildEveEyes('normal'),
+    eveEyesHappy: buildEveEyes('happy'),
+    eveEyesAlert: buildEveEyes('alert'),
+    eveEyesBlink: buildEveEyes('blink'),
+    eveArmL:      buildEveArm(true, false),
+    eveArmR:      buildEveArm(false, false),
+    eveCannonR:   buildEveArm(false, true),
+    hal:          buildHal(),
+    bootYoung:    buildBootWithPlant(false),
+    bootGrown:    buildBootWithPlant(true),
+    cube1:        buildTrashCube(1),
+    cube2:        buildTrashCube(2),
+    cube3:        buildTrashCube(3),
+    scrapPile:    buildScrapPile(),
+    crater:       buildCharredCrater(),
+    probeShip:    buildProbeShip(),
+    axiom:        buildAxiomStarliner(),
+    extinguisher: buildFireExtinguisher()
+  };
+
+  /* =========================================================================
+   *  PRE-SEEDED DETERMINISTIC PARTICLE TABLES (100% SCRUB-SAFE)
+   * ========================================================================= */
+  const dustSeeds = [];
+  {
+    const r = mulberry32(101);
+    for (let i = 0; i < 85; i++) {
+      dustSeeds.push({
+        x: (r() - 0.5) * 20, y: 0.25 + r() * 5.2, z: (r() - 0.5) * 18,
+        sp: 0.25 + r() * 0.55, ph: r() * Math.PI * 2, sz: 0.045 + r() * 0.055
+      });
+    }
+  }
+  const spaceStars = [];
+  {
+    const r = mulberry32(202);
+    for (let i = 0; i < 240; i++) {
+      const th = r() * Math.PI * 2;
+      const ph = Math.acos(2 * r() - 1);
+      const rad = 16 + r() * 34;
+      const cPick = r();
+      const col = cPick < 0.55 ? [0.92, 0.96, 1.0] : (cPick < 0.8 ? [0.65, 0.88, 1.0] : [1.0, 0.90, 0.72]);
+      spaceStars.push({
+        x: Math.sin(ph) * Math.cos(th) * rad,
+        y: Math.cos(ph) * rad * 0.75,
+        z: Math.sin(ph) * Math.sin(th) * rad - 4,
+        sz: 0.08 + r() * 0.16,
+        tw: 1.5 + r() * 4.0,
+        ph: r() * Math.PI * 2,
+        col
+      });
+    }
+  }
+  const explosionSeeds = [];
+  {
+    const r = mulberry32(303);
+    const ePal = ['#FF9D2E', '#FFE66D', '#FF5522', '#6C4B32', '#4D525B', '#2E2B2A', '#6BEBFF'];
+    for (let i = 0; i < 72; i++) {
+      const ang = r() * Math.PI * 2;
+      const spd = 2.0 + r() * 8.5;
+      explosionSeeds.push({
+        vx: Math.cos(ang) * spd,
+        vy: 3.0 + r() * 9.0,
+        vz: Math.sin(ang) * spd,
+        sz: 0.14 + r() * 0.28,
+        col: hexRGB(ePal[Math.floor(r() * ePal.length)]),
+        hot: i < 36,
+        spin: (r() - 0.5) * 9.0
+      });
+    }
+  }
+  const shockDustSeeds = [];
+  {
+    const r = mulberry32(404);
+    for (let i = 0; i < 64; i++) {
+      const ang = (i / 64) * Math.PI * 2 + (r() - 0.5) * 0.25;
+      shockDustSeeds.push({
+        ang, spd: 3.5 + r() * 4.5, rise: 0.5 + r() * 2.2,
+        sz: 0.28 + r() * 0.45, delay: r() * 0.45
+      });
+    }
+  }
+
+  /* =========================================================================
+   *  PROCEDURAL WEB AUDIO SCORE & FOLEY ENGINE (ZERO EXTERNAL FILES)
+   * ========================================================================= */
+  const audio = {
+    ctx: null,
+    master: null,
+    muted: false,
+    unlocked: false,
+    fired: new Set()
+  };
+
+  function initAudio() {
+    if (audio.ctx) {
+      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+      audio.unlocked = true;
+      updateAudioUI();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio.ctx = new AC();
+    const comp = audio.ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.ratio.value = 4;
+    audio.master = audio.ctx.createGain();
+    audio.master.gain.value = audio.muted ? 0 : 0.42;
+    audio.master.connect(comp);
+    comp.connect(audio.ctx.destination);
+    if (audio.ctx.state === 'suspended') audio.ctx.resume();
+    audio.unlocked = true;
+    updateAudioUI();
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.15, slideTo = null, delay = 0) {
+    if (!audio.ctx || audio.muted || audio.ctx.state !== 'running') return;
+    const now = audio.ctx.currentTime + delay;
+    const osc = audio.ctx.createOscillator();
+    const g = audio.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + Math.min(0.04, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(audio.master);
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
+  }
+
+  function playChord(freqs, dur, vol = 0.075, type = 'triangle') {
+    for (let i = 0; i < freqs.length; i++) {
+      playTone(freqs[i], dur, type, vol, null, i * 0.03);
+    }
+  }
+
+  function playNoise(dur, filterFreq, vol = 0.14, q = 1.2, endFreq = null) {
+    if (!audio.ctx || audio.muted || audio.ctx.state !== 'running') return;
+    const sr = audio.ctx.sampleRate;
+    const len = Math.max(1, Math.floor(sr * dur));
+    const buf = audio.ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const src = audio.ctx.createBufferSource();
+    src.buffer = buf;
+    const filt = audio.ctx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.setValueAtTime(filterFreq, audio.ctx.currentTime);
+    if (endFreq) filt.frequency.exponentialRampToValueAtTime(endFreq, audio.ctx.currentTime + dur);
+    filt.Q.value = q;
+    const g = audio.ctx.createGain();
+    const now = audio.ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + Math.min(0.06, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(audio.master);
+    src.start(now);
+  }
+
+  // Timeline-locked musical score & character foley cues
+  const AUDIO_CUES = [
+    // Act 1: Solitary nostalgic music-box opening
+    { t: 0.2,  fn: () => { playChord([261.6, 329.6, 392.0, 493.9], 3.2, 0.055, 'sine'); playTone(523.3, 0.9, 'triangle', 0.07, null, 0.2); } },
+    { t: 1.8,  fn: () => { playTone(659.3, 0.8, 'triangle', 0.065); playTone(587.3, 0.9, 'triangle', 0.06, null, 0.45); } },
+    { t: 3.1,  fn: () => { playChord([220.0, 261.6, 329.6, 392.0], 2.8, 0.055, 'sine'); playNoise(0.35, 320, 0.14, 1.8, 180); } }, // compactor crunch
+    { t: 4.1,  fn: () => { playTone(420, 0.18, 'sine', 0.12, 620); playTone(640, 0.22, 'triangle', 0.11, 510, 0.16); } }, // WALL-E happy chirp
+    { t: 5.2,  fn: () => { playTone(880, 0.08, 'sine', 0.06, 1200); playTone(980, 0.08, 'sine', 0.05, 1340, 0.11); } }, // Hal skitter chirp
+    // Act 2: Discovering the green plant
+    { t: 7.4,  fn: () => { playChord([174.6, 261.6, 329.6, 440.0], 3.6, 0.065, 'sine'); } },
+    { t: 8.6,  fn: () => { playTone(380, 0.28, 'sine', 0.13, 660); } }, // WALL-E curious "oooh?"
+    { t: 9.6,  fn: () => { playTone(784, 1.1, 'sine', 0.07); playTone(1046.5, 1.3, 'sine', 0.075, null, 0.22); playTone(1318.5, 1.6, 'sine', 0.065, null, 0.48); } }, // wonder shimmer
+    { t: 11.1, fn: () => { playChord([261.6, 329.6, 392.0, 523.3], 2.2, 0.07, 'triangle'); } }, // solar startup warmth
+    // Act 3: Probe Ship descent & EVE arrival
+    { t: 12.6, fn: () => { playNoise(2.6, 150, 0.28, 0.7, 80); playTone(72, 2.5, 'sawtooth', 0.09, 44); } }, // retro-rocket roar
+    { t: 14.3, fn: () => { playTone(560, 0.14, 'sine', 0.13, 290); } }, // WALL-E startled squeak
+    { t: 15.5, fn: () => { playChord([392.0, 493.9, 587.3, 740.0], 2.5, 0.065, 'sine'); playTone(1174.7, 0.9, 'sine', 0.07, null, 0.2); } }, // EVE glides out
+    { t: 16.5, fn: () => { playNoise(1.8, 220, 0.22, 0.8, 620); } }, // Probe blasts back to space
+    { t: 17.5, fn: () => { playTone(680, 0.35, 'sine', 0.1, 980); playTone(980, 0.3, 'sine', 0.09, 820, 0.25); } }, // EVE playful swoop chime
+    // Act 4: Scan, Plasma Blast & Offering the Plant
+    { t: 18.7, fn: () => { playTone(520, 0.45, 'sine', 0.09, 860); playTone(860, 0.45, 'sine', 0.08, 520, 0.45); } }, // cyan scanner warble
+    { t: 19.75,fn: () => { playTone(1240, 0.22, 'sawtooth', 0.16, 180); playNoise(0.75, 420, 0.30, 0.8, 95); } }, // PLASMA CANNON BOOM!
+    { t: 21.1, fn: () => { playTone(310, 0.22, 'sine', 0.11, 460); } }, // WALL-E shy peek
+    { t: 22.1, fn: () => { playChord([349.2, 440.0, 523.3, 659.3], 2.4, 0.065, 'sine'); playTone(660, 0.16, 'sine', 0.11, 880, 0.15); playTone(880, 0.24, 'sine', 0.12, 1320, 0.3); } }, // Plant directive chime!
+    { t: 23.45,fn: () => { playTone(1568, 0.25, 'triangle', 0.11, 2093); playNoise(0.12, 3400, 0.09, 2.5); } }, // static fingertip spark!
+    // Act 5: Define Dancing — Soaring zero-G waltz in deep space!
+    { t: 24.6, fn: () => { playChord([174.6, 261.6, 349.2, 440.0, 523.3], 3.4, 0.075, 'sine'); } },
+    { t: 25.3, fn: () => { playNoise(0.55, 1900, 0.09, 1.4, 1200); playTone(659.3, 0.85, 'triangle', 0.085); playTone(784.0, 0.9, 'triangle', 0.085, null, 0.5); } },
+    { t: 26.8, fn: () => { playChord([220.0, 261.6, 329.6, 440.0, 659.3], 3.0, 0.075, 'sine'); playNoise(0.5, 2100, 0.085, 1.4, 1300); } },
+    { t: 27.9, fn: () => { playTone(880.0, 0.8, 'triangle', 0.09); playTone(1046.5, 1.1, 'triangle', 0.09, null, 0.45); } },
+    { t: 29.1, fn: () => { playChord([233.1, 293.7, 349.2, 440.0, 587.3], 2.8, 0.075, 'sine'); playNoise(0.45, 1800, 0.08, 1.5, 1100); } },
+    { t: 30.4, fn: () => { playTone(784.0, 0.7, 'sine', 0.09); playTone(659.3, 0.9, 'sine', 0.085, null, 0.45); } },
+    // Act 6: Sunrise & Holding Hands Finale
+    { t: 31.5, fn: () => { playChord([130.8, 261.6, 329.6, 392.0, 493.9, 587.3], 3.8, 0.075, 'sine'); } },
+    { t: 32.65,fn: () => { playTone(1046.5, 1.2, 'triangle', 0.08); playTone(1318.5, 1.5, 'sine', 0.085, null, 0.18); playNoise(0.1, 3200, 0.06, 2.8); } },
+    { t: 33.6, fn: () => { playTone(523.3, 1.6, 'sine', 0.065); } }
+  ];
+
+  function updateAudioCues(prevT, curT) {
+    if (!audio.ctx || audio.muted || audio.ctx.state !== 'running') return;
+    if (curT < prevT) audio.fired.clear();
+    for (let i = 0; i < AUDIO_CUES.length; i++) {
+      const c = AUDIO_CUES[i];
+      if (!audio.fired.has(i) && curT >= c.t && prevT <= c.t + 0.15) {
+        audio.fired.add(i);
+        c.fn();
+      }
+    }
+  }
+
+  /* =========================================================================
+   *  CHOREOGRAPHY: SPACE DANCE TRAJECTORIES (PARAMETRIC FOR RIBBON TRAILS)
+   * ========================================================================= */
+  function spaceWallePos(t) {
+    const u = clamp((t - 24.8) / 6.4, 0, 1);
+    const spiral = smoothstep(0.75, 1.0, u);
+    const ang = u * Math.PI * 3.1 - 0.6;
+    const rad = lerp(3.4, 0.72, spiral);
+    const x = Math.cos(ang) * rad - 0.35 * (1 - spiral);
+    const y = Math.sin(ang * 1.5) * lerp(1.55, 0.15, spiral) + 0.4;
+    const z = Math.sin(ang) * rad * 0.72;
+    return [x, y, z];
+  }
+  function spaceEvePos(t) {
+    const u = clamp((t - 24.8) / 6.4, 0, 1);
+    const spiral = smoothstep(0.75, 1.0, u);
+    const ang = u * Math.PI * 3.1 + Math.PI - 0.6;
+    const rad = lerp(3.8, 0.72, spiral);
+    const x = Math.cos(ang) * rad + 0.35 * (1 - spiral);
+    const y = Math.sin(ang * 1.5 + 1.2) * lerp(1.8, 0.15, spiral) + 0.55;
+    const z = Math.sin(ang) * rad * 0.72;
+    return [x, y, z];
+  }
+
+  /* =========================================================================
+   *  COMPLETE 35-SECOND MOVIE DIRECTOR & SCENE EVALUATOR
+   * ========================================================================= */
+  const camEye = [0, 0, 0], camTarget = [0, 0, 0];
+
+  function evaluateScene(t) {
+    const state = {
+      t,
+      worldMode: 'earth', // 'earth' | 'space' | 'sunrise'
+      spaceBlend: 0,
+      sunriseBlend: 0,
+      sunDir: [-0.52, 0.28, -0.81],
+      sunColor: [1.45, 1.02, 0.64],
+      skyColor: [0.64, 0.48, 0.34],
+      groundColor: [0.34, 0.22, 0.14],
+      rimColor: [1.25, 0.85, 0.45],
+      fogColor: [0.84, 0.56, 0.33],
+      fogSunColor: [1.28, 0.84, 0.46],
+      fogDensity: 0.019,
+      shadowStrength: 0.74,
+      fov: 44 * Math.PI / 180,
+      camShake: 0,
+      point1: { pos: [0, -20, 0], col: [0,0,0], r: 0 },
+      point2: { pos: [0, -20, 0], col: [0,0,0], r: 0 },
+      // WALL-E rig
+      walle: {
+        show: true, x: -3.2, y: 0, z: 1.8, yaw: 0.55, pitch: 0, roll: 0,
+        tuck: 0, doorOpen: 0, squash: 1.0,
+        neckPitch: 0.05, neckYaw: 0,
+        eyeTiltL: 0, eyeTiltR: 0,
+        armLPitch: 0.35, armRPitch: 0.35, armLYaw: 0, armRYaw: 0,
+        holdBoot: false, holdExtinguisher: false
+      },
+      // EVE rig
+      eve: {
+        show: false, x: 0.2, y: 1.8, z: -5.0, yaw: 0, pitch: 0, roll: 0,
+        headYaw: 0, headPitch: 0,
+        eyes: 'normal', hasPlant: false, cannon: false,
+        armLPitch: 0, armRPitch: 0, armSpread: 0
+      },
+      // Hal the cockroach
+      hal: { show: false, x: -2.0, y: 0, z: 2.6, yaw: -1.1 },
+      // Boot & Plant
+      boot: { show: false, x: 1.85, y: 0, z: -0.45, yaw: -0.6, grown: false },
+      // Compacted trash cubes
+      cubes: [],
+      // Scrap pile & crater
+      scrapIntact: true,
+      showCrater: false,
+      // Probe ship
+      probe: { show: false, x: 0.2, y: 26, z: -6.2, yaw: 0.08, thruster: 0 },
+      // Axiom starliner
+      axiom: { show: false, x: 6.5, y: 1.6, z: -22.0, yaw: -0.42, pitch: 0.08 },
+      // Translucent FX beams
+      sunbeam: null,
+      scanCone: null,
+      laserBeam: null,
+      // 2D lens-flare / glow anchors
+      glows: []
+    };
+
+    /* -----------------------------------------------------------------------
+     * ACT 1 (0.0 – 6.5s): A LONELY WORLD — Establishing & WALL-E at Work
+     * ----------------------------------------------------------------------- */
+    if (t < 6.5) {
+      const p1 = smoothstep(0.0, 2.8, t);
+      const p2 = smoothstep(2.8, 6.5, t);
+
+      // Sweeping crane descent from canyon towers down to WALL-E
+      camEye[0]    = lerp(-7.5, -0.4, p1) + Math.sin(p2 * 1.4) * 1.1;
+      camEye[1]    = lerp(10.8, 2.05, easeOutCubic(p1)) - p2 * 0.25;
+      camEye[2]    = lerp(15.5, 5.5, easeOutCubic(p1)) - p2 * 0.5;
+      camTarget[0] = lerp(-1.5, -2.5, p1) + p2 * 1.15;
+      camTarget[1] = lerp(4.2, 1.0, easeOutCubic(p1));
+      camTarget[2] = lerp(-6.0, 1.5, easeOutCubic(p1)) - p2 * 0.4;
+
+      // WALL-E compacting trash (2.5–4.3s), ejecting cube, then rolling forward (4.5–6.5s)
+      const rollP = smoothstep(4.5, 6.5, t);
+      state.walle.x = lerp(-3.1, -1.0, rollP);
+      state.walle.z = lerp(1.85, 1.05, rollP);
+      state.walle.yaw = lerp(0.55, 1.18, smoothstep(4.2, 5.6, t));
+
+      if (t < 3.0) {
+        // Scooping scrap into open chest door
+        state.walle.doorOpen = smoothstep(1.2, 2.0, t) * (1 - smoothstep(2.5, 3.0, t)) * 1.05;
+        state.walle.armLPitch = 0.25 + Math.sin(t * 6.0) * 0.22;
+        state.walle.armRPitch = 0.25 - Math.sin(t * 6.0) * 0.22;
+        state.walle.neckPitch = 0.22;
+      } else if (t < 4.2) {
+        // Compaction bounce!
+        const c = (t - 3.0) / 1.2;
+        state.walle.squash = 1.0 - Math.sin(c * Math.PI * 2) * 0.14 * (1 - c);
+        state.walle.doorOpen = smoothstep(0.62, 0.9, c) * 0.85;
+        state.walle.armLPitch = 0.15;
+        state.walle.armRPitch = 0.15;
+        state.walle.neckPitch = -0.08 + Math.sin(c * Math.PI) * 0.12;
+      } else {
+        // Happy glance down at Hal, then rolling toward the junk alcove
+        const b = Math.sin(t * 14.0) * 0.03 * smoothstep(4.5, 5.0, t);
+        state.walle.y = Math.abs(b);
+        state.walle.neckYaw = lerp(-0.42, 0.08, smoothstep(4.7, 5.8, t));
+        state.walle.neckPitch = lerp(0.32, 0.05, smoothstep(4.7, 5.8, t));
+        state.walle.eyeTiltL = 0.08;
+        state.walle.eyeTiltR = 0.08;
+        state.walle.armLPitch = 0.3 + Math.sin(t * 5) * 0.06;
+        state.walle.armRPitch = 0.3 - Math.sin(t * 5) * 0.06;
+      }
+
+      // Existing neat trash-cube stack + newly ejected cube at t=3.8
+      state.cubes.push({ m: MESH.cube1, x: -4.55, y: 0, z: 1.2, yaw: 0.15 });
+      state.cubes.push({ m: MESH.cube2, x: -4.0,  y: 0, z: 1.05, yaw: -0.1 });
+      state.cubes.push({ m: MESH.cube3, x: -4.3,  y: 0.52, z: 1.12, yaw: 0.06 });
+      if (t > 3.7) {
+        const ej = easeOutBack(clamp((t - 3.7) / 0.55, 0, 1));
+        state.cubes.push({
+          m: MESH.cube2,
+          x: lerp(-2.7, -2.35, ej),
+          y: Math.sin(clamp((t - 3.7) / 0.55, 0, 1) * Math.PI) * 0.35,
+          z: lerp(2.3, 2.75, ej),
+          yaw: 0.45
+        });
+      }
+
+      // Hal the cockroach scampering playfully beside WALL-E
+      state.hal.show = true;
+      state.hal.x = state.walle.x + 1.05 + Math.sin(t * 3.8) * 0.22;
+      state.hal.z = state.walle.z + 0.65 + Math.cos(t * 4.5) * 0.18;
+      state.hal.y = Math.abs(Math.sin(t * 16)) * 0.09;
+      state.hal.yaw = Math.atan2(state.walle.x - state.hal.x, state.walle.z - state.hal.z);
+
+      state.boot.show = true;
+      state.boot.x = 1.85; state.boot.y = 0; state.boot.z = -0.45;
+    }
+
+    /* -----------------------------------------------------------------------
+     * ACT 2 (6.5 – 12.5s): THE GREEN DISCOVERY — Boot & Plant
+     * ----------------------------------------------------------------------- */
+    else if (t < 12.5) {
+      const pApproach = smoothstep(6.5, 8.6, t);
+      const pHero     = smoothstep(8.6, 12.5, t);
+      const pPickup   = smoothstep(10.2, 11.4, t);
+
+      state.walle.x = lerp(-1.0, 0.65, pApproach);
+      state.walle.z = lerp(1.05, 0.25, pApproach);
+      state.walle.yaw = lerp(1.18, 2.08, pApproach); // faces right-back toward boot at (1.85, -0.45)
+
+      if (t < 8.6) {
+        state.walle.y = Math.abs(Math.sin(t * 13)) * 0.025 * (1 - smoothstep(8.2, 8.6, t));
+        state.walle.neckPitch = lerp(0.05, 0.36, smoothstep(7.4, 8.6, t));
+        state.walle.eyeTiltL = lerp(0.0, 0.20, smoothstep(7.8, 8.6, t));
+        state.walle.eyeTiltR = lerp(0.0, 0.20, smoothstep(7.8, 8.6, t));
+      } else {
+        // Pure Pixar wonder! Gently cradling the boot with both arms
+        state.walle.neckPitch = lerp(0.36, 0.14, pPickup);
+        state.walle.eyeTiltL = lerp(0.20, 0.06, pPickup);
+        state.walle.eyeTiltR = lerp(0.20, 0.06, pPickup);
+        state.walle.armLPitch = lerp(0.42, -0.18, pPickup);
+        state.walle.armRPitch = lerp(0.42, -0.18, pPickup);
+        state.walle.armLYaw = -0.22 * pPickup;
+        state.walle.armRYaw =  0.22 * pPickup;
+      }
+
+      // Boot sits on dusty ground under a golden sunbeam, then lifted into WALL-E's hands!
+      state.boot.show = true;
+      if (pPickup < 0.02) {
+        state.boot.x = 1.85; state.boot.y = 0; state.boot.z = -0.45; state.boot.yaw = -0.5;
+      } else {
+        // Smooth arc right into WALL-E's pincers
+        state.boot.x = lerp(1.85, state.walle.x + Math.sin(state.walle.yaw) * 1.12, pPickup);
+        state.boot.y = lerp(0.0, 0.92, easeOutBack(pPickup));
+        state.boot.z = lerp(-0.45, state.walle.z + Math.cos(state.walle.yaw) * 1.12, pPickup);
+        state.boot.yaw = lerp(-0.5, state.walle.yaw + Math.PI, pPickup);
+      }
+
+      // Radiant warm-emerald accent light around the precious plant!
+      state.point1 = {
+        pos: [state.boot.x, state.boot.y + 0.85, state.boot.z],
+        col: [0.65, 1.35, 0.55],
+        r: 4.5 * smoothstep(7.8, 9.5, t)
+      };
+      // Golden sunbeam shaft illuminating the boot!
+      state.sunbeam = {
+        x: 1.85, y: 7.5, z: -0.45,
+        alpha: smoothstep(7.2, 9.2, t) * (1 - smoothstep(11.8, 12.5, t)) * 0.85
+      };
+
+      // Camera sweeps from over-shoulder into an intimate, emotional close-up
+      camEye[0]    = lerp(0.6, 2.95, pApproach) - Math.sin(pHero * 1.1) * 0.85;
+      camEye[1]    = lerp(1.8, 1.38, pApproach) + pHero * 0.25;
+      camEye[2]    = lerp(4.8, 2.35, pApproach) + pHero * 0.45;
+      camTarget[0] = lerp(0.2, 1.35, pApproach) - pPickup * 0.2;
+      camTarget[1] = lerp(1.0, 0.85, pApproach) + pPickup * 0.35;
+      camTarget[2] = lerp(0.5, -0.15, pApproach);
+      state.fov = lerp(44, 38, pHero) * Math.PI / 180;
+
+      // Keep compacted stack & Hal visible in background
+      state.cubes.push({ m: MESH.cube1, x: -4.55, y: 0, z: 1.2, yaw: 0.15 });
+      state.cubes.push({ m: MESH.cube2, x: -4.0,  y: 0, z: 1.05, yaw: -0.1 });
+      state.hal.show = true;
+      state.hal.x = -0.35; state.hal.z = 1.45; state.hal.y = Math.abs(Math.sin(t * 10)) * 0.05;
+      state.hal.yaw = 1.4;
+    }
+
+    /* -----------------------------------------------------------------------
+     * ACT 3 (12.5 – 18.5s): ARRIVAL FROM THE STARS — Probe Ship & EVE
+     * ----------------------------------------------------------------------- */
+    else if (t < 18.5) {
+      // Dark ominous cloud shadow sweeps over the plaza as the Probe descends
+      const shadowDim = smoothstep(12.5, 13.6, t) * (1 - smoothstep(16.8, 18.2, t));
+      state.sunColor = [lerp(1.45, 0.72, shadowDim), lerp(1.02, 0.52, shadowDim), lerp(0.64, 0.40, shadowDim)];
+
+      // Probe Ship descends (12.5..14.8), pauses for EVE exit (14.8..16.5), blasts skyward (16.5..18.5)!
+      state.probe.show = true;
+      state.probe.x = 0.2; state.probe.z = -6.2;
+      if (t < 14.8) {
+        const d = easeOutCubic((t - 12.5) / 2.3);
+        state.probe.y = lerp(24.0, 0.0, d);
+        state.probe.thruster = 1.0 - smoothstep(14.5, 14.9, t);
+        state.camShake = smoothstep(13.2, 14.7, t) * (1 - smoothstep(14.75, 15.1, t)) * 0.24;
+      } else if (t < 16.5) {
+        state.probe.y = 0.0;
+        state.probe.thruster = 0.12;
+      } else {
+        const l = easeInCubic((t - 16.5) / 1.9);
+        state.probe.y = lerp(0.0, 38.0, l);
+        state.probe.thruster = 1.35;
+        state.camShake = smoothstep(16.5, 17.0, t) * (1 - smoothstep(17.5, 18.2, t)) * 0.20;
+      }
+
+      // Thruster orange-cyan plasma glow illuminating the entire dusty ground!
+      if (state.probe.thruster > 0.05) {
+        state.point1 = {
+          pos: [state.probe.x, state.probe.y + 1.2, state.probe.z + 1.2],
+          col: [2.2 * state.probe.thruster, 1.3 * state.probe.thruster, 0.75 * state.probe.thruster],
+          r: 16.0
+        };
+        state.glows.push({
+          pos: [state.probe.x, state.probe.y + 0.7, state.probe.z],
+          color: 'rgba(255, 165, 85, 0.85)',
+          radius: 130 * state.probe.thruster
+        });
+      }
+
+      // WALL-E places boot safely down, looks skyward in alarm, then TURTLE-FOLDS into a yellow cube!
+      state.walle.x = 0.55; state.walle.z = 1.15;
+      state.walle.yaw = lerp(2.08, Math.PI, smoothstep(12.5, 13.4, t)); // facing probe ship (-Z)
+      const hideIn  = smoothstep(13.8, 14.45, t);
+      const peekOut = smoothstep(16.9, 18.1, t);
+      state.walle.tuck = hideIn * (1 - peekOut * 0.75);
+      state.walle.neckPitch = lerp(-0.55, -0.15, peekOut);
+      state.walle.eyeTiltL = 0.18 * (1 - hideIn) + 0.12 * peekOut;
+      state.walle.eyeTiltR = 0.18 * (1 - hideIn) + 0.12 * peekOut;
+
+      // Boot resting safely tucked beside WALL-E
+      state.boot.show = true;
+      state.boot.x = 1.55; state.boot.y = 0; state.boot.z = 1.6; state.boot.yaw = -0.3;
+
+      // EVE emerges gracefully from the glowing cyan bay at 15.1s and performs a joyful acrobatic loop!
+      if (t >= 15.05) {
+        state.eve.show = true;
+        if (t < 16.4) {
+          const em = smoothstep(15.05, 16.4, t);
+          state.eve.x = lerp(0.2, 0.6, em);
+          state.eve.y = lerp(1.9, 1.65, em) + Math.sin(t * 4) * 0.08;
+          state.eve.z = lerp(-4.2, -1.6, em);
+          state.eve.yaw = 0.1;
+          state.eve.eyes = 'normal';
+        } else {
+          // Joyful sweeping flight loop around the sky!
+          const lu = (t - 16.4) / 2.1;
+          const ang = lu * Math.PI * 1.85;
+          state.eve.x = 0.6 + Math.sin(ang) * 3.4;
+          state.eve.y = 1.95 + Math.sin(lu * Math.PI) * 2.15 + Math.sin(t * 6) * 0.08;
+          state.eve.z = -1.6 - Math.cos(ang) * 1.8 + 1.8;
+          state.eve.yaw = Math.atan2(Math.cos(ang) * 3.4, Math.sin(ang) * 1.8);
+          state.eve.pitch = 0.28 * Math.sin(lu * Math.PI);
+          state.eve.roll = -0.42 * Math.sin(lu * Math.PI);
+          state.eve.armSpread = 0.35;
+          state.eve.eyes = 'happy';
+        }
+        state.point2 = {
+          pos: [state.eve.x, state.eve.y + 1.2, state.eve.z],
+          col: [0.32, 1.25, 1.65],
+          r: 6.5
+        };
+        state.glows.push({
+          pos: [state.eve.x, state.eve.y + 1.65, state.eve.z],
+          color: 'rgba(85, 240, 255, 0.55)',
+          radius: 75
+        });
+      }
+
+      // Dramatic camera framing: low angle tilt up at Probe Ship, then gliding with EVE!
+      if (t < 15.1) {
+        const u = smoothstep(12.5, 15.0, t);
+        camEye[0]    = lerp(2.2, 3.6, u);
+        camEye[1]    = lerp(1.4, 1.55, u);
+        camEye[2]    = lerp(3.4, 5.4, u);
+        camTarget[0] = lerp(0.5, 0.2, u);
+        camTarget[1] = lerp(1.5, lerp(8.5, 2.8, smoothstep(12.8, 14.8, t)), u);
+        camTarget[2] = lerp(-0.5, -5.0, u);
+      } else {
+        const u = smoothstep(15.1, 18.5, t);
+        camEye[0]    = lerp(3.6, 4.4, u);
+        camEye[1]    = lerp(1.55, 2.6, u);
+        camEye[2]    = lerp(5.4, 5.6, u);
+        camTarget[0] = lerp(0.2, state.eve.x * 0.65, u);
+        camTarget[1] = lerp(2.4, state.eve.y * 0.75 + 0.5, u);
+        camTarget[2] = lerp(-4.5, state.eve.z * 0.5, u);
+      }
+      state.fov = 48 * Math.PI / 180;
+    }
+
+    /* -----------------------------------------------------------------------
+     * ACT 4 (18.5 – 24.4s): FIRST CONTACT — Scan, Laser Blast & The Gift
+     * ----------------------------------------------------------------------- */
+    else if (t < 24.4) {
+      state.eve.show = true;
+      state.boot.show = true;
+
+      if (t < 19.65) {
+        // EVE sweeps translucent cyan scan cone over ground
+        const s = (t - 18.5) / 1.15;
+        state.eve.x = lerp(1.6, 0.4, s);
+        state.eve.y = 1.95 + Math.sin(t * 5) * 0.08;
+        state.eve.z = lerp(-0.6, -1.2, s);
+        state.eve.yaw = lerp(-0.5, -1.1, Math.sin(s * Math.PI));
+        state.eve.pitch = 0.14;
+        state.eve.eyes = 'normal';
+        state.scanCone = {
+          x: state.eve.x + Math.sin(state.eve.yaw) * 0.5,
+          y: state.eve.y + 1.55,
+          z: state.eve.z + Math.cos(state.eve.yaw) * 0.5,
+          yaw: state.eve.yaw,
+          pitch: 0.42
+        };
+        state.point1 = { pos: [state.eve.x - 0.8, 0.4, state.eve.z - 0.5], col: [0.25, 1.5, 1.85], r: 7.5 };
+
+        // WALL-E timidly watching from right side
+        state.walle.x = 0.55; state.walle.z = 1.15; state.walle.yaw = Math.PI * 0.95;
+        state.walle.tuck = 0.15;
+        state.walle.neckPitch = -0.1;
+        state.boot.x = 1.55; state.boot.y = 0; state.boot.z = 1.6;
+      } else if (t < 20.9) {
+        // REFLEX PLASMA CANNON BLAST on the scrap pile at (-3.8, 0, -3.5)!
+        const bx = -3.8, bz = -3.5;
+        state.eve.x = 0.4; state.eve.y = 1.85 + Math.sin(t * 8) * 0.06; state.eve.z = -1.2;
+        state.eve.yaw = Math.atan2(bx - state.eve.x, bz - state.eve.z);
+        state.eve.eyes = 'alert';
+        state.eve.cannon = true;
+        state.eve.armRPitch = -1.35; // aim cannon forward!
+        const firing = (t >= 19.72 && t <= 20.08);
+        if (firing) {
+          const sx = state.eve.x + Math.sin(state.eve.yaw) * 1.1;
+          const sy = state.eve.y + 1.3;
+          const sz = state.eve.z + Math.cos(state.eve.yaw) * 1.1;
+          state.laserBeam = { x0: sx, y0: sy, z0: sz, x1: bx, y1: 0.9, z1: bz };
+          state.point1 = { pos: [bx, 1.4, bz], col: [2.8, 1.8, 0.9], r: 16.0 };
+          state.point2 = { pos: [sx, sy, sz], col: [0.4, 2.2, 2.8], r: 9.0 };
+          state.glows.push({ pos: [bx, 1.1, bz], color: 'rgba(130, 245, 255, 0.95)', radius: 155 });
+          state.glows.push({ pos: [bx, 1.1, bz], color: 'rgba(255, 165, 65, 0.85)', radius: 195 });
+          state.camShake = 0.30;
+        } else if (t > 20.08) {
+          const cool = 1 - smoothstep(20.08, 20.9, t);
+          state.point1 = { pos: [bx, 1.0, bz], col: [2.0 * cool, 0.9 * cool, 0.3 * cool], r: 10.0 * cool };
+        }
+        state.scrapIntact = (t < 19.86);
+        state.showCrater  = (t >= 19.86);
+
+        // WALL-E ducks in fright then peeks sheepishly
+        const duck = smoothstep(19.65, 19.9, t) * (1 - smoothstep(20.3, 20.9, t));
+        state.walle.x = 0.55; state.walle.z = 1.15; state.walle.yaw = -2.4;
+        state.walle.tuck = duck * 0.85;
+        state.walle.eyeTiltL = 0.25; state.walle.eyeTiltR = 0.25;
+        state.boot.x = 1.55; state.boot.y = 0; state.boot.z = 1.6;
+      } else {
+        // TENDER FIRST CONTACT: WALL-E offers the Boot & Plant; EVE beams & hands spark!
+        state.scrapIntact = false;
+        state.showCrater = true;
+        const pMeet  = smoothstep(20.9, 22.1, t);
+        const pPlant = smoothstep(22.0, 22.6, t);
+        const pSpark = smoothstep(23.1, 23.65, t);
+
+        state.walle.x = lerp(0.55, -0.45, pMeet);
+        state.walle.z = lerp(1.15, 0.45, pMeet);
+        state.walle.yaw = lerp(-2.4, 1.48, pMeet); // facing EVE on the right!
+        state.walle.tuck = 0;
+        state.walle.neckPitch = lerp(0.15, -0.06, pMeet);
+        state.walle.eyeTiltL = lerp(0.22, 0.04, pPlant);
+        state.walle.eyeTiltR = lerp(0.22, 0.04, pPlant);
+        state.walle.armLPitch = lerp(-0.15, -0.35, pSpark);
+        state.walle.armRPitch = lerp(-0.15, -0.22, pMeet);
+
+        state.eve.x = lerp(0.4, 1.55, pMeet);
+        state.eve.y = lerp(1.85, 0.82, pMeet) + Math.sin(t * 4.2) * 0.08;
+        state.eve.z = lerp(-1.2, 0.45, pMeet);
+        state.eve.yaw = lerp(-2.3, -1.57, pMeet); // facing WALL-E!
+        state.eve.eyes = t > 22.1 ? 'happy' : 'normal';
+        state.eve.hasPlant = (t >= 22.15);
+        state.eve.armRPitch = lerp(0.0, -1.05, pSpark); // extends hand to meet WALL-E!
+        state.eve.armLPitch = lerp(0.0, -0.35, pPlant);
+
+        // Boot held up gently between them!
+        state.boot.x = lerp(1.55, 0.42, pMeet);
+        state.boot.y = lerp(0.0, 0.96, pMeet) + Math.sin(t * 3) * 0.02;
+        state.boot.z = lerp(1.6, 0.35, pMeet);
+        state.boot.yaw = 0.3;
+
+        // Emerald directive pulse & fingertip golden-cyan spark glow!
+        if (t >= 22.15 && t < 23.3) {
+          const gp = Math.sin(clamp((t - 22.15) / 1.15, 0, 1) * Math.PI);
+          state.point1 = { pos: [state.eve.x - 0.5, state.eve.y + 1.0, state.eve.z], col: [0.35, 2.2, 0.85], r: 7.5 * gp + 2.5 };
+          state.glows.push({ pos: [state.eve.x - 0.4, state.eve.y + 1.05, state.eve.z], color: 'rgba(65, 255, 130, 0.72)', radius: 85 * gp });
+        }
+        if (t >= 23.35) {
+          const sp = Math.exp(-Math.pow((t - 23.62) * 3.8, 2));
+          state.point2 = { pos: [0.58, 1.38, 0.48], col: [1.4 + 2.0 * sp, 1.9 + 1.8 * sp, 2.4 * sp + 1.2], r: 7.0 };
+          state.glows.push({ pos: [0.58, 1.38, 0.48], color: 'rgba(130, 238, 255, 0.95)', radius: 48 + 90 * sp });
+          state.glows.push({ pos: [0.58, 1.38, 0.48], color: 'rgba(255, 215, 120, 0.9)', radius: 34 + 65 * sp });
+        }
+      }
+
+      // Camera: dynamic framing of scan -> blast -> intimate warm two-shot -> upward starry dissolve!
+      if (t < 20.9) {
+        const bPan = smoothstep(19.55, 20.0, t);
+        camEye[0]    = lerp(3.4, 2.8, bPan);
+        camEye[1]    = lerp(2.3, 2.8, bPan);
+        camEye[2]    = lerp(4.8, 3.8, bPan);
+        camTarget[0] = lerp(0.2, -2.0, bPan);
+        camTarget[1] = lerp(1.5, 1.4, bPan);
+        camTarget[2] = lerp(-1.0, -2.6, bPan);
+      } else {
+        const u = smoothstep(20.9, 23.4, t);
+        const tiltUp = smootherstep(23.7, 24.4, t);
+        camEye[0]    = lerp(2.6, 0.55, u);
+        camEye[1]    = lerp(2.2, 1.42, u) - tiltUp * 0.25;
+        camEye[2]    = lerp(4.6, 4.35, u);
+        camTarget[0] = lerp(-0.5, 0.55, u);
+        camTarget[1] = lerp(1.35, 1.25, u) + tiltUp * 6.5;
+        camTarget[2] = lerp(-1.2, 0.45, u) - tiltUp * 4.5;
+        state.spaceBlend = smootherstep(23.85, 24.4, t);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * ACT 5 (24.4 – 31.4s): DEFINE DANCING — Zero-Gravity Ballet in Deep Space
+     * ----------------------------------------------------------------------- */
+    else if (t < 31.4) {
+      state.worldMode = 'space';
+      state.spaceBlend = 1.0 - smootherstep(30.9, 31.4, t);
+      state.sunriseBlend = smootherstep(30.9, 31.4, t);
+      state.shadowStrength = 0.0;
+      state.fogDensity = 0.0;
+      state.sunDir = [0.62, 0.42, 0.66];
+      state.sunColor = [1.35, 1.42, 1.55];
+      state.skyColor = [0.22, 0.34, 0.56];
+      state.groundColor = [0.14, 0.16, 0.30];
+      state.rimColor = [0.55, 1.28, 1.65];
+
+      // Majestic Axiom Starliner gleaming in the background
+      state.axiom.show = true;
+      state.axiom.x = 7.5 - (t - 24.4) * 0.32;
+      state.axiom.y = 1.4 + Math.sin(t * 0.3) * 0.3;
+      state.axiom.z = -24.0;
+
+      // WALL-E propelling with red fire extinguisher & EVE spiraling in cyan light!
+      const wp = spaceWallePos(t);
+      const wpNext = spaceWallePos(t + 0.08);
+      const ep = spaceEvePos(t);
+      const epNext = spaceEvePos(t + 0.08);
+
+      state.walle.x = wp[0]; state.walle.y = wp[1]; state.walle.z = wp[2];
+      state.walle.yaw = Math.atan2(wpNext[0] - wp[0], wpNext[2] - wp[2]);
+      state.walle.pitch = -0.22 + Math.sin(t * 1.8) * 0.25;
+      state.walle.roll = Math.cos(t * 1.4) * 0.35;
+      state.walle.holdExtinguisher = (t < 30.1);
+      state.walle.armLPitch = -0.15;
+      state.walle.armRPitch = -0.15;
+      state.walle.neckPitch = -0.1;
+
+      state.eve.show = true;
+      state.eve.x = ep[0]; state.eve.y = ep[1]; state.eve.z = ep[2];
+      state.eve.yaw = Math.atan2(epNext[0] - ep[0], epNext[2] - ep[2]);
+      state.eve.pitch = 0.28;
+      state.eve.roll = -0.45 * Math.cos(t * 1.6);
+      state.eve.eyes = 'happy';
+      state.eve.hasPlant = true;
+      state.eve.armSpread = 0.42;
+
+      // At 30.0–31.4s they spiral gently together facing each other!
+      const closeUp = smoothstep(29.8, 30.8, t);
+      if (closeUp > 0.01) {
+        state.walle.yaw = lerp(state.walle.yaw, Math.atan2(ep[0] - wp[0], ep[2] - wp[2]), closeUp);
+        state.eve.yaw   = lerp(state.eve.yaw,   Math.atan2(wp[0] - ep[0], wp[2] - ep[2]), closeUp);
+        state.walle.roll *= (1 - closeUp * 0.8);
+        state.eve.roll   *= (1 - closeUp * 0.8);
+        state.eve.armRPitch = -0.85 * closeUp;
+      }
+
+      // Dynamic cyan starlight glow from EVE & fire extinguisher foam glow
+      state.point1 = { pos: [ep[0], ep[1] + 0.8, ep[2]], col: [0.4, 1.55, 2.05], r: 10.5 };
+      state.point2 = { pos: [wp[0], wp[1] + 0.6, wp[2]], col: [1.35, 1.5, 1.6], r: 7.5 };
+      state.glows.push({ pos: [ep[0], ep[1] + 1.2, ep[2]], color: 'rgba(80, 240, 255, 0.72)', radius: 95 });
+
+      // Lyrical sweeping orbital camera tracking the zero-G ballet!
+      const orb = (t - 24.4) * 0.34;
+      const dist = lerp(9.2, 5.2, closeUp);
+      camEye[0]    = Math.sin(orb) * dist;
+      camEye[1]    = 1.1 + Math.sin(orb * 1.4) * 1.45;
+      camEye[2]    = Math.cos(orb) * dist + 1.8;
+      camTarget[0] = (wp[0] + ep[0]) * 0.45;
+      camTarget[1] = (wp[1] + ep[1]) * 0.45 + 0.35;
+      camTarget[2] = (wp[2] + ep[2]) * 0.45;
+      state.fov = lerp(47, 41, closeUp) * Math.PI / 180;
+    }
+
+    /* -----------------------------------------------------------------------
+     * ACT 6 (31.4 – 35.0s): DIRECTIVE: HOME — Sunrise & Holding Hands Finale
+     * ----------------------------------------------------------------------- */
+    else {
+      state.worldMode = 'sunrise';
+      state.spaceBlend = 0.0;
+      state.sunriseBlend = 1.0;
+      state.sunDir = [-0.58, 0.17, -0.79];
+      state.sunColor = [1.85, 1.24, 0.74];
+      state.skyColor = [0.58, 0.72, 0.94];
+      state.groundColor = [0.42, 0.28, 0.19];
+      state.rimColor = [1.75, 1.25, 0.72];
+      state.fogColor = [0.96, 0.76, 0.56];
+      state.fogSunColor = [1.55, 1.12, 0.68];
+      state.fogDensity = 0.015;
+      state.shadowStrength = 0.72;
+
+      const pFin  = smoothstep(31.4, 35.0, t);
+      const pHold = smoothstep(31.8, 32.75, t);
+
+      // WALL-E on left, EVE gently hovering beside him on right, Grown Plant in Boot right in front!
+      state.walle.x = -0.96; state.walle.y = 0.0; state.walle.z = 0.15;
+      state.walle.yaw = 0.42; // 3/4 warm heroic view
+      state.walle.neckYaw = lerp(0.05, 0.48, pHold); // turns lovingly toward EVE!
+      state.walle.neckPitch = -0.05;
+      state.walle.eyeTiltL = 0.06;
+      state.walle.eyeTiltR = 0.06;
+      // Left arm (+X side of WALL-E) reaches across to hold EVE's hand!
+      state.walle.armLPitch = lerp(0.25, -0.25, pHold);
+      state.walle.armLYaw   = lerp(0.0,  0.55, pHold);
+      state.walle.armRPitch = 0.35;
+
+      state.eve.show = true;
+      state.eve.x = 0.96; state.eve.y = 0.42 + Math.sin(t * 2.6) * 0.05; state.eve.z = 0.15;
+      state.eve.yaw = -0.42;
+      state.eve.headYaw = lerp(-0.05, -0.45, pHold); // tilts tenderly toward WALL-E!
+      state.eve.eyes = 'happy';
+      state.eve.hasPlant = false; // plant is back in the soil growing!
+      // EVE's right arm (-X side) reaches across to interlock with WALL-E!
+      state.eve.armRPitch = lerp(0.0, -0.82, pHold);
+      state.eve.armLPitch = 0.05;
+
+      // The Boot planted in dark soil with lush GROWN green plant!
+      state.boot.show = true;
+      state.boot.grown = true;
+      state.boot.x = 0.0; state.boot.y = 0.0; state.boot.z = 1.05; state.boot.yaw = 0.25;
+
+      // Faithful little Hal resting happily beside the boot!
+      state.hal.show = true;
+      state.hal.x = -0.65; state.hal.y = 0.0; state.hal.z = 1.15; state.hal.yaw = 0.6;
+
+      // Warm golden hand-holding spark at 32.65s!
+      const sp = Math.exp(-Math.pow((t - 32.68) * 3.5, 2));
+      state.point1 = { pos: [0.0, 1.05, 0.35], col: [1.5 * sp + 0.35, 1.45 * sp + 0.5, 0.9 * sp + 0.2], r: 5.5 };
+      if (t >= 32.45) {
+        state.glows.push({ pos: [0.0, 1.05, 0.32], color: 'rgba(255, 224, 130, 0.95)', radius: 28 + 75 * sp });
+        state.glows.push({ pos: [0.0, 1.05, 0.32], color: 'rgba(120, 240, 255, 0.75)', radius: 18 + 52 * sp });
+      }
+
+      // Sweeping poetic sunrise pullback!
+      camEye[0]    = lerp(1.1, 2.35, pFin);
+      camEye[1]    = lerp(1.22, 2.15, pFin);
+      camEye[2]    = lerp(3.55, 6.25, pFin);
+      camTarget[0] = 0.0;
+      camTarget[1] = lerp(0.95, 1.28, pFin);
+      camTarget[2] = lerp(0.35, -0.3, pFin);
+      state.fov = lerp(40, 46, pFin) * Math.PI / 180;
+    }
+
+    // Apply subtle organic camera rumble when landing / firing plasma cannon
+    if (state.camShake > 0.001) {
+      const sh = state.camShake;
+      camEye[0] += Math.sin(t * 53.0) * sh;
+      camEye[1] += Math.cos(t * 67.0) * sh * 0.8;
+      camTarget[0] += Math.sin(t * 47.0 + 1.1) * sh * 0.6;
+      camTarget[1] += Math.cos(t * 59.0 + 0.7) * sh * 0.6;
+    }
+
+    // Normalize sun direction cleanly
+    const sl = Math.hypot(state.sunDir[0], state.sunDir[1], state.sunDir[2]) || 1;
+    state.sunDir = [state.sunDir[0]/sl, state.sunDir[1]/sl, state.sunDir[2]/sl];
+    return state;
+  }
+
+  /* =========================================================================
+   *  BUILD DETERMINISTIC DYNAMIC VOXEL PARTICLES FOR FRAME t
+   * ========================================================================= */
+  function populateParticles(state) {
+    dynCount = 0;
+    const t = state.t;
+
+    if (state.worldMode === 'earth' || state.worldMode === 'sunrise') {
+      // Sunlit floating atmospheric dust / morning pollen motes
+      const col = state.worldMode === 'sunrise' ? [1.0, 0.92, 0.62] : [1.0, 0.80, 0.50];
+      const em = state.worldMode === 'sunrise' ? 1.2 : 0.65;
+      for (let i = 0; i < dustSeeds.length; i++) {
+        const d = dustSeeds[i];
+        const px = d.x + Math.sin(t * d.sp + d.ph) * 0.9;
+        const py = d.y + Math.cos(t * d.sp * 0.7 + d.ph) * 0.45 + (state.worldMode === 'sunrise' ? (t - 31.4) * 0.12 : 0);
+        const pz = d.z + Math.cos(t * d.sp * 0.8 + d.ph) * 0.9;
+        pushDynCube(px, py, pz, d.sz, col, em, t + d.ph);
+      }
+    }
+
+    // Act 1: Little scrap/spark puffs when WALL-E squishes trash
+    if (t >= 3.0 && t <= 4.1) {
+      const u = (t - 3.0) / 1.1;
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.39996 + 0.5;
+        const r = u * 1.45;
+        const px = state.walle.x + Math.cos(a) * r;
+        const py = 0.6 + Math.sin(u * Math.PI) * (0.6 + (i % 3) * 0.25);
+        const pz = state.walle.z + Math.sin(a) * r;
+        pushDynCube(px, py, pz, 0.14 * (1 - u * 0.7), [0.85, 0.64, 0.38], 0.15, t * 4);
+      }
+    }
+
+    // Act 3: Probe Ship Thruster Flames + Massive Expanding Dust Shockwave Ring!
+    if (state.probe.show) {
+      const px0 = state.probe.x, py0 = state.probe.y, pz0 = state.probe.z;
+      if (state.probe.thruster > 0.08) {
+        const nFlame = 36;
+        for (let i = 0; i < nFlame; i++) {
+          const cycle = (t * 4.5 + i / nFlame) % 1.0;
+          const a = i * 2.399;
+          const r = cycle * 1.15;
+          const fy = py0 + 0.4 - cycle * (3.6 * state.probe.thruster);
+          if (fy < 0.08) continue;
+          const isCore = cycle < 0.42;
+          const col = isCore ? [0.55, 0.95, 1.0] : [1.0, 0.58 - cycle * 0.35, 0.18];
+          pushDynCube(px0 + Math.cos(a) * r, fy, pz0 + Math.sin(a) * r,
+            (0.45 - cycle * 0.25) * state.probe.thruster, col, 2.0, t * 5 + i);
+        }
+      }
+      // Expanding radial voxel dust wave as the lander touches down & launches
+      const wave1 = t - 13.4;
+      const wave2 = t - 16.5;
+      for (const wAge of [wave1, wave2]) {
+        if (wAge > 0 && wAge < 2.6) {
+          for (let i = 0; i < shockDustSeeds.length; i++) {
+            const s = shockDustSeeds[i];
+            const age = wAge - s.delay;
+            if (age <= 0 || age > 2.1) continue;
+            const u = age / 2.1;
+            const rad = 1.8 + age * s.spd;
+            const x = px0 + Math.cos(s.ang) * rad;
+            const y = 0.25 + Math.sin(u * Math.PI) * s.rise;
+            const z = pz0 + Math.sin(s.ang) * rad;
+            const sz = s.sz * Math.sin(u * Math.PI) * 1.45;
+            if (sz > 0.04) {
+              pushDynCube(x, y, z, sz, [0.86, 0.62, 0.38], 0.05, s.ang + t);
+            }
+          }
+        }
+      }
+    }
+
+    // Act 4: Blazing Plasma Explosion Debris & Rising Charred Smoke!
+    if (t >= 19.84 && t <= 22.8) {
+      const dt = t - 19.84;
+      const bx = -3.8, bz = -3.5;
+      for (let i = 0; i < explosionSeeds.length; i++) {
+        const s = explosionSeeds[i];
+        const x = bx + s.vx * dt;
+        let y = 0.8 + s.vy * dt - 0.5 * 14.5 * dt * dt;
+        if (y < s.sz * 0.5) {
+          // Ground bounce!
+          const bounce = Math.abs(y) * 0.35;
+          y = s.sz * 0.5 + bounce * Math.exp(-dt * 2.2);
+        }
+        const z = bz + s.vz * dt;
+        const fade = 1 - smoothstep(1.6, 2.9, dt);
+        if (fade > 0.05) {
+          const em = s.hot ? Math.max(0, 2.2 - dt * 1.4) : 0;
+          pushDynCube(x, y, z, s.sz * fade, s.col, em, dt * s.spin);
+        }
+      }
+      // Rising smoky fire-plume cubes from crater
+      for (let k = 0; k < 18; k++) {
+        const age = (dt + k * 0.14) % 1.8;
+        const u = age / 1.8;
+        const a = k * 2.1 + dt;
+        const r = 0.35 + u * 1.25;
+        pushDynCube(bx + Math.cos(a) * r, 0.3 + u * 3.8, bz + Math.sin(a) * r,
+          (0.35 + u * 0.45) * (1 - u), u < 0.25 ? [1.0, 0.52, 0.15] : [0.22, 0.20, 0.20], u < 0.25 ? 1.6 : 0, a);
+      }
+    }
+
+    // Act 4 & Act 6: Golden-Cyan Static Sparks when WALL-E and EVE touch hands!
+    for (const [st, sx, sy, sz] of [[23.48, 0.58, 1.38, 0.48], [32.62, 0.0, 1.05, 0.32]]) {
+      if (t >= st && t <= st + 0.9) {
+        const dt = t - st;
+        const u = dt / 0.9;
+        for (let i = 0; i < 22; i++) {
+          const a = i * 2.3999 + st;
+          const elev = ((i % 5) - 2) * 0.42;
+          const r = dt * (1.5 + (i % 4) * 0.65);
+          const col = (i % 2 === 0) ? [0.45, 0.95, 1.0] : [1.0, 0.85, 0.38];
+          pushDynCube(
+            sx + Math.cos(a) * Math.cos(elev) * r,
+            sy + Math.sin(elev) * r - dt * dt * 0.6,
+            sz + Math.sin(a) * Math.cos(elev) * r,
+            0.095 * (1 - u), col, 2.2, dt * 8 + i
+          );
+        }
+      }
+    }
+
+    // Act 5: Deep-Space 3D Voxel Starfield + Fire Extinguisher Foam Trail + EVE Cyan Light Ribbon!
+    if (state.worldMode === 'space') {
+      // Twinkling 3D parallax voxel stars
+      for (let i = 0; i < spaceStars.length; i++) {
+        const s = spaceStars[i];
+        const tw = 0.68 + 0.32 * Math.sin(t * s.tw + s.ph);
+        pushDynCube(s.x, s.y, s.z, s.sz * tw, s.col, 1.9, 0);
+      }
+
+      // WALL-E's frothy white-cyan fire extinguisher foam voxel stream (scrub-safe parametric trail!)
+      const foamSamples = 86;
+      for (let i = 1; i <= foamSamples; i++) {
+        const ts = t - i * 0.028;
+        if (ts < 24.85 || ts > 30.15) continue;
+        const p = spaceWallePos(ts);
+        const pNext = spaceWallePos(ts + 0.04);
+        let dx = pNext[0] - p[0], dy = pNext[1] - p[1], dz = pNext[2] - p[2];
+        const dl = Math.hypot(dx, dy, dz) || 1;
+        dx /= dl; dy /= dl; dz /= dl;
+        const age = i / foamSamples;
+        const spread = age * 0.62;
+        const jx = Math.sin(i * 12.7 + t * 2) * spread;
+        const jy = Math.cos(i * 17.3 + t * 2) * spread;
+        const jz = Math.sin(i * 9.1 - t * 2) * spread;
+        const sz = (0.14 + Math.sin(age * Math.PI) * 0.28) * (1 - age * 0.35);
+        const col = age < 0.22 ? [0.95, 0.99, 1.0] : [0.78, 0.93, 1.0];
+        pushDynCube(p[0] - dx * 0.55 + jx, p[1] + 0.65 - dy * 0.55 + jy, p[2] - dz * 0.55 + jz,
+          sz, col, 1.35 * (1 - age * 0.5), i * 0.4);
+      }
+
+      // EVE's luminous electric-cyan starlight ribbon trail!
+      const eveSamples = 92;
+      for (let i = 1; i <= eveSamples; i++) {
+        const ts = t - i * 0.026;
+        if (ts < 24.8) continue;
+        const p = spaceEvePos(ts);
+        const age = i / eveSamples;
+        const sz = 0.16 * (1 - age * 0.78);
+        const col = (i % 4 === 0) ? [0.75, 0.98, 1.0] : [0.22, 0.88, 1.0];
+        pushDynCube(
+          p[0] + Math.sin(i * 0.7) * 0.08 * age,
+          p[1] + 0.7 + Math.cos(i * 0.7) * 0.08 * age,
+          p[2],
+          sz, col, 2.1 * (1 - age * 0.45), i * 0.3
+        );
+      }
+    }
+  }
+
+  /* =========================================================================
+   *  SCENE GRAPH DRAW QUEUE (SHARED BY BOTH SHADOW PASS & MAIN LIGHTING PASS)
+   * ========================================================================= */
+  const drawList = [];
+  const matPool = [];
+  let matIdx = 0;
+
+  function allocMat() {
+    if (matIdx >= matPool.length) matPool.push(m4Create());
+    return m4Identity(matPool[matIdx++]);
+  }
+  function submitMesh(mesh, mat, castShadow = true, tint = [1, 1, 1]) {
+    drawList.push({ mesh, mat, castShadow, tint });
+  }
+
+  function buildDrawList(state) {
+    drawList.length = 0;
+    matIdx = 0;
+
+    // 1. World environment
+    if (state.worldMode === 'earth') {
+      submitMesh(MESH.earthWorld, allocMat(), true);
+      // Target scrap heap or charred smoking crater
+      const ms = allocMat();
+      m4Translate(ms, ms, -3.8, 0, -3.5);
+      submitMesh(state.scrapIntact ? MESH.scrapPile : MESH.crater, ms, state.scrapIntact);
+    } else if (state.worldMode === 'sunrise') {
+      submitMesh(MESH.sunriseWorld, allocMat(), true);
+    }
+
+    // 2. Compacted Trash Cubes
+    for (let i = 0; i < state.cubes.length; i++) {
+      const c = state.cubes[i];
+      const m = allocMat();
+      m4Translate(m, m, c.x, c.y, c.z);
+      m4RotateY(m, m, c.yaw);
+      submitMesh(c.m, m, true);
+    }
+
+    // 3. Probe Ship (Act 3)
+    if (state.probe.show) {
+      const m = allocMat();
+      m4Translate(m, m, state.probe.x, state.probe.y, state.probe.z);
+      m4RotateY(m, m, state.probe.yaw);
+      submitMesh(MESH.probeShip, m, true);
+    }
+
+    // 4. Axiom Starliner (Act 5)
+    if (state.axiom.show) {
+      const m = allocMat();
+      m4Translate(m, m, state.axiom.x, state.axiom.y, state.axiom.z);
+      m4RotateY(m, m, state.axiom.yaw);
+      m4RotateZ(m, m, state.axiom.pitch);
+      submitMesh(MESH.axiom, m, false);
+    }
+
+    // 5. Boot & Green Plant
+    if (state.boot.show) {
+      const m = allocMat();
+      m4Translate(m, m, state.boot.x, state.boot.y, state.boot.z);
+      m4RotateY(m, m, state.boot.yaw);
+      submitMesh(state.boot.grown ? MESH.bootGrown : MESH.bootYoung, m, true);
+    }
+
+    // 6. Hal the Cockroach
+    if (state.hal.show) {
+      const m = allocMat();
+      m4Translate(m, m, state.hal.x, state.hal.y, state.hal.z);
+      m4RotateY(m, m, state.hal.yaw);
+      submitMesh(MESH.hal, m, true);
+    }
+
+    // 7. WALL-E Articulated Multi-Part Rig
+    if (state.walle.show) {
+      const W = state.walle;
+      const root = allocMat();
+      m4Translate(root, root, W.x, W.y, W.z);
+      m4RotateY(root, root, W.yaw);
+      m4RotateX(root, root, W.pitch);
+      m4RotateZ(root, root, W.roll);
+
+      // Left & Right Treads (tuck smoothly inward when hiding in cube!)
+      const treadX = lerp(0.75, 0.44, W.tuck);
+      const treadY = lerp(0.0, 0.14, W.tuck);
+      for (const side of [1, -1]) {
+        const mt = allocMat();
+        m4Copy(mt, root);
+        m4Translate(mt, mt, side * treadX, treadY, 0);
+        if (W.tuck > 0.01) m4Scale(mt, mt, lerp(1, 0.72, W.tuck), lerp(1, 0.72, W.tuck), lerp(1, 0.78, W.tuck));
+        submitMesh(MESH.walleTread, mt, true);
+      }
+
+      // Main Compactor Body (with squash/stretch & turtle tuck drop)
+      const bodyM = allocMat();
+      m4Copy(bodyM, root);
+      m4Translate(bodyM, bodyM, 0, lerp(0.36, 0.06, W.tuck), 0);
+      if (W.squash !== 1.0) {
+        const inv = 1 / Math.sqrt(W.squash);
+        m4Scale(bodyM, bodyM, inv, W.squash, inv);
+      }
+      submitMesh(MESH.walleBody, bodyM, true);
+
+      // Front Hinged Compactor Door
+      const doorM = allocMat();
+      m4Copy(doorM, bodyM);
+      m4Translate(doorM, doorM, 0, 0.19, 0.56);
+      m4RotateX(doorM, doorM, W.doorOpen);
+      submitMesh(MESH.walleDoor, doorM, true);
+
+      // Articulated Neck & Separate Expressive Binocular Eyes
+      const neckM = allocMat();
+      m4Copy(neckM, bodyM);
+      m4Translate(neckM, neckM, 0, lerp(1.16, 0.34, W.tuck), -0.04);
+      m4RotateY(neckM, neckM, W.neckYaw);
+      m4RotateX(neckM, neckM, W.neckPitch * (1 - W.tuck * 0.8));
+      if (W.tuck < 0.92) submitMesh(MESH.walleNeck, neckM, true);
+
+      const eyeScale = lerp(1.0, 0.65, W.tuck);
+      if (W.tuck < 0.96) {
+        // Left eye (+X), Right eye (-X)
+        const eyeLM = allocMat();
+        m4Copy(eyeLM, neckM);
+        m4Translate(eyeLM, eyeLM, 0.05, 0.78, 0.08);
+        m4RotateZ(eyeLM, eyeLM, -W.eyeTiltL);
+        if (W.tuck > 0.01) m4Scale(eyeLM, eyeLM, eyeScale, eyeScale, eyeScale);
+        submitMesh(MESH.walleEyeL, eyeLM, true);
+
+        const eyeRM = allocMat();
+        m4Copy(eyeRM, neckM);
+        m4Translate(eyeRM, eyeRM, -0.05, 0.78, 0.08);
+        m4RotateZ(eyeRM, eyeRM, W.eyeTiltR);
+        if (W.tuck > 0.01) m4Scale(eyeRM, eyeRM, eyeScale, eyeScale, eyeScale);
+        submitMesh(MESH.walleEyeR, eyeRM, true);
+      }
+
+      // Articulated Arms (tuck inside cube when hiding)
+      if (W.tuck < 0.85) {
+        const armScale = 1 - W.tuck * 0.6;
+        const armLM = allocMat();
+        m4Copy(armLM, bodyM);
+        m4Translate(armLM, armLM, lerp(0.68, 0.35, W.tuck), 0.76, 0.14);
+        m4RotateY(armLM, armLM, W.armLYaw);
+        m4RotateX(armLM, armLM, W.armLPitch);
+        m4Scale(armLM, armLM, armScale, armScale, armScale);
+        submitMesh(MESH.walleArmL, armLM, true);
+
+        const armRM = allocMat();
+        m4Copy(armRM, bodyM);
+        m4Translate(armRM, armRM, -lerp(0.68, 0.35, W.tuck), 0.76, 0.14);
+        m4RotateY(armRM, armRM, W.armRYaw);
+        m4RotateX(armRM, armRM, W.armRPitch);
+        m4Scale(armRM, armRM, armScale, armScale, armScale);
+        submitMesh(MESH.walleArmR, armRM, true);
+      }
+
+      // Red Fire Extinguisher held snugly in front during Space Dance!
+      if (W.holdExtinguisher) {
+        const extM = allocMat();
+        m4Copy(extM, bodyM);
+        m4Translate(extM, extM, 0, 0.72, 0.92);
+        m4RotateX(extM, extM, 0.35);
+        m4RotateY(extM, extM, Math.PI); // nozzle blasts backward (-Z) to propel forward!
+        submitMesh(MESH.extinguisher, extM, false);
+      }
+    }
+
+    // 8. EVE Articulated Sleek Floating Rig
+    if (state.eve.show) {
+      const E = state.eve;
+      const root = allocMat();
+      m4Translate(root, root, E.x, E.y, E.z);
+      m4RotateY(root, root, E.yaw);
+      m4RotateX(root, root, E.pitch);
+      m4RotateZ(root, root, E.roll);
+
+      submitMesh(E.hasPlant ? MESH.eveBodyPlant : MESH.eveBody, root, true);
+
+      // Floating head with tiny sleek hover gap
+      const headM = allocMat();
+      m4Copy(headM, root);
+      m4Translate(headM, headM, 0, 1.66 + Math.sin(state.t * 4.5) * 0.025, 0);
+      m4RotateY(headM, headM, E.headYaw);
+      m4RotateX(headM, headM, E.headPitch);
+      submitMesh(MESH.eveHead, headM, true);
+
+      // Swappable glowing cyan LED pixel eyes!
+      const blink = ((state.t * 0.72) % 3.8) > 3.68 && E.eyes === 'normal';
+      const eyeMesh = blink ? MESH.eveEyesBlink
+        : (E.eyes === 'happy' ? MESH.eveEyesHappy
+        : (E.eyes === 'alert' ? MESH.eveEyesAlert : MESH.eveEyesNorm));
+      submitMesh(eyeMesh, headM, false);
+
+      // Floating Left Arm (+X)
+      const armLM = allocMat();
+      m4Copy(armLM, root);
+      m4Translate(armLM, armLM, 0.74 + E.armSpread * 0.25, 1.34, 0.06);
+      m4RotateZ(armLM, armLM, E.armSpread);
+      m4RotateX(armLM, armLM, E.armLPitch);
+      submitMesh(MESH.eveArmL, armLM, true);
+
+      // Floating Right Arm or Plasma Cannon (-X)
+      const armRM = allocMat();
+      m4Copy(armRM, root);
+      m4Translate(armRM, armRM, -0.74 - E.armSpread * 0.25, 1.34, 0.06);
+      m4RotateZ(armRM, armRM, -E.armSpread);
+      m4RotateX(armRM, armRM, E.armRPitch);
+      submitMesh(E.cannon ? MESH.eveCannonR : MESH.eveArmR, armRM, true);
+    }
+  }
+
+  /* =========================================================================
+   *  WEBGL RENDERER (SHADOW PASS + SKY + VOXELS + PARTICLES + FX BEAMS)
+   * ========================================================================= */
+  const matProj = m4Create(), matView = m4Create(), matVP = m4Create();
+  const matLightView = m4Create(), matLightProj = m4Create(), matLightVP = m4Create();
+  const matIdent = m4Create();
+
+  function renderWebGL(state) {
+    const w = glCanvas.width, h = glCanvas.height;
+    const aspect = w / Math.max(1, h);
+
+    // Camera matrices
+    m4Perspective(matProj, state.fov, aspect, 0.18, 160.0);
+    m4LookAt(matView, camEye, camTarget, [0, 1, 0]);
+    m4Mul(matVP, matProj, matView);
+
+    // Directional shadow frustum centered around main plaza
+    const useShadow = shadowSupported && state.shadowStrength > 0.05;
+    if (useShadow) {
+      const focus = [0, 1.2, -1.5];
+      const lightEye = [
+        focus[0] + state.sunDir[0] * 32,
+        focus[1] + state.sunDir[1] * 32,
+        focus[2] + state.sunDir[2] * 32
+      ];
+      m4LookAt(matLightView, lightEye, focus, [0, 1, 0]);
+      m4Ortho(matLightProj, -16, 16, -15, 15, 2.0, 68.0);
+      m4Mul(matLightVP, matLightProj, matLightView);
+    }
+
+    buildDrawList(state);
+    populateParticles(state);
+
+    // Upload dynamic voxel cubes once per frame
+    if (dynCount > 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynData.subarray(0, dynCount * FLOATS_PER_CUBE));
+    }
+
+    /* --- PASS 1: DIRECTIONAL SHADOW MAP --- */
+    if (useShadow) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
+      gl.clearColor(1, 1, 1, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+
+      gl.useProgram(shadowProg);
+      gl.uniformMatrix4fv(locShadow.uLightVP, false, matLightVP);
+      setActiveAttribs([locShadow.aPos]);
+
+      for (let i = 0; i < drawList.length; i++) {
+        const item = drawList[i];
+        if (!item.castShadow) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, item.mesh.buf);
+        gl.vertexAttribPointer(locShadow.aPos, 3, gl.FLOAT, false, 52, 0);
+        gl.uniformMatrix4fv(locShadow.uModel, false, item.mat);
+        gl.drawArrays(gl.TRIANGLES, 0, item.mesh.count);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    /* --- PASS 2: SKY DOME / DEEP SPACE COSMOS --- */
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.02, 0.02, 0.04, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+
+    // Camera basis vectors directly from view matrix rows!
+    const camRight = [matView[0], matView[4], matView[8]];
+    const camUp    = [matView[1], matView[5], matView[9]];
+    const camFwd   = [-matView[2], -matView[6], -matView[10]];
+
+    gl.useProgram(skyProg);
+    gl.uniform3fv(locSky.uCamRight, camRight);
+    gl.uniform3fv(locSky.uCamUp, camUp);
+    gl.uniform3fv(locSky.uCamFwd, camFwd);
+    gl.uniform1f(locSky.uTanHalfFov, Math.tan(state.fov * 0.5));
+    gl.uniform1f(locSky.uAspect, aspect);
+    gl.uniform3fv(locSky.uSunDir, state.sunDir);
+    gl.uniform1f(locSky.uSpaceBlend, state.spaceBlend);
+    gl.uniform1f(locSky.uSunriseBlend, state.sunriseBlend);
+    gl.uniform1f(locSky.uTime, state.t);
+
+    setActiveAttribs([locSky.aQuad]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyQuadBuf);
+    gl.vertexAttribPointer(locSky.aQuad, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    /* --- PASS 3: MAIN 3D VOXEL SCENE + DYNAMIC VOXEL PARTICLES --- */
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+
+    gl.useProgram(mainProg);
+    gl.uniformMatrix4fv(locMain.uVP, false, matVP);
+    gl.uniformMatrix4fv(locMain.uLightVP, false, matLightVP);
+    gl.uniform3fv(locMain.uCamPos, camEye);
+    gl.uniform3fv(locMain.uSunDir, state.sunDir);
+    gl.uniform3fv(locMain.uSunColor, state.sunColor);
+    gl.uniform3fv(locMain.uSkyColor, state.skyColor);
+    gl.uniform3fv(locMain.uGroundColor, state.groundColor);
+    gl.uniform3fv(locMain.uRimColor, state.rimColor);
+    gl.uniform3fv(locMain.uFogColor, state.fogColor);
+    gl.uniform3fv(locMain.uFogSunColor, state.fogSunColor);
+    gl.uniform1f(locMain.uFogDensity, state.fogDensity);
+    gl.uniform1f(locMain.uShadowStrength, state.shadowStrength);
+    gl.uniform1f(locMain.uUseShadow, useShadow ? 1.0 : 0.0);
+
+    gl.uniform3fv(locMain.uPointPos, state.point1.pos);
+    gl.uniform3fv(locMain.uPointColor, state.point1.col);
+    gl.uniform1f(locMain.uPointRadius, state.point1.r);
+    gl.uniform3fv(locMain.uPoint2Pos, state.point2.pos);
+    gl.uniform3fv(locMain.uPoint2Color, state.point2.col);
+    gl.uniform1f(locMain.uPoint2Radius, state.point2.r);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.uniform1i(locMain.uShadowMap, 0);
+
+    setActiveAttribs([locMain.aPos, locMain.aNorm, locMain.aCol, locMain.aMeta]);
+
+    const bindVoxelAttribs = (buf) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.vertexAttribPointer(locMain.aPos,  3, gl.FLOAT, false, 52, 0);
+      gl.vertexAttribPointer(locMain.aNorm, 3, gl.FLOAT, false, 52, 12);
+      gl.vertexAttribPointer(locMain.aCol,  3, gl.FLOAT, false, 52, 24);
+      gl.vertexAttribPointer(locMain.aMeta, 4, gl.FLOAT, false, 52, 36);
+    };
+
+    for (let i = 0; i < drawList.length; i++) {
+      const item = drawList[i];
+      bindVoxelAttribs(item.mesh.buf);
+      gl.uniformMatrix4fv(locMain.uModel, false, item.mat);
+      gl.uniform3fv(locMain.uTint, item.tint);
+      gl.drawArrays(gl.TRIANGLES, 0, item.mesh.count);
+    }
+
+    // Draw all dynamic voxel cubes (foam trail, EVE starlight ribbon, stars, dust, explosions!)
+    if (dynCount > 0) {
+      bindVoxelAttribs(dynBuf);
+      gl.uniformMatrix4fv(locMain.uModel, false, matIdent);
+      gl.uniform3fv(locMain.uTint, [1, 1, 1]);
+      gl.drawArrays(gl.TRIANGLES, 0, dynCount * 36);
+    }
+
+    gl.bindTexture(gl.TEXTURE_2D, null);
+
+    /* --- PASS 4: ADDITIVE TRANSLUCENT VOLUMETRIC BEAMS (SCANNER, SUNBEAM, LASER) --- */
+    if (state.sunbeam || state.scanCone || state.laserBeam) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+
+      gl.useProgram(fxProg);
+      gl.uniformMatrix4fv(locFx.uVP, false, matVP);
+      setActiveAttribs([locFx.aPos, locFx.aAlpha]);
+
+      const drawFxMesh = (mesh, mat, rgba) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+        gl.vertexAttribPointer(locFx.aPos, 3, gl.FLOAT, false, 16, 0);
+        gl.vertexAttribPointer(locFx.aAlpha, 1, gl.FLOAT, false, 16, 12);
+        gl.uniformMatrix4fv(locFx.uModel, false, mat);
+        gl.uniform4fv(locFx.uColor, rgba);
+        gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      };
+
+      if (state.sunbeam && state.sunbeam.alpha > 0.01) {
+        const m = allocMat();
+        m4Translate(m, m, state.sunbeam.x, state.sunbeam.y, state.sunbeam.z);
+        m4RotateZ(m, m, -0.22);
+        drawFxMesh(sunConeMesh, m, [1.0, 0.84, 0.48, state.sunbeam.alpha]);
+      }
+
+      if (state.scanCone) {
+        const sc = state.scanCone;
+        const m = allocMat();
+        m4Translate(m, m, sc.x, sc.y, sc.z);
+        m4RotateY(m, m, sc.yaw);
+        m4RotateX(m, m, -sc.pitch);
+        drawFxMesh(scanConeMesh, m, [0.22, 0.92, 1.0, 0.72]);
+      }
+
+      if (state.laserBeam) {
+        const lb = state.laserBeam;
+        const dx = lb.x1 - lb.x0, dy = lb.y1 - lb.y0, dz = lb.z1 - lb.z0;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const yaw = Math.atan2(dx, dz);
+        const horiz = Math.hypot(dx, dz);
+        const pitch = Math.atan2(-dy, horiz);
+        // Orient cylinder whose local axis is -Y so it stretches from (x0,y0,z0) to (x1,y1,z1)
+        const m = allocMat();
+        m4Translate(m, m, lb.x0, lb.y0, lb.z0);
+        m4RotateY(m, m, yaw);
+        m4RotateX(m, m, -(Math.PI * 0.5 - pitch));
+        m4Scale(m, m, 1.35, len, 1.35);
+        drawFxMesh(beamCylMesh, m, [0.45, 0.96, 1.0, 0.92]);
+        // Inner white-hot core
+        m4Scale(m, m, 0.45, 1.0, 0.45);
+        drawFxMesh(beamCylMesh, m, [1.0, 1.0, 1.0, 1.0]);
+      }
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+  }
+
+  /* =========================================================================
+   *  2D CINEMATIC POST-FX OVERLAY (ANAMORPHIC FLARES, LETTERBOX, TYPOGRAPHY)
+   * ========================================================================= */
+  function renderOverlay(state) {
+    const w = fxCanvas.width, h = fxCanvas.height;
+    const dpr = window.devicePixelRatio ? Math.min(window.devicePixelRatio, 2) : 1;
+    fx.clearRect(0, 0, w, h);
+
+    const t = state.t;
+
+    // 1. Projected 3D Screen-Space Bloom & Anamorphic Flares!
+    fx.save();
+    fx.globalCompositeOperation = 'lighter';
+
+    // Solar anamorphic flare on Earth & Sunrise
+    if (state.spaceBlend < 0.95) {
+      const sunFar = [
+        camEye[0] + state.sunDir[0] * 100,
+        camEye[1] + state.sunDir[1] * 100,
+        camEye[2] + state.sunDir[2] * 100
+      ];
+      const sp = projectToScreen(matVP, sunFar[0], sunFar[1], sunFar[2], w, h);
+      if (sp && sp.visible) {
+        const sunVis = (1 - state.spaceBlend) * (state.worldMode === 'sunrise' ? 1.0 : 0.72);
+        const rad = Math.min(w, h) * (state.worldMode === 'sunrise' ? 0.42 : 0.30);
+        const gr = fx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, rad);
+        gr.addColorStop(0.0, `rgba(255, 240, 195, ${0.46 * sunVis})`);
+        gr.addColorStop(0.3, `rgba(255, 178, 92, ${0.20 * sunVis})`);
+        gr.addColorStop(1.0, 'rgba(255, 130, 50, 0)');
+        fx.fillStyle = gr;
+        fx.fillRect(sp.x - rad, sp.y - rad, rad * 2, rad * 2);
+
+        // Signature horizontal anamorphic lens streak
+        const sw = w * 0.52, sh = 18 * dpr;
+        const sg = fx.createLinearGradient(sp.x - sw, sp.y, sp.x + sw, sp.y);
+        sg.addColorStop(0, 'rgba(255, 200, 120, 0)');
+        sg.addColorStop(0.5, `rgba(255, 224, 155, ${0.26 * sunVis})`);
+        sg.addColorStop(1, 'rgba(255, 200, 120, 0)');
+        fx.fillStyle = sg;
+        fx.fillRect(sp.x - sw, sp.y - sh * 0.5, sw * 2, sh);
+      }
+    }
+
+    // Hero dynamic glow points (EVE eyes, plasma cannon explosion, thruster flares, hand spark!)
+    for (let i = 0; i < state.glows.length; i++) {
+      const g = state.glows[i];
+      const p = projectToScreen(matVP, g.pos[0], g.pos[1], g.pos[2], w, h);
+      if (!p || !p.visible) continue;
+      const rad = g.radius * dpr * clamp(7.5 / Math.max(p.w, 1.5), 0.35, 2.2);
+      const grad = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+      grad.addColorStop(0, g.color);
+      grad.addColorStop(0.45, g.color.replace(/[\d.]+\)$/, '0.24)'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      fx.fillStyle = grad;
+      fx.fillRect(p.x - rad, p.y - rad, rad * 2, rad * 2);
+    }
+    fx.restore();
+
+    // 2. Subtle Warm/Cool Cinema Vignette
+    const vig = fx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(4, 5, 10, 0.52)');
+    fx.fillStyle = vig;
+    fx.fillRect(0, 0, w, h);
+
+    // 3. Seamless Act Transitions (Gentle White-Gold Sunrise Flash at 31.35s & Opening/Ending Fades)
+    const openFade = 1.0 - smoothstep(0.0, 0.75, t);
+    const endFade  = smoothstep(34.25, 35.0, t);
+    const sunriseWash = Math.exp(-Math.pow((t - 31.38) * 3.2, 2)) * 0.72;
+    if (sunriseWash > 0.01) {
+      fx.fillStyle = `rgba(255, 232, 188, ${sunriseWash})`;
+      fx.fillRect(0, 0, w, h);
+    }
+    const blackAlpha = Math.max(openFade, endFade);
+    if (blackAlpha > 0.005) {
+      fx.fillStyle = `rgba(5, 6, 9, ${blackAlpha})`;
+      fx.fillRect(0, 0, w, h);
+    }
+
+    // 4. Crisp 2.39:1 Anamorphic Widescreen Letterbox Bars
+    const targetH = w / 2.39;
+    const barH = Math.max(Math.round((h - targetH) * 0.5), Math.round(h * 0.07));
+    fx.fillStyle = '#040508';
+    fx.fillRect(0, 0, w, barH);
+    fx.fillRect(0, h - barH, w, barH);
+
+    // 5. Minimal Pixar-Inspired Opening Title & Closing End Card
+    const drawTitleBadge = (alpha, yPos, subtitle) => {
+      if (alpha <= 0.01) return;
+      fx.save();
+      fx.globalAlpha = alpha;
+      const fontSize = Math.round(clamp(w * 0.052, 26, 72));
+      fx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`;
+      fx.textAlign = 'center';
+      fx.textBaseline = 'middle';
+
+      const wTxt = 'W A L L';
+      const eTxt = 'E';
+      const wMetrics = fx.measureText(wTxt);
+      const eMetrics = fx.measureText(eTxt);
+      const dotR = fontSize * 0.27;
+      const gap = fontSize * 0.44;
+      const totalW = wMetrics.width + gap * 2 + dotR * 2 + eMetrics.width;
+      const startX = w * 0.5 - totalW * 0.5;
+
+      fx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      fx.shadowBlur = 18 * dpr;
+      fx.fillStyle = '#F7F1E4';
+      fx.textAlign = 'left';
+      fx.fillText(wTxt, startX, yPos);
+
+      // Iconic circular red WALL·E badge dot
+      const dotX = startX + wMetrics.width + gap + dotR;
+      fx.beginPath();
+      fx.arc(dotX, yPos - fontSize * 0.03, dotR, 0, Math.PI * 2);
+      fx.fillStyle = '#D9352C';
+      fx.fill();
+
+      fx.fillStyle = '#F7F1E4';
+      fx.fillText(eTxt, dotX + dotR + gap, yPos);
+
+      if (subtitle) {
+        const subSize = Math.round(clamp(fontSize * 0.25, 11, 18));
+        fx.font = `500 ${subSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`;
+        fx.textAlign = 'center';
+        fx.fillStyle = 'rgba(255, 232, 190, 0.88)';
+        fx.fillText(subtitle, w * 0.5, yPos + fontSize * 0.72);
+      }
+      fx.restore();
+    };
+
+    // Opening title floats gently in the golden canyon sky (0.45s – 2.75s)
+    const openTitleAlpha = smoothstep(0.45, 1.05, t) * (1 - smoothstep(2.15, 2.75, t));
+    drawTitleBadge(openTitleAlpha, barH + (h - barH * 2) * 0.26, 'A   V O X E L   S H O R T   F I L M');
+
+    // Poetic closing title over the sunrise (32.9s – 34.95s)
+    const endTitleAlpha = smoothstep(32.9, 33.55, t) * (1 - smoothstep(34.55, 35.0, t));
+    drawTitleBadge(endTitleAlpha, barH + (h - barH * 2) * 0.24, 'D I R E C T I V E  :   H O M E');
+  }
+
+  /* =========================================================================
+   *  RESIZE, PLAYBACK LOOP, TIMELINE SCRUBBER & INTERACTIONS
+   * ========================================================================= */
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (glCanvas.width !== w || glCanvas.height !== h) {
+      glCanvas.width = w; glCanvas.height = h;
+      fxCanvas.width = w; fxCanvas.height = h;
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const playBtn      = document.getElementById('playBtn');
+  const replayBtn    = document.getElementById('replayBtn');
+  const muteBtn      = document.getElementById('muteBtn');
+  const soundHint    = document.getElementById('soundHint');
+  const scrubTrack   = document.getElementById('scrubTrack');
+  const scrubFill    = document.getElementById('scrubFill');
+  const scrubThumb   = document.getElementById('scrubThumb');
+  const chapterLabel = document.getElementById('chapterLabel');
+  const timeLabel    = document.getElementById('timeLabel');
+  const hudEl        = document.getElementById('hud');
+
+  // Add chapter tick markers to scrub track
+  for (let i = 1; i < CHAPTERS.length; i++) {
+    const tick = document.createElement('div');
+    tick.className = 'chapter-tick';
+    tick.style.left = `${(CHAPTERS[i].t / DURATION) * 100}%`;
+    scrubTrack.appendChild(tick);
+  }
+
+  let movieTime = 0.0;
+  let holdTimer = 0.0;
+  let playing = true;
+  let dragging = false;
+  let lastFrameMS = performance.now();
+  let hudFadeTimer = null;
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.min(DURATION, Math.floor(sec)));
+    return `00:${s < 10 ? '0' : ''}${s}`;
+  }
+  function updateAudioUI() {
+    if (!audio.unlocked || audio.muted) {
+      muteBtn.textContent = '🔇';
+      soundHint.classList.toggle('hidden', audio.unlocked);
+    } else {
+      muteBtn.textContent = '🔊';
+      soundHint.classList.add('hidden');
+    }
+  }
+  function updateHUD(t) {
+    const pct = clamp((t / DURATION) * 100, 0, 100);
+    scrubFill.style.width = `${pct}%`;
+    scrubThumb.style.left = `${pct}%`;
+    timeLabel.textContent = `${formatTime(t)} / 00:35`;
+    let ch = CHAPTERS[0].name;
+    for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+      if (t >= CHAPTERS[i].t) { ch = CHAPTERS[i].name; break; }
+    }
+    chapterLabel.textContent = ch;
+    playBtn.textContent = playing ? '❚❚' : '▶';
+  }
+  function seekTo(sec) {
+    movieTime = clamp(sec, 0, DURATION);
+    holdTimer = 0;
+    audio.fired.clear();
+    updateHUD(movieTime);
+  }
+  function flashHUD() {
+    hudEl.classList.add('active');
+    clearTimeout(hudFadeTimer);
+    hudFadeTimer = setTimeout(() => hudEl.classList.remove('active'), 2200);
+  }
+
+  playBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    initAudio();
+    if (movieTime >= DURATION - 0.05) seekTo(0);
+    playing = !playing;
+    updateHUD(movieTime);
+  });
+  replayBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    initAudio();
+    seekTo(0);
+    playing = true;
+    updateHUD(movieTime);
+  });
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!audio.unlocked) {
+      audio.muted = false;
+      initAudio();
+    } else {
+      audio.muted = !audio.muted;
+      if (audio.master) audio.master.gain.value = audio.muted ? 0 : 0.42;
+      updateAudioUI();
+    }
+  });
+  soundHint.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.muted = false;
+    initAudio();
+  });
+
+  // Unlock procedural Web Audio gracefully on any first interaction
+  window.addEventListener('pointerdown', (e) => {
+    if (!audio.unlocked && e.target !== muteBtn) {
+      audio.muted = false;
+      initAudio();
+    }
+    flashHUD();
+  }, { passive: true });
+
+  window.addEventListener('pointermove', flashHUD, { passive: true });
+
+  // Timeline scrub interaction
+  const scrubFromEvent = (e) => {
+    const rect = scrubTrack.getBoundingClientRect();
+    const frac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    seekTo(frac * DURATION);
+  };
+  scrubTrack.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    dragging = true;
+    scrubTrack.setPointerCapture(e.pointerId);
+    scrubFromEvent(e);
+  });
+  scrubTrack.addEventListener('pointermove', (e) => {
+    if (dragging) scrubFromEvent(e);
+  });
+  scrubTrack.addEventListener('pointerup', (e) => {
+    if (dragging) {
+      dragging = false;
+      scrubTrack.releasePointerCapture(e.pointerId);
+    }
+  });
+
+  // Keyboard shortcuts: Space (Play/Pause), R (Replay), M (Mute), Arrows (Seek)
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      initAudio();
+      if (movieTime >= DURATION - 0.05) seekTo(0);
+      playing = !playing;
+      updateHUD(movieTime);
+      flashHUD();
+    } else if (e.code === 'KeyR') {
+      initAudio();
+      seekTo(0);
+      playing = true;
+      flashHUD();
+    } else if (e.code === 'KeyM') {
+      if (!audio.unlocked) { audio.muted = false; initAudio(); }
+      else {
+        audio.muted = !audio.muted;
+        if (audio.master) audio.master.gain.value = audio.muted ? 0 : 0.42;
+        updateAudioUI();
+      }
+    } else if (e.code === 'ArrowRight') {
+      seekTo(movieTime + 2.0);
+      flashHUD();
+    } else if (e.code === 'ArrowLeft') {
+      seekTo(movieTime - 2.0);
+      flashHUD();
+    }
+  });
+
+  updateAudioUI();
+  flashHUD();
+
+  /* --- MAIN 60FPS ANIMATION LOOP --- */
+  function frame(now) {
+    const rawDt = (now - lastFrameMS) * 0.001;
+    lastFrameMS = now;
+    const dt = clamp(rawDt, 0, 0.05);
+
+    const prevT = movieTime;
+    if (playing && !dragging) {
+      if (movieTime < DURATION) {
+        movieTime = Math.min(DURATION, movieTime + dt);
+        updateAudioCues(prevT, movieTime);
+      } else {
+        holdTimer += dt;
+        if (holdTimer >= LOOP_HOLD) {
+          seekTo(0.0);
+        }
+      }
+    }
+
+    const state = evaluateScene(movieTime);
+    renderWebGL(state);
+    renderOverlay(state);
+    updateHUD(movieTime);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

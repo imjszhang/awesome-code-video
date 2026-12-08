@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER — Real-Time Universe Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed WebGL2 Canvas -->
+  <canvas id="universe-canvas" aria-label="Interactive WebGL2 Universe Simulation"></canvas>
+
+  <!-- Projected Celestial Labels Layer -->
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <!-- Subtle Event Toast Banner -->
+  <div id="event-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- WebGL Fallback Notice (only shown if WebGL2 unavailable) -->
+  <div id="webgl-fallback" class="fallback hidden">
+    <div class="fallback-card">
+      <h1>AETHER // WebGL2 Required</h1>
+      <p>Your browser or graphics context does not support WebGL2. Please open this simulation in a modern browser with hardware or software WebGL2 enabled.</p>
+    </div>
+  </div>
+
+  <!-- Observatory HUD Overlay -->
+  <div id="hud" class="hud">
+    <!-- Top-Left Telemetry Header -->
+    <header class="hud-top-left glass-panel">
+      <div class="brand-row">
+        <span class="brand-dot"></span>
+        <span class="brand-title">AETHER</span>
+        <span class="brand-sep">//</span>
+        <span class="brand-sub" id="hud-scene-name">STAR SYSTEM</span>
+      </div>
+      <div class="telemetry-grid">
+        <div class="telemetry-item">
+          <span class="t-label">SCALE</span>
+          <span class="t-value" id="hud-scale">4.82 AU</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">EPOCH</span>
+          <span class="t-value" id="hud-epoch">13.800 Gyr</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">SIM RATE</span>
+          <span class="t-value" id="hud-rate">1.0×</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="t-label">BODIES</span>
+          <span class="t-value" id="hud-bodies">124,800</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top-Right Quick Actions -->
+    <div class="hud-top-right">
+      <button class="icon-btn glass-panel" id="btn-tour" title="Cinematic Auto-Tour (T)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>Tour</span>
+      </button>
+      <button class="icon-btn glass-panel" id="btn-audio" title="Toggle Cosmic Soundscape (M)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <span>Audio</span>
+      </button>
+      <button class="icon-btn glass-panel" id="btn-controls-toggle" title="Simulation Controls (C)" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Lab</span>
+      </button>
+      <button class="icon-btn glass-panel" id="btn-hud-hide" title="Hide HUD (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button class="icon-btn glass-panel" id="btn-fullscreen" title="Fullscreen (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+
+    <!-- Left-Side Selected Celestial Object Inspector -->
+    <aside id="inspector-card" class="inspector-card glass-panel hidden">
+      <div class="inspector-header">
+        <div>
+          <div class="inspector-type" id="insp-type">TERRAN BIOSPHERE</div>
+          <h2 class="inspector-name" id="insp-name">Gaia Prime</h2>
+        </div>
+        <button class="close-btn" id="btn-insp-close" title="Close Inspector">×</button>
+      </div>
+      <p class="inspector-desc" id="insp-desc">Temperate oceanic world with active atmospheric circulation, liquid hydrosphere, and nocturnal bioluminescent civilization grids.</p>
+      <div class="inspector-stats" id="insp-stats"></div>
+      <div class="inspector-actions">
+        <button class="action-pill primary" id="btn-insp-track">Lock Camera</button>
+        <button class="action-pill" id="btn-insp-reset">Free Orbit</button>
+      </div>
+    </aside>
+
+    <!-- Right-Side Collapsible Simulation Lab Panel -->
+    <aside id="controls-panel" class="controls-panel glass-panel">
+      <div class="panel-section">
+        <div class="section-header">
+          <span>TIME &amp; DYNAMICS</span>
+          <span class="section-badge" id="lbl-time-val">1.0×</span>
+        </div>
+        <div class="time-row">
+          <button class="mini-btn" id="btn-play-pause" title="Pause / Resume (Space)">❚❚</button>
+          <input type="range" id="slider-time" min="-4" max="5" step="0.1" value="1.0" aria-label="Simulation Time Speed" />
+          <button class="mini-btn" id="btn-time-reset" title="Reset Time Rate">1×</button>
+        </div>
+      </div>
+
+      <!-- Big Bang Epoch Scrubber (shown when in Big Bang mode) -->
+      <div class="panel-section hidden" id="bigbang-controls">
+        <div class="section-header">
+          <span>COSMIC EPOCH</span>
+          <span class="section-badge" id="lbl-bb-phase">INFLATION</span>
+        </div>
+        <input type="range" id="slider-epoch" min="0" max="1" step="0.002" value="0.0" aria-label="Cosmic Timeline Epoch" />
+        <div class="epoch-ticks">
+          <span>0s</span><span>380ky</span><span>400My</span><span>13.8Gy</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span>COSMIC EVENTS</span>
+        </div>
+        <div class="action-grid">
+          <button class="event-btn accent-amber" id="btn-supernova" title="Detonate a Core-Collapse Supernova (X)">
+            <span class="ev-icon">✦</span> Supernova
+          </button>
+          <button class="event-btn accent-cyan" id="btn-launch-rogue" title="Inject a Rogue Body into the Gravity Field (G)">
+            <span class="ev-icon">☄</span> Rogue Body
+          </button>
+          <button class="event-btn accent-violet" id="btn-merger" title="Toggle Andromeda-Class Galactic Merger (B)">
+            <span class="ev-icon">◎</span> Galaxy Merger
+          </button>
+          <button class="event-btn" id="btn-reset-sim" title="Reset Physics & Camera (R)">
+            <span class="ev-icon">↺</span> Reset Sim
+          </button>
+        </div>
+        <div class="rogue-row">
+          <label for="select-rogue-type">Inject Mass</label>
+          <select id="select-rogue-type">
+            <option value="planet">Rogue Gas Giant (3 M♃)</option>
+            <option value="star">Rogue Red Dwarf (0.4 M☉)</option>
+            <option value="blackhole">Compact Black Hole (1.8 M☉)</option>
+            <option value="comet">Hyperbolic Comet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header">
+          <span>VISUALIZATION</span>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-grid" checked />
+            <span>Spacetime Grid</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-trails" checked />
+            <span>Orbital Trails</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-labels" checked />
+            <span>Labels</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-bloom" checked />
+            <span>HDR Bloom</span>
+          </label>
+        </div>
+        <div class="slider-row">
+          <label for="slider-exposure">Exposure</label>
+          <input type="range" id="slider-exposure" min="0.55" max="1.95" step="0.05" value="1.12" />
+        </div>
+      </div>
+
+      <div class="panel-footer-hint">
+        Drag: Orbit · Scroll: Zoom Scales · Click Object: Inspect · <kbd>H</kbd> HUD
+      </div>
+    </aside>
+
+    <!-- Bottom-Center Cosmic Scale & Destination Dock -->
+    <nav class="scale-dock glass-panel" aria-label="Cosmic Destinations">
+      <button class="dock-btn active" data-scene="system" title="Living N-Body Star System (1)">
+        <span class="dock-num">01</span>
+        <span class="dock-name">Star System</span>
+        <span class="dock-scale">10⁰ AU</span>
+      </button>
+      <button class="dock-btn" data-scene="blackhole" title="Relativistic Kerr Black Hole (2)">
+        <span class="dock-num">02</span>
+        <span class="dock-name">Event Horizon</span>
+        <span class="dock-scale">12 Rₛ</span>
+      </button>
+      <button class="dock-btn" data-scene="nebula" title="Volumetric Stellar Nursery (3)">
+        <span class="dock-num">03</span>
+        <span class="dock-name">Stellar Nursery</span>
+        <span class="dock-scale">18 ly</span>
+      </button>
+      <button class="dock-btn" data-scene="galaxy" title="120,000-Star Spiral Galaxy (4)">
+        <span class="dock-num">04</span>
+        <span class="dock-name">Spiral Galaxy</span>
+        <span class="dock-scale">10⁵ ly</span>
+      </button>
+      <button class="dock-btn" data-scene="cosmicweb" title="Observable Universe & Cosmic Web (5)">
+        <span class="dock-num">05</span>
+        <span class="dock-name">Cosmic Web</span>
+        <span class="dock-scale">320 Mpc</span>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn dock-special" data-scene="bigbang" title="Cosmic Evolution: Big Bang to Present (6)">
+        <span class="dock-num">06</span>
+        <span class="dock-name">Big Bang</span>
+        <span class="dock-scale">0→13.8 Gy</span>
+      </button>
+    </nav>
+
+    <!-- Subtle Continuous Scale Meter Bar -->
+    <div class="scale-meter" aria-hidden="true">
+      <div class="scale-meter-track">
+        <div class="scale-meter-fill" id="scale-meter-fill"></div>
+      </div>
+      <span id="hud-fps">60 FPS</span>
+    </div>
+  </div>
+
+  <!-- Minimal Restore-HUD Pill when HUD is hidden -->
+  <button id="btn-hud-restore" class="hud-restore glass-panel hidden" title="Show HUD (H)">
+    Show HUD (H)
+  </button>
+
+  <!-- Modular Classic Scripts (works over both file:// and http:// with zero build step) -->
+  <script src="src/math.js"></script>
+  <script src="src/shaders.js"></script>
+  <script src="src/physics.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d17" />
+  <title>HALCYON — Living Horizon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(10, 15, 24, 0.34);
+      --glass-bg-hover: rgba(16, 23, 36, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --text-main: rgba(247, 244, 238, 0.92);
+      --text-muted: rgba(235, 231, 222, 0.56);
+      --accent: #f0be7a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060b14;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      cursor: grab;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #canvas-wrap.ready {
+      opacity: 1;
+    }
+
+    #canvas-wrap.dragging {
+      cursor: grabbing;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Editorial Overlay */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-layer.quiet .title-block {
+      opacity: 0.24;
+      transform: translateY(2px);
+    }
+
+    .hud-layer.quiet .control-dock {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px);
+      pointer-events: none;
+    }
+
+    .hud-layer.quiet .hint-pill {
+      opacity: 0;
+    }
+
+    .hud-layer.zen {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Top-left subtle signature */
+    .title-block {
+      position: absolute;
+      top: max(22px, env(safe-area-inset-top, 22px));
+      left: max(26px, env(safe-area-inset-left, 26px));
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+
+    .title-word {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300;
+      font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(252, 248, 240, 0.92);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+      line-height: 1.1;
+    }
+
+    .title-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.69rem;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .phase-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    /* Top-right minimal icon actions */
+    .top-actions {
+      position: absolute;
+      top: max(20px, env(safe-area-inset-top, 20px));
+      right: max(22px, env(safe-area-inset-right, 22px));
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      transition: opacity 0.8s ease;
+    }
+
+    .hud-layer.quiet .top-actions {
+      opacity: 0.32;
+    }
+
+    .hud-layer.quiet .top-actions:hover {
+      opacity: 1;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease, color 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.active {
+      border-color: rgba(240, 190, 122, 0.48);
+      color: var(--accent);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Sound bars animation */
+    .sound-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+    }
+
+    .sound-bars span {
+      width: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      height: 4px;
+      transition: height 0.25s ease, opacity 0.25s ease;
+      opacity: 0.55;
+    }
+
+    .icon-btn.active .sound-bars span {
+      opacity: 1;
+      animation: barBreath 1.4s ease-in-out infinite;
+    }
+
+    .icon-btn.active .sound-bars span:nth-child(1) { animation-delay: 0.0s; }
+    .icon-btn.active .sound-bars span:nth-child(2) { animation-delay: 0.28s; }
+    .icon-btn.active .sound-bars span:nth-child(3) { animation-delay: 0.56s; }
+    .icon-btn.active .sound-bars span:nth-child(4) { animation-delay: 0.18s; }
+
+    @keyframes barBreath {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    /* Bottom Glass Control Dock */
+    .control-dock {
+      position: absolute;
+      left: 50%;
+      bottom: max(18px, calc(env(safe-area-inset-bottom, 12px) + 8px));
+      transform: translateX(-50%);
+      width: min(640px, calc(100vw - 28px));
+      padding: 12px 16px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .preset-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .pill-btn.active {
+      color: rgba(255, 248, 236, 0.96);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    /* Hairline Time Scrubber */
+    .scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drift-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .drift-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .drift-btn.active {
+      color: var(--accent);
+      border-color: rgba(240, 190, 122, 0.45);
+      background: rgba(240, 190, 122, 0.1);
+    }
+
+    .drift-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #182747 0%,
+        #354c73 16%,
+        #d88c6f 24%,
+        #8cbbe0 48%,
+        #f2a257 74%,
+        #5e436e 81%,
+        #182747 100%
+      );
+      outline: none;
+      cursor: pointer;
+    }
+
+    .time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fdf9f2;
+      border: 2px solid rgba(15, 22, 34, 0.65);
+      box-shadow: 0 0 12px rgba(255, 220, 165, 0.7);
+      transition: transform 0.15s ease;
+    }
+
+    .time-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .time-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fdf9f2;
+      border: 2px solid rgba(15, 22, 34, 0.65);
+      box-shadow: 0 0 12px rgba(255, 220, 165, 0.7);
+      cursor: pointer;
+    }
+
+    .hint-pill {
+      position: absolute;
+      left: 50%;
+      bottom: max(112px, calc(env(safe-area-inset-bottom, 12px) + 104px));
+      transform: translateX(-50%);
+      font-size: 0.67rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(244, 240, 232, 0.56);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      transition: opacity 1.1s ease;
+    }
+
+    /* Subtle restore hit zone when in Zen mode */
+    #zen-restore {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom, 14px));
+      right: max(18px, env(safe-area-inset-right, 18px));
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #zen-restore.visible {
+      opacity: 0.35;
+      pointer-events: auto;
+    }
+
+    #zen-restore.visible:hover {
+      opacity: 0.95;
+    }
+
+    #fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      background: #070d17;
+      color: rgba(244, 240, 232, 0.82);
+      z-index: 30;
+    }
+
+    @media (max-width: 600px) {
+      .control-dock {
+        padding: 10px 12px 11px;
+        border-radius: 18px;
+        gap: 8px;
+      }
+      .pill-btn {
+        font-size: 0.63rem;
+        padding: 4px 8px;
+      }
+      .divider {
+        display: none;
+      }
+      .hint-pill {
+        display: none;
+      }
+      .title-word {
+        letter-spacing: 0.26em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-layer" id="hud">
+    <header class="title-block">
+      <div class="title-word">Halcyon</div>
+      <div class="title-meta">
+        <span class="phase-dot" id="phase-dot"></span>
+        <span id="phase-label">Golden Dusk</span>
+        <span>&middot;</span>
+        <span>58&deg;14&prime;N &nbsp;06&deg;21&prime;W</span>
+      </div>
+    </header>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-audio" title="Toggle Ocean Soundscape (M)" aria-label="Toggle Ocean Soundscape">
+        <div class="sound-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </button>
+      <button class="icon-btn" id="btn-zen" title="Pure Horizon Mode (H)" aria-label="Hide Interface">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" />
+          <circle cx="12" cy="12" r="2.7" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="hint-pill" id="hint-pill">Drag to look &middot; Touch water to stir ripples &middot; Scroll to zoom</div>
+
+    <div class="control-dock" id="control-dock">
+      <div class="dock-row">
+        <div class="preset-strip" id="light-presets">
+          <button class="pill-btn" data-time="0.236">Dawn</button>
+          <button class="pill-btn" data-time="0.460">Morning</button>
+          <button class="pill-btn active" data-time="0.761">Golden Dusk</button>
+          <button class="pill-btn" data-time="0.798">Blue Hour</button>
+          <button class="pill-btn" data-time="0.960">Starlight</button>
+        </div>
+        <div class="divider"></div>
+        <div class="preset-strip" id="sea-presets">
+          <button class="pill-btn" data-sea="0">Calm</button>
+          <button class="pill-btn active" data-sea="1">Swell</button>
+          <button class="pill-btn" data-sea="2">Squall</button>
+        </div>
+      </div>
+
+      <div class="scrubber-wrap">
+        <button class="drift-btn active" id="btn-drift" title="Toggle Gentle Time Drift (Space)">
+          <span class="drift-indicator"></span>
+          <span>Drift</span>
+        </button>
+        <input class="time-slider" id="time-slider" type="range" min="0" max="1" step="0.0005" value="0.761" aria-label="Time of Day" />
+      </div>
+    </div>
+  </div>
+
+  <button class="icon-btn" id="zen-restore" title="Show Interface (H)" aria-label="Show Interface">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" />
+      <circle cx="12" cy="12" r="2.7" />
+    </svg>
+  </button>
+
+  <div id="fallback">
+    <div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; letter-spacing: 0.2em; margin-bottom: 10px;">HALCYON</h2>
+      <p style="font-size: 0.85rem; opacity: 0.72;">WebGL is required to render this ocean atmosphere.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    // =========================================================================
+    // 1. DEVICE DETECTION, CONSTANTS & SHARED SCENE PARAMETERS
+    // =========================================================================
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
+
+    const STACK_POS = new THREE.Vector3(-82.0, 0.0, -230.0);
+    const SKERRY_POS = new THREE.Vector3(-134.0, 0.0, -196.0);
+    const REEF_POS = new THREE.Vector3(-36.0, 0.0, -256.0);
+    const LANTERN_POS = new THREE.Vector3(STACK_POS.x, 39.2, STACK_POS.z);
+
+    // 6-component physical directional Gerstner swell spectrum (shared by CPU float & GPU vertex shader)
+    const WAVES = [
+      { dx:  0.419, dz:  0.908, len: 68.0, amp: 0.78, pinch: 0.64, phase: 0.2 },
+      { dx: -0.548, dz:  0.837, len: 41.0, amp: 0.48, pinch: 0.62, phase: 1.7 },
+      { dx:  0.783, dz:  0.622, len: 23.5, amp: 0.28, pinch: 0.58, phase: 3.1 },
+      { dx: -0.221, dz:  0.975, len: 14.2, amp: 0.16, pinch: 0.54, phase: 4.5 },
+      { dx:  0.921, dz: -0.390, len:  8.7, amp: 0.085, pinch: 0.48, phase: 2.3 },
+      { dx: -0.813, dz:  0.582, len:  5.3, amp: 0.045, pinch: 0.44, phase: 5.4 },
+    ].map(w => {
+      const k = (Math.PI * 2.0) / w.len;
+      const omega = Math.sqrt(9.81 * k);
+      return { ...w, k, omega };
+    });
+
+    const SEA_STATES = [
+      { name: 'Calm',   seaScale: 0.38, storm: 0.00, cloudCover: 0.30 },
+      { name: 'Swell',  seaScale: 1.00, storm: 0.12, cloudCover: 0.48 },
+      { name: 'Squall', seaScale: 1.72, storm: 0.88, cloudCover: 0.78 },
+    ];
+
+    const state = {
+      timeOfDay: 0.761,        // Start at breathtaking molten Golden Dusk
+      targetTimeOfDay: 0.761,
+      drifting: true,
+      seaIndex: 1,
+      seaScale: SEA_STATES[1].seaScale,
+      storm: SEA_STATES[1].storm,
+      cloudCover: SEA_STATES[1].cloudCover,
+      beaconAngle: 1.35,
+      // Camera orientation
+      yaw: -0.04,
+      targetYaw: -0.04,
+      pitch: 0.048,
+      targetPitch: 0.048,
+      fov: isMobile ? 52 : 45,
+      targetFov: isMobile ? 52 : 45,
+      mouseParallaxX: 0,
+      mouseParallaxY: 0,
+      // Quality governor
+      maxDpr: Math.min(window.devicePixelRatio || 1, isMobile ? 1.45 : 2.0),
+      currentDpr: Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.85),
+      quality: isMobile ? 0.85 : 1.0,
+      avgFrameMs: 16.6,
+      lastGovCheck: 0,
+      // Interactive ripples (6-slot ring buffer)
+      ripples: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -100, 0)),
+      rippleCursor: 0,
+      lastHoverRipple: 0,
+      // UI visibility
+      zenMode: false,
+      lastInteraction: performance.now(),
+    };
+
+    // =========================================================================
+    // 2. RENDERER & SCENE BOOTSTRAP
+    // =========================================================================
+    const container = document.getElementById('canvas-wrap');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: 'high-performance',
+        alpha: false,
+        stencil: false,
+        depth: true,
+      });
+    } catch (e) {
+      document.getElementById('fallback').style.display = 'flex';
+      throw e;
+    }
+
+    renderer.setPixelRatio(state.currentDpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.sortObjects = true;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(state.fov, window.innerWidth / window.innerHeight, 0.3, 4500);
+    camera.position.set(0, 4.4, 0);
+
+    // Shared uniform block referenced directly by every custom shader
+    const sharedUniforms = {
+      uTime:           { value: 0 },
+      uSunDir:         { value: new THREE.Vector3(0.3, 0.05, -0.95).normalize() },
+      uMoonDir:        { value: new THREE.Vector3(0.2, 0.3, -0.9).normalize() },
+      uSunElev:        { value: 0.05 },
+      uSunColor:       { value: new THREE.Vector3(1.0, 0.65, 0.35) },
+      uMoonColor:      { value: new THREE.Vector3(0.42, 0.56, 0.82) },
+      uDayFactor:      { value: 0.4 },
+      uSunsetFactor:   { value: 1.0 },
+      uTwilightFactor: { value: 0.2 },
+      uNightFactor:    { value: 0.0 },
+      uStorm:          { value: state.storm },
+      uCloudCover:     { value: state.cloudCover },
+      uSeaScale:       { value: state.seaScale },
+      uBeaconStrength: { value: 0.5 },
+      uBeaconAngle:    { value: state.beaconAngle },
+      uLanternPos:     { value: LANTERN_POS.clone() },
+      uStackPos:       { value: STACK_POS.clone() },
+      uSkerryPos:      { value: SKERRY_POS.clone() },
+      uReefPos:        { value: REEF_POS.clone() },
+      uQuality:        { value: state.quality },
+      uResolution:     { value: new THREE.Vector2(window.innerWidth * state.currentDpr, window.innerHeight * state.currentDpr) },
+    };
+
+    // =========================================================================
+    // 3. SHARED PHYSICAL ATMOSPHERE & FILMIC GRADING GLSL LIBRARY
+    // =========================================================================
+    const COMMON_GLSL = /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uSunDir;
+      uniform vec3 uMoonDir;
+      uniform float uSunElev;
+      uniform vec3 uSunColor;
+      uniform vec3 uMoonColor;
+      uniform float uDayFactor;
+      uniform float uSunsetFactor;
+      uniform float uTwilightFactor;
+      uniform float uNightFactor;
+      uniform float uStorm;
+      uniform float uCloudCover;
+      uniform float uSeaScale;
+      uniform float uBeaconStrength;
+      uniform float uBeaconAngle;
+      uniform vec3 uLanternPos;
+      uniform vec3 uStackPos;
+      uniform vec3 uSkerryPos;
+      uniform vec3 uReefPos;
+      uniform float uQuality;
+      uniform vec2 uResolution;
+
+      const float PI = 3.14159265359;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise2(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+
+      float fbm3(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 3; i++) {
+          v += a * noise2(p);
+          p = m * p * 2.04 + vec2(13.1, 7.7);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      float fbm4(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise2(p);
+          p = m * p * 2.03 + vec2(19.3, 11.7);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      float hgPhase(float cosTheta, float g) {
+        float g2 = g * g;
+        float denom = max(1.0 + g2 - 2.0 * g * cosTheta, 0.001);
+        return (1.0 - g2) / (4.0 * PI * pow(denom, 1.5));
+      }
+
+      // Unified physical Rayleigh + Mie + Belt-of-Venus atmosphere
+      vec3 evalSkyAtmosphere(vec3 dir) {
+        float y = max(dir.y, 0.0);
+        float horizon = pow(clamp(1.0 - y, 0.0, 1.0), 3.4);
+        float lowBand = pow(clamp(1.0 - y, 0.0, 1.0), 9.5);
+        float midBand = pow(clamp(1.0 - y, 0.0, 1.0), 1.8);
+
+        // Zenith chromaticity across the full diurnal cycle
+        vec3 zenNight   = vec3(0.009, 0.017, 0.042);
+        vec3 zenTwil    = vec3(0.036, 0.068, 0.165);
+        vec3 zenSunset  = vec3(0.085, 0.195, 0.395);
+        vec3 zenDay     = vec3(0.115, 0.315, 0.660);
+
+        vec3 zenith = mix(zenNight, zenDay, uDayFactor);
+        zenith = mix(zenith, zenSunset, uSunsetFactor * 0.72);
+        zenith = mix(zenith, zenTwil, uTwilightFactor * 0.75);
+
+        // Horizon base mist color
+        vec3 horNight   = vec3(0.024, 0.046, 0.088);
+        vec3 horTwil    = vec3(0.240, 0.145, 0.215);
+        vec3 horSunset  = vec3(0.760, 0.420, 0.275);
+        vec3 horDay     = vec3(0.580, 0.745, 0.895);
+
+        vec3 horCol = mix(horNight, horDay, uDayFactor);
+        horCol = mix(horCol, horSunset, uSunsetFactor * 0.85);
+        horCol = mix(horCol, horTwil, uTwilightFactor * 0.75);
+
+        // Storm atmospheric cooling & slate overcast tint
+        vec3 stormZen = mix(vec3(0.012, 0.018, 0.028), vec3(0.14, 0.19, 0.26), uDayFactor);
+        vec3 stormHor = mix(vec3(0.025, 0.036, 0.052), vec3(0.32, 0.38, 0.44), uDayFactor + uSunsetFactor * 0.35);
+        zenith = mix(zenith, stormZen, uStorm * 0.65);
+        horCol = mix(horCol, stormHor, uStorm * 0.55);
+
+        vec3 sky = mix(zenith, horCol, horizon);
+
+        // Solar forward-scatter & sunset horizon fire
+        float sunCos = dot(dir, uSunDir);
+        float sunDirAmt = clamp(sunCos * 0.5 + 0.5, 0.0, 1.0);
+        float sunAhead = pow(max(sunCos, 0.0), 3.0);
+
+        // Directional golden-apricot horizon band toward the sun
+        float duskFire = (uSunsetFactor * 1.15 + uTwilightFactor * 0.75) * (1.0 - uStorm * 0.48);
+        vec3 warmHorizon = mix(vec3(1.15, 0.33, 0.16), vec3(1.48, 0.66, 0.22), clamp(uSunElev * 4.5 + 0.45, 0.0, 1.0));
+        sky += warmHorizon * duskFire * pow(sunDirAmt, 2.2) * (lowBand * 0.88 + horizon * 0.26);
+
+        // Anti-solar Belt of Venus (delicate rose band above indigo Earth shadow)
+        float antiSun = pow(max(-sunCos, 0.0), 1.6);
+        float venusArch = smoothstep(0.01, 0.13, y) * (1.0 - smoothstep(0.11, 0.36, y));
+        sky += vec3(0.34, 0.16, 0.24) * antiSun * venusArch * (uSunsetFactor * 0.65 + uTwilightFactor * 0.55) * (1.0 - uStorm * 0.7);
+        sky *= 1.0 - antiSun * lowBand * 0.32 * (uSunsetFactor + uTwilightFactor);
+
+        // Mie forward scattering aureole around the sun
+        float sunAbove = smoothstep(-0.14, 0.05, uSunElev);
+        float mieWide = hgPhase(sunCos, 0.66) * (0.55 + uSunsetFactor * 1.35 + uStorm * 0.35);
+        float mieTight = hgPhase(sunCos, 0.935) * (0.48 + uSunsetFactor * 0.75) * (1.0 - uStorm * 0.65);
+        vec3 mieCol = mix(vec3(1.0, 0.92, 0.82), vec3(1.45, 0.64, 0.24), clamp(uSunsetFactor * 0.95 + uTwilightFactor * 0.7, 0.0, 1.0));
+        sky += mieCol * (mieWide * 0.34 + mieTight * 0.12) * sunAbove * (0.35 + 0.65 * midBand);
+
+        // Subtle silver lunar atmospheric halo at night & deep twilight
+        float moonAbove = smoothstep(-0.08, 0.10, uMoonDir.y) * (uNightFactor * 0.95 + uTwilightFactor * 0.38);
+        float moonCos = max(dot(dir, uMoonDir), 0.0);
+        float moonGlow = pow(moonCos, 10.0) * 0.14 + pow(moonCos, 96.0) * 0.42;
+        sky += vec3(0.36, 0.50, 0.76) * moonGlow * moonAbove * (1.0 - uStorm * 0.45);
+
+        // Subtle deep-horizon mist lift
+        sky = mix(sky, sky * 0.82 + horCol * 0.24, lowBand * 0.45);
+
+        return max(sky, vec3(0.0));
+      }
+
+      // Fast cloud evaluation usable inside ocean reflections (lightweight 2-octave version)
+      vec3 evalSkyWithFastClouds(vec3 dir) {
+        vec3 sky = evalSkyAtmosphere(dir);
+        float y = max(dir.y, 0.008);
+        if (y < 0.01) return sky;
+
+        // Curved atmospheric shell projection
+        float R = 6371.0;
+        float h = 2.6;
+        float t = sqrt(R * R * y * y + 2.0 * R * h + h * h) - R * y;
+        vec2 uv = dir.xz * t * 0.085 + vec2(uTime * 0.011, -uTime * 0.006);
+
+        float n = fbm3(uv);
+        float thresh = mix(0.57, 0.30, uCloudCover);
+        float dens = smoothstep(thresh, thresh + 0.34, n);
+        float fade = smoothstep(0.008, 0.11, y);
+        dens *= fade * (0.72 + 0.28 * uCloudCover);
+
+        float sunCos = dot(dir, uSunDir);
+        float silver = hgPhase(sunCos, 0.72) * smoothstep(-0.09, 0.08, uSunElev);
+        vec3 cloudLit = mix(vec3(0.11, 0.15, 0.24), vec3(0.95, 0.96, 0.98), uDayFactor);
+        cloudLit = mix(cloudLit, vec3(1.42, 0.64, 0.34), uSunsetFactor * 0.9);
+        cloudLit = mix(cloudLit, vec3(0.55, 0.24, 0.30), uTwilightFactor * 0.75);
+        cloudLit += uSunColor * silver * 0.35 * (1.0 - uStorm * 0.5);
+
+        vec3 cloudDark = mix(vec3(0.018, 0.028, 0.052), vec3(0.32, 0.39, 0.50), uDayFactor);
+        cloudDark = mix(cloudDark, vec3(0.18, 0.13, 0.21), uSunsetFactor * 0.65 + uTwilightFactor * 0.5);
+        cloudDark = mix(cloudDark, vec3(0.08, 0.10, 0.14) * (0.3 + uDayFactor), uStorm * 0.55);
+
+        float lightTerm = clamp(0.32 + 0.58 * (1.0 - dens) + max(sunCos, 0.0) * 0.28, 0.0, 1.0);
+        vec3 cCol = mix(cloudDark, cloudLit, lightTerm);
+        return mix(sky, cCol, dens * 0.85);
+      }
+
+      // Unified marine aerial perspective fog matching the exact horizon color
+      vec3 applyAerialPerspective(vec3 col, vec3 viewDir, float dist) {
+        vec3 horDir = normalize(vec3(viewDir.x, max(viewDir.y * 0.18, 0.004), viewDir.z));
+        vec3 fogCol = evalSkyAtmosphere(horDir);
+        float density = mix(0.00062, 0.00175, uStorm) + uTwilightFactor * 0.00024 + uSunsetFactor * 0.00018;
+        float fogAmt = 1.0 - exp(-dist * density);
+        // Extra soft close-to-horizon distance mist fade beyond 750m
+        float farMist = smoothstep(520.0, 1580.0, dist);
+        fogAmt = clamp(max(fogAmt, farMist * 0.985), 0.0, 1.0);
+        return mix(col, fogCol, fogAmt);
+      }
+
+      // Narkowicz ACES Filmic Tone Mapping
+      vec3 acesFilm(vec3 x) {
+        const float a = 2.51;
+        const float b = 0.03;
+        const float c = 2.43;
+        const float d = 0.59;
+        const float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+
+      // Unified cinematic exposure, subtle optical vignette, sRGB encode & anti-banding triangular dither
+      vec3 finishColor(vec3 hdr, vec2 fragCoord) {
+        // Gentle exposure breathing across day/night so midnight never crushes and dusk glows richly
+        float exposure = mix(1.06, 1.24, uNightFactor) + uSunsetFactor * 0.06;
+        vec3 col = acesFilm(max(hdr * exposure, vec3(0.0)));
+
+        // Subtle photographic lens vignette
+        vec2 uv = fragCoord / max(uResolution, vec2(1.0));
+        vec2 q = uv - 0.5;
+        float vig = 1.0 - dot(q, q) * 0.34;
+        col *= clamp(vig, 0.72, 1.0);
+
+        // sRGB gamma encode
+        col = pow(max(col, vec3(0.00001)), vec3(1.0 / 2.2));
+
+        // 8-bit triangular PDF dither to completely eliminate twilight sky banding
+        float d1 = hash21(fragCoord);
+        float d2 = hash21(fragCoord + vec2(37.1, 17.9));
+        col += (d1 + d2 - 1.0) / 255.0;
+
+        return clamp(col, 0.0, 1.0);
+      }
+    `;
+
+    // =========================================================================
+    // 4. SKY DOME: RAYLEIGH/MIE, PERSPECTIVE CLOUDS, SUN, DETAILED MOON, STARS
+    // =========================================================================
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: { ...sharedUniforms },
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldDir;
+        void main() {
+          vWorldDir = position;
+          vec4 mvPos = viewMatrix * modelMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        varying vec3 vWorldDir;
+
+        // Crisp polar-free cube-projected star layer with blackbody colors & horizon scintillation
+        vec3 starLayer(vec3 dir, float scale, float densityCut) {
+          vec3 a = abs(dir);
+          vec2 uv;
+          float faceId;
+          if (a.x >= a.y && a.x >= a.z) {
+            uv = dir.yz / a.x;
+            faceId = dir.x > 0.0 ? 1.0 : 2.0;
+          } else if (a.y >= a.x && a.y >= a.z) {
+            uv = dir.xz / a.y;
+            faceId = dir.y > 0.0 ? 3.0 : 4.0;
+          } else {
+            uv = dir.xy / a.z;
+            faceId = dir.z > 0.0 ? 5.0 : 6.0;
+          }
+
+          vec2 p = uv * scale;
+          vec2 id = floor(p);
+          vec2 f = fract(p) - 0.5;
+
+          float rnd = hash21(id + faceId * 131.7);
+          if (rnd < densityCut) return vec3(0.0);
+
+          float rx = hash21(id * 1.37 + faceId * 19.3) - 0.5;
+          float ry = hash21(id * 2.13 + faceId * 41.7) - 0.5;
+          vec2 starPos = vec2(rx, ry) * 0.68;
+
+          float d = length(f - starPos);
+          float mag = (rnd - densityCut) / (1.0 - densityCut);
+          float radius = mix(0.032, 0.072, mag * mag);
+          float core = exp(-(d * d) / max(radius * radius, 0.0001));
+
+          // Subtle twinkling stronger near the turbulent marine horizon
+          float horTurb = mix(0.14, 0.42, clamp(1.0 - dir.y * 2.2, 0.0, 1.0));
+          float twinkle = 1.0 - horTurb * (0.5 + 0.5 * sin(uTime * (2.2 + rnd * 4.5) + rnd * 91.0));
+
+          // Realistic stellar temperature palette (O/B sapphire -> A white -> K warm gold)
+          float temp = hash21(id * 3.11 + faceId * 7.3);
+          vec3 starCol = mix(vec3(0.72, 0.85, 1.0), vec3(1.0, 0.97, 0.90), smoothstep(0.25, 0.65, temp));
+          starCol = mix(starCol, vec3(1.0, 0.80, 0.58), smoothstep(0.72, 0.98, temp));
+
+          return starCol * core * (0.45 + 1.85 * mag * mag) * twinkle;
+        }
+
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+          vec3 sky = evalSkyAtmosphere(dir);
+
+          float y = max(dir.y, 0.0);
+          float sunCos = dot(dir, uSunDir);
+          float moonCos = dot(dir, uMoonDir);
+
+          // -------------------------------------------------------------------
+          // 1. Stars & Milky Way Galactic Arc (evaluated only at twilight/night)
+          // -------------------------------------------------------------------
+          float starVis = (uNightFactor * 0.96 + uTwilightFactor * 0.36) * smoothstep(0.015, 0.16, y) * (1.0 - uStorm * 0.78);
+          if (starVis > 0.008) {
+            // Suppress stars right inside lunar glare
+            float moonWash = 1.0 - smoothstep(0.95, 0.996, moonCos) * 0.72;
+            vec3 stars = starLayer(dir, 145.0, 0.976) * 1.15;
+            if (uQuality > 0.72) {
+              stars += starLayer(dir, 265.0, 0.966) * 0.55;
+            }
+
+            // Faint sweeping Milky Way dust band
+            vec3 galN = normalize(vec3(0.44, 0.50, -0.74));
+            float galDist = abs(dot(dir, galN));
+            float galBand = exp(-galDist * galDist * 19.0);
+            vec2 galUv = vec2(dot(dir, normalize(vec3(0.74, 0.0, 0.44))), dot(dir, galN)) * 4.5;
+            float dust = fbm3(galUv * 1.4 + vec2(3.1, 1.7));
+            float rift = smoothstep(0.32, 0.68, fbm3(galUv * 2.8 + vec2(8.2, -2.4)));
+            vec3 mwCol = vec3(0.16, 0.21, 0.34) * galBand * smoothstep(0.28, 0.75, dust) * (1.0 - 0.52 * rift * exp(-galDist * galDist * 65.0));
+
+            sky += (stars + mwCol * 0.46) * starVis * moonWash;
+          }
+
+          // -------------------------------------------------------------------
+          // 2. Solar Disc with Limb Softening
+          // -------------------------------------------------------------------
+          if (uSunElev > -0.06 && dir.y > -0.02) {
+            float sunDisc = smoothstep(0.99960, 0.99985, sunCos);
+            float limb = smoothstep(0.99935, 0.99978, sunCos);
+            float horFade = smoothstep(-0.012, 0.022, dir.y);
+            vec3 discCol = mix(vec3(1.0, 0.88, 0.68), vec3(1.0, 0.44, 0.14), clamp(1.0 - smoothstep(-0.02, 0.14, uSunElev), 0.0, 1.0));
+            sky += discCol * (sunDisc * 14.0 + limb * 1.8) * horFade * (1.0 - uStorm * 0.82);
+          }
+
+          // -------------------------------------------------------------------
+          // 3. Detailed Procedural Moon with Lunar Maria & Illuminated Phase
+          // -------------------------------------------------------------------
+          float moonVis = smoothstep(-0.04, 0.06, uMoonDir.y) * (uNightFactor * 0.98 + uTwilightFactor * 0.52 + uSunsetFactor * 0.12);
+          if (moonVis > 0.01 && moonCos > 0.9985 && dir.y > 0.0) {
+            float disc = smoothstep(0.99936, 0.99952, moonCos);
+            if (disc > 0.001) {
+              vec3 mRight = normalize(cross(vec3(0.0, 1.0, 0.0), uMoonDir));
+              vec3 mUp = cross(uMoonDir, mRight);
+              vec2 mUv = vec2(dot(dir - uMoonDir, mRight), dot(dir - uMoonDir, mUp)) / 0.0355;
+              float r2 = dot(mUv, mUv);
+              float mz = sqrt(max(1.0 - r2, 0.0));
+              vec3 mNorm = normalize(vec3(mUv.x, mUv.y, mz));
+
+              // Waxing gibbous illumination angle
+              vec3 mLight = normalize(vec3(0.68, 0.24, 0.69));
+              float phaseShade = smoothstep(-0.08, 0.35, dot(mNorm, mLight));
+              // Lunar basalt maria albedo variation
+              float maria = fbm3(mUv * 2.8 + vec2(4.2, -1.7));
+              float albedo = mix(0.62, 1.0, smoothstep(0.32, 0.68, maria));
+              // Subtle earthshine on dark limb
+              vec3 moonSurf = vec3(0.86, 0.90, 0.98) * albedo * (phaseShade * 2.4 + 0.06);
+              sky = mix(sky, sky * 0.22 + moonSurf, disc * moonVis * (1.0 - uStorm * 0.65));
+            }
+          }
+
+          // -------------------------------------------------------------------
+          // 4. Perspective-Projected 2-Layer Atmospheric Clouds
+          // -------------------------------------------------------------------
+          if (y > 0.003) {
+            float R = 6371.0;
+
+            // --- Layer A: High-Altitude Silky Cirrus Wisps (8.5 km) ---
+            float hCir = 8.5;
+            float tCir = sqrt(R * R * y * y + 2.0 * R * hCir + hCir * hCir) - R * y;
+            vec2 cirUv = dir.xz * tCir * 0.022;
+            vec2 cirWarp = vec2(cirUv.x * 0.45 + cirUv.y * 0.25, cirUv.y * 1.85 - cirUv.x * 0.35);
+            cirWarp += vec2(uTime * 0.0045, -uTime * 0.002);
+            float cirN = fbm3(cirWarp + fbm3(cirWarp * 1.8) * 0.45);
+            float cirDens = smoothstep(0.56, 0.86, cirN) * smoothstep(0.012, 0.14, y) * (0.42 + 0.35 * uCloudCover);
+
+            // High cirrus still catches sun after surface sunset!
+            float cirSun = smoothstep(-0.12, 0.04, uSunElev);
+            vec3 cirCol = mix(vec3(0.09, 0.13, 0.22), vec3(0.95, 0.96, 0.99), uDayFactor);
+            cirCol = mix(cirCol, vec3(1.38, 0.56, 0.40), (uSunsetFactor * 0.85 + uTwilightFactor * 0.95) * cirSun);
+            cirCol += vec3(0.24, 0.34, 0.56) * uNightFactor * 0.35;
+            sky = mix(sky, cirCol, cirDens * 0.52);
+
+            // --- Layer B: Sculpted Marine Stratocumulus (2.6 km) with 2-tap sun marching ---
+            float hLow = 2.6;
+            float tLow = sqrt(R * R * y * y + 2.0 * R * hLow + hLow * hLow) - R * y;
+            vec2 windOff = vec2(uTime * 0.011, -uTime * 0.0065) * (1.0 + uStorm * 1.35);
+            vec2 cUv = dir.xz * tLow * 0.085 + windOff;
+
+            // Domain-warped organic cumulus puffs
+            float warp = fbm3(cUv * 0.55 + vec2(2.3, -4.1));
+            float baseNoise = fbm4(cUv + vec2(warp * 0.65, -warp * 0.48));
+            float thresh = mix(0.56, 0.27, uCloudCover);
+            float dens = smoothstep(thresh, thresh + 0.32, baseNoise);
+            float horFade = smoothstep(0.005, 0.105, y);
+            dens *= horFade;
+
+            if (dens > 0.004) {
+              // 2-tap directional optical depth toward sun (or moon at night) for 3D sculpted volume
+              vec3 lightDir = uNightFactor > 0.65 ? uMoonDir : uSunDir;
+              vec2 sunStep = normalize(lightDir.xz + vec2(0.0001)) * 0.22;
+              float nStep1 = fbm3(cUv + sunStep * 0.8 + vec2(warp * 0.65, -warp * 0.48));
+              float nStep2 = uQuality > 0.7 ? fbm3(cUv + sunStep * 2.1 + vec2(warp * 0.65, -warp * 0.48)) : nStep1;
+              float dSun = smoothstep(thresh, thresh + 0.32, (nStep1 * 0.6 + nStep2 * 0.4));
+
+              float beer = exp(-dSun * (2.3 + uStorm * 1.1));
+              float powder = 1.0 - exp(-dens * 3.4);
+              float silverPhase = hgPhase(sunCos, 0.78) * smoothstep(-0.10, 0.08, uSunElev);
+              float moonSilver = hgPhase(moonCos, 0.74) * uNightFactor * smoothstep(-0.04, 0.12, uMoonDir.y);
+
+              // Cloud lit & shadow palettes
+              vec3 litDay    = vec3(1.02, 1.00, 0.97);
+              vec3 litSunset = vec3(1.58, 0.66, 0.30);
+              vec3 litTwil   = vec3(0.76, 0.28, 0.34);
+              vec3 litNight  = vec3(0.11, 0.16, 0.27);
+
+              vec3 litCol = mix(litNight, litDay, uDayFactor);
+              litCol = mix(litCol, litSunset, uSunsetFactor * 0.92);
+              litCol = mix(litCol, litTwil, uTwilightFactor * 0.82);
+              litCol = mix(litCol, vec3(0.42, 0.48, 0.56) * (0.28 + 0.72 * uDayFactor) + litSunset * uSunsetFactor * 0.25, uStorm * 0.62);
+
+              vec3 shDay    = vec3(0.32, 0.41, 0.54);
+              vec3 shSunset = vec3(0.18, 0.14, 0.24);
+              vec3 shTwil   = vec3(0.06, 0.07, 0.15);
+              vec3 shNight  = vec3(0.015, 0.024, 0.048);
+
+              vec3 shCol = mix(shNight, shDay, uDayFactor);
+              shCol = mix(shCol, shSunset, uSunsetFactor * 0.78);
+              shCol = mix(shCol, shTwil, uTwilightFactor * 0.72);
+              shCol = mix(shCol, vec3(0.05, 0.07, 0.10) * (0.35 + uDayFactor * 1.4), uStorm * 0.65);
+
+              float directMix = clamp(beer * (0.55 + 0.65 * powder) + (1.0 - dens) * 0.28, 0.0, 1.0);
+              vec3 cloudCol = mix(shCol, litCol, directMix);
+
+              // Fiery silver-lining forward scattering along thin cloud rims
+              float rim = (1.0 - dens * 0.65) * smoothstep(0.02, 0.32, dens);
+              cloudCol += uSunColor * silverPhase * rim * (0.65 + uSunsetFactor * 1.15) * (1.0 - uStorm * 0.55);
+              cloudCol += vec3(0.45, 0.62, 0.92) * moonSilver * rim * 0.45;
+
+              // Warm horizon mist blending into distant clouds
+              vec3 horFog = evalSkyAtmosphere(normalize(vec3(dir.x, 0.008, dir.z)));
+              float distFade = smoothstep(0.005, 0.18, y);
+              cloudCol = mix(horFog, cloudCol, distFade);
+
+              sky = mix(sky, cloudCol, clamp(dens * (0.90 + uStorm * 0.08), 0.0, 0.96));
+            }
+          }
+
+          gl_FragColor = vec4(finishColor(sky, gl_FragCoord.xy), 1.0);
+        }
+      `,
+    });
+
+    const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(2800, 48, 28), skyMat);
+    skyMesh.frustumCulled = false;
+    skyMesh.renderOrder = -10;
+    scene.add(skyMesh);
+
+    // =========================================================================
+    // 5. OCEAN RADIAL LOD MESH + PHOTO-REAL LIVING WATER SHADER
+    // =========================================================================
+    function createOceanGeometry(radialSegs, angularSegs) {
+      const positions = [];
+      const indices = [];
+
+      // Center vertex (index 0)
+      positions.push(0, 0, 0);
+
+      for (let r = 1; r <= radialSegs; r++) {
+        const t = r / radialSegs;
+        // Exponential radial distribution: dense foreground (~0.2m steps) extending smoothly to 1650m horizon
+        const radius = 0.45 + 1650.0 * Math.pow(t, 3.18);
+        for (let a = 0; a < angularSegs; a++) {
+          const theta = (a / angularSegs) * Math.PI * 2.0;
+          positions.push(Math.cos(theta) * radius, 0, Math.sin(theta) * radius);
+        }
+      }
+
+      // First ring fan around center vertex
+      for (let a = 0; a < angularSegs; a++) {
+        const nextA = (a + 1) % angularSegs;
+        indices.push(0, 1 + nextA, 1 + a);
+      }
+
+      // Concentric rings
+      for (let r = 1; r < radialSegs; r++) {
+        const ring0 = 1 + (r - 1) * angularSegs;
+        const ring1 = 1 + r * angularSegs;
+        for (let a = 0; a < angularSegs; a++) {
+          const nextA = (a + 1) % angularSegs;
+          const a0 = ring0 + a;
+          const a1 = ring0 + nextA;
+          const b0 = ring1 + a;
+          const b1 = ring1 + nextA;
+          indices.push(a0, a1, b0);
+          indices.push(a1, b1, b0);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    const oceanGeo = createOceanGeometry(isMobile ? 84 : 114, isMobile ? 108 : 156);
+
+    const oceanMat = new THREE.ShaderMaterial({
+      uniforms: {
+        ...sharedUniforms,
+        uRipples: { value: state.ripples },
+      },
+      vertexShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uSeaScale;
+
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vCrest;
+        varying float vDist;
+
+        void addGerstner(
+          vec2 p, vec2 dir, float k, float amp, float pinch, float omega, float ph,
+          float scale, inout vec3 disp, inout vec3 tx, inout vec3 tz, inout float crest
+        ) {
+          float A = amp * scale;
+          float H = A * pinch;
+          float theta = k * dot(dir, p) - omega * uTime + ph;
+          float c = cos(theta);
+          float s = sin(theta);
+
+          disp.x -= H * dir.x * s;
+          disp.z -= H * dir.y * s;
+          disp.y += A * c;
+
+          float kHc = k * H * c;
+          float kAs = k * A * s;
+
+          tx.x -= kHc * dir.x * dir.x;
+          tx.y -= kAs * dir.x;
+          tx.z -= kHc * dir.x * dir.y;
+
+          tz.x -= kHc * dir.x * dir.y;
+          tz.y -= kAs * dir.y;
+          tz.z -= kHc * dir.y * dir.y;
+
+          crest += k * A * max(c, 0.0);
+        }
+
+        void main() {
+          vec4 worldBase = modelMatrix * vec4(position, 1.0);
+          vec2 p = worldBase.xz;
+          float dist = length(p);
+
+          // Attenuate large vertex displacement smoothly near the far horizon for a razor-crisp sea edge
+          float farFade = 1.0 - smoothstep(420.0, 1480.0, dist);
+          float sc = uSeaScale * farFade;
+
+          vec3 disp = vec3(0.0);
+          vec3 tx = vec3(1.0, 0.0, 0.0);
+          vec3 tz = vec3(0.0, 0.0, 1.0);
+          float crest = 0.0;
+
+          addGerstner(p, vec2( 0.419,  0.908), 0.09240, 0.780, 0.64, 0.9520, 0.2, sc, disp, tx, tz, crest);
+          addGerstner(p, vec2(-0.548,  0.837), 0.15325, 0.480, 0.62, 1.2261, 1.7, sc, disp, tx, tz, crest);
+          addGerstner(p, vec2( 0.783,  0.622), 0.26737, 0.280, 0.58, 1.6195, 3.1, sc, disp, tx, tz, crest);
+          addGerstner(p, vec2(-0.221,  0.975), 0.44248, 0.160, 0.54, 2.0834, 4.5, sc, disp, tx, tz, crest);
+          addGerstner(p, vec2( 0.921, -0.390), 0.72220, 0.085, 0.48, 2.6617, 2.3, sc, disp, tx, tz, crest);
+          addGerstner(p, vec2(-0.813,  0.582), 1.18551, 0.045, 0.44, 3.4103, 5.4, sc, disp, tx, tz, crest);
+
+          vec3 displaced = worldBase.xyz + disp;
+          vWorldPos = displaced;
+          vNormal = normalize(cross(tz, tx));
+          vCrest = crest;
+          vDist = dist;
+
+          gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        uniform vec4 uRipples[6];
+
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vCrest;
+        varying float vDist;
+
+        // Analytical multi-octave capillary wavelet derivative field (exp(sin-1) trochoidal crests)
+        // Returns vec4(gradX, gradZ, ridgeHeight, filteredSubpixelRoughness)
+        vec4 evalCapillaryWaves(vec2 pos, float dist, float t) {
+          vec2 grad = vec2(0.0);
+          float ridge = 0.0;
+          float filteredVar = 0.0;
+
+          float freq = 0.24;
+          float amp = 0.22 * (0.58 + 0.42 * uSeaScale);
+          float speed = 1.45 + uStorm * 0.75;
+          float iter = 0.0;
+
+          // Golden-angle directional rotation avoids any visible periodicity
+          vec2 p = pos;
+          for (int i = 0; i < 6; i++) {
+            if (uQuality < 0.75 && i == 5) break;
+            float ang = iter * 2.39996 + 0.42;
+            vec2 d = vec2(cos(ang), sin(ang));
+
+            // Analytical anti-aliasing LOD fade based on world distance & wave frequency
+            float aaFade = 1.0 / (1.0 + pow(dist * freq * 0.0115, 1.75));
+            float phase = dot(p, d) * freq + t * speed;
+            float w = exp(sin(phase) - 1.0);
+            float dw = w * cos(phase);
+
+            // Domain curl drag gives realistic wind-driven chop
+            p -= d * dw * (0.28 / max(freq, 0.2));
+
+            grad += d * (dw * freq * amp * aaFade);
+            ridge += w * amp * aaFade;
+            filteredVar += (1.0 - aaFade) * amp;
+
+            freq *= 1.62;
+            amp *= 0.60;
+            speed *= 1.18;
+            iter += 1.0;
+          }
+          return vec4(grad, ridge, filteredVar);
+        }
+
+        // GGX Microfacet Specular NDF + Visibility
+        float ggxSpecular(vec3 N, vec3 V, vec3 L, float rough) {
+          vec3 H = normalize(V + L);
+          float NoH = max(dot(N, H), 0.0);
+          float NoV = max(dot(N, V), 0.001);
+          float NoL = max(dot(N, L), 0.0);
+          if (NoL <= 0.0) return 0.0;
+
+          float a = rough * rough;
+          float a2 = a * a;
+          float denom = NoH * NoH * (a2 - 1.0) + 1.0;
+          float D = a2 / (PI * denom * denom + 1e-5);
+
+          float k = (rough + 1.0);
+          k = (k * k) * 0.125;
+          float gv = NoV / (NoV * (1.0 - k) + k);
+          float gl = NoL / (NoL * (1.0 - k) + k);
+
+          return (D * gv * gl) / (4.0 * NoV * NoL + 1e-4) * NoL;
+        }
+
+        void main() {
+          vec3 toCam = cameraPosition - vWorldPos;
+          float dist = length(toCam);
+          vec3 V = toCam / max(dist, 0.001);
+
+          // 1. Capillary micro-wave normals + analytical anti-aliasing variance
+          vec4 cap = evalCapillaryWaves(vWorldPos.xz, dist, uTime);
+          vec2 microGrad = cap.xy;
+          float ridgeH = cap.z;
+          float filteredRough = cap.w;
+
+          // 2. Interactive pointer/touch ripple rings
+          float rippleGlow = 0.0;
+          for (int i = 0; i < 6; i++) {
+            vec4 rp = uRipples[i];
+            float age = uTime - rp.z;
+            if (rp.w > 0.001 && age > 0.0 && age < 6.8) {
+              vec2 diff = vWorldPos.xz - rp.xy;
+              float r = length(diff);
+              float front = age * 4.8;
+              float band = exp(-pow((r - front) / (1.35 + age * 0.42), 2.0));
+              float decay = exp(-age * 0.62) / (1.0 + r * 0.045);
+              float env = band * decay * rp.w;
+              if (env > 0.002) {
+                float kRip = 2.45;
+                float sRip = sin((r - front) * kRip);
+                float cRip = cos((r - front) * kRip);
+                vec2 rDir = diff / max(r, 0.001);
+                microGrad += rDir * (cRip * env * 0.46);
+                rippleGlow += (0.55 + 0.45 * abs(sRip)) * env;
+              }
+            }
+          }
+
+          // Combine vertex Gerstner normal + capillary micro-normal
+          vec3 N = normalize(vNormal + vec3(-microGrad.x, 0.0, -microGrad.y));
+
+          // 3. Distance to volcanic basalt outcrops (for shoreline surf, shallows & reflection)
+          float dStack  = length(vWorldPos.xz - uStackPos.xz) - 31.5;
+          float dSkerry = length(vWorldPos.xz - uSkerryPos.xz) - 14.5;
+          float dReef   = length(vWorldPos.xz - uReefPos.xz) - 13.0;
+          float minRockDist = min(dStack, min(dSkerry, dReef));
+          float shallowMask = 1.0 - smoothstep(0.0, 22.0, max(minRockDist, 0.0));
+
+          // 4. Deep pelagic body color + emerald backlit subsurface scattering (SSS)
+          vec3 deepNight  = vec3(0.004, 0.011, 0.024);
+          vec3 deepSunset = vec3(0.008, 0.026, 0.044);
+          vec3 deepDay    = vec3(0.012, 0.058, 0.105);
+          vec3 bodyCol = mix(deepNight, deepDay, uDayFactor);
+          bodyCol = mix(bodyCol, deepSunset, uSunsetFactor * 0.72);
+          bodyCol = mix(bodyCol, vec3(0.014, 0.030, 0.042), uStorm * 0.55);
+
+          // Subtle turquoise coastal reef tint around submerged basalt shelves
+          vec3 shallowCol = mix(vec3(0.010, 0.045, 0.055), vec3(0.035, 0.175, 0.170), uDayFactor + uSunsetFactor * 0.45);
+          bodyCol = mix(bodyCol, shallowCol, shallowMask * 0.55);
+
+          // Luminous sea-glass translucent SSS inside backlit wave crests
+          float sunVis = smoothstep(-0.06, 0.08, uSunElev);
+          vec3 sssDir = normalize(-uSunDir + N * 0.48);
+          float sssBack = pow(clamp(dot(V, sssDir), 0.0, 1.0), 3.2);
+          float sssThin = clamp(vCrest * 1.15 + max(vWorldPos.y, 0.0) * 0.28 + ridgeH * 0.45, 0.0, 1.5);
+          vec3 sssTint = mix(vec3(0.025, 0.34, 0.31), vec3(0.06, 0.52, 0.42), uDayFactor * 0.6 + uSunsetFactor * 0.5);
+          vec3 sss = sssTint * (sssBack * 1.75 + 0.16 * max(dot(N, uSunDir), 0.0)) * sssThin * sunVis * uSunColor * (1.0 - uStorm * 0.45);
+
+          // Subtle upward sky-scatter glow inside daytime wave crests
+          sss += vec3(0.015, 0.095, 0.115) * clamp(vCrest, 0.0, 1.0) * (0.2 + 0.8 * uDayFactor);
+
+          // 5. Sky + Cloud Reflection (single-pass analytical reflection)
+          vec3 R = reflect(-V, N);
+          R.y = max(R.y, 0.008);
+          vec3 refl = evalSkyWithFastClouds(normalize(R));
+
+          // Analytical dark silhouette reflection of the volcanic basalt sea-stack & skerry on the water
+          vec2 rHoriz = normalize(R.xz + vec2(1e-5));
+          vec2 toStack = uStackPos.xz - vWorldPos.xz;
+          float tProj = dot(toStack, rHoriz);
+          if (tProj > 0.0 && tProj < 260.0) {
+            float perp = length(toStack - rHoriz * tProj);
+            float reflH = R.y * tProj;
+            float stackMask = (1.0 - smoothstep(22.0, 36.0, perp)) * (1.0 - smoothstep(18.0, 34.0, reflH));
+            vec3 darkRefl = mix(vec3(0.008, 0.014, 0.024), vec3(0.05, 0.06, 0.08), uDayFactor);
+            refl = mix(refl, darkRefl, stackMask * 0.72 * (1.0 - smoothstep(120.0, 260.0, tProj)));
+          }
+
+          // 6. Schlick Fresnel (IOR 1.333 -> F0 = 0.02)
+          float NoV = max(dot(N, V), 0.001);
+          float fresnel = 0.02 + 0.98 * pow(clamp(1.0 - NoV, 0.0, 1.0), 5.0);
+          fresnel *= clamp(1.0 - filteredRough * 0.35, 0.48, 1.0);
+
+          vec3 col = mix(bodyCol + sss, refl, fresnel);
+
+          // 7. Dual-Lobe Physically-Based GGX Sun & Moon Glitter Path
+          float rTight = clamp(0.032 + filteredRough * 0.58 + uStorm * 0.06, 0.032, 0.52);
+          float rBroad = clamp(0.185 + filteredRough * 0.48 + uStorm * 0.10, 0.185, 0.75);
+
+          if (sunVis > 0.005) {
+            float gTight = ggxSpecular(N, V, uSunDir, rTight);
+            float gBroad = ggxSpecular(N, V, uSunDir, rBroad);
+            float sunGlintStr = (1.0 - uStorm * 0.72) * sunVis;
+            vec3 sunGlintCol = uSunColor * mix(2.2, 4.2, uSunsetFactor);
+            col += sunGlintCol * (gTight * 1.45 + gBroad * 0.32) * sunGlintStr;
+          }
+
+          // Shimmering silver moonpath at night & deep twilight
+          float moonVis = smoothstep(-0.04, 0.10, uMoonDir.y) * (uNightFactor * 0.95 + uTwilightFactor * 0.40) * (1.0 - uStorm * 0.62);
+          if (moonVis > 0.005) {
+            float mTight = ggxSpecular(N, V, uMoonDir, clamp(rTight + 0.015, 0.045, 0.55));
+            float mBroad = ggxSpecular(N, V, uMoonDir, rBroad);
+            col += uMoonColor * (mTight * 1.55 + mBroad * 0.38) * moonVis;
+          }
+
+          // 8. Shimmering Warm Lighthouse Lantern Reflection Pillar & Sweeping Beam Glint
+          if (uBeaconStrength > 0.01) {
+            vec3 toLantern = uLanternPos - vWorldPos;
+            float lDist = length(toLantern);
+            vec3 L = toLantern / max(lDist, 0.001);
+            float lSpec = ggxSpecular(N, V, L, clamp(0.11 + filteredRough * 0.45, 0.11, 0.52));
+            float lAtten = 1.0 / (1.0 + lDist * lDist * 0.000032);
+            col += vec3(1.55, 0.88, 0.38) * lSpec * lAtten * uBeaconStrength * 1.65;
+
+            // Sweeping beam golden wash gliding softly over the dark ocean swells
+            vec2 beamDir = vec2(cos(uBeaconAngle), -sin(uBeaconAngle));
+            vec2 fromLantern = vWorldPos.xz - uLanternPos.xz;
+            float beamLen = length(fromLantern);
+            vec2 fromDir = fromLantern / max(beamLen, 0.001);
+            float align = abs(dot(fromDir, beamDir));
+            float beamCone = pow(smoothstep(0.955, 0.9992, align), 2.4);
+            float beamFalloff = smoothstep(25.0, 90.0, beamLen) * exp(-beamLen * 0.0052);
+            float beamGlint = (0.35 + 0.65 * clamp(dot(N, normalize(vec3(-fromDir.x, 0.45, -fromDir.y))), 0.0, 1.0));
+            col += vec3(1.15, 0.68, 0.28) * beamCone * beamFalloff * beamGlint * uBeaconStrength * (0.28 + 0.48 * uNightFactor + 0.32 * uStorm);
+          }
+
+          // 9. Organic Lacy Wave-Crest Foam + Pulsing Volcanic Shoreline Surf Collar
+          float foamNoise = fbm3(vWorldPos.xz * 0.22 + vec2(uTime * 0.12, uTime * 0.28));
+          float fineLace  = noise2(vWorldPos.xz * 1.15 - vec2(uTime * 0.2, -uTime * 0.35));
+          float crestMask = smoothstep(0.42 - uStorm * 0.16, 0.88 - uStorm * 0.14, vCrest + ridgeH * 0.65 + (foamNoise - 0.5) * 0.34);
+          crestMask *= smoothstep(0.28, 0.72, fineLace * 0.65 + foamNoise * 0.55);
+
+          // Shoreline crashing surf rings around the 3 basalt outcrops
+          float surfWave = 0.5 + 0.5 * sin(minRockDist * 0.72 - uTime * 2.1 + foamNoise * 3.8);
+          float shoreSurf = (1.0 - smoothstep(0.0, 11.5, max(minRockDist, 0.0))) * (0.35 + 0.65 * surfWave);
+          shoreSurf += (1.0 - smoothstep(0.0, 3.8, max(minRockDist, 0.0))) * 0.85;
+          shoreSurf *= smoothstep(0.18, 0.74, foamNoise * 0.7 + fineLace * 0.45);
+
+          float totalFoam = clamp(crestMask * (0.48 + 0.52 * uStorm) + shoreSurf * 0.92 + rippleGlow * 0.16, 0.0, 0.95);
+          totalFoam *= 1.0 - smoothstep(420.0, 1250.0, dist);
+
+          if (totalFoam > 0.005) {
+            vec3 foamLit = evalSkyAtmosphere(vec3(0.0, 0.55, 0.0)) * 0.65 + uSunColor * max(dot(N, uSunDir), 0.15) * sunVis * 0.75;
+            foamLit += uMoonColor * moonVis * 0.32 + vec3(0.015, 0.025, 0.045);
+            col = mix(col, foamLit, totalFoam * 0.82);
+          }
+
+          // 10. Natural Bioluminescent Dinoflagellates (Noctiluca) at Night & Twilight
+          float bioVis = smoothstep(-0.02, 0.18, uNightFactor + uTwilightFactor * 0.32);
+          if (bioVis > 0.01) {
+            float sparkA = noise2(vWorldPos.xz * 2.6 + vec2(uTime * 0.6, -uTime * 0.45));
+            float sparkB = noise2(vWorldPos.xz * 6.2 - vec2(uTime * 0.9, uTime * 0.7));
+            float shimmer = smoothstep(0.45, 0.92, sparkA * 0.6 + sparkB * 0.5);
+
+            float waveBio = clamp((crestMask * 0.85 + shoreSurf * 1.15) * (0.45 + 0.85 * shimmer), 0.0, 1.3);
+            float touchBio = rippleGlow * (0.85 + 0.95 * shimmer) * 1.85;
+            float distBioFade = 1.0 - smoothstep(140.0, 480.0, dist);
+
+            vec3 bioDeep  = vec3(0.03, 0.52, 0.96);
+            vec3 bioSpark = vec3(0.32, 0.95, 1.00);
+            vec3 bioCol = mix(bioDeep, bioSpark, shimmer);
+
+            col += bioCol * (waveBio * 0.68 * distBioFade + touchBio * 1.15) * bioVis;
+          }
+
+          // 11. Unified Coastal Aerial Perspective
+          col = applyAerialPerspective(col, -V, dist);
+
+          gl_FragColor = vec4(finishColor(col, gl_FragCoord.xy), 1.0);
+        }
+      `,
+    });
+
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.frustumCulled = false;
+    oceanMesh.renderOrder = 0;
+    scene.add(oceanMesh);
+
+    // =========================================================================
+    // 6. SCULPTED VOLCANIC BASALT SEA STACK, SKERRIES & REEF OUTCROPS
+    // =========================================================================
+    function hashJS(x, y) {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+
+    function noiseJS(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = hashJS(ix, iy);
+      const b = hashJS(ix + 1, iy);
+      const c = hashJS(ix, iy + 1);
+      const d = hashJS(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    function fbmJS(x, y) {
+      let v = 0, a = 0.5;
+      for (let i = 0; i < 4; i++) {
+        v += a * noiseJS(x, y);
+        const nx = x * 1.64 - y * 1.22 + 11.3;
+        const ny = x * 1.22 + y * 1.64 + 7.1;
+        x = nx; y = ny;
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    // Sculpt a dramatic craggy columnar basalt sea-stack / skerry and append to merged arrays
+    function buildBasaltOutcrop(cfg, outPos, outIdx) {
+      const { cx, cz, baseY, height, baseR, topR, plateau, seed, segR, segY } = cfg;
+      const baseVertex = outPos.length / 3;
+
+      for (let iy = 0; iy <= segY; iy++) {
+        const ty = iy / segY; // 0 = seabed, 1 = summit
+        // Steep volcanic cliff taper with optional terraced basalt steps
+        const strata = Math.sin(ty * Math.PI * 7.0 + seed) * 0.045 * (1.0 - ty);
+        const profile = Math.pow(1.0 - ty, 0.58) * (baseR - topR) + topR;
+
+        for (let ir = 0; ir <= segR; ir++) {
+          const ang = (ir / segR) * Math.PI * 2.0;
+          const ca = Math.cos(ang);
+          const sa = Math.sin(ang);
+
+          // Angular volcanic cliff facets + vertical basalt columns
+          const colFlute = Math.cos(ang * 9.0 + seed * 2.1) * 0.08 + Math.sin(ang * 17.0 - seed) * 0.045;
+          const macro = fbmJS(ca * 2.1 + seed, sa * 2.1 + ty * 2.4 + seed);
+          const ridge = 1.0 - Math.abs(fbmJS(ca * 4.2 + seed * 3.0, ty * 5.2 + sa * 4.2) * 2.0 - 1.0);
+
+          // Keep the summit plateau clean where the lighthouse sits
+          const plateauSmooth = plateau ? (1.0 - Math.pow(Math.max((ty - 0.84) / 0.16, 0.0), 1.5)) : 1.0;
+          const rMod = 1.0 + ((macro - 0.45) * 0.42 + (ridge - 0.5) * 0.22 + colFlute + strata) * plateauSmooth;
+
+          // Asymmetric dramatic coastal wind-carved overhang/slope
+          const asym = 1.0 + 0.16 * Math.cos(ang - 0.7 + seed) * (1.0 - ty * 0.5);
+          const rad = (iy === segY && !plateau) ? 0.0 : Math.max(profile * rMod * asym, 0.2);
+
+          let y = baseY + ty * height;
+          if (plateau && iy === segY) {
+            y = baseY + height;
+          } else {
+            y += (macro - 0.5) * 2.4 * (1.0 - Math.pow(ty, 3.0)) * plateauSmooth;
+          }
+
+          outPos.push(cx + ca * rad, y, cz + sa * rad);
+        }
+      }
+
+      // Close plateau cap if needed
+      let capCenterIdx = -1;
+      if (plateau) {
+        capCenterIdx = outPos.length / 3;
+        outPos.push(cx, baseY + height + 0.15, cz);
+      }
+
+      const stride = segR + 1;
+      for (let iy = 0; iy < segY; iy++) {
+        for (let ir = 0; ir < segR; ir++) {
+          const a = baseVertex + iy * stride + ir;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          outIdx.push(a, c, b);
+          outIdx.push(b, c, d);
+        }
+      }
+
+      if (plateau) {
+        const topRow = baseVertex + segY * stride;
+        for (let ir = 0; ir < segR; ir++) {
+          outIdx.push(topRow + ir, capCenterIdx, topRow + ir + 1);
+        }
+      }
+    }
+
+    function createBasaltGeometry() {
+      const positions = [];
+      const indices = [];
+
+      // 1. Main volcanic sea-stack supporting the headland lighthouse
+      buildBasaltOutcrop({
+        cx: STACK_POS.x, cz: STACK_POS.z,
+        baseY: -6.0, height: 34.6, baseR: 35.0, topR: 7.4,
+        plateau: true, seed: 1.7, segR: 44, segY: 22,
+      }, positions, indices);
+
+      // 2. Dramatic craggy West Skerry pinnacle
+      buildBasaltOutcrop({
+        cx: SKERRY_POS.x, cz: SKERRY_POS.z,
+        baseY: -6.0, height: 21.0, baseR: 16.5, topR: 1.4,
+        plateau: false, seed: 4.9, segR: 28, segY: 14,
+      }, positions, indices);
+
+      // 3. Low dark wave-washed Reef Shelf
+      buildBasaltOutcrop({
+        cx: REEF_POS.x, cz: REEF_POS.z,
+        baseY: -6.0, height: 12.6, baseR: 15.5, topR: 3.0,
+        plateau: false, seed: 8.3, segR: 24, segY: 11,
+      }, positions, indices);
+
+      // 4. Distant ghostly volcanic headland far off to the right horizon (scale & depth)
+      buildBasaltOutcrop({
+        cx: 410.0, cz: -720.0,
+        baseY: -10.0, height: 64.0, baseR: 118.0, topR: 16.0,
+        plateau: false, seed: 12.4, segR: 28, segY: 12,
+      }, positions, indices);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const basaltMat = new THREE.ShaderMaterial({
+      uniforms: { ...sharedUniforms },
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+
+        void main() {
+          vec3 toCam = cameraPosition - vWorldPos;
+          float dist = length(toCam);
+          vec3 V = toCam / max(dist, 0.001);
+          vec3 N = normalize(vNormal);
+
+          // Procedural triplanar-like columnar basalt texture & micro-bump
+          float strata = fbm3(vec2(vWorldPos.x * 0.14 + vWorldPos.z * 0.14, vWorldPos.y * 0.42));
+          float columns = fbm3(vec2(vWorldPos.x * 0.55 - vWorldPos.z * 0.45, vWorldPos.y * 0.09));
+          float grain = noise2(vWorldPos.xz * 1.4 + vWorldPos.y * 0.9);
+
+          // Perturb normal slightly for craggy rock micro-relief
+          vec3 bump = vec3(columns - 0.5, (strata - 0.5) * 0.7, grain - 0.5) * 0.34;
+          N = normalize(N + bump);
+
+          // Wet tidal splash zone on lower cliffs
+          float wetness = 1.0 - smoothstep(1.2, 8.8, vWorldPos.y + (strata - 0.5) * 3.0);
+
+          // Dry volcanic basalt + subtle coastal olive lichen on upper ledges
+          vec3 dryBasalt = mix(vec3(0.055, 0.060, 0.070), vec3(0.125, 0.122, 0.118), strata * 0.65 + columns * 0.35);
+          float lichenMask = smoothstep(0.56, 0.86, N.y) * smoothstep(7.0, 18.0, vWorldPos.y) * smoothstep(0.35, 0.75, columns);
+          vec3 lichenCol = vec3(0.095, 0.115, 0.072);
+          vec3 albedo = mix(dryBasalt, lichenCol, lichenMask * 0.55);
+
+          // Wet basalt darkens dramatically and turns glossy
+          albedo *= mix(1.0, 0.34, wetness);
+
+          // Ambient hemisphere sky lighting + crevice occlusion
+          vec3 skyTop = evalSkyAtmosphere(vec3(0.0, 0.75, 0.0));
+          vec3 skyHor = evalSkyAtmosphere(normalize(vec3(N.x, 0.08, N.z)));
+          float ao = clamp(0.45 + 0.55 * strata, 0.35, 1.0);
+          vec3 ambient = mix(skyHor * 0.38, skyTop * 0.52, clamp(N.y * 0.5 + 0.5, 0.0, 1.0)) * ao;
+
+          // Direct sun + moon illumination
+          float sunVis = smoothstep(-0.05, 0.08, uSunElev) * (1.0 - uStorm * 0.68);
+          float sunNdotL = max(dot(N, uSunDir), 0.0);
+          vec3 direct = uSunColor * sunNdotL * sunVis * 1.45;
+
+          float moonVis = smoothstep(-0.04, 0.10, uMoonDir.y) * (uNightFactor * 0.95 + uTwilightFactor * 0.35) * (1.0 - uStorm * 0.55);
+          direct += uMoonColor * max(dot(N, uMoonDir), 0.0) * moonVis * 0.42;
+
+          // Warm downward spill from the lighthouse lantern onto the upper basalt crags
+          vec3 toLantern = uLanternPos - vWorldPos;
+          float lDist = length(toLantern);
+          vec3 lDir = toLantern / max(lDist, 0.001);
+          float lAtten = 1.0 / (1.0 + lDist * lDist * 0.0045);
+          vec3 lanternLight = vec3(1.5, 0.86, 0.36) * max(dot(N, lDir), 0.0) * lAtten * uBeaconStrength * 1.8;
+
+          vec3 col = albedo * (ambient + direct + lanternLight);
+
+          // Grazing wet-rock Fresnel specular reflection
+          float NoV = max(dot(N, V), 0.001);
+          float fres = (0.03 + 0.97 * pow(clamp(1.0 - NoV, 0.0, 1.0), 5.0)) * mix(0.18, 0.85, wetness);
+          vec3 R = reflect(-V, N);
+          col += evalSkyAtmosphere(vec3(R.x, max(R.y, 0.02), R.z)) * fres * 0.55;
+
+          // Warm backlit rim glow on sun-grazing basalt cliff edges
+          float rim = pow(clamp(1.0 - NoV, 0.0, 1.0), 3.2) * max(dot(V, -uSunDir), 0.0);
+          col += uSunColor * rim * sunVis * 0.32 * (0.4 + 0.6 * uSunsetFactor);
+
+          col = applyAerialPerspective(col, -V, dist);
+          gl_FragColor = vec4(finishColor(col, gl_FragCoord.xy), 1.0);
+        }
+      `,
+    });
+
+    const basaltMesh = new THREE.Mesh(createBasaltGeometry(), basaltMat);
+    basaltMesh.renderOrder = 1;
+    scene.add(basaltMesh);
+
+    // =========================================================================
+    // 7. WEATHERED HEADLAND LIGHTHOUSE, LANTERN HALO & VOLUMETRIC BEAMS
+    // =========================================================================
+    function appendCylinderPart(target, rBot, rTop, y0, y1, segs, matType) {
+      const baseV = target.pos.length / 3;
+      const h = y1 - y0;
+      const slope = (rBot - rTop) / Math.max(h, 0.001);
+      for (let iy = 0; iy <= 1; iy++) {
+        const y = iy === 0 ? y0 : y1;
+        const r = iy === 0 ? rBot : rTop;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2.0;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          target.pos.push(ca * r, y, sa * r);
+          const nLen = Math.hypot(ca, slope, sa);
+          target.norm.push(ca / nLen, slope / nLen, sa / nLen);
+          target.matType.push(matType);
+        }
+      }
+      const stride = segs + 1;
+      for (let i = 0; i < segs; i++) {
+        const a = baseV + i;
+        const b = a + 1;
+        const c = a + stride;
+        const d = c + 1;
+        target.idx.push(a, c, b, b, c, d);
+      }
+    }
+
+    function appendDomePart(target, rBase, y0, height, segs, rings, matType) {
+      const baseV = target.pos.length / 3;
+      for (let j = 0; j <= rings; j++) {
+        const v = j / rings;
+        const phi = v * Math.PI * 0.5;
+        const r = Math.cos(phi) * rBase;
+        const y = y0 + Math.sin(phi) * height;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2.0;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          target.pos.push(ca * r, y, sa * r);
+          target.norm.push(ca * Math.cos(phi), Math.sin(phi), sa * Math.cos(phi));
+          target.matType.push(matType);
+        }
+      }
+      const stride = segs + 1;
+      for (let j = 0; j < rings; j++) {
+        for (let i = 0; i < segs; i++) {
+          const a = baseV + j * stride + i;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          target.idx.push(a, c, b, b, c, d);
+        }
+      }
+    }
+
+    function createLighthouseGeometry() {
+      const t = { pos: [], norm: [], matType: [], idx: [] };
+      const segs = 22;
+      // Stone plinth base
+      appendCylinderPart(t, 2.95, 2.55, 0.0, 1.8, segs, 0.0);
+      // Tapered whitewashed stone masonry shaft
+      appendCylinderPart(t, 2.48, 1.72, 1.8, 9.2, segs, 0.0);
+      // Stone gallery cornice flare
+      appendCylinderPart(t, 1.72, 2.28, 9.2, 9.85, segs, 1.0);
+      // Gallery parapet rim
+      appendCylinderPart(t, 2.28, 2.28, 9.85, 10.35, segs, 1.0);
+      // Illuminated warm Fresnel glass lantern drum
+      appendCylinderPart(t, 1.48, 1.48, 10.2, 12.15, segs, 2.0);
+      // Weathered dark iron/verdigris cupola dome
+      appendDomePart(t, 1.66, 12.15, 1.55, segs, 7, 1.0);
+      // Lightning finial spire
+      appendCylinderPart(t, 0.14, 0.03, 13.65, 14.95, 8, 1.0);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(t.norm, 3));
+      geo.setAttribute('aMatType', new THREE.Float32BufferAttribute(t.matType, 1));
+      geo.setIndex(t.idx);
+      return geo;
+    }
+
+    const lighthouseMat = new THREE.ShaderMaterial({
+      uniforms: { ...sharedUniforms },
+      vertexShader: /* glsl */ `
+        attribute float aMatType;
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vMatType;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          vMatType = aMatType;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vMatType;
+
+        void main() {
+          vec3 toCam = cameraPosition - vWorldPos;
+          float dist = length(toCam);
+          vec3 V = toCam / max(dist, 0.001);
+          vec3 N = normalize(vNormal);
+
+          // Glowing Fresnel lantern glass room
+          if (vMatType > 1.5) {
+            vec2 beamDir = vec2(cos(uBeaconAngle), -sin(uBeaconAngle));
+            float flashAlign = pow(abs(dot(normalize(V.xz + vec2(1e-5)), beamDir)), 6.0);
+            vec3 glassBase = vec3(0.24, 0.28, 0.34) * (0.25 + 0.75 * uDayFactor);
+            vec3 warmLamp = mix(vec3(1.85, 0.96, 0.36), vec3(3.4, 2.35, 1.15), flashAlign);
+            vec3 col = glassBase + warmLamp * (0.35 + uBeaconStrength * 2.2);
+            col = applyAerialPerspective(col, -V, dist);
+            gl_FragColor = vec4(finishColor(col, gl_FragCoord.xy), 1.0);
+            return;
+          }
+
+          float weather = fbm3(vec2(vWorldPos.x * 0.8 + vWorldPos.z * 0.8, vWorldPos.y * 0.9));
+          // Weathered coastal whitewash vs dark iron cupola/gallery
+          vec3 masonry = mix(vec3(0.48, 0.46, 0.43), vec3(0.74, 0.72, 0.67), weather);
+          // Classic subtle coastal dark stone band near midsection
+          float band = smoothstep(32.5, 32.8, vWorldPos.y) * (1.0 - smoothstep(34.6, 34.9, vWorldPos.y));
+          masonry = mix(masonry, vec3(0.26, 0.11, 0.09), band * 0.72);
+          vec3 iron = mix(vec3(0.055, 0.072, 0.078), vec3(0.11, 0.15, 0.14), weather * 0.6);
+          vec3 albedo = mix(masonry, iron, smoothstep(0.3, 0.7, vMatType));
+
+          float sunVis = smoothstep(-0.05, 0.08, uSunElev) * (1.0 - uStorm * 0.65);
+          float moonVis = smoothstep(-0.04, 0.10, uMoonDir.y) * (uNightFactor * 0.95 + uTwilightFactor * 0.35) * (1.0 - uStorm * 0.55);
+
+          vec3 amb = evalSkyAtmosphere(normalize(vec3(N.x, max(N.y * 0.4 + 0.35, 0.1), N.z))) * 0.58;
+          vec3 direct = uSunColor * max(dot(N, uSunDir), 0.0) * sunVis * 1.45;
+          direct += uMoonColor * max(dot(N, uMoonDir), 0.0) * moonVis * 0.45;
+
+          // Warm lantern spill down onto the gallery & upper tower
+          float downSpill = exp(-abs(vWorldPos.y - uLanternPos.y) * 0.32) * uBeaconStrength;
+          vec3 spill = vec3(1.5, 0.86, 0.36) * downSpill * 0.95;
+
+          vec3 col = albedo * (amb + direct + spill);
+          col = applyAerialPerspective(col, -V, dist);
+          gl_FragColor = vec4(finishColor(col, gl_FragCoord.xy), 1.0);
+        }
+      `,
+    });
+
+    const lighthouseMesh = new THREE.Mesh(createLighthouseGeometry(), lighthouseMat);
+    lighthouseMesh.position.set(STACK_POS.x, 28.0, STACK_POS.z);
+    lighthouseMesh.renderOrder = 1;
+    scene.add(lighthouseMesh);
+
+    // Sweeping Twin Volumetric Lighthouse Light Beams
+    function createBeamGeometry() {
+      const pos = [];
+      const norm = [];
+      const uvs = [];
+      const idx = [];
+      const segs = 28;
+      const len = 340.0;
+      const r0 = 1.05;
+      const r1 = 34.0;
+      const tilt = -0.055; // gently tilts downward toward the misty waves
+
+      for (let side = -1; side <= 1; side += 2) {
+        const baseV = pos.length / 3;
+        for (let step = 0; step <= 1; step++) {
+          const along = step;
+          const x = side * along * len;
+          const yOff = along * len * tilt;
+          const r = r0 + (r1 - r0) * along;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2.0;
+            const cy = Math.cos(a);
+            const sz = Math.sin(a);
+            pos.push(x, yOff + cy * r, sz * r);
+            norm.push(0, cy, sz);
+            uvs.push(i / segs, along);
+          }
+        }
+        const stride = segs + 1;
+        for (let i = 0; i < segs; i++) {
+          const a = baseV + i;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      return geo;
+    }
+
+    const beamMat = new THREE.ShaderMaterial({
+      uniforms: { ...sharedUniforms },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        varying float vAlong;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vAlong = uv.y;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        varying vec3 vWorldPos;
+        varying vec3 vWorldNormal;
+        varying float vAlong;
+
+        void main() {
+          if (uBeaconStrength < 0.01) discard;
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 N = normalize(vWorldNormal);
+
+          // Ultra-soft cylindrical edge attenuation (no hard volumetric edges)
+          float edge = pow(abs(dot(N, V)), 2.35);
+          float alongFade = smoothstep(0.0, 0.035, vAlong) * pow(clamp(1.0 - vAlong, 0.0, 1.0), 1.95);
+
+          // Drifting coastal sea-mist wisps caught in the volumetric beam
+          float mist = 0.72 + 0.45 * fbm3(vWorldPos.xz * 0.022 + vec2(uTime * 0.06, -uTime * 0.04));
+
+          float airScatter = (0.28 + 0.52 * uNightFactor + 0.35 * uTwilightFactor + 0.45 * uStorm) * uBeaconStrength;
+          float intensity = edge * alongFade * mist * airScatter * 0.38;
+
+          vec3 col = mix(vec3(1.0, 0.76, 0.42), vec3(1.0, 0.92, 0.72), 1.0 - vAlong * 0.65);
+          gl_FragColor = vec4(col * intensity, 1.0);
+        }
+      `,
+    });
+
+    const beamMesh = new THREE.Mesh(createBeamGeometry(), beamMat);
+    beamMesh.position.copy(LANTERN_POS);
+    beamMesh.renderOrder = 6;
+    scene.add(beamMesh);
+
+    // Lantern Optical Glare Billboard (flares softly like a real Fresnel lens as the beam sweeps past)
+    const haloMat = new THREE.ShaderMaterial({
+      uniforms: { ...sharedUniforms },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec4 mvCenter = viewMatrix * modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          float size = 26.0;
+          mvCenter.xy += position.xy * size;
+          gl_Position = projectionMatrix * mvCenter;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        ${COMMON_GLSL}
+        varying vec2 vUv;
+        void main() {
+          if (uBeaconStrength < 0.01) discard;
+          vec2 p = vUv * 2.0 - 1.0;
+          float r = length(p);
+          if (r > 1.0) discard;
+
+          vec2 toCamXZ = normalize(cameraPosition.xz - uLanternPos.xz);
+          vec2 beamDir = vec2(cos(uBeaconAngle), -sin(uBeaconAngle));
+          // Authentic Fresnel flash pulse when either sweeping beam aligns with the viewer
+          float flash = pow(abs(dot(toCamXZ, beamDir)), 14.0);
+
+          float core = exp(-r * r * 54.0);
+          float glow = exp(-r * r * 6.5) * (0.45 + 0.55 * flash);
+          float streakH = exp(-abs(p.y) * 28.0) * exp(-abs(p.x) * 3.4) * (0.18 + 0.82 * flash);
+
+          float amt = (core * 0.95 + glow * 0.52 + streakH * 0.42) * uBeaconStrength * (0.55 + 0.55 * uNightFactor + 0.35 * uStorm);
+          vec3 col = mix(vec3(1.0, 0.68, 0.28), vec3(1.0, 0.95, 0.80), clamp(core + flash * 0.4, 0.0, 1.0));
+          gl_FragColor = vec4(col * amt, 1.0);
+        }
+      `,
+    });
+
+    const haloMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), haloMat);
+    haloMesh.position.copy(LANTERN_POS);
+    haloMesh.renderOrder = 7;
+    scene.add(haloMesh);
+
+    // =========================================================================
+    // 8. GLIDING COASTAL SEABIRDS (1 InstancedBufferGeometry Draw Call)
+    // =========================================================================
+    function createSeabirds(count) {
+      // Sleek gull/shearwater mesh: arched inner/outer wings + streamlined body
+      const verts = new Float32Array([
+        // Left inner wing
+         0.0,  0.02,  0.35,   -0.55,  0.08,  0.10,    0.0,  0.00, -0.32,
+        -0.55, 0.08,  0.10,   -0.55,  0.06, -0.18,    0.0,  0.00, -0.32,
+        // Left outer wingtip
+        -0.55, 0.08,  0.10,   -1.22, -0.02, -0.14,   -0.55,  0.06, -0.18,
+        // Right inner wing
+         0.0,  0.02,  0.35,    0.0,  0.00, -0.32,    0.55,  0.08,  0.10,
+         0.55, 0.08,  0.10,    0.0,  0.00, -0.32,    0.55,  0.06, -0.18,
+        // Right outer wingtip
+         0.55, 0.08,  0.10,    0.55,  0.06, -0.18,    1.22, -0.02, -0.14,
+        // Slender fuselage
+         0.0,  0.03,  0.52,   -0.08, -0.03, -0.42,    0.08, -0.03, -0.42,
+      ]);
+
+      // Store unsigned wing span factor in uv.x for natural curved wingbeat deformation
+      const uvs = new Float32Array((verts.length / 3) * 2);
+      for (let i = 0; i < verts.length / 3; i++) {
+        uvs[i * 2] = Math.min(Math.abs(verts[i * 3]) / 1.22, 1.0);
+        uvs[i * 2 + 1] = verts[i * 3] >= 0 ? 1.0 : -1.0;
+      }
+
+      const geo = new THREE.InstancedBufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.computeVertexNormals();
+
+      const orbits = new Float32Array(count * 4);
+      const flights = new Float32Array(count * 4);
+
+      for (let i = 0; i < count; i++) {
+        // Loose coastal flock drifting near the sea-stack & across the open sunlit sea
+        const nearStack = i < Math.floor(count * 0.55);
+        const cx = nearStack ? STACK_POS.x + (Math.random() - 0.5) * 60 : (Math.random() - 0.35) * 140;
+        const cz = nearStack ? STACK_POS.z + (Math.random() - 0.5) * 65 : -90 - Math.random() * 145;
+        const rad = 28 + Math.random() * 52;
+        const speed = (0.085 + Math.random() * 0.065) * (Math.random() < 0.5 ? 1 : -1);
+
+        orbits[i * 4 + 0] = cx;
+        orbits[i * 4 + 1] = cz;
+        orbits[i * 4 + 2] = rad;
+        orbits[i * 4 + 3] = speed;
+
+        flights[i * 4 + 0] = Math.random() * Math.PI * 2.0; // initial phase
+        flights[i * 4 + 1] = 12.0 + Math.random() * 28.0;   // altitude
+        flights[i * 4 + 2] = 4.6 + Math.random() * 1.4;     // flap speed
+        flights[i * 4 + 3] = 0.85 + Math.random() * 0.55;   // wingspan scale
+      }
+
+      geo.setAttribute('aOrbit', new THREE.InstancedBufferAttribute(orbits, 4));
+      geo.setAttribute('aFlight', new THREE.InstancedBufferAttribute(flights, 4));
+      geo.instanceCount = count;
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { ...sharedUniforms },
+        side: THREE.DoubleSide,
+        vertexShader: /* glsl */ `
+          attribute vec4 aOrbit;
+          attribute vec4 aFlight;
+          uniform float uTime;
+
+          varying vec3 vWorldPos;
+          varying vec3 vNormal;
+          varying float vSpan;
+
+          void main() {
+            float ang = aFlight.x + uTime * aOrbit.w;
+            float r = aOrbit.z;
+            // Elliptical gliding coastal thermal path
+            vec3 center = vec3(
+              aOrbit.x + cos(ang) * r,
+              aFlight.y + sin(ang * 2.0 + aFlight.x) * 3.8,
+              aOrbit.y + sin(ang) * r * 0.72
+            );
+
+            // Analytical forward velocity tangent
+            vec3 vel = normalize(vec3(
+              -sin(ang) * r * aOrbit.w,
+              cos(ang * 2.0 + aFlight.x) * 7.6 * aOrbit.w,
+              cos(ang) * r * 0.72 * aOrbit.w
+            ));
+
+            vec3 worldUp = vec3(0.0, 1.0, 0.0);
+            vec3 right = normalize(cross(worldUp, vel));
+            vec3 up = cross(vel, right);
+
+            // Subtle realistic bank into curved glide
+            float bank = clamp(aOrbit.w * 2.4, -0.38, 0.38);
+            vec3 bRight = right * cos(bank) + up * sin(bank);
+            vec3 bUp = up * cos(bank) - right * sin(bank);
+
+            // Natural soar-and-flap rhythm: birds glide gracefully 75% of the time, punctuated by calm wingbeats
+            float span = uv.x;
+            float flapEnvelope = mix(0.06, 0.44, pow(0.5 + 0.5 * sin(uTime * 0.42 + aFlight.x * 3.1), 4.0));
+            float flapPhase = uTime * aFlight.z + aFlight.x * 9.0 - span * 0.85;
+
+            vec3 localP = position * aFlight.w;
+            localP.y += sin(flapPhase) * smoothstep(0.12, 1.0, span) * span * flapEnvelope * aFlight.w;
+
+            vec3 wp = center + bRight * localP.x + bUp * localP.y + vel * localP.z;
+            vWorldPos = wp;
+            vNormal = normalize(bRight * normal.x + bUp * normal.y + vel * normal.z);
+            vSpan = span;
+
+            gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          ${COMMON_GLSL}
+          varying vec3 vWorldPos;
+          varying vec3 vNormal;
+          varying float vSpan;
+
+          void main() {
+            vec3 toCam = cameraPosition - vWorldPos;
+            float dist = length(toCam);
+            vec3 V = toCam / max(dist, 0.001);
+            vec3 N = normalize(vNormal);
+            if (!gl_FrontFacing) N = -N;
+
+            // Darker slate outer wingtips, warm pale underside
+            vec3 feather = mix(vec3(0.62, 0.61, 0.60), vec3(0.14, 0.16, 0.20), smoothstep(0.35, 0.95, vSpan));
+            float sunVis = smoothstep(-0.05, 0.08, uSunElev);
+            vec3 amb = evalSkyAtmosphere(vec3(0.0, 0.4, 0.0)) * 0.55;
+            vec3 sunLit = uSunColor * (0.25 + 0.75 * max(dot(N, uSunDir), 0.0)) * sunVis * 1.15;
+
+            // Warm sunlit silhouette rim on distant wings
+            float rim = pow(clamp(dot(V, -uSunDir), 0.0, 1.0), 4.0) * sunVis;
+            vec3 col = feather * (amb + sunLit) + uSunColor * rim * 0.35;
+
+            col = applyAerialPerspective(col, -V, dist);
+            gl_FragColor = vec4(finishColor(col, gl_FragCoord.xy), 1.0);
+          }
+        `,
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 2;
+      return mesh;
+    }
+
+    scene.add(createSeabirds(isMobile ? 10 : 15));
+
+    // =========================================================================
+    // 9. ATMOSPHERIC SALT-SPRAY & NOCTURNAL SEA-MIST MOTES (1 Points Draw Call)
+    // =========================================================================
+    function createSeaMistMotes(count) {
+      const pos = new Float32Array(count * 3);
+      const rand = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3 + 0] = (Math.random() - 0.5) * 110.0;
+        pos[i * 3 + 1] = 0.8 + Math.random() * 14.0;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 110.0;
+
+        rand[i * 3 + 0] = Math.random() * Math.PI * 2.0;
+        rand[i * 3 + 1] = 0.55 + Math.random() * 1.15;
+        rand[i * 3 + 2] = 0.6 + Math.random() * 0.9;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 3));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { ...sharedUniforms },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: /* glsl */ `
+          attribute vec3 aRand;
+          uniform float uTime;
+          uniform float uStorm;
+          uniform float uResolutionY;
+          uniform vec2 uResolution;
+
+          varying float vAlpha;
+          varying float vPhase;
+          varying vec3 vWorldPos;
+
+          void main() {
+            float drift = uTime * (1.1 + uStorm * 2.4) * aRand.z;
+            vec3 p = position;
+            p.x = mod(p.x + drift * 0.72 + 55.0, 110.0) - 55.0;
+            p.z = mod(p.z + drift * 0.95 + 55.0, 110.0) - 55.0;
+            p.y += sin(uTime * 0.7 + aRand.x) * 0.85;
+
+            vWorldPos = p;
+            vPhase = aRand.x;
+
+            vec4 mv = viewMatrix * vec4(p, 1.0);
+            float dist = length(mv.xyz);
+            vAlpha = smoothstep(4.5, 16.0, dist) * (1.0 - smoothstep(32.0, 62.0, dist));
+            vAlpha *= smoothstep(0.6, 2.8, p.y);
+
+            gl_Position = projectionMatrix * mv;
+            float baseSize = (24.0 + uStorm * 12.0) * aRand.y * (uResolution.y / 900.0);
+            gl_PointSize = clamp(baseSize / max(-mv.z, 1.0), 1.5, 12.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          ${COMMON_GLSL}
+          varying float vAlpha;
+          varying float vPhase;
+          varying vec3 vWorldPos;
+
+          void main() {
+            vec2 c = gl_PointCoord - 0.5;
+            float r2 = dot(c, c);
+            if (r2 > 0.25) discard;
+
+            float soft = exp(-r2 * 18.0);
+            float pulse = 0.55 + 0.45 * sin(uTime * 1.4 + vPhase);
+
+            vec3 V = normalize(vWorldPos - cameraPosition);
+            float sunGlare = pow(max(dot(V, uSunDir), 0.0), 3.0) * smoothstep(-0.05, 0.08, uSunElev);
+
+            // Warm sunlit backlit sea-spray by day/dusk -> faint sapphire mist sparks at night
+            vec3 daySpray = mix(vec3(0.55, 0.68, 0.82), vec3(1.0, 0.74, 0.42), uSunsetFactor) * (0.22 + 0.78 * sunGlare);
+            vec3 nightBio = vec3(0.18, 0.76, 1.0) * (0.28 + 0.55 * pulse);
+            vec3 col = mix(daySpray, nightBio, uNightFactor);
+
+            float opacity = soft * vAlpha * pulse * (0.14 + uSunsetFactor * 0.14 + uNightFactor * 0.12 + uStorm * 0.10);
+            gl_FragColor = vec4(col * opacity, 1.0);
+          }
+        `,
+      });
+
+      const pts = new THREE.Points(geo, mat);
+      pts.frustumCulled = false;
+      pts.renderOrder = 8;
+      return pts;
+    }
+
+    scene.add(createSeaMistMotes(isMobile ? 140 : 250));
+
+    // =========================================================================
+    // 10. CPU WAVE SAMPLER FOR AUTHENTIC FLOATING CAMERA HEAVE
+    // =========================================================================
+    function sampleWaveHeight(x, z, t, seaScale) {
+      let y = 0;
+      for (let i = 0; i < WAVES.length; i++) {
+        const w = WAVES[i];
+        const theta = w.k * (w.dx * x + w.dz * z) - w.omega * t + w.phase;
+        y += w.amp * seaScale * Math.cos(theta);
+      }
+      return y;
+    }
+
+    // =========================================================================
+    // 11. CELESTIAL EPHEMERIS & ATMOSPHERIC STATE COMPUTATION
+    // =========================================================================
+    const phaseLabelEl = document.getElementById('phase-label');
+    const phaseDotEl = document.getElementById('phase-dot');
+    const timeSliderEl = document.getElementById('time-slider');
+    const lightPresetBtns = Array.from(document.querySelectorAll('#light-presets .pill-btn'));
+
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+    function smoothstepJS(e0, e1, x) {
+      const t = clamp01((x - e0) / (e1 - e0));
+      return t * t * (3 - 2 * t);
+    }
+
+    let lastPhaseText = '';
+
+    function updateAtmosphere(t) {
+      const angle = t * Math.PI * 2.0;
+
+      // Sun smoothly arcs from midnight (-30 deg) -> dawn -> noon (+41 deg) -> golden dusk -> night
+      const sunElev = -Math.cos(angle) * 0.62 + 0.10;
+      const sunAz = 0.11 - Math.sin(angle) * 0.21;
+      const cosE = Math.cos(sunElev);
+      sharedUniforms.uSunDir.value.set(
+        Math.sin(sunAz) * cosE,
+        Math.sin(sunElev),
+        -Math.cos(sunAz) * cosE
+      ).normalize();
+      sharedUniforms.uSunElev.value = sunElev;
+
+      // Moon rises gracefully across twilight and shines cleanly over the midnight swells
+      const moonElev = Math.cos(angle) * 0.42 + 0.04;
+      const moonAz = 0.22 + Math.sin(angle) * 0.18;
+      const cosM = Math.cos(moonElev);
+      sharedUniforms.uMoonDir.value.set(
+        Math.sin(moonAz) * cosM,
+        Math.sin(moonElev),
+        -Math.cos(moonAz) * cosM
+      ).normalize();
+
+      // Smooth diurnal blend factors
+      const dayFactor = smoothstepJS(-0.07, 0.24, sunElev);
+      const sunsetFactor = Math.exp(-Math.pow((sunElev - 0.032) / 0.135, 2.0));
+      const twilightFactor = Math.exp(-Math.pow((sunElev + 0.075) / 0.095, 2.0));
+      const nightFactor = 1.0 - smoothstepJS(-0.16, 0.04, sunElev);
+
+      sharedUniforms.uDayFactor.value = dayFactor;
+      sharedUniforms.uSunsetFactor.value = sunsetFactor;
+      sharedUniforms.uTwilightFactor.value = twilightFactor;
+      sharedUniforms.uNightFactor.value = nightFactor;
+
+      // Sun HDR color warms naturally through low-altitude Rayleigh extinction
+      const lowSun = clamp01(1.0 - smoothstepJS(-0.03, 0.28, sunElev));
+      sharedUniforms.uSunColor.value.set(
+        1.0 + lowSun * 0.45,
+        0.95 - lowSun * 0.42,
+        0.88 - lowSun * 0.66
+      );
+
+      // Lighthouse beacon automatically awakens in twilight, night, or stormy coastal mist
+      const duskWake = 1.0 - smoothstepJS(-0.05, 0.14, sunElev);
+      sharedUniforms.uBeaconStrength.value = clamp01(0.06 + duskWake * 0.94 + state.storm * 0.36);
+
+      // Update poetic editorial phase label & dot color
+      let label = 'Open Day';
+      let dotColor = '#9bd0f5';
+      if (nightFactor > 0.68) {
+        label = 'Bioluminescent Night';
+        dotColor = '#4cd6ff';
+      } else if (sunElev < -0.025) {
+        label = t < 0.5 ? 'Pre-Dawn Twilight' : 'Blue Hour';
+        dotColor = '#8c7be8';
+      } else if (sunElev < 0.145) {
+        label = t < 0.5 ? 'First Light' : 'Golden Dusk';
+        dotColor = '#f2ae62';
+      } else if (sunElev < 0.36) {
+        label = t < 0.5 ? 'Silver Morning' : 'Late Afternoon';
+        dotColor = '#f4dcb0';
+      }
+
+      if (label !== lastPhaseText) {
+        lastPhaseText = label;
+        phaseLabelEl.textContent = label;
+        phaseDotEl.style.background = dotColor;
+        phaseDotEl.style.boxShadow = `0 0 10px ${dotColor}`;
+      }
+    }
+
+    // =========================================================================
+    // 12. REAL-TIME PROCEDURAL STEREO OCEAN SOUNDSCAPE (PURE WEB AUDIO API)
+    // =========================================================================
+    class OceanSoundscape {
+      constructor() {
+        this.ctx = null;
+        this.active = false;
+        this.masterGain = null;
+        this.surfFilter = null;
+        this.surfGain = null;
+        this.foamGain = null;
+        this.droneGain = null;
+      }
+
+      init() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        this.ctx = ctx;
+
+        const master = ctx.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ctx.destination);
+        this.masterGain = master;
+
+        // Generate seamless 4-second stereo brown & pink noise buffers
+        const len = ctx.sampleRate * 4;
+        const brownBuf = ctx.createBuffer(2, len, ctx.sampleRate);
+        const pinkBuf = ctx.createBuffer(2, len, ctx.sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const bData = brownBuf.getChannelData(ch);
+          const pData = pinkBuf.getChannelData(ch);
+          let lastOut = 0;
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            // Smooth brownian surf spectrum
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            bData[i] = lastOut * 3.1;
+
+            // Paul Kellet pink noise approximation for airy sea foam & breeze
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+            b6 = white * 0.115926;
+          }
+          // Crossfade buffer endpoints cleanly so loops have zero clicks
+          const fade = Math.floor(ctx.sampleRate * 0.18);
+          for (let i = 0; i < fade; i++) {
+            const w = i / fade;
+            bData[i] = bData[i] * w + bData[len - fade + i] * (1 - w);
+            pData[i] = pData[i] * w + pData[len - fade + i] * (1 - w);
+          }
+        }
+
+        // Layer 1: Deep Rolling Ocean Swells
+        const surfSrc = ctx.createBufferSource();
+        surfSrc.buffer = brownBuf;
+        surfSrc.loop = true;
+
+        const surfFilter = ctx.createBiquadFilter();
+        surfFilter.type = 'lowpass';
+        surfFilter.frequency.value = 240;
+        surfFilter.Q.value = 0.7;
+
+        const surfGain = ctx.createGain();
+        surfGain.gain.value = 0.52;
+
+        surfSrc.connect(surfFilter);
+        surfFilter.connect(surfGain);
+        surfGain.connect(master);
+        surfSrc.start();
+        this.surfFilter = surfFilter;
+        this.surfGain = surfGain;
+
+        // Layer 2: Soft Retreating Foam Wash & Salt Breeze
+        const foamSrc = ctx.createBufferSource();
+        foamSrc.buffer = pinkBuf;
+        foamSrc.loop = true;
+
+        const foamFilter = ctx.createBiquadFilter();
+        foamFilter.type = 'bandpass';
+        foamFilter.frequency.value = 880;
+        foamFilter.Q.value = 0.65;
+
+        const foamGain = ctx.createGain();
+        foamGain.gain.value = 0.14;
+
+        foamSrc.connect(foamFilter);
+        foamFilter.connect(foamGain);
+        foamGain.connect(master);
+        foamSrc.start();
+        this.foamGain = foamGain;
+
+        // Layer 3: Ultra-quiet meditative open-fifth warm harmonic breath (D2 + A2 + E3)
+        const droneFilter = ctx.createBiquadFilter();
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.value = 260;
+
+        const droneGain = ctx.createGain();
+        droneGain.gain.value = 0.022;
+        droneFilter.connect(droneGain);
+        droneGain.connect(master);
+
+        [73.42, 110.0, 164.81].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.value = idx === 0 ? 0.55 : idx === 1 ? 0.30 : 0.15;
+          osc.connect(g);
+          g.connect(droneFilter);
+          osc.start();
+        });
+        this.droneGain = droneGain;
+      }
+
+      toggle() {
+        if (!this.ctx) this.init();
+        if (!this.ctx) return false;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        this.active = !this.active;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+        this.masterGain.gain.linearRampToValueAtTime(this.active ? 0.55 : 0.0001, now + 0.9);
+        return this.active;
+      }
+
+      update(elapsed, seaScale, storm) {
+        if (!this.active || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Organic dual-swell acoustic breathing synchronized with sea rhythm
+        const swellA = 0.5 + 0.5 * Math.sin(elapsed * 0.68);
+        const swellB = 0.5 + 0.5 * Math.sin(elapsed * 0.43 + 1.9);
+        const wash = 0.5 + 0.5 * Math.sin(elapsed * 0.68 - 1.15);
+
+        const intensity = 0.65 + 0.42 * seaScale + 0.35 * storm;
+        const targetFreq = (155 + swellA * 210 + swellB * 90) * (0.85 + storm * 0.45);
+        this.surfFilter.frequency.setTargetAtTime(targetFreq, now, 0.15);
+        this.surfGain.gain.setTargetAtTime((0.36 + swellA * 0.24) * intensity, now, 0.15);
+        this.foamGain.gain.setTargetAtTime((0.06 + wash * 0.12) * intensity, now, 0.15);
+        this.droneGain.gain.setTargetAtTime(0.019 + 0.008 * Math.sin(elapsed * 0.18), now, 0.25);
+      }
+    }
+
+    const soundscape = new OceanSoundscape();
+
+    // =========================================================================
+    // 13. INTERACTIVE WATER RIPPLES, CAMERA LOOK, PINCH-ZOOM & UI WIRING
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const seaPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hitPoint = new THREE.Vector3();
+
+    function spawnRippleAtScreen(clientX, clientY, strength = 1.0) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      if (raycaster.ray.direction.y < -0.015) {
+        if (raycaster.ray.intersectPlane(seaPlane, hitPoint)) {
+          const dist = hitPoint.length();
+          if (dist > 2.2 && dist < 175.0) {
+            state.ripples[state.rippleCursor].set(
+              hitPoint.x,
+              hitPoint.z,
+              sharedUniforms.uTime.value,
+              strength
+            );
+            state.rippleCursor = (state.rippleCursor + 1) % state.ripples.length;
+          }
+        }
+      }
+    }
+
+    // Wake HUD gracefully on movement & auto-quiet for clean ambient viewing
+    const hudEl = document.getElementById('hud');
+    const zenRestoreEl = document.getElementById('zen-restore');
+    let hoveringDock = false;
+
+    function wakeHud() {
+      state.lastInteraction = performance.now();
+      hudEl.classList.remove('quiet');
+    }
+
+    const dockEl = document.getElementById('control-dock');
+    dockEl.addEventListener('pointerenter', () => { hoveringDock = true; wakeHud(); });
+    dockEl.addEventListener('pointerleave', () => { hoveringDock = false; state.lastInteraction = performance.now(); });
+
+    // Multi-touch + mouse drag-to-look, pinch-to-zoom & tap-to-ripple
+    const activePointers = new Map();
+    let isDragging = false;
+    let dragMoved = 0;
+    let lastX = 0, lastY = 0;
+    let lastPinchDist = 0;
+    let lastTapTime = 0;
+
+    const canvasEl = renderer.domElement;
+
+    canvasEl.addEventListener('pointerdown', (e) => {
+      wakeHud();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      canvasEl.setPointerCapture(e.pointerId);
+
+      if (activePointers.size === 1) {
+        isDragging = true;
+        dragMoved = 0;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        container.classList.add('dragging');
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    canvasEl.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      state.mouseParallaxX = nx;
+      state.mouseParallaxY = ny;
+
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist > 0) {
+            state.targetFov = Math.max(32, Math.min(64, state.targetFov - (d - lastPinchDist) * 0.08));
+          }
+          lastPinchDist = d;
+          dragMoved = 99;
+          return;
+        }
+
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          dragMoved += Math.hypot(dx, dy);
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          const sens = isMobile ? 0.0036 : 0.0026;
+          state.targetYaw += dx * sens;
+          state.targetPitch = Math.max(-0.20, Math.min(0.68, state.targetPitch + dy * sens));
+          return;
+        }
+      }
+
+      // Gentle desktop hover glides softly across the water creating subtle ripples
+      wakeHud();
+      const now = performance.now();
+      if (!isMobile && now - state.lastHoverRipple > 165) {
+        state.lastHoverRipple = now;
+        spawnRippleAtScreen(e.clientX, e.clientY, 0.62);
+      }
+    });
+
+    function onPointerEnd(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = 0;
+
+      if (activePointers.size === 0) {
+        if (isDragging && dragMoved < 7) {
+          // Clean tap/click -> drop a rich liquid ripple ring + bioluminescent bloom
+          spawnRippleAtScreen(e.clientX, e.clientY, 1.25);
+
+          // Double-tap resets gently toward the signature horizon composition
+          const now = performance.now();
+          if (now - lastTapTime < 310) {
+            state.targetYaw = -0.04;
+            state.targetPitch = 0.048;
+            state.targetFov = isMobile ? 52 : 45;
+          }
+          lastTapTime = now;
+        }
+        isDragging = false;
+        container.classList.remove('dragging');
+      }
+    }
+
+    canvasEl.addEventListener('pointerup', onPointerEnd);
+    canvasEl.addEventListener('pointercancel', onPointerEnd);
+
+    canvasEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      wakeHud();
+      state.targetFov = Math.max(32, Math.min(64, state.targetFov + e.deltaY * 0.022));
+    }, { passive: false });
+
+    // Light Presets & Time Scrubber
+    function selectLightPreset(timeVal, activeBtn) {
+      wakeHud();
+      state.targetTimeOfDay = timeVal;
+      lightPresetBtns.forEach(b => b.classList.toggle('active', b === activeBtn));
+    }
+
+    lightPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectLightPreset(parseFloat(btn.dataset.time), btn);
+      });
+    });
+
+    let scrubbingTime = false;
+    timeSliderEl.addEventListener('input', () => {
+      wakeHud();
+      scrubbingTime = true;
+      const v = parseFloat(timeSliderEl.value);
+      state.timeOfDay = v;
+      state.targetTimeOfDay = v;
+      lightPresetBtns.forEach(b => b.classList.remove('active'));
+    });
+    timeSliderEl.addEventListener('change', () => { scrubbingTime = false; });
+
+    // Drift Toggle
+    const driftBtn = document.getElementById('btn-drift');
+    function toggleDrift() {
+      wakeHud();
+      state.drifting = !state.drifting;
+      driftBtn.classList.toggle('active', state.drifting);
+    }
+    driftBtn.addEventListener('click', toggleDrift);
+
+    // Sea State Presets
+    const seaBtns = Array.from(document.querySelectorAll('#sea-presets .pill-btn'));
+    seaBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        wakeHud();
+        state.seaIndex = parseInt(btn.dataset.sea, 10);
+        seaBtns.forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Audio Toggle
+    const audioBtn = document.getElementById('btn-audio');
+    audioBtn.addEventListener('click', () => {
+      wakeHud();
+      const on = soundscape.toggle();
+      audioBtn.classList.toggle('active', on);
+    });
+
+    // Pure Zen Horizon Toggle
+    const zenBtn = document.getElementById('btn-zen');
+    function setZen(on) {
+      state.zenMode = on;
+      hudEl.classList.toggle('zen', on);
+      zenRestoreEl.classList.toggle('visible', on);
+      if (!on) wakeHud();
+    }
+    zenBtn.addEventListener('click', () => setZen(true));
+    zenRestoreEl.addEventListener('click', () => setZen(false));
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); toggleDrift(); }
+      else if (e.key === 'm' || e.key === 'M') { const on = soundscape.toggle(); audioBtn.classList.toggle('active', on); }
+      else if (e.key === 'h' || e.key === 'H') { setZen(!state.zenMode); }
+      else if (e.key >= '1' && e.key <= '5') {
+        const btn = lightPresetBtns[parseInt(e.key, 10) - 1];
+        if (btn) btn.click();
+      }
+    });
+
+    // Resize & orientation handler
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(state.currentDpr);
+      renderer.setSize(w, h);
+      sharedUniforms.uResolution.value.set(w * state.currentDpr, h * state.currentDpr);
+    }
+    window.addEventListener('resize', onResize);
+
+    // =========================================================================
+    // 14. MAIN ANIMATION LOOP WITH ADAPTIVE 60FPS MOBILE PERFORMANCE GOVERNOR
+    // =========================================================================
+    let lastNow = performance.now();
+    let elapsed = 0;
+
+    // Fade in smoothly after initial frame setup
+    updateAtmosphere(state.timeOfDay);
+    requestAnimationFrame(() => container.classList.add('ready'));
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const rawDtMs = now - lastNow;
+      lastNow = now;
+      const dt = Math.min(rawDtMs * 0.001, 0.05);
+      elapsed += dt;
+
+      // 1. Adaptive 60fps Phone Performance Governor (silently holds smooth 60fps on every GPU)
+      if (rawDtMs > 2 && rawDtMs < 120) {
+        state.avgFrameMs = state.avgFrameMs * 0.92 + rawDtMs * 0.08;
+      }
+      if (now - state.lastGovCheck > 1600) {
+        state.lastGovCheck = now;
+        let changed = false;
+        if (state.avgFrameMs > 19.2) {
+          if (state.currentDpr > 0.80) {
+            state.currentDpr = Math.max(0.78, state.currentDpr - 0.14);
+            changed = true;
+          }
+          if (state.quality > 0.65) {
+            state.quality = Math.max(0.62, state.quality - 0.12);
+          }
+        } else if (state.avgFrameMs < 14.2) {
+          if (state.currentDpr < state.maxDpr - 0.05) {
+            state.currentDpr = Math.min(state.maxDpr, state.currentDpr + 0.08);
+            changed = true;
+          }
+          if (state.quality < (isMobile ? 0.9 : 1.0)) {
+            state.quality = Math.min(isMobile ? 0.9 : 1.0, state.quality + 0.06);
+          }
+        }
+        sharedUniforms.uQuality.value = state.quality;
+        if (changed) {
+          renderer.setPixelRatio(state.currentDpr);
+          sharedUniforms.uResolution.value.set(
+            window.innerWidth * state.currentDpr,
+            window.innerHeight * state.currentDpr
+          );
+        }
+      }
+
+      // 2. Smooth Diurnal Time Drift (one serene poetic full cycle ≈ 8.5 minutes)
+      if (state.drifting && !scrubbingTime) {
+        const driftStep = dt * 0.00195;
+        state.targetTimeOfDay = (state.targetTimeOfDay + driftStep) % 1.0;
+        state.timeOfDay = (state.timeOfDay + driftStep) % 1.0;
+      }
+
+      // Shortest circular interpolation toward clicked preset
+      let diffT = state.targetTimeOfDay - state.timeOfDay;
+      if (diffT > 0.5) diffT -= 1.0;
+      if (diffT < -0.5) diffT += 1.0;
+      state.timeOfDay = (state.timeOfDay + diffT * Math.min(1.0, dt * 2.6) + 1.0) % 1.0;
+
+      if (!scrubbingTime) {
+        timeSliderEl.value = state.timeOfDay.toFixed(4);
+      }
+
+      // 3. Smooth Sea State Interpolation
+      const targetSea = SEA_STATES[state.seaIndex];
+      const seaLerp = Math.min(1.0, dt * 1.45);
+      state.seaScale += (targetSea.seaScale - state.seaScale) * seaLerp;
+      state.storm += (targetSea.storm - state.storm) * seaLerp;
+      state.cloudCover += (targetSea.cloudCover - state.cloudCover) * seaLerp;
+
+      sharedUniforms.uTime.value = elapsed;
+      sharedUniforms.uSeaScale.value = state.seaScale;
+      sharedUniforms.uStorm.value = state.storm;
+      sharedUniforms.uCloudCover.value = state.cloudCover;
+
+      updateAtmosphere(state.timeOfDay);
+
+      // 4. Slow Hypnotic Lighthouse Fresnel Rotation (~28s per full coastal sweep)
+      state.beaconAngle = (state.beaconAngle + dt * 0.22) % (Math.PI * 2.0);
+      sharedUniforms.uBeaconAngle.value = state.beaconAngle;
+      beamMesh.rotation.y = state.beaconAngle;
+
+      // 5. Living Oceanic Camera Motion (silky spring inertia + genuine floating swell heave)
+      const camLerp = Math.min(1.0, dt * 5.2);
+      state.yaw += (state.targetYaw - state.yaw) * camLerp;
+      state.pitch += (state.targetPitch - state.pitch) * camLerp;
+
+      if (Math.abs(state.targetFov - state.fov) > 0.01) {
+        state.fov += (state.targetFov - state.fov) * Math.min(1.0, dt * 6.0);
+        camera.fov = state.fov;
+        camera.updateProjectionMatrix();
+      }
+
+      // Gentle authentic floating height riding safely above the swells
+      const localWave = sampleWaveHeight(0, 0, elapsed, state.seaScale);
+      const floatY = 4.2 + localWave * 0.42 + Math.sin(elapsed * 0.55) * 0.14;
+      const swayX = Math.sin(elapsed * 0.31) * 0.32;
+      const swayZ = Math.cos(elapsed * 0.24) * 0.28;
+      camera.position.set(swayX, Math.max(floatY, 2.5), swayZ);
+
+      // Subtle living roll & desktop parallax breath
+      const pX = isMobile ? 0 : state.mouseParallaxX * -0.024;
+      const pY = isMobile ? 0 : state.mouseParallaxY * -0.015;
+      const roll = Math.sin(elapsed * 0.48 + 0.6) * 0.0085 * (0.45 + 0.55 * state.seaScale);
+
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = state.yaw + pX;
+      camera.rotation.x = state.pitch + pY + Math.sin(elapsed * 0.62) * 0.004 * state.seaScale;
+      camera.rotation.z = roll;
+
+      // Keep sky dome anchored at infinite distance around camera
+      skyMesh.position.copy(camera.position);
+
+      // 6. Update Ambient Stereo Ocean Soundscape
+      soundscape.update(elapsed, state.seaScale, state.storm);
+
+      // 7. Auto-quiet HUD after 5.5s of stillness for an uncluttered living tab
+      if (!state.zenMode && !hoveringDock && !isDragging && !scrubbingTime) {
+        if (now - state.lastInteraction > 5500) {
+          hudEl.classList.add('quiet');
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

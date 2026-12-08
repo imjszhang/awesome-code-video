@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Hour Macro — Honeybee &amp; Coneflower</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0a06;
+    --glass: rgba(18, 12, 8, 0.58);
+    --glass-hi: rgba(34, 23, 14, 0.76);
+    --border: rgba(255, 214, 150, 0.16);
+    --border-hi: rgba(255, 206, 128, 0.42);
+    --ink: rgba(255, 246, 232, 0.92);
+    --muted: rgba(242, 216, 182, 0.58);
+    --gold: #f5b958;
+    --gold-soft: rgba(245, 185, 88, 0.22);
+    --rose: #e379a6;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#gl {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; cursor: grab; touch-action: none;
+  }
+  canvas#gl.dragging { cursor: grabbing; }
+
+  .hud-top {
+    position: fixed; top: 18px; left: 20px; right: 20px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; z-index: 10;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .lens-badge {
+    background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 13px; display: flex; flex-direction: column; gap: 3px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.32);
+  }
+  .lens-title {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 7px;
+  }
+  .rec-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+    box-shadow: 0 0 8px var(--gold); transition: opacity 0.25s;
+  }
+  .rec-dot.paused { opacity: 0.28; box-shadow: none; }
+  .lens-meta {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+    color: var(--muted); display: flex; gap: 10px;
+  }
+  .lens-meta b { color: var(--gold); font-weight: 500; }
+
+  .hint-pill {
+    background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; font-size: 10.5px; color: var(--muted); letter-spacing: 0.03em;
+  }
+
+  .focus-toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.92);
+    pointer-events: none; z-index: 9; opacity: 0;
+    border: 1px solid rgba(255, 214, 140, 0.55); border-radius: 50%;
+    width: 58px; height: 58px; transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 0 22px rgba(245, 185, 88, 0.25), inset 0 0 12px rgba(245, 185, 88, 0.12);
+  }
+  .focus-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .dock {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    width: min(880px, calc(100vw - 24px));
+    background: var(--glass); backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px 14px 11px; z-index: 10;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 196, 0.08);
+    display: flex; flex-direction: column; gap: 9px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .hud-hidden .hud-top { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+  .hud-hidden .dock { opacity: 0; transform: translate(-50%, 18px); pointer-events: none; }
+
+  .restore-btn {
+    position: fixed; right: 18px; bottom: 18px; z-index: 11;
+    background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); color: var(--ink);
+    border-radius: 999px; padding: 7px 13px; font-size: 11px; letter-spacing: 0.06em;
+    cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.25s, border-color 0.2s;
+  }
+  .restore-btn:hover { border-color: var(--border-hi); color: var(--gold); }
+  .hud-hidden .restore-btn { opacity: 1; pointer-events: auto; }
+
+  .scrub-row { display: flex; align-items: center; gap: 10px; }
+  .scrub-wrap { position: relative; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .phase-labels {
+    display: flex; justify-content: space-between; padding: 0 2px;
+    font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: rgba(242, 216, 182, 0.42); font-family: var(--mono);
+  }
+  .phase-labels span.on { color: var(--gold); }
+  .timecode {
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+    min-width: 72px; text-align: right; letter-spacing: 0.04em;
+  }
+
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px 12px;
+  }
+  .group { display: flex; align-items: center; gap: 5px; }
+  .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+  .lbl {
+    font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-right: 2px; font-family: var(--mono);
+  }
+
+  button.btn {
+    appearance: none; background: rgba(255, 232, 198, 0.06);
+    border: 1px solid var(--border); color: var(--ink);
+    border-radius: 8px; height: 28px; padding: 0 9px;
+    font-family: var(--sans); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.02em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+  }
+  button.btn:hover { background: rgba(255, 216, 156, 0.13); border-color: var(--border-hi); }
+  button.btn.active {
+    background: var(--gold-soft); border-color: rgba(245, 185, 88, 0.65); color: #ffe5b4;
+  }
+  button.btn.icon { width: 30px; padding: 0; }
+  button.btn svg { width: 13px; height: 13px; fill: currentColor; display: block; }
+
+  .seg {
+    display: inline-flex; background: rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    appearance: none; background: transparent; border: none; color: var(--muted);
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    height: 22px; padding: 0 7px; border-radius: 6px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.active { background: var(--gold-soft); color: #ffe4ad; }
+
+  .slider-box { display: flex; align-items: center; gap: 6px; }
+  .slider-val {
+    font-family: var(--mono); font-size: 10px; color: var(--gold);
+    min-width: 34px; text-align: right;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; background: transparent;
+    cursor: pointer; height: 16px;
+  }
+  input[type="range"].wide { width: 100%; }
+  input[type="range"].mini { width: 78px; }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 99px;
+    background: rgba(255, 224, 178, 0.2);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
+    background: #ffd78d; border: 1.5px solid #2b1a0c; margin-top: -4px;
+    box-shadow: 0 0 8px rgba(245, 185, 88, 0.55);
+    transition: transform 0.12s;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.18); }
+  input[type="range"]::-moz-range-track {
+    height: 3px; border-radius: 99px; background: rgba(255, 224, 178, 0.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #ffd78d; border: 1.5px solid #2b1a0c;
+    box-shadow: 0 0 8px rgba(245, 185, 88, 0.55);
+  }
+
+  #fallback {
+    display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 25%, #3a2310, #120b06);
+    padding: 24px; text-align: center; color: var(--ink);
+  }
+  #fallback p { max-width: 420px; line-height: 1.5; color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .hint-pill { display: none; }
+    .sep { display: none; }
+    .dock { padding: 9px 11px; bottom: 10px; }
+    input[type="range"].mini { width: 64px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="focus-toast" id="focusToast"></div>
+
+<div class="hud-top">
+  <div class="lens-badge">
+    <div class="lens-title"><span class="rec-dot" id="recDot"></span>Golden Hour Macro</div>
+    <div class="lens-meta">
+      <span>100mm <b id="hudFstop">f/2.4</b></span>
+      <span>FOCUS <b id="hudFocus">0.40m</b></span>
+      <span id="hudPhase">APPROACH</span>
+    </div>
+  </div>
+  <div class="hint-pill">Drag to orbit · Scroll to dolly · Space play · H HUD</div>
+</div>
+
+<div class="dock" id="dock">
+  <div class="scrub-row">
+    <div class="scrub-wrap">
+      <div class="phase-labels" id="phaseLabels">
+        <span data-p="0">Approach</span>
+        <span data-p="1">Hover</span>
+        <span data-p="2">Touchdown</span>
+        <span data-p="3">Forage</span>
+        <span data-p="4">Liftoff</span>
+      </div>
+      <input type="range" id="scrub" class="wide" min="0" max="14" step="0.01" value="1.65" aria-label="Timeline">
+    </div>
+    <div class="timecode" id="timecode">01.7 / 14.0s</div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="group">
+      <button class="btn icon active" id="playBtn" title="Play / Pause (Space)" aria-label="Play or Pause">
+        <svg id="playIcon" viewBox="0 0 16 16"><rect x="3" y="2.5" width="3.5" height="11" rx="0.8"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="0.8"/></svg>
+      </button>
+      <button class="btn active" id="loopBtn" title="Toggle Loop (L)">Loop</button>
+      <div class="seg" id="speedSeg" title="Playback Speed (S)">
+        <button data-spd="1" class="active">1×</button>
+        <button data-spd="0.4">0.4×</button>
+        <button data-spd="0.15">0.15×</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="group">
+      <span class="lbl">Focus</span>
+      <div class="seg" id="focusSeg">
+        <button data-mode="auto" class="active">Auto</button>
+        <button data-mode="bee">Bee</button>
+        <button data-mode="flower">Flower</button>
+        <button data-mode="manual">Manual</button>
+      </div>
+      <div class="slider-box" title="Manual Rack Focus">
+        <input type="range" id="focusSlider" class="mini" min="2.2" max="7.4" step="0.01" value="4.25" aria-label="Focus distance">
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="group">
+      <span class="lbl">Bokeh</span>
+      <div class="slider-box" title="Aperture f-stop">
+        <input type="range" id="apSlider" class="mini" min="0.22" max="1.28" step="0.01" value="0.84" aria-label="Aperture bokeh">
+        <span class="slider-val" id="apVal">f/2.4</span>
+      </div>
+      <button class="btn icon" id="resetBtn" title="Reset Camera (R)" aria-label="Reset camera">
+        <svg viewBox="0 0 16 16"><path d="M8 2.5A5.5 5.5 0 1 0 13.3 9.5h-1.6A4 4 0 1 1 8 4v2.1L11.5 3.3 8 .5v2z"/></svg>
+      </button>
+      <button class="btn icon" id="hideBtn" title="Hide Controls (H)" aria-label="Hide controls">
+        <svg viewBox="0 0 16 16"><path d="M8 3.5C4.2 3.5 1.4 6.6.8 8c.6 1.4 3.4 4.5 7.2 4.5s6.6-3.1 7.2-4.5C14.6 6.6 11.8 3.5 8 3.5zm0 7.2A2.7 2.7 0 1 1 8 5.3a2.7 2.7 0 0 1 0 5.4zm0-4.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<button class="restore-btn" id="showBtn">Show HUD (H)</button>
+
+<div id="fallback">
+  <div>
+    <h2>WebGL2 Unavailable</h2>
+    <p>This standalone golden-hour macro scene uses raw WebGL2 shaders and post-processing. Please open it in a modern browser with WebGL2 enabled.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', {
+  alpha: false, antialias: false, depth: false, stencil: false,
+  powerPreference: 'high-performance', preserveDrawingBuffer: false
+});
+if (!gl) {
+  document.getElementById('fallback').style.display = 'flex';
+  return;
+}
+
+const LOOP = 14.0;
+const TAU = Math.PI * 2;
+const GA = Math.PI * (3 - Math.sqrt(5));
+const CONE_R = 0.54;
+const CONE_H = 0.46;
+const SUN_DIR = norm3([-0.55, 0.31, -0.77]);
+
+// ─── Utilities & Math ──────────────────────────────────────────────────────
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smStep5 = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
+
+function add3(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function mul3(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function len3(a) { return Math.hypot(a[0], a[1], a[2]); }
+function cross3(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+function norm3(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+function hermite3(p0, v0, p1, v1, t) {
+  const t2 = t * t, t3 = t2 * t;
+  const h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t;
+  const h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
+  return [
+    h00 * p0[0] + h10 * v0[0] + h01 * p1[0] + h11 * v1[0],
+    h00 * p0[1] + h10 * v0[1] + h01 * p1[1] + h11 * v1[1],
+    h00 * p0[2] + h10 * v0[2] + h01 * p1[2] + h11 * v1[2]
+  ];
+}
+
+function m4() {
+  const m = new Float32Array(16);
+  m[0] = m[5] = m[10] = m[15] = 1;
+  return m;
+}
+function m4Mul(a, b, out = new Float32Array(16)) {
+  const r = (out === a || out === b) ? new Float32Array(16) : out;
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    r[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+    r[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+    r[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    r[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  if (r !== out) out.set(r);
+  return out;
+}
+function m4T(x, y, z) { const m = m4(); m[12] = x; m[13] = y; m[14] = z; return m; }
+function m4S(x, y, z) { const m = m4(); m[0] = x; m[5] = y; m[10] = z; return m; }
+function m4RX(a) { const m = m4(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; }
+function m4RY(a) { const m = m4(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; }
+function m4RZ(a) { const m = m4(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; }
+function m4Frame(pos, fwd, upHint) {
+  const z = norm3(fwd);
+  const x = norm3(cross3(upHint, z));
+  const y = cross3(z, x);
+  const m = new Float32Array(16);
+  m[0] = x[0]; m[1] = x[1]; m[2] = x[2];
+  m[4] = y[0]; m[5] = y[1]; m[6] = y[2];
+  m[8] = z[0]; m[9] = z[1]; m[10] = z[2];
+  m[12] = pos[0]; m[13] = pos[1]; m[14] = pos[2]; m[15] = 1;
+  return m;
+}
+function m4Persp(fovY, aspect, near, far) {
+  const f = 1 / Math.tan(fovY * 0.5), nf = 1 / (near - far);
+  const m = new Float32Array(16);
+  m[0] = f / aspect; m[5] = f;
+  m[10] = (far + near) * nf; m[11] = -1;
+  m[14] = 2 * far * near * nf;
+  return m;
+}
+function m4LookAt(eye, target, up) {
+  const z = norm3(sub3(eye, target));
+  const x = norm3(cross3(up, z));
+  const y = cross3(z, x);
+  const m = new Float32Array(16);
+  m[0] = x[0]; m[4] = x[1]; m[8]  = x[2]; m[12] = -dot3(x, eye);
+  m[1] = y[0]; m[5] = y[1]; m[9]  = y[2]; m[13] = -dot3(y, eye);
+  m[2] = z[0]; m[6] = z[1]; m[10] = z[2]; m[14] = -dot3(z, eye);
+  m[15] = 1;
+  return m;
+}
+function m4XformPt(m, p) {
+  return [
+    m[0] * p[0] + m[4] * p[1] + m[8]  * p[2] + m[12],
+    m[1] * p[0] + m[5] * p[1] + m[9]  * p[2] + m[13],
+    m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]
+  ];
+}
+function m4XformDir(m, d) {
+  return [
+    m[0] * d[0] + m[4] * d[1] + m[8]  * d[2],
+    m[1] * d[0] + m[5] * d[1] + m[9]  * d[2],
+    m[2] * d[0] + m[6] * d[1] + m[10] * d[2]
+  ];
+}
+function m4InvRigid(m) {
+  const o = new Float32Array(16);
+  o[0] = m[0]; o[1] = m[4]; o[2]  = m[8];
+  o[4] = m[1]; o[5] = m[5]; o[6]  = m[9];
+  o[8] = m[2]; o[9] = m[6]; o[10] = m[10];
+  const tx = m[12], ty = m[13], tz = m[14];
+  o[12] = -(o[0] * tx + o[4] * ty + o[8]  * tz);
+  o[13] = -(o[1] * tx + o[5] * ty + o[9]  * tz);
+  o[14] = -(o[2] * tx + o[6] * ty + o[10] * tz);
+  o[15] = 1;
+  return o;
+}
+const _n3 = new Float32Array(9);
+function normMat3(m) {
+  const a00 = m[0], a01 = m[1], a02 = m[2];
+  const a10 = m[4], a11 = m[5], a12 = m[6];
+  const a20 = m[8], a21 = m[9], a22 = m[10];
+  const b01 = a22 * a11 - a12 * a21;
+  const b11 = -a22 * a10 + a12 * a20;
+  const b21 = a21 * a10 - a11 * a20;
+  let det = a00 * b01 + a01 * b11 + a02 * b21;
+  det = Math.abs(det) > 1e-8 ? 1 / det : 1;
+  _n3[0] = b01 * det; _n3[1] = b11 * det; _n3[2] = b21 * det;
+  _n3[3] = (-a22 * a01 + a02 * a21) * det;
+  _n3[4] = ( a22 * a00 - a02 * a20) * det;
+  _n3[5] = (-a21 * a00 + a01 * a20) * det;
+  _n3[6] = ( a12 * a01 - a02 * a11) * det;
+  _n3[7] = (-a12 * a00 + a02 * a10) * det;
+  _n3[8] = ( a11 * a00 - a01 * a10) * det;
+  return _n3;
+}
+function m4Segment(p0, p1, rad, flat = 1.0, pole = [0, 1, 0]) {
+  const d = sub3(p1, p0);
+  const L = Math.max(len3(d), 1e-4);
+  const y = mul3(d, 1 / L);
+  let ref = pole;
+  if (Math.abs(dot3(y, ref)) > 0.94) ref = [1, 0, 0];
+  const x = norm3(cross3(ref, y));
+  const z = cross3(x, y);
+  const m = new Float32Array(16);
+  m[0] = x[0] * rad;        m[1] = x[1] * rad;        m[2] = x[2] * rad;
+  m[4] = y[0] * L;          m[5] = y[1] * L;          m[6] = y[2] * L;
+  m[8] = z[0] * rad * flat; m[9] = z[1] * rad * flat; m[10] = z[2] * rad * flat;
+  m[12] = p0[0]; m[13] = p0[1]; m[14] = p0[2]; m[15] = 1;
+  return m;
+}
+function solveIK2(hip, target, L1, L2, pole) {
+  const d = sub3(target, hip);
+  const raw = len3(d) || 1e-4;
+  const dist = clamp(raw, Math.abs(L1 - L2) + 0.008, L1 + L2 - 0.004);
+  const dir = mul3(d, 1 / raw);
+  const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+  const along = L1 * cosA;
+  const h = L1 * Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  let p = sub3(pole, mul3(dir, dot3(pole, dir)));
+  if (len3(p) < 1e-4) p = cross3(dir, [0, 0, 1]);
+  p = norm3(p);
+  return add3(add3(hip, mul3(dir, along)), mul3(p, h));
+}
+
+// ─── Coneflower Dome Parametrization ───────────────────────────────────────
+function coneSample(t, theta, R = CONE_R, H = CONE_H) {
+  const tc = clamp(t, 0, 1);
+  const r = R * Math.sqrt(tc);
+  const y = H * (1 - Math.pow(tc, 1.34));
+  const ct = Math.cos(theta), st = Math.sin(theta);
+  const nr = 1.34 * H * Math.pow(Math.max(tc, 1e-5), 0.84);
+  const ny = 0.5 * R;
+  const nl = Math.hypot(nr, ny) || 1;
+  return {
+    pos: [r * ct, y, r * st],
+    norm: [(nr / nl) * ct, ny / nl, (nr / nl) * st],
+    r, y
+  };
+}
+function coneYAtXZ(x, z, extraH = 0.048) {
+  const r = Math.hypot(x, z);
+  const t = clamp((r / CONE_R) ** 2, 0, 1);
+  const th = Math.atan2(z, x);
+  const s = coneSample(t, th);
+  return add3(s.pos, mul3(s.norm, extraH));
+}
+
+// ─── WebGL2 Helpers ────────────────────────────────────────────────────────
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(s) || 'Shader compile error');
+  }
+  return s;
+}
+function makeProg(vs, fs) {
+  const p = gl.createProgram();
+  const sv = compile(gl.VERTEX_SHADER, vs);
+  const sf = compile(gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, sv);
+  gl.attachShader(p, sf);
+  gl.linkProgram(p);
+  gl.deleteShader(sv);
+  gl.deleteShader(sf);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+  }
+  const u = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(p, i);
+    if (info) u[info.name] = gl.getUniformLocation(p, info.name);
+  }
+  return { p, u };
+}
+
+const hasFloatFbo = !!gl.getExtension('EXT_color_buffer_float');
+let useHdrEnc = 0.0;
+
+function makeFbo(w, h, withDepth, tryFloat) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (tryFloat) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  } else {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  let rbo = null;
+  if (withDepth) {
+    rbo = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rbo);
+  }
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  if (!ok) {
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(tex);
+    if (rbo) gl.deleteRenderbuffer(rbo);
+    return null;
+  }
+  return { fbo, tex, rbo, w, h };
+}
+function freeFbo(o) {
+  if (!o) return;
+  gl.deleteFramebuffer(o.fbo);
+  gl.deleteTexture(o.tex);
+  if (o.rbo) gl.deleteRenderbuffer(o.rbo);
+}
+
+// ─── GLSL Common Snippets ──────────────────────────────────────────────────
+const GLSL_HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+uniform float uHdrEnc;
+vec3 packHDR(vec3 c) {
+  c = max(c, vec3(0.0));
+  return uHdrEnc > 0.5 ? c / (1.0 + c) : c;
+}
+vec3 unpackHDR(vec3 c) {
+  c = max(c, vec3(0.0));
+  return uHdrEnc > 0.5 ? c / max(1.0 - c, 0.035) : c;
+}
+float encDepth(float z) { return clamp((z - 1.1) / (z + 2.9), 0.0, 1.0); }
+float decDepth(float d) { return (1.1 + 2.9 * d) / max(1.0 - d, 0.015); }
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+`;
+
+const FSQ_VS = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  vUv = p * 0.5 + 0.5;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+// ─── Shaders ───────────────────────────────────────────────────────────────
+const skyProg = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform vec3 uCamRight, uCamUp, uCamFwd, uSunDir;
+uniform float uAspect, uTanHalfFov, uTime, uAperture;
+out vec4 frag;
+
+vec3 bokehLayer(vec2 p, float scale, float seed, float soft, vec3 colA, vec3 colB, vec2 screenOff) {
+  vec2 sp = p * scale;
+  vec2 id = floor(sp);
+  vec2 fv = fract(sp) - 0.5;
+  vec3 sum = vec3(0.0);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 cell = id + vec2(float(x), float(y));
+      float h1 = hash21(cell + seed);
+      if (h1 < 0.58) continue;
+      float h2 = hash21(cell + seed * 1.7 + 13.4);
+      float h3 = hash21(cell + seed * 2.3 + 71.1);
+      vec2 drift = vec2(sin(uTime * 0.4488 + h2 * 6.283), cos(uTime * 0.4488 + h3 * 6.283)) * 0.05;
+      vec2 d = fv - vec2(float(x), float(y)) - (vec2(h2, h3) - 0.5) * 0.68 - drift;
+      // Subtle cat's-eye optical squash near frame edges
+      vec2 ed = screenOff;
+      float el = length(ed);
+      if (el > 0.01) {
+        vec2 en = ed / el;
+        float par = dot(d, en);
+        d += en * par * (0.28 * el * el);
+      }
+      float rad = mix(0.16, 0.44, fract(h1 * 17.3)) * mix(0.62, 1.18, clamp(uAperture, 0.2, 1.3));
+      float r = length(d) / rad;
+      if (r < 1.25) {
+        float disc = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.7, r);
+        float rim = smoothstep(0.62, 0.96, r) * disc;
+        float bright = pow(fract(h1 * 31.7), 2.2) * (0.75 + 0.55 * rim);
+        float tw = 0.85 + 0.15 * sin(uTime * 0.8976 + h2 * 19.0);
+        sum += mix(colA, colB, h3) * disc * bright * tw;
+      }
+    }
+  }
+  return sum;
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalfFov) + uCamUp * (ndc.y * uTanHalfFov));
+  float y = rd.y;
+  float sunDot = max(dot(rd, uSunDir), 0.0);
+
+  // Sumptuous golden-hour meadow-sky gradient
+  vec3 deepMeadow = vec3(0.055, 0.048, 0.024);
+  vec3 midMeadow  = vec3(0.16, 0.125, 0.052);
+  vec3 warmHaze   = vec3(0.88, 0.48, 0.20);
+  vec3 peachSky   = vec3(0.95, 0.62, 0.30);
+  vec3 duskTop    = vec3(0.18, 0.22, 0.31);
+
+  float hill = -0.04 + 0.07 * sin(rd.x * 3.1 + 0.6) + 0.035 * sin(rd.x * 7.4 - 1.1);
+  vec3 sky = mix(warmHaze, peachSky, smoothstep(0.0, 0.24, y));
+  sky = mix(sky, duskTop, smoothstep(0.16, 0.68, y));
+  sky = mix(sky, vec3(0.32, 0.19, 0.22), smoothstep(-0.2, 0.8, rd.x) * smoothstep(-0.05, 0.38, y) * 0.45);
+
+  // Atmospheric Mie scattering & molten sun glow
+  sky += vec3(1.45, 0.78, 0.28) * pow(sunDot, 3.0) * 0.72;
+  sky += vec3(2.40, 1.55, 0.70) * pow(sunDot, 14.0) * 0.95;
+  sky += vec3(4.50, 3.40, 2.00) * smoothstep(0.985, 0.9992, sunDot) * 1.15;
+
+  // Creamy distant sunlit foliage / meadow hills
+  vec3 ground = mix(deepMeadow, midMeadow, smoothstep(-0.42, hill + 0.08, y));
+  float meadowLight = pow(max(dot(normalize(vec3(rd.x, 0.08, rd.z)), normalize(vec3(uSunDir.x, 0.08, uSunDir.z))), 0.0), 2.5);
+  ground += vec3(0.46, 0.27, 0.08) * meadowLight * smoothstep(-0.36, hill + 0.05, y);
+  // Subtle distant rose-magenta wildflower patches melted into haze
+  float patchN = vnoise(vec2(rd.x * 6.0 + 2.3, rd.y * 10.0 + 1.1));
+  ground += vec3(0.28, 0.07, 0.16) * smoothstep(0.56, 0.84, patchN) * smoothstep(-0.35, hill, y) * 0.55;
+
+  vec3 col = mix(ground, sky, smoothstep(hill - 0.14, hill + 0.16, y));
+
+  // Dappled golden-hour macro bokeh discs from distant foliage sunbeams
+  vec2 bp = vec2(atan(rd.x, -rd.z), rd.y);
+  float foliageMask = smoothstep(-0.42, -0.05, y) * (1.0 - smoothstep(0.22, 0.55, y));
+  float sunNear = 0.35 + 0.95 * pow(sunDot, 1.8);
+  float soft = mix(0.26, 0.13, clamp(uAperture, 0.2, 1.3));
+  col += bokehLayer(bp, 7.5,  11.0, soft, vec3(1.5, 0.92, 0.32), vec3(1.2, 0.62, 0.26), ndc) * foliageMask * sunNear * 0.62;
+  col += bokehLayer(bp, 12.0, 47.0, soft * 1.2, vec3(1.8, 1.22, 0.55), vec3(0.95, 0.34, 0.52), ndc) * foliageMask * sunNear * 0.44;
+  col += bokehLayer(bp, 4.6,  83.0, soft * 1.5, vec3(1.15, 0.68, 0.24), vec3(0.75, 0.42, 0.18), ndc) * smoothstep(-0.45, 0.35, y) * sunNear * 0.34;
+
+  // Soft diagonal god-ray veil across left meadow
+  float ray = sin(bp.x * 11.0 - bp.y * 9.0) * 0.5 + 0.5;
+  col += vec3(0.75, 0.44, 0.16) * pow(sunDot, 2.2) * (0.14 + 0.14 * ray);
+
+  frag = vec4(packHDR(col), 1.0);
+}`);
+
+const litProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+layout(location=3) in vec4 aCol;
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+out vec3 vWPos, vWNorm, vLPos;
+out vec2 vUv;
+out vec4 vCol;
+out float vViewZ;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vLPos = aPos;
+  vWNorm = normalize(uNormMat * aNorm);
+  vUv = aUv;
+  vCol = aCol;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, GLSL_HEAD + `
+in vec3 vWPos, vWNorm, vLPos;
+in vec2 vUv;
+in vec4 vCol;
+in float vViewZ;
+uniform vec3 uCamPos, uSunDir, uTint;
+uniform int uMat;
+out vec4 frag;
+
+vec3 ggxSpec(vec3 N, vec3 V, vec3 L, float rough, vec3 F0) {
+  vec3 H = normalize(V + L);
+  float ndh = max(dot(N, H), 0.0);
+  float ndv = max(dot(N, V), 0.001);
+  float ndl = max(dot(N, L), 0.0);
+  float a = max(rough * rough, 0.004);
+  float a2 = a * a;
+  float denom = ndh * ndh * (a2 - 1.0) + 1.0;
+  float D = a2 / max(3.14159265 * denom * denom, 1e-5);
+  float k = (rough + 1.0); k = (k * k) * 0.125;
+  float G = (ndv / (ndv * (1.0 - k) + k)) * (ndl / (ndl * (1.0 - k) + k));
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+  return (D * G * F) / max(4.0 * ndv * ndl, 0.001) * ndl;
+}
+
+// Hexagonal ommatidia grid for compound eyes
+vec3 hexFacet(vec2 p) {
+  vec2 s = vec2(1.0, 1.7320508);
+  vec2 a = mod(p, s) - s * 0.5;
+  vec2 b = mod(p - s * 0.5, s) - s * 0.5;
+  vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+  return vec3(gv, length(gv));
+}
+
+void main() {
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  vec3 Lfill = normalize(vec3(0.46, 0.24, 0.85));
+
+  vec3 sunCol = vec3(3.15, 2.02, 1.02);
+  vec3 fillCol = vec3(0.54, 0.44, 0.36);
+  vec3 skyCol = vec3(0.34, 0.36, 0.48);
+  vec3 gndCol = vec3(0.36, 0.24, 0.11);
+
+  vec3 albedo = vCol.rgb * uTint;
+  float rough = 0.5;
+  vec3 F0 = vec3(0.04);
+  vec3 sssCol = vec3(0.0);
+  float sssAmt = 0.0;
+  float rimAmt = 0.22;
+  vec3 rimCol = vec3(1.15, 0.72, 0.30);
+  float wrap = 0.0;
+  float ao = 1.0;
+
+  if (uMat == 0) {
+    // Echinacea drooping veined magenta-rose petal
+    float u = vUv.x; // 0 base -> 1 tip
+    float v = vUv.y * 2.0 - 1.0; // -1..1 across width
+    float veins = sin(v * 25.1327 + sin(u * 4.5) * 0.35) * 0.5 + 0.5;
+    float majorV = pow(cos(v * 12.5664) * 0.5 + 0.5, 4.0);
+    float fineV = vnoise(vec2(v * 38.0, u * 16.0));
+    vec3 baseC = vec3(0.28, 0.045, 0.19);
+    vec3 midC  = vec3(0.68, 0.145, 0.44);
+    vec3 tipC  = vec3(0.82, 0.34, 0.58);
+    albedo = mix(baseC, midC, smoothstep(0.0, 0.36, u));
+    albedo = mix(albedo, tipC, smoothstep(0.55, 1.0, u));
+    albedo *= mix(0.86, 1.12, majorV * 0.55 + veins * 0.3 + fineV * 0.15);
+    albedo *= vCol.rgb * uTint;
+    // Slight crease normal bump along longitudinal veins
+    vec3 T = normalize(cross(N, vec3(0.0, 1.0, 0.15)));
+    N = normalize(N + T * cos(v * 25.1327) * 0.085 * sin(u * 3.14159));
+    rough = mix(0.58, 0.44, majorV);
+    F0 = vec3(0.032);
+    // Rich backlit translucent rose-peach glow!
+    float thin = smoothstep(0.0, 0.28, u) * (0.72 + 0.28 * (1.0 - majorV)) * (0.82 + 0.35 * abs(v));
+    sssCol = mix(vec3(1.08, 0.24, 0.44), vec3(1.28, 0.48, 0.42), smoothstep(0.45, 1.0, u));
+    sssAmt = 0.88 * thin;
+    wrap = 0.32;
+    rimAmt = 0.48;
+    rimCol = vec3(1.35, 0.62, 0.72);
+    ao = mix(0.48, 1.0, smoothstep(0.0, 0.22, u));
+  } else if (uMat == 1) {
+    // Fuzzy grooved stem, calyx phyllaries, and meadow grass
+    float groove = sin(vUv.x * 56.0) * 0.5 + 0.5;
+    float speck = smoothstep(0.76, 0.90, vnoise(vUv * vec2(18.0, 42.0)));
+    albedo = mix(albedo * 0.82, albedo * 1.12, groove);
+    albedo = mix(albedo, vec3(0.22, 0.07, 0.09), speck * 0.38 * vCol.a);
+    rough = 0.62;
+    sssCol = vec3(0.78, 0.82, 0.18);
+    sssAmt = 0.48;
+    wrap = 0.25;
+    rimAmt = 0.45;
+    rimCol = vec3(1.25, 0.96, 0.42);
+  } else if (uMat == 2) {
+    // Dark glossy honeybee chitin (head, legs, antennae, mouthparts)
+    float pit = vnoise(vLPos.xy * 65.0 + vLPos.z * 55.0);
+    albedo = vec3(0.042, 0.028, 0.020) * uTint * mix(0.82, 1.22, pit);
+    rough = mix(0.19, 0.31, pit);
+    float ndv = max(dot(N, V), 0.0);
+    vec3 irid = mix(vec3(0.10, 0.07, 0.05), vec3(0.11, 0.14, 0.10), pow(1.0 - ndv, 2.2));
+    F0 = irid;
+    rimAmt = 0.62;
+    rimCol = vec3(1.45, 0.92, 0.36);
+    wrap = 0.06;
+  } else if (uMat == 3) {
+    // Compound eye with hexagonal ommatidia facets!
+    vec2 ep = vUv * vec2(52.0, 86.0);
+    vec3 hx = hexFacet(ep);
+    vec3 T = normalize(cross(abs(N.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), N));
+    vec3 B = cross(N, T);
+    N = normalize(N + (T * hx.x + B * hx.y) * 0.46);
+    float rimCell = smoothstep(0.46, 0.56, hx.z);
+    float ndv = max(dot(N, V), 0.0);
+    albedo = mix(vec3(0.048, 0.028, 0.022), vec3(0.015, 0.008, 0.008), rimCell);
+    // Subtle dark bronze-violet compound sheen
+    vec3 sheen = 0.5 + 0.5 * cos(6.28318 * (0.28 * (1.0 - ndv) + vec3(0.08, 0.24, 0.46)));
+    F0 = mix(vec3(0.085, 0.065, 0.055), sheen * 0.18, pow(1.0 - ndv, 2.4));
+    rough = mix(0.11, 0.24, rimCell);
+    rimAmt = 0.55;
+    rimCol = vec3(1.3, 0.85, 0.42);
+  } else if (uMat == 4) {
+    // Striped Western Honeybee abdomen (tergite bands + warm amber SSS)
+    float s = vUv.y; // 0 waist -> 1 tip
+    float topMask = smoothstep(-0.42, 0.18, vLPos.y / max(length(vLPos.xy), 0.02));
+    // Authentic Apis mellifera ligustica banding across 6 tergites
+    float curve = s + (1.0 - topMask) * 0.035;
+    float amber = 0.0;
+    amber = max(amber, smoothstep(0.01, 0.05, curve) * (1.0 - smoothstep(0.145, 0.18, curve)));
+    amber = max(amber, smoothstep(0.20, 0.235, curve) * (1.0 - smoothstep(0.355, 0.39, curve)));
+    amber = max(amber, smoothstep(0.415, 0.445, curve) * (1.0 - smoothstep(0.555, 0.585, curve)));
+    amber = max(amber, smoothstep(0.62, 0.65, curve) * (1.0 - smoothstep(0.715, 0.74, curve)));
+    amber = max(amber, smoothstep(0.79, 0.815, curve) * (1.0 - smoothstep(0.845, 0.865, curve)) * 0.65);
+
+    // Subtle frosted champagne hair-fringe line at tergite overlaps
+    float seam = fract(curve * 5.6);
+    float velvetBand = smoothstep(0.0, 0.08, seam) * (1.0 - smoothstep(0.12, 0.24, seam)) * topMask;
+    float micro = vnoise(vec2(vUv.x * 72.0, s * 110.0));
+
+    vec3 darkBand = vec3(0.028, 0.020, 0.018);
+    vec3 honeyBand = mix(vec3(0.86, 0.44, 0.055), vec3(0.68, 0.28, 0.03), smoothstep(0.15, 0.82, s));
+    vec3 belly = vec3(0.18, 0.10, 0.045);
+    albedo = mix(darkBand, honeyBand, amber);
+    albedo = mix(belly, albedo, topMask * 0.88 + 0.12);
+    albedo = mix(albedo, vec3(0.56, 0.42, 0.22), velvetBand * 0.34);
+    albedo *= mix(0.90, 1.10, micro);
+
+    rough = mix(0.20, 0.36, amber * 0.6 + velvetBand * 0.5 + micro * 0.15);
+    float ndv = max(dot(N, V), 0.0);
+    F0 = mix(vec3(0.08, 0.085, 0.10), vec3(0.06, 0.045, 0.03), amber);
+    // Warm honey translucency on amber segments when backlit!
+    sssCol = vec3(1.35, 0.56, 0.06);
+    sssAmt = amber * 0.55 * (0.55 + 0.45 * (1.0 - ndv));
+    wrap = amber * 0.16;
+    rimAmt = mix(0.55, 0.92, velvetBand + amber * 0.35);
+    rimCol = vec3(1.55, 1.02, 0.40);
+    // Tergite crevice AO
+    ao = mix(0.68, 1.0, smoothstep(0.0, 0.07, seam));
+  } else if (uMat == 5) {
+    // Powdery bright marigold pollen basket (corbicula)
+    float g = vnoise(vLPos.xy * 130.0 + vLPos.z * 120.0);
+    float g2 = vnoise(vLPos.yz * 240.0);
+    albedo = mix(vec3(0.96, 0.54, 0.03), vec3(1.24, 0.84, 0.08), g * 0.65 + g2 * 0.35);
+    rough = 0.88;
+    F0 = vec3(0.02);
+    sssCol = vec3(1.35, 0.88, 0.10);
+    sssAmt = 0.52;
+    wrap = 0.42;
+    rimAmt = 0.72;
+    rimCol = vec3(1.65, 1.25, 0.34);
+  } else if (uMat == 6) {
+    // Coneflower receptacle base
+    float n = vnoise(vLPos.xz * 26.0);
+    albedo = mix(vec3(0.11, 0.055, 0.022), vec3(0.26, 0.11, 0.032), n) * uTint;
+    rough = 0.78;
+    rimAmt = 0.22;
+    wrap = 0.15;
+  } else if (uMat == 7) {
+    // Fuzzy golden-amber bee thorax undercoat
+    float topPatch = smoothstep(0.03, 0.13, vLPos.y) * (1.0 - smoothstep(0.02, 0.13, length(vLPos.xz - vec2(0.0, 0.03))));
+    float n = vnoise(vLPos.xy * 45.0 + vLPos.z * 45.0);
+    albedo = mix(vec3(0.50, 0.30, 0.09), vec3(0.70, 0.47, 0.15), n);
+    albedo = mix(albedo, vec3(0.17, 0.095, 0.038), topPatch * 0.78);
+    rough = 0.85;
+    wrap = 0.38;
+    sssCol = vec3(1.25, 0.78, 0.22);
+    sssAmt = 0.38;
+    rimAmt = 1.05;
+    rimCol = vec3(1.75, 1.18, 0.42);
+  }
+
+  float ndl = max(dot(N, L), 0.0);
+  float ndlWrap = max((dot(N, L) + wrap) / (1.0 + wrap), 0.0);
+  float ndf = max(dot(N, Lfill), 0.0);
+  float ndv = max(dot(N, V), 0.0);
+
+  // Direct golden sun + soft front meadow bounce
+  vec3 diff = albedo * (sunCol * ndlWrap * 0.72 + fillCol * ndf * 0.75);
+  vec3 spec = ggxSpec(N, V, L, rough, F0) * sunCol * 0.95
+            + ggxSpec(N, V, Lfill, max(rough, 0.16), F0) * fillCol * 0.45;
+
+  // Hemisphere ambient
+  float hMix = N.y * 0.5 + 0.5;
+  vec3 amb = albedo * mix(gndCol, skyCol, hMix) * 0.72;
+
+  // Backlit subsurface scattering (forward transmittance + radial glow)
+  vec3 backH = normalize(L + N * 0.42);
+  float backGlow = pow(clamp(dot(V, -backH), 0.0, 1.0), 2.6);
+  float backSide = clamp(dot(-N, L) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 sss = sssCol * sunCol * (backGlow * 0.78 + backSide * 0.24) * sssAmt * 0.44;
+
+  // Golden-hour grazing rim light
+  float sunBack = 0.32 + 0.68 * pow(clamp(dot(V, -L) * 0.5 + 0.5, 0.0, 1.0), 1.6);
+  float fres = pow(1.0 - ndv, 3.0);
+  vec3 rim = rimCol * fres * rimAmt * sunBack * (0.45 + 0.55 * max(dot(N, L) + 0.45, 0.0));
+
+  vec3 col = (amb + diff + sss) * ao + spec + rim;
+  frag = vec4(packHDR(col), encDepth(vViewZ));
+}`);
+
+const instProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+layout(location=3) in vec4 aI0; // pos.xyz, lenScale
+layout(location=4) in vec4 aI1; // dir.xyz, radScale
+layout(location=5) in vec4 aI2; // col.rgb, param
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+uniform int uMode; // 0 = floret, 1 = fur, 2 = pollen granule
+out vec3 vWPos, vWNorm, vDir, vCol;
+out vec2 vUv;
+out float vParam, vViewZ;
+void main() {
+  vec3 dir = normalize(aI1.xyz);
+  vec3 upRef = abs(dir.y) > 0.92 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+  vec3 right = normalize(cross(upRef, dir));
+  vec3 fwd = cross(right, dir);
+  float spin = aI2.w * 6.283185;
+  float ca = cos(spin), sa = sin(spin);
+  vec3 rx = right * ca + fwd * sa;
+  vec3 rz = -right * sa + fwd * ca;
+
+  float ls = aI0.w;
+  float rs = aI1.w;
+  vec3 p = aI0.xyz + rx * (aPos.x * rs) + dir * (aPos.y * ls) + rz * (aPos.z * rs);
+  vec3 n = normalize(rx * (aNorm.x * ls) + dir * (aNorm.y * rs) + rz * (aNorm.z * ls));
+
+  vec4 wp = uModel * vec4(p, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vWNorm = normalize(uNormMat * n);
+  vDir = normalize(uNormMat * dir);
+  vCol = aI2.rgb;
+  vUv = aUv;
+  vParam = aI2.w;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, GLSL_HEAD + `
+in vec3 vWPos, vWNorm, vDir, vCol;
+in vec2 vUv;
+in float vParam, vViewZ;
+uniform vec3 uCamPos, uSunDir;
+uniform int uMode;
+out vec4 frag;
+
+void main() {
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  vec3 Lf = normalize(vec3(0.46, 0.24, 0.85));
+  vec3 sunCol = vec3(3.15, 2.02, 1.02);
+  vec3 fillCol = vec3(0.56, 0.46, 0.36);
+
+  vec3 col;
+  if (uMode == 0) {
+    // Fibonacci disc floret: vUv.x = part (0 base, 0.5 spiny copper bract, 1.0 yellow anther lobe)
+    float h = vUv.y;
+    float isAnther = smoothstep(0.72, 0.92, vUv.x);
+    vec3 baseC = vec3(0.11, 0.10, 0.035);
+    vec3 bractC = mix(vCol, vCol * vec3(0.45, 0.24, 0.18), smoothstep(0.68, 1.0, h));
+    vec3 spikeC = mix(baseC, bractC, smoothstep(0.05, 0.42, h));
+    vec3 antherC = vec3(1.25, 0.86, 0.09) * (0.86 + 0.28 * fract(vParam * 17.3));
+    vec3 alb = mix(spikeC, antherC, isAnther);
+
+    float ndl = max((dot(N, L) + 0.28) / 1.28, 0.0);
+    float ndf = max(dot(N, Lf), 0.0);
+    float ao = mix(0.32, 1.0, smoothstep(0.0, 0.58, h));
+    float specPow = mix(36.0, 8.0, isAnther);
+    vec3 H = normalize(V + L);
+    float sp = pow(max(dot(N, H), 0.0), specPow) * mix(0.42, 0.12, isAnther);
+    float back = pow(clamp(dot(V, -L), 0.0, 1.0), 2.4);
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+    vec3 sss = mix(vCol * 1.15, vec3(1.45, 0.96, 0.14), isAnther) * (back * 0.52 + fres * 0.45) * smoothstep(0.25, 0.9, h);
+    vec3 amb = alb * mix(vec3(0.28, 0.18, 0.08), vec3(0.34, 0.34, 0.42), N.y * 0.5 + 0.5) * 0.65;
+    col = (amb + alb * (sunCol * ndl * 0.65 + fillCol * ndf * 0.72)) * ao + sunCol * sp + sss * 0.75;
+  } else if (uMode == 1) {
+    // 3D Backlit Honeybee Fur / Stem Trichome (Kajiya-Kay inspired spun-gold scattering!)
+    vec3 T = normalize(vDir);
+    float h = vUv.y; // 0 root -> 1 delicate glowing tip
+    float rootAo = mix(0.34, 1.0, smoothstep(0.0, 0.58, h));
+    float sinTL = sqrt(max(1.0 - dot(T, L) * dot(T, L), 0.0));
+    float sinTF = sqrt(max(1.0 - dot(T, Lf) * dot(T, Lf), 0.0));
+    vec3 H = normalize(V + L);
+    float tdH = dot(T, H);
+    float kSpec = pow(sqrt(max(1.0 - tdH * tdH, 0.0)), 14.0) * 0.52;
+    float backScatter = pow(clamp(dot(V, -L), 0.0, 1.0), 2.0);
+    float tipGlow = smoothstep(0.22, 1.0, h);
+    vec3 alb = mix(vCol * 0.72, vCol * 1.18, tipGlow);
+    vec3 amb = alb * vec3(0.36, 0.30, 0.24) * 0.72;
+    vec3 direct = alb * (sunCol * sinTL * 0.62 + fillCol * sinTF * 0.62);
+    vec3 goldRim = mix(vCol * 1.5, vec3(1.95, 1.38, 0.58), 0.55) * (0.28 + 1.05 * backScatter) * tipGlow * (0.45 + 0.55 * sinTL);
+    col = (amb + direct) * rootAo + sunCol * kSpec * tipGlow + goldRim * 0.78;
+  } else {
+    // Clinging golden pollen granule
+    float ndl = max((dot(N, L) + 0.45) / 1.45, 0.0);
+    float ndf = max(dot(N, Lf), 0.0);
+    float back = pow(clamp(dot(V, -L), 0.0, 1.0), 2.2);
+    col = vCol * (vec3(0.38, 0.28, 0.14) + sunCol * ndl * 0.78 + fillCol * ndf * 0.65 + vec3(1.6, 1.1, 0.25) * back * 0.65);
+  }
+  frag = vec4(packHDR(col), encDepth(vViewZ));
+}`);
+
+const wingProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+uniform float uFlex;
+out vec3 vWPos, vWNorm;
+out vec2 vUv;
+out float vViewZ;
+void main() {
+  vec3 p = aPos;
+  // Subtle aeroelastic camber flex during vigorous wingbeats
+  float f = aUv.x * aUv.x * uFlex;
+  p.y += f * 0.095;
+  p.y += (0.72 - aUv.y) * aUv.x * uFlex * 0.065;
+  vec4 wp = uModel * vec4(p, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vWNorm = normalize(uNormMat * aNorm);
+  vUv = aUv;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, GLSL_HEAD + `
+in vec3 vWPos, vWNorm;
+in vec2 vUv;
+in float vViewZ;
+uniform vec3 uCamPos, uSunDir;
+uniform float uAlphaScale, uBlurSoft, uIsHind;
+out vec4 frag;
+
+float sdSeg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+void main() {
+  vec2 uv = vUv; // u: 0 root -> 1 tip, v: 0 trailing -> 1 leading
+  float u = uv.x, v = uv.y;
+
+  // Authentic lanceolate Apis mellifera wing silhouette
+  float rootOpen = smoothstep(0.0, 0.16, u);
+  float tipCap = sqrt(max(1.0 - pow(max(u - 0.62, 0.0) / 0.37, 2.0), 0.0));
+  float vTop = mix(0.64, 0.93 - 0.05 * u, rootOpen);
+  vTop = mix(0.56, vTop, mix(1.0, tipCap, smoothstep(0.58, 0.99, u)));
+  float jugal = uIsHind > 0.5 ? 0.0 : 0.048 * exp(-pow((u - 0.36) * 11.0, 2.0));
+  float vBot = mix(0.50, 0.09 + 0.18 * pow(u - 0.44, 2.0) + jugal, smoothstep(0.0, 0.28, u));
+  vBot = mix(0.56, vBot, mix(1.0, tipCap, smoothstep(0.58, 0.99, u)));
+
+  float edgeSoft = mix(0.016, 0.068, uBlurSoft);
+  float maskTop = smoothstep(vTop + edgeSoft, vTop - edgeSoft, v);
+  float maskBot = smoothstep(vBot - edgeSoft, vBot + edgeSoft, v);
+  float maskTip = smoothstep(0.995, 0.95 - uBlurSoft * 0.06, u);
+  float maskRoot = smoothstep(0.0, 0.04, u);
+  float shape = maskTop * maskBot * maskTip * maskRoot;
+  if (shape < 0.008) discard;
+
+  // Aspect-corrected coordinates for even vein thickness
+  vec2 p = vec2(u * 2.45, v);
+  float wScale = mix(1.0, 2.6, uBlurSoft);
+  float vDist = 99.0;
+
+  // Macro venation graph (Costa, Radius, Media, Cubitus, Anal, Marginal & Submarginal cells)
+  vDist = min(vDist, sdSeg(p, vec2(0.02, 0.62), vec2(0.50, 0.89)) * 0.72);
+  vDist = min(vDist, sdSeg(p, vec2(0.50, 0.89), vec2(1.42, 0.89)) * 0.68);
+  vDist = min(vDist, sdSeg(p, vec2(1.42, 0.89), vec2(2.14, 0.79)) * 0.88);
+  vDist = min(vDist, sdSeg(p, vec2(0.02, 0.58), vec2(0.75, 0.74)) * 0.78);
+  vDist = min(vDist, sdSeg(p, vec2(0.75, 0.74), vec2(1.38, 0.82)) * 0.82);
+  // Radial/marginal cell
+  vDist = min(vDist, sdSeg(p, vec2(1.42, 0.85), vec2(1.56, 0.67)));
+  vDist = min(vDist, sdSeg(p, vec2(1.56, 0.67), vec2(2.12, 0.68)));
+  vDist = min(vDist, sdSeg(p, vec2(2.12, 0.68), vec2(2.19, 0.77)));
+  // Submarginal & discoidal cells
+  vDist = min(vDist, sdSeg(p, vec2(0.75, 0.74), vec2(1.06, 0.46)));
+  vDist = min(vDist, sdSeg(p, vec2(1.06, 0.46), vec2(1.88, 0.48)));
+  vDist = min(vDist, sdSeg(p, vec2(1.26, 0.79), vec2(1.22, 0.47)));
+  vDist = min(vDist, sdSeg(p, vec2(1.56, 0.67), vec2(1.52, 0.47)));
+  vDist = min(vDist, sdSeg(p, vec2(1.84, 0.67), vec2(1.88, 0.48)));
+  // Lower media, cubitus & anal veins
+  vDist = min(vDist, sdSeg(p, vec2(0.03, 0.54), vec2(0.84, 0.34)) * 0.85);
+  vDist = min(vDist, sdSeg(p, vec2(0.84, 0.34), vec2(1.62, 0.25)));
+  vDist = min(vDist, sdSeg(p, vec2(1.06, 0.46), vec2(0.84, 0.34)));
+  vDist = min(vDist, sdSeg(p, vec2(1.42, 0.47), vec2(1.35, 0.28)));
+  vDist = min(vDist, sdSeg(p, vec2(1.76, 0.48), vec2(1.62, 0.25)));
+  vDist = min(vDist, sdSeg(p, vec2(0.05, 0.50), vec2(0.95, 0.16)));
+  vDist = min(vDist, sdSeg(p, vec2(0.84, 0.34), vec2(0.95, 0.16)));
+  vDist = min(vDist, sdSeg(p, vec2(1.88, 0.48), vec2(2.26, 0.48)) * 1.25);
+
+  float veinW = mix(0.015, 0.009, u) * wScale;
+  float vein = 1.0 - smoothstep(veinW * 0.55, veinW * 1.65, vDist);
+  vein *= mix(1.0, 0.42, uBlurSoft);
+
+  // Dark amber pterostigma cell along leading costal edge (forewing)
+  float stigma = (1.0 - uIsHind) * (1.0 - smoothstep(0.02, 0.048 * wScale, sdSeg(p, vec2(1.33, 0.87), vec2(1.48, 0.86))));
+  // Bright amber leading spar glint
+  float leadBar = 1.0 - smoothstep(0.0, 0.065, abs(v - vTop + 0.025));
+
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  float ndv = abs(dot(N, V));
+
+  // Thin-film soap-bubble spectral iridescence
+  float thick = 0.55 + 0.45 * vnoise(p * 3.1 + uIsHind * 4.0) + 0.18 * sin(u * 14.0 - v * 9.0);
+  float phase = 1.15 * thick + 1.45 * (1.0 - ndv);
+  vec3 irid = 0.52 + 0.48 * cos(6.283185 * (phase + vec3(0.0, 0.30, 0.62)));
+  // Biased gently toward warm rose-violet, aqua-opal & honey-gold
+  irid = mix(irid, vec3(0.95, 0.65, 1.08), 0.20);
+
+  vec3 H = normalize(V + L);
+  float spec = pow(max(abs(dot(N, H)), 0.0), mix(52.0, 14.0, uBlurSoft));
+  float backLight = pow(clamp(dot(V, -L), 0.0, 1.0), 2.2);
+  float fres = pow(1.0 - ndv, 2.2);
+
+  // Subtle wing micro-hair stipple on outer membrane
+  float stipple = mix(0.94, 1.06, vnoise(p * 55.0));
+
+  vec3 memCol = mix(vec3(0.96, 0.84, 0.62), irid * 1.45, 0.58 + 0.25 * fres) * stipple;
+  memCol *= 0.62 + 0.95 * backLight + 0.55 * fres;
+  memCol += vec3(3.2, 2.35, 1.45) * spec * 1.15;
+  memCol += vec3(1.85, 1.25, 0.55) * leadBar * (0.35 + 0.95 * backLight);
+
+  vec3 veinCol = mix(vec3(0.14, 0.072, 0.028), vec3(0.68, 0.36, 0.10), backLight * 0.72 + fres * 0.3);
+  float veinMask = clamp(vein * 0.92 + stigma * 0.96, 0.0, 1.0);
+  vec3 col = mix(memCol, veinCol, veinMask * mix(1.0, 0.55, uBlurSoft));
+
+  float memAlpha = mix(0.20, 0.48, fres * 0.7 + backLight * 0.35 + spec * 0.6);
+  memAlpha += leadBar * 0.22;
+  float alpha = shape * mix(memAlpha, 0.90, veinMask) * uAlphaScale;
+  alpha = clamp(alpha, 0.0, 0.96);
+
+  // Alpha channel uses MIN blend equation for crisp depth-aware DoF on folded veins
+  float dOut = mix(1.0, encDepth(vViewZ), smoothstep(0.10, 0.40, alpha));
+  frag = vec4(packHDR(col), dOut);
+}`);
+// Wait: with blendFuncSeparate(SRC_ALPHA, ONE_MINUS_SRC_ALPHA, ONE, ONE),
+// GL uses frag.a for RGB SRC_ALPHA too! So let's keep standard alpha on wings
+// OR output exact alpha in frag.a with a tiny depth-preserving blend!
+// Check right now: let's replace wingProg's blend with standard SRC_ALPHA
+// and ZERO/ONE alpha? No — if we want wing alpha = alpha AND depth written
+// cleanly, simply write a tiny depth pre-pass for folded crisp wings OR use MRT!
+// MRT is WebGL2 CORE (MAX_COLOR_ATTACHMENTS >= 4 guaranteed)! Let's check below!
+
+const moteProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec2 aQuad;
+layout(location=1) in vec4 aM0; // worldPos.xyz, physRadius
+layout(location=2) in vec4 aM1; // col.rgb, baseAlpha
+uniform mat4 uView, uProj;
+uniform vec3 uCamRight, uCamUp;
+uniform float uFocusDist, uAperture;
+out vec2 vQ;
+out vec3 vCol;
+out float vAlpha, vCoc, vViewZ;
+void main() {
+  vec4 vp = uView * vec4(aM0.xyz, 1.0);
+  float z = -vp.z;
+  float coc = (z - uFocusDist) / max(z, 0.35) * uAperture * 1.45;
+  float ac = clamp(abs(coc), 0.0, 1.6);
+  float phys = aM0.w;
+  float rad = phys + ac * 0.145 * clamp(z * 0.22, 0.55, 1.45);
+  // Conserve optical energy as a pollen speck expands into a creamy bokeh disc
+  float areaFade = pow(clamp(phys / max(rad, 1e-4), 0.04, 1.0), 1.18);
+  vec3 wp = aM0.xyz + (uCamRight * aQuad.x + uCamUp * aQuad.y) * rad;
+  vQ = aQuad;
+  vCol = aM1.rgb;
+  vAlpha = aM1.w * mix(1.0, 0.62, smoothstep(0.0, 0.8, ac)) * (0.28 + 1.35 * areaFade);
+  vCoc = ac;
+  vViewZ = z;
+  gl_Position = uProj * uView * vec4(wp, 1.0);
+}`, GLSL_HEAD + `
+in vec2 vQ;
+in vec3 vCol;
+in float vAlpha, vCoc, vViewZ;
+uniform sampler2D uDepthTex;
+uniform vec2 uInvRes;
+out vec4 frag;
+void main() {
+  if (vViewZ < 0.4) discard;
+  float r = length(vQ);
+  if (r > 1.0) discard;
+  float edge = mix(0.45, 0.16, smoothstep(0.05, 0.65, vCoc));
+  float disc = 1.0 - smoothstep(1.0 - edge, 1.0, r);
+  float rim = smoothstep(0.58, 0.90, r) * disc * smoothstep(0.18, 0.75, vCoc);
+  float core = exp(-r * r * 5.0) * (1.0 - smoothstep(0.08, 0.45, vCoc));
+  float sD = texture(uDepthTex, gl_FragCoord.xy * uInvRes).r;
+  float sZ = decDepth(sD);
+  // Soft optical occlusion against in-focus subject; near foreground bokeh orbs float dreamily in front
+  float occ = smoothstep(vViewZ - 0.18 - vCoc * 0.35, vViewZ + 0.08, sZ);
+  float a = (disc * (0.72 + 0.48 * rim) + core * 0.8) * vAlpha * occ;
+  if (a < 0.002) discard;
+  frag = vec4(vCol * a, a);
+}`);
+
+const bloomPrepProg = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform sampler2D uScene;
+out vec4 frag;
+void main() {
+  vec3 c = unpackHDR(texture(uScene, vUv).rgb);
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float knee = 0.45, thresh = 0.88;
+  float soft = clamp(l - thresh + knee, 0.0, 2.0 * knee);
+  soft = soft * soft / (4.0 * knee + 1e-4);
+  float contrib = max(soft, l - thresh) / max(l, 1e-4);
+  vec3 b = c * clamp(contrib, 0.0, 2.4);
+  // Subtle warm golden tint on bloom halation
+  b *= vec3(1.06, 0.97, 0.85);
+  frag = vec4(packHDR(min(b, vec3(8.0))), 1.0);
+}`);
+
+const blurProg = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uDir;
+out vec4 frag;
+void main() {
+  vec3 s = unpackHDR(texture(uTex, vUv).rgb) * 0.227027;
+  s += unpackHDR(texture(uTex, vUv + uDir * 1.384615).rgb) * 0.316216;
+  s += unpackHDR(texture(uTex, vUv - uDir * 1.384615).rgb) * 0.316216;
+  s += unpackHDR(texture(uTex, vUv + uDir * 3.230769).rgb) * 0.070270;
+  s += unpackHDR(texture(uTex, vUv - uDir * 3.230769).rgb) * 0.070270;
+  frag = vec4(packHDR(s), 1.0);
+}`);
+
+// Replace wing fragment output to write MRT: layout(location=0) color, layout(location=1) depth!
+// Rebuild clean MRT-aware shaders for sky, lit, inst, wing so wing RGB alpha & DoF depth are 100% decoupled!
+const MRT_SKY = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform vec3 uCamRight, uCamUp, uCamFwd, uSunDir;
+uniform float uAspect, uTanHalfFov, uTime, uAperture;
+layout(location=0) out vec4 oCol;
+layout(location=1) out vec4 oDepth;
+
+vec3 bokehLayer(vec2 p, float scale, float seed, float soft, vec3 colA, vec3 colB, vec2 ndc) {
+  vec2 sp = p * scale;
+  vec2 id = floor(sp);
+  vec2 fv = fract(sp) - 0.5;
+  vec3 sum = vec3(0.0);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec2 cell = id + vec2(float(x), float(y));
+      float h1 = hash21(cell + seed);
+      if (h1 < 0.56) continue;
+      float h2 = hash21(cell + seed * 1.7 + 13.4);
+      float h3 = hash21(cell + seed * 2.3 + 71.1);
+      vec2 drift = vec2(sin(uTime * 0.4488 + h2 * 6.283), cos(uTime * 0.4488 + h3 * 6.283)) * 0.045;
+      vec2 d = fv - vec2(float(x), float(y)) - (vec2(h2, h3) - 0.5) * 0.68 - drift;
+      float el = length(ndc);
+      if (el > 0.01) {
+        vec2 en = ndc / el;
+        d += en * dot(d, en) * (0.28 * el * el);
+      }
+      float rad = mix(0.16, 0.45, fract(h1 * 17.3)) * mix(0.58, 1.18, clamp(uAperture, 0.2, 1.3));
+      float r = length(d) / rad;
+      if (r < 1.25) {
+        float disc = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.65, r);
+        float rim = smoothstep(0.60, 0.96, r) * disc;
+        float bright = pow(fract(h1 * 31.7), 2.1) * (0.72 + 0.62 * rim);
+        float tw = 0.86 + 0.14 * sin(uTime * 0.8976 + h2 * 19.0);
+        sum += mix(colA, colB, h3) * disc * bright * tw;
+      }
+    }
+  }
+  return sum;
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalfFov) + uCamUp * (ndc.y * uTanHalfFov));
+  float y = rd.y;
+  float sunDot = max(dot(rd, uSunDir), 0.0);
+
+  vec3 deepMeadow = vec3(0.052, 0.045, 0.022);
+  vec3 midMeadow  = vec3(0.175, 0.132, 0.052);
+  vec3 warmHaze   = vec3(0.92, 0.50, 0.20);
+  vec3 peachSky   = vec3(0.98, 0.64, 0.30);
+  vec3 duskTop    = vec3(0.17, 0.22, 0.32);
+
+  float hill = -0.05 + 0.07 * sin(rd.x * 3.1 + 0.6) + 0.035 * sin(rd.x * 7.4 - 1.1);
+  vec3 sky = mix(warmHaze, peachSky, smoothstep(0.0, 0.24, y));
+  sky = mix(sky, duskTop, smoothstep(0.16, 0.68, y));
+  sky = mix(sky, vec3(0.32, 0.18, 0.24), smoothstep(-0.15, 0.8, rd.x) * smoothstep(-0.05, 0.38, y) * 0.45);
+
+  sky += vec3(1.50, 0.80, 0.28) * pow(sunDot, 3.0) * 0.72;
+  sky += vec3(2.45, 1.58, 0.72) * pow(sunDot, 14.0) * 0.95;
+  sky += vec3(4.60, 3.50, 2.05) * smoothstep(0.985, 0.9992, sunDot) * 1.15;
+
+  vec3 ground = mix(deepMeadow, midMeadow, smoothstep(-0.42, hill + 0.08, y));
+  float mLight = pow(max(dot(normalize(vec3(rd.x, 0.08, rd.z)), normalize(vec3(uSunDir.x, 0.08, uSunDir.z))), 0.0), 2.5);
+  ground += vec3(0.48, 0.28, 0.08) * mLight * smoothstep(-0.36, hill + 0.05, y);
+  float patchN = vnoise(vec2(rd.x * 6.0 + 2.3, rd.y * 10.0 + 1.1));
+  ground += vec3(0.30, 0.075, 0.17) * smoothstep(0.55, 0.84, patchN) * smoothstep(-0.35, hill, y) * 0.58;
+
+  vec3 col = mix(ground, sky, smoothstep(hill - 0.14, hill + 0.16, y));
+
+  vec2 bp = vec2(atan(rd.x, -rd.z), rd.y);
+  float fMask = smoothstep(-0.42, -0.04, y) * (1.0 - smoothstep(0.24, 0.58, y));
+  float sNear = 0.36 + 0.98 * pow(sunDot, 1.8);
+  float soft = mix(0.28, 0.13, clamp(uAperture, 0.2, 1.3));
+  col += bokehLayer(bp, 7.2,  11.0, soft, vec3(1.55, 0.94, 0.32), vec3(1.25, 0.64, 0.26), ndc) * fMask * sNear * 0.66;
+  col += bokehLayer(bp, 11.8, 47.0, soft * 1.2, vec3(1.85, 1.26, 0.56), vec3(1.00, 0.34, 0.54), ndc) * fMask * sNear * 0.46;
+  col += bokehLayer(bp, 4.5,  83.0, soft * 1.5, vec3(1.18, 0.70, 0.24), vec3(0.76, 0.42, 0.18), ndc) * smoothstep(-0.45, 0.36, y) * sNear * 0.36;
+
+  float ray = sin(bp.x * 11.0 - bp.y * 9.0) * 0.5 + 0.5;
+  col += vec3(0.75, 0.44, 0.16) * pow(sunDot, 2.2) * (0.14 + 0.15 * ray);
+
+  oCol = vec4(packHDR(col), 1.0);
+  oDepth = vec4(1.0, 0.0, 0.0, 1.0);
+}`);
+
+// Delete unused single-target prototypes to keep GPU clean
+gl.deleteProgram(skyProg.p);
+
+function toMrtFrag(src) {
+  return src
+    .replace('out vec4 frag;', 'layout(location=0) out vec4 oCol;\nlayout(location=1) out vec4 oDepth;')
+    .replace('frag = vec4(packHDR(col), encDepth(vViewZ));', 'oCol = vec4(packHDR(col), 1.0);\noDepth = vec4(encDepth(vViewZ), 0.0, 0.0, 1.0);');
+}
+
+const litMrtProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+layout(location=3) in vec4 aCol;
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+out vec3 vWPos, vWNorm, vLPos;
+out vec2 vUv;
+out vec4 vCol;
+out float vViewZ;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vLPos = aPos;
+  vWNorm = normalize(uNormMat * aNorm);
+  vUv = aUv;
+  vCol = aCol;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, toMrtFrag(GLSL_HEAD + `
+in vec3 vWPos, vWNorm, vLPos;
+in vec2 vUv;
+in vec4 vCol;
+in float vViewZ;
+uniform vec3 uCamPos, uSunDir, uTint;
+uniform int uMat;
+out vec4 frag;
+
+vec3 ggxSpec(vec3 N, vec3 V, vec3 L, float rough, vec3 F0) {
+  vec3 H = normalize(V + L);
+  float ndh = max(dot(N, H), 0.0);
+  float ndv = max(dot(N, V), 0.001);
+  float ndl = max(dot(N, L), 0.0);
+  float a = max(rough * rough, 0.004);
+  float a2 = a * a;
+  float denom = ndh * ndh * (a2 - 1.0) + 1.0;
+  float D = a2 / max(3.14159265 * denom * denom, 1e-5);
+  float k = (rough + 1.0); k = (k * k) * 0.125;
+  float G = (ndv / (ndv * (1.0 - k) + k)) * (ndl / (ndl * (1.0 - k) + k));
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+  return (D * G * F) / max(4.0 * ndv * ndl, 0.001) * ndl;
+}
+vec3 hexFacet(vec2 p) {
+  vec2 s = vec2(1.0, 1.7320508);
+  vec2 a = mod(p, s) - s * 0.5;
+  vec2 b = mod(p - s * 0.5, s) - s * 0.5;
+  vec2 gv = dot(a, a) < dot(b, b) ? a : b;
+  return vec3(gv, length(gv));
+}
+void main() {
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  vec3 Lfill = normalize(vec3(0.46, 0.24, 0.85));
+
+  vec3 sunCol = vec3(3.20, 2.05, 1.02);
+  vec3 fillCol = vec3(0.58, 0.48, 0.39);
+  vec3 skyCol = vec3(0.35, 0.37, 0.50);
+  vec3 gndCol = vec3(0.38, 0.25, 0.12);
+
+  vec3 albedo = vCol.rgb * uTint;
+  float rough = 0.5;
+  vec3 F0 = vec3(0.04);
+  vec3 sssCol = vec3(0.0);
+  float sssAmt = 0.0;
+  float rimAmt = 0.22;
+  vec3 rimCol = vec3(1.15, 0.72, 0.30);
+  float wrap = 0.0;
+  float ao = 1.0;
+
+  if (uMat == 0) {
+    float u = vUv.x;
+    float v = vUv.y * 2.0 - 1.0;
+    float veins = sin(v * 25.1327 + sin(u * 4.5) * 0.35) * 0.5 + 0.5;
+    float majorV = pow(cos(v * 12.5664) * 0.5 + 0.5, 4.0);
+    float fineV = vnoise(vec2(v * 38.0, u * 16.0));
+    vec3 baseC = vec3(0.28, 0.042, 0.19);
+    vec3 midC  = vec3(0.68, 0.145, 0.44);
+    vec3 tipC  = vec3(0.84, 0.35, 0.59);
+    albedo = mix(baseC, midC, smoothstep(0.0, 0.35, u));
+    albedo = mix(albedo, tipC, smoothstep(0.54, 1.0, u));
+    albedo *= mix(0.85, 1.13, majorV * 0.55 + veins * 0.3 + fineV * 0.15);
+    albedo *= vCol.rgb * uTint;
+    vec3 T = normalize(cross(N, vec3(0.0, 1.0, 0.15)));
+    N = normalize(N + T * cos(v * 25.1327) * 0.09 * sin(u * 3.14159));
+    rough = mix(0.58, 0.43, majorV);
+    F0 = vec3(0.032);
+    float thin = smoothstep(0.0, 0.26, u) * (0.72 + 0.28 * (1.0 - majorV)) * (0.82 + 0.34 * abs(v));
+    sssCol = mix(vec3(1.12, 0.24, 0.46), vec3(1.32, 0.50, 0.44), smoothstep(0.45, 1.0, u));
+    sssAmt = 0.92 * thin;
+    wrap = 0.34;
+    rimAmt = 0.52;
+    rimCol = vec3(1.40, 0.64, 0.74);
+    ao = mix(0.48, 1.0, smoothstep(0.0, 0.22, u));
+  } else if (uMat == 1) {
+    float groove = sin(vUv.x * 56.0) * 0.5 + 0.5;
+    float speck = smoothstep(0.76, 0.90, vnoise(vUv * vec2(18.0, 42.0)));
+    albedo = mix(albedo * 0.82, albedo * 1.12, groove);
+    albedo = mix(albedo, vec3(0.22, 0.07, 0.09), speck * 0.38 * vCol.a);
+    rough = 0.62;
+    sssCol = vec3(0.78, 0.84, 0.18);
+    sssAmt = 0.52;
+    wrap = 0.26;
+    rimAmt = 0.48;
+    rimCol = vec3(1.28, 0.98, 0.42);
+  } else if (uMat == 2) {
+    float pit = vnoise(vLPos.xy * 65.0 + vLPos.z * 55.0);
+    albedo = vec3(0.044, 0.029, 0.021) * uTint * mix(0.82, 1.22, pit);
+    rough = mix(0.18, 0.30, pit);
+    float ndv = max(dot(N, V), 0.0);
+    F0 = mix(vec3(0.10, 0.075, 0.055), vec3(0.11, 0.15, 0.11), pow(1.0 - ndv, 2.2));
+    rimAmt = 0.68;
+    rimCol = vec3(1.50, 0.95, 0.38);
+    wrap = 0.06;
+  } else if (uMat == 3) {
+    vec2 ep = vUv * vec2(52.0, 86.0);
+    vec3 hx = hexFacet(ep);
+    vec3 T = normalize(cross(abs(N.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), N));
+    vec3 B = cross(N, T);
+    N = normalize(N + (T * hx.x + B * hx.y) * 0.48);
+    float rimCell = smoothstep(0.46, 0.56, hx.z);
+    float ndv = max(dot(N, V), 0.0);
+    albedo = mix(vec3(0.050, 0.029, 0.023), vec3(0.014, 0.008, 0.008), rimCell);
+    vec3 sheen = 0.5 + 0.5 * cos(6.28318 * (0.28 * (1.0 - ndv) + vec3(0.08, 0.24, 0.46)));
+    F0 = mix(vec3(0.09, 0.068, 0.058), sheen * 0.21, pow(1.0 - ndv, 2.3));
+    rough = mix(0.10, 0.23, rimCell);
+    rimAmt = 0.58;
+    rimCol = vec3(1.35, 0.88, 0.44);
+  } else if (uMat == 4) {
+    float s = vUv.y;
+    float topMask = smoothstep(-0.42, 0.18, vLPos.y / max(length(vLPos.xy), 0.02));
+    float curve = s + (1.0 - topMask) * 0.035;
+    float amber = 0.0;
+    amber = max(amber, smoothstep(0.01, 0.048, curve) * (1.0 - smoothstep(0.145, 0.18, curve)));
+    amber = max(amber, smoothstep(0.20, 0.235, curve) * (1.0 - smoothstep(0.355, 0.39, curve)));
+    amber = max(amber, smoothstep(0.415, 0.445, curve) * (1.0 - smoothstep(0.555, 0.585, curve)));
+    amber = max(amber, smoothstep(0.62, 0.65, curve) * (1.0 - smoothstep(0.715, 0.74, curve)));
+    amber = max(amber, smoothstep(0.79, 0.815, curve) * (1.0 - smoothstep(0.845, 0.865, curve)) * 0.65);
+
+    float seam = fract(curve * 5.6);
+    float velvetBand = smoothstep(0.0, 0.08, seam) * (1.0 - smoothstep(0.12, 0.24, seam)) * topMask;
+    float micro = vnoise(vec2(vUv.x * 72.0, s * 110.0));
+
+    vec3 darkBand = vec3(0.028, 0.020, 0.018);
+    vec3 honeyBand = mix(vec3(0.90, 0.46, 0.055), vec3(0.70, 0.29, 0.03), smoothstep(0.15, 0.82, s));
+    vec3 belly = vec3(0.20, 0.11, 0.048);
+    albedo = mix(darkBand, honeyBand, amber);
+    albedo = mix(belly, albedo, topMask * 0.88 + 0.12);
+    albedo = mix(albedo, vec3(0.62, 0.46, 0.24), velvetBand * 0.36);
+    albedo *= mix(0.90, 1.10, micro);
+
+    rough = mix(0.19, 0.35, amber * 0.6 + velvetBand * 0.5 + micro * 0.15);
+    float ndv = max(dot(N, V), 0.0);
+    F0 = mix(vec3(0.085, 0.09, 0.11), vec3(0.06, 0.045, 0.03), amber);
+    sssCol = vec3(1.42, 0.58, 0.06);
+    sssAmt = amber * 0.60 * (0.55 + 0.45 * (1.0 - ndv));
+    wrap = amber * 0.18;
+    rimAmt = mix(0.58, 0.96, velvetBand + amber * 0.38);
+    rimCol = vec3(1.62, 1.05, 0.40);
+    ao = mix(0.68, 1.0, smoothstep(0.0, 0.07, seam));
+  } else if (uMat == 5) {
+    float g = vnoise(vLPos.xy * 130.0 + vLPos.z * 120.0);
+    float g2 = vnoise(vLPos.yz * 240.0);
+    albedo = mix(vec3(0.98, 0.56, 0.03), vec3(1.28, 0.86, 0.08), g * 0.65 + g2 * 0.35);
+    rough = 0.88;
+    F0 = vec3(0.02);
+    sssCol = vec3(1.40, 0.90, 0.10);
+    sssAmt = 0.55;
+    wrap = 0.44;
+    rimAmt = 0.75;
+    rimCol = vec3(1.70, 1.28, 0.34);
+  } else if (uMat == 6) {
+    float n = vnoise(vLPos.xz * 26.0);
+    albedo = mix(vec3(0.11, 0.055, 0.022), vec3(0.28, 0.115, 0.032), n) * uTint;
+    rough = 0.78;
+    rimAmt = 0.24;
+    wrap = 0.16;
+  } else if (uMat == 7) {
+    float topPatch = smoothstep(0.03, 0.13, vLPos.y) * (1.0 - smoothstep(0.02, 0.13, length(vLPos.xz - vec2(0.0, 0.03))));
+    float n = vnoise(vLPos.xy * 45.0 + vLPos.z * 45.0);
+    albedo = mix(vec3(0.52, 0.32, 0.095), vec3(0.74, 0.50, 0.16), n);
+    albedo = mix(albedo, vec3(0.17, 0.095, 0.038), topPatch * 0.78);
+    rough = 0.85;
+    wrap = 0.40;
+    sssCol = vec3(1.30, 0.82, 0.22);
+    sssAmt = 0.42;
+    rimAmt = 1.10;
+    rimCol = vec3(1.82, 1.22, 0.44);
+  }
+
+  float ndlWrap = max((dot(N, L) + wrap) / (1.0 + wrap), 0.0);
+  float ndf = max(dot(N, Lfill), 0.0);
+  float ndv = max(dot(N, V), 0.0);
+
+  vec3 diff = albedo * (sunCol * ndlWrap * 0.72 + fillCol * ndf * 0.78);
+  vec3 spec = ggxSpec(N, V, L, rough, F0) * sunCol * 0.98
+            + ggxSpec(N, V, Lfill, max(rough, 0.15), F0) * fillCol * 0.48;
+  vec3 amb = albedo * mix(gndCol, skyCol, N.y * 0.5 + 0.5) * 0.74;
+
+  vec3 backH = normalize(L + N * 0.42);
+  float backGlow = pow(clamp(dot(V, -backH), 0.0, 1.0), 2.5);
+  float backSide = clamp(dot(-N, L) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 sss = sssCol * sunCol * (backGlow * 0.80 + backSide * 0.25) * sssAmt * 0.44;
+
+  float sunBack = 0.34 + 0.66 * pow(clamp(dot(V, -L) * 0.5 + 0.5, 0.0, 1.0), 1.6);
+  float fres = pow(1.0 - ndv, 2.9);
+  vec3 rim = rimCol * fres * rimAmt * sunBack * (0.45 + 0.55 * max(dot(N, L) + 0.45, 0.0));
+
+  vec3 col = (amb + diff + sss) * ao + spec + rim;
+  frag = vec4(packHDR(col), encDepth(vViewZ));
+}`));
+gl.deleteProgram(litProg.p);
+
+const instMrtProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+layout(location=3) in vec4 aI0;
+layout(location=4) in vec4 aI1;
+layout(location=5) in vec4 aI2;
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+out vec3 vWPos, vWNorm, vDir, vCol;
+out vec2 vUv;
+out float vParam, vViewZ;
+void main() {
+  vec3 dir = normalize(aI1.xyz);
+  vec3 upRef = abs(dir.y) > 0.92 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+  vec3 right = normalize(cross(upRef, dir));
+  vec3 fwd = cross(right, dir);
+  float spin = aI2.w * 6.283185;
+  float ca = cos(spin), sa = sin(spin);
+  vec3 rx = right * ca + fwd * sa;
+  vec3 rz = -right * sa + fwd * ca;
+  float ls = aI0.w, rs = aI1.w;
+  vec3 p = aI0.xyz + rx * (aPos.x * rs) + dir * (aPos.y * ls) + rz * (aPos.z * rs);
+  vec3 n = normalize(rx * (aNorm.x * ls) + dir * (aNorm.y * rs) + rz * (aNorm.z * ls));
+  vec4 wp = uModel * vec4(p, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vWNorm = normalize(uNormMat * n);
+  vDir = normalize(uNormMat * dir);
+  vCol = aI2.rgb;
+  vUv = aUv;
+  vParam = aI2.w;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, toMrtFrag(GLSL_HEAD + `
+in vec3 vWPos, vWNorm, vDir, vCol;
+in vec2 vUv;
+in float vParam, vViewZ;
+uniform vec3 uCamPos, uSunDir;
+uniform int uMode;
+out vec4 frag;
+void main() {
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  vec3 Lf = normalize(vec3(0.46, 0.24, 0.85));
+  vec3 sunCol = vec3(3.20, 2.05, 1.02);
+  vec3 fillCol = vec3(0.58, 0.48, 0.39);
+  vec3 col;
+  if (uMode == 0) {
+    float h = vUv.y;
+    float isAnther = smoothstep(0.72, 0.92, vUv.x);
+    vec3 baseC = vec3(0.11, 0.10, 0.035);
+    vec3 bractC = mix(vCol, vCol * vec3(0.45, 0.24, 0.18), smoothstep(0.68, 1.0, h));
+    vec3 spikeC = mix(baseC, bractC, smoothstep(0.05, 0.42, h));
+    vec3 antherC = vec3(1.28, 0.88, 0.09) * (0.86 + 0.28 * fract(vParam * 17.3));
+    vec3 alb = mix(spikeC, antherC, isAnther);
+    float ndl = max((dot(N, L) + 0.28) / 1.28, 0.0);
+    float ndf = max(dot(N, Lf), 0.0);
+    float ao = mix(0.32, 1.0, smoothstep(0.0, 0.58, h));
+    vec3 H = normalize(V + L);
+    float sp = pow(max(dot(N, H), 0.0), mix(36.0, 8.0, isAnther)) * mix(0.44, 0.12, isAnther);
+    float back = pow(clamp(dot(V, -L), 0.0, 1.0), 2.4);
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+    vec3 sss = mix(vCol * 1.15, vec3(1.50, 0.98, 0.14), isAnther) * (back * 0.54 + fres * 0.48) * smoothstep(0.25, 0.9, h);
+    vec3 amb = alb * mix(vec3(0.28, 0.18, 0.08), vec3(0.35, 0.35, 0.44), N.y * 0.5 + 0.5) * 0.66;
+    col = (amb + alb * (sunCol * ndl * 0.66 + fillCol * ndf * 0.74)) * ao + sunCol * sp + sss * 0.78;
+  } else if (uMode == 1) {
+    vec3 T = normalize(vDir);
+    float h = vUv.y;
+    float rootAo = mix(0.34, 1.0, smoothstep(0.0, 0.58, h));
+    float sinTL = sqrt(max(1.0 - dot(T, L) * dot(T, L), 0.0));
+    float sinTF = sqrt(max(1.0 - dot(T, Lf) * dot(T, Lf), 0.0));
+    vec3 H = normalize(V + L);
+    float tdH = dot(T, H);
+    float kSpec = pow(sqrt(max(1.0 - tdH * tdH, 0.0)), 14.0) * 0.56;
+    float backScatter = pow(clamp(dot(V, -L), 0.0, 1.0), 1.9);
+    float tipGlow = smoothstep(0.20, 1.0, h);
+    vec3 alb = mix(vCol * 0.72, vCol * 1.20, tipGlow);
+    vec3 amb = alb * vec3(0.38, 0.31, 0.24) * 0.74;
+    vec3 direct = alb * (sunCol * sinTL * 0.64 + fillCol * sinTF * 0.64);
+    vec3 goldRim = mix(vCol * 1.55, vec3(2.05, 1.44, 0.60), 0.56) * (0.30 + 1.12 * backScatter) * tipGlow * (0.46 + 0.54 * sinTL);
+    col = (amb + direct) * rootAo + sunCol * kSpec * tipGlow + goldRim * 0.82;
+  } else {
+    float ndl = max((dot(N, L) + 0.45) / 1.45, 0.0);
+    float ndf = max(dot(N, Lf), 0.0);
+    float back = pow(clamp(dot(V, -L), 0.0, 1.0), 2.2);
+    col = vCol * (vec3(0.38, 0.28, 0.14) + sunCol * ndl * 0.78 + fillCol * ndf * 0.68 + vec3(1.65, 1.12, 0.26) * back * 0.68);
+  }
+  frag = vec4(packHDR(col), encDepth(vViewZ));
+}`));
+gl.deleteProgram(instProg.p);
+
+const wingMrtProg = makeProg(`#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+uniform mat4 uModel, uView, uProj;
+uniform mat3 uNormMat;
+uniform float uFlex;
+out vec3 vWPos, vWNorm;
+out vec2 vUv;
+out float vViewZ;
+void main() {
+  vec3 p = aPos;
+  float f = aUv.x * aUv.x * uFlex;
+  p.y += f * 0.095 + (0.72 - aUv.y) * aUv.x * uFlex * 0.065;
+  vec4 wp = uModel * vec4(p, 1.0);
+  vec4 vp = uView * wp;
+  vWPos = wp.xyz;
+  vWNorm = normalize(uNormMat * aNorm);
+  vUv = aUv;
+  vViewZ = -vp.z;
+  gl_Position = uProj * vp;
+}`, GLSL_HEAD + `
+in vec3 vWPos, vWNorm;
+in vec2 vUv;
+in float vViewZ;
+uniform vec3 uCamPos, uSunDir;
+uniform float uAlphaScale, uBlurSoft, uIsHind;
+layout(location=0) out vec4 oCol;
+layout(location=1) out vec4 oDepth;
+
+float sdSeg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+void main() {
+  float u = vUv.x, v = vUv.y;
+  float rootOpen = smoothstep(0.0, 0.16, u);
+  float tipCap = sqrt(max(1.0 - pow(max(u - 0.62, 0.0) / 0.37, 2.0), 0.0));
+  float vTop = mix(0.64, 0.93 - 0.05 * u, rootOpen);
+  vTop = mix(0.56, vTop, mix(1.0, tipCap, smoothstep(0.58, 0.99, u)));
+  float jugal = uIsHind > 0.5 ? 0.0 : 0.048 * exp(-pow((u - 0.36) * 11.0, 2.0));
+  float vBot = mix(0.50, 0.09 + 0.18 * pow(u - 0.44, 2.0) + jugal, smoothstep(0.0, 0.28, u));
+  vBot = mix(0.56, vBot, mix(1.0, tipCap, smoothstep(0.58, 0.99, u)));
+
+  float edgeSoft = mix(0.015, 0.072, uBlurSoft);
+  float shape = smoothstep(vTop + edgeSoft, vTop - edgeSoft, v)
+              * smoothstep(vBot - edgeSoft, vBot + edgeSoft, v)
+              * smoothstep(0.995, 0.945 - uBlurSoft * 0.06, u)
+              * smoothstep(0.0, 0.04, u);
+  if (shape < 0.008) discard;
+
+  vec2 p = vec2(u * 2.45, v);
+  float wScale = mix(1.0, 2.7, uBlurSoft);
+  float vd = 99.0;
+  vd = min(vd, sdSeg(p, vec2(0.02, 0.62), vec2(0.50, 0.89)) * 0.70);
+  vd = min(vd, sdSeg(p, vec2(0.50, 0.89), vec2(1.42, 0.89)) * 0.66);
+  vd = min(vd, sdSeg(p, vec2(1.42, 0.89), vec2(2.14, 0.79)) * 0.86);
+  vd = min(vd, sdSeg(p, vec2(0.02, 0.58), vec2(0.75, 0.74)) * 0.76);
+  vd = min(vd, sdSeg(p, vec2(0.75, 0.74), vec2(1.38, 0.82)) * 0.80);
+  vd = min(vd, sdSeg(p, vec2(1.42, 0.85), vec2(1.56, 0.67)));
+  vd = min(vd, sdSeg(p, vec2(1.56, 0.67), vec2(2.12, 0.68)));
+  vd = min(vd, sdSeg(p, vec2(2.12, 0.68), vec2(2.19, 0.77)));
+  vd = min(vd, sdSeg(p, vec2(0.75, 0.74), vec2(1.06, 0.46)));
+  vd = min(vd, sdSeg(p, vec2(1.06, 0.46), vec2(1.88, 0.48)));
+  vd = min(vd, sdSeg(p, vec2(1.26, 0.79), vec2(1.22, 0.47)));
+  vd = min(vd, sdSeg(p, vec2(1.56, 0.67), vec2(1.52, 0.47)));
+  vd = min(vd, sdSeg(p, vec2(1.84, 0.67), vec2(1.88, 0.48)));
+  vd = min(vd, sdSeg(p, vec2(0.03, 0.54), vec2(0.84, 0.34)) * 0.84);
+  vd = min(vd, sdSeg(p, vec2(0.84, 0.34), vec2(1.62, 0.25)));
+  vd = min(vd, sdSeg(p, vec2(1.06, 0.46), vec2(0.84, 0.34)));
+  vd = min(vd, sdSeg(p, vec2(1.42, 0.47), vec2(1.35, 0.28)));
+  vd = min(vd, sdSeg(p, vec2(1.76, 0.48), vec2(1.62, 0.25)));
+  vd = min(vd, sdSeg(p, vec2(0.05, 0.50), vec2(0.95, 0.16)));
+  vd = min(vd, sdSeg(p, vec2(0.84, 0.34), vec2(0.95, 0.16)));
+  vd = min(vd, sdSeg(p, vec2(1.88, 0.48), vec2(2.26, 0.48)) * 1.25);
+
+  float vw = mix(0.0155, 0.0095, u) * wScale;
+  float vein = (1.0 - smoothstep(vw * 0.55, vw * 1.65, vd)) * mix(1.0, 0.38, uBlurSoft);
+  float stigma = (1.0 - uIsHind) * (1.0 - smoothstep(0.02, 0.048 * wScale, sdSeg(p, vec2(1.33, 0.87), vec2(1.48, 0.86))));
+  float leadBar = 1.0 - smoothstep(0.0, 0.068, abs(v - vTop + 0.025));
+
+  vec3 N = normalize(vWNorm);
+  if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(uCamPos - vWPos);
+  vec3 L = uSunDir;
+  float ndv = abs(dot(N, V));
+
+  float thick = 0.55 + 0.45 * vnoise(p * 3.1 + uIsHind * 4.0) + 0.18 * sin(u * 14.0 - v * 9.0);
+  float phase = 1.15 * thick + 1.48 * (1.0 - ndv);
+  vec3 irid = 0.52 + 0.48 * cos(6.283185 * (phase + vec3(0.0, 0.30, 0.62)));
+  irid = mix(irid, vec3(0.96, 0.64, 1.12), 0.22);
+
+  vec3 H = normalize(V + L);
+  float spec = pow(max(abs(dot(N, H)), 0.0), mix(52.0, 14.0, uBlurSoft));
+  float backLight = pow(clamp(dot(V, -L), 0.0, 1.0), 2.1);
+  float fres = pow(1.0 - ndv, 2.1);
+  float stipple = mix(0.94, 1.06, vnoise(p * 55.0));
+
+  vec3 memCol = mix(vec3(0.98, 0.86, 0.64), irid * 1.52, 0.60 + 0.25 * fres) * stipple;
+  memCol *= 0.64 + 1.02 * backLight + 0.58 * fres;
+  memCol += vec3(3.3, 2.4, 1.5) * spec * 1.18;
+  memCol += vec3(1.95, 1.32, 0.58) * leadBar * (0.38 + 1.02 * backLight);
+
+  vec3 veinCol = mix(vec3(0.13, 0.068, 0.025), vec3(0.72, 0.38, 0.11), backLight * 0.72 + fres * 0.30);
+  float vm = clamp(vein * 0.94 + stigma * 0.96, 0.0, 1.0);
+  vec3 col = mix(memCol, veinCol, vm * mix(1.0, 0.50, uBlurSoft));
+
+  float memA = mix(0.22, 0.50, fres * 0.68 + backLight * 0.34 + spec * 0.55) + leadBar * 0.22;
+  float alpha = clamp(shape * mix(memA, 0.92, vm) * uAlphaScale, 0.0, 0.96);
+
+  oCol = vec4(packHDR(col), alpha);
+  // Crisp alpha-weighted depth pull onto wing plane so focused wings stay tack-sharp
+  oDepth = vec4(encDepth(vViewZ), 0.0, 0.0, clamp(alpha * mix(1.45, 0.55, uBlurSoft), 0.0, 1.0));
+}`);
+gl.deleteProgram(wingProg.p);
+
+const dofProg = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform sampler2D uScene, uDepthTex, uBlurHalf;
+uniform float uFocusDist, uAperture, uAspect;
+uniform vec2 uRes;
+out vec4 frag;
+
+float getCoc(float z) {
+  return clamp(((z - uFocusDist) / max(z, 0.35)) * uAperture * 1.48, -1.0, 1.0);
+}
+void main() {
+  vec3 cCol = unpackHDR(texture(uScene, vUv).rgb);
+  float cZ = decDepth(texture(uDepthTex, vUv).r);
+  float cCoc = getCoc(cZ);
+  float absC = abs(cCoc);
+
+  vec2 ndc = vUv * 2.0 - 1.0;
+  float el = length(ndc);
+  vec2 en = el > 0.001 ? ndc / el : vec2(1.0, 0.0);
+
+  // Max optical bokeh disc radius normalized to screen height
+  float maxR = 0.032 * mix(0.45, 1.15, clamp(uAperture, 0.2, 1.3));
+  vec2 asp = vec2(1.0 / uAspect, 1.0);
+
+  // Subtle interleaved gradient noise angle offset to prevent concentric rings
+  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float ang0 = ign * 6.2831853;
+
+  float baseW = max(1.0 - smoothstep(0.02, 0.16, absC), 0.06);
+  vec3 acc = cCol * baseW;
+  float wSum = baseW;
+  vec3 fgAcc = vec3(0.0);
+  float fgW = 0.0;
+
+  const int N = 36;
+  const float GOLDEN = 2.39996323;
+  for (int i = 0; i < N; i++) {
+    float fi = (float(i) + 0.5) / float(N);
+    float r = sqrt(fi);
+    float a = float(i) * GOLDEN + ang0;
+    vec2 dir = vec2(cos(a), sin(a));
+    // Subtle cat's-eye optical aperture compression toward outer frame corners
+    dir -= en * dot(dir, en) * (0.24 * el * el);
+    vec2 off = dir * (r * maxR) * asp;
+    vec2 suv = clamp(vUv + off, vec2(0.001), vec2(0.999));
+
+    float sZ = decDepth(texture(uDepthTex, suv).r);
+    float sCoc = getCoc(sZ);
+    float absS = abs(sCoc);
+
+    if (absS < r - 0.06 && absC < r - 0.06) continue;
+    vec3 sCol = unpackHDR(texture(uScene, suv).rgb);
+    float lum = dot(sCol, vec3(0.2126, 0.7152, 0.0722));
+    float ring = 0.86 + 0.30 * smoothstep(0.62, 0.98, r / max(absS, 0.08));
+    float hiBoost = 1.0 + smoothstep(0.85, 2.8, lum) * 1.45 * ring * smoothstep(0.10, 0.36, absS);
+
+    float isNear = step(sZ, cZ - 0.05) * smoothstep(-0.08, -0.24, sCoc);
+    float nearCov = smoothstep(r - 0.10, r + 0.10, max(-sCoc, 0.0));
+    if (isNear > 0.5 && nearCov > 0.001) {
+      float nw = nearCov * hiBoost;
+      fgAcc += sCol * nw;
+      fgW += nw;
+    }
+
+    // Strict guard so distant bokeh never halos over the crisp in-focus bee
+    float sameOrCloser = smoothstep(cZ + 0.18, cZ - 0.02, sZ);
+    float allowBg = smoothstep(0.03, 0.18, cCoc);
+    float gate = max(sameOrCloser, allowBg);
+    float radMask = smoothstep(r - 0.11, r + 0.11, max(absS, absC * sameOrCloser) + 0.01);
+    float w = gate * radMask * hiBoost;
+    acc += sCol * w;
+    wSum += w;
+  }
+
+  vec3 res = acc / max(wSum, 1e-4);
+
+  // Silky fill on very deep far defocus so sparse wide taps stay perfectly creamy
+  if (cCoc > 0.35) {
+    vec3 softFar = unpackHDR(texture(uBlurHalf, vUv).rgb);
+    float fillAmt = smoothstep(0.35, 0.95, cCoc) * 0.34;
+    res = mix(res, max(res * 0.72 + softFar * 0.28, softFar * 0.85), fillAmt);
+  }
+
+  // Soft dreamy foreground petal haze wrapping over crisp edges behind it
+  if (fgW > 0.01) {
+    float fgBlend = clamp(fgW / (float(N) * 0.42), 0.0, 0.92);
+    res = mix(res, fgAcc / fgW, fgBlend);
+  }
+
+  frag = vec4(packHDR(res), 1.0);
+}`);
+
+const compProg = makeProg(FSQ_VS, GLSL_HEAD + `
+in vec2 vUv;
+uniform sampler2D uDof, uBloomH, uBloomQ, uDepthTex;
+uniform vec3 uSunScr; // xy uv, z vis
+uniform float uAspect, uTime, uFocusDist;
+out vec4 frag;
+
+vec3 aces(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  float r2 = dot(ndc, ndc);
+  // Subtle optical radial chromatic aberration on defocused outer lens corners
+  float ca = 0.0020 * r2;
+  vec2 dir = ndc * ca;
+  vec3 col;
+  col.r = unpackHDR(texture(uDof, clamp(vUv + dir, 0.001, 0.999)).rgb).r;
+  col.g = unpackHDR(texture(uDof, vUv).rgb).g;
+  col.b = unpackHDR(texture(uDof, clamp(vUv - dir, 0.001, 0.999)).rgb).b;
+
+  // Dual-scale golden-hour halation & silky sun bloom
+  vec3 bh = unpackHDR(texture(uBloomH, vUv).rgb);
+  vec3 bq = unpackHDR(texture(uBloomQ, vUv).rgb);
+  col += bh * 0.24 + bq * 0.32;
+
+  // Subtle backlit 100mm macro lens flare veil & soft optical ghosts
+  if (uSunScr.z > 0.0) {
+    vec2 sd = (vUv - uSunScr.xy) * vec2(uAspect, 1.0);
+    float dSun = length(sd);
+    float veil = exp(-dSun * 2.1) * 0.18 + exp(-dSun * 5.8) * 0.16;
+    col += vec3(1.18, 0.72, 0.30) * veil * uSunScr.z;
+
+    // Two restrained warm circular lens ghosts along optical axis
+    vec2 axis = vec2(0.5) - uSunScr.xy;
+    vec2 g1 = (vUv - (vec2(0.5) + axis * 0.52)) * vec2(uAspect, 1.0);
+    float gr1 = length(g1);
+    col += vec3(0.95, 0.52, 0.38) * (1.0 - smoothstep(0.06, 0.14, gr1)) * (0.4 + 0.8 * smoothstep(0.04, 0.11, gr1)) * 0.045 * uSunScr.z;
+    vec2 g2 = (vUv - (vec2(0.5) + axis * 1.05)) * vec2(uAspect, 1.0);
+    float gr2 = length(g2);
+    col += vec3(0.85, 0.68, 0.32) * (1.0 - smoothstep(0.11, 0.23, gr2)) * 0.032 * uSunScr.z;
+  }
+
+  // Exposure + ACES filmic tone curve
+  col *= 0.96;
+  col = aces(col);
+
+  // Subtle cinema split-tone: rich amber-honey highlights, clean warm-plum shadow depth
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(col, col * vec3(1.03, 0.99, 0.93), smoothstep(0.35, 0.95, lum) * 0.55);
+  col += vec3(0.014, 0.008, 0.016) * (1.0 - smoothstep(0.0, 0.35, lum));
+
+  // Soft natural macro vignette
+  float vig = 1.0 - 0.30 * pow(clamp(r2 * 0.52, 0.0, 1.0), 1.35);
+  col *= vig;
+
+  // Gamma 2.2 encoding + ultra-fine organic film grain
+  col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+  float grain = (hash21(gl_FragCoord.xy + fract(uTime * 11.7) * 200.0) - 0.5) * 0.016;
+  col = clamp(col + grain, 0.0, 1.0);
+
+  frag = vec4(col, 1.0);
+}`);
+
+// ─── Mesh Builder Helpers ──────────────────────────────────────────────────
+function computeNormals(pos, idx) {
+  const n = new Float32Array(pos.length);
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    n[a] += nx; n[a + 1] += ny; n[a + 2] += nz;
+    n[b] += nx; n[b + 1] += ny; n[b + 2] += nz;
+    n[c] += nx; n[c + 1] += ny; n[c + 2] += nz;
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
+    n[i] /= l; n[i + 1] /= l; n[i + 2] /= l;
+  }
+  return n;
+}
+
+function makeLitVao(pos, norm, uv, col, idx) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const attach = (loc, data, size) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  attach(0, pos, 3);
+  attach(1, norm, 3);
+  attach(2, uv, 2);
+  attach(3, col, 4);
+  const eb = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+  const big = pos.length / 3 > 65535;
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(idx) : new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+}
+
+function makeInstVao(pos, norm, uv, idx, i0, i1, i2, instCount) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const attach = (loc, data, size, div = 0) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    if (div) gl.vertexAttribDivisor(loc, div);
+  };
+  attach(0, pos, 3);
+  attach(1, norm, 3);
+  attach(2, uv, 2);
+  attach(3, i0, 4, 1);
+  attach(4, i1, 4, 1);
+  attach(5, i2, 4, 1);
+  const eb = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length, instCount };
+}
+
+function makeWingVao(side, len, chord) {
+  const su = 14, sv = 7;
+  const pos = [], norm = [], uv = [], idx = [];
+  for (let iu = 0; iu <= su; iu++) {
+    const u = iu / su;
+    for (let iv = 0; iv <= sv; iv++) {
+      const v = iv / sv;
+      const x = side * u * len;
+      // Hinge near strong leading costal edge (v ~ 0.78)
+      const z = (v - 0.76) * chord;
+      // Natural delicate aerodynamic wing camber
+      const camber = Math.sin(v * Math.PI) * 0.018 * Math.sin(u * Math.PI)
+                   - (u * u) * 0.012;
+      pos.push(x, camber, z);
+      uv.push(u, v);
+    }
+  }
+  for (let iu = 0; iu < su; iu++) {
+    for (let iv = 0; iv < sv; iv++) {
+      const a = iu * (sv + 1) + iv;
+      const b = a + (sv + 1);
+      if (side > 0) idx.push(a, a + 1, b, b, a + 1, b + 1);
+      else idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const n = computeNormals(pos, idx);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const attach = (loc, data, size) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  attach(0, pos, 3);
+  attach(1, n, 3);
+  attach(2, uv, 2);
+  const eb = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: idx.length };
+}
+
+function buildSphereMesh(segsU, segsV, deform, colFn) {
+  const pos = [], uv = [], col = [], idx = [];
+  for (let iv = 0; iv <= segsV; iv++) {
+    const v = iv / segsV;
+    const phi = v * Math.PI;
+    const sp = Math.sin(phi), cp = Math.cos(phi);
+    for (let iu = 0; iu <= segsU; iu++) {
+      const u = iu / segsU;
+      const th = u * TAU;
+      const sx = sp * Math.cos(th), sy = cp, sz = sp * Math.sin(th);
+      const p = deform ? deform(sx, sy, sz, u, v) : [sx, sy, sz];
+      pos.push(p[0], p[1], p[2]);
+      uv.push(u, v);
+      const c = colFn ? colFn(u, v, p) : [1, 1, 1, 1];
+      col.push(c[0], c[1], c[2], c[3]);
+    }
+  }
+  for (let iv = 0; iv < segsV; iv++) {
+    for (let iu = 0; iu < segsU; iu++) {
+      const a = iv * (segsU + 1) + iu, b = a + (segsU + 1);
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+// Tapered unit tube along +Y (0..1) for insect leg segments & antennae
+function buildTubeMesh(segsR, segsH, radFn) {
+  const pos = [], uv = [], col = [], idx = [];
+  for (let ih = 0; ih <= segsH; ih++) {
+    const v = ih / segsH;
+    const r = radFn ? radFn(v) : 1.0;
+    for (let ir = 0; ir <= segsR; ir++) {
+      const u = ir / segsR;
+      const a = u * TAU;
+      pos.push(Math.cos(a) * r, v, Math.sin(a) * r);
+      uv.push(u, v);
+      col.push(1, 1, 1, 1);
+    }
+  }
+  for (let ih = 0; ih < segsH; ih++) {
+    for (let ir = 0; ir < segsR; ir++) {
+      const a = ih * (segsR + 1) + ir, b = a + (segsR + 1);
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+// ─── Build Coneflower Geometry ─────────────────────────────────────────────
+const rng = mulberry32(202607);
+
+function buildReceptacle(R = CONE_R, H = CONE_H) {
+  const sr = 28, sh = 18;
+  const pos = [], uv = [], col = [], idx = [];
+  for (let ih = 0; ih <= sh; ih++) {
+    const f = ih / sh;
+    let r, y;
+    if (f <= 0.78) {
+      const t = f / 0.78;
+      const s = coneSample(t, 0, R * 0.98, H * 0.96);
+      r = s.r; y = s.y;
+    } else {
+      // Cup underside curving neatly into stem calyx
+      const k = (f - 0.78) / 0.22;
+      r = lerp(R * 0.98, 0.11, Math.pow(k, 0.85));
+      y = -0.15 * Math.sin(k * Math.PI * 0.5);
+    }
+    for (let ir = 0; ir <= sr; ir++) {
+      const u = ir / sr, a = u * TAU;
+      pos.push(r * Math.cos(a), y, r * Math.sin(a));
+      uv.push(u, f);
+      col.push(1, 1, 1, 1);
+    }
+  }
+  for (let ih = 0; ih < sh; ih++) {
+    for (let ir = 0; ir < sr; ir++) {
+      const a = ih * (sr + 1) + ir, b = a + (sr + 1);
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+function buildPetals(count, R = CONE_R, seed = 42, scaleL = 1.0, droopBase = 0.74) {
+  const pr = mulberry32(seed);
+  const su = 18, sv = 8;
+  const pos = [], uv = [], col = [], idx = [];
+  let vBase = 0;
+  for (let p = 0; p < count; p++) {
+    const ang = (p / count) * TAU + (pr() - 0.5) * 0.11;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const L = (1.14 + pr() * 0.24) * scaleL;
+    const W = (0.145 + pr() * 0.036) * scaleL;
+    const droop = droopBase + (pr() - 0.5) * 0.28;
+    const lift = 0.04 + (pr() - 0.4) * 0.08;
+    const twist = (pr() - 0.5) * 0.22;
+    const yOff = (p % 2 === 0 ? 0.008 : -0.016) + (pr() - 0.5) * 0.014;
+    const curveSide = (pr() - 0.5) * 0.14;
+    const tintR = 0.92 + pr() * 0.16;
+    const tintG = 0.88 + pr() * 0.20;
+    const tintB = 0.92 + pr() * 0.16;
+
+    for (let iu = 0; iu <= su; iu++) {
+      const u = iu / su;
+      // Narrow claw widening smoothly into drooping lanceolate blade with slight Echinacea notched tip
+      const widthEnv = lerp(0.32, 1.0, Math.pow(Math.sin(Math.min(u * 1.18, 1) * Math.PI * 0.5), 0.75))
+                     * (1.0 - 0.62 * Math.pow(Math.max(u - 0.54, 0) / 0.46, 1.9));
+      const rad = R * 0.91 + L * (u - 0.15 * Math.pow(u, 2.5));
+      const yc = yOff + lift * Math.sin(u * Math.PI * 0.85) - droop * Math.pow(u, 1.72) * scaleL;
+      const latShift = curveSide * u * u * scaleL;
+      const tw = twist * u;
+      const ct = Math.cos(tw), st = Math.sin(tw);
+
+      for (let iv = 0; iv <= sv; iv++) {
+        const vn = iv / sv;
+        const v = vn * 2 - 1;
+        // Authentic 2-3 tooth notched Echinacea ray tip
+        const notch = Math.pow(u, 5.0) * 0.055 * (1.0 - Math.abs(Math.sin(v * Math.PI * 1.5)));
+        const rLoc = rad - notch * scaleL;
+        const wLoc = v * W * widthEnv;
+        // Gentle lateral reflex cup + 5 longitudinal pleated veins
+        const pleat = 0.0065 * Math.cos(v * Math.PI * 4.0) * Math.sin(u * Math.PI) * scaleL;
+        const cup = (0.024 * v * v - 0.016 * Math.abs(v) * u) * scaleL + pleat;
+        const wx = wLoc * ct - cup * st + latShift;
+        const wy = yc + wLoc * st + cup * ct;
+        // Rotate into flower radial coords (radial = (ca, sa), tangent = (-sa, ca))
+        pos.push(rLoc * ca - wx * sa, wy, rLoc * sa + wx * ca);
+        uv.push(u, vn);
+        col.push(tintR, tintG, tintB, 1.0);
+      }
+    }
+    for (let iu = 0; iu < su; iu++) {
+      for (let iv = 0; iv < sv; iv++) {
+        const a = vBase + iu * (sv + 1) + iv, b = a + (sv + 1);
+        idx.push(a, a + 1, b, b, a + 1, b + 1);
+      }
+    }
+    vBase += (su + 1) * (sv + 1);
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+function buildCalyxBracts(R = CONE_R) {
+  const pr = mulberry32(99);
+  const pos = [], uv = [], col = [], idx = [];
+  let vb = 0;
+  for (let ring = 0; ring < 2; ring++) {
+    const cnt = ring === 0 ? 16 : 13;
+    for (let i = 0; i < cnt; i++) {
+      const a = (i / cnt) * TAU + ring * 0.22 + (pr() - 0.5) * 0.08;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const r0 = R * (ring === 0 ? 0.78 : 0.48);
+      const y0 = ring === 0 ? -0.055 : -0.105;
+      const L = ring === 0 ? 0.34 + pr() * 0.07 : 0.28 + pr() * 0.06;
+      const W = 0.048;
+      for (let iu = 0; iu <= 5; iu++) {
+        const u = iu / 5;
+        const r = r0 + L * u;
+        const y = y0 - (0.14 + ring * 0.10) * Math.pow(u, 1.45);
+        const w = W * (1 - u * 0.95);
+        for (let iv = 0; iv <= 2; iv++) {
+          const v = iv - 1;
+          const wy = y + 0.01 * v * v;
+          const wx = v * w;
+          pos.push(r * ca - wx * sa, wy, r * sa + wx * ca);
+          uv.push(iv * 0.5, u);
+          // Olive-sage base transitioning to warm burgundy-tipped spike
+          col.push(lerp(0.20, 0.28, u), lerp(0.32, 0.16, u), lerp(0.08, 0.07, u), 0.25);
+        }
+      }
+      for (let iu = 0; iu < 5; iu++) {
+        for (let iv = 0; iv < 2; iv++) {
+          const k = vb + iu * 3 + iv, k2 = k + 3;
+          idx.push(k, k + 1, k2, k2, k + 1, k2 + 1);
+        }
+      }
+      vb += 18;
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+function buildStem(len = 2.45, rTop = 0.095, rBot = 0.062, bendX = -0.18, bendZ = -0.05) {
+  const sr = 16, sh = 24;
+  const pos = [], uv = [], col = [], idx = [];
+  for (let ih = 0; ih <= sh; ih++) {
+    const f = ih / sh; // 0 top -> 1 bottom
+    const y = -0.11 - f * len;
+    const cx = bendX * Math.pow(f, 1.55);
+    const cz = bendZ * Math.sin(f * Math.PI * 0.7);
+    const swell = Math.exp(-f * 14.0) * 0.028;
+    const r = lerp(rTop, rBot, f) + swell;
+    for (let ir = 0; ir <= sr; ir++) {
+      const u = ir / sr, a = u * TAU;
+      pos.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r);
+      uv.push(u, f);
+      col.push(0.20, 0.30, 0.085, 1.0);
+    }
+  }
+  for (let ih = 0; ih < sh; ih++) {
+    for (let ir = 0; ir < sr; ir++) {
+      const a = ih * (sr + 1) + ir, b = a + (sr + 1);
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+
+// Floret base mesh: spiny tapered copper palea bract + optional 4 star anther lobes around shoulder
+function buildFloretProto(withAnthers) {
+  const pos = [], uv = [], idx = [];
+  const sr = 5, sh = 4;
+  for (let ih = 0; ih <= sh; ih++) {
+    const h = ih / sh;
+    const r = Math.sin((1 - h * 0.92) * Math.PI * 0.5) * lerp(0.95, 0.08, Math.pow(h, 1.35));
+    const curve = h * h * 0.16;
+    for (let ir = 0; ir <= sr; ir++) {
+      const a = (ir / sr) * TAU;
+      pos.push(Math.cos(a) * r + curve, h, Math.sin(a) * r);
+      uv.push(0.45, h);
+    }
+  }
+  for (let ih = 0; ih < sh; ih++) {
+    for (let ir = 0; ir < sr; ir++) {
+      const a = ih * (sr + 1) + ir, b = a + (sr + 1);
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  if (withAnthers) {
+    // 4 tiny golden anther pollen petals/stamens bursting around base of spine!
+    let vb = pos.length / 3;
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * TAU + 0.4;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const bx = ca * 0.55, bz = sa * 0.55;
+      const tx = ca * 1.18, tz = sa * 1.18;
+      const px = -sa * 0.34, pz = ca * 0.34;
+      pos.push(
+        bx - px, 0.34, bz - pz,
+        bx + px, 0.34, bz + pz,
+        tx,      0.72, tz,
+        bx,      0.66, bz
+      );
+      uv.push(0.98, 0.55, 0.98, 0.55, 0.98, 0.95, 0.98, 0.85);
+      idx.push(vb, vb + 1, vb + 2, vb, vb + 2, vb + 3, vb + 1, vb + 3, vb + 2);
+      vb += 4;
+    }
+  }
+  return { pos, norm: computeNormals(pos, idx), uv, idx };
+}
+
+function buildFibonacciFlorets(N, R = CONE_R, H = CONE_H, seed = 7) {
+  const pr = mulberry32(seed);
+  const bI0 = [], bI1 = [], bI2 = []; // tight bud/spine florets
+  const aI0 = [], aI1 = [], aI2 = []; // blooming golden-anther florets
+  for (let i = 0; i < N; i++) {
+    const t = (i + 0.45) / N;
+    const th = i * GA;
+    const s = coneSample(t, th, R * 0.96, H * 0.95);
+    // Point gently upward & outward with subtle organic tilt
+    const d = norm3([
+      s.norm[0] * (0.85 + t * 0.25) + (pr() - 0.5) * 0.08,
+      s.norm[1] * (1.15 - t * 0.18) + (pr() - 0.5) * 0.06,
+      s.norm[2] * (0.85 + t * 0.25) + (pr() - 0.5) * 0.08
+    ]);
+    const isBlooming = t > 0.24 && t < 0.84 && (t < 0.72 || pr() > 0.35);
+    const lenS = lerp(0.062, 0.098, Math.sin(Math.min(t * 1.15, 1) * Math.PI * 0.72)) * (0.88 + pr() * 0.24);
+    const radS = lerp(0.022, 0.032, Math.sqrt(t)) * (0.9 + pr() * 0.2);
+
+    // Rich Fibonacci concentric color zones: dark bronze crown -> blazing tangerine -> russet-copper skirt
+    let cr, cg, cb;
+    if (t < 0.26) {
+      const k = t / 0.26;
+      cr = lerp(0.24, 0.68, k); cg = lerp(0.14, 0.20, k); cb = lerp(0.035, 0.03, k);
+    } else if (t < 0.68) {
+      const k = (t - 0.26) / 0.42;
+      cr = lerp(0.84, 0.98, Math.sin(k * Math.PI));
+      cg = lerp(0.26, 0.42, Math.sin(k * Math.PI));
+      cb = 0.04;
+    } else {
+      const k = (t - 0.68) / 0.32;
+      cr = lerp(0.80, 0.52, k); cg = lerp(0.24, 0.13, k); cb = 0.035;
+    }
+    const jitter = 0.88 + pr() * 0.24;
+    const dst0 = isBlooming ? aI0 : bI0;
+    const dst1 = isBlooming ? aI1 : bI1;
+    const dst2 = isBlooming ? aI2 : bI2;
+    dst0.push(s.pos[0], s.pos[1], s.pos[2], lenS);
+    dst1.push(d[0], d[1], d[2], radS);
+    dst2.push(cr * jitter, cg * jitter, cb * jitter, pr());
+  }
+  const pBud = buildFloretProto(false);
+  const pAnth = buildFloretProto(true);
+  return {
+    buds: makeInstVao(pBud.pos, pBud.norm, pBud.uv, pBud.idx, bI0, bI1, bI2, bI0.length / 4),
+    anthers: makeInstVao(pAnth.pos, pAnth.norm, pAnth.uv, pAnth.idx, aI0, aI1, aI2, aI0.length / 4)
+  };
+}
+
+// Curved tapered 3D hair strand prototype (for honeybee fur & fuzzy stem trichomes!)
+function buildHairProto() {
+  const pos = [], uv = [], idx = [];
+  const segs = 3;
+  for (let i = 0; i <= segs; i++) {
+    const h = i / segs;
+    const w = Math.pow(1 - h, 0.85);
+    const bend = h * h * 0.26;
+    pos.push(
+      -w, h, bend,
+       w, h, bend,
+       0, h, bend - w * 0.85
+    );
+    uv.push(0, h, 1, h, 0.5, h);
+  }
+  for (let i = 0; i < segs; i++) {
+    const a = i * 3, b = a + 3;
+    idx.push(a, a + 1, b, b, a + 1, b + 1, a + 1, a + 2, b + 1, b + 1, a + 2, b + 2, a + 2, a, b + 2, b + 2, a, b);
+  }
+  return { pos, norm: computeNormals(pos, idx), uv, idx };
+}
+const hairProto = buildHairProto();
+
+function buildStemHairs(count = 190) {
+  const pr = mulberry32(311);
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < count; i++) {
+    const f = pr() * 0.88;
+    const y = -0.11 - f * 2.45;
+    const cx = -0.18 * Math.pow(f, 1.55);
+    const cz = -0.05 * Math.sin(f * Math.PI * 0.7);
+    const r = lerp(0.095, 0.062, f) + Math.exp(-f * 14.0) * 0.028;
+    const a = pr() * TAU;
+    const nx = Math.cos(a), nz = Math.sin(a);
+    const d = norm3([nx, 0.28 + pr() * 0.35, nz]);
+    i0.push(cx + nx * (r * 0.96), y, cz + nz * (r * 0.96), 0.036 + pr() * 0.028);
+    i1.push(d[0], d[1], d[2], 0.0042);
+    i2.push(0.84, 0.82, 0.60, pr());
+  }
+  return makeInstVao(hairProto.pos, hairProto.norm, hairProto.uv, hairProto.idx, i0, i1, i2, count);
+}
+
+// Low-poly pollen granule prototype
+function buildGranuleProto() {
+  const pos = [
+    0, 1, 0,  0.88, 0.2, 0,  0.27, 0.2, 0.84, -0.71, 0.2, 0.52, -0.71, 0.2, -0.52, 0.27, 0.2, -0.84,
+    0, -1, 0
+  ];
+  const uv = new Array(14).fill(0.5);
+  const idx = [
+    0,2,1, 0,3,2, 0,4,3, 0,5,4, 0,1,5,
+    6,1,2, 6,2,3, 6,3,4, 6,4,5, 6,5,1
+  ];
+  return { pos, norm: computeNormals(pos, idx), uv, idx };
+}
+const granProto = buildGranuleProto();
+
+// Hero Coneflower meshes
+const heroFlower = {
+  receptacle: buildReceptacle(CONE_R, CONE_H),
+  petals: buildPetals(19, CONE_R, 108, 1.0, 0.72),
+  calyx: buildCalyxBracts(CONE_R),
+  stem: buildStem(),
+  florets: buildFibonacciFlorets(285, CONE_R, CONE_H, 17),
+  stemHairs: buildStemHairs(195)
+};
+
+// Distant Meadow Flowers & Curved Sunlit Grass (melted into rich optical DoF bokeh!)
+const bgFlowerMesh = {
+  receptacle: buildReceptacle(0.42, 0.34),
+  petals: buildPetals(13, 0.42, 55, 0.78, 0.62),
+  stem: buildStem(3.4, 0.06, 0.045, 0.14, 0.04),
+  florets: buildFibonacciFlorets(68, 0.42, 0.34, 71)
+};
+const bgFlowers = [
+  { pos: [-2.15, -0.68, -2.95], rx: 0.26, ry: 0.5, rz: -0.22, s: 1.05, ph: 0.4 },
+  { pos: [ 2.10,  0.18, -4.15], rx: 0.20, ry: -0.7, rz: 0.16, s: 1.18, ph: 2.1 },
+  { pos: [-0.45, -0.15, -5.80], rx: 0.32, ry: 0.2, rz: -0.10, s: 1.32, ph: 3.9 },
+  { pos: [ 1.45, -1.10, -2.35], rx: 0.42, ry: -0.3, rz: 0.28, s: 0.86, ph: 5.2 }
+];
+
+function buildGrassBlade() {
+  const pos = [], uv = [], col = [], idx = [];
+  const sh = 10;
+  for (let i = 0; i <= sh; i++) {
+    const f = i / sh;
+    const w = 0.045 * (1 - f * 0.92);
+    const x = Math.pow(f, 2.0) * 0.48;
+    const y = f * 2.8;
+    const z = Math.sin(f * 2.4) * 0.08;
+    pos.push(x - w, y, z, x + w, y, z);
+    uv.push(0, f, 1, f);
+    const c = [lerp(0.14, 0.42, f), lerp(0.24, 0.36, f), lerp(0.06, 0.10, f), 0.15];
+    col.push(...c, ...c);
+  }
+  for (let i = 0; i < sh; i++) {
+    const a = i * 2;
+    idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+}
+const grassMesh = buildGrassBlade();
+const grassList = [];
+for (let i = 0; i < 24; i++) {
+  grassList.push({
+    x: (rng() - 0.5) * 6.8,
+    y: -2.45 + rng() * 0.65,
+    z: -1.4 - rng() * 5.2,
+    ry: (rng() - 0.5) * TAU,
+    rz: (rng() - 0.5) * 0.35,
+    s: 0.65 + rng() * 0.85,
+    ph: rng() * TAU
+  });
+}
+
+// ─── Build Detailed Honeybee Geometry (Apis mellifera) ─────────────────────
+// Bee local frame: +Z forward (head), +Y up, +X bee's left
+const beeThoraxMesh = buildSphereMesh(26, 20, (x, y, z) => {
+  const rx = 0.138, ry = 0.134, rz = 0.168;
+  let py = y * ry;
+  if (py < 0) py *= 0.84; // slightly flatter ventral sternum
+  // Subtle raised scutellum hump at posterior-top
+  const scut = Math.exp(-((z + 0.55) ** 2 * 5.5 + (y - 0.62) ** 2 * 5.0)) * 0.018;
+  return [x * rx, py + 0.02 + scut, z * rz + 0.035];
+});
+
+const beeHeadMesh = buildSphereMesh(24, 18, (x, y, z) => {
+  // Inverted heart / triangular bee head capsule, slightly flattened front-to-back
+  const taper = lerp(0.56, 1.06, sstep(-1.0, 0.45, y));
+  const rx = 0.114 * taper;
+  const ry = 0.124;
+  const rz = 0.068 * (0.85 + 0.25 * (1 - Math.abs(y)));
+  const brow = Math.exp(-((y - 0.2) ** 2 * 4.0)) * Math.max(z, 0) * 0.015;
+  return [x * rx, y * ry - 0.018, z * rz + 0.052 + brow];
+});
+
+const beeEyeMesh = buildSphereMesh(20, 18, (x, y, z) => {
+  // Curved kidney-shaped compound eye hugging side of head
+  const pinch = 1.0 - 0.16 * y * y;
+  const bend = -0.014 * (y * y);
+  return [x * 0.044 * pinch + bend, y * 0.088, z * 0.054 * pinch];
+});
+
+const beeOcellusMesh = buildSphereMesh(10, 8, (x, y, z) => [x * 0.012, y * 0.011, z * 0.012]);
+
+// Sculpted 6-segment honeybee abdomen (gaster) extending from waist (0,0,0) to (0,0,-0.415)
+const beeAbdomenMesh = (() => {
+  const su = 32, sv = 52;
+  const pos = [], uv = [], col = [], idx = [];
+  for (let iv = 0; iv <= sv; iv++) {
+    const s = iv / sv; // 0 waist -> 1 pointed tail tip
+    const z = -s * 0.415;
+    // Plump teardrop silhouette tapering cleanly at petiole waist & sharp pygidium tip
+    const env = Math.sin(Math.pow(s, 0.72) * Math.PI) * (0.92 + 0.18 * Math.sin(s * Math.PI));
+    // Real physical overlapping telescoping tergite step ridges!
+    const segF = (s * 5.6) % 1;
+    const ridge = (s > 0.04 && s < 0.94) ? (1.0 + 0.036 * Math.sin(segF * Math.PI) - 0.028 * Math.exp(-segF * 18.0)) : 1.0;
+    const rx = (0.022 + 0.146 * env) * ridge;
+    const ry = (0.022 + 0.138 * env) * ridge;
+    const archY = Math.sin(s * Math.PI) * 0.026 - s * s * 0.042;
+    for (let iu = 0; iu <= su; iu++) {
+      const u = iu / su, a = u * TAU;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const yFlat = sa < 0 ? sa * 0.80 : sa * 1.05;
+      pos.push(ca * rx, yFlat * ry + archY, z);
+      uv.push(u, s);
+      col.push(1, 1, 1, 1);
+    }
+  }
+  for (let iv = 0; iv < sv; iv++) {
+    for (let iu = 0; iu < su; iu++) {
+      const a = iv * (su + 1) + iu, b = a + (su + 1);
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  return makeLitVao(pos, computeNormals(pos, idx), uv, col, idx);
+})();
+
+const beeTubeMesh = buildTubeMesh(10, 8, v => {
+  // Subtle insect joint bulge at root & knee
+  const mid = Math.sin(v * Math.PI);
+  return 0.72 + 0.40 * mid + 0.18 * Math.exp(-(((v - 0.06) * 14) ** 2));
+});
+const beeHindTibiaMesh = buildTubeMesh(10, 8, v => 0.58 + 0.88 * Math.pow(v, 0.75) * (1 - 0.25 * Math.pow(v, 4)));
+const beeTarsusMesh = buildTubeMesh(8, 6, v => lerp(0.95, 0.34, Math.pow(v, 0.85)));
+const beeProboscisMesh = buildTubeMesh(8, 8, v => lerp(1.0, 0.22, Math.pow(v, 0.7)));
+
+// Bumpy organic pollen pellet (corbicula basket on hind tibia!)
+const pollenBasketMesh = buildSphereMesh(18, 14, (x, y, z) => {
+  const bump = 1.0
+    + 0.13 * Math.sin(x * 11 + y * 9) * Math.cos(z * 10)
+    + 0.09 * Math.sin(y * 19 - z * 15)
+    + 0.06 * Math.cos(x * 23 + z * 17);
+  return [x * 0.036 * bump, y * 0.062 * bump, z * 0.044 * bump];
+});
+
+// Forewings & Hindwings (left = +1, right = -1)
+const foreWingL = makeWingVao( 1, 0.56, 0.205);
+const foreWingR = makeWingVao(-1, 0.56, 0.205);
+const hindWingL = makeWingVao( 1, 0.37, 0.132);
+const hindWingR = makeWingVao(-1, 0.37, 0.132);
+
+// ─── Instanced 3D Bee Fur (Golden Backlit Setae!) ──────────────────────────
+const beeThoraxFur = (() => {
+  const pr = mulberry32(707);
+  const count = 940;
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < count; i++) {
+    // Fibonacci sphere distribution + tiny jitter for lush even fur coverage
+    const y = 1 - 2 * ((i + 0.5) / count);
+    const rr = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = i * GA + (pr() - 0.5) * 0.22;
+    const sx = rr * Math.cos(th), sy = y, sz = rr * Math.sin(th);
+    // Keep bare clearance tiny right at wing sockets
+    if (Math.abs(sx) > 0.62 && sy > 0.42 && sz > -0.1 && sz < 0.45 && pr() < 0.7) continue;
+    const rx = 0.134, ry = 0.130, rz = 0.164;
+    const px = sx * rx;
+    const py = (sy < 0 ? sy * ry * 0.84 : sy * ry) + 0.02;
+    const pz = sz * rz + 0.035;
+    // Combed softly backward & outward for natural wind-swept fleece silhouette
+    const d = norm3([
+      sx * 0.85 + (pr() - 0.5) * 0.36,
+      sy * 0.82 + 0.20 + (pr() - 0.5) * 0.32,
+      sz * 0.45 - 0.52 + (pr() - 0.5) * 0.32
+    ]);
+    const isCrown = sy > 0.56 && Math.hypot(sx, sz - 0.12) < 0.58;
+    const isScut = sy > 0.22 && sz < -0.42;
+    const isSide = Math.abs(sx) > 0.55 && sy < 0.35;
+    const len = (isScut ? 0.088 : isCrown ? 0.056 : 0.072) * (0.76 + pr() * 0.48);
+    const rad = 0.0056 * (0.8 + pr() * 0.45);
+    let cr, cg, cb;
+    if (isCrown && pr() < 0.78) {
+      cr = 0.34; cg = 0.19; cb = 0.065; // authentic tawny-espresso dorsal patch
+    } else if (isSide || sy < -0.15) {
+      cr = 0.94; cg = 0.78; cb = 0.44; // pale champagne-gold downy flanks
+    } else {
+      cr = 0.86; cg = 0.58; cb = 0.19; // rich honey-ochre golden fleece
+    }
+    const v = 0.85 + pr() * 0.30;
+    i0.push(px, py, pz, len);
+    i1.push(d[0], d[1], d[2], rad);
+    i2.push(cr * v, cg * v, cb * v, pr());
+  }
+  return makeInstVao(hairProto.pos, hairProto.norm, hairProto.uv, hairProto.idx, i0, i1, i2, i0.length / 4);
+})();
+
+const beeHeadFur = (() => {
+  const pr = mulberry32(808);
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < 210; i++) {
+    const sy = -0.55 + pr() * 1.52;
+    const ang = (pr() - 0.5) * Math.PI * 1.65;
+    // Skip right over compound eyes on left/right sides
+    const sx = Math.sin(ang) * Math.sqrt(Math.max(0.02, 1 - sy * sy));
+    const sz = Math.cos(ang) * Math.sqrt(Math.max(0.02, 1 - sy * sy));
+    if (Math.abs(sx) > 0.58 && sy > -0.45 && sy < 0.65) continue;
+    const taper = lerp(0.56, 1.04, sstep(-1, 0.45, sy));
+    const px = sx * 0.110 * taper;
+    const py = sy * 0.120 - 0.018;
+    const pz = sz * 0.065 + 0.052;
+    const d = norm3([sx * 0.7 + (pr() - 0.5) * 0.35, sy * 0.78 + 0.25, sz * 0.55 + (pr() - 0.5) * 0.25]);
+    const isTop = sy > 0.55;
+    const len = (isTop ? 0.058 : 0.036) * (0.75 + pr() * 0.5);
+    i0.push(px, py, pz, len);
+    i1.push(d[0], d[1], d[2], 0.0040);
+    const v = 0.88 + pr() * 0.24;
+    i2.push(0.95 * v, 0.79 * v, 0.46 * v, pr());
+  }
+  return makeInstVao(hairProto.pos, hairProto.norm, hairProto.uv, hairProto.idx, i0, i1, i2, i0.length / 4);
+})();
+
+const beeAbdomenFur = (() => {
+  const pr = mulberry32(909);
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < 590; i++) {
+    // Cluster densely along the pale golden tergite tomentum fringes & fuzzy rear tip!
+    let s;
+    const r = pr();
+    if (r < 0.72) {
+      const band = Math.floor(pr() * 5);
+      const centers = [0.10, 0.27, 0.46, 0.66, 0.82];
+      s = clamp(centers[band] + (pr() - 0.5) * 0.085, 0.04, 0.96);
+    } else {
+      s = 0.04 + pr() * 0.92;
+    }
+    const a = pr() * TAU;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const env = Math.sin(Math.pow(s, 0.72) * Math.PI) * (0.92 + 0.18 * Math.sin(s * Math.PI));
+    const rx = 0.022 + 0.144 * env;
+    const ry = 0.022 + 0.136 * env;
+    const archY = Math.sin(s * Math.PI) * 0.026 - s * s * 0.042;
+    const px = ca * rx;
+    const py = (sa < 0 ? sa * 0.80 : sa * 1.05) * ry + archY;
+    const pz = -s * 0.415;
+    // Swept gracefully backward along the abdomen taper
+    const d = norm3([ca * 0.52 + (pr() - 0.5) * 0.2, sa * 0.48 + (pr() - 0.5) * 0.2, -0.78]);
+    const isFront = s < 0.18;
+    const len = (isFront ? 0.064 : lerp(0.036, 0.052, s)) * (0.75 + pr() * 0.5);
+    const isDark = s > 0.86 && pr() < 0.45;
+    const v = 0.85 + pr() * 0.28;
+    i0.push(px, py, pz, len);
+    i1.push(d[0], d[1], d[2], 0.0034);
+    i2.push((isDark ? 0.35 : 0.92) * v, (isDark ? 0.24 : 0.75) * v, (isDark ? 0.14 : 0.42) * v, pr());
+  }
+  return makeInstVao(hairProto.pos, hairProto.norm, hairProto.uv, hairProto.idx, i0, i1, i2, i0.length / 4);
+})();
+
+// Scattered glowing golden pollen dusting clinging to the bee's fuzzy thorax belly & head!
+const beePollenDust = (() => {
+  const pr = mulberry32(1212);
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < 95; i++) {
+    const th = pr() * TAU;
+    const sy = -0.92 + pr() * 1.35; // concentrated heavier on underside & flanks
+    const rr = Math.sqrt(Math.max(0.02, 1 - sy * sy));
+    const px = rr * Math.cos(th) * (0.145 + pr() * 0.028);
+    const py = sy * (0.125 + pr() * 0.026) + 0.015;
+    const pz = rr * Math.sin(th) * (0.172 + pr() * 0.026) + 0.035;
+    const sc = 0.0065 + pr() * 0.0075;
+    i0.push(px, py, pz, sc);
+    i1.push(pr() - 0.5, 1, pr() - 0.5, sc);
+    i2.push(1.22, 0.78 + pr() * 0.20, 0.06, pr());
+  }
+  return makeInstVao(granProto.pos, granProto.norm, granProto.uv, granProto.idx, i0, i1, i2, i0.length / 4);
+})();
+
+// Pollen grains clinging on a single leg segment (drawn on mid & hind legs!)
+const legPollenDust = (() => {
+  const pr = mulberry32(1414);
+  const i0 = [], i1 = [], i2 = [];
+  for (let i = 0; i < 20; i++) {
+    const v = 0.12 + pr() * 0.80;
+    const a = pr() * TAU;
+    const r = 0.95 + pr() * 0.35;
+    const sc = 0.26 + pr() * 0.22;
+    i0.push(Math.cos(a) * r, v, Math.sin(a) * r, sc * 0.14);
+    i1.push(Math.cos(a), 0.3, Math.sin(a), sc);
+    i2.push(1.25, 0.82 + pr() * 0.18, 0.07, pr());
+  }
+  return makeInstVao(granProto.pos, granProto.norm, granProto.uv, granProto.idx, i0, i1, i2, i0.length / 4);
+})();
+
+// ─── Floating Golden Pollen Motes (Ambient + Landing Downwash Burst) ───────
+const AMBIENT_MOTES = 210;
+const BURST_MOTES = 54;
+const TOTAL_MOTES = AMBIENT_MOTES + BURST_MOTES;
+const ambientSeeds = [];
+for (let i = 0; i < AMBIENT_MOTES; i++) {
+  const nearFg = i < 22;
+  const farBg = i >= 145;
+  ambientSeeds.push({
+    x: (rng() - 0.5) * (farBg ? 8.2 : nearFg ? 3.2 : 4.8),
+    y: (rng() - 0.5) * (farBg ? 4.8 : nearFg ? 2.1 : 3.2) + 0.1,
+    z: nearFg ? (1.1 + rng() * 1.45) : farBg ? (-1.8 - rng() * 5.0) : (-1.4 + rng() * 2.4),
+    r: nearFg ? (0.008 + rng() * 0.012) : (0.0055 + rng() * 0.011),
+    k1: 1 + Math.floor(rng() * 2),
+    k2: 1 + Math.floor(rng() * 3),
+    ph1: rng() * TAU,
+    ph2: rng() * TAU,
+    ax: 0.14 + rng() * 0.30,
+    ay: 0.12 + rng() * 0.28,
+    az: 0.08 + rng() * 0.18,
+    warm: rng(),
+    bright: 0.45 + Math.pow(rng(), 1.8) * 1.45
+  });
+}
+const burstSeeds = [];
+for (let i = 0; i < BURST_MOTES; i++) {
+  const th = rng() * TAU;
+  const sp = 0.25 + rng() * 0.72;
+  burstSeeds.push({
+    group: i < 20 ? 0 : i < 40 ? 1 : 2, // 0 hover downwash, 1 touchdown puff, 2 liftoff puff
+    delay: rng() * 0.55,
+    life: 1.8 + rng() * 1.6,
+    ox: (rng() - 0.5) * 0.38,
+    oy: (rng() - 0.5) * 0.12,
+    oz: (rng() - 0.5) * 0.38,
+    vx: Math.cos(th) * sp * 0.42,
+    vy: 0.22 + rng() * 0.46,
+    vz: Math.sin(th) * sp * 0.42,
+    r: 0.006 + rng() * 0.007,
+    ph: rng() * TAU
+  });
+}
+
+const moteM0 = new Float32Array(TOTAL_MOTES * 4);
+const moteM1 = new Float32Array(TOTAL_MOTES * 4);
+const moteVao = gl.createVertexArray();
+gl.bindVertexArray(moteVao);
+const mQuadBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, mQuadBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const mBuf0 = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, mBuf0);
+gl.bufferData(gl.ARRAY_BUFFER, moteM0.byteLength, gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(1);
+gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+gl.vertexAttribDivisor(1, 1);
+const mBuf1 = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, mBuf1);
+gl.bufferData(gl.ARRAY_BUFFER, moteM1.byteLength, gl.DYNAMIC_DRAW);
+gl.enableVertexAttribArray(2);
+gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+gl.vertexAttribDivisor(2, 1);
+gl.bindVertexArray(null);
+
+const emptyVao = gl.createVertexArray();
+
+// ─── Framebuffers (MRT Scene + Half/Quarter Bloom + Full DoF) ──────────────
+let sceneFbo = null, bloomA = null, bloomB = null, bloomQA = null, bloomQB = null, dofFbo = null;
+let sceneW = 0, sceneH = 0;
+
+function makeSceneMrt(w, h, tryFloat) {
+  const makeTex = (isDepth) => {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, isDepth ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, isDepth ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (tryFloat) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    return tex;
+  };
+  const colTex = makeTex(false);
+  const depthTex = makeTex(true);
+  const rbo = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, depthTex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rbo);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  if (!ok) {
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(colTex);
+    gl.deleteTexture(depthTex);
+    gl.deleteRenderbuffer(rbo);
+    return null;
+  }
+  return { fbo, colTex, depthTex, rbo, w, h };
+}
+
+function freeSceneMrt(o) {
+  if (!o) return;
+  gl.deleteFramebuffer(o.fbo);
+  gl.deleteTexture(o.colTex);
+  gl.deleteTexture(o.depthTex);
+  gl.deleteRenderbuffer(o.rbo);
+}
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.85);
+  let w = Math.max(1, Math.floor(window.innerWidth * dpr));
+  let h = Math.max(1, Math.floor(window.innerHeight * dpr));
+  if (w > 2200) { h = Math.max(1, Math.round(h * 2200 / w)); w = 2200; }
+  if (w === sceneW && h === sceneH && sceneFbo) return;
+  canvas.width = w;
+  canvas.height = h;
+  sceneW = w;
+  sceneH = h;
+
+  freeSceneMrt(sceneFbo);
+  freeFbo(bloomA); freeFbo(bloomB);
+  freeFbo(bloomQA); freeFbo(bloomQB);
+  freeFbo(dofFbo);
+
+  let tryFloat = hasFloatFbo;
+  sceneFbo = makeSceneMrt(w, h, tryFloat);
+  if (!sceneFbo && tryFloat) {
+    tryFloat = false;
+    sceneFbo = makeSceneMrt(w, h, false);
+  }
+  useHdrEnc = tryFloat ? 0.0 : 1.0;
+
+  const hw = Math.max(2, w >> 1), hh = Math.max(2, h >> 1);
+  const qw = Math.max(2, w >> 2), qh = Math.max(2, h >> 2);
+  bloomA  = makeFbo(hw, hh, false, tryFloat) || makeFbo(hw, hh, false, false);
+  bloomB  = makeFbo(hw, hh, false, tryFloat) || makeFbo(hw, hh, false, false);
+  bloomQA = makeFbo(qw, qh, false, tryFloat) || makeFbo(qw, qh, false, false);
+  bloomQB = makeFbo(qw, qh, false, tryFloat) || makeFbo(qw, qh, false, false);
+  dofFbo  = makeFbo(w, h, false, tryFloat)   || makeFbo(w, h, false, false);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Choreography & Spring Physics (Seamless 14.0s Loop) ───────────────────
+function dampedImpulse(dt, omega, zeta) {
+  if (dt <= 0 || dt > 4.0) return 0;
+  return Math.exp(-zeta * omega * dt) * Math.sin(omega * dt);
+}
+
+function computeFlowerMatrix(t) {
+  const w = TAU / LOOP;
+  // Periodic gentle golden-hour breeze sway (exact match at t=0 and t=14)
+  let rx = 0.026 * Math.sin(w * t + 0.3) + 0.011 * Math.sin(w * 2 * t + 1.8) + 0.005 * Math.sin(w * 3 * t);
+  let rz = 0.032 * Math.sin(w * t - 0.7) + 0.012 * Math.sin(w * 2 * t + 0.5);
+
+  // Subtle wing downwash flutter while bee hovers close overhead (2.6s..4.8s)
+  const hoverAmt = sstep(2.4, 3.3, t) * (1 - sstep(4.5, 5.2, t));
+  rx += Math.sin(t * 28.0) * 0.0038 * hoverAmt;
+  rz += Math.cos(t * 23.0) * 0.0042 * hoverAmt;
+
+  // Physical weight dip on landing (t ~ 4.75s) + steady slight sag while perched + rebound on liftoff (t ~ 10.75s)
+  const dtLand = t - 4.75;
+  const dtLift = t - 10.75;
+  const sag = sstep(4.55, 5.15, t) * (1 - sstep(10.55, 11.15, t));
+  const dipOsc = dampedImpulse(dtLand, 8.6, 0.24) * 0.072 - dampedImpulse(dtLift, 9.2, 0.25) * 0.056;
+  const dipZ = sag * 0.044 + dipOsc;
+  const dipY = -(sag * 0.042 + dipOsc * 0.42);
+
+  // Pivot around lower stem base so entire flower sways on a natural botanical arc
+  const pivot = [0.06, -2.25, -0.05];
+  const headRel = [0.16, 1.87 + dipY, 0.05];
+  let M = m4T(pivot[0], pivot[1], pivot[2]);
+  M = m4Mul(M, m4RZ(rz + dipZ));
+  M = m4Mul(M, m4RX(rx + sag * 0.018 + dipOsc * 0.32));
+  M = m4Mul(M, m4T(headRel[0], headRel[1], headRel[2]));
+  // Resting portrait tilt: slightly toward viewer & upper-left sun
+  M = m4Mul(M, m4RX(0.28));
+  M = m4Mul(M, m4RZ(0.14));
+  return M;
+}
+
+function computeBeePose(t, flowerM) {
+  // Periodic flight waypoints (wrap seamlessly at t=0 and t=14)
+  const pWrap = [-2.05, 0.88, -0.58];
+  const vWrap = [ 1.10, -0.18, 0.45];
+  const pMid  = [-0.72, 0.56,  0.08];
+  const vMid  = [ 0.72, -0.16, 0.28];
+  const pHov  = [-0.26, 0.44,  0.22];
+  const pLift = [-0.52, 0.72,  0.10];
+  const vLift = [-0.92, 0.55, -0.35];
+
+  let flyPos;
+  if (t < 2.2) {
+    flyPos = hermite3(pWrap, mul3(vWrap, 1.4), pMid, mul3(vMid, 1.0), t / 2.2);
+  } else if (t < 3.4) {
+    const u = (t - 2.2) / 1.2;
+    flyPos = hermite3(pMid, mul3(vMid, 0.85), pHov, [0.06, -0.04, 0.03], u);
+  } else if (t < 4.9) {
+    // Organic hovering inspection with delicate figure-8 micro-drift
+    const u = (t - 3.4) / 1.5;
+    flyPos = [
+      pHov[0] + Math.sin(u * Math.PI * 2.0) * 0.055 + u * 0.06,
+      pHov[1] + Math.sin(u * Math.PI * 3.0) * 0.032 - smStep5(0.45, 1.0, u) * 0.14,
+      pHov[2] + Math.cos(u * Math.PI * 2.0) * 0.032
+    ];
+  } else if (t < 10.65) {
+    flyPos = pHov;
+  } else if (t < 11.9) {
+    const u = (t - 10.65) / 1.25;
+    flyPos = hermite3(pHov, [0.05, 0.35, -0.05], pLift, mul3(vLift, 0.75), u);
+  } else {
+    const u = (t - 11.9) / (LOOP - 11.9);
+    // Graceful high arc wrapping smoothly back to pWrap with matching tangent vWrap
+    const pArc = [-1.85, 1.32, -0.95];
+    if (u < 0.52) {
+      flyPos = hermite3(pLift, mul3(vLift, 0.9), pArc, [-0.95, 0.08, -0.15], u / 0.52);
+    } else {
+      flyPos = hermite3(pArc, [-0.95, -0.28, 0.10], pWrap, mul3(vWrap, 0.85), (u - 0.52) / 0.48);
+    }
+  }
+
+  // Subtle natural high-frequency flight buzz bob
+  const airBob = 1.0 - sstep(4.3, 4.9, t) * (1 - sstep(10.5, 11.1, t));
+  flyPos = [
+    flyPos[0] + Math.sin(t * 7.5) * 0.012 * airBob,
+    flyPos[1] + Math.sin(t * 11.2 + 0.8) * 0.014 * airBob,
+    flyPos[2] + Math.cos(t * 6.4) * 0.008 * airBob
+  ];
+
+  // Flight orientation: classic slight pitched-up hovering angle facing right-forward toward florets
+  let flyFwd = [0.85, -0.06, 0.44];
+  let bank = 0.0;
+  if (t < 2.6) {
+    const u = t / 2.6;
+    flyFwd = lerp3([0.84, -0.16, 0.48], [0.86, 0.16, 0.42], sstep(0.0, 1.0, u));
+    bank = Math.sin(u * Math.PI) * 0.18;
+  } else if (t < 4.9) {
+    const u = (t - 2.6) / 2.3;
+    flyFwd = [0.84, 0.18 - u * 0.24 + Math.sin(t * 4.2) * 0.03, 0.46 + Math.cos(t * 3.1) * 0.05];
+    bank = Math.sin(t * 3.5) * 0.06;
+  } else if (t >= 10.6) {
+    const u = sstep(10.6, 12.2, t);
+    const wrapBack = sstep(12.8, 14.0, t);
+    flyFwd = lerp3([0.82, 0.22, 0.42], [-0.72, 0.34, -0.45], u);
+    flyFwd = lerp3(flyFwd, [0.84, -0.16, 0.48], wrapBack);
+    bank = -Math.sin(u * Math.PI) * 0.26;
+  }
+  flyFwd = norm3(flyFwd);
+  const flyUp = norm3([Math.sin(bank) * 0.4, 1.0, -Math.sin(bank) * 0.25]);
+
+  // Perched pose computed STRICTLY in flower-local space for rock-solid lockstep sway!
+  const forageU = smStep5(5.4, 10.1, t);
+  // Subtle slow step across two adjacent golden florets during foraging
+  const stepCurve = forageU * 0.55 + 0.45 * smStep5(0.28, 0.52, forageU);
+  const tPerch = lerp(0.35, 0.21, stepCurve);
+  const thPerch = lerp(2.62, 2.38, stepCurve);
+  const cs = coneSample(tPerch, thPerch);
+  const bodyClear = 0.195 + Math.sin(t * 2.2) * 0.004;
+  const perchLocPos = add3(cs.pos, mul3(cs.norm, bodyClear));
+  // Facing gracefully forward-right toward crown anther ring & slightly toward camera!
+  const rawFwd = [0.84, 0.05, 0.50];
+  const perchLocFwd = norm3(sub3(rawFwd, mul3(cs.norm, dot3(rawFwd, cs.norm))));
+  // Gently pitch slightly downward as bee sips nectar
+  const sipDip = smStep5(5.6, 6.4, t) * (1 - smStep5(9.8, 10.5, t));
+  const perchFwdDip = norm3(add3(perchLocFwd, mul3(cs.norm, -0.12 - sipDip * 0.08)));
+
+  const perchWPos = m4XformPt(flowerM, perchLocPos);
+  const perchWFwd = norm3(m4XformDir(flowerM, perchFwdDip));
+  const perchWUp  = norm3(m4XformDir(flowerM, cs.norm));
+
+  // Smooth touchdown & liftoff blend (0 = flight, 1 = firmly landed on dome)
+  const landBlend = smStep5(4.15, 4.95, t) * (1 - smStep5(10.55, 11.25, t));
+
+  const pos = lerp3(flyPos, perchWPos, landBlend);
+  const fwd = norm3(lerp3(flyFwd, perchWFwd, landBlend));
+  const up  = norm3(lerp3(flyUp,  perchWUp,  landBlend));
+
+  // Wing energy (1 = full rapid flight stroke, 0 = neatly folded) + settling flutters!
+  let wingEnergy = 1.0 - sstep(4.78, 5.22, t) * (1 - sstep(10.22, 10.68, t));
+  // Two charming little balancing buzzes right after touchdown
+  wingEnergy += Math.exp(-(((t - 5.38) * 14) ** 2)) * 0.36;
+  wingEnergy += Math.exp(-(((t - 8.15) * 18) ** 2)) * 0.16; // brief wing twitch mid-forage
+  wingEnergy = clamp(wingEnergy, 0, 1);
+
+  const wingFold = smStep5(4.92, 5.62, t) * (1 - smStep5(10.10, 10.60, t));
+
+  // Articulation signals
+  const breath = Math.sin(t * 4.8) * (0.025 + 0.045 * landBlend);
+  const abdPitch = lerp(-0.34, -0.24, landBlend) + breath - sipDip * 0.08;
+  const headPitch = lerp(0.08, 0.24, landBlend) + sipDip * (0.28 + 0.09 * Math.sin(t * 3.1));
+  const headYaw = Math.sin(t * 2.1) * (0.08 + 0.09 * landBlend);
+  const probExt = sipDip * (0.68 + 0.32 * Math.sin(t * 2.6 + 0.5));
+  const legReach = sstep(3.3, 4.6, t) * (1 - sstep(10.6, 11.6, t));
+
+  return {
+    M: m4Frame(pos, fwd, up),
+    pos, fwd, up,
+    landBlend, wingEnergy, wingFold,
+    abdPitch, headPitch, headYaw, probExt, legReach,
+    tPerch, thPerch, stepCurve, sipDip, breath
+  };
+}
+
+// ─── Interactive State & Controls ──────────────────────────────────────────
+const state = {
+  t: 1.65,
+  playing: true,
+  loop: true,
+  speed: 1.0,
+  focusMode: 'auto', // auto | bee | flower | manual
+  manualFocus: 4.18,
+  curFocus: 4.18,
+  focusVel: 0,
+  aperture: 0.84,
+  yaw: 0, pitch: 0, dist: 4.48,
+  targetYaw: 0, targetPitch: 0, targetDist: 4.48,
+  wingPhase: 0,
+  hudHidden: false,
+  scrubbing: false
+};
+
+const elScrub = document.getElementById('scrub');
+const elTime = document.getElementById('timecode');
+const elPlay = document.getElementById('playBtn');
+const elPlayIcon = document.getElementById('playIcon');
+const elRecDot = document.getElementById('recDot');
+const elLoop = document.getElementById('loopBtn');
+const elSpeedSeg = document.getElementById('speedSeg');
+const elFocusSeg = document.getElementById('focusSeg');
+const elFocusSlider = document.getElementById('focusSlider');
+const elApSlider = document.getElementById('apSlider');
+const elApVal = document.getElementById('apVal');
+const elHudFstop = document.getElementById('hudFstop');
+const elHudFocus = document.getElementById('hudFocus');
+const elHudPhase = document.getElementById('hudPhase');
+const elPhases = [...document.querySelectorAll('#phaseLabels span')];
+const elToast = document.getElementById('focusToast');
+let toastTimer = 0;
+
+function showFocusRing(x, y) {
+  elToast.style.left = x + 'px';
+  elToast.style.top = y + 'px';
+  elToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove('show'), 650);
+}
+
+function fstopString(ap) {
+  // Map aperture strength [0.22..1.28] to realistic macro f-stop [f/8.0..f/1.8]
+  const u = clamp((ap - 0.22) / (1.28 - 0.22), 0, 1);
+  const f = 8.0 * Math.pow(1.8 / 8.0, u);
+  return 'f/' + f.toFixed(1);
+}
+
+function syncPlayUi() {
+  elPlay.classList.toggle('active', state.playing);
+  elRecDot.classList.toggle('paused', !state.playing);
+  elPlayIcon.innerHTML = state.playing
+    ? '<rect x="3" y="2.5" width="3.5" height="11" rx="0.8"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="0.8"/>'
+    : '<path d="M4 2.4l9.2 5.6L4 13.6V2.4z"/>';
+}
+function setFocusMode(mode) {
+  state.focusMode = mode;
+  for (const b of elFocusSeg.querySelectorAll('button')) {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  }
+}
+function setSpeed(spd) {
+  state.speed = spd;
+  for (const b of elSpeedSeg.querySelectorAll('button')) {
+    b.classList.toggle('active', Number(b.dataset.spd) === spd);
+  }
+}
+function updateApUi() {
+  const s = fstopString(state.aperture);
+  elApVal.textContent = s;
+  elHudFstop.textContent = s;
+}
+function resetCamera() {
+  state.targetYaw = 0; state.targetPitch = 0; state.targetDist = 4.48;
+}
+function toggleHud() {
+  state.hudHidden = !state.hudHidden;
+  document.body.classList.toggle('hud-hidden', state.hudHidden);
+}
+
+elPlay.addEventListener('click', () => {
+  if (!state.playing && !state.loop && state.t >= LOOP - 0.02) state.t = 0;
+  state.playing = !state.playing;
+  syncPlayUi();
+});
+elLoop.addEventListener('click', () => {
+  state.loop = !state.loop;
+  elLoop.classList.toggle('active', state.loop);
+});
+elSpeedSeg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) setSpeed(Number(b.dataset.spd));
+});
+elFocusSeg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) setFocusMode(b.dataset.mode);
+});
+elFocusSlider.addEventListener('input', () => {
+  setFocusMode('manual');
+  state.manualFocus = Number(elFocusSlider.value);
+});
+elApSlider.addEventListener('input', () => {
+  state.aperture = Number(elApSlider.value);
+  updateApUi();
+});
+elScrub.addEventListener('pointerdown', () => { state.scrubbing = true; });
+elScrub.addEventListener('pointerup', () => { state.scrubbing = false; });
+elScrub.addEventListener('input', () => { state.t = Number(elScrub.value); });
+document.getElementById('resetBtn').addEventListener('click', resetCamera);
+document.getElementById('hideBtn').addEventListener('click', toggleHud);
+document.getElementById('showBtn').addEventListener('click', toggleHud);
+
+// Drag orbit + Wheel dolly + Click rack-focus
+let drag = null;
+let lastBeeScr = [0.5, 0.5, 4.2], lastFlwScr = [0.55, 0.42, 4.35];
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+  canvas.classList.add('dragging');
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+  state.targetYaw = clamp(state.targetYaw - dx * 0.0045, -0.95, 0.95);
+  state.targetPitch = clamp(state.targetPitch + dy * 0.0038, -0.42, 0.58);
+});
+canvas.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved) {
+    // Quick click rack-focus: click near bee -> focus bee, near flower -> flower, else pull background bokeh
+    const ux = e.clientX / Math.max(window.innerWidth, 1);
+    const uy = 1 - e.clientY / Math.max(window.innerHeight, 1);
+    const dBee = Math.hypot(ux - lastBeeScr[0], uy - lastBeeScr[1]);
+    const dFlw = Math.hypot(ux - lastFlwScr[0], uy - lastFlwScr[1]);
+    if (dBee < 0.14) {
+      setFocusMode('bee');
+    } else if (dFlw < 0.22) {
+      setFocusMode('flower');
+    } else {
+      setFocusMode('manual');
+      state.manualFocus = clamp(lerp(2.7, 6.8, uy), 2.2, 7.4);
+      elFocusSlider.value = state.manualFocus.toFixed(2);
+    }
+    showFocusRing(e.clientX, e.clientY);
+  }
+  drag = null;
+  canvas.classList.remove('dragging');
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.targetDist = clamp(state.targetDist + e.deltaY * 0.0028, 2.55, 6.4);
+}, { passive: false });
+canvas.addEventListener('dblclick', resetCamera);
+
+window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON')) {
+    if (e.code !== 'Space') return;
+    e.target.blur();
+  }
+  if (e.code === 'Space') { e.preventDefault(); elPlay.click(); }
+  else if (e.key === 'l' || e.key === 'L') elLoop.click();
+  else if (e.key === 's' || e.key === 'S') {
+    const seq = [1, 0.4, 0.15];
+    setSpeed(seq[(seq.indexOf(state.speed) + 1) % seq.length]);
+  }
+  else if (e.key === 'h' || e.key === 'H') toggleHud();
+  else if (e.key === 'r' || e.key === 'R') resetCamera();
+  else if (e.key === '1') setFocusMode('auto');
+  else if (e.key === '2') setFocusMode('bee');
+  else if (e.key === '3') setFocusMode('flower');
+  else if (e.key === '4') setFocusMode('manual');
+});
+
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); });
+
+// ─── Draw Helpers ──────────────────────────────────────────────────────────
+let curView, curProj, curCamPos;
+
+function useLitCommon() {
+  gl.useProgram(litMrtProg.p);
+  gl.uniformMatrix4fv(litMrtProg.u.uView, false, curView);
+  gl.uniformMatrix4fv(litMrtProg.u.uProj, false, curProj);
+  gl.uniform3fv(litMrtProg.u.uCamPos, curCamPos);
+  gl.uniform3fv(litMrtProg.u.uSunDir, SUN_DIR);
+  gl.uniform1f(litMrtProg.u.uHdrEnc, useHdrEnc);
+}
+function drawLit(mesh, model, mat, tint = [1, 1, 1]) {
+  gl.uniformMatrix4fv(litMrtProg.u.uModel, false, model);
+  gl.uniformMatrix3fv(litMrtProg.u.uNormMat, false, normMat3(model));
+  gl.uniform1i(litMrtProg.u.uMat, mat);
+  gl.uniform3fv(litMrtProg.u.uTint, tint);
+  gl.bindVertexArray(mesh.vao);
+  gl.drawElements(gl.TRIANGLES, mesh.count, mesh.type, 0);
+}
+
+function useInstCommon() {
+  gl.useProgram(instMrtProg.p);
+  gl.uniformMatrix4fv(instMrtProg.u.uView, false, curView);
+  gl.uniformMatrix4fv(instMrtProg.u.uProj, false, curProj);
+  gl.uniform3fv(instMrtProg.u.uCamPos, curCamPos);
+  gl.uniform3fv(instMrtProg.u.uSunDir, SUN_DIR);
+  gl.uniform1f(instMrtProg.u.uHdrEnc, useHdrEnc);
+}
+function drawInst(batch, model, mode) {
+  if (!batch.instCount) return;
+  gl.uniformMatrix4fv(instMrtProg.u.uModel, false, model);
+  gl.uniformMatrix3fv(instMrtProg.u.uNormMat, false, normMat3(model));
+  gl.uniform1i(instMrtProg.u.uMode, mode);
+  gl.bindVertexArray(batch.vao);
+  gl.drawElementsInstanced(gl.TRIANGLES, batch.count, gl.UNSIGNED_SHORT, 0, batch.instCount);
+}
+
+// ─── Update Floating Pollen Motes ──────────────────────────────────────────
+function updateMotes(t, flowerM) {
+  const w = TAU / LOOP;
+  const crownW = m4XformPt(flowerM, [-0.12, CONE_H * 0.92, 0.14]);
+  for (let i = 0; i < AMBIENT_MOTES; i++) {
+    const s = ambientSeeds[i];
+    const x = s.x + Math.sin(w * s.k1 * t + s.ph1) * s.ax;
+    const y = s.y + Math.sin(w * s.k2 * t + s.ph2) * s.ay;
+    const z = s.z + Math.cos(w * s.k1 * t + s.ph2) * s.az;
+    const tw = 0.72 + 0.28 * Math.sin(w * 3 * t + s.ph1 * 2.1);
+    const o = i * 4;
+    moteM0[o] = x; moteM0[o + 1] = y; moteM0[o + 2] = z; moteM0[o + 3] = s.r;
+    moteM1[o]     = lerp(1.65, 2.25, s.warm) * s.bright * tw;
+    moteM1[o + 1] = lerp(1.08, 1.56, s.warm) * s.bright * tw;
+    moteM1[o + 2] = lerp(0.28, 0.56, s.warm) * s.bright * tw;
+    moteM1[o + 3] = 0.42;
+  }
+  const triggers = [3.15, 4.72, 10.62]; // hover downwash, touchdown impact, liftoff push
+  for (let i = 0; i < BURST_MOTES; i++) {
+    const b = burstSeeds[i];
+    let dt = t - (triggers[b.group] + b.delay);
+    if (dt < -LOOP * 0.5) dt += LOOP;
+    const o = (AMBIENT_MOTES + i) * 4;
+    if (dt > 0 && dt < b.life) {
+      const u = dt / b.life;
+      const dragT = 1 - Math.exp(-dt * 1.45);
+      const x = crownW[0] + b.ox + b.vx * dragT + Math.sin(dt * 2.6 + b.ph) * 0.05;
+      const y = crownW[1] + b.oy + b.vy * dragT - 0.06 * dt * dt + 0.04 * dt;
+      const z = crownW[2] + b.oz + b.vz * dragT + Math.cos(dt * 2.2 + b.ph) * 0.05;
+      const fade = sstep(0, 0.12, u) * (1 - sstep(0.45, 1.0, u));
+      moteM0[o] = x; moteM0[o + 1] = y; moteM0[o + 2] = z; moteM0[o + 3] = b.r;
+      moteM1[o] = 2.6 * fade; moteM1[o + 1] = 1.85 * fade; moteM1[o + 2] = 0.25 * fade;
+      moteM1[o + 3] = 0.85 * fade;
+    } else {
+      moteM0[o] = 0; moteM0[o + 1] = -99; moteM0[o + 2] = 0; moteM0[o + 3] = 0.001;
+      moteM1[o] = moteM1[o + 1] = moteM1[o + 2] = moteM1[o + 3] = 0;
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, mBuf0);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, moteM0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, mBuf1);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, moteM1);
+}
+
+// ─── Draw Articulated Honeybee Legs + Pollen Baskets ───────────────────────
+const legSpecs = [
+  // pair 0: forelegs, 1: midlegs, 2: hindlegs (with corbicula pollen baskets!)
+  { hip: [0.082, -0.072,  0.128], L1: 0.128, L2: 0.118, rF: 0.014, rT: 0.011,
+    fly: [0.105, -0.195,  0.225], reach: [0.115, -0.225,  0.275], perch: [0.115,  0.22], pole: [0.55, 0.65,  0.45] },
+  { hip: [0.098, -0.082,  0.022], L1: 0.148, L2: 0.138, rF: 0.016, rT: 0.013,
+    fly: [0.155, -0.245, -0.005], reach: [0.175, -0.265,  0.045], perch: [0.195,  0.02], pole: [0.90, 0.55,  0.05] },
+  { hip: [0.094, -0.078, -0.075], L1: 0.172, L2: 0.184, rF: 0.019, rT: 0.022,
+    fly: [0.135, -0.295, -0.265], reach: [0.185, -0.305, -0.175], perch: [0.185, -0.21], pole: [0.75, 0.72, -0.35] }
+];
+
+function computeLegs(bee, flowerM, t) {
+  const invFlower = m4InvRigid(flowerM);
+  const invBee = m4InvRigid(bee.M);
+  const out = [];
+  for (let side of [1, -1]) {
+    for (let i = 0; i < 3; i++) {
+      const sp = legSpecs[i];
+      const hip = [sp.hip[0] * side, sp.hip[1], sp.hip[2]];
+      const vib = (1 - bee.landBlend) * 0.012;
+      const flyFoot = lerp3(
+        [sp.fly[0] * side + Math.sin(t * 14 + i + side) * vib, sp.fly[1] + Math.cos(t * 16 + i) * vib, sp.fly[2]],
+        [sp.reach[0] * side, sp.reach[1], sp.reach[2]],
+        bee.legReach
+      );
+
+      // Compute true contact foot right on the coneflower Fibonacci dome surface!
+      let liftStep = 0;
+      if (bee.landBlend > 0.2) {
+        const phase = i * 0.31 + (side < 0 ? 0.48 : 0.0);
+        const stepWave = Math.sin(bee.stepCurve * Math.PI * 2.0 + phase * TAU);
+        liftStep = Math.max(0, stepWave) * 0.028 * Math.sin(clamp((t - 5.4) / 4.7, 0, 1) * Math.PI);
+      }
+      const approxFootBee = [sp.perch[0] * side, -0.19, sp.perch[1]];
+      const approxFootW = m4XformPt(bee.M, approxFootBee);
+      const approxFootF = m4XformPt(invFlower, approxFootW);
+      const surfF = coneYAtXZ(approxFootF[0], approxFootF[2], 0.056 + liftStep);
+      const surfW = m4XformPt(flowerM, surfF);
+      const perchFoot = m4XformPt(invBee, surfW);
+
+      const foot = lerp3(flyFoot, perchFoot, bee.landBlend);
+      // Ankle slightly above/inward from tarsal claw tip so tarsus rests organically across florets
+      const ankle = add3(foot, [-side * 0.036, lerp(0.068, 0.055, bee.landBlend), i === 0 ? -0.042 : i === 2 ? 0.052 : 0.0]);
+      const pole = [sp.pole[0] * side, sp.pole[1], sp.pole[2]];
+      const knee = solveIK2(hip, ankle, sp.L1, sp.L2, pole);
+      out.push({ side, i, sp, hip, knee, ankle, foot });
+    }
+  }
+  return out;
+}
+
+// ─── Render Wings (Realistic Shutter-Blur Sweep vs Slow-Mo vs Folded) ──────
+function drawBeeWings(bee, t) {
+  gl.useProgram(wingMrtProg.p);
+  gl.uniformMatrix4fv(wingMrtProg.u.uView, false, curView);
+  gl.uniformMatrix4fv(wingMrtProg.u.uProj, false, curProj);
+  gl.uniform3fv(wingMrtProg.u.uCamPos, curCamPos);
+  gl.uniform3fv(wingMrtProg.u.uSunDir, SUN_DIR);
+  gl.uniform1f(wingMrtProg.u.uHdrEnc, useHdrEnc);
+
+  gl.enable(gl.BLEND);
+  gl.blendEquation(gl.FUNC_ADD);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+
+  const energy = bee.wingEnergy;
+  const fold = bee.wingFold;
+  // Adaptive motion-blur arc: crisp photographic twin-arc blur at 1x speed,
+  // tightening in slow-mo (0.15x) so individual figure-8 strokes shine!
+  const blurSpread = energy * lerp(0.18, 1.0, clamp((state.speed - 0.10) / 0.55, 0, 1));
+  const slices = energy < 0.04 ? 1 : (blurSpread > 0.45 ? 9 : 4);
+
+  const drawSingleWing = (mesh, side, pivot, sweep, elev, pitch, flex, alphaScale, blurSoft, isHind) => {
+    let M = m4Mul(bee.M, m4T(pivot[0] * side, pivot[1], pivot[2]));
+    M = m4Mul(M, m4RY(side * sweep));
+    M = m4Mul(M, m4RZ(side * elev));
+    M = m4Mul(M, m4RX(pitch));
+    gl.uniformMatrix4fv(wingMrtProg.u.uModel, false, M);
+    gl.uniformMatrix3fv(wingMrtProg.u.uNormMat, false, normMat3(M));
+    gl.uniform1f(wingMrtProg.u.uFlex, flex);
+    gl.uniform1f(wingMrtProg.u.uAlphaScale, alphaScale);
+    gl.uniform1f(wingMrtProg.u.uBlurSoft, blurSoft);
+    gl.uniform1f(wingMrtProg.u.uIsHind, isHind);
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  };
+
+  for (let side of [1, -1]) {
+    if (slices === 1) {
+      // Razor-sharp folded iridescent veined wings perched over the striped abdomen
+      const breathTw = Math.sin(t * 4.8) * 0.018;
+      const fSweep = lerp(0.28, 1.33, fold);
+      const fElev  = lerp(0.32, 0.21 + (side > 0 ? 0.018 : 0.0) + breathTw, fold);
+      const fPitch = lerp(0.08, -0.17, fold);
+      const hSweep = lerp(0.42, 1.40, fold);
+      const hElev  = lerp(0.22, 0.12 + breathTw * 0.7, fold);
+      const hPitch = lerp(0.05, -0.11, fold);
+      drawSingleWing(side > 0 ? hindWingL : hindWingR, side, [0.082, 0.114, -0.005], hSweep, hElev, hPitch, 0.0, 0.88, 0.0, 1.0);
+      drawSingleWing(side > 0 ? foreWingL : foreWingR, side, [0.088, 0.126,  0.062], fSweep, fElev, fPitch, 0.0, 0.96, 0.0, 0.0);
+    } else {
+      // Multi-phase sinusoidal dwell-weighted figure-8 wingbeat blur envelope!
+      const arcSpan = lerp(0.45, Math.PI * 0.96, blurSpread);
+      for (let k = 0; k < slices; k++) {
+        const u = slices === 1 ? 0 : (k / (slices - 1)) * 2 - 1; // -1..1
+        const ph = state.wingPhase + u * arcSpan;
+        const s = Math.sin(ph);
+        const c = Math.cos(ph);
+        // Stronger dwell weight near stroke turnaround peaks (real shutter physics!)
+        const dwell = 0.58 + 0.75 * (s * s);
+        const normA = (1.35 / Math.sqrt(slices)) * dwell;
+        const amp = energy * (1 - fold * 0.85);
+
+        // Classic hovering insect inclined figure-8 stroke plane
+        const elev = lerp(0.21, 0.36 + s * 0.82 * amp, 1 - fold);
+        const sweep = lerp(1.33, 0.32 - s * 0.44 * amp + Math.sin(ph * 2) * 0.08 * amp, 1 - fold);
+        const pitch = lerp(-0.17, 0.22 + c * 0.58 * amp, 1 - fold);
+        const flex = -c * 0.52 * amp;
+        const blurSoft = clamp(blurSpread * 0.85 * (1 - 0.38 * s * s), 0.08, 0.88);
+
+        drawSingleWing(side > 0 ? hindWingL : hindWingR, side, [0.082, 0.114, -0.005],
+          sweep + 0.14, elev - 0.08, pitch * 0.9, flex * 0.8, clamp(normA * 0.58, 0.1, 0.85), blurSoft, 1.0);
+        drawSingleWing(side > 0 ? foreWingL : foreWingR, side, [0.088, 0.126,  0.062],
+          sweep, elev, pitch, flex, clamp(normA * 0.76, 0.12, 0.92), blurSoft, 0.0);
+      }
+    }
+  }
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+}
+
+// ─── Fullscreen Pass Helper ────────────────────────────────────────────────
+function bindTex(unit, tex, loc) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(loc, unit);
+}
+function projectScreen(vp, p) {
+  const x = vp[0] * p[0] + vp[4] * p[1] + vp[8]  * p[2] + vp[12];
+  const y = vp[1] * p[0] + vp[5] * p[1] + vp[9]  * p[2] + vp[13];
+  const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+  if (w <= 0.001) return [0.5, 0.5, -1];
+  return [x / w * 0.5 + 0.5, y / w * 0.5 + 0.5, w];
+}
+
+// ─── Main Animation & Render Loop ──────────────────────────────────────────
+updateApUi();
+syncPlayUi();
+let lastMs = performance.now();
+let uiAccum = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  resize();
+  const rawDt = Math.min((now - lastMs) * 0.001, 0.05);
+  lastMs = now;
+
+  if (state.playing && !state.scrubbing) {
+    state.t += rawDt * state.speed;
+    if (state.t >= LOOP) {
+      if (state.loop) state.t %= LOOP;
+      else { state.t = LOOP; state.playing = false; syncPlayUi(); }
+    }
+  }
+  // Smooth wing oscillator (runs physically fast at 1x, dramatically slowed down at 0.15x!)
+  if (state.playing) {
+    state.wingPhase = (state.wingPhase + rawDt * state.speed * 78.0) % (TAU * 100);
+  }
+
+  const t = state.t;
+
+  // Smooth orbit damping + delicate organic handheld macro slider motion
+  const camK = 1 - Math.exp(-rawDt * 8.0);
+  state.yaw   = lerp(state.yaw,   state.targetYaw,   camK);
+  state.pitch = lerp(state.pitch, state.targetPitch, camK);
+  state.dist  = lerp(state.dist,  state.targetDist,  camK);
+
+  const wLoop = TAU / LOOP;
+  const breathYaw   = 0.065 * Math.sin(wLoop * t - 0.5) + 0.022 * Math.sin(wLoop * 2 * t);
+  const breathPitch = 0.028 * Math.cos(wLoop * t + 0.4);
+  const dollyPush   = -0.22 * smStep5(4.8, 7.2, t) * (1 - smStep5(9.6, 11.8, t)); // intimate subtle push-in during foraging!
+
+  const yaw = state.yaw + breathYaw - 0.06;
+  const pitch = clamp(state.pitch + breathPitch + 0.11, -0.45, 0.65);
+  const dist = state.dist + dollyPush;
+  const target = [0.02, -0.02, 0.04];
+  curCamPos = [
+    target[0] + dist * Math.cos(pitch) * Math.sin(yaw),
+    target[1] + dist * Math.sin(pitch),
+    target[2] + dist * Math.cos(pitch) * Math.cos(yaw)
+  ];
+
+  const fovY = 27.5 * Math.PI / 180;
+  const aspect = sceneW / Math.max(sceneH, 1);
+  curView = m4LookAt(curCamPos, target, [0, 1, 0]);
+  curProj = m4Persp(fovY, aspect, 0.15, 45.0);
+  const viewProj = m4Mul(curProj, curView);
+
+  const camFwd = norm3(sub3(target, curCamPos));
+  const camRight = norm3(cross3(camFwd, [0, 1, 0]));
+  const camUp = cross3(camRight, camFwd);
+
+  // Evaluate swaying flower & honeybee kinematics
+  const flowerM = computeFlowerMatrix(t);
+  const bee = computeBeePose(t, flowerM);
+
+  const beeEyeW = m4XformPt(bee.M, [0, 0.01, 0.25]);
+  const flowerCrownW = m4XformPt(flowerM, [-0.05, CONE_H * 0.72, 0.24]);
+  const frontPetalW = m4XformPt(flowerM, [-0.15, -0.18, 0.88]);
+  const beeViewZ = -m4XformPt(curView, beeEyeW)[2];
+  const flwViewZ = -m4XformPt(curView, flowerCrownW)[2];
+  const fgViewZ  = -m4XformPt(curView, frontPetalW)[2];
+
+  lastBeeScr = projectScreen(viewProj, beeEyeW);
+  lastFlwScr = projectScreen(viewProj, flowerCrownW);
+
+  // Smooth spring-damped optical rack focus!
+  let desiredFocus = state.manualFocus;
+  if (state.focusMode === 'bee') {
+    desiredFocus = beeViewZ;
+  } else if (state.focusMode === 'flower') {
+    desiredFocus = flwViewZ;
+  } else if (state.focusMode === 'auto') {
+    // Cinema rack-focus: rests on golden florets -> catches approaching bee -> razor-sharp eye on perch
+    // -> brief poetic micro-pull past foreground petal edge -> tracks liftoff -> returns to flower
+    const trackBee = sstep(0.65, 2.35, t) * (1 - sstep(11.6, 13.3, t));
+    const fgTease = Math.exp(-(((t - 8.45) / 0.82) ** 2)) * 0.42;
+    desiredFocus = lerp(flwViewZ, beeViewZ, trackBee);
+    desiredFocus = lerp(desiredFocus, fgViewZ, fgTease);
+  }
+  desiredFocus = clamp(desiredFocus, 1.8, 12.0);
+  // Critically damped optical focus pull motor
+  const omegaF = state.focusMode === 'manual' ? 11.0 : 6.2;
+  const fAcc = (desiredFocus - state.curFocus) * omegaF * omegaF - state.focusVel * 2.0 * omegaF;
+  state.focusVel += fAcc * rawDt;
+  state.curFocus = clamp(state.curFocus + state.focusVel * rawDt, 1.6, 14.0);
+
+  // ── PASS 1: MRT Main 3D Scene (Color + Linear Compressed Depth) ──────────
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.viewport(0, 0, sceneW, sceneH);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+
+  // 1a. Golden-Hour Sky & Distant Meadow Bokeh Dome
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.useProgram(MRT_SKY.p);
+  gl.uniform3fv(MRT_SKY.u.uCamRight, camRight);
+  gl.uniform3fv(MRT_SKY.u.uCamUp, camUp);
+  gl.uniform3fv(MRT_SKY.u.uCamFwd, camFwd);
+  gl.uniform3fv(MRT_SKY.u.uSunDir, SUN_DIR);
+  gl.uniform1f(MRT_SKY.u.uAspect, aspect);
+  gl.uniform1f(MRT_SKY.u.uTanHalfFov, Math.tan(fovY * 0.5));
+  gl.uniform1f(MRT_SKY.u.uTime, t);
+  gl.uniform1f(MRT_SKY.u.uAperture, state.aperture);
+  gl.uniform1f(MRT_SKY.u.uHdrEnc, useHdrEnc);
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+
+  // 1b. Opaque Lit Geometry
+  useLitCommon();
+
+  // Distant meadow grass blades
+  for (let i = 0; i < grassList.length; i++) {
+    const g = grassList[i];
+    const sw = Math.sin(wLoop * t + g.ph) * 0.045;
+    let M = m4T(g.x, g.y, g.z);
+    M = m4Mul(M, m4RY(g.ry));
+    M = m4Mul(M, m4RZ(g.rz + sw));
+    M = m4Mul(M, m4S(g.s, g.s, g.s));
+    drawLit(grassMesh, M, 1, [0.95, 0.92, 0.65]);
+  }
+
+  // Distant out-of-focus coneflowers
+  const bgMs = [];
+  for (let i = 0; i < bgFlowers.length; i++) {
+    const bf = bgFlowers[i];
+    const sw = Math.sin(wLoop * t + bf.ph) * 0.032;
+    let M = m4T(bf.pos[0], bf.pos[1], bf.pos[2]);
+    M = m4Mul(M, m4RZ(bf.rz + sw));
+    M = m4Mul(M, m4RX(bf.rx + sw * 0.5));
+    M = m4Mul(M, m4RY(bf.ry));
+    M = m4Mul(M, m4S(bf.s, bf.s, bf.s));
+    bgMs.push(M);
+    drawLit(bgFlowerMesh.stem, M, 1, [0.85, 0.88, 0.72]);
+    drawLit(bgFlowerMesh.receptacle, M, 6, [1.1, 0.9, 0.8]);
+    drawLit(bgFlowerMesh.petals, M, 0, [0.92, 0.82, 0.94]);
+  }
+
+  // Hero swaying purple coneflower
+  drawLit(heroFlower.stem, flowerM, 1);
+  drawLit(heroFlower.calyx, flowerM, 1);
+  drawLit(heroFlower.receptacle, flowerM, 6);
+  drawLit(heroFlower.petals, flowerM, 0);
+
+  // Hero Honeybee opaque articulated body
+  drawLit(beeThoraxMesh, bee.M, 7);
+
+  // Head assembly
+  let headM = m4Mul(bee.M, m4T(0, 0.002, 0.212));
+  headM = m4Mul(headM, m4RY(bee.headYaw));
+  headM = m4Mul(headM, m4RX(bee.headPitch));
+  drawLit(beeHeadMesh, headM, 2);
+
+  // Compound eyes (left & right kidney capsules)
+  for (let side of [1, -1]) {
+    let eM = m4Mul(headM, m4T(side * 0.084, 0.004, 0.044));
+    eM = m4Mul(eM, m4RY(side * 0.34));
+    eM = m4Mul(eM, m4RZ(-side * 0.14));
+    drawLit(beeEyeMesh, eM, 3);
+  }
+  // 3 tiny glossy ocelli beads on vertex triangle
+  drawLit(beeOcellusMesh, m4Mul(headM, m4T( 0.0,   0.098, 0.056)), 2);
+  drawLit(beeOcellusMesh, m4Mul(headM, m4T( 0.025, 0.104, 0.042)), 2);
+  drawLit(beeOcellusMesh, m4Mul(headM, m4T(-0.025, 0.104, 0.042)), 2);
+
+  // Elbowed articulated antennae (scape + multi-segment gently arching flagellum)
+  for (let side of [1, -1]) {
+    const tw1 = Math.sin(t * 6.8 + side * 1.4) * (0.06 + 0.08 * bee.landBlend);
+    const tw2 = Math.cos(t * 9.2 + side * 0.7) * (0.05 + 0.07 * bee.landBlend);
+    const a0 = [side * 0.028, 0.008, 0.104];
+    const a1 = [side * (0.068 + tw1 * 0.18), 0.052 + tw2 * 0.12, 0.165];
+    const a2 = [side * (0.098 + tw1 * 0.32), 0.028 - bee.sipDip * 0.025, 0.238];
+    const a3 = [side * (0.118 + tw1 * 0.44), -0.026 - bee.sipDip * 0.045 + tw2 * 0.18, 0.294];
+    drawLit(beeTubeMesh, m4Mul(headM, m4Segment(a0, a1, 0.0075)), 2);
+    drawLit(beeTubeMesh, m4Mul(headM, m4Segment(a1, a2, 0.0068)), 2);
+    drawLit(beeTarsusMesh, m4Mul(headM, m4Segment(a2, a3, 0.0062)), 2);
+  }
+  // Mandibles & retractable nectar-sipping proboscis
+  for (let side of [1, -1]) {
+    const m0 = [side * 0.032, -0.108, 0.074];
+    const m1 = [side * 0.010, -0.142, 0.088];
+    drawLit(beeTarsusMesh, m4Mul(headM, m4Segment(m0, m1, 0.010, 0.65)), 2);
+  }
+  if (bee.probExt > 0.02) {
+    const pLen = bee.probExt * 0.185;
+    const p0 = [0, -0.118, 0.080];
+    const p1 = [0, -0.118 - pLen, 0.080 + pLen * 0.42];
+    drawLit(beeProboscisMesh, m4Mul(headM, m4Segment(p0, p1, 0.009)), 2, [2.4, 1.35, 0.65]);
+  }
+
+  // Petiole waist + 6-segment striped abdomen with subtle breathing pulse
+  const bScale = 1 + bee.breath * 0.42;
+  let abdM = m4Mul(bee.M, m4T(0, -0.008, -0.115));
+  abdM = m4Mul(abdM, m4RX(bee.abdPitch));
+  abdM = m4Mul(abdM, m4S(bScale, 1 + bee.breath * 0.65, 1));
+  drawLit(beeAbdomenMesh, abdM, 4);
+
+  // Six articulated legs (2-bone analytical IK) + plump marigold hind-leg pollen baskets!
+  const legs = computeLegs(bee, flowerM, t);
+  const legPollenMats = [];
+  for (let k = 0; k < legs.length; k++) {
+    const lg = legs[k];
+    const fM = m4Mul(bee.M, m4Segment(lg.hip, lg.knee, lg.sp.rF, 0.85));
+    const isHind = lg.i === 2;
+    const tM = m4Mul(bee.M, m4Segment(lg.knee, lg.ankle, lg.sp.rT, isHind ? 0.52 : 0.82));
+    const midFoot = lerp3(lg.ankle, lg.foot, 0.56);
+    midFoot[1] -= 0.008;
+    const s1M = m4Mul(bee.M, m4Segment(lg.ankle, midFoot, isHind ? 0.014 : 0.0085, isHind ? 0.55 : 0.9));
+    const s2M = m4Mul(bee.M, m4Segment(midFoot, lg.foot, 0.0068));
+    drawLit(beeTubeMesh, fM, 2);
+    drawLit(isHind ? beeHindTibiaMesh : beeTubeMesh, tM, 2);
+    drawLit(beeTarsusMesh, s1M, 2);
+    drawLit(beeTarsusMesh, s2M, 2);
+    if (lg.i >= 1) legPollenMats.push(s1M);
+    if (isHind) {
+      // Plump bumpy bright marigold pollen pellet tucked into outer corbicula basket!
+      const pMid = lerp3(lg.knee, lg.ankle, 0.58);
+      const tDir = norm3(sub3(lg.ankle, lg.knee));
+      const pPos = add3(pMid, [lg.side * 0.015, 0.004, -0.005]);
+      let pM = m4Frame(pPos, tDir, [lg.side, 0.2, 0]);
+      pM = m4Mul(pM, m4RX(Math.PI * 0.5));
+      drawLit(pollenBasketMesh, m4Mul(bee.M, pM), 5);
+      legPollenMats.push(tM);
+    }
+  }
+
+  // 1c. Instanced Fibonacci Florets, 3D Golden Backlit Fur & Clinging Pollen Dust
+  useInstCommon();
+  for (let i = 0; i < bgMs.length; i++) {
+    drawInst(bgFlowerMesh.florets.buds, bgMs[i], 0);
+    drawInst(bgFlowerMesh.florets.anthers, bgMs[i], 0);
+  }
+  drawInst(heroFlower.florets.buds, flowerM, 0);
+  drawInst(heroFlower.florets.anthers, flowerM, 0);
+  drawInst(heroFlower.stemHairs, flowerM, 1);
+
+  drawInst(beeThoraxFur, bee.M, 1);
+  drawInst(beeHeadFur, headM, 1);
+  drawInst(beeAbdomenFur, abdM, 1);
+  drawInst(beePollenDust, bee.M, 2);
+  for (let i = 0; i < legPollenMats.length; i++) {
+    drawInst(legPollenDust, legPollenMats[i], 2);
+  }
+
+  // 1d. Translucent Veined Iridescent Wings (with adaptive shutter motion-blur!)
+  drawBeeWings(bee, t);
+
+  // ── PASS 2: Dual-Scale Golden-Hour Bloom & Halation ──────────────────────
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(emptyVao);
+
+  // Extract bright backlit highlights to half-res
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fbo);
+  gl.viewport(0, 0, bloomA.w, bloomA.h);
+  gl.useProgram(bloomPrepProg.p);
+  gl.uniform1f(bloomPrepProg.u.uHdrEnc, useHdrEnc);
+  bindTex(0, sceneFbo.colTex, bloomPrepProg.u.uScene);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  const runBlur = (src, dst, dx, dy) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.useProgram(blurProg.p);
+    gl.uniform1f(blurProg.u.uHdrEnc, useHdrEnc);
+    gl.uniform2f(blurProg.u.uDir, dx / src.w, dy / src.h);
+    bindTex(0, src.tex, blurProg.u.uTex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  runBlur(bloomA, bloomB, 1.6, 0);
+  runBlur(bloomB, bloomA, 0, 1.6);
+  // Quarter-res wide silky halation
+  runBlur(bloomA, bloomQA, 2.2, 0);
+  runBlur(bloomQA, bloomQB, 0, 2.2);
+  runBlur(bloomQB, bloomQA, 2.8, 0);
+  runBlur(bloomQA, bloomQB, 0, 2.8);
+
+  // Prepare soft blurred half-res scene color into bloomB for ultra-creamy far DoF fill
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB.fbo);
+  gl.viewport(0, 0, bloomB.w, bloomB.h);
+  gl.useProgram(blurProg.p);
+  gl.uniform1f(blurProg.u.uHdrEnc, useHdrEnc);
+  gl.uniform2f(blurProg.u.uDir, 2.5 / sceneW, 0);
+  bindTex(0, sceneFbo.colTex, blurProg.u.uTex);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // ── PASS 3: Full-Res 36-Tap Golden-Angle Optical Bokeh DoF ───────────────
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dofFbo.fbo);
+  gl.viewport(0, 0, dofFbo.w, dofFbo.h);
+  gl.useProgram(dofProg.p);
+  gl.uniform1f(dofProg.u.uHdrEnc, useHdrEnc);
+  gl.uniform1f(dofProg.u.uFocusDist, state.curFocus);
+  gl.uniform1f(dofProg.u.uAperture, state.aperture);
+  gl.uniform1f(dofProg.u.uAspect, aspect);
+  gl.uniform2f(dofProg.u.uRes, sceneW, sceneH);
+  bindTex(0, sceneFbo.colTex, dofProg.u.uScene);
+  bindTex(1, sceneFbo.depthTex, dofProg.u.uDepthTex);
+  bindTex(2, bloomB.tex, dofProg.u.uBlurHalf);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // ── PASS 3b: Analytical Optical-Bokeh Floating Golden Pollen Motes ───────
+  // Rendered with exact thin-lens CoC sizing & soft depth occlusion against scene depth!
+  updateMotes(t, flowerM);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(moteProg.p);
+  gl.uniformMatrix4fv(moteProg.u.uView, false, curView);
+  gl.uniformMatrix4fv(moteProg.u.uProj, false, curProj);
+  gl.uniform3fv(moteProg.u.uCamRight, camRight);
+  gl.uniform3fv(moteProg.u.uCamUp, camUp);
+  gl.uniform1f(moteProg.u.uFocusDist, state.curFocus);
+  gl.uniform1f(moteProg.u.uAperture, state.aperture);
+  gl.uniform1f(moteProg.u.uHdrEnc, useHdrEnc);
+  gl.uniform2f(moteProg.u.uInvRes, 1 / sceneW, 1 / sceneH);
+  bindTex(0, sceneFbo.depthTex, moteProg.u.uDepthTex);
+  gl.bindVertexArray(moteVao);
+  // If RGBA8 HDR encoding is active, gently scale additive motes via blendColor so bright orbs stay creamy
+  if (useHdrEnc > 0.5) {
+    gl.blendColor(0.32, 0.32, 0.32, 1.0);
+    gl.blendFunc(gl.CONSTANT_COLOR, gl.ONE);
+  }
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, TOTAL_MOTES);
+  gl.disable(gl.BLEND);
+
+  // ── PASS 4: Final ACES Cinema Composite, Halation & Lens Flare ───────────
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, sceneW, sceneH);
+  const sunWorld = add3(curCamPos, mul3(SUN_DIR, 35.0));
+  const sunP = projectScreen(viewProj, sunWorld);
+  const sunVis = sunP[2] > 0 ? clamp(1.35 - Math.hypot(sunP[0] - 0.5, sunP[1] - 0.5) * 0.9, 0, 1) : 0;
+
+  gl.useProgram(compProg.p);
+  gl.uniform1f(compProg.u.uHdrEnc, useHdrEnc);
+  gl.uniform3f(compProg.u.uSunScr, sunP[0], sunP[1], sunVis);
+  gl.uniform1f(compProg.u.uAspect, aspect);
+  gl.uniform1f(compProg.u.uTime, now * 0.001);
+  gl.uniform1f(compProg.u.uFocusDist, state.curFocus);
+  bindTex(0, dofFbo.tex, compProg.u.uDof);
+  bindTex(1, bloomA.tex, compProg.u.uBloomH);
+  bindTex(2, bloomQB.tex, compProg.u.uBloomQ);
+  bindTex(3, sceneFbo.depthTex, compProg.u.uDepthTex);
+  gl.bindVertexArray(emptyVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // ── HUD Readout Updates (throttled lightly for zero DOM churn) ───────────
+  uiAccum += rawDt;
+  if (uiAccum > 0.045) {
+    uiAccum = 0;
+    if (!state.scrubbing) elScrub.value = t.toFixed(2);
+    elTime.textContent = `${t.toFixed(1).padStart(4, '0')} / ${LOOP.toFixed(1)}s`;
+    if (state.focusMode !== 'manual') {
+      elFocusSlider.value = clamp(state.curFocus, 2.2, 7.4).toFixed(2);
+    }
+    // Display realistic macro working distance in meters (~0.30m..0.68m)
+    elHudFocus.textContent = `${(state.curFocus * 0.092).toFixed(2)}m`;
+    const pIdx = t < 2.8 ? 0 : t < 4.35 ? 1 : t < 5.55 ? 2 : t < 10.55 ? 3 : 4;
+    const names = ['APPROACH', 'HOVER', 'TOUCHDOWN', 'FORAGING', 'LIFTOFF'];
+    elHudPhase.textContent = names[pIdx];
+    for (let i = 0; i < elPhases.length; i++) elPhases[i].classList.toggle('on', i === pIdx);
+  }
+}
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

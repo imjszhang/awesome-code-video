@@ -1,0 +1,4171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sunnyvale Valley — 3D Cozy Farm</title>
+<style>
+  :root {
+    --cream: #fff8ea;
+    --cream-deep: #f4e6c8;
+    --wood: #5e3b22;
+    --wood-mid: #7d5130;
+    --wood-border: #c9a775;
+    --gold: #f0a91f;
+    --gold-dark: #b97509;
+    --green: #4b9441;
+    --green-dark: #2e6728;
+    --red: #c13b31;
+    --sky: #3c98be;
+    --shadow: 0 5px 0 rgba(74, 44, 21, 0.28), 0 10px 24px rgba(34, 22, 10, 0.22);
+    --shadow-sm: 0 3px 0 rgba(74, 44, 21, 0.26), 0 6px 14px rgba(34, 22, 10, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #87c4e8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--wood);
+  }
+  #canvas-wrap {
+    position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab;
+  }
+  #canvas-wrap:active { cursor: grabbing; }
+  #canvas-wrap.can-act { cursor: pointer; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  /* HUD Layout */
+  .hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 14px 16px 16px;
+  }
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  }
+  .top-left, .top-right {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: none;
+  }
+  .card {
+    pointer-events: auto;
+    background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
+    border: 2.5px solid var(--wood-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .crest {
+    display: flex; align-items: center; gap: 9px; padding: 7px 14px 7px 11px;
+    background: linear-gradient(180deg, #6e4527 0%, #4e2f19 100%);
+    border-color: #b78d56; color: #fff6e0;
+  }
+  .crest-icon { font-size: 20px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+  .crest-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.4px; line-height: 1.05;
+  }
+  .crest-sub { font-size: 10px; opacity: 0.82; letter-spacing: 1px; text-transform: uppercase; }
+
+  .pill {
+    display: flex; align-items: center; gap: 7px; padding: 7px 13px;
+    font-weight: 800; font-size: 15px;
+    transition: transform 0.14s cubic-bezier(.2,1.6,.4,1);
+  }
+  .pill.bump { transform: scale(1.12); }
+  .coin-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe97d 0%, #f1aa1e 62%, #b97507 100%);
+    border: 2px solid #965c04;
+    display: grid; place-items: center; font-size: 12px; color: #6e3f00; font-weight: 900;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.7);
+  }
+  #coins-val { min-width: 34px; font-variant-numeric: tabular-nums; color: #543215; }
+
+  .time-pill {
+    padding: 5px 8px 5px 12px; gap: 6px; font-size: 12.5px; font-weight: 700;
+  }
+  .time-meta { display: flex; flex-direction: column; line-height: 1.1; }
+  #day-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--wood-mid); }
+  #time-name { font-size: 12px; color: var(--wood); font-weight: 800; }
+
+  .icon-btn {
+    pointer-events: auto;
+    border: 2px solid var(--wood-border);
+    background: linear-gradient(180deg, #fffaf0 0%, #efe0be 100%);
+    color: var(--wood);
+    border-radius: 11px;
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    font-size: 14px; cursor: pointer;
+    box-shadow: 0 2px 0 rgba(94, 59, 34, 0.25);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s;
+  }
+  .icon-btn:hover { background: linear-gradient(180deg, #ffffff 0%, #f6ead0 100%); }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(94, 59, 34, 0.25); }
+  .icon-btn-lg { width: 40px; height: 40px; border-radius: 14px; font-size: 17px; box-shadow: var(--shadow-sm); }
+
+  /* Market Basket Card */
+  .basket {
+    display: flex; align-items: center; gap: 8px; padding: 5px 7px 5px 12px;
+  }
+  .inv-item {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: rgba(125, 81, 48, 0.09); padding: 4px 7px; border-radius: 9px;
+    transition: transform 0.16s cubic-bezier(.2,1.6,.4,1);
+  }
+  .inv-item.bump { transform: scale(1.18); background: rgba(240, 169, 31, 0.26); }
+
+  .btn-tactile {
+    pointer-events: auto;
+    border: none; cursor: pointer; font-weight: 800; font-size: 13px;
+    padding: 8px 13px; border-radius: 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.12s;
+  }
+  .btn-sell {
+    background: linear-gradient(180deg, #ffcf4d 0%, #eb9f14 100%);
+    color: #4f2c05;
+    border: 2px solid #b87308;
+    box-shadow: 0 3px 0 #9f6206;
+  }
+  .btn-sell:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-sell:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #9f6206; }
+  .btn-sell:disabled { opacity: 0.55; cursor: default; filter: grayscale(0.25); }
+
+  .btn-shop {
+    background: linear-gradient(180deg, #5eb152 0%, #3d8434 100%);
+    color: #fffdf5;
+    border: 2px solid #285d22;
+    box-shadow: 0 3px 0 #214e1c, 0 6px 14px rgba(0,0,0,0.16);
+    padding: 9px 14px; border-radius: 14px; font-size: 13.5px; position: relative;
+  }
+  .btn-shop:hover { filter: brightness(1.06); }
+  .btn-shop:active { transform: translateY(2px); box-shadow: 0 1px 0 #214e1c; }
+  .badge-dot {
+    position: absolute; top: -5px; right: -5px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #e14232; color: #fff; font-size: 10px; font-weight: 900;
+    border: 2px solid var(--cream); display: none; place-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+  }
+  .badge-dot.show { display: grid; animation: pulseDot 1.6s infinite; }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.16); }
+  }
+
+  /* Upgrades Drawer */
+  #upgrades-drawer {
+    position: fixed; top: 72px; right: 16px; width: 320px; max-width: calc(100vw - 32px);
+    z-index: 20; padding: 14px;
+    background: linear-gradient(180deg, #fff9ec 0%, #f1e1bf 100%);
+    border: 3px solid #b68f5a; border-radius: 20px;
+    box-shadow: 0 8px 0 rgba(74, 44, 21, 0.25), 0 18px 40px rgba(24, 16, 8, 0.34);
+    transform-origin: top right;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.2,1.3,.4,1);
+    pointer-events: auto;
+  }
+  #upgrades-drawer.hidden {
+    opacity: 0; transform: scale(0.92) translateY(-10px); pointer-events: none;
+  }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px dashed rgba(125,81,48,0.25);
+  }
+  .drawer-title {
+    font-family: Georgia, serif; font-size: 17px; font-weight: 700; color: var(--wood);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .upg-list { display: flex; flex-direction: column; gap: 8px; }
+  .upg-row {
+    background: rgba(255, 252, 245, 0.78);
+    border: 2px solid rgba(182, 143, 90, 0.55);
+    border-radius: 14px; padding: 9px 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .upg-icon {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    background: linear-gradient(180deg, #f5e6c5 0%, #e5cd9c 100%);
+    border: 1.5px solid #c6a470; display: grid; place-items: center; font-size: 20px;
+  }
+  .upg-info { flex: 1; min-width: 0; }
+  .upg-name { font-size: 13px; font-weight: 800; color: var(--wood); display: flex; align-items: center; gap: 5px; }
+  .upg-lvl {
+    font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px;
+    background: rgba(94, 59, 34, 0.12); color: var(--wood-mid);
+  }
+  .upg-desc { font-size: 11px; color: #785537; line-height: 1.25; margin-top: 2px; }
+  .upg-pips { display: flex; gap: 3px; margin-top: 4px; }
+  .pip { width: 14px; height: 5px; border-radius: 3px; background: rgba(94,59,34,0.18); }
+  .pip.on { background: linear-gradient(90deg, #52a647, #7ad061); }
+  .btn-buy {
+    flex-shrink: 0; padding: 7px 10px; border-radius: 11px; font-size: 12px; font-weight: 800;
+    border: 2px solid #9e6508;
+    background: linear-gradient(180deg, #ffd158 0%, #e99d14 100%);
+    color: #4f2c05; box-shadow: 0 3px 0 #8d5804; cursor: pointer;
+    min-width: 66px; text-align: center;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .btn-buy:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8d5804; }
+  .btn-buy:disabled {
+    background: #e1d4ba; color: #8c7256; border-color: #c1af90; box-shadow: none; cursor: default;
+  }
+  .btn-buy.maxed {
+    background: #d8ead1; color: #2f6928; border-color: #8ab87f; box-shadow: none;
+  }
+
+  /* Welcome Tip Chip */
+  #welcome-tip {
+    position: fixed; top: 70px; left: 16px; z-index: 12;
+    max-width: 280px; padding: 10px 13px; font-size: 12px; line-height: 1.38;
+    display: flex; align-items: flex-start; gap: 9px;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #welcome-tip.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+  #welcome-tip strong { color: #3e2410; }
+  #btn-dismiss-tip {
+    background: none; border: none; color: var(--wood-mid); font-size: 15px; font-weight: 800;
+    cursor: pointer; line-height: 1; padding: 1px 3px; opacity: 0.7;
+  }
+  #btn-dismiss-tip:hover { opacity: 1; }
+
+  /* Bottom Area */
+  .bottom-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none;
+  }
+  #hover-card {
+    padding: 6px 13px; border-radius: 13px;
+    background: rgba(54, 34, 18, 0.88); color: #fff8e7;
+    border: 2px solid rgba(232, 198, 138, 0.55);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    display: flex; align-items: center; gap: 11px;
+    font-size: 12px; font-weight: 700;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 0.12s, transform 0.12s;
+    pointer-events: none;
+  }
+  #hover-card.show { opacity: 1; transform: translateY(0); }
+  #hover-sub { font-size: 11px; color: #f6d99a; font-weight: 600; }
+  .mini-bars { display: flex; gap: 7px; align-items: center; }
+  .mbar-wrap { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+  .mbar {
+    width: 52px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.18); overflow: hidden;
+  }
+  .mbar-fill { height: 100%; border-radius: 4px; transition: width 0.12s linear; }
+  .mbar-grow { background: linear-gradient(90deg, #74cc4f, #ffd24c); }
+  .mbar-water { background: linear-gradient(90deg, #3cb7e8, #7fe0ff); }
+
+  .dock-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .dock {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 5px;
+    padding: 6px; border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+  .dock-sep {
+    width: 2px; height: 34px; border-radius: 2px;
+    background: rgba(125, 81, 48, 0.22); margin: 0 3px;
+  }
+  .tool-btn, .seed-btn {
+    position: relative; border: 2px solid transparent; border-radius: 14px;
+    background: rgba(255, 251, 242, 0.55); color: var(--wood);
+    padding: 6px 10px 5px; min-width: 58px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    cursor: pointer; transition: transform 0.1s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  }
+  .tool-btn:hover, .seed-btn:hover { background: rgba(255, 253, 248, 0.95); transform: translateY(-2px); }
+  .tool-btn.active {
+    background: linear-gradient(180deg, #fffdf6 0%, #ffe8a3 100%);
+    border-color: #cf8a10;
+    box-shadow: 0 3px 0 #b87709;
+    transform: translateY(-3px);
+  }
+  .seed-btn.active {
+    background: linear-gradient(180deg, #f6ffef 0%, #cdeec0 100%);
+    border-color: #46903c;
+    box-shadow: 0 3px 0 #2f6c27;
+    transform: translateY(-3px);
+  }
+  .btn-ico { font-size: 19px; line-height: 1.05; }
+  .btn-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.15px; }
+  .btn-cost { font-size: 9.5px; font-weight: 800; color: #8c5a0d; }
+  .key-cap {
+    position: absolute; top: 2px; left: 4px;
+    font-size: 9px; font-weight: 800; color: rgba(94, 59, 34, 0.45);
+  }
+  .toggle-pill {
+    pointer-events: auto;
+    padding: 8px 12px; border-radius: 15px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    color: var(--wood); border: 2.5px solid var(--wood-border);
+    background: linear-gradient(180deg, var(--cream) 0%, var(--cream-deep) 100%);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.1s, background 0.12s, border-color 0.12s;
+  }
+  .toggle-pill.on {
+    background: linear-gradient(180deg, #e2f5ff 0%, #b5e1f7 100%);
+    border-color: #3a8db5; color: #194b66;
+  }
+  .toggle-pill.auto-on {
+    background: linear-gradient(180deg, #e8f9de 0%, #c1e9ae 100%);
+    border-color: #458e3b; color: #204c1b;
+  }
+  .toggle-pill.hidden { display: none; }
+  .hint-line {
+    font-size: 11px; font-weight: 700; color: rgba(255, 250, 238, 0.94);
+    text-shadow: 0 1px 4px rgba(24, 18, 10, 0.72);
+    letter-spacing: 0.25px;
+    background: rgba(42, 28, 14, 0.34);
+    padding: 3px 11px; border-radius: 99px;
+  }
+
+  /* Floating 3D-projected Popups */
+  #popups-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden;
+  }
+  .float-pop {
+    position: absolute; transform: translate(-50%, -50%);
+    font-weight: 900; font-size: 15px; white-space: nowrap;
+    text-shadow: 0 2px 0 rgba(56, 30, 6, 0.85), 0 4px 10px rgba(0, 0, 0, 0.35);
+    will-change: transform, opacity;
+  }
+  .float-pop.coin { color: #ffe052; font-size: 18px; }
+  .float-pop.good { color: #a7f48b; }
+  .float-pop.water { color: #82e3ff; }
+  .float-pop.soil { color: #f6d29f; }
+  .float-pop.warn { color: #ff9c8a; font-size: 13.5px; }
+
+  /* Toasts */
+  #toast-wrap {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+    z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    pointer-events: none;
+  }
+  .toast {
+    background: rgba(58, 36, 18, 0.92); color: #fff7e2;
+    border: 2px solid #e7b857; border-radius: 99px;
+    padding: 7px 16px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    animation: toastIn 0.24s cubic-bezier(.2,1.5,.4,1), toastOut 0.3s ease 2.4s forwards;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  }
+
+  @media (max-width: 760px) {
+    .hud { padding: 10px; }
+    .crest-sub, .hint-line { display: none; }
+    .tool-btn, .seed-btn { min-width: 48px; padding: 5px 6px 4px; }
+    .btn-ico { font-size: 17px; }
+    .btn-lbl { font-size: 9.5px; }
+    #welcome-tip { display: none; }
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="popups-layer"></div>
+<div id="toast-wrap"></div>
+
+<div class="hud">
+  <div class="top-bar">
+    <div class="top-left">
+      <div class="card crest">
+        <div class="crest-icon">🌻</div>
+        <div>
+          <div class="crest-title">Sunnyvale</div>
+          <div class="crest-sub">Valley Farm</div>
+        </div>
+      </div>
+
+      <div class="card pill" id="coin-pill" title="Farm Coins">
+        <div class="coin-dot">$</div>
+        <span id="coins-val">120</span>
+      </div>
+
+      <div class="card pill time-pill">
+        <span id="time-icon" style="font-size:18px;">☀️</span>
+        <div class="time-meta">
+          <span id="day-label">Day 1</span>
+          <span id="time-name">Sunlit Noon</span>
+        </div>
+        <button class="icon-btn" id="btn-time-skip" title="Jump lighting (Morning / Golden Hour / Twilight) [G]">🌅</button>
+        <button class="icon-btn" id="btn-time-pause" title="Pause / Resume day cycle">⏸</button>
+      </div>
+
+      <button class="icon-btn icon-btn-lg" id="btn-audio" title="Toggle Sound [M]">🔊</button>
+    </div>
+
+    <div class="top-right">
+      <div class="card basket" title="Harvested crops — sell here or drive to the Market Stall!">
+        <div class="inv-item" id="inv-wrap-wheat">🌾 <span id="inv-wheat">0</span></div>
+        <div class="inv-item" id="inv-wrap-corn">🌽 <span id="inv-corn">0</span></div>
+        <div class="inv-item" id="inv-wrap-pumpkin">🎃 <span id="inv-pumpkin">0</span></div>
+        <button class="btn-tactile btn-sell" id="btn-sell" disabled>
+          Sell <span id="sell-val">0</span>🪙
+        </button>
+      </div>
+
+      <button class="btn-tactile btn-shop" id="btn-upgrades">
+        🛠️ Upgrades
+        <span class="badge-dot" id="upgrade-badge">!</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card" id="welcome-tip">
+    <div style="font-size:20px;line-height:1;">🚜</div>
+    <div>
+      <strong>Welcome to Sunnyvale!</strong><br />
+      Click the golden wheat to harvest, use <strong>Smart</strong> mode to till, plant &amp; water, or drive with <strong>WASD</strong> + <strong>Space</strong>. Drive to the <strong>Market</strong> to sell!
+    </div>
+    <button id="btn-dismiss-tip" title="Dismiss">✕</button>
+  </div>
+
+  <div class="bottom-wrap">
+    <div id="hover-card">
+      <div>
+        <div id="hover-title">Wheat</div>
+        <div id="hover-sub">Click to harvest</div>
+      </div>
+      <div class="mini-bars" id="hover-bars">
+        <div class="mbar-wrap" id="hover-grow-wrap">
+          <span>🌱</span>
+          <div class="mbar"><div class="mbar-fill mbar-grow" id="hover-grow-fill" style="width:0%"></div></div>
+        </div>
+        <div class="mbar-wrap" id="hover-water-wrap">
+          <span>💧</span>
+          <div class="mbar"><div class="mbar-fill mbar-water" id="hover-water-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-row">
+      <div class="card dock" role="toolbar" aria-label="Farm tools and seeds">
+        <button class="tool-btn active" data-tool="smart" title="Auto-picks Till, Plant, Water, or Harvest [1]">
+          <span class="key-cap">1</span>
+          <span class="btn-ico">✨</span>
+          <span class="btn-lbl">Smart</span>
+        </button>
+        <button class="tool-btn" data-tool="till" title="Till grassy plot into soil [2]">
+          <span class="key-cap">2</span>
+          <span class="btn-ico">⛏️</span>
+          <span class="btn-lbl">Till</span>
+        </button>
+        <button class="tool-btn" data-tool="plant" title="Plant chosen seed [3]">
+          <span class="key-cap">3</span>
+          <span class="btn-ico">🌱</span>
+          <span class="btn-lbl">Plant</span>
+        </button>
+        <button class="tool-btn" data-tool="water" title="Water dry soil [4]">
+          <span class="key-cap">4</span>
+          <span class="btn-ico">💧</span>
+          <span class="btn-lbl">Water</span>
+        </button>
+        <button class="tool-btn" data-tool="harvest" title="Harvest ripe crops [5]">
+          <span class="key-cap">5</span>
+          <span class="btn-ico">🧺</span>
+          <span class="btn-lbl">Harvest</span>
+        </button>
+
+        <div class="dock-sep"></div>
+
+        <button class="seed-btn active" data-seed="wheat" title="Wheat — 5🪙 seed, sells for 14🪙 (Fast)">
+          <span class="btn-ico">🌾</span>
+          <span class="btn-lbl">Wheat</span>
+          <span class="btn-cost">5🪙→14</span>
+        </button>
+        <button class="seed-btn" data-seed="corn" title="Corn — 15🪙 seed, sells for 40🪙 (Medium)">
+          <span class="btn-ico">🌽</span>
+          <span class="btn-lbl">Corn</span>
+          <span class="btn-cost">15🪙→40</span>
+        </button>
+        <button class="seed-btn" data-seed="pumpkin" title="Pumpkin — 35🪙 seed, sells for 95🪙 (Rich)">
+          <span class="btn-ico">🎃</span>
+          <span class="btn-lbl">Pumpkin</span>
+          <span class="btn-cost">35🪙→95</span>
+        </button>
+      </div>
+
+      <button class="toggle-pill auto-on hidden" id="autofarm-pill" title="Toggle tractor auto-work while driving">
+        🚜 Auto-Work: ON
+      </button>
+      <button class="toggle-pill" id="btn-follow" title="Camera follows tractor [C]">
+        🎥 Follow
+      </button>
+    </div>
+
+    <div class="hint-line">WASD / Arrows Drive • Click Plots to Farm • Space Work Under Tractor • Drag to Orbit • Scroll Zoom</div>
+  </div>
+</div>
+
+<aside id="upgrades-drawer" class="hidden" aria-label="Farm Upgrades">
+  <div class="drawer-head">
+    <div class="drawer-title">🛠️ Barn Upgrades</div>
+    <button class="icon-btn" id="btn-close-upgrades" title="Close">✕</button>
+  </div>
+  <div class="upg-list" id="upgrades-list"></div>
+</aside>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.164.1/build/three.module.js';
+import { OrbitControls } from 'https://unpkg.com/three@0.164.1/examples/jsm/controls/OrbitControls.js';
+
+// ============================================================================
+// 1. CONFIGURATION & GAME STATE
+// ============================================================================
+const CROPS = {
+  wheat:   { id: 'wheat',   name: 'Wheat',   icon: '🌾', cost: 5,  sell: 14, growTime: 12, color: 0xf0be3d },
+  corn:    { id: 'corn',    name: 'Corn',    icon: '🌽', cost: 15, sell: 40, growTime: 22, color: 0xf7d648 },
+  pumpkin: { id: 'pumpkin', name: 'Pumpkin', icon: '🎃', cost: 35, sell: 95, growTime: 34, color: 0xef7d22 }
+};
+const CROP_KEYS = ['wheat', 'corn', 'pumpkin'];
+
+const UPGRADES = [
+  {
+    id: 'sprinklers', name: 'Auto-Sprinkler', icon: '💦', max: 4,
+    costs: [65, 110, 165, 230],
+    desc: (lvl) => lvl === 0
+      ? 'Installs a spinning brass sprinkler (waters 3×3 quadrant)'
+      : lvl < 4 ? `Add sprinkler #${lvl + 1}/4 to cover more plots automatically`
+      : 'All 25 plots covered with sparkling auto-sprinklers!'
+  },
+  {
+    id: 'speed', name: 'Tractor Turbo', icon: '🚜', max: 4,
+    costs: [50, 100, 175],
+    startLevel: 1,
+    desc: (lvl) => lvl === 1
+      ? '+32% tractor speed & cozy sun canopy roof'
+      : lvl === 2 ? '+32% tractor speed & dual chrome exhaust stacks'
+      : lvl === 3 ? 'Max turbo speed & glowing amber roof beacon'
+      : 'Full vintage turbo rig unlocked!'
+  },
+  {
+    id: 'plow', name: 'Smart Implement', icon: '⚙️', max: 3,
+    costs: [85, 190],
+    startLevel: 1,
+    desc: (lvl) => lvl === 1
+      ? 'Auto-Work: driving over plots tills, waters & harvests!'
+      : lvl === 2 ? 'Wide Gold Hitch: clicks & Space affect a 5-plot + swath!'
+      : 'Golden wide implement + auto-farm drive active!'
+  },
+  {
+    id: 'soil', name: 'Rich Compost', icon: '🌿', max: 4,
+    costs: [75, 145, 240],
+    startLevel: 1,
+    desc: (lvl) => lvl < 4
+      ? '+30% faster crop growth & longer-lasting moisture'
+      : 'Peak valley fertility (2.1× growth speed)!'
+  }
+];
+
+const GRID_COLS = 5;
+const GRID_ROWS = 5;
+const PLOT_SIZE = 2.02;
+const PLOT_PITCH = 2.32;
+const FIELD_CX = -0.5;
+const FIELD_CZ = 2.6;
+const WATER_Y = -0.32;
+const BRIDGE_Z = 2.0;
+
+const state = {
+  coins: 120,
+  displayCoins: 120,
+  tool: 'smart',
+  seed: 'wheat',
+  inv: { wheat: 0, corn: 0, pumpkin: 0 },
+  upgrades: { sprinklers: 0, speed: 1, plow: 1, soil: 1 },
+  autoFarm: true,
+  followCamera: false,
+  dayTime: 0.27, // Crisp sunlit late-morning on frame 1
+  dayTarget: null,
+  dayPaused: false,
+  dayCount: 1,
+  muted: false,
+  totalHarvested: 0,
+  totalEarned: 0,
+  hoveredPlot: -1,
+  hoveredMarket: false,
+  sellZoneCooldown: 0,
+  firstHarvestDone: false
+};
+
+const GROWTH_MULTS = [1, 1.0, 1.32, 1.68, 2.12];
+const MOISTURE_DRAIN = [1, 0.052, 0.041, 0.032, 0.025];
+const TRACTOR_SPEEDS = [1, 7.2, 9.6, 12.2, 15.0];
+
+// ============================================================================
+// 2. PROCEDURAL WEB AUDIO SYNTHESIZER
+// ============================================================================
+class FarmAudio {
+  constructor() {
+    this.ctx = null;
+    this.noiseBuf = null;
+  }
+  unlock() {
+    if (state.muted) return;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        const len = this.ctx.sampleRate * 0.4;
+        this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (_) {}
+  }
+  tone(freq, dur, type = 'sine', vol = 0.08, delay = 0, slideTo = null) {
+    if (state.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  noise(dur, filterFreq, vol = 0.06, q = 1.2) {
+    if (state.muted || !this.ctx || !this.noiseBuf) return;
+    try {
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(filterFreq, t);
+      flt.Q.setValueAtTime(q, t);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(t);
+      src.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  playTill() {
+    this.unlock();
+    this.noise(0.11, 340, 0.085, 0.9);
+    this.tone(135, 0.09, 'triangle', 0.06, 0, 72);
+  }
+  playPlant() {
+    this.unlock();
+    this.tone(360, 0.08, 'sine', 0.065, 0, 520);
+    this.tone(540, 0.07, 'triangle', 0.045, 0.045, 680);
+  }
+  playWater() {
+    this.unlock();
+    this.noise(0.16, 1300, 0.05, 1.8);
+    this.tone(580, 0.08, 'sine', 0.045, 0.02, 890);
+    this.tone(760, 0.07, 'sine', 0.035, 0.07, 1080);
+  }
+  playHarvest() {
+    this.unlock();
+    this.tone(523.25, 0.11, 'triangle', 0.075, 0);
+    this.tone(659.25, 0.11, 'triangle', 0.075, 0.055);
+    this.tone(783.99, 0.16, 'sine', 0.08, 0.11);
+  }
+  playCoin() {
+    this.unlock();
+    this.tone(987.77, 0.09, 'sine', 0.08, 0);
+    this.tone(1318.5, 0.22, 'sine', 0.085, 0.065);
+    this.tone(1567.98, 0.18, 'triangle', 0.05, 0.13);
+  }
+  playUpgrade() {
+    this.unlock();
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((n, i) => this.tone(n, 0.22, 'triangle', 0.075, i * 0.075));
+  }
+  playWarn() {
+    this.unlock();
+    this.tone(210, 0.12, 'sawtooth', 0.035, 0, 155);
+  }
+  playClick() {
+    this.unlock();
+    this.tone(620, 0.045, 'sine', 0.035, 0, 740);
+  }
+}
+const sfx = new FarmAudio();
+
+// ============================================================================
+// 3. SEEDED RNG & PROCEDURAL TEXTURES
+// ============================================================================
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(202607);
+
+function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1, isSRGB = true) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  drawFn(g, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const TEX = {
+  grassDetail: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(11);
+    g.fillStyle = '#ececec';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) {
+      const v = 216 + Math.floor(r() * 38);
+      g.fillStyle = `rgb(${v},${v},${v - 4})`;
+      const x = r() * w, y = r() * h;
+      g.fillRect(x, y, 2 + r() * 4, 2 + r() * 4);
+    }
+    for (let i = 0; i < 420; i++) {
+      const v = 196 + Math.floor(r() * 35);
+      g.fillStyle = `rgba(${v},${v + 4},${v - 6},0.45)`;
+      g.fillRect(r() * w, r() * h, 1.5, 5 + r() * 6);
+    }
+  }, 24, 24),
+
+  barnWood: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(22);
+    g.fillStyle = '#b42f28';
+    g.fillRect(0, 0, w, h);
+    const planks = 12;
+    const pw = w / planks;
+    for (let i = 0; i < planks; i++) {
+      const shift = Math.floor((r() - 0.5) * 20);
+      g.fillStyle = `rgb(${180 + shift},${47 + Math.floor(shift * 0.4)},${40 + Math.floor(shift * 0.4)})`;
+      g.fillRect(i * pw + 1, 0, pw - 2, h);
+      for (let s = 0; s < 14; s++) {
+        g.fillStyle = `rgba(60,12,10,${0.04 + r() * 0.08})`;
+        g.fillRect(i * pw + r() * pw, 0, 1 + r() * 1.5, h);
+      }
+      g.fillStyle = 'rgba(55,14,10,0.42)';
+      g.fillRect(i * pw, 0, 2, h);
+    }
+  }, 2, 1),
+
+  shingle: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(33);
+    g.fillStyle = '#3d434d';
+    g.fillRect(0, 0, w, h);
+    const rows = 10, cols = 8;
+    const rh = h / rows, cw = w / cols;
+    for (let y = 0; y < rows; y++) {
+      const off = (y % 2) * (cw * 0.5);
+      for (let x = -1; x <= cols; x++) {
+        const v = 54 + Math.floor(r() * 24);
+        g.fillStyle = `rgb(${v},${v + 5},${v + 12})`;
+        g.fillRect(x * cw + off + 1, y * rh + 1, cw - 2, rh - 2);
+      }
+      g.fillStyle = 'rgba(15,18,24,0.45)';
+      g.fillRect(0, (y + 1) * rh - 2, w, 2);
+    }
+  }, 3, 2),
+
+  silo: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(44);
+    g.fillStyle = '#dad4c7';
+    g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 8; y++) {
+      const v = 208 + Math.floor(r() * 18);
+      g.fillStyle = `rgb(${v},${v - 5},${v - 14})`;
+      g.fillRect(0, y * 32, w, 30);
+      g.fillStyle = 'rgba(90,82,70,0.28)';
+      g.fillRect(0, y * 32 + 30, w, 2);
+    }
+    for (let x = 0; x < 16; x++) {
+      g.fillStyle = 'rgba(100,90,78,0.16)';
+      g.fillRect(x * 16, 0, 1, h);
+    }
+  }, 2, 2),
+
+  wood: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(55);
+    g.fillStyle = '#9a6b41';
+    g.fillRect(0, 0, w, h);
+    for (let y = 0; y < 8; y++) {
+      const s = Math.floor((r() - 0.5) * 22);
+      g.fillStyle = `rgb(${154 + s},${107 + Math.floor(s * 0.7)},${65 + Math.floor(s * 0.5)})`;
+      g.fillRect(0, y * 32 + 1, w, 30);
+      for (let k = 0; k < 10; k++) {
+        g.fillStyle = `rgba(62,36,15,${0.05 + r() * 0.08})`;
+        g.fillRect(0, y * 32 + r() * 30, w, 1.5);
+      }
+      g.fillStyle = 'rgba(54,32,12,0.34)';
+      g.fillRect(0, y * 32, w, 2);
+    }
+  }, 1, 1),
+
+  untilled: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(66);
+    g.fillStyle = '#7bb050';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(116, 86, 48, 0.35)';
+    g.lineWidth = 14;
+    g.strokeRect(7, 7, w - 14, h - 14);
+    for (let i = 0; i < 650; i++) {
+      const green = r() > 0.25;
+      g.fillStyle = green
+        ? `rgba(${92 + Math.floor(r() * 44)},${148 + Math.floor(r() * 44)},${58 + Math.floor(r() * 26)},0.5)`
+        : `rgba(148,118,74,0.28)`;
+      g.fillRect(r() * w, r() * h, 3 + r() * 6, 3 + r() * 6);
+    }
+  }, 1, 1),
+
+  soil: makeCanvasTex(256, 256, (g, w, h) => {
+    const r = mulberry32(77);
+    g.fillStyle = '#8b613c';
+    g.fillRect(0, 0, w, h);
+    const furrows = 6;
+    const fh = h / furrows;
+    for (let i = 0; i < furrows; i++) {
+      const grad = g.createLinearGradient(0, i * fh, 0, (i + 1) * fh);
+      grad.addColorStop(0.0, '#5a3a20');
+      grad.addColorStop(0.28, '#956a44');
+      grad.addColorStop(0.55, '#a4784f');
+      grad.addColorStop(0.84, '#704b2b');
+      grad.addColorStop(1.0, '#54351c');
+      g.fillStyle = grad;
+      g.fillRect(0, i * fh, w, fh);
+    }
+    for (let i = 0; i < 900; i++) {
+      const dark = r() > 0.45;
+      g.fillStyle = dark ? 'rgba(42,24,10,0.28)' : 'rgba(198,158,112,0.2)';
+      g.fillRect(r() * w, r() * h, 2 + r() * 4, 2 + r() * 3);
+    }
+  }, 1, 1),
+
+  awning: makeCanvasTex(256, 128, (g, w, h) => {
+    const stripes = 8;
+    const sw = w / stripes;
+    for (let i = 0; i < stripes; i++) {
+      g.fillStyle = i % 2 === 0 ? '#c4372d' : '#fbf3e2';
+      g.fillRect(i * sw, 0, sw, h);
+    }
+    g.fillStyle = 'rgba(0,0,0,0.08)';
+    g.fillRect(0, h - 18, w, 18);
+  }, 1, 1),
+
+  marketSign: makeCanvasTex(512, 192, (g, w, h) => {
+    g.fillStyle = '#334039';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#d8b06d';
+    g.lineWidth = 14;
+    g.strokeRect(7, 7, w - 14, h - 14);
+    g.strokeStyle = 'rgba(255,244,214,0.35)';
+    g.lineWidth = 3;
+    g.strokeRect(22, 22, w - 44, h - 44);
+    g.fillStyle = '#fff5dc';
+    g.font = 'bold 56px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('FARM MARKET', w / 2, 92);
+    g.fillStyle = '#ffd55a';
+    g.font = 'bold 30px sans-serif';
+    g.fillText('DRIVE UP TO SELL CROPS', w / 2, 142);
+  }, 1, 1),
+
+  hay: makeCanvasTex(128, 128, (g, w, h) => {
+    const r = mulberry32(88);
+    g.fillStyle = '#e0b341';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) {
+      g.strokeStyle = r() > 0.5 ? '#c7962b' : '#f3ce63';
+      g.lineWidth = 1.5;
+      const x = r() * w, y = r() * h;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + (r() - 0.5) * 26, y + (r() - 0.5) * 8);
+      g.stroke();
+    }
+  }, 1, 1)
+};
+
+// ============================================================================
+// 4. HELPERS & TERRAIN / RIVER MATH
+// ============================================================================
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smoothstep(e0, e1, x) {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function getRiverCenterX(z) {
+  return 16.4 + Math.sin(z * 0.082) * 2.5 + Math.cos(z * 0.041 + 0.6) * 1.25;
+}
+function getRiverHalfWidth(z) {
+  return 3.35 + Math.sin(z * 0.11 + 1.2) * 0.42;
+}
+const BRIDGE_CX = getRiverCenterX(BRIDGE_Z);
+const BRIDGE_HALF_LEN = 4.9;
+const BRIDGE_HALF_W = 1.65;
+
+function getBridgeDeckY(x) {
+  const t = clamp((x - BRIDGE_CX) / BRIDGE_HALF_LEN, -1, 1);
+  return Math.cos(t * Math.PI * 0.5) * 0.94 + 0.05;
+}
+
+function getTerrainHeight(x, z) {
+  let h = 0;
+  // Flat sunny valley pad around the farm & riverbanks
+  const dx = Math.max(0, Math.abs(x - 1.2) - 18.8);
+  const dz = Math.max(0, Math.abs(z + 1.2) - 16.2);
+  const rim = Math.hypot(dx, dz);
+
+  // Keep south camera sightline gentle so default camera never dips behind hills
+  const southCalm = z > 14 ? 1.0 - smoothstep(14, 24, z) * (1.0 - smoothstep(12, 28, Math.abs(x))) * 0.72 : 1.0;
+
+  if (rim > 0.001) {
+    const rise = smoothstep(0, 26, rim) * 12.2 * southCalm;
+    const waves = (Math.sin(x * 0.085) * Math.cos(z * 0.075) * 2.4
+      + Math.sin(x * 0.16 + z * 0.13) * 0.9
+      + Math.cos(x * 0.05 - z * 0.09) * 1.5) * smoothstep(0, 10, rim);
+    h = Math.max(0, rise + waves * 0.55);
+  }
+
+  // Carve winding river channel smoothly
+  const rx = getRiverCenterX(z);
+  const hw = getRiverHalfWidth(z);
+  const rd = Math.abs(x - rx);
+  if (rd < hw + 3.0) {
+    const bankT = 1.0 - smoothstep(hw - 1.35, hw + 2.6, rd);
+    h = lerp(h, -1.65, bankT);
+  }
+  return h;
+}
+
+function getDriveGroundY(x, z) {
+  if (Math.abs(z - BRIDGE_Z) <= BRIDGE_HALF_W + 0.15 && Math.abs(x - BRIDGE_CX) <= BRIDGE_HALF_LEN) {
+    return getBridgeDeckY(x);
+  }
+  return Math.max(0, getTerrainHeight(x, z));
+}
+
+function makeBeam(p1, p2, radius, mat, radialSegs = 6) {
+  const dir = new THREE.Vector3().subVectors(p2, p1);
+  const len = dir.length();
+  const geo = new THREE.CylinderGeometry(radius, radius, len, radialSegs);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set((p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5, (p1.z + p2.z) * 0.5);
+  mesh.quaternion.setFromUnitVectors(UP_AXIS, dir.normalize());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function setShadow(obj, cast = true, receive = true) {
+  obj.traverse((c) => {
+    if (c.isMesh) {
+      c.castShadow = cast;
+      c.receiveShadow = receive;
+    }
+  });
+  return obj;
+}
+
+// ============================================================================
+// 5. SCENE, RENDERER, CAMERA, SKY & DAY-TO-GOLDEN-HOUR LIGHTING
+// ============================================================================
+const container = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+const fog = new THREE.FogExp2(0xbde2f5, 0.0085);
+scene.fog = fog;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.3, 280);
+camera.position.set(2.4, 16.5, 25.2);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.6, 1.0, -0.6);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.minDistance = 8.5;
+controls.maxDistance = 50;
+controls.maxPolarAngle = Math.PI * 0.445;
+controls.minPolarAngle = 0.22;
+controls.update();
+
+// Sky Dome Shader
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    uTopColor:     { value: new THREE.Color(0x3a8fd6) },
+    uMidColor:     { value: new THREE.Color(0x7cc4f0) },
+    uHorizonColor: { value: new THREE.Color(0xdcf0fb) },
+    uSunDir:       { value: new THREE.Vector3(0.4, 0.7, -0.4).normalize() },
+    uSunColor:     { value: new THREE.Color(0xfff1c8) },
+    uTwilight:     { value: 0.0 },
+    uTime:         { value: 0.0 }
+  },
+  vertexShader: `
+    varying vec3 vWorldDir;
+    void main() {
+      vWorldDir = position;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uTopColor;
+    uniform vec3 uMidColor;
+    uniform vec3 uHorizonColor;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunColor;
+    uniform float uTwilight;
+    uniform float uTime;
+    varying vec3 vWorldDir;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    void main() {
+      vec3 dir = normalize(vWorldDir);
+      float h = clamp(dir.y, 0.0, 1.0);
+      vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.25, h));
+      col = mix(col, uTopColor, smoothstep(0.18, 0.78, h));
+
+      vec3 sDir = normalize(uSunDir);
+      float sunAmt = max(dot(dir, sDir), 0.0);
+      col += uSunColor * pow(sunAmt, 5.0) * (0.26 + 0.36 * uTwilight);
+      col += uSunColor * pow(sunAmt, 40.0) * 0.45;
+      float disc = smoothstep(0.9960, 0.9985, sunAmt);
+      col = mix(col, mix(uSunColor, vec3(1.0, 0.99, 0.93), 0.62), disc * step(-0.04, dir.y));
+
+      float horizBand = pow(1.0 - h, 5.0) * (0.32 + 0.68 * pow(sunAmt, 2.0));
+      col += uSunColor * horizBand * (0.14 + 0.30 * uTwilight);
+
+      if (uTwilight > 0.25 && h > 0.20) {
+        vec2 suv = floor((dir.xz / (dir.y + 0.16)) * 84.0);
+        float rnd = hash21(suv);
+        if (rnd > 0.992) {
+          float tw = 0.55 + 0.45 * sin(uTime * 2.4 + rnd * 92.0);
+          float mask = smoothstep(0.25, 0.95, uTwilight) * smoothstep(0.20, 0.52, h);
+          col += vec3(1.0, 0.97, 0.90) * tw * mask * 0.85;
+        }
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(165, 32, 20), skyMat);
+scene.add(skyDome);
+
+// Lights
+const hemiLight = new THREE.HemisphereLight(0x9fd8ff, 0x5c8b3f, 0.82);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfff4d6, 2.05);
+sunLight.position.set(22, 34, 16);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -31;
+sunLight.shadow.camera.right = 31;
+sunLight.shadow.camera.top = 31;
+sunLight.shadow.camera.bottom = -31;
+sunLight.shadow.camera.near = 6;
+sunLight.shadow.camera.far = 115;
+sunLight.shadow.bias = -0.0005;
+sunLight.shadow.normalBias = 0.04;
+scene.add(sunLight);
+
+const fillLight = new THREE.DirectionalLight(0xaad6f5, 0.38);
+fillLight.position.set(-20, 14, -18);
+scene.add(fillLight);
+
+// Lanterns & warm golden-hour emissives registry
+const nightLights = [];
+const nightEmissives = [];
+function registerGlowMat(mat, maxIntensity = 1.6) {
+  nightEmissives.push({ mat, maxIntensity });
+  return mat;
+}
+function addWarmPointLight(parent, x, y, z, color, maxIntensity, distance) {
+  const pl = new THREE.PointLight(color, 0, distance, 1.8);
+  pl.position.set(x, y, z);
+  parent.add(pl);
+  nightLights.push({ light: pl, maxIntensity });
+  return pl;
+}
+
+// Cozy Daylight Keyframes (never dark/muddy — always warm & inviting!)
+const DAY_KEYS = [
+  { t: 0.00, name: 'Fresh Dawn',   icon: '🌤️', top: 0x4b79b8, mid: 0xdf9f88, hor: 0xffd5a6, sun: 0xffc688, sunI: 1.55, hemiS: 0xffd2b8, hemiG: 0x567447, hemiI: 0.72, fog: 0xf7cfa8, fogD: 0.0095, tw: 0.42, glow: 0.45, cloud: 0xffe4cc, exp: 1.03 },
+  { t: 0.25, name: 'Sunlit Noon',  icon: '☀️', top: 0x338ad4, mid: 0x7bc6f2, hor: 0xdff2fc, sun: 0xfff5db, sunI: 2.10, hemiS: 0xaadfff, hemiG: 0x629642, hemiI: 0.86, fog: 0xcbe8f7, fogD: 0.0076, tw: 0.00, glow: 0.00, cloud: 0xffffff, exp: 1.06 },
+  { t: 0.50, name: 'Warm Afternoon',icon: '🌤️', top: 0x367ec2, mid: 0x89c2e4, hor: 0xf6e6c4, sun: 0xffe6b0, sunI: 1.95, hemiS: 0xc2e2f7, hemiG: 0x668d3e, hemiI: 0.80, fog: 0xebdfbe, fogD: 0.0082, tw: 0.14, glow: 0.08, cloud: 0xfff7e6, exp: 1.06 },
+  { t: 0.71, name: 'Golden Hour',  icon: '🌅', top: 0x3b4d8a, mid: 0xd67c5c, hor: 0xffbf69, sun: 0xffa44a, sunI: 1.85, hemiS: 0xffbd82, hemiG: 0x5f5f35, hemiI: 0.72, fog: 0xf3b878, fogD: 0.0096, tw: 0.62, glow: 0.75, cloud: 0xffcc92, exp: 1.09 },
+  { t: 0.87, name: 'Rosy Twilight',icon: '✨', top: 0x222c5c, mid: 0x6a4e7a, hor: 0xe08b72, sun: 0xff9a76, sunI: 0.88, hemiS: 0x9aa4e0, hemiG: 0x3e4d46, hemiI: 0.66, fog: 0x8c7084, fogD: 0.0102, tw: 0.96, glow: 1.15, cloud: 0xd9a8a8, exp: 1.02 }
+];
+const _cA = new THREE.Color();
+const _cB = new THREE.Color();
+const _sunVec = new THREE.Vector3();
+const _cloudCol = new THREE.Color(0xffffff);
+const _skyRefl = new THREE.Color(0x9bd4f2);
+const _shallowCol = new THREE.Color(0x4bc5c6);
+const _deepCol = new THREE.Color(0x1f7ca1);
+const _foamCol = new THREE.Color(0xf4fbff);
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0.0, flatShading: true });
+
+// ============================================================================
+// 6. TERRAIN, RIVER WATER SHADER & ARCHED WOODEN BRIDGE
+// ============================================================================
+function distToSeg(px, pz, ax, az, bx, bz) {
+  const vx = bx - ax, vz = bz - az;
+  const wx = px - ax, wz = pz - az;
+  const c1 = vx * wx + vz * wz;
+  if (c1 <= 0) return Math.hypot(px - ax, pz - az);
+  const c2 = vx * vx + vz * vz;
+  if (c2 <= c1) return Math.hypot(px - bx, pz - bz);
+  const b = c1 / c2;
+  return Math.hypot(px - (ax + b * vx), pz - (az + b * vz));
+}
+
+const PATH_SEGS = [
+  [-8.2, -5.8, -0.6, -5.8],  // Barn door across to North field gate
+  [-0.6, -5.8,  6.2, -6.4],  // Toward windmill
+  [-8.2, -5.8, -8.8,  1.6],  // Barn down to Market stand
+  [-8.8,  1.6, -6.5,  2.4],  // Market toward field
+  [-0.6, -5.8, -0.6, -3.5],  // Into North gate
+  [ 5.6,  2.2, 12.6,  2.0],  // East gate straight to river bridge
+  [21.6,  2.0, 26.8,  1.6],  // Far side of bridge overlook
+  [-0.6,  8.8, -0.6, 12.4]   // South gate short lane
+];
+
+function getPathBlend(x, z) {
+  let md = 99;
+  for (let i = 0; i < PATH_SEGS.length; i++) {
+    const s = PATH_SEGS[i];
+    const d = distToSeg(x, z, s[0], s[1], s[2], s[3]);
+    if (d < md) md = d;
+  }
+  // Wider courtyard pad in front of barn & market
+  const barnPad = Math.hypot((x + 7.6) * 0.72, (z + 5.0) * 0.95) - 2.3;
+  const marketPad = Math.hypot(x + 8.6, z - 1.5) - 2.1;
+  md = Math.min(md, Math.max(0, barnPad), Math.max(0, marketPad));
+  const noise = Math.sin(x * 0.8) * Math.cos(z * 0.75) * 0.25;
+  return 1.0 - smoothstep(1.05, 2.35, md + noise);
+}
+
+{
+  const size = 128, segs = 120;
+  const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const cols = new Float32Array(pos.count * 3);
+
+  const grassBright = new THREE.Color(0x76b84c);
+  const grassRich   = new THREE.Color(0x5b9d3d);
+  const grassHill   = new THREE.Color(0x4b8736);
+  const dirtCol     = new THREE.Color(0xc5a270);
+  const sandCol     = new THREE.Color(0xdcc495);
+  const bedCol      = new THREE.Color(0x5e756d);
+  const fieldPadCol = new THREE.Color(0x639841);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const y = getTerrainHeight(x, z);
+    pos.setY(i, y);
+
+    const n = 0.5 + 0.5 * (Math.sin(x * 0.14 + 0.5) * Math.cos(z * 0.14) * 0.65 + Math.sin(x * 0.33 - z * 0.27) * 0.35);
+    tmp.copy(grassRich).lerp(grassBright, n);
+
+    if (y > 0.6) {
+      tmp.lerp(grassHill, smoothstep(0.6, 8.5, y) * 0.62);
+    }
+
+    // Slightly darker neat grass inside fenced field perimeter
+    if (x > -7.2 && x < 6.2 && z > -4.2 && z < 9.2) {
+      tmp.lerp(fieldPadCol, 0.45);
+    }
+
+    // Warm sandy dirt lanes
+    const pb = getPathBlend(x, z);
+    if (pb > 0.001 && y > -0.15) {
+      tmp.lerp(dirtCol, pb * 0.86);
+    }
+
+    // Riverbank sand & pebbles
+    const rx = getRiverCenterX(z);
+    const hw = getRiverHalfWidth(z);
+    const rd = Math.abs(x - rx);
+    if (rd < hw + 2.5) {
+      const sandT = 1.0 - smoothstep(hw - 0.3, hw + 2.1, rd);
+      tmp.lerp(sandCol, sandT * 0.92);
+      const deepT = 1.0 - smoothstep(0.4, hw - 0.2, rd);
+      tmp.lerp(bedCol, deepT * 0.72);
+    }
+
+    cols[i * 3]     = tmp.r;
+    cols[i * 3 + 1] = tmp.g;
+    cols[i * 3 + 2] = tmp.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+
+  const terrainMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: TEX.grassDetail,
+    vertexColors: true,
+    roughness: 0.93,
+    metalness: 0.0
+  });
+  const terrain = new THREE.Mesh(geo, terrainMat);
+  terrain.receiveShadow = true;
+  scene.add(terrain);
+}
+
+// Custom Curved River Water Ribbon + GLSL Shader
+const waterMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: true,
+  uniforms: {
+    uTime:         { value: 0.0 },
+    uShallowColor: { value: new THREE.Color(0x4dc8ca) },
+    uDeepColor:    { value: new THREE.Color(0x1f7ca3) },
+    uFoamColor:    { value: new THREE.Color(0xf4fbff) },
+    uSunDir:       { value: new THREE.Vector3(0.4, 0.7, -0.4).normalize() },
+    uSunColor:     { value: new THREE.Color(0xfff1c8) },
+    uSkyColor:     { value: new THREE.Color(0x9bd4f2) },
+    uFogColor:     { value: new THREE.Color(0xcbe8f7) },
+    uFogDensity:   { value: 0.0076 }
+  },
+  vertexShader: `
+    uniform float uTime;
+    varying vec2 vUv;
+    varying vec3 vWorldPos;
+    void main() {
+      vUv = uv;
+      vec3 pos = position;
+      float edgeMask = sin(clamp(uv.x, 0.0, 1.0) * 3.14159265);
+      float w1 = sin(pos.z * 0.75 + uTime * 2.15 + pos.x * 0.55) * 0.042;
+      float w2 = cos(pos.z * 1.45 - uTime * 1.65 - pos.x * 1.05) * 0.024;
+      pos.y += (w1 + w2) * edgeMask;
+      vec4 wp = modelMatrix * vec4(pos, 1.0);
+      vWorldPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uShallowColor;
+    uniform vec3 uDeepColor;
+    uniform vec3 uFoamColor;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunColor;
+    uniform vec3 uSkyColor;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    varying vec2 vUv;
+    varying vec3 vWorldPos;
+
+    void main() {
+      float across = vUv.x;
+      float distBank = min(across, 1.0 - across) * 2.0;
+      float depthT = smoothstep(0.08, 0.72, distBank);
+
+      float flowZ = vWorldPos.z - uTime * 1.55;
+      float r1 = sin(flowZ * 2.3 + vWorldPos.x * 1.85 + sin(vWorldPos.z * 0.55) * 2.0);
+      float r2 = cos(flowZ * 4.0 - vWorldPos.x * 2.7 + uTime * 0.9);
+      float r3 = sin((vWorldPos.z - uTime * 0.95) * 6.4 + vWorldPos.x * 5.0);
+      float ripple = r1 * 0.45 + r2 * 0.35 + r3 * 0.20;
+
+      vec3 baseCol = mix(uShallowColor, uDeepColor, depthT);
+      baseCol += vec3(0.03, 0.055, 0.05) * ripple;
+
+      vec3 N = normalize(vec3(r1 * 0.14 + r3 * 0.08, 1.0, r2 * 0.14 - r3 * 0.07));
+      vec3 V = normalize(cameraPosition - vWorldPos);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      vec3 col = mix(baseCol, uSkyColor, clamp(fresnel * 0.56, 0.0, 0.60));
+
+      vec3 L = normalize(uSunDir);
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 70.0);
+      float glint = smoothstep(0.55, 0.92, pow(max(dot(N, H), 0.0), 26.0) * (0.65 + 0.55 * r3));
+      col += uSunColor * (spec * 0.92 + glint * 0.58);
+
+      float bankFoam = smoothstep(0.28 + r1 * 0.06, 0.07, distBank);
+      float centerStreak = smoothstep(0.75, 0.95, r1 * r2) * depthT * 0.22;
+      float bridgeDist = abs(vWorldPos.z - 2.0);
+      float wakeFoam = smoothstep(2.4, 1.3, bridgeDist) * smoothstep(0.45, 0.85, r2) * 0.16;
+      float foam = clamp(bankFoam * 0.72 + centerStreak + wakeFoam, 0.0, 0.88);
+      col = mix(col, uFoamColor, foam);
+
+      float bDark = smoothstep(2.2, 1.0, bridgeDist) * 0.22;
+      col *= (1.0 - bDark);
+
+      float camDist = length(cameraPosition - vWorldPos);
+      float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * camDist * camDist);
+      col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+      float alpha = smoothstep(0.0, 0.09, distBank) * 0.92;
+      gl_FragColor = vec4(col, alpha);
+    }
+  `
+});
+
+{
+  const segL = 92, segW = 14;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  for (let iz = 0; iz <= segL; iz++) {
+    const vz = iz / segL;
+    const z = lerp(-62, 62, vz);
+    const rx = getRiverCenterX(z);
+    const hw = getRiverHalfWidth(z) + 0.95;
+    for (let ix = 0; ix <= segW; ix++) {
+      const ux = ix / segW;
+      const x = lerp(rx - hw, rx + hw, ux);
+      positions.push(x, WATER_Y, z);
+      uvs.push(ux, vz * 16);
+    }
+  }
+  const stride = segW + 1;
+  for (let iz = 0; iz < segL; iz++) {
+    for (let ix = 0; ix < segW; ix++) {
+      const a = iz * stride + ix;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const wGeo = new THREE.BufferGeometry();
+  wGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  wGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  wGeo.setIndex(indices);
+  wGeo.computeVertexNormals();
+  const waterMesh = new THREE.Mesh(wGeo, waterMat);
+  scene.add(waterMesh);
+}
+
+// Shared Materials
+const MAT_WOOD = new THREE.MeshStandardMaterial({ map: TEX.wood, color: 0xe6c8a2, roughness: 0.86 });
+const MAT_WOOD_DARK = new THREE.MeshStandardMaterial({ map: TEX.wood, color: 0xa67c54, roughness: 0.9 });
+const MAT_WHITE = new THREE.MeshStandardMaterial({ color: 0xf7f2e8, roughness: 0.72 });
+const MAT_IRON = new THREE.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.48, metalness: 0.62 });
+const MAT_STEEL = new THREE.MeshStandardMaterial({ color: 0xc2cbd2, roughness: 0.36, metalness: 0.72 });
+const MAT_STONE = new THREE.MeshStandardMaterial({ color: 0x9b9a94, roughness: 0.92, flatShading: true });
+const MAT_HAY = new THREE.MeshStandardMaterial({ map: TEX.hay, color: 0xffe9a6, roughness: 0.95 });
+const MAT_LANTERN_GLOW = registerGlowMat(
+  new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xffae3d, emissiveIntensity: 0.15, roughness: 0.3 }),
+  2.2
+);
+const MAT_WINDOW_GLOW = registerGlowMat(
+  new THREE.MeshStandardMaterial({ color: 0x6c8599, emissive: 0xffb854, emissiveIntensity: 0.05, roughness: 0.25, metalness: 0.15 }),
+  1.45
+);
+
+function buildLantern(parent, x, y, z, withLight = false, lightRange = 10) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.14, 6), MAT_IRON);
+  cap.position.set(0, 0.16, 0);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.22, 6), MAT_LANTERN_GLOW);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.06, 6), MAT_IRON);
+  base.position.set(0, -0.13, 0);
+  g.add(cap, glass, base);
+  if (withLight) addWarmPointLight(g, 0, -0.05, 0, 0xffb34f, 4.2, lightRange);
+  parent.add(g);
+  return g;
+}
+
+// Arched Wooden River Bridge
+{
+  const bridge = new THREE.Group();
+  const planks = 22;
+  const plankGeo = new THREE.BoxGeometry(0.41, 0.13, BRIDGE_HALF_W * 2);
+  for (let i = 0; i < planks; i++) {
+    const t = (i + 0.5) / planks;
+    const x = lerp(BRIDGE_CX - BRIDGE_HALF_LEN, BRIDGE_CX + BRIDGE_HALF_LEN, t);
+    const y = getBridgeDeckY(x);
+    const y2 = getBridgeDeckY(x + 0.12);
+    const p = new THREE.Mesh(plankGeo, i % 2 === 0 ? MAT_WOOD : MAT_WOOD_DARK);
+    p.position.set(x, y - 0.06, BRIDGE_Z);
+    p.rotation.z = Math.atan2(y2 - y, 0.12);
+    p.castShadow = true;
+    p.receiveShadow = true;
+    bridge.add(p);
+  }
+  // Pilings in riverbed
+  for (const dx of [-2.4, 2.4]) {
+    for (const dz of [-1.45, 1.45]) {
+      const px = BRIDGE_CX + dx;
+      const topY = getBridgeDeckY(px);
+      const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, topY + 2.0, 8), MAT_WOOD_DARK);
+      pile.position.set(px, (topY - 2.0) * 0.5, BRIDGE_Z + dz);
+      pile.castShadow = true;
+      bridge.add(pile);
+    }
+  }
+  // Curved side railings & lantern posts
+  const postXs = [-4.6, -2.3, 0, 2.3, 4.6];
+  for (const side of [-1, 1]) {
+    const pz = BRIDGE_Z + side * (BRIDGE_HALF_W - 0.1);
+    const tops = [];
+    const mids = [];
+    for (let i = 0; i < postXs.length; i++) {
+      const px = BRIDGE_CX + postXs[i];
+      const py = getBridgeDeckY(px);
+      const h = i === 2 ? 1.28 : 0.98;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, 0.16), MAT_WOOD_DARK);
+      post.position.set(px, py + h * 0.5 - 0.04, pz);
+      post.castShadow = true;
+      bridge.add(post);
+      tops.push(new THREE.Vector3(px, py + 0.86, pz));
+      mids.push(new THREE.Vector3(px, py + 0.44, pz));
+      if (i === 2 && side === -1) {
+        buildLantern(bridge, px, py + 1.44, pz, true, 12);
+      } else if (i === 2 && side === 1) {
+        buildLantern(bridge, px, py + 1.44, pz, false);
+      }
+    }
+    for (let i = 0; i < tops.length - 1; i++) {
+      bridge.add(makeBeam(tops[i], tops[i + 1], 0.055, MAT_WOOD));
+      bridge.add(makeBeam(mids[i], mids[i + 1], 0.04, MAT_WOOD));
+    }
+  }
+  scene.add(bridge);
+}
+
+// ============================================================================
+// 7. LANDMARKS: CLASSIC RED BARN, SILO, SPINNING WINDMILL, MARKET & FENCES
+// ============================================================================
+const obstacles = []; // { x, z, r } soft circle colliders for tractor
+
+// --- Classic Red Barn ---
+{
+  const barn = new THREE.Group();
+  barn.position.set(-9.4, 0, -10.2);
+  barn.rotation.y = 0.24;
+
+  const matBarnRed = new THREE.MeshStandardMaterial({ map: TEX.barnWood, roughness: 0.82 });
+  const matRoof = new THREE.MeshStandardMaterial({ map: TEX.shingle, roughness: 0.88 });
+  const matDarkIn = new THREE.MeshStandardMaterial({ color: 0x24160e, roughness: 1.0 });
+
+  // Stone foundation plinth
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.42, 8.9), MAT_STONE);
+  plinth.position.set(0, 0.21, 0);
+  barn.add(plinth);
+
+  // Lower main walls
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.6, 8.6), matBarnRed);
+  walls.position.set(0, 2.2, 0);
+  barn.add(walls);
+
+  // Gambrel gable upper section
+  const gShape = new THREE.Shape();
+  gShape.moveTo(-3.7, 0);
+  gShape.lineTo(-2.72, 2.15);
+  gShape.lineTo(0, 3.45);
+  gShape.lineTo(2.72, 2.15);
+  gShape.lineTo(3.7, 0);
+  gShape.closePath();
+  const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 8.6, bevelEnabled: false });
+  gGeo.translate(0, 4.0, -4.3);
+  gGeo.computeVertexNormals();
+  const gable = new THREE.Mesh(gGeo, matBarnRed);
+  barn.add(gable);
+
+  // Exact gambrel roof panels + crisp white eaves trim
+  const roofSegs = [
+    [[-3.98, 3.38], [-2.72, 6.15]],
+    [[-2.74, 6.14], [0.0, 7.46]],
+    [[0.0, 7.46], [2.74, 6.14]],
+    [[2.72, 6.15], [3.98, 3.38]]
+  ];
+  const roofLen = 9.65;
+  for (const [a, b] of roofSegs) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) + 0.14;
+    const ang = Math.atan2(dy, dx);
+    const nx = -dy / Math.hypot(dx, dy), ny = dx / Math.hypot(dx, dy);
+    const mx = (a[0] + b[0]) * 0.5 + nx * 0.11;
+    const my = (a[1] + b[1]) * 0.5 + ny * 0.11;
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(len, 0.2, roofLen), matRoof);
+    panel.position.set(mx, my, 0);
+    panel.rotation.z = ang;
+    barn.add(panel);
+
+    for (const sz of [-1, 1]) {
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(len, 0.24, 0.14), MAT_WHITE);
+      trim.position.set(mx, my - 0.02, sz * (roofLen * 0.5 - 0.04));
+      trim.rotation.z = ang;
+      barn.add(trim);
+    }
+  }
+  // Ridge cap
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, roofLen + 0.06), MAT_WHITE);
+  ridge.position.set(0, 7.56, 0);
+  barn.add(ridge);
+
+  // Corner white trim boards
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.7, 0.24), MAT_WHITE);
+      post.position.set(sx * 3.68, 2.22, sz * 4.28);
+      barn.add(post);
+    }
+  }
+
+  // Sliding double barn doors with X cross-braces
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 0.18), MAT_IRON);
+  rail.position.set(0, 3.55, 4.38);
+  barn.add(rail);
+  const doorDark = new THREE.MeshStandardMaterial({ color: 0x992520, roughness: 0.82 });
+  for (const side of [-1, 1]) {
+    const dg = new THREE.Group();
+    dg.position.set(side * 1.16, 1.9, 4.36);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(2.18, 3.05, 0.1), doorDark);
+    dg.add(face);
+    // Border bars
+    const topB = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.18, 0.15), MAT_WHITE);
+    topB.position.set(0, 1.44, 0.01);
+    const botB = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.18, 0.15), MAT_WHITE);
+    botB.position.set(0, -1.44, 0.01);
+    const leftB = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.05, 0.15), MAT_WHITE);
+    leftB.position.set(-1.02, 0, 0.01);
+    const rightB = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.05, 0.15), MAT_WHITE);
+    rightB.position.set(1.02, 0, 0.01);
+    const diagLen = Math.hypot(1.9, 2.75);
+    const diagAng = Math.atan2(2.75, 1.9);
+    const d1 = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 0.15, 0.14), MAT_WHITE);
+    d1.position.set(0, 0, 0.01);
+    d1.rotation.z = diagAng;
+    const d2 = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 0.15, 0.14), MAT_WHITE);
+    d2.position.set(0, 0, 0.01);
+    d2.rotation.z = -diagAng;
+    dg.add(topB, botB, leftB, rightB, d1, d2);
+    barn.add(dg);
+  }
+
+  // Hayloft opening with golden hay peeking out + hoist beam
+  const loftFrame = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.55, 0.18), MAT_WHITE);
+  loftFrame.position.set(0, 5.15, 4.32);
+  const loftHole = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.24, 0.22), matDarkIn);
+  loftHole.position.set(0, 5.15, 4.33);
+  const loftHay = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.56, 0.72), MAT_HAY);
+  loftHay.position.set(0.04, 4.82, 4.44);
+  loftHay.rotation.y = 0.08;
+  const hoist = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 1.35), MAT_WHITE);
+  hoist.position.set(0, 6.45, 4.78);
+  barn.add(loftFrame, loftHole, loftHay, hoist);
+
+  // Side windows (glow warm at golden hour!)
+  for (const sx of [-1, 1]) {
+    for (const wz of [-2.2, 0.2, 2.6]) {
+      const wf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.08, 1.08), MAT_WHITE);
+      wf.position.set(sx * 3.72, 2.35, wz);
+      const wg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.82, 0.82), MAT_WINDOW_GLOW);
+      wg.position.set(sx * 3.72, 2.35, wz);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.09, 0.88), MAT_WHITE);
+      crossH.position.set(sx * 3.72, 2.35, wz);
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.88, 0.09), MAT_WHITE);
+      crossV.position.set(sx * 3.72, 2.35, wz);
+      barn.add(wf, wg, crossH, crossV);
+    }
+  }
+
+  // Cupola + weathervane
+  const cupBase = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.25, 1.55), MAT_WHITE);
+  cupBase.position.set(0, 7.75, 0);
+  const cupRoof = new THREE.Mesh(new THREE.ConeGeometry(1.38, 0.95, 4), matRoof);
+  cupRoof.position.set(0, 8.82, 0);
+  cupRoof.rotation.y = Math.PI * 0.25;
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), MAT_IRON);
+  spire.position.set(0, 9.55, 0);
+  const vaneBar = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: 0xf0be3d, metalness: 0.7, roughness: 0.3 }));
+  vaneBar.position.set(0, 9.85, 0);
+  barn.add(cupBase, cupRoof, spire, vaneBar);
+
+  // Hanging lantern above barn door
+  buildLantern(barn, 0, 3.88, 4.78, true, 16);
+
+  setShadow(barn, true, true);
+  scene.add(barn);
+  obstacles.push({ x: -9.4, z: -10.2, r: 5.5 });
+}
+
+// --- Grain Silo ---
+{
+  const silo = new THREE.Group();
+  silo.position.set(-14.7, 0, -11.4);
+  const siloMat = new THREE.MeshStandardMaterial({ map: TEX.silo, roughness: 0.78 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.92, 1.98, 9.2, 20), siloMat);
+  body.position.set(0, 4.6, 0);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.94, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), MAT_STEEL);
+  dome.position.set(0, 9.18, 0);
+  const topVent = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 0.38, 10), MAT_STEEL);
+  topVent.position.set(0, 11.2, 0);
+  silo.add(body, dome, topVent);
+  for (let i = 0; i < 6; i++) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.96, 0.045, 6, 24), MAT_IRON);
+    band.rotation.x = Math.PI * 0.5;
+    band.position.set(0, 1.1 + i * 1.48, 0);
+    silo.add(band);
+  }
+  const chute = new THREE.Mesh(new THREE.BoxGeometry(0.62, 8.6, 0.55), MAT_STEEL);
+  chute.position.set(1.92, 4.4, 0.28);
+  chute.rotation.y = -0.15;
+  silo.add(chute);
+  setShadow(silo, true, true);
+  scene.add(silo);
+  obstacles.push({ x: -14.7, z: -11.4, r: 2.5 });
+}
+
+// --- Spinning Farm Windmill + Water Tank ---
+const windmillHead = new THREE.Group();
+const windmillRotor = new THREE.Group();
+{
+  const wm = new THREE.Group();
+  wm.position.set(7.4, 0, -9.4);
+  wm.rotation.y = -0.32;
+
+  const h = 9.8;
+  const bot = 1.38, top = 0.34;
+  const matGalv = new THREE.MeshStandardMaterial({ color: 0x7b868e, roughness: 0.48, metalness: 0.62 });
+  const matBlade = new THREE.MeshStandardMaterial({ color: 0xdce3e8, roughness: 0.35, metalness: 0.55, side: THREE.DoubleSide });
+  const matRedTip = new THREE.MeshStandardMaterial({ color: 0xc9392e, roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide });
+
+  const bPts = [
+    new THREE.Vector3(-bot, 0, -bot), new THREE.Vector3(bot, 0, -bot),
+    new THREE.Vector3(bot, 0, bot),   new THREE.Vector3(-bot, 0, bot)
+  ];
+  const tPts = [
+    new THREE.Vector3(-top, h, -top), new THREE.Vector3(top, h, -top),
+    new THREE.Vector3(top, h, top),   new THREE.Vector3(-top, h, top)
+  ];
+  for (let i = 0; i < 4; i++) {
+    wm.add(makeBeam(bPts[i], tPts[i], 0.085, matGalv));
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.46), MAT_STONE);
+    pad.position.set(bPts[i].x, 0.12, bPts[i].z);
+    wm.add(pad);
+  }
+  const levels = [0.24, 0.48, 0.72, 0.94];
+  let prev = bPts;
+  for (const lv of levels) {
+    const cur = [];
+    for (let i = 0; i < 4; i++) {
+      cur.push(new THREE.Vector3().lerpVectors(bPts[i], tPts[i], lv));
+    }
+    for (let i = 0; i < 4; i++) {
+      const ni = (i + 1) % 4;
+      wm.add(makeBeam(cur[i], cur[ni], 0.048, matGalv));
+      wm.add(makeBeam(prev[i], cur[ni], 0.028, matGalv));
+      wm.add(makeBeam(prev[ni], cur[i], 0.028, matGalv));
+    }
+    prev = cur;
+  }
+  // Wooden service platform near top
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.14, 1.45), MAT_WOOD);
+  plat.position.set(0, h * 0.85, 0);
+  wm.add(plat);
+  // Central pump rod
+  const pumpRod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, h, 6), MAT_IRON);
+  pumpRod.position.set(0, h * 0.5, 0);
+  wm.add(pumpRod);
+
+  // Rotating head
+  windmillHead.position.set(0, h + 0.28, 0);
+  const gearBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 0.95), matRedTip);
+  windmillHead.add(gearBox);
+
+  // Tail boom & classic red-tipped rudder vane
+  const tailBoom = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 2.7), matGalv);
+  tailBoom.position.set(0, 0.04, -1.55);
+  const vaneFin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.18, 1.15), MAT_WHITE);
+  vaneFin.position.set(0, 0.14, -2.55);
+  const vaneStripe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 1.17), matRedTip);
+  vaneStripe.position.set(0, 0.46, -2.55);
+  windmillHead.add(tailBoom, vaneFin, vaneStripe);
+
+  // 14-blade fanned turbine rotor
+  windmillRotor.position.set(0, 0.06, 0.68);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.32, 12), matRedTip);
+  hub.rotation.x = Math.PI * 0.5;
+  windmillRotor.add(hub);
+
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.048, 6, 28), matGalv);
+  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.038, 6, 24), matGalv);
+  windmillRotor.add(outerRing, innerRing);
+
+  const bladeCount = 14;
+  for (let i = 0; i < bladeCount; i++) {
+    const a = (i / bladeCount) * Math.PI * 2;
+    const arm = new THREE.Group();
+    arm.rotation.z = a;
+    if (i % 2 === 0) {
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.38, 5), matGalv);
+      spoke.position.set(0, 1.19, -0.04);
+      arm.add(spoke);
+    }
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.38, 0.03), matBlade);
+    blade.position.set(0, 1.62, 0.02);
+    blade.rotation.y = 0.42;
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.36, 0.035), matRedTip);
+    tip.position.set(0, 2.22, 0.02);
+    tip.rotation.y = 0.42;
+    arm.add(blade, tip);
+    windmillRotor.add(arm);
+  }
+  windmillHead.add(windmillRotor);
+  wm.add(windmillHead);
+  setShadow(wm, true, true);
+  scene.add(wm);
+  obstacles.push({ x: 7.4, z: -9.4, r: 2.0 });
+
+  // Cozy Wooden Water Tank & Trough beside Windmill
+  const tank = new THREE.Group();
+  tank.position.set(10.4, 0, -7.2);
+  for (const sx of [-0.75, 0.75]) {
+    for (const sz of [-0.75, 0.75]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), MAT_WOOD_DARK);
+      leg.position.set(sx, 1.1, sz);
+      tank.add(leg);
+    }
+  }
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.16, 14), MAT_WOOD_DARK);
+  deck.position.set(0, 2.18, 0);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.24, 2.0, 14), MAT_WOOD);
+  barrel.position.set(0, 3.24, 0);
+  const capRoof = new THREE.Mesh(new THREE.ConeGeometry(1.48, 0.85, 14), new THREE.MeshStandardMaterial({ map: TEX.shingle, roughness: 0.85 }));
+  capRoof.position.set(0, 4.64, 0);
+  tank.add(deck, barrel, capRoof);
+  for (const by of [2.58, 3.24, 3.88]) {
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.035, 6, 20), MAT_IRON);
+    hoop.rotation.x = Math.PI * 0.5;
+    hoop.position.set(0, by, 0);
+    tank.add(hoop);
+  }
+  // Trough
+  const trough = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.56, 0.78), MAT_WOOD_DARK);
+  trough.position.set(-0.2, 0.28, 1.85);
+  const tWater = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 0.6), new THREE.MeshStandardMaterial({ color: 0x45bad2, roughness: 0.18, metalness: 0.15 }));
+  tWater.rotation.x = -Math.PI * 0.5;
+  tWater.position.set(-0.2, 0.57, 1.85);
+  tank.add(trough, tWater);
+  setShadow(tank, true, true);
+  scene.add(tank);
+  obstacles.push({ x: 10.4, z: -7.2, r: 1.9 });
+}
+
+// --- Farm Market Stall (Interactive Sell Zone!) ---
+const marketHitMeshes = [];
+const MARKET_SELL_POS = new THREE.Vector3(-8.5, 0, 1.5);
+let sellRingMesh = null;
+{
+  const stand = new THREE.Group();
+  stand.position.set(-11.1, 0, 0.5);
+  stand.rotation.y = 0.36;
+
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.02, 1.35), MAT_WOOD);
+  counter.position.set(0, 0.51, 0);
+  const topSlab = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.12, 1.56), MAT_WOOD_DARK);
+  topSlab.position.set(0, 1.07, 0);
+  stand.add(counter, topSlab);
+
+  for (const sx of [-1.56, 1.56]) {
+    for (const sz of [-0.56, 0.56]) {
+      const h = sz < 0 ? 2.85 : 2.48;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, h, 0.14), MAT_WOOD_DARK);
+      p.position.set(sx, h * 0.5, sz);
+      stand.add(p);
+    }
+  }
+  const awningMat = new THREE.MeshStandardMaterial({ map: TEX.awning, roughness: 0.85 });
+  const awning = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.1, 2.05), awningMat);
+  awning.position.set(0, 2.66, 0.1);
+  awning.rotation.x = 0.25;
+  stand.add(awning);
+  const valance = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.28, 0.08), awningMat);
+  valance.position.set(0, 2.28, 1.06);
+  stand.add(valance);
+
+  // Chalkboard Sign
+  const signMat = new THREE.MeshStandardMaterial({ map: TEX.marketSign, roughness: 0.72 });
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.96, 0.1), signMat);
+  sign.position.set(0, 3.24, -0.35);
+  stand.add(sign);
+
+  // Sample produce crates on counter
+  const crateMat = MAT_WOOD_DARK;
+  const produceColors = [0xf0be3d, 0xf7db54, 0xed771f];
+  for (let i = 0; i < 3; i++) {
+    const cx = -0.98 + i * 0.98;
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.62), crateMat);
+    crate.position.set(cx, 1.26, 0.04);
+    stand.add(crate);
+    const pMat = new THREE.MeshStandardMaterial({ color: produceColors[i], roughness: 0.62 });
+    for (let k = 0; k < 3; k++) {
+      const item = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 0), pMat);
+      item.position.set(cx + (k - 1) * 0.19, 1.44, (k % 2 - 0.5) * 0.12);
+      stand.add(item);
+    }
+  }
+
+  // String of cozy glowing bulbs under awning
+  for (let i = 0; i < 5; i++) {
+    const bx = lerp(-1.5, 1.5, i / 4);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), MAT_LANTERN_GLOW);
+    bulb.position.set(bx, 2.26, 0.95);
+    stand.add(bulb);
+  }
+  addWarmPointLight(stand, 0, 2.1, 1.1, 0xffbe5c, 4.4, 13);
+
+  // Invisible clean click box for easy clicking
+  const hit = new THREE.Mesh(
+    new THREE.BoxGeometry(4.1, 3.6, 2.6),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hit.position.set(0, 1.7, 0.2);
+  hit.userData.isMarket = true;
+  stand.add(hit);
+  marketHitMeshes.push(hit);
+
+  setShadow(stand, true, true);
+  scene.add(stand);
+  obstacles.push({ x: -11.1, z: 0.5, r: 2.3 });
+
+  // Glowing golden drop-off ring on dirt pad in front of market
+  const ringGeo = new THREE.RingGeometry(1.75, 2.08, 32);
+  ringGeo.rotateX(-Math.PI * 0.5);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffcf4a, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  sellRingMesh = new THREE.Mesh(ringGeo, ringMat);
+  sellRingMesh.position.set(MARKET_SELL_POS.x, 0.04, MARKET_SELL_POS.z);
+  scene.add(sellRingMesh);
+}
+
+// --- Rustic Stone Well & Hay Bales ---
+{
+  const well = new THREE.Group();
+  well.position.set(9.8, 0, -2.0);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.85, 12), MAT_STONE);
+  rim.position.set(0, 0.42, 0);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.76, 12), new THREE.MeshStandardMaterial({ color: 0x2d90b2, roughness: 0.15 }));
+  pool.rotation.x = -Math.PI * 0.5;
+  pool.position.set(0, 0.72, 0);
+  for (const sx of [-0.82, 0.82]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.14), MAT_WOOD_DARK);
+    p.position.set(sx, 1.5, 0);
+    well.add(p);
+  }
+  const wRoof = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.88, 4), new THREE.MeshStandardMaterial({ map: TEX.shingle, roughness: 0.88 }));
+  wRoof.position.set(0, 2.58, 0);
+  wRoof.rotation.y = Math.PI * 0.25;
+  well.add(rim, pool, wRoof);
+  setShadow(well, true, true);
+  scene.add(well);
+  obstacles.push({ x: 9.8, z: -2.0, r: 1.4 });
+
+  // Hay bale clusters near barn
+  const addRoundBale = (x, y, z, ry) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.15, 12), MAT_HAY);
+    b.rotation.z = Math.PI * 0.5;
+    b.rotation.y = ry;
+    b.position.set(x, y, z);
+    b.castShadow = true;
+    b.receiveShadow = true;
+    scene.add(b);
+  };
+  addRoundBale(-2.2, 0.68, -10.8, 0.2);
+  addRoundBale(-0.85, 0.68, -11.1, -0.15);
+  addRoundBale(-1.52, 1.78, -10.95, 0.06);
+  addRoundBale(1.2, 0.68, -11.4, 0.65);
+  obstacles.push({ x: -1.4, z: -11.0, r: 2.1 });
+  obstacles.push({ x: 1.2, z: -11.4, r: 1.0 });
+
+  // Stack of rectangular bales beside barn east side
+  for (let i = 0; i < 3; i++) {
+    const rb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.62), MAT_HAY);
+    rb.position.set(-4.7 + (i % 2) * 0.72, i === 2 ? 0.82 : 0.275, -8.8 + (i % 2) * 0.15);
+    rb.rotation.y = 0.22 + i * 0.08;
+    rb.castShadow = true;
+    rb.receiveShadow = true;
+    scene.add(rb);
+  }
+}
+
+// --- Fenced Crop Field Perimeter (with 3 wide tractor gates!) ---
+const fenceColliders = []; // { x1, z1, x2, z2 }
+function buildFenceRun(x1, z1, x2, z2, addCollider = true, lanternsAtEnds = false) {
+  const g = new THREE.Group();
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const steps = Math.max(1, Math.round(len / 2.2));
+  const posts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const px = lerp(x1, x2, t);
+    const pz = lerp(z1, z2, t);
+    const isEnd = i === 0 || i === steps;
+    const h = isEnd ? 1.06 : 0.92;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(isEnd ? 0.2 : 0.15, h, isEnd ? 0.2 : 0.15), MAT_WOOD_DARK);
+    post.position.set(px, h * 0.5, pz);
+    post.castShadow = true;
+    post.receiveShadow = true;
+    g.add(post);
+    posts.push(new THREE.Vector3(px, 0, pz));
+  }
+  for (let i = 0; i < posts.length - 1; i++) {
+    const a = posts[i], b = posts[i + 1];
+    g.add(makeBeam(new THREE.Vector3(a.x, 0.72, a.z), new THREE.Vector3(b.x, 0.72, b.z), 0.048, MAT_WOOD));
+    g.add(makeBeam(new THREE.Vector3(a.x, 0.36, a.z), new THREE.Vector3(b.x, 0.36, b.z), 0.044, MAT_WOOD));
+  }
+  if (lanternsAtEnds) {
+    buildLantern(g, x1, 1.24, z1, false);
+    buildLantern(g, x2, 1.24, z2, false);
+  }
+  scene.add(g);
+  if (addCollider) fenceColliders.push({ x1, z1, x2, z2 });
+}
+
+{
+  const fx0 = FIELD_CX - (GRID_COLS * PLOT_PITCH) * 0.5 - 0.85; // -7.15
+  const fx1 = FIELD_CX + (GRID_COLS * PLOT_PITCH) * 0.5 + 0.85; // +6.15
+  const fz0 = FIELD_CZ - (GRID_ROWS * PLOT_PITCH) * 0.5 - 0.85; // -4.05
+  const fz1 = FIELD_CZ + (GRID_ROWS * PLOT_PITCH) * 0.5 + 0.85; // +9.25
+
+  // North fence (wide gate -2.6 to +1.5)
+  buildFenceRun(fx0, fz0, -2.65, fz0, true, false);
+  buildFenceRun(1.55, fz0, fx1, fz0, true, false);
+  // Gate lanterns on north entrance
+  buildLantern(scene, -2.65, 1.22, fz0, true, 10);
+  buildLantern(scene, 1.55, 1.22, fz0, false);
+
+  // South fence (wide gate -2.6 to +1.5)
+  buildFenceRun(fx0, fz1, -2.65, fz1, true, false);
+  buildFenceRun(1.55, fz1, fx1, fz1, true, false);
+
+  // West fence (wide gate facing market +0.4 to +4.6)
+  buildFenceRun(fx0, fz0, fx0, 0.35, true, false);
+  buildFenceRun(fx0, 4.65, fx0, fz1, true, false);
+
+  // East fence (wide gate facing river bridge +0.2 to +4.2)
+  buildFenceRun(fx1, fz0, fx1, 0.15, true, false);
+  buildFenceRun(fx1, 4.25, fx1, fz1, true, false);
+  buildLantern(scene, fx1, 1.22, 0.15, false);
+  buildLantern(scene, fx1, 1.22, 4.25, false);
+
+  // Cozy Sheep Pasture Pen (Southwest)
+  buildFenceRun(-16.2, 4.8, -10.4, 4.8, true, false);
+  buildFenceRun(-10.4, 4.8, -10.4, 10.6, true, false);
+  buildFenceRun(-10.4, 10.6, -16.2, 10.6, true, false);
+  buildFenceRun(-16.2, 10.6, -16.2, 4.8, true, false);
+}
+
+// ============================================================================
+// 8. ENVIRONMENT: INSTANCED PINE FOREST, FLOWERS, ROCKS, CLOUDS, SHEEP & BIRDS
+// ============================================================================
+{
+  const pineCoords = [];
+  for (let tries = 0; tries < 950 && pineCoords.length < 120; tries++) {
+    const x = (rng() - 0.5) * 114;
+    const z = (rng() - 0.5) * 112;
+    // Keep playable central valley clear
+    if (x > -18.5 && x < 14.0 && z > -15.5 && z < 15.0) continue;
+    // Keep south camera view corridor open
+    if (z > 13.5 && z < 38 && Math.abs(x - 1.0) < 16.0) continue;
+    // Keep river corridor & bridge overlook clear
+    const rx = getRiverCenterX(z);
+    if (Math.abs(x - rx) < getRiverHalfWidth(z) + 3.0) continue;
+    if (x > 19 && x < 28 && Math.abs(z - BRIDGE_Z) < 3.6) continue;
+    // Spacing check
+    let close = false;
+    for (let i = 0; i < pineCoords.length; i++) {
+      const p = pineCoords[i];
+      if ((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z) < 12.5) { close = true; break; }
+    }
+    if (close) continue;
+    const y = getTerrainHeight(x, z);
+    if (y < -0.15) continue;
+    pineCoords.push({ x, y, z, s: 0.78 + rng() * 0.72, ry: rng() * Math.PI * 2, lean: (rng() - 0.5) * 0.08 });
+  }
+
+  const count = pineCoords.length;
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.95, flatShading: true });
+  const leafMat  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, flatShading: true });
+
+  const trunkIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.36, 2.2, 6), trunkMat, count);
+  const c1IM    = new THREE.InstancedMesh(new THREE.ConeGeometry(1.95, 3.0, 7), leafMat, count);
+  const c2IM    = new THREE.InstancedMesh(new THREE.ConeGeometry(1.52, 2.7, 7), leafMat, count);
+  const c3IM    = new THREE.InstancedMesh(new THREE.ConeGeometry(1.02, 2.3, 7), leafMat, count);
+
+  [trunkIM, c1IM, c2IM, c3IM].forEach((im) => { im.castShadow = true; im.receiveShadow = true; });
+
+  const palette = [0x265933, 0x2e683a, 0x377542, 0x22512f, 0x3f7b40];
+  const dummy = new THREE.Object3D();
+  const col = new THREE.Color();
+
+  for (let i = 0; i < count; i++) {
+    const p = pineCoords[i];
+    dummy.rotation.set(p.lean, p.ry, -p.lean * 0.6);
+
+    dummy.scale.set(p.s, p.s, p.s);
+    dummy.position.set(p.x, p.y + 1.0 * p.s, p.z);
+    dummy.updateMatrix();
+    trunkIM.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(p.x, p.y + 2.75 * p.s, p.z);
+    dummy.updateMatrix();
+    c1IM.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(p.x, p.y + 4.35 * p.s, p.z);
+    dummy.rotation.y = p.ry + 0.45;
+    dummy.updateMatrix();
+    c2IM.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(p.x, p.y + 5.85 * p.s, p.z);
+    dummy.rotation.y = p.ry + 0.9;
+    dummy.updateMatrix();
+    c3IM.setMatrixAt(i, dummy.matrix);
+
+    col.setHex(palette[Math.floor(rng() * palette.length)]);
+    c1IM.setColorAt(i, col);
+    col.offsetHSL(0.006, 0.03, 0.035);
+    c2IM.setColorAt(i, col);
+    col.offsetHSL(0.008, 0.04, 0.045);
+    c3IM.setColorAt(i, col);
+  }
+  [trunkIM, c1IM, c2IM, c3IM].forEach((im) => { im.instanceMatrix.needsUpdate = true; });
+  [c1IM, c2IM, c3IM].forEach((im) => { if (im.instanceColor) im.instanceColor.needsUpdate = true; });
+  scene.add(trunkIM, c1IM, c2IM, c3IM);
+
+  // Riverbank Rocks & Meadow Boulders
+  const rockPts = [];
+  for (let i = 0; i < 64; i++) {
+    const z = lerp(-44, 44, rng());
+    const side = rng() > 0.5 ? 1 : -1;
+    const rx = getRiverCenterX(z);
+    const hw = getRiverHalfWidth(z);
+    const x = rx + side * (hw + 0.1 + rng() * 1.9);
+    if (Math.abs(z - BRIDGE_Z) < 2.6) continue;
+    const y = getTerrainHeight(x, z);
+    rockPts.push({ x, y, z, sx: 0.35 + rng() * 0.65, sy: 0.25 + rng() * 0.42, sz: 0.35 + rng() * 0.6 });
+  }
+  const rockIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.65, 0), MAT_STONE, rockPts.length);
+  rockIM.castShadow = true; rockIM.receiveShadow = true;
+  rockPts.forEach((p, i) => {
+    dummy.position.set(p.x, p.y + p.sy * 0.22, p.z);
+    dummy.rotation.set(rng() * 3, rng() * 3, rng() * 3);
+    dummy.scale.set(p.sx, p.sy, p.sz);
+    dummy.updateMatrix();
+    rockIM.setMatrixAt(i, dummy.matrix);
+  });
+  rockIM.instanceMatrix.needsUpdate = true;
+  scene.add(rockIM);
+
+  // River Cattail Reeds
+  const reedPts = [];
+  for (let i = 0; i < 85; i++) {
+    const z = lerp(-36, 36, rng());
+    if (Math.abs(z - BRIDGE_Z) < 2.8) continue;
+    const side = rng() > 0.5 ? 1 : -1;
+    const x = getRiverCenterX(z) + side * (getRiverHalfWidth(z) - 0.15 + rng() * 0.9);
+    const y = getTerrainHeight(x, z);
+    if (y < -0.65 || y > 0.3) continue;
+    reedPts.push({ x, y, z, h: 0.75 + rng() * 0.65, lean: (rng() - 0.5) * 0.2 });
+  }
+  const reedStemIM = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.03, 0.045, 1.0, 5),
+    new THREE.MeshStandardMaterial({ color: 0x457d34, roughness: 0.9 }),
+    reedPts.length
+  );
+  const reedHeadIM = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.24, 6),
+    new THREE.MeshStandardMaterial({ color: 0x5c361d, roughness: 0.95 }),
+    reedPts.length
+  );
+  reedPts.forEach((p, i) => {
+    dummy.position.set(p.x, p.y + p.h * 0.5, p.z);
+    dummy.rotation.set(p.lean, rng() * 6, p.lean * 0.8);
+    dummy.scale.set(1, p.h, 1);
+    dummy.updateMatrix();
+    reedStemIM.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(p.x + p.lean * p.h * 0.5, p.y + p.h * 0.95, p.z + p.lean * p.h * 0.4);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    reedHeadIM.setMatrixAt(i, dummy.matrix);
+  });
+  reedStemIM.instanceMatrix.needsUpdate = true;
+  reedHeadIM.instanceMatrix.needsUpdate = true;
+  scene.add(reedStemIM, reedHeadIM);
+
+  // Sunlit Wildflower Tufts & Lush Bushes
+  const flPts = [];
+  for (let i = 0; i < 140; i++) {
+    const x = (rng() - 0.5) * 44;
+    const z = (rng() - 0.5) * 38;
+    if (x > -7.8 && x < 6.8 && z > -4.6 && z < 9.8) continue;
+    if (getPathBlend(x, z) > 0.2) continue;
+    if (Math.abs(x - getRiverCenterX(z)) < getRiverHalfWidth(z) + 1.5) continue;
+    if (Math.hypot(x + 9.4, z + 10.2) < 6.2) continue;
+    const y = getTerrainHeight(x, z);
+    if (y < 0 || y > 4.5) continue;
+    flPts.push({ x, y, z, s: 0.7 + rng() * 0.7 });
+  }
+  const flColors = [0xfff8dc, 0xffd942, 0xff8f9a, 0xc9a7f7, 0xffb347];
+  const flIM = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.14, 0),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, flatShading: true }),
+    flPts.length
+  );
+  flPts.forEach((p, i) => {
+    dummy.position.set(p.x, p.y + 0.14 * p.s, p.z);
+    dummy.rotation.set(0, rng() * 6, 0);
+    dummy.scale.set(p.s, p.s * 0.7, p.s);
+    dummy.updateMatrix();
+    flIM.setMatrixAt(i, dummy.matrix);
+    col.setHex(flColors[i % flColors.length]);
+    flIM.setColorAt(i, col);
+  });
+  flIM.instanceMatrix.needsUpdate = true;
+  if (flIM.instanceColor) flIM.instanceColor.needsUpdate = true;
+  scene.add(flIM);
+
+  // Soft low-poly bushes flanking barn, fence corners & bridge
+  const bushSpots = [
+    [-5.3, -12.1, 1.1], [-14.0, -7.2, 0.95], [5.4, -10.8, 1.05], [11.6, -5.2, 0.9],
+    [-7.8, -4.6, 0.75], [6.8, -4.4, 0.8], [6.8, 9.6, 0.85], [-7.8, 9.6, 0.8],
+    [11.6, 4.4, 0.9], [11.8, -0.4, 0.78], [22.4, 4.3, 1.1], [22.5, -0.6, 1.0]
+  ];
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x428739, roughness: 0.9, flatShading: true });
+  for (const [bx, bz, bs] of bushSpots) {
+    const bg = new THREE.Group();
+    const by = getTerrainHeight(bx, bz);
+    bg.position.set(bx, by, bz);
+    for (let k = 0; k < 3; k++) {
+      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * bs, 0), bushMat);
+      puff.position.set((k - 1) * 0.38 * bs, (k === 1 ? 0.42 : 0.3) * bs, (k % 2 - 0.5) * 0.22 * bs);
+      puff.castShadow = true; puff.receiveShadow = true;
+      bg.add(puff);
+    }
+    scene.add(bg);
+  }
+}
+
+// Drifting Fluffy Clouds
+const clouds = [];
+{
+  const puffGeo = new THREE.DodecahedronGeometry(1.0, 1);
+  for (let i = 0; i < 12; i++) {
+    const cg = new THREE.Group();
+    const num = 3 + Math.floor(rng() * 3);
+    for (let k = 0; k < num; k++) {
+      const m = new THREE.Mesh(puffGeo, cloudMat);
+      const r = k === 1 ? 2.6 + rng() * 1.1 : 1.7 + rng() * 0.9;
+      m.scale.set(r * 1.25, r * 0.62, r * 0.92);
+      m.position.set((k - num * 0.5) * 2.1, (k === 1 ? 0.55 : rng() * 0.35), (rng() - 0.5) * 1.1);
+      cg.add(m);
+    }
+    const cx = (rng() - 0.5) * 130;
+    const cy = 24 + rng() * 11;
+    const cz = -52 + rng() * 88;
+    cg.position.set(cx, cy, cz);
+    scene.add(cg);
+    clouds.push({ group: cg, speed: 0.55 + rng() * 0.55 });
+  }
+}
+
+// Cute Grazing Sheep in Southwest Pasture
+const sheepList = [];
+{
+  const woolMat = new THREE.MeshStandardMaterial({ color: 0xfaf5e8, roughness: 0.95, flatShading: true });
+  const faceMat = new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.85 });
+  const starts = [[-14.2, 6.4], [-12.0, 8.8], [-14.0, 9.1]];
+  for (let i = 0; i < starts.length; i++) {
+    const sg = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), woolMat);
+    body.scale.set(1.0, 0.88, 1.32);
+    body.position.set(0, 0.72, 0);
+    sg.add(body);
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.82, 0.62);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.44), faceMat);
+    head.position.set(0, -0.02, 0.14);
+    const topFluff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), woolMat);
+    topFluff.position.set(0, 0.17, 0.08);
+    headPivot.add(head, topFluff);
+    sg.add(headPivot);
+    for (const lx of [-0.22, 0.22]) {
+      for (const lz of [-0.34, 0.34]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.48, 6), faceMat);
+        leg.position.set(lx, 0.24, lz);
+        sg.add(leg);
+      }
+    }
+    setShadow(sg, true, true);
+    sg.position.set(starts[i][0], 0, starts[i][1]);
+    sg.rotation.y = rng() * Math.PI * 2;
+    scene.add(sg);
+    sheepList.push({ group: sg, head: headPivot, phase: rng() * 10, tx: starts[i][0], tz: starts[i][1], wait: 1 + rng() * 3 });
+  }
+}
+
+// Soaring Valley Birds & Meadow Butterflies
+const birds = [];
+{
+  const bMat = new THREE.MeshBasicMaterial({ color: 0xfffdf6, side: THREE.DoubleSide });
+  const wGeo = new THREE.PlaneGeometry(0.58, 0.22);
+  wGeo.translate(0.29, 0, 0);
+  for (let i = 0; i < 3; i++) {
+    const bg = new THREE.Group();
+    const wl = new THREE.Mesh(wGeo, bMat);
+    const wr = new THREE.Mesh(wGeo, bMat);
+    wr.rotation.y = Math.PI;
+    bg.add(wl, wr);
+    scene.add(bg);
+    birds.push({ group: bg, wl, wr, ang: i * 2.1, r: 16 + i * 5, y: 15.5 + i * 2.4, spd: 0.22 + i * 0.04 });
+  }
+}
+
+// ============================================================================
+// 9. CROP FIELD GRID (5x5), MULTI-STAGE 3D CROPS & AUTO-SPRINKLERS
+// ============================================================================
+const CROP_MAT = {
+  seed:       new THREE.MeshStandardMaterial({ color: 0xe7c778, roughness: 0.9 }),
+  sprout:     new THREE.MeshStandardMaterial({ color: 0x79cf48, roughness: 0.78 }),
+  leaf:       new THREE.MeshStandardMaterial({ color: 0x3f8f34, roughness: 0.8 }),
+  leafDark:   new THREE.MeshStandardMaterial({ color: 0x2f7529, roughness: 0.82 }),
+  wheatGrow:  new THREE.MeshStandardMaterial({ color: 0xa6cc4c, roughness: 0.8 }),
+  wheatRipe:  new THREE.MeshStandardMaterial({ color: 0xf2bf36, emissive: 0x6b4500, emissiveIntensity: 0.14, roughness: 0.7 }),
+  cornCob:    new THREE.MeshStandardMaterial({ color: 0xfad842, emissive: 0x614600, emissiveIntensity: 0.14, roughness: 0.55 }),
+  cornHusk:   new THREE.MeshStandardMaterial({ color: 0x9ac75b, roughness: 0.8 }),
+  cornTassel: new THREE.MeshStandardMaterial({ color: 0xdcb466, roughness: 0.9 }),
+  blossom:    new THREE.MeshStandardMaterial({ color: 0xffe46b, roughness: 0.65 }),
+  pumpkin:    new THREE.MeshStandardMaterial({ color: 0xef771c, emissive: 0x612200, emissiveIntensity: 0.15, roughness: 0.52 }),
+  stem:       new THREE.MeshStandardMaterial({ color: 0x4b5c28, roughness: 0.9 }),
+  dropIcon:   new THREE.MeshStandardMaterial({ color: 0x4cc9ff, emissive: 0x1a8ac9, emissiveIntensity: 0.45, roughness: 0.18, transparent: true, opacity: 0.92 }),
+  readyIcon:  new THREE.MeshStandardMaterial({ color: 0xffe154, emissive: 0xffa617, emissiveIntensity: 0.7, roughness: 0.2 })
+};
+
+const CROP_GEO = {
+  seed:     new THREE.DodecahedronGeometry(0.065, 0),
+  shoot:    new THREE.ConeGeometry(0.055, 0.28, 5),
+  wStalk:   new THREE.CylinderGeometry(0.024, 0.032, 0.72, 5),
+  wTall:    new THREE.CylinderGeometry(0.025, 0.036, 0.92, 5),
+  wEar:     new THREE.CapsuleGeometry(0.06, 0.24, 4, 6),
+  cMid:     new THREE.CylinderGeometry(0.045, 0.065, 0.85, 6),
+  cTall:    new THREE.CylinderGeometry(0.05, 0.075, 1.38, 6),
+  cLeaf:    new THREE.BoxGeometry(0.44, 0.035, 0.12),
+  cCob:     new THREE.CapsuleGeometry(0.085, 0.22, 4, 7),
+  pLeaf:    new THREE.CylinderGeometry(0.24, 0.24, 0.035, 6),
+  pVine:    new THREE.TorusGeometry(0.32, 0.028, 5, 12, Math.PI * 1.1),
+  pLobe:    new THREE.SphereGeometry(0.26, 8, 8),
+  pStem:    new THREE.CylinderGeometry(0.035, 0.055, 0.18, 6),
+  ridge:    new THREE.BoxGeometry(PLOT_SIZE - 0.18, 0.075, 0.18),
+  drop:     new THREE.ConeGeometry(0.13, 0.28, 8),
+  dropBall: new THREE.SphereGeometry(0.128, 8, 8),
+  star:     new THREE.OctahedronGeometry(0.16, 0)
+};
+
+function buildCropVisual(cropId, stage) {
+  const g = new THREE.Group();
+  if (cropId === 'wheat') {
+    if (stage === 0) {
+      for (let r = -1; r <= 1; r++) {
+        for (let c = -1; c <= 1; c++) {
+          const s = new THREE.Mesh(CROP_GEO.seed, CROP_MAT.seed);
+          s.position.set(c * 0.46 + (r * 0.05), 0.04, r * 0.46);
+          g.add(s);
+        }
+      }
+    } else if (stage === 1) {
+      for (let r = -1; r <= 1; r++) {
+        for (let c = -1; c <= 1; c++) {
+          for (const side of [-1, 1]) {
+            const sh = new THREE.Mesh(CROP_GEO.shoot, CROP_MAT.sprout);
+            sh.position.set(c * 0.48 + side * 0.05, 0.13, r * 0.48);
+            sh.rotation.z = side * 0.22;
+            g.add(sh);
+          }
+        }
+      }
+    } else if (stage === 2) {
+      for (let i = 0; i < 12; i++) {
+        const ix = (i % 4) - 1.5;
+        const iz = Math.floor(i / 4) - 1.0;
+        const st = new THREE.Mesh(CROP_GEO.wStalk, CROP_MAT.wheatGrow);
+        st.position.set(ix * 0.42, 0.34, iz * 0.52);
+        st.rotation.set((i % 3 - 1) * 0.09, 0, (ix) * 0.05);
+        st.castShadow = true;
+        g.add(st);
+      }
+    } else {
+      for (let i = 0; i < 15; i++) {
+        const ix = (i % 5) - 2.0;
+        const iz = Math.floor(i / 5) - 1.0;
+        const ox = ((i * 37) % 10 - 5) * 0.02;
+        const oz = ((i * 53) % 10 - 5) * 0.025;
+        const st = new THREE.Mesh(CROP_GEO.wTall, CROP_MAT.wheatRipe);
+        st.position.set(ix * 0.34 + ox, 0.45, iz * 0.52 + oz);
+        st.rotation.set(oz * 2.0, i * 0.7, -ox * 2.5);
+        st.castShadow = true;
+        const ear = new THREE.Mesh(CROP_GEO.wEar, CROP_MAT.wheatRipe);
+        ear.position.set(0, 0.48, 0);
+        ear.rotation.z = 0.18;
+        st.add(ear);
+        g.add(st);
+      }
+    }
+  } else if (cropId === 'corn') {
+    const spots = [[-0.44, -0.44], [0.44, -0.44], [-0.44, 0.44], [0.44, 0.44]];
+    if (stage === 0) {
+      for (const [sx, sz] of spots) {
+        for (let k = 0; k < 2; k++) {
+          const s = new THREE.Mesh(CROP_GEO.seed, CROP_MAT.cornCob);
+          s.position.set(sx + (k - 0.5) * 0.12, 0.05, sz);
+          g.add(s);
+        }
+      }
+    } else if (stage === 1) {
+      for (const [sx, sz] of spots) {
+        const sh = new THREE.Mesh(CROP_GEO.shoot, CROP_MAT.sprout);
+        sh.scale.set(1.4, 1.35, 1.4);
+        sh.position.set(sx, 0.19, sz);
+        const lf = new THREE.Mesh(CROP_GEO.cLeaf, CROP_MAT.sprout);
+        lf.scale.set(0.55, 1, 0.7);
+        lf.position.set(sx + 0.1, 0.18, sz);
+        lf.rotation.z = -0.35;
+        g.add(sh, lf);
+      }
+    } else if (stage === 2) {
+      for (let i = 0; i < spots.length; i++) {
+        const [sx, sz] = spots[i];
+        const st = new THREE.Mesh(CROP_GEO.cMid, CROP_MAT.leaf);
+        st.position.set(sx, 0.42, sz);
+        st.castShadow = true;
+        for (let k = 0; k < 3; k++) {
+          const lf = new THREE.Mesh(CROP_GEO.cLeaf, CROP_MAT.leaf);
+          lf.position.set(0, -0.1 + k * 0.22, 0);
+          lf.rotation.y = i * 1.1 + k * 2.1;
+          lf.rotation.z = -0.35;
+          lf.translateX(0.18);
+          st.add(lf);
+        }
+        g.add(st);
+      }
+    } else {
+      for (let i = 0; i < spots.length; i++) {
+        const [sx, sz] = spots[i];
+        const st = new THREE.Mesh(CROP_GEO.cTall, CROP_MAT.leaf);
+        st.position.set(sx, 0.68, sz);
+        st.castShadow = true;
+        for (let k = 0; k < 4; k++) {
+          const lf = new THREE.Mesh(CROP_GEO.cLeaf, k % 2 ? CROP_MAT.leaf : CROP_MAT.leafDark);
+          lf.position.set(0, -0.22 + k * 0.26, 0);
+          lf.rotation.y = i * 0.9 + k * 1.65;
+          lf.rotation.z = -0.42;
+          lf.translateX(0.22);
+          st.add(lf);
+        }
+        // Two plump golden corn ears
+        for (const side of [-1, 1]) {
+          const cob = new THREE.Mesh(CROP_GEO.cCob, CROP_MAT.cornCob);
+          cob.position.set(side * 0.14, 0.08 + side * 0.14, 0.05);
+          cob.rotation.z = -side * 0.42;
+          const husk = new THREE.Mesh(CROP_GEO.shoot, CROP_MAT.cornHusk);
+          husk.scale.set(1.6, 0.9, 1.6);
+          husk.position.set(0, -0.1, 0);
+          husk.rotation.x = Math.PI;
+          cob.add(husk);
+          st.add(cob);
+        }
+        // Tassel crown
+        const tas = new THREE.Mesh(CROP_GEO.shoot, CROP_MAT.cornTassel);
+        tas.scale.set(1.1, 0.95, 1.1);
+        tas.position.set(0, 0.78, 0);
+        st.add(tas);
+        g.add(st);
+      }
+    }
+  } else if (cropId === 'pumpkin') {
+    if (stage === 0) {
+      for (const [sx, sz] of [[-0.36, -0.22], [0.38, 0.25]]) {
+        const s = new THREE.Mesh(CROP_GEO.seed, CROP_MAT.seed);
+        s.scale.set(1.4, 0.6, 1.1);
+        s.position.set(sx, 0.04, sz);
+        g.add(s);
+      }
+    } else if (stage === 1) {
+      for (const [sx, sz] of [[-0.38, -0.24], [0.38, 0.24]]) {
+        const sh = new THREE.Mesh(CROP_GEO.shoot, CROP_MAT.sprout);
+        sh.position.set(sx, 0.12, sz);
+        const l1 = new THREE.Mesh(CROP_GEO.pLeaf, CROP_MAT.sprout);
+        l1.scale.set(0.55, 1, 0.55);
+        l1.position.set(sx + 0.12, 0.16, sz);
+        l1.rotation.z = -0.25;
+        const l2 = new THREE.Mesh(CROP_GEO.pLeaf, CROP_MAT.sprout);
+        l2.scale.set(0.5, 1, 0.5);
+        l2.position.set(sx - 0.12, 0.15, sz + 0.05);
+        l2.rotation.z = 0.25;
+        g.add(sh, l1, l2);
+      }
+    } else if (stage === 2) {
+      for (let i = 0; i < 2; i++) {
+        const v = new THREE.Mesh(CROP_GEO.pVine, CROP_MAT.leafDark);
+        v.rotation.x = Math.PI * 0.5;
+        v.rotation.z = i * 2.8;
+        v.position.set((i - 0.5) * 0.35, 0.05, (i - 0.5) * 0.2);
+        g.add(v);
+      }
+      const lSpots = [[-0.5, -0.35], [0.45, -0.35], [-0.4, 0.42], [0.48, 0.36], [0, 0.05]];
+      for (let i = 0; i < lSpots.length; i++) {
+        const lf = new THREE.Mesh(CROP_GEO.pLeaf, i % 2 ? CROP_MAT.leaf : CROP_MAT.leafDark);
+        lf.position.set(lSpots[i][0], 0.1 + (i % 2) * 0.05, lSpots[i][1]);
+        lf.rotation.set((i - 2) * 0.08, i, (i % 2 - 0.5) * 0.18);
+        lf.castShadow = true;
+        g.add(lf);
+      }
+      for (const [bx, bz] of [[-0.25, 0.18], [0.3, -0.14]]) {
+        const fl = new THREE.Mesh(CROP_GEO.seed, CROP_MAT.blossom);
+        fl.scale.set(1.5, 1.1, 1.5);
+        fl.position.set(bx, 0.17, bz);
+        g.add(fl);
+      }
+    } else {
+      // Sprawling leaves & vines
+      const lSpots = [[-0.62, -0.42], [0.58, -0.45], [-0.56, 0.48], [0.56, 0.46], [0.02, -0.52], [-0.04, 0.54]];
+      for (let i = 0; i < lSpots.length; i++) {
+        const lf = new THREE.Mesh(CROP_GEO.pLeaf, i % 2 ? CROP_MAT.leaf : CROP_MAT.leafDark);
+        lf.scale.set(1.12, 1, 1.12);
+        lf.position.set(lSpots[i][0], 0.09, lSpots[i][1]);
+        lf.rotation.set(0.12, i * 1.1, -0.12);
+        g.add(lf);
+      }
+      // Two big ribbed orange pumpkins + one cute medium pumpkin
+      const pDefs = [
+        { x: -0.32, z: -0.12, s: 1.12, ry: 0.3 },
+        { x:  0.38, z:  0.22, s: 0.98, ry: 1.4 },
+        { x:  0.18, z: -0.42, s: 0.68, ry: 2.2 }
+      ];
+      for (const pd of pDefs) {
+        const pg = new THREE.Group();
+        pg.position.set(pd.x, 0.24 * pd.s, pd.z);
+        pg.rotation.y = pd.ry;
+        for (let r = 0; r < 5; r++) {
+          const lobe = new THREE.Mesh(CROP_GEO.pLobe, CROP_MAT.pumpkin);
+          const a = (r / 5) * Math.PI * 2;
+          lobe.scale.set(0.86 * pd.s, 0.88 * pd.s, 1.12 * pd.s);
+          lobe.position.set(Math.sin(a) * 0.08 * pd.s, 0, Math.cos(a) * 0.08 * pd.s);
+          lobe.rotation.y = a;
+          lobe.castShadow = true;
+          lobe.receiveShadow = true;
+          pg.add(lobe);
+        }
+        const stem = new THREE.Mesh(CROP_GEO.pStem, CROP_MAT.stem);
+        stem.position.set(0, 0.27 * pd.s, 0);
+        stem.rotation.z = 0.24;
+        stem.scale.setScalar(pd.s);
+        pg.add(stem);
+        g.add(pg);
+      }
+    }
+  }
+  return g;
+}
+
+const plots = [];
+const plotHitMeshes = [];
+const fieldGroup = new THREE.Group();
+scene.add(fieldGroup);
+
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x6f5133, roughness: 0.92 });
+const baseGeo = new THREE.BoxGeometry(PLOT_SIZE, 0.12, PLOT_SIZE);
+const borderGeo = new THREE.BoxGeometry(PLOT_SIZE + 0.12, 0.08, PLOT_SIZE + 0.12);
+
+for (let r = 0; r < GRID_ROWS; r++) {
+  for (let c = 0; c < GRID_COLS; c++) {
+    const idx = r * GRID_COLS + c;
+    const x = FIELD_CX + (c - (GRID_COLS - 1) * 0.5) * PLOT_PITCH;
+    const z = FIELD_CZ + (r - (GRID_ROWS - 1) * 0.5) * PLOT_PITCH;
+
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+
+    const rim = new THREE.Mesh(borderGeo, frameMat);
+    rim.position.set(0, 0.03, 0);
+    rim.receiveShadow = true;
+    group.add(rim);
+
+    const mat = new THREE.MeshStandardMaterial({
+      map: TEX.untilled,
+      color: 0xffffff,
+      roughness: 0.94,
+      metalness: 0.0
+    });
+    const base = new THREE.Mesh(baseGeo, mat);
+    base.position.set(0, 0.06, 0);
+    base.receiveShadow = true;
+    base.userData.plotIndex = idx;
+    group.add(base);
+    plotHitMeshes.push(base);
+
+    // 3D raised soil furrow ridges (shown once tilled!)
+    const ridgeGroup = new THREE.Group();
+    ridgeGroup.visible = false;
+    const ridgeMat = new THREE.MeshStandardMaterial({ map: TEX.soil, color: 0xe6d3be, roughness: 0.95 });
+    for (let k = 0; k < 4; k++) {
+      const rg = new THREE.Mesh(CROP_GEO.ridge, ridgeMat);
+      rg.position.set(0, 0.13, lerp(-0.68, 0.68, k / 3));
+      rg.receiveShadow = true;
+      ridgeGroup.add(rg);
+    }
+    group.add(ridgeGroup);
+
+    const cropHolder = new THREE.Group();
+    cropHolder.position.set(0, 0.14, 0);
+    group.add(cropHolder);
+
+    // Floating Dry Water Drop Indicator
+    const dropInd = new THREE.Group();
+    const dCone = new THREE.Mesh(CROP_GEO.drop, CROP_MAT.dropIcon);
+    dCone.position.set(0, 0.12, 0);
+    const dBall = new THREE.Mesh(CROP_GEO.dropBall, CROP_MAT.dropIcon);
+    dropInd.add(dCone, dBall);
+    dropInd.visible = false;
+    group.add(dropInd);
+
+    // Floating Golden Ready Star Indicator
+    const readyInd = new THREE.Mesh(CROP_GEO.star, CROP_MAT.readyIcon);
+    readyInd.visible = false;
+    group.add(readyInd);
+
+    fieldGroup.add(group);
+    plots.push({
+      idx, r, c, x, z,
+      group, base, mat, ridgeGroup, ridgeMat, cropHolder, dropInd, readyInd,
+      tilled: false,
+      moisture: 0,
+      crop: null,
+      progress: 0,
+      stage: -1,
+      pop: 1,
+      popVel: 0,
+      swayPhase: (r * 0.7 + c * 0.9)
+    });
+  }
+}
+
+function syncPlotVisual(p, triggerPop = false) {
+  if (!p.tilled) {
+    p.mat.map = TEX.untilled;
+    p.mat.color.setHex(0xffffff);
+    p.mat.roughness = 0.94;
+    p.mat.needsUpdate = true;
+    p.ridgeGroup.visible = false;
+  } else {
+    if (p.mat.map !== TEX.soil) {
+      p.mat.map = TEX.soil;
+      p.mat.needsUpdate = true;
+    }
+    const wet = smoothstep(0.05, 0.45, p.moisture);
+    _cA.setHex(0xebd4ba);
+    _cB.setHex(0x6e4a2d);
+    p.mat.color.copy(_cA).lerp(_cB, wet);
+    p.mat.roughness = lerp(0.95, 0.56, wet);
+    p.ridgeMat.color.copy(p.mat.color);
+    p.ridgeMat.roughness = p.mat.roughness;
+    p.ridgeGroup.visible = true;
+  }
+
+  const targetStage = p.crop
+    ? (p.progress >= 1 ? 3 : p.progress >= 0.62 ? 2 : p.progress >= 0.25 ? 1 : 0)
+    : -1;
+
+  if (targetStage !== p.stage) {
+    p.stage = targetStage;
+    while (p.cropHolder.children.length) p.cropHolder.remove(p.cropHolder.children[0]);
+    if (p.crop && targetStage >= 0) {
+      p.cropHolder.add(buildCropVisual(p.crop, targetStage));
+      if (triggerPop) {
+        p.pop = 0.42;
+        p.popVel = 5.4;
+      }
+    }
+  } else if (triggerPop) {
+    p.pop = 0.82;
+    p.popVel = 3.6;
+  }
+
+  const needsWater = Boolean(p.crop && p.stage < 3 && p.moisture <= 0.08);
+  const isReady = Boolean(p.crop && p.stage === 3);
+  p.dropInd.visible = needsWater;
+  p.readyInd.visible = isReady;
+}
+
+// Pre-seed a welcoming starter layout so Frame 1 is lush, colorful & instantly rewarding!
+{
+  const presets = [
+    { r: 1, c: 1, crop: 'wheat', progress: 1.0, moisture: 0.4 },
+    { r: 1, c: 2, crop: 'wheat', progress: 1.0, moisture: 0.4 },
+    { r: 1, c: 3, crop: 'wheat', progress: 1.0, moisture: 0.4 },
+    { r: 2, c: 1, crop: 'corn',  progress: 0.72, moisture: 0.75 },
+    { r: 2, c: 2, crop: 'corn',  progress: 0.40, moisture: 0.02 },
+    { r: 2, c: 3, crop: 'pumpkin', progress: 1.0, moisture: 0.35 },
+    { r: 3, c: 1, crop: null, progress: 0, moisture: 0 },
+    { r: 3, c: 2, crop: null, progress: 0, moisture: 0 },
+    { r: 3, c: 3, crop: 'wheat', progress: 0.55, moisture: 0.8 }
+  ];
+  for (const pr of presets) {
+    const p = plots[pr.r * GRID_COLS + pr.c];
+    p.tilled = true;
+    p.crop = pr.crop;
+    p.progress = pr.progress;
+    p.moisture = pr.moisture;
+    syncPlotVisual(p, false);
+  }
+}
+
+// Hover Selection Rings (1 primary + 4 optional cross-swath neighbors for Lv3 Implement)
+function makeSelectRing(opacity = 0.9) {
+  const g = new THREE.RingGeometry(PLOT_SIZE * 0.47, PLOT_SIZE * 0.55, 4);
+  g.rotateX(-Math.PI * 0.5);
+  g.rotateY(Math.PI * 0.25);
+  const m = new THREE.MeshBasicMaterial({ color: 0xffe45e, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.visible = false;
+  mesh.position.set(0, 0.175, 0);
+  scene.add(mesh);
+  return mesh;
+}
+const hoverRingMain = makeSelectRing(0.92);
+const hoverRingSubs = [makeSelectRing(0.42), makeSelectRing(0.42), makeSelectRing(0.42), makeSelectRing(0.42)];
+
+// Auto-Sprinkler Installations (4 symmetric intersections covering ALL 25 plots!)
+const SPRINKLER_DEFS = [
+  { col: 1.5, row: 1.5, minC: 0, maxC: 2, minR: 0, maxR: 2 },
+  { col: 2.5, row: 1.5, minC: 2, maxC: 4, minR: 0, maxR: 2 },
+  { col: 1.5, row: 2.5, minC: 0, maxC: 2, minR: 2, maxR: 4 },
+  { col: 2.5, row: 2.5, minC: 2, maxC: 4, minR: 2, maxR: 4 }
+];
+const sprinklers = [];
+const MAT_BRASS = new THREE.MeshStandardMaterial({ color: 0xdca73c, roughness: 0.28, metalness: 0.82 });
+
+function spawnSprinkler(index) {
+  const def = SPRINKLER_DEFS[index];
+  const x = FIELD_CX + (def.col - (GRID_COLS - 1) * 0.5) * PLOT_PITCH;
+  const z = FIELD_CZ + (def.row - (GRID_ROWS - 1) * 0.5) * PLOT_PITCH;
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.16, 8), MAT_STONE);
+  base.position.set(0, 0.08, 0);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.62, 8), MAT_STEEL);
+  pipe.position.set(0, 0.42, 0);
+  const head = new THREE.Group();
+  head.position.set(0, 0.74, 0);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), MAT_BRASS);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.44, 6), MAT_BRASS);
+  arm.rotation.z = Math.PI * 0.5;
+  const tipL = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.1, 6), MAT_BRASS);
+  tipL.position.set(-0.22, 0.03, 0);
+  tipL.rotation.z = 0.65;
+  const tipR = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.1, 6), MAT_BRASS);
+  tipR.position.set(0.22, 0.03, 0);
+  tipR.rotation.z = -0.65;
+  head.add(cap, arm, tipL, tipR);
+  g.add(base, pipe, head);
+  setShadow(g, true, false);
+  scene.add(g);
+  sprinklers.push({ group: g, head, def, x, z, sprayTimer: 0.2, waterTimer: 0.5, ang: index * 1.4 });
+}
+
+// ============================================================================
+// 10. CONTROLLABLE LOW-POLY TRACTOR & FARMER
+// ============================================================================
+const tractor = {
+  group: new THREE.Group(),
+  body: new THREE.Group(),
+  frontPivots: [],
+  frontWheels: [],
+  rearWheels: [],
+  farmer: new THREE.Group(),
+  canopy: null,
+  exhaust2: null,
+  beacon: null,
+  beaconGlow: null,
+  widePlow: null,
+  headlightCones: [],
+  x: -0.6,
+  z: -6.1,
+  angle: 0.28,
+  speed: 0,
+  steer: 0,
+  smokeTimer: 0,
+  dustTimer: 0,
+  lastAutoPlot: -1
+};
+
+{
+  const matYellow = new THREE.MeshStandardMaterial({ color: 0xefa820, roughness: 0.42, metalness: 0.12 });
+  const matGreen  = new THREE.MeshStandardMaterial({ color: 0x2a663c, roughness: 0.55, metalness: 0.1 });
+  const matTire   = new THREE.MeshStandardMaterial({ color: 0x26292d, roughness: 0.92 });
+  const matRim    = new THREE.MeshStandardMaterial({ color: 0xfbe58c, roughness: 0.45, metalness: 0.15 });
+  const matChrome = new THREE.MeshStandardMaterial({ color: 0xe2e8ed, roughness: 0.22, metalness: 0.88 });
+  const matHL     = registerGlowMat(
+    new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffe082, emissiveIntensity: 0.2, roughness: 0.15 }),
+    2.8
+  );
+
+  // Chassis + Hood
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.34, 2.38), matGreen);
+  chassis.position.set(0, 0.62, 0.04);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.72, 1.38), matYellow);
+  hood.position.set(0, 1.06, 0.52);
+  const hoodTop = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.12, 1.34), matYellow);
+  hoodTop.position.set(0, 1.46, 0.5);
+  const stripeL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 1.32), matGreen);
+  stripeL.position.set(-0.48, 1.06, 0.52);
+  const stripeR = stripeL.clone();
+  stripeR.position.set(0.48, 1.06, 0.52);
+  const grille = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.58, 0.08), MAT_IRON);
+  grille.position.set(0, 1.04, 1.21);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 0.16), MAT_IRON);
+  bumper.position.set(0, 0.58, 1.28);
+  tractor.body.add(chassis, hood, hoodTop, stripeL, stripeR, grille, bumper);
+
+  // Headlights + soft golden-hour volumetric beam cones
+  const coneMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide });
+  for (const sx of [-0.36, 0.36]) {
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 10), MAT_IRON);
+    lamp.rotation.x = Math.PI * 0.5;
+    lamp.position.set(sx, 1.15, 1.24);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.105, 10), matHL);
+    lens.position.set(sx, 1.15, 1.33);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.8, 12, 1, true), coneMat);
+    beam.rotation.x = -Math.PI * 0.5 + 0.14;
+    beam.position.set(sx, 0.88, 3.15);
+    tractor.headlightCones.push(beam);
+    tractor.body.add(lamp, lens, beam);
+  }
+  addWarmPointLight(tractor.body, 0, 1.0, 2.2, 0xffe092, 3.2, 9);
+
+  // Exhaust Chimney (primary + Lv3 dual chrome upgrade)
+  const exh1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.88, 8), MAT_IRON);
+  exh1.position.set(0.36, 1.82, 0.72);
+  const exhCap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.1, 8), MAT_IRON);
+  exhCap.position.set(0.36, 2.28, 0.72);
+  tractor.body.add(exh1, exhCap);
+
+  const exh2 = new THREE.Group();
+  const e2Pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 1.02, 8), matChrome);
+  e2Pipe.position.set(-0.36, 1.88, 0.72);
+  const e2Tip = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.065, 0.12, 8), matChrome);
+  e2Tip.position.set(-0.36, 2.4, 0.72);
+  exh2.add(e2Pipe, e2Tip);
+  exh2.visible = false;
+  tractor.exhaust2 = exh2;
+  tractor.body.add(exh2);
+
+  // Cab floor, curved mudguard fenders & seat
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.12, 1.05), MAT_IRON);
+  floor.position.set(0, 0.72, -0.68);
+  for (const sx of [-1, 1]) {
+    const fend = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 1.12), matYellow);
+    fend.position.set(sx * 0.78, 1.38, -0.64);
+    const fendBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.45, 0.1), matYellow);
+    fendBack.position.set(sx * 0.78, 1.16, -1.18);
+    tractor.body.add(fend, fendBack);
+  }
+  const seatBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.5), MAT_IRON);
+  seatBase.position.set(0, 1.06, -0.78);
+  const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.44, 0.12), MAT_IRON);
+  seatBack.position.set(0, 1.28, -1.0);
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.5, 0.24), matGreen);
+  dash.position.set(0, 1.16, -0.18);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.58, 6), MAT_IRON);
+  col.position.set(0, 1.48, -0.32);
+  col.rotation.x = -0.58;
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 6, 14), MAT_IRON);
+  wheel.position.set(0, 1.72, -0.46);
+  wheel.rotation.x = 0.96;
+  tractor.body.add(floor, seatBase, seatBack, dash, col, wheel);
+
+  // Rollbar + Upgradeable Sun Canopy (Lv2+) + Flashing Beacon (Lv4)
+  const canopy = new THREE.Group();
+  for (const sx of [-0.52, 0.52]) {
+    for (const sz of [-1.06, -0.22]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.38, 6), MAT_IRON);
+      post.position.set(sx, 1.98, sz);
+      canopy.add(post);
+    }
+  }
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.11, 1.24), MAT_WHITE);
+  roof.position.set(0, 2.68, -0.64);
+  const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 1.28), matGreen);
+  roofTrim.position.set(0, 2.62, -0.64);
+  canopy.add(roof, roofTrim);
+  canopy.visible = false;
+  tractor.canopy = canopy;
+  tractor.body.add(canopy);
+
+  const beaconMat = new THREE.MeshStandardMaterial({ color: 0xffb324, emissive: 0xff8c00, emissiveIntensity: 1.2, roughness: 0.2 });
+  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.22, 10), beaconMat);
+  beacon.position.set(0, 2.84, -0.64);
+  beacon.visible = false;
+  tractor.beacon = beacon;
+  tractor.beaconGlow = beaconMat;
+  tractor.body.add(beacon);
+
+  // Cute Low-Poly Farmer seated inside!
+  const matSkin = new THREE.MeshStandardMaterial({ color: 0xf4c29a, roughness: 0.8 });
+  const matShirt = new THREE.MeshStandardMaterial({ color: 0xd14334, roughness: 0.85 });
+  const matDenim = new THREE.MeshStandardMaterial({ color: 0x356199, roughness: 0.88 });
+  const matStraw = new THREE.MeshStandardMaterial({ color: 0xf0ca67, roughness: 0.88 });
+  const matEye   = new THREE.MeshBasicMaterial({ color: 0x221b15 });
+
+  tractor.farmer.position.set(0, 1.15, -0.76);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.3), matDenim);
+  torso.position.set(0, 0.28, 0);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.22, 0.28), matShirt);
+  chest.position.set(0, 0.44, 0);
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.42, 6), matShirt);
+    arm.position.set(sx * 0.26, 0.42, 0.18);
+    arm.rotation.x = 1.2;
+    arm.rotation.z = -sx * 0.22;
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.18, 0.36), matDenim);
+    leg.position.set(sx * 0.13, 0.04, 0.2);
+    tractor.farmer.add(arm, leg);
+  }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), matSkin);
+  head.position.set(0, 0.72, 0.02);
+  for (const sx of [-0.075, 0.075]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), matEye);
+    eye.position.set(sx, 0.74, 0.205);
+    tractor.farmer.add(eye);
+  }
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.045, 14), matStraw);
+  brim.position.set(0, 0.86, 0.0);
+  brim.rotation.x = -0.06;
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.24, 0.22, 12), matStraw);
+  crown.position.set(0, 0.98, 0.0);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.238, 0.244, 0.06, 12), matShirt);
+  band.position.set(0, 0.9, 0.0);
+  tractor.farmer.add(torso, chest, head, brim, crown, band);
+  tractor.body.add(tractor.farmer);
+
+  // Rear Hitch & Tiller Implement (standard + Lv3 golden wide upgrade)
+  const hitchBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 0.14), MAT_IRON);
+  hitchBar.position.set(0, 0.44, -1.42);
+  for (const tx of [-0.42, 0, 0.42]) {
+    const tine = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 4), MAT_STEEL);
+    tine.position.set(tx, 0.24, -1.48);
+    tine.rotation.x = Math.PI - 0.25;
+    tractor.body.add(tine);
+  }
+  tractor.body.add(hitchBar);
+
+  const widePlow = new THREE.Group();
+  const wBar = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.16, 0.18), MAT_BRASS);
+  wBar.position.set(0, 0.46, -1.52);
+  widePlow.add(wBar);
+  for (const tx of [-1.02, -0.52, 0, 0.52, 1.02]) {
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.38, 4), MAT_BRASS);
+    blade.position.set(tx, 0.24, -1.58);
+    blade.rotation.x = Math.PI - 0.25;
+    widePlow.add(blade);
+  }
+  widePlow.visible = false;
+  tractor.widePlow = widePlow;
+  tractor.body.add(widePlow);
+
+  tractor.group.add(tractor.body);
+
+  // Grooved Low-Poly Tractor Wheels
+  function buildWheel(radius, width, lugs) {
+    const wg = new THREE.Group();
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 16), matTire);
+    tire.rotation.z = Math.PI * 0.5;
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width + 0.04, 12), matRim);
+    rim.rotation.z = Math.PI * 0.5;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.2, radius * 0.2, width + 0.1, 8), matGreen);
+    cap.rotation.z = Math.PI * 0.5;
+    wg.add(tire, rim, cap);
+    for (let i = 0; i < lugs; i++) {
+      const a = (i / lugs) * Math.PI * 2;
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(width + 0.02, 0.08, 0.12), matTire);
+      lug.position.set(0, Math.cos(a) * radius, Math.sin(a) * radius);
+      lug.rotation.x = a;
+      wg.add(lug);
+    }
+    return wg;
+  }
+
+  for (const sx of [-1, 1]) {
+    const rw = buildWheel(0.7, 0.44, 10);
+    rw.position.set(sx * 0.78, 0.7, -0.64);
+    tractor.rearWheels.push(rw);
+    tractor.group.add(rw);
+
+    const fp = new THREE.Group();
+    fp.position.set(sx * 0.66, 0.42, 0.88);
+    const fw = buildWheel(0.42, 0.28, 8);
+    fp.add(fw);
+    tractor.frontPivots.push(fp);
+    tractor.frontWheels.push(fw);
+    tractor.group.add(fp);
+  }
+
+  setShadow(tractor.group, true, true);
+  // Don't let light cones cast shadows
+  tractor.headlightCones.forEach((c) => { c.castShadow = false; c.receiveShadow = false; });
+  tractor.group.position.set(tractor.x, 0, tractor.z);
+  tractor.group.rotation.y = tractor.angle;
+  scene.add(tractor.group);
+}
+
+function syncTractorUpgrades() {
+  tractor.canopy.visible = state.upgrades.speed >= 2;
+  tractor.exhaust2.visible = state.upgrades.speed >= 3;
+  tractor.beacon.visible = state.upgrades.speed >= 4;
+  tractor.widePlow.visible = state.upgrades.plow >= 3;
+  const pill = document.getElementById('autofarm-pill');
+  if (state.upgrades.plow >= 2) {
+    pill.classList.remove('hidden');
+    pill.classList.toggle('auto-on', state.autoFarm);
+    pill.textContent = state.autoFarm ? '🚜 Auto-Work: ON' : '🚜 Auto-Work: OFF';
+  }
+}
+
+// ============================================================================
+// 11. POOLED 3D PARTICLES & FLOATING 3D-PROJECTED COIN POPUPS
+// ============================================================================
+const PARTICLE_COUNT = 160;
+const pGeo = new THREE.DodecahedronGeometry(0.11, 0);
+const particles = [];
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 });
+  const mesh = new THREE.Mesh(pGeo, mat);
+  mesh.visible = false;
+  scene.add(mesh);
+  particles.push({ mesh, mat, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, grav: -9.8, s0: 1, s1: 0.1 });
+}
+let pCursor = 0;
+
+function spawnParticle(x, y, z, vx, vy, vz, colorHex, maxLife = 0.65, s0 = 1, s1 = 0.05, grav = -9.8) {
+  const p = particles[pCursor];
+  pCursor = (pCursor + 1) % PARTICLE_COUNT;
+  p.active = true;
+  p.mesh.visible = true;
+  p.mesh.position.set(x, y, z);
+  p.mesh.scale.setScalar(s0);
+  p.mat.color.setHex(colorHex);
+  p.mat.opacity = 1;
+  p.vx = vx; p.vy = vy; p.vz = vz;
+  p.life = 0; p.maxLife = maxLife;
+  p.s0 = s0; p.s1 = s1; p.grav = grav;
+}
+
+function burstParticles(x, y, z, colorHex, count = 10, speed = 2.8, up = 3.2, size = 1.0, grav = -10.5) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = speed * (0.4 + Math.random() * 0.75);
+    spawnParticle(
+      x + (Math.random() - 0.5) * 0.5,
+      y + Math.random() * 0.25,
+      z + (Math.random() - 0.5) * 0.5,
+      Math.cos(a) * sp,
+      up * (0.65 + Math.random() * 0.6),
+      Math.sin(a) * sp,
+      colorHex,
+      0.42 + Math.random() * 0.34,
+      size * (0.7 + Math.random() * 0.55),
+      0.08,
+      grav
+    );
+  }
+}
+
+const popupsLayer = document.getElementById('popups-layer');
+const floatingPopups = [];
+const _projVec = new THREE.Vector3();
+
+function spawnPopup(wx, wy, wz, text, cls = 'good') {
+  const el = document.createElement('div');
+  el.className = `float-pop ${cls}`;
+  el.textContent = text;
+  popupsLayer.appendChild(el);
+  floatingPopups.push({ el, x: wx, y: wy, z: wz, life: 0, maxLife: cls === 'coin' ? 1.35 : 0.95, rise: cls === 'coin' ? 2.1 : 1.35 });
+}
+
+function showToast(msg) {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+// ============================================================================
+// 12. FARMING ACTIONS, SELLING, UPGRADES & ANTI-SOFTLOCK
+// ============================================================================
+function getEffectiveAction(p, toolOverride = null) {
+  const tool = toolOverride || state.tool;
+  if (tool === 'smart') {
+    if (!p.tilled) return 'till';
+    if (!p.crop) return 'plant';
+    if (p.stage === 3) return 'harvest';
+    if (p.moisture < 0.82) return 'water';
+    return 'growing';
+  }
+  if (tool === 'till') return !p.tilled ? 'till' : 'none';
+  if (tool === 'plant') return (p.tilled && !p.crop) ? 'plant' : (!p.tilled ? 'need-till' : 'none');
+  if (tool === 'water') return (p.tilled && p.moisture < 0.96) ? 'water' : 'none';
+  if (tool === 'harvest') return (p.crop && p.stage === 3) ? 'harvest' : 'none';
+  return 'none';
+}
+
+function getSwathPlots(centerIdx) {
+  const list = [plots[centerIdx]];
+  if (state.upgrades.plow >= 3) {
+    const p = plots[centerIdx];
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (const [dr, dc] of dirs) {
+      const nr = p.r + dr, nc = p.c + dc;
+      if (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS) {
+        list.push(plots[nr * GRID_COLS + nc]);
+      }
+    }
+  }
+  return list;
+}
+
+function applySinglePlot(p, action, silentFeedback = false) {
+  if (action === 'till') {
+    if (p.tilled) return false;
+    p.tilled = true;
+    p.moisture = 0;
+    syncPlotVisual(p, true);
+    burstParticles(p.x, 0.22, p.z, 0x7c5332, 9, 2.5, 2.8, 1.0);
+    if (!silentFeedback) {
+      sfx.playTill();
+      spawnPopup(p.x, 0.75, p.z, '⛏️ Tilled', 'soil');
+    }
+    return true;
+  }
+  if (action === 'plant') {
+    if (!p.tilled || p.crop) return false;
+    const def = CROPS[state.seed];
+    if (state.coins < def.cost) {
+      if (!silentFeedback) {
+        sfx.playWarn();
+        spawnPopup(p.x, 0.9, p.z, `Need ${def.cost}🪙`, 'warn');
+      }
+      return false;
+    }
+    state.coins -= def.cost;
+    p.crop = def.id;
+    p.progress = 0;
+    p.stage = -1;
+    syncPlotVisual(p, true);
+    burstParticles(p.x, 0.25, p.z, def.color, 7, 2.0, 2.6, 0.72);
+    if (!silentFeedback) {
+      sfx.playPlant();
+      spawnPopup(p.x, 0.9, p.z, `${def.icon} -${def.cost}🪙`, 'good');
+    }
+    updateHUD();
+    return true;
+  }
+  if (action === 'water') {
+    if (!p.tilled) return false;
+    p.moisture = 1.0;
+    syncPlotVisual(p, true);
+    burstParticles(p.x, 0.35, p.z, 0x52ccff, 10, 2.4, 3.0, 0.78, -9.2);
+    if (!silentFeedback) {
+      sfx.playWater();
+      spawnPopup(p.x, 0.9, p.z, '💧 Watered', 'water');
+    }
+    return true;
+  }
+  if (action === 'harvest') {
+    if (!p.crop || p.stage < 3) return false;
+    const def = CROPS[p.crop];
+    state.inv[def.id] += 1;
+    state.totalHarvested += 1;
+    p.crop = null;
+    p.progress = 0;
+    p.stage = -1;
+    p.moisture = Math.max(0, p.moisture * 0.45);
+    syncPlotVisual(p, true);
+    burstParticles(p.x, 0.55, p.z, def.color, 13, 3.2, 4.1, 1.05);
+    burstParticles(p.x, 0.55, p.z, 0xffe869, 5, 2.2, 4.5, 0.75);
+    if (!silentFeedback) {
+      sfx.playHarvest();
+      spawnPopup(p.x, 1.1, p.z, `+1 ${def.icon}`, 'coin');
+    }
+    bumpEl(document.getElementById(`inv-wrap-${def.id}`));
+    if (!state.firstHarvestDone) {
+      state.firstHarvestDone = true;
+      showToast('🌾 Harvested! Click Sell or drive to the Market Stall!');
+    }
+    updateHUD();
+    return true;
+  }
+  if (action === 'need-till' && !silentFeedback) {
+    sfx.playWarn();
+    spawnPopup(p.x, 0.85, p.z, 'Till soil first!', 'warn');
+  } else if (action === 'growing' && !silentFeedback) {
+    const pct = Math.round(p.progress * 100);
+    spawnPopup(p.x, 1.0, p.z, `${CROPS[p.crop].icon} ${pct}%`, 'soil');
+  }
+  return false;
+}
+
+function interactPlot(idx, useSwath = true, isAutoDrive = false) {
+  const center = plots[idx];
+  if (!center) return;
+  if (isAutoDrive) {
+    // Auto-work while driving: harvests ripe, waters dry planted crops, tills grass (never spends coins unexpectedly unless plant tool active!)
+    let act = 'none';
+    if (center.crop && center.stage === 3) act = 'harvest';
+    else if (center.crop && center.moisture < 0.35) act = 'water';
+    else if (!center.tilled) act = 'till';
+    else if (state.tool === 'plant' && center.tilled && !center.crop) act = 'plant';
+    if (act === 'none') return;
+    const targets = useSwath ? getSwathPlots(idx) : [center];
+    let did = 0;
+    for (let i = 0; i < targets.length; i++) {
+      if (applySinglePlot(targets[i], act, i > 0)) did++;
+    }
+    if (did > 1 && act === 'harvest') {
+      spawnPopup(center.x, 1.55, center.z, `×${did} Swath!`, 'coin');
+    }
+    return;
+  }
+
+  const primaryAct = getEffectiveAction(center);
+  const targets = (useSwath && ['till', 'plant', 'water', 'harvest'].includes(primaryAct))
+    ? getSwathPlots(idx)
+    : [center];
+  let didCount = 0;
+  for (let i = 0; i < targets.length; i++) {
+    const ok = applySinglePlot(targets[i], primaryAct, i > 0);
+    if (ok) didCount++;
+  }
+  if (didCount > 1) {
+    const tag = primaryAct === 'harvest' ? `🧺 ×${didCount} Harvested!`
+      : primaryAct === 'water' ? `💧 ×${didCount} Watered!`
+      : primaryAct === 'plant' ? `${CROPS[state.seed].icon} ×${didCount} Planted`
+      : `⛏️ ×${didCount} Tilled`;
+    spawnPopup(center.x, 1.48, center.z, tag, primaryAct === 'harvest' ? 'coin' : primaryAct === 'water' ? 'water' : 'good');
+  }
+  checkAntiSoftlock();
+}
+
+function getInventoryValue() {
+  return state.inv.wheat * CROPS.wheat.sell
+    + state.inv.corn * CROPS.corn.sell
+    + state.inv.pumpkin * CROPS.pumpkin.sell;
+}
+
+function sellAllCrops(worldOrigin = null) {
+  const total = getInventoryValue();
+  if (total <= 0) {
+    sfx.playWarn();
+    showToast('🧺 Basket is empty — harvest ripe crops first!');
+    return;
+  }
+  const count = state.inv.wheat + state.inv.corn + state.inv.pumpkin;
+  state.inv.wheat = 0;
+  state.inv.corn = 0;
+  state.inv.pumpkin = 0;
+  state.coins += total;
+  state.totalEarned += total;
+  sfx.playCoin();
+
+  const ox = worldOrigin ? worldOrigin.x : -10.2;
+  const oy = worldOrigin ? worldOrigin.y : 2.3;
+  const oz = worldOrigin ? worldOrigin.z : 1.0;
+  burstParticles(ox, oy, oz, 0xffe04a, 20, 3.8, 5.2, 1.15);
+  spawnPopup(ox, oy + 0.6, oz, `+${total} 🪙`, 'coin');
+  if (count >= 3) {
+    setTimeout(() => spawnPopup(ox + 0.6, oy + 1.1, oz, `Sold ${count} crops!`, 'good'), 140);
+  }
+  bumpEl(document.getElementById('coin-pill'));
+  updateHUD();
+}
+
+function buyUpgrade(id) {
+  const def = UPGRADES.find((u) => u.id === id);
+  if (!def) return;
+  const cur = state.upgrades[id];
+  const base = def.startLevel || 0;
+  if (cur >= def.max) return;
+  const cost = def.costs[cur - base];
+  if (state.coins < cost) {
+    sfx.playWarn();
+    return;
+  }
+  state.coins -= cost;
+  state.upgrades[id] = cur + 1;
+  sfx.playUpgrade();
+
+  if (id === 'sprinklers') {
+    const spIdx = state.upgrades.sprinklers - 1;
+    spawnSprinkler(spIdx);
+    const sp = sprinklers[spIdx];
+    burstParticles(sp.x, 0.8, sp.z, 0x5fd0ff, 18, 3.4, 4.4, 1.0);
+    spawnPopup(sp.x, 1.6, sp.z, '💦 Sprinkler Installed!', 'water');
+    showToast(`💦 Auto-Sprinkler #${state.upgrades.sprinklers} installed!`);
+  } else if (id === 'speed') {
+    syncTractorUpgrades();
+    burstParticles(tractor.x, 1.6, tractor.z, 0xffe04a, 18, 3.4, 4.6, 1.0);
+    spawnPopup(tractor.x, 2.7, tractor.z, `🚜 Turbo Lv.${state.upgrades.speed}!`, 'coin');
+    showToast(`🚜 Tractor upgraded to Lv.${state.upgrades.speed}!`);
+  } else if (id === 'plow') {
+    syncTractorUpgrades();
+    burstParticles(tractor.x, 1.3, tractor.z, 0xffd147, 20, 3.6, 4.8, 1.05);
+    const msg = state.upgrades.plow === 2 ? '🚜 Auto-Work unlocked! Drive through crops!' : '✨ Golden Wide Swath unlocked!';
+    spawnPopup(tractor.x, 2.6, tractor.z, state.upgrades.plow === 2 ? 'Auto-Work!' : 'Wide + Swath!', 'coin');
+    showToast(msg);
+  } else if (id === 'soil') {
+    burstParticles(FIELD_CX, 1.0, FIELD_CZ, 0x7be858, 22, 5.2, 4.2, 1.05);
+    spawnPopup(FIELD_CX, 1.8, FIELD_CZ, `🌿 Rich Soil Lv.${state.upgrades.soil}!`, 'good');
+    showToast(`🌿 Growth speed boosted to ${GROWTH_MULTS[state.upgrades.soil].toFixed(1)}×!`);
+  }
+  updateHUD();
+  renderUpgrades();
+}
+
+function checkAntiSoftlock() {
+  if (state.coins >= CROPS.wheat.cost) return;
+  if (getInventoryValue() > 0) return;
+  if (plots.some((p) => p.crop !== null)) return;
+  state.coins += 15;
+  showToast('🌻 Friendly Neighbor dropped off +15🪙 for Wheat seeds!');
+  updateHUD();
+}
+
+function getPlotUnderPos(x, z) {
+  let best = -1, bestD = PLOT_SIZE * 0.64;
+  for (let i = 0; i < plots.length; i++) {
+    const p = plots[i];
+    const d = Math.max(Math.abs(x - p.x), Math.abs(z - p.z));
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+// ============================================================================
+// 13. HUD WIRING & INTERACTION EVENTS
+// ============================================================================
+function bumpEl(el) {
+  if (!el) return;
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+  setTimeout(() => el.classList.remove('bump'), 180);
+}
+
+function renderUpgrades() {
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = '';
+  for (const def of UPGRADES) {
+    const cur = state.upgrades[def.id];
+    const base = def.startLevel || 0;
+    const isMax = cur >= def.max;
+    const cost = isMax ? 0 : def.costs[cur - base];
+    const pipsTotal = def.max - base;
+    const pipsOn = cur - base;
+
+    const row = document.createElement('div');
+    row.className = 'upg-row';
+    let pipsHTML = '';
+    for (let i = 0; i < pipsTotal; i++) {
+      pipsHTML += `<span class="pip ${i < pipsOn ? 'on' : ''}"></span>`;
+    }
+    row.innerHTML = `
+      <div class="upg-icon">${def.icon}</div>
+      <div class="upg-info">
+        <div class="upg-name">${def.name} <span class="upg-lvl">${cur}/${def.max}</span></div>
+        <div class="upg-desc">${def.desc(cur)}</div>
+        <div class="upg-pips">${pipsHTML}</div>
+      </div>
+      <button class="btn-buy ${isMax ? 'maxed' : ''}" ${isMax || state.coins < cost ? 'disabled' : ''}>
+        ${isMax ? 'MAX' : `${cost} 🪙`}
+      </button>
+    `;
+    const btn = row.querySelector('button');
+    if (!isMax) btn.addEventListener('click', () => buyUpgrade(def.id));
+    list.appendChild(row);
+  }
+}
+
+function updateHUD() {
+  document.getElementById('inv-wheat').textContent = state.inv.wheat;
+  document.getElementById('inv-corn').textContent = state.inv.corn;
+  document.getElementById('inv-pumpkin').textContent = state.inv.pumpkin;
+
+  const val = getInventoryValue();
+  const sellBtn = document.getElementById('btn-sell');
+  document.getElementById('sell-val').textContent = val;
+  sellBtn.disabled = val <= 0;
+
+  let canAffordCount = 0;
+  for (const def of UPGRADES) {
+    const cur = state.upgrades[def.id];
+    const base = def.startLevel || 0;
+    if (cur < def.max && state.coins >= def.costs[cur - base]) canAffordCount++;
+  }
+  const badge = document.getElementById('upgrade-badge');
+  badge.textContent = canAffordCount;
+  badge.classList.toggle('show', canAffordCount > 0);
+
+  if (!document.getElementById('upgrades-drawer').classList.contains('hidden')) {
+    renderUpgrades();
+  }
+}
+
+function setTool(tool) {
+  state.tool = tool;
+  document.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
+  sfx.playClick();
+}
+function setSeed(seed) {
+  state.seed = seed;
+  document.querySelectorAll('.seed-btn').forEach((b) => b.classList.toggle('active', b.dataset.seed === seed));
+  if (state.tool !== 'smart' && state.tool !== 'plant') setTool('plant');
+  else sfx.playClick();
+}
+
+document.querySelectorAll('.tool-btn').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('.seed-btn').forEach((b) => b.addEventListener('click', () => setSeed(b.dataset.seed)));
+
+document.getElementById('btn-sell').addEventListener('click', () => sellAllCrops());
+document.getElementById('btn-upgrades').addEventListener('click', () => {
+  const dr = document.getElementById('upgrades-drawer');
+  dr.classList.toggle('hidden');
+  if (!dr.classList.contains('hidden')) renderUpgrades();
+  sfx.playClick();
+});
+document.getElementById('btn-close-upgrades').addEventListener('click', () => {
+  document.getElementById('upgrades-drawer').classList.add('hidden');
+  sfx.playClick();
+});
+document.getElementById('btn-dismiss-tip').addEventListener('click', () => {
+  document.getElementById('welcome-tip').classList.add('hidden');
+});
+document.getElementById('btn-audio').addEventListener('click', () => {
+  state.muted = !state.muted;
+  document.getElementById('btn-audio').textContent = state.muted ? '🔇' : '🔊';
+  if (!state.muted) sfx.playClick();
+});
+document.getElementById('btn-follow').addEventListener('click', () => {
+  state.followCamera = !state.followCamera;
+  document.getElementById('btn-follow').classList.toggle('on', state.followCamera);
+  sfx.playClick();
+});
+document.getElementById('autofarm-pill').addEventListener('click', () => {
+  state.autoFarm = !state.autoFarm;
+  syncTractorUpgrades();
+  sfx.playClick();
+});
+
+const SKIP_STOPS = [0.26, 0.71, 0.87, 0.03];
+function jumpTimeOfDay() {
+  sfx.playClick();
+  let next = SKIP_STOPS[0];
+  for (const s of SKIP_STOPS) {
+    const diff = (s - state.dayTime + 1) % 1;
+    if (diff > 0.08 && diff < 0.6) { next = s; break; }
+  }
+  if (state.dayTime >= 0.2 && state.dayTime < 0.65) next = 0.71;
+  else if (state.dayTime >= 0.65 && state.dayTime < 0.82) next = 0.87;
+  else if (state.dayTime >= 0.82 || state.dayTime < 0.01) next = 0.02;
+  else next = 0.26;
+  state.dayTarget = next;
+}
+document.getElementById('btn-time-skip').addEventListener('click', jumpTimeOfDay);
+document.getElementById('btn-time-pause').addEventListener('click', () => {
+  state.dayPaused = !state.dayPaused;
+  document.getElementById('btn-time-pause').textContent = state.dayPaused ? '▶' : '⏸';
+  sfx.playClick();
+});
+
+// Keyboard Controls
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    e.preventDefault();
+  }
+  sfx.unlock();
+  keys[e.code] = true;
+  if (e.repeat) return;
+  if (e.code === 'Digit1') setTool('smart');
+  else if (e.code === 'Digit2') setTool('till');
+  else if (e.code === 'Digit3') setTool('plant');
+  else if (e.code === 'Digit4') setTool('water');
+  else if (e.code === 'Digit5') setTool('harvest');
+  else if (e.code === 'KeyQ') {
+    const ni = (CROP_KEYS.indexOf(state.seed) + 1) % CROP_KEYS.length;
+    setSeed(CROP_KEYS[ni]);
+  } else if (e.code === 'Space' || e.code === 'KeyF') {
+    const fx = tractor.x + Math.sin(tractor.angle) * 0.4;
+    const fz = tractor.z + Math.cos(tractor.angle) * 0.4;
+    const pi = getPlotUnderPos(fx, fz);
+    if (pi >= 0) {
+      interactPlot(pi, true, false);
+    } else if (Math.hypot(tractor.x - MARKET_SELL_POS.x, tractor.z - MARKET_SELL_POS.z) < 3.4) {
+      sellAllCrops(new THREE.Vector3(tractor.x, 2.2, tractor.z));
+    }
+  } else if (e.code === 'KeyC') {
+    state.followCamera = !state.followCamera;
+    document.getElementById('btn-follow').classList.toggle('on', state.followCamera);
+  } else if (e.code === 'KeyG') {
+    jumpTimeOfDay();
+  } else if (e.code === 'KeyU') {
+    const dr = document.getElementById('upgrades-drawer');
+    dr.classList.toggle('hidden');
+    if (!dr.classList.contains('hidden')) renderUpgrades();
+  } else if (e.code === 'KeyM') {
+    state.muted = !state.muted;
+    document.getElementById('btn-audio').textContent = state.muted ? '🔇' : '🔊';
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// Raycasting (Clean Click vs OrbitControls Drag!)
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const downPos = { x: 0, y: 0, active: false };
+const allHitMeshes = [...plotHitMeshes, ...marketHitMeshes];
+
+function updateHoverFromEvent(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(allHitMeshes, false);
+  if (hits.length > 0) {
+    const ud = hits[0].object.userData;
+    if (ud.isMarket) {
+      state.hoveredPlot = -1;
+      state.hoveredMarket = true;
+      container.classList.add('can-act');
+      return;
+    }
+    if (ud.plotIndex !== undefined) {
+      state.hoveredPlot = ud.plotIndex;
+      state.hoveredMarket = false;
+      container.classList.add('can-act');
+      return;
+    }
+  }
+  state.hoveredPlot = -1;
+  state.hoveredMarket = false;
+  container.classList.remove('can-act');
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  sfx.unlock();
+  if (e.button === 0) {
+    downPos.x = e.clientX;
+    downPos.y = e.clientY;
+    downPos.active = true;
+  }
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  updateHoverFromEvent(e);
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downPos.active || e.button !== 0) return;
+  downPos.active = false;
+  const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+  if (dist > 8) return; // Was an orbit drag
+  updateHoverFromEvent(e);
+  if (state.hoveredMarket) {
+    sellAllCrops();
+  } else if (state.hoveredPlot >= 0) {
+    document.getElementById('welcome-tip').classList.add('hidden');
+    interactPlot(state.hoveredPlot, true, false);
+  }
+});
+renderer.domElement.addEventListener('pointerleave', () => {
+  state.hoveredPlot = -1;
+  state.hoveredMarket = false;
+  container.classList.remove('can-act');
+});
+
+function updateHoverUI(time) {
+  const card = document.getElementById('hover-card');
+  const title = document.getElementById('hover-title');
+  const sub = document.getElementById('hover-sub');
+  const bars = document.getElementById('hover-bars');
+  const gWrap = document.getElementById('hover-grow-wrap');
+  const wWrap = document.getElementById('hover-water-wrap');
+  const gFill = document.getElementById('hover-grow-fill');
+  const wFill = document.getElementById('hover-water-fill');
+
+  hoverRingMain.visible = false;
+  for (let i = 0; i < 4; i++) hoverRingSubs[i].visible = false;
+
+  if (state.hoveredMarket) {
+    const v = getInventoryValue();
+    title.textContent = '🏪 Farm Market Stall';
+    sub.textContent = v > 0 ? `Click to sell basket for +${v} 🪙` : 'Bring harvested crops here to sell!';
+    bars.style.display = 'none';
+    card.classList.add('show');
+    return;
+  }
+
+  if (state.hoveredPlot < 0) {
+    card.classList.remove('show');
+    return;
+  }
+
+  const p = plots[state.hoveredPlot];
+  const act = getEffectiveAction(p);
+  const ringColors = {
+    till: 0xe6b475,
+    plant: state.coins >= CROPS[state.seed].cost ? 0x7ce85b : 0xff6e5e,
+    water: 0x52d1ff,
+    harvest: 0xffe047,
+    growing: 0xd9e8c5,
+    'need-till': 0xff8b73,
+    none: 0xffffff
+  };
+  const pulse = 1.0 + Math.sin(time * 6.5) * 0.032;
+  hoverRingMain.visible = true;
+  hoverRingMain.position.set(p.x, 0.175, p.z);
+  hoverRingMain.scale.set(pulse, 1, pulse);
+  hoverRingMain.material.color.setHex(ringColors[act] || 0xffffff);
+
+  if (state.upgrades.plow >= 3 && ['till', 'plant', 'water', 'harvest'].includes(act)) {
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let si = 0;
+    for (const [dr, dc] of dirs) {
+      const nr = p.r + dr, nc = p.c + dc;
+      if (nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS) {
+        const np = plots[nr * GRID_COLS + nc];
+        const sr = hoverRingSubs[si++];
+        sr.visible = true;
+        sr.position.set(np.x, 0.172, np.z);
+        sr.material.color.setHex(ringColors[act]);
+      }
+    }
+  }
+
+  if (!p.tilled) {
+    title.textContent = '🌿 Meadow Plot';
+    sub.textContent = act === 'till' ? 'Click to till soil' : 'Switch to Smart / Till to plow';
+    bars.style.display = 'none';
+  } else if (!p.crop) {
+    const sd = CROPS[state.seed];
+    title.textContent = '🟫 Tilled Soil';
+    sub.textContent = `Click to plant ${sd.icon} ${sd.name} (${sd.cost}🪙)`;
+    bars.style.display = p.moisture > 0.05 ? 'flex' : 'none';
+    gWrap.style.display = 'none';
+    wWrap.style.display = 'flex';
+    wFill.style.width = `${Math.round(p.moisture * 100)}%`;
+  } else {
+    const cd = CROPS[p.crop];
+    title.textContent = `${cd.icon} ${cd.name} ${p.stage === 3 ? '— Ready!' : `• Stage ${p.stage + 1}/4`}`;
+    if (p.stage === 3) {
+      sub.textContent = `✨ Click to harvest (sells for ${cd.sell}🪙)`;
+    } else if (p.moisture <= 0.08) {
+      sub.textContent = '💧 Dry soil — water to grow fast!';
+    } else {
+      sub.textContent = `Growing (${Math.round(p.progress * 100)}%)`;
+    }
+    bars.style.display = 'flex';
+    gWrap.style.display = 'flex';
+    wWrap.style.display = p.stage < 3 ? 'flex' : 'none';
+    gFill.style.width = `${Math.round(p.progress * 100)}%`;
+    wFill.style.width = `${Math.round(p.moisture * 100)}%`;
+  }
+  card.classList.add('show');
+}
+
+// ============================================================================
+// 14. LIGHTING CYCLE, TRACTOR PHYSICS & ANIMATION LOOP
+// ============================================================================
+let lastTimeLabel = '';
+function updateLighting(t, elapsed) {
+  let k0 = DAY_KEYS[DAY_KEYS.length - 1];
+  let k1 = DAY_KEYS[0];
+  let span = (k1.t + 1) - k0.t;
+  let local = t >= k0.t ? (t - k0.t) / span : (t + 1 - k0.t) / span;
+
+  for (let i = 0; i < DAY_KEYS.length - 1; i++) {
+    if (t >= DAY_KEYS[i].t && t <= DAY_KEYS[i + 1].t) {
+      k0 = DAY_KEYS[i];
+      k1 = DAY_KEYS[i + 1];
+      local = (t - k0.t) / (k1.t - k0.t);
+      break;
+    }
+  }
+  const f = smoothstep(0, 1, local);
+
+  // Sky uniforms updated strictly via .value / .value.copy()
+  _cA.setHex(k0.top); _cB.setHex(k1.top);
+  skyMat.uniforms.uTopColor.value.copy(_cA).lerp(_cB, f);
+
+  _cA.setHex(k0.mid); _cB.setHex(k1.mid);
+  skyMat.uniforms.uMidColor.value.copy(_cA).lerp(_cB, f);
+  _skyRefl.copy(skyMat.uniforms.uMidColor.value);
+
+  _cA.setHex(k0.hor); _cB.setHex(k1.hor);
+  skyMat.uniforms.uHorizonColor.value.copy(_cA).lerp(_cB, f);
+
+  _cA.setHex(k0.sun); _cB.setHex(k1.sun);
+  sunLight.color.copy(_cA).lerp(_cB, f);
+  skyMat.uniforms.uSunColor.value.copy(sunLight.color);
+  waterMat.uniforms.uSunColor.value.copy(sunLight.color);
+
+  sunLight.intensity = lerp(k0.sunI, k1.sunI, f);
+
+  _cA.setHex(k0.hemiS); _cB.setHex(k1.hemiS);
+  hemiLight.color.copy(_cA).lerp(_cB, f);
+  _cA.setHex(k0.hemiG); _cB.setHex(k1.hemiG);
+  hemiLight.groundColor.copy(_cA).lerp(_cB, f);
+  hemiLight.intensity = lerp(k0.hemiI, k1.hemiI, f);
+
+  _cA.setHex(k0.fog); _cB.setHex(k1.fog);
+  fog.color.copy(_cA).lerp(_cB, f);
+  fog.density = lerp(k0.fogD, k1.fogD, f);
+  waterMat.uniforms.uFogColor.value.copy(fog.color);
+  waterMat.uniforms.uFogDensity.value = fog.density;
+
+  const tw = lerp(k0.tw, k1.tw, f);
+  skyMat.uniforms.uTwilight.value = tw;
+  skyMat.uniforms.uTime.value = elapsed;
+
+  _cA.setHex(k0.cloud); _cB.setHex(k1.cloud);
+  _cloudCol.copy(_cA).lerp(_cB, f);
+  cloudMat.color.copy(_cloudCol);
+
+  // Water tint shifts gently warmer during golden hour / deeper at twilight
+  _shallowCol.setHex(0x4dc8ca).lerp(sunLight.color, tw * 0.22);
+  _deepCol.setHex(0x1f7ca3).lerp(skyMat.uniforms.uTopColor.value, tw * 0.35);
+  _foamCol.setHex(0xf4fbff).lerp(sunLight.color, tw * 0.32);
+  waterMat.uniforms.uShallowColor.value.copy(_shallowCol);
+  waterMat.uniforms.uDeepColor.value.copy(_deepCol);
+  waterMat.uniforms.uFoamColor.value.copy(_foamCol);
+  waterMat.uniforms.uSkyColor.value.copy(_skyRefl);
+
+  renderer.toneMappingExposure = lerp(k0.exp, k1.exp, f);
+
+  // Sun arc across the valley sky (east -> high south -> golden west horizon)
+  const sunAng = (t - 0.02) * Math.PI * 1.15;
+  const sx = Math.cos(sunAng) * 42;
+  const syRaw = Math.sin(sunAng) * 38;
+  const sz = -14 + Math.sin(sunAng * 0.65) * 18;
+  _sunVec.set(sx, Math.max(2.2, syRaw), sz).normalize();
+  skyMat.uniforms.uSunDir.value.copy(_sunVec);
+  waterMat.uniforms.uSunDir.value.copy(_sunVec);
+
+  // Keep shadow-casting directional light above 11m to keep crisp pleasant shadows
+  sunLight.position.set(sx * 0.9, Math.max(11.5, syRaw + 4.5), sz * 0.9);
+
+  // Warm lanterns, windows & tractor headlights fade on softly for Golden Hour & Twilight
+  const glow = lerp(k0.glow, k1.glow, f);
+  for (let i = 0; i < nightLights.length; i++) {
+    nightLights[i].light.intensity = nightLights[i].maxIntensity * glow;
+  }
+  for (let i = 0; i < nightEmissives.length; i++) {
+    nightEmissives[i].mat.emissiveIntensity = 0.08 + nightEmissives[i].maxIntensity * glow;
+  }
+  const beamOpacity = Math.max(0, (glow - 0.25) * 0.17);
+  if (tractor.headlightCones.length > 0) {
+    tractor.headlightCones[0].material.opacity = beamOpacity;
+  }
+
+  // Update HUD time label only when changed
+  const pick = f < 0.5 ? k0 : k1;
+  const labelKey = `${state.dayCount}-${pick.name}`;
+  if (labelKey !== lastTimeLabel) {
+    lastTimeLabel = labelKey;
+    document.getElementById('day-label').textContent = `Day ${state.dayCount}`;
+    document.getElementById('time-name').textContent = pick.name;
+    document.getElementById('time-icon').textContent = pick.icon;
+  }
+}
+
+function updateTractor(dt, elapsed) {
+  const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const turn = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
+
+  const maxSpd = TRACTOR_SPEEDS[state.upgrades.speed];
+  const targetSpd = fwd > 0 ? maxSpd : fwd < 0 ? -maxSpd * 0.56 : 0;
+  const accel = fwd !== 0 ? 15.0 + state.upgrades.speed * 2.5 : 13.5;
+  tractor.speed = lerp(tractor.speed, targetSpd, clamp(dt * accel * 0.35, 0, 1));
+  if (Math.abs(tractor.speed) < 0.03 && fwd === 0) tractor.speed = 0;
+
+  tractor.steer = lerp(tractor.steer, turn * 0.52, clamp(dt * 10, 0, 1));
+  const moveFactor = clamp(Math.abs(tractor.speed) / 2.2, 0, 1);
+  if (moveFactor > 0.02) {
+    const dirSign = tractor.speed >= 0 ? 1 : -1;
+    tractor.angle += turn * dirSign * 2.35 * moveFactor * dt;
+  }
+
+  const prevX = tractor.x;
+  const prevZ = tractor.z;
+  let nx = tractor.x + Math.sin(tractor.angle) * tractor.speed * dt;
+  let nz = tractor.z + Math.cos(tractor.angle) * tractor.speed * dt;
+
+  // Soft outer valley boundaries
+  nx = clamp(nx, -17.8, 26.8);
+  nz = clamp(nz, -14.2, 14.5);
+
+  // Riverbank & bridge guardrails collision
+  const rx = getRiverCenterX(nz);
+  const hw = getRiverHalfWidth(nz);
+  const onBridgeX = Math.abs(nx - BRIDGE_CX) <= BRIDGE_HALF_LEN + 0.5;
+  const onBridgeZ = Math.abs(nz - BRIDGE_Z) <= BRIDGE_HALF_W - 0.65;
+  if (onBridgeX && Math.abs(prevZ - BRIDGE_Z) <= BRIDGE_HALF_W - 0.25 && Math.abs(nx - rx) < hw + 1.0) {
+    // Keep smoothly between bridge handrails
+    nz = clamp(nz, BRIDGE_Z - BRIDGE_HALF_W + 0.72, BRIDGE_Z + BRIDGE_HALF_W - 0.72);
+  } else if (!(onBridgeX && onBridgeZ)) {
+    const minBank = hw + 1.15;
+    if (Math.abs(nx - rx) < minBank) {
+      if (prevX < rx) nx = rx - minBank;
+      else nx = rx + minBank;
+    }
+  }
+
+  // Circle obstacle push-out (barn, silo, windmill, tank, market, well, hay)
+  const trR = 1.02;
+  for (let i = 0; i < obstacles.length; i++) {
+    const ob = obstacles[i];
+    const dx = nx - ob.x, dz = nz - ob.z;
+    const d = Math.hypot(dx, dz);
+    const minD = ob.r + trR;
+    if (d < minD && d > 0.0001) {
+      nx = ob.x + (dx / d) * minD;
+      nz = ob.z + (dz / d) * minD;
+    }
+  }
+
+  // Fence segment push-out (leaves wide tractor gates smooth & open!)
+  const fR = 0.85;
+  for (let i = 0; i < fenceColliders.length; i++) {
+    const f = fenceColliders[i];
+    const vx = f.x2 - f.x1, vz = f.z2 - f.z1;
+    const l2 = vx * vx + vz * vz;
+    let t = l2 > 0 ? ((nx - f.x1) * vx + (nz - f.z1) * vz) / l2 : 0;
+    t = clamp(t, 0, 1);
+    const cx = f.x1 + t * vx, cz = f.z1 + t * vz;
+    const dx = nx - cx, dz = nz - cz;
+    const d = Math.hypot(dx, dz);
+    if (d < fR && d > 0.0001) {
+      nx = cx + (dx / d) * fR;
+      nz = cz + (dz / d) * fR;
+    }
+  }
+
+  const dxMove = nx - tractor.x;
+  const dzMove = nz - tractor.z;
+  tractor.x = nx;
+  tractor.z = nz;
+
+  const gy = getDriveGroundY(nx, nz);
+  const gyAhead = getDriveGroundY(nx + Math.sin(tractor.angle) * 0.7, nz + Math.cos(tractor.angle) * 0.7);
+  const slopePitch = -Math.atan2(gyAhead - gy, 0.7);
+
+  tractor.group.position.set(nx, gy, nz);
+  tractor.group.rotation.y = tractor.angle;
+
+  // Lively engine vibration, pitch & farmer bounce
+  const idleVib = Math.sin(elapsed * 26) * 0.008 + Math.sin(elapsed * 13) * Math.abs(tractor.speed) * 0.003;
+  tractor.body.position.set(0, idleVib, 0);
+  tractor.body.rotation.x = lerp(tractor.body.rotation.x, slopePitch - fwd * 0.028, clamp(dt * 8, 0, 1));
+  tractor.body.rotation.z = lerp(tractor.body.rotation.z, -turn * moveFactor * 0.045, clamp(dt * 8, 0, 1));
+  tractor.farmer.rotation.z = Math.sin(elapsed * 8) * moveFactor * 0.055;
+  tractor.farmer.position.y = 1.15 + Math.abs(Math.sin(elapsed * 11)) * moveFactor * 0.04;
+
+  // Spin wheels & pivot steering knuckles
+  const signedDist = (dxMove * Math.sin(tractor.angle) + dzMove * Math.cos(tractor.angle));
+  for (const rw of tractor.rearWheels) rw.rotation.x += signedDist / 0.7;
+  for (let i = 0; i < 2; i++) {
+    tractor.frontPivots[i].rotation.y = tractor.steer;
+    tractor.frontWheels[i].rotation.x += signedDist / 0.42;
+  }
+
+  // Upgrade Lv4 amber beacon pulse
+  if (tractor.beacon.visible) {
+    tractor.beaconGlow.emissiveIntensity = 0.7 + 1.3 * (0.5 + 0.5 * Math.sin(elapsed * 8.5));
+  }
+
+  // Exhaust smoke puffs
+  tractor.smokeTimer -= dt * (1 + Math.abs(tractor.speed) * 0.35);
+  if (tractor.smokeTimer <= 0) {
+    tractor.smokeTimer = 0.28;
+    const cos = Math.cos(tractor.angle), sin = Math.sin(tractor.angle);
+    const spawnStack = (lx) => {
+      const wx = nx + lx * cos + 0.72 * sin;
+      const wz = nz - lx * sin + 0.72 * cos;
+      spawnParticle(wx, gy + 2.38, wz, (Math.random() - 0.5) * 0.45, 1.35 + Math.random() * 0.45, (Math.random() - 0.5) * 0.45, 0xf2f0eb, 0.85, 0.65, 1.85, 0.25);
+    };
+    spawnStack(0.36);
+    if (tractor.exhaust2.visible) spawnStack(-0.36);
+  }
+
+  // Soft tire dust while cruising
+  if (Math.abs(tractor.speed) > 2.2) {
+    tractor.dustTimer -= dt;
+    if (tractor.dustTimer <= 0) {
+      tractor.dustTimer = 0.09;
+      const cos = Math.cos(tractor.angle), sin = Math.sin(tractor.angle);
+      const side = Math.random() > 0.5 ? 0.76 : -0.76;
+      const wx = nx + side * cos - 0.75 * sin;
+      const wz = nz - side * sin - 0.75 * cos;
+      spawnParticle(wx, gy + 0.14, wz, (Math.random() - 0.5) * 0.6, 0.55, (Math.random() - 0.5) * 0.6, 0xd8c19a, 0.48, 0.75, 0.15, -1.2);
+    }
+  }
+
+  // Optional follow camera (keeps full OrbitControls rotation/zoom freedom!)
+  if (state.followCamera && (Math.abs(dxMove) > 0.0001 || Math.abs(dzMove) > 0.0001)) {
+    controls.target.x += dxMove;
+    controls.target.z += dzMove;
+    camera.position.x += dxMove;
+    camera.position.z += dzMove;
+  }
+
+  // Auto-Sell when tractor drives into glowing Market ring!
+  if (state.sellZoneCooldown > 0) state.sellZoneCooldown -= dt;
+  const distMkt = Math.hypot(nx - MARKET_SELL_POS.x, nz - MARKET_SELL_POS.z);
+  if (distMkt < 2.45 && getInventoryValue() > 0 && state.sellZoneCooldown <= 0) {
+    state.sellZoneCooldown = 1.6;
+    sellAllCrops(new THREE.Vector3(nx, gy + 2.2, nz));
+  }
+
+  // Auto-Work while driving (once Smart Implement Lv2+ is unlocked)
+  if (state.upgrades.plow >= 2 && state.autoFarm && Math.abs(tractor.speed) > 0.4) {
+    const pi = getPlotUnderPos(nx, nz);
+    if (pi >= 0 && pi !== tractor.lastAutoPlot) {
+      tractor.lastAutoPlot = pi;
+      interactPlot(pi, state.upgrades.plow >= 3, true);
+    } else if (pi < 0) {
+      tractor.lastAutoPlot = -1;
+    }
+  }
+}
+
+// Main Loop
+let prevTime = performance.now();
+let elapsed = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - prevTime) * 0.001, 0.05);
+  prevTime = now;
+  elapsed += dt;
+
+  // Day-to-golden-hour progression
+  if (state.dayTarget !== null) {
+    let diff = state.dayTarget - state.dayTime;
+    if (diff < -0.5) diff += 1;
+    if (diff > 0.5) diff -= 1;
+    if (Math.abs(diff) < 0.006) {
+      state.dayTime = state.dayTarget;
+      state.dayTarget = null;
+    } else {
+      state.dayTime = (state.dayTime + diff * clamp(dt * 4.5, 0, 1) + 1) % 1;
+    }
+  } else if (!state.dayPaused) {
+    state.dayTime += dt / 135; // Smooth ~2.25 min scenic cycle
+    if (state.dayTime >= 1) {
+      state.dayTime -= 1;
+      state.dayCount += 1;
+      showToast(`🌤️ Good morning! Day ${state.dayCount} in Sunnyvale`);
+    }
+  }
+  updateLighting(state.dayTime, elapsed);
+
+  // Water flow shader uniform
+  waterMat.uniforms.uTime.value = elapsed;
+
+  // Windmill smooth spin & gentle wind vane sway
+  const wind = 1.45 + Math.sin(elapsed * 0.42) * 0.32;
+  windmillRotor.rotation.z -= wind * dt;
+  windmillHead.rotation.y = Math.sin(elapsed * 0.25) * 0.22;
+
+  // Market glowing ring pulse
+  const hasBasket = getInventoryValue() > 0;
+  sellRingMesh.material.opacity = hasBasket
+    ? 0.52 + 0.34 * Math.sin(elapsed * 4.8)
+    : 0.22;
+  const rs = hasBasket ? 1.0 + Math.sin(elapsed * 4.8) * 0.055 : 1.0;
+  sellRingMesh.scale.set(rs, 1, rs);
+
+  // Drifting clouds
+  for (let i = 0; i < clouds.length; i++) {
+    const c = clouds[i];
+    c.group.position.x += c.speed * dt;
+    if (c.group.position.x > 72) c.group.position.x = -72;
+  }
+
+  // Grazing sheep wandering gently inside their pasture
+  for (let i = 0; i < sheepList.length; i++) {
+    const s = sheepList[i];
+    const dx = s.tx - s.group.position.x;
+    const dz = s.tz - s.group.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 0.15) {
+      const step = Math.min(d, 0.72 * dt);
+      s.group.position.x += (dx / d) * step;
+      s.group.position.z += (dz / d) * step;
+      const targetRot = Math.atan2(dx, dz);
+      let dr = targetRot - s.group.rotation.y;
+      while (dr > Math.PI) dr -= Math.PI * 2;
+      while (dr < -Math.PI) dr += Math.PI * 2;
+      s.group.rotation.y += dr * clamp(dt * 4, 0, 1);
+      s.group.position.y = Math.abs(Math.sin(elapsed * 8 + s.phase)) * 0.08;
+      s.head.rotation.x = lerp(s.head.rotation.x, 0, clamp(dt * 5, 0, 1));
+    } else {
+      s.group.position.y = 0;
+      s.head.rotation.x = 0.52 + Math.sin(elapsed * 3.8 + s.phase) * 0.14;
+      s.wait -= dt;
+      if (s.wait <= 0) {
+        s.wait = 2.5 + Math.random() * 4.5;
+        s.tx = -15.2 + Math.random() * 3.9;
+        s.tz = 5.8 + Math.random() * 3.8;
+      }
+    }
+  }
+
+  // Soaring valley birds
+  for (let i = 0; i < birds.length; i++) {
+    const b = birds[i];
+    b.ang += b.spd * dt;
+    const bx = Math.cos(b.ang) * b.r;
+    const bz = Math.sin(b.ang) * b.r - 4;
+    b.group.position.set(bx, b.y + Math.sin(elapsed * 0.9 + i) * 0.8, bz);
+    b.group.rotation.y = -b.ang;
+    const flap = Math.sin(elapsed * 6.5 + i * 2.1) * 0.42;
+    b.wl.rotation.z = flap;
+    b.wr.rotation.z = -flap;
+  }
+
+  // Auto-Sprinklers spinning & watering covered plots
+  for (let i = 0; i < sprinklers.length; i++) {
+    const sp = sprinklers[i];
+    sp.ang += dt * 4.8;
+    sp.head.rotation.y = sp.ang;
+    sp.sprayTimer -= dt;
+    if (sp.sprayTimer <= 0) {
+      sp.sprayTimer = 0.085;
+      for (const dir of [-1, 1]) {
+        const a = sp.ang + (dir < 0 ? Math.PI : 0);
+        const spd = 2.4 + Math.random() * 1.4;
+        spawnParticle(
+          sp.x + Math.cos(a) * 0.24, 0.78, sp.z - Math.sin(a) * 0.24,
+          Math.cos(a) * spd, 2.1 + Math.random() * 0.6, -Math.sin(a) * spd,
+          0x6cd8ff, 0.52, 0.46, 0.14, -7.8
+        );
+      }
+    }
+    sp.waterTimer -= dt;
+    if (sp.waterTimer <= 0) {
+      sp.waterTimer = 1.5;
+      const d = sp.def;
+      for (let r = d.minR; r <= d.maxR; r++) {
+        for (let c = d.minC; c <= d.maxC; c++) {
+          const p = plots[r * GRID_COLS + c];
+          if (p.tilled && p.moisture < 0.95) {
+            p.moisture = Math.min(1.0, p.moisture + 0.48);
+            syncPlotVisual(p, false);
+          }
+        }
+      }
+    }
+  }
+
+  // Crop Growth, Moisture Drain, Spring Pop & Wind Sway
+  const growMult = GROWTH_MULTS[state.upgrades.soil];
+  const drainRate = MOISTURE_DRAIN[state.upgrades.soil];
+  for (let i = 0; i < plots.length; i++) {
+    const p = plots[i];
+    let dirty = false;
+
+    if (p.tilled && p.moisture > 0) {
+      const prevM = p.moisture;
+      p.moisture = Math.max(0, p.moisture - drainRate * (p.crop ? 1.0 : 0.45) * dt);
+      if (Math.abs(prevM - p.moisture) > 0.002 && ((prevM > 0.08 && p.moisture <= 0.08) || Math.floor(prevM * 14) !== Math.floor(p.moisture * 14))) {
+        dirty = true;
+      }
+    }
+
+    if (p.crop && p.progress < 1) {
+      const def = CROPS[p.crop];
+      const waterRate = p.moisture > 0.08 ? 1.0 : 0.16;
+      const prevStage = p.stage;
+      p.progress = Math.min(1, p.progress + (dt / def.growTime) * growMult * waterRate);
+      const newStage = p.progress >= 1 ? 3 : p.progress >= 0.62 ? 2 : p.progress >= 0.25 ? 1 : 0;
+      if (newStage !== prevStage) {
+        syncPlotVisual(p, true);
+        if (newStage === 3) {
+          burstParticles(p.x, 0.7, p.z, 0xffe46b, 6, 1.6, 2.8, 0.65);
+        }
+        dirty = false;
+      }
+    }
+    if (dirty) syncPlotVisual(p, false);
+
+    // Elastic pop bounce
+    if (Math.abs(p.pop - 1) > 0.002 || Math.abs(p.popVel) > 0.01) {
+      const force = (1 - p.pop) * 95;
+      p.popVel = (p.popVel + force * dt) * Math.exp(-9.5 * dt);
+      p.pop = Math.max(0.25, p.pop + p.popVel * dt);
+      p.cropHolder.scale.set(1 + (1 - p.pop) * 0.25, p.pop, 1 + (1 - p.pop) * 0.25);
+    }
+
+    // Gentle traveling wind wave across crops
+    if (p.crop && p.stage >= 1) {
+      const amp = p.crop === 'pumpkin' ? 0.015 : (p.stage === 3 ? 0.068 : 0.045);
+      p.cropHolder.rotation.z = Math.sin(elapsed * 2.1 + p.swayPhase) * amp;
+      p.cropHolder.rotation.x = Math.cos(elapsed * 1.65 + p.swayPhase * 0.7) * amp * 0.55;
+    } else {
+      p.cropHolder.rotation.set(0, 0, 0);
+    }
+
+    // Floating status markers
+    if (p.dropInd.visible) {
+      const baseH = p.crop === 'corn' && p.stage >= 2 ? 1.45 : 0.95;
+      p.dropInd.position.set(0, baseH + Math.sin(elapsed * 4.2 + p.idx) * 0.12, 0);
+      p.dropInd.rotation.y = elapsed * 1.8;
+    }
+    if (p.readyInd.visible) {
+      const baseH = p.crop === 'corn' ? 1.92 : p.crop === 'wheat' ? 1.48 : 1.05;
+      p.readyInd.position.set(0, baseH + Math.sin(elapsed * 4.8 + p.idx * 0.6) * 0.13, 0);
+      p.readyInd.rotation.y = elapsed * 2.6;
+    }
+  }
+
+  // Tractor movement & world interaction
+  updateTractor(dt, elapsed);
+
+  // Pooled 3D Particles
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const p = particles[i];
+    if (!p.active) continue;
+    p.life += dt;
+    if (p.life >= p.maxLife) {
+      p.active = false;
+      p.mesh.visible = false;
+      continue;
+    }
+    const k = p.life / p.maxLife;
+    p.vy += p.grav * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.z += p.vz * dt;
+    p.mesh.rotation.x += dt * 4;
+    p.mesh.rotation.y += dt * 3;
+    const sc = lerp(p.s0, p.s1, k);
+    p.mesh.scale.setScalar(sc);
+    p.mat.opacity = 1.0 - smoothstep(0.55, 1.0, k);
+  }
+
+  // Smooth OrbitControls damping
+  controls.update();
+
+  // Render scene
+  renderer.render(scene, camera);
+
+  // Hover ring & tooltip card
+  updateHoverUI(elapsed);
+
+  // Smooth coin counter rollup
+  if (state.displayCoins !== state.coins) {
+    const step = (state.coins - state.displayCoins) * clamp(dt * 12, 0.15, 1);
+    state.displayCoins = Math.abs(state.coins - state.displayCoins) < 0.6 ? state.coins : state.displayCoins + step;
+    document.getElementById('coins-val').textContent = Math.round(state.displayCoins);
+  }
+
+  // Project floating 3D popups onto screen
+  const w = window.innerWidth, h = window.innerHeight;
+  for (let i = floatingPopups.length - 1; i >= 0; i--) {
+    const fp = floatingPopups[i];
+    fp.life += dt;
+    if (fp.life >= fp.maxLife) {
+      fp.el.remove();
+      floatingPopups.splice(i, 1);
+      continue;
+    }
+    const k = fp.life / fp.maxLife;
+    const easeOut = 1 - Math.pow(1 - k, 3);
+    _projVec.set(fp.x, fp.y + easeOut * fp.rise, fp.z).project(camera);
+    if (_projVec.z > 1) {
+      fp.el.style.opacity = '0';
+      continue;
+    }
+    const sx = (_projVec.x * 0.5 + 0.5) * w;
+    const sy = (-_projVec.y * 0.5 + 0.5) * h;
+    const sc = k < 0.18 ? lerp(0.65, 1.16, k / 0.18) : lerp(1.16, 0.96, (k - 0.18) / 0.82);
+    fp.el.style.left = `${sx}px`;
+    fp.el.style.top = `${sy}px`;
+    fp.el.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+    fp.el.style.opacity = (1 - smoothstep(0.62, 1.0, k)).toFixed(3);
+  }
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+updateHUD();
+syncTractorUpgrades();
+updateLighting(state.dayTime, 0);
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

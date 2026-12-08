@@ -1,0 +1,3686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数理图谱 · JSON 驱动 SVG 四阶教学引擎</title>
+<style>
+  :root {
+    --bg: #F3F0E8;
+    --surface: #FFFFFF;
+    --surface-alt: #FAF8F3;
+    --stage-bg: #FCFBF7;
+    --border: #DDD7CA;
+    --border-strong: #C5BCAE;
+    --ink: #16181D;
+    --ink-2: #4A505A;
+    --ink-3: #7B828D;
+
+    --s1: #C43D2B; --s1-soft: #FDF0ED; --s1-line: #EBBDB5;
+    --s2: #B06D10; --s2-soft: #FCF4E6; --s2-line: #E8CFA2;
+    --s3: #1B5A8A; --s3-soft: #ECF4FA; --s3-line: #B3CFE5;
+    --s4: #1D6E50; --s4-soft: #EBF6F1; --s4-line: #AFD7C7;
+
+    --active-stage: var(--s1);
+    --active-soft: var(--s1-soft);
+    --active-line: var(--s1-line);
+
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", "Helvetica Neue", Arial, system-ui, sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+
+    --radius-sm: 4px;
+    --radius: 8px;
+    --shadow-sm: 0 1px 2px rgba(22, 24, 29, 0.05);
+    --shadow: 0 4px 16px rgba(22, 24, 29, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) {
+    background: var(--surface-alt);
+    border-color: var(--border-strong);
+  }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button.primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  button.primary:hover:not(:disabled) {
+    background: #2B303A;
+    border-color: #2B303A;
+  }
+  button.stage-btn {
+    background: var(--active-stage);
+    color: #fff;
+    border-color: var(--active-stage);
+  }
+  button.stage-btn:hover:not(:disabled) { filter: brightness(1.08); }
+  button.active-toggle {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  button.ghost {
+    background: transparent;
+    border-color: transparent;
+  }
+  button.ghost:hover:not(:disabled) {
+    background: rgba(22, 24, 29, 0.06);
+    border-color: transparent;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .brand-title span.tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.01em;
+  }
+
+  .lesson-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .lesson-pill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    gap: 6px;
+  }
+  .lesson-pill .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.65;
+  }
+  .lesson-pill.active {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+  .lesson-pill.active .num { color: var(--active-stage); opacity: 1; }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 16px 20px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 16px;
+    align-items: start;
+  }
+  .workspace.theater {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1160px;
+  }
+  .workspace.theater .inspector { display: none; }
+
+  /* Left Stage Column */
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .lesson-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+  .lesson-banner h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .lesson-meta .badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 3px;
+  }
+
+  /* 4-Stage Stepper */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stage-tab {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+  }
+  .stage-tab[data-stage="1"] { --sc: var(--s1); --ss: var(--s1-soft); }
+  .stage-tab[data-stage="2"] { --sc: var(--s2); --ss: var(--s2-soft); }
+  .stage-tab[data-stage="3"] { --sc: var(--s3); --ss: var(--s3-soft); }
+  .stage-tab[data-stage="4"] { --sc: var(--s4); --ss: var(--s4-soft); }
+  .stage-tab:hover { border-top-color: var(--sc); background: var(--surface-alt); }
+  .stage-tab.visited { border-top-color: var(--sc); }
+  .stage-tab.active {
+    border-color: var(--sc);
+    border-top-width: 3px;
+    background: var(--ss);
+    box-shadow: var(--shadow-sm);
+  }
+  .stage-tab .st-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .stage-tab.active .st-head,
+  .stage-tab.visited .st-head { color: var(--sc); }
+  .stage-tab .st-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .stage-dots {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+  .stage-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .stage-dot.done { background: var(--sc); opacity: 0.5; }
+  .stage-dot.current { background: var(--sc); transform: scale(1.25); }
+
+  /* SVG Stage Card */
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .stage-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .stage-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--active-stage);
+    background: var(--active-soft);
+    border: 1px solid var(--active-line);
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+  .stage-step-title {
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stage-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .coord-readout {
+    min-width: 98px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-btn {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+
+  .svg-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 880 / 500;
+    background: var(--stage-bg);
+    overflow: hidden;
+    user-select: none;
+  }
+  #svg-stage {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .cmd-node { transition: opacity 0.16s ease; }
+  .svg-wrap.dimming .cmd-node { opacity: 0.18 !important; }
+  .svg-wrap.dimming .cmd-node.is-focused {
+    opacity: 1 !important;
+    filter: drop-shadow(0 0 6px rgba(27, 90, 138, 0.55));
+  }
+
+  /* Scrubber & Transport */
+  .transport {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 10px 14px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .time-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    min-width: 40px;
+  }
+  .time-label.right { text-align: right; }
+  .scrubber {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .scrubber-track {
+    width: 100%;
+    height: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  .scrubber-draw {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--active-line);
+    width: 0%;
+  }
+  .scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--active-stage);
+    width: 0%;
+  }
+  .scrubber-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--active-stage);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    pointer-events: none;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .controls-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .step-counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    padding: 0 6px;
+  }
+  .speed-select {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 5px 6px;
+    cursor: pointer;
+  }
+
+  /* Narration Card */
+  .narration-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--active-stage);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .narration-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .insight-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--active-stage);
+    background: var(--active-soft);
+    border: 1px solid var(--active-line);
+    padding: 2px 9px;
+    border-radius: 99px;
+  }
+  .formula-badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+  .narration-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .cmd-strip-wrap {
+    border-top: 1px dashed var(--border);
+    padding-top: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cmd-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .cmd-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 66px;
+    overflow-y: auto;
+  }
+  .cmd-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cmd-chip .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .cmd-chip.drawn .dot { background: var(--active-stage); }
+  .cmd-chip:hover {
+    border-color: var(--active-stage);
+    background: var(--active-soft);
+    color: var(--ink);
+  }
+
+  /* Right Column Inspector */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 88px);
+    min-height: 580px;
+    max-height: 860px;
+    position: sticky;
+    top: 72px;
+    overflow: hidden;
+  }
+
+  .inspector-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+  }
+  .itab {
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    padding: 11px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .itab:hover { color: var(--ink); background: rgba(22,24,29,0.025); }
+  .itab.active {
+    color: var(--ink);
+    background: var(--surface);
+    border-bottom-color: var(--active-stage);
+  }
+
+  .tab-pane {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tab-pane.active { display: flex; }
+
+  .editor-toolbar {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+
+  .insert-bar {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .insert-label {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    margin-right: 2px;
+    flex-shrink: 0;
+  }
+  .insert-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+  .insert-chip:hover {
+    border-color: var(--active-stage);
+    color: var(--active-stage);
+  }
+
+  .code-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    position: relative;
+    background: #1B1E24;
+    color: #E7EAF0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .line-gutter {
+    width: 42px;
+    padding: 10px 6px 10px 0;
+    text-align: right;
+    color: #636B78;
+    background: #15181D;
+    border-right: 1px solid #2A2F38;
+    user-select: none;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    white-space: pre;
+  }
+  #json-editor {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 10px 12px;
+    background: transparent;
+    color: #E7EAF0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    tab-size: 2;
+    white-space: pre;
+    overflow: auto;
+  }
+
+  .status-bar {
+    padding: 7px 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-alt);
+  }
+  .status-bar.ok { color: var(--s4); background: var(--s4-soft); }
+  .status-bar.warn { color: var(--s2); background: var(--s2-soft); }
+  .status-bar.err { color: var(--s1); background: var(--s1-soft); }
+  .status-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .editor-footer {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Reference Tab & Prompt Tab */
+  .scroll-pane {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ref-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+    background: var(--surface-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ref-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ref-type {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--s3);
+  }
+  .ref-desc { font-size: 12px; color: var(--ink-2); }
+  .ref-props {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 7px;
+    word-break: break-word;
+    line-height: 1.5;
+  }
+
+  .field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .text-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 12.5px;
+    background: var(--surface);
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--active-stage);
+  }
+  .prompt-box {
+    width: 100%;
+    min-height: 250px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    background: var(--surface-alt);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink);
+    resize: vertical;
+  }
+  .import-box {
+    width: 100%;
+    min-height: 112px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #1B1E24;
+    color: #E7EAF0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .callout-box {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    background: var(--s3-soft);
+    border: 1px solid var(--s3-line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    line-height: 1.55;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Shortcut Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 24, 29, 0.42);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 400px;
+    padding: 18px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.18);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 15px; }
+  .kbd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--bg);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* Responsive */
+  @media (max-width: 1140px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .inspector {
+      position: static;
+      height: 560px;
+      max-height: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .topbar { padding: 6px 12px; }
+    .workspace { padding: 12px; }
+    .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lesson-banner h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="5" fill="#FCFBF7" stroke="#16181D" stroke-width="1.8"/>
+        <path d="M6 22 C10 10, 16 10, 20 18 C22 22, 25 14, 26 10" stroke="#1B5A8A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="8" cy="20" r="2.2" fill="#C43D2B"/>
+        <circle cx="26" cy="10" r="2.2" fill="#1D6E50"/>
+        <line x1="6" y1="25" x2="26" y2="25" stroke="#DDD7CA" stroke-width="1.2"/>
+      </svg>
+      <div>
+        <div class="brand-title">数理图谱 <span class="tag">SVG STUDIO</span></div>
+        <div class="brand-sub">JSON 驱动 · 四阶启发式教学引擎</div>
+      </div>
+    </div>
+
+    <nav class="lesson-switcher" id="lesson-switcher" aria-label="预置课程切换"></nav>
+
+    <div class="top-actions">
+      <button id="btn-theater" title="收起/展开右侧编辑器">演示模式</button>
+      <button id="btn-export-svg" title="导出当前 SVG 矢量图">导出 SVG</button>
+      <button id="btn-export-json" title="导出当前课程 JSON">导出 JSON</button>
+      <button id="btn-help" class="ghost" title="快捷键说明" aria-label="快捷键">?</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- Left Column: Interactive SVG Stage -->
+    <section class="stage-col">
+      <div class="lesson-banner">
+        <h1 id="lesson-title"></h1>
+        <div class="lesson-meta">
+          <span class="badge" id="lesson-tag"></span>
+          <span id="lesson-subtitle"></span>
+        </div>
+      </div>
+
+      <div class="stepper" id="stepper" role="tablist" aria-label="四阶教学进度"></div>
+
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-header-left">
+            <span class="stage-pill" id="stage-pill"></span>
+            <span class="stage-step-title" id="step-title"></span>
+          </div>
+          <div class="stage-header-right">
+            <span id="cmd-progress">0 / 0 指令</span>
+            <span class="coord-readout" id="coord-readout">880 × 500</span>
+            <button class="mini-btn" id="btn-ruler" title="显示/隐藏坐标标尺辅助线">标尺</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap" id="svg-wrap">
+          <svg id="svg-stage" viewBox="0 0 880 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="动态教学 SVG 舞台">
+            <defs id="svg-defs">
+              <pattern id="hatch-slate" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#9AA1AC" stroke-width="1.4" stroke-opacity="0.45"/>
+              </pattern>
+              <pattern id="hatch-red" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#C43D2B" stroke-width="1.3" stroke-opacity="0.32"/>
+              </pattern>
+              <pattern id="hatch-amber" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#B06D10" stroke-width="1.3" stroke-opacity="0.28"/>
+              </pattern>
+              <pattern id="hatch-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#1B5A8A" stroke-width="1.2" stroke-opacity="0.22"/>
+              </pattern>
+              <filter id="soft-shadow" x="-12%" y="-12%" width="124%" height="128%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#16181D" flood-opacity="0.09"/>
+              </filter>
+            </defs>
+            <rect id="stage-paper" x="0" y="0" width="880" height="500" fill="#FCFBF7"/>
+            <g id="stage-world"></g>
+            <g id="stage-ruler" style="display:none;pointer-events:none;"></g>
+            <g id="stage-paths-cache" style="display:none;" aria-hidden="true"></g>
+          </svg>
+        </div>
+
+        <div class="transport">
+          <div class="scrubber-row">
+            <span class="time-label" id="time-elapsed">0.0s</span>
+            <div class="scrubber" id="scrubber" title="拖动查看当前步骤绘图进度">
+              <div class="scrubber-track">
+                <div class="scrubber-draw" id="scrubber-draw"></div>
+                <div class="scrubber-fill" id="scrubber-fill"></div>
+              </div>
+              <div class="scrubber-thumb" id="scrubber-thumb"></div>
+            </div>
+            <span class="time-label right" id="time-total">8.0s</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="controls-group">
+              <button id="btn-prev" title="上一步 (←)">← 上一步</button>
+              <button id="btn-play" class="stage-btn" title="播放 / 暂停 (Space)">▶ 播放</button>
+              <button id="btn-next" title="下一步 (→)">下一步 →</button>
+              <span class="step-counter" id="step-counter">01 / 04</span>
+            </div>
+            <div class="controls-group">
+              <button id="btn-replay" title="重播本步绘图动画 (R)">↻ 重播本步</button>
+              <button id="btn-restart" title="回到第 1 步">重置</button>
+              <select class="speed-select" id="speed-select" aria-label="播放倍速">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2.0×</option>
+              </select>
+              <button id="btn-tts" title="离线浏览器中文语音朗读">朗读: 关</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="narration-card">
+        <div class="narration-top">
+          <span class="insight-pill" id="key-insight"></span>
+          <span class="formula-badge" id="formula-badge"></span>
+        </div>
+        <p class="narration-text" id="narration-text"></p>
+        <div class="cmd-strip-wrap">
+          <div class="cmd-strip-head">
+            <span>当前步骤 SVG 指令流（悬停高亮对应图元）</span>
+            <span id="clear-mode-label"></span>
+          </div>
+          <div class="cmd-strip" id="cmd-strip"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Column: Live JSON Editor & Prompt Studio -->
+    <aside class="inspector" aria-label="JSON 编辑器与提示词工作室">
+      <div class="inspector-tabs" role="tablist">
+        <button class="itab active" data-tab="editor" role="tab">JSON 编辑器</button>
+        <button class="itab" data-tab="reference" role="tab">10 类指令集</button>
+        <button class="itab" data-tab="prompt" role="tab">Claude 提示词</button>
+      </div>
+
+      <!-- Tab 1: JSON Editor -->
+      <div class="tab-pane active" id="pane-editor">
+        <div class="editor-toolbar">
+          <div class="seg-group">
+            <button class="seg-btn active" id="scope-step">当前步骤</button>
+            <button class="seg-btn" id="scope-lesson">完整课程</button>
+          </div>
+          <div class="controls-group">
+            <button class="mini-btn" id="btn-format">格式化</button>
+            <button class="mini-btn" id="btn-copy-json">复制</button>
+            <button class="mini-btn" id="btn-reset-json">恢复默认</button>
+          </div>
+        </div>
+
+        <div class="insert-bar" id="insert-bar">
+          <span class="insert-label">+ 插入:</span>
+        </div>
+
+        <div class="code-wrap">
+          <div class="line-gutter" id="line-gutter" aria-hidden="true">1</div>
+          <textarea id="json-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="JSON 课程编辑器"></textarea>
+        </div>
+
+        <div class="status-bar ok" id="editor-status">
+          <span class="status-msg" id="status-msg">✓ Schema 校验通过</span>
+          <span style="font-family:var(--font-mono);font-size:10.5px;opacity:0.75;">⌘/Ctrl+Enter</span>
+        </div>
+
+        <div class="editor-footer">
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-live" checked>
+            实时渲染
+          </label>
+          <div class="controls-group">
+            <button id="btn-strip-fence" class="mini-btn" style="display:none;">清除 ``` 标记</button>
+            <button id="btn-apply" class="primary">应用并重播</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Command Reference -->
+      <div class="tab-pane" id="pane-reference">
+        <div class="scroll-pane" id="ref-list"></div>
+      </div>
+
+      <!-- Tab 3: Claude System Prompt Generator & Importer -->
+      <div class="tab-pane" id="pane-prompt">
+        <div class="scroll-pane">
+          <div class="callout-box">
+            将<strong>四阶教学结构（误解 → 证据 → 图解 → 结论）</strong>与严格 SVG JSON 协议写进提示词，让 Claude 按固定格式生成可直接播放的离线互动课程。
+          </div>
+
+          <div class="field-label">
+            <span>目标教学主题</span>
+            <span style="font-weight:400;color:var(--ink-3);">自动注入下方提示词</span>
+          </div>
+          <input class="text-input" id="prompt-topic" value="为什么一天会有两次潮汐？" placeholder="例如：贝叶斯定理 / 量子隧穿 / 多普勒效应">
+
+          <div class="field-label">
+            <span>完整 Claude 提示词（含 JSON Schema）</span>
+            <button class="mini-btn primary" id="btn-copy-prompt">复制提示词</button>
+          </div>
+          <textarea class="prompt-box" id="prompt-output" readonly></textarea>
+
+          <div class="field-label" style="margin-top:4px;">
+            <span>粘贴 Claude 返回的 JSON（自动去除 ```json 围栏）</span>
+          </div>
+          <textarea class="import-box" id="import-input" placeholder='在此粘贴 Claude 返回的完整课程 JSON...'></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button id="btn-import-clear">清空</button>
+            <button id="btn-import-load" class="primary">解析并载入舞台</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal">
+      <h3 id="help-title">键盘快捷键</h3>
+      <div class="kbd-row"><span>播放 / 暂停（自动推进步骤）</span><kbd>Space</kbd></div>
+      <div class="kbd-row"><span>上一步 / 下一步</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+      <div class="kbd-row"><span>重播当前步骤动画</span><kbd>R</kbd></div>
+      <div class="kbd-row"><span>编辑器内立即应用并重播</span><kbd>⌘/Ctrl + Enter</kbd></div>
+      <div class="kbd-row"><span>编辑器内插入两个空格</span><kbd>Tab</kbd></div>
+      <div style="margin-top:14px;text-align:right;">
+        <button id="btn-help-close" class="primary">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const STAGE_W = 880;
+  const STAGE_H = 500;
+
+  const STAGES = [
+    { id: 1, key: 'misconception', short: '1. 抛出现实误解', badge: 'STAGE 01 · 误解', color: '#C43D2B', soft: '#FDF0ED', line: '#EBBDB5' },
+    { id: 2, key: 'evidence',      short: '2. 给出直观证据', badge: 'STAGE 02 · 证据', color: '#B06D10', soft: '#FCF4E6', line: '#E8CFA2' },
+    { id: 3, key: 'diagram',       short: '3. 动态 SVG 绘图指令', badge: 'STAGE 03 · 图解', color: '#1B5A8A', soft: '#ECF4FA', line: '#B3CFE5' },
+    { id: 4, key: 'conclusion',    short: '4. 总结核心结论', badge: 'STAGE 04 · 结论', color: '#1D6E50', soft: '#EBF6F1', line: '#AFD7C7' }
+  ];
+
+  const VALID_TYPES = ['grid', 'line', 'rect', 'circle', 'arrow', 'wave', 'text', 'highlight', 'path', 'animate'];
+
+  const CMD_SPECS = [
+    {
+      type: 'grid',
+      desc: '坐标网格与刻度辅助线',
+      props: 'x, y, width, height, step, majorEvery?, stroke?, majorStroke?, opacity?, labels?',
+      sample: { type: 'grid', x: 60, y: 60, width: 760, height: 360, step: 40, majorEvery: 2, opacity: 0.6, delay: 0, duration: 0.35 }
+    },
+    {
+      type: 'line',
+      desc: '直线段（支持虚线与逐笔绘制）',
+      props: 'id?, x1, y1, x2, y2, stroke?, strokeWidth?, dash?, opacity?, delay?, duration?',
+      sample: { type: 'line', x1: 120, y1: 250, x2: 760, y2: 250, stroke: '#16181D', strokeWidth: 2, dash: '6 4', delay: 0.2, duration: 0.45 }
+    },
+    {
+      type: 'rect',
+      desc: '矩形、圆角卡片、柱状条与斜线填充',
+      props: 'id?, x, y, width, height, rx?, fill?, stroke?, strokeWidth?, dash?, hatch?, opacity?, shadow?, delay?, duration?',
+      sample: { type: 'rect', x: 340, y: 190, width: 200, height: 96, rx: 6, fill: '#ECF4FA', stroke: '#1B5A8A', strokeWidth: 1.8, delay: 0.2, duration: 0.4 }
+    },
+    {
+      type: 'circle',
+      desc: '圆、粒子点与节点标记',
+      props: 'id?, cx, cy, r, fill?, stroke?, strokeWidth?, dash?, opacity?, delay?, duration?',
+      sample: { type: 'circle', id: 'demo-dot', cx: 440, cy: 250, r: 16, fill: '#1B5A8A', stroke: '#FFFFFF', strokeWidth: 2, delay: 0.2, duration: 0.35 }
+    },
+    {
+      type: 'arrow',
+      desc: '直线或二次贝塞尔曲线矢量箭头',
+      props: 'id?, x1, y1, x2, y2, cx?, cy?, stroke?, strokeWidth?, dash?, headSize?, doubleHead?, label?, labelDx?, labelDy?, delay?, duration?',
+      sample: { type: 'arrow', x1: 260, y1: 300, x2: 440, y2: 180, cx: 340, cy: 195, stroke: '#1D6E50', strokeWidth: 2.6, headSize: 9, label: '受力方向', labelDy: -10, delay: 0.2, duration: 0.55 }
+    },
+    {
+      type: 'wave',
+      desc: '程序化数学波形（正弦 / 方波 / 傅里叶谐波 / 锯齿）',
+      props: 'id?, x, y, width, amplitude, frequency?, phase?, mode("sine"|"square"|"fourier"|"sawtooth"), harmonics?, samples?, stroke?, strokeWidth?, dash?, opacity?, delay?, duration?',
+      sample: { type: 'wave', x: 120, y: 250, width: 640, amplitude: 70, frequency: 2, mode: 'fourier', harmonics: [1, 3, 5], stroke: '#1B5A8A', strokeWidth: 2.8, delay: 0.2, duration: 0.8 }
+    },
+    {
+      type: 'text',
+      desc: '多行中英文排版与可选自适应背景胶囊',
+      props: 'id?, x, y, content, size?, weight?, color?, align("start"|"middle"|"end")?, font("sans"|"serif"|"mono")?, bg?, bgStroke?, bgPad?, lineHeight?, delay?, duration?',
+      sample: { type: 'text', x: 440, y: 120, content: '新增标注文本', size: 14, weight: 600, color: '#16181D', align: 'middle', bg: '#FFFFFF', bgStroke: '#DDD7CA', bgPad: 6, delay: 0.2, duration: 0.3 }
+    },
+    {
+      type: 'highlight',
+      desc: '重点高亮区域（支持呼吸脉冲强调）',
+      props: 'id?, shape("rect"|"circle"|"ellipse"|"ring"), x?, y?, width?, height?, cx?, cy?, r?, rx?, ry?, color?, fillOpacity?, dash?, pulse?, label?, delay?, duration?',
+      sample: { type: 'highlight', shape: 'circle', cx: 440, cy: 250, r: 34, color: '#C43D2B', fillOpacity: 0.14, pulse: true, label: '关键区域', delay: 0.2, duration: 0.4 }
+    },
+    {
+      type: 'path',
+      desc: '任意 SVG 矢量路径（翼型、流线、包络线、图标）',
+      props: 'id?, d, fill?, stroke?, strokeWidth?, dash?, opacity?, shadow?, delay?, duration?',
+      sample: { type: 'path', d: 'M 260 280 Q 440 160 620 280', fill: 'none', stroke: '#B06D10', strokeWidth: 2.8, delay: 0.2, duration: 0.65 }
+    },
+    {
+      type: 'animate',
+      desc: '持续动态效果：路径运动 / 变换 / 属性插值',
+      props: 'target(id), motionPath?, rotate("auto")?, transform("rotate"|"translate"|"scale")?, attr?, from?, to?, values?, pivotX?, pivotY?, dur, begin?, repeat?, yoyo?, easing?',
+      sample: { type: 'animate', target: 'demo-dot', attr: 'r', from: 12, to: 20, dur: 1.6, yoyo: true, repeat: 'indefinite', easing: 'ease-in-out' }
+    }
+  ];
+
+  /* =========================================================================
+     3 Preloaded Chinese STEM Lessons (ViewBox 880 × 500)
+     ========================================================================= */
+  const LESSONS = [
+    {
+      id: 'bernoulli-wing',
+      shortTitle: '伯努利原理',
+      title: '伯努利原理与机翼升力',
+      subtitle: '流体力学 · 戳破“等时谬误”',
+      tag: '物理 / 流体',
+      viewBox: { width: 880, height: 500 },
+      steps: [
+        {
+          stage: 1,
+          stageType: 'misconception',
+          stageLabel: '抛出现实误解',
+          title: '等时谬误：上下气流必须在后缘同时汇合？',
+          narration: '许多传统科普解释升力时说：机翼上表面弧长更长、下表面更短，被劈开的相邻空气分子“为了在后缘重新牵手”，上方气流只好跑得更快，从而静压更低。听起来十分顺耳——但空气分子彼此之间并没有任何约定必须同时重逢。',
+          keyInsight: '常见误区：等时假设（Equal Transit Time Fallacy）',
+          formula: '错误推导: s上 > s下 且 t上 = t下 ⇒ v上 > v下',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'grid', x: 44, y: 46, width: 792, height: 356, step: 40, majorEvery: 2, opacity: 0.55, delay: 0, duration: 0.3 },
+            { type: 'text', x: 64, y: 74, content: '传统错误模型 · 等时假设', size: 12, weight: 700, color: '#C43D2B', bg: '#FDF0ED', bgStroke: '#EBBDB5', bgPad: 6, delay: 0.1, duration: 0.3 },
+            { type: 'line', x1: 120, y1: 136, x2: 120, y2: 368, stroke: '#9AA1AC', strokeWidth: 1.2, dash: '5 5', delay: 0.18, duration: 0.35 },
+            { type: 'text', x: 120, y: 122, content: 't = 0 同时出发', size: 11.5, color: '#5A6068', align: 'middle', font: 'mono', delay: 0.25, duration: 0.25 },
+            { type: 'path', id: 'myth-up', d: 'M 120 242 C 190 242, 225 204, 275 182 C 350 150, 468 158, 558 198 C 608 220, 640 240, 668 248 L 768 248', fill: 'none', stroke: '#C43D2B', strokeWidth: 2, dash: '7 5', opacity: 0.85, delay: 0.32, duration: 0.55 },
+            { type: 'path', id: 'myth-lo', d: 'M 120 278 C 190 278, 232 288, 285 292 C 385 300, 505 296, 588 282 C 626 276, 648 270, 668 266 L 768 266', fill: 'none', stroke: '#4A505A', strokeWidth: 2, dash: '7 5', opacity: 0.8, delay: 0.42, duration: 0.55 },
+            { type: 'path', id: 'wing-s1', d: 'M 240 260 C 254 190, 368 172, 496 208 C 568 228, 616 247, 644 257 C 574 268, 464 275, 344 273 C 280 272, 246 270, 240 260 Z', fill: '#E8E3D8', stroke: '#16181D', strokeWidth: 2.4, shadow: true, delay: 0.5, duration: 0.7 },
+            { type: 'text', x: 410, y: 244, content: '机翼剖面', size: 12.5, weight: 600, color: '#4A505A', align: 'middle', delay: 0.9, duration: 0.25 },
+            { type: 'arrow', x1: 396, y1: 118, x2: 396, y2: 158, stroke: '#C43D2B', strokeWidth: 1.8, headSize: 7, delay: 0.95, duration: 0.35 },
+            { type: 'text', x: 396, y: 106, content: '上表面弧长 s上 更长', size: 12.5, weight: 600, color: '#C43D2B', align: 'middle', bg: '#FFFFFF', bgStroke: '#EBBDB5', bgPad: 5, delay: 0.98, duration: 0.3 },
+            { type: 'arrow', x1: 424, y1: 342, x2: 424, y2: 302, stroke: '#4A505A', strokeWidth: 1.8, headSize: 7, delay: 1.05, duration: 0.35 },
+            { type: 'text', x: 424, y: 360, content: '下表面弧长 s下 较短', size: 12.5, weight: 600, color: '#4A505A', align: 'middle', bg: '#FFFFFF', bgStroke: '#DDD7CA', bgPad: 5, delay: 1.08, duration: 0.3 },
+            { type: 'highlight', shape: 'circle', cx: 668, cy: 257, r: 30, color: '#C43D2B', fillOpacity: 0.14, dash: '5 4', pulse: true, delay: 1.25, duration: 0.45 },
+            { type: 'line', x1: 668, y1: 186, x2: 668, y2: 226, stroke: '#C43D2B', strokeWidth: 1.5, dash: '3 3', delay: 1.35, duration: 0.25 },
+            { type: 'text', x: 668, y: 164, content: '？强行约定同时汇合\nt上 = t下（缺乏物理依据）', size: 11.5, weight: 600, color: '#C43D2B', align: 'middle', bg: '#FDF0ED', bgStroke: '#C43D2B', bgPad: 6, delay: 1.4, duration: 0.35 },
+            { type: 'circle', id: 'p-myth-up', cx: 0, cy: 0, r: 7, fill: '#C43D2B', stroke: '#FFFFFF', strokeWidth: 2, delay: 0.85, duration: 0.2 },
+            { type: 'circle', id: 'p-myth-lo', cx: 0, cy: 0, r: 7, fill: '#16181D', stroke: '#FFFFFF', strokeWidth: 2, delay: 0.85, duration: 0.2 },
+            { type: 'animate', target: 'p-myth-up', motionPath: 'M 120 242 C 190 242, 225 204, 275 182 C 350 150, 468 158, 558 198 C 608 220, 640 240, 668 248 L 768 248', dur: 3.4, repeat: 'indefinite' },
+            { type: 'animate', target: 'p-myth-lo', motionPath: 'M 120 278 C 190 278, 232 288, 285 292 C 385 300, 505 296, 588 282 C 626 276, 648 270, 668 266 L 768 266', dur: 3.4, repeat: 'indefinite' },
+            { type: 'rect', x: 130, y: 422, width: 620, height: 44, rx: 6, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.65, duration: 0.35 },
+            { type: 'text', x: 440, y: 449, content: '反问：如果真靠“上凸下平”才能飞行，纸飞机和倒飞的特技飞机为何不会坠落？', size: 13, weight: 600, color: '#9E2B1C', align: 'middle', delay: 1.75, duration: 0.3 }
+          ]
+        },
+        {
+          stage: 2,
+          stageType: 'evidence',
+          stageLabel: '给出直观证据',
+          title: '风洞脉冲烟线：上方气流其实远远先到达',
+          narration: '在真实风洞中向机翼前方等间隔释放竖直脉冲烟带。高速摄影清晰显示：上方烟团不仅没有“等”下方烟团，反而在后缘处大幅超前！同时，一块上下完全对称的倾斜平板也能产生显著升力，直接否定了等时假设。',
+          keyInsight: '风洞实测：t上 ≪ t下，等时假设低估了近 80% 升力',
+          formula: '实测结果: v上 ≫ (s上 / s下) · v下',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 46, y: 50, width: 558, height: 274, rx: 6, fill: '#FAF8F3', stroke: '#C5BCAE', strokeWidth: 1.5, delay: 0, duration: 0.3 },
+            { type: 'grid', x: 46, y: 50, width: 558, height: 274, step: 36, opacity: 0.4, delay: 0.08, duration: 0.25 },
+            { type: 'text', x: 64, y: 76, content: '风洞脉冲烟线实测（高速摄影示意）', size: 12, weight: 700, color: '#B06D10', bg: '#FCF4E6', bgStroke: '#E8CFA2', bgPad: 5, delay: 0.12, duration: 0.3 },
+            { type: 'line', x1: 112, y1: 106, x2: 112, y2: 292, stroke: '#9AA1AC', strokeWidth: 1.2, dash: '4 4', delay: 0.2, duration: 0.25 },
+            { type: 'text', x: 112, y: 308, content: '脉冲发射线', size: 10.5, color: '#7B828D', align: 'middle', delay: 0.24, duration: 0.2 },
+            { type: 'path', d: 'M 86 184 C 148 180, 192 132, 294 126 C 386 122, 444 156, 504 192 L 584 222', fill: 'none', stroke: '#1B5A8A', strokeWidth: 2, opacity: 0.75, delay: 0.3, duration: 0.5 },
+            { type: 'path', d: 'M 86 218 C 148 222, 206 244, 316 248 C 402 250, 462 246, 518 250 L 584 258', fill: 'none', stroke: '#5A6068', strokeWidth: 2, opacity: 0.7, delay: 0.36, duration: 0.5 },
+            { type: 'path', d: 'M 192 198 C 204 146, 290 138, 386 172 C 432 188, 462 206, 482 216 C 424 220, 326 218, 246 212 C 208 209, 194 205, 192 198 Z', fill: '#E8E3D8', stroke: '#16181D', strokeWidth: 2.2, shadow: true, delay: 0.45, duration: 0.6 },
+            { type: 'highlight', shape: 'rect', x: 374, y: 110, width: 128, height: 158, color: '#B06D10', fillOpacity: 0.1, dash: '4 4', pulse: true, delay: 0.85, duration: 0.4 },
+            { type: 'line', x1: 502, y1: 110, x2: 502, y2: 192, stroke: '#1B5A8A', strokeWidth: 1.5, dash: '3 3', delay: 0.95, duration: 0.25 },
+            { type: 'line', x1: 374, y1: 110, x2: 374, y2: 248, stroke: '#5A6068', strokeWidth: 1.5, dash: '3 3', delay: 0.98, duration: 0.25 },
+            { type: 'circle', cx: 502, cy: 192, r: 6.5, fill: '#1B5A8A', stroke: '#FFFFFF', strokeWidth: 2, delay: 1.02, duration: 0.25 },
+            { type: 'circle', cx: 374, cy: 248, r: 6.5, fill: '#4A505A', stroke: '#FFFFFF', strokeWidth: 2, delay: 1.05, duration: 0.25 },
+            { type: 'arrow', x1: 378, y1: 102, x2: 498, y2: 102, stroke: '#B06D10', strokeWidth: 2.2, headSize: 7, doubleHead: true, label: 'Δx 大幅超前！', labelDy: -10, delay: 1.12, duration: 0.4 },
+            { type: 'circle', id: 'smoke-fast', cx: 0, cy: 0, r: 5.5, fill: '#1B5A8A', delay: 0.7, duration: 0.2 },
+            { type: 'circle', id: 'smoke-slow', cx: 0, cy: 0, r: 5.5, fill: '#5A6068', delay: 0.7, duration: 0.2 },
+            { type: 'animate', target: 'smoke-fast', motionPath: 'M 86 184 C 148 180, 192 132, 294 126 C 386 122, 444 156, 504 192 L 584 222', dur: 2.0, repeat: 'indefinite' },
+            { type: 'animate', target: 'smoke-slow', motionPath: 'M 86 218 C 148 222, 206 244, 316 248 C 402 250, 462 246, 518 250 L 584 258', dur: 3.5, repeat: 'indefinite' },
+
+            { type: 'rect', x: 622, y: 50, width: 212, height: 274, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.5, shadow: true, delay: 0.55, duration: 0.35 },
+            { type: 'text', x: 728, y: 78, content: '反例：对称平板也能飞', size: 12.5, weight: 700, color: '#16181D', align: 'middle', delay: 0.65, duration: 0.25 },
+            { type: 'arrow', x1: 636, y1: 174, x2: 676, y2: 174, stroke: '#1B5A8A', strokeWidth: 1.8, headSize: 6, delay: 0.8, duration: 0.3 },
+            { type: 'arrow', x1: 636, y1: 196, x2: 676, y2: 196, stroke: '#1B5A8A', strokeWidth: 1.8, headSize: 6, delay: 0.85, duration: 0.3 },
+            { type: 'line', x1: 668, y1: 170, x2: 788, y2: 208, stroke: '#16181D', strokeWidth: 7, delay: 0.9, duration: 0.4 },
+            { type: 'line', x1: 668, y1: 208, x2: 788, y2: 208, stroke: '#B06D10', strokeWidth: 1.2, dash: '4 3', delay: 0.98, duration: 0.25 },
+            { type: 'text', x: 716, y: 203, content: '迎角 α', size: 10.5, color: '#B06D10', font: 'mono', delay: 1.05, duration: 0.2 },
+            { type: 'arrow', x1: 774, y1: 210, x2: 816, y2: 234, stroke: '#1B5A8A', strokeWidth: 2, headSize: 6, delay: 1.1, duration: 0.3 },
+            { type: 'arrow', x1: 728, y1: 184, x2: 728, y2: 114, stroke: '#1D6E50', strokeWidth: 3.2, headSize: 9, label: '升力 L', labelDx: 28, labelDy: 2, delay: 1.2, duration: 0.4 },
+            { type: 'text', x: 728, y: 266, content: 's上 = s下（完全对称）\n只要有正迎角 α > 0\n依然产生明显升力', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.55, delay: 1.32, duration: 0.3 },
+
+            { type: 'rect', x: 46, y: 344, width: 788, height: 118, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.5, delay: 1.35, duration: 0.35 },
+            { type: 'text', x: 66, y: 370, content: '定量对比：经典翼型巡航升力（风洞实测 = 100%）', size: 12.5, weight: 700, color: '#16181D', delay: 1.42, duration: 0.25 },
+            { type: 'text', x: 66, y: 404, content: '等时假设预测', size: 12, color: '#C43D2B', weight: 600, delay: 1.48, duration: 0.2 },
+            { type: 'rect', x: 170, y: 389, width: 118, height: 22, rx: 3, fill: '#FDF0ED', stroke: '#C43D2B', strokeWidth: 1.6, delay: 1.52, duration: 0.45 },
+            { type: 'text', x: 298, y: 404, content: '仅约 22%（飞机根本无法离地）', size: 11.5, color: '#C43D2B', font: 'mono', delay: 1.65, duration: 0.25 },
+            { type: 'text', x: 66, y: 440, content: '风洞真实升力', size: 12, color: '#1D6E50', weight: 600, delay: 1.68, duration: 0.2 },
+            { type: 'rect', x: 170, y: 425, width: 536, height: 22, rx: 3, fill: '#1D6E50', stroke: '#1D6E50', strokeWidth: 1.5, delay: 1.72, duration: 0.6 },
+            { type: 'text', x: 716, y: 440, content: '100% 实测值', size: 12, color: '#1D6E50', weight: 700, font: 'mono', delay: 1.9, duration: 0.25 }
+          ]
+        },
+        {
+          stage: 3,
+          stageType: 'diagram',
+          stageLabel: '动态 SVG 绘图指令',
+          title: '流管收窄加速 → 伯努利低压 → 气流下洗',
+          narration: '在空气黏性与库塔条件作用下，机翼的迎角与弯度将上方流管剧烈“挤窄”。由连续性方程，截面积 A 变小迫使流速 v 激增；再由伯努利方程，流速升高伴随静压 p 下降。上下压差托起机翼，同时空气整体被向下偏转（下洗）。',
+          keyInsight: '流线越密 = 流速越快 = 静压越低（连续性 + 伯努利方程）',
+          formula: 'A₁v₁ = A₂v₂   |   p + ½ρv² = 常数',
+          duration: 11,
+          clear: true,
+          commands: [
+            { type: 'grid', x: 42, y: 42, width: 796, height: 344, step: 40, majorEvery: 2, opacity: 0.45, delay: 0, duration: 0.28 },
+            { type: 'highlight', shape: 'ellipse', cx: 392, cy: 172, rx: 148, ry: 44, color: '#1B5A8A', fillOpacity: 0.14, dash: '5 4', pulse: true, delay: 0.2, duration: 0.45 },
+            { type: 'highlight', shape: 'ellipse', cx: 408, cy: 294, rx: 138, ry: 34, color: '#B06D10', fillOpacity: 0.13, dash: '5 4', delay: 0.28, duration: 0.45 },
+
+            { type: 'path', d: 'M 68 118 C 190 116, 276 104, 386 112 C 498 120, 594 156, 754 198', fill: 'none', stroke: '#1B5A8A', strokeWidth: 1.7, opacity: 0.55, delay: 0.35, duration: 0.55 },
+            { type: 'path', id: 'sl-u2', d: 'M 68 160 C 188 158, 266 130, 384 134 C 496 138, 590 176, 754 222', fill: 'none', stroke: '#1B5A8A', strokeWidth: 2, opacity: 0.8, delay: 0.42, duration: 0.55 },
+            { type: 'path', id: 'sl-u1', d: 'M 68 202 C 184 200, 248 158, 376 156 C 492 154, 586 198, 754 248', fill: 'none', stroke: '#1B5A8A', strokeWidth: 2.3, opacity: 0.95, delay: 0.48, duration: 0.55 },
+            { type: 'path', id: 'sl-l1', d: 'M 68 260 C 186 262, 258 286, 396 290 C 512 293, 602 282, 754 300', fill: 'none', stroke: '#B06D10', strokeWidth: 2, opacity: 0.85, delay: 0.54, duration: 0.55 },
+            { type: 'path', d: 'M 68 318 C 192 320, 286 336, 416 338 C 536 340, 622 332, 754 344', fill: 'none', stroke: '#B06D10', strokeWidth: 1.6, opacity: 0.55, delay: 0.6, duration: 0.55 },
+
+            { type: 'path', d: 'M 244 226 C 258 172, 356 164, 466 198 C 524 216, 560 236, 588 252 C 518 260, 418 262, 314 252 C 266 246, 248 238, 244 226 Z', fill: '#E8E3D8', stroke: '#16181D', strokeWidth: 2.5, shadow: true, delay: 0.68, duration: 0.6 },
+
+            { type: 'arrow', x1: 118, y1: 160, x2: 118, y2: 202, stroke: '#1B5A8A', strokeWidth: 2, headSize: 5, doubleHead: true, label: 'A₁', labelDx: -16, labelDy: 4, delay: 0.95, duration: 0.3 },
+            { type: 'arrow', x1: 318, y1: 136, x2: 318, y2: 162, stroke: '#1B5A8A', strokeWidth: 2, headSize: 5, doubleHead: true, label: 'A₂', labelDx: -16, labelDy: 4, delay: 1.05, duration: 0.3 },
+            { type: 'text', x: 256, y: 92, content: '流管挤窄：低压区 p上 ↓（v ↑↑）', size: 12, weight: 700, color: '#1B5A8A', align: 'middle', bg: '#ECF4FA', bgStroke: '#B3CFE5', bgPad: 5, delay: 1.1, duration: 0.3 },
+            { type: 'text', x: 408, y: 366, content: '流管较宽：高压区 p下 ↑（v ↓）', size: 12, weight: 700, color: '#B06D10', align: 'middle', bg: '#FCF4E6', bgStroke: '#E8CFA2', bgPad: 5, delay: 1.15, duration: 0.3 },
+
+            { type: 'arrow', x1: 344, y1: 184, x2: 344, y2: 146, stroke: '#1B5A8A', strokeWidth: 2, headSize: 6, delay: 1.25, duration: 0.3 },
+            { type: 'arrow', x1: 454, y1: 196, x2: 454, y2: 160, stroke: '#1B5A8A', strokeWidth: 2, headSize: 6, delay: 1.32, duration: 0.3 },
+            { type: 'arrow', x1: 356, y1: 288, x2: 356, y2: 260, stroke: '#B06D10', strokeWidth: 2, headSize: 6, delay: 1.38, duration: 0.3 },
+            { type: 'arrow', x1: 446, y1: 290, x2: 446, y2: 262, stroke: '#B06D10', strokeWidth: 2, headSize: 6, delay: 1.44, duration: 0.3 },
+
+            { type: 'arrow', x1: 404, y1: 202, x2: 404, y2: 64, stroke: '#1D6E50', strokeWidth: 4.2, headSize: 11, label: '净升力 L', labelDx: 44, labelDy: -6, delay: 1.55, duration: 0.45 },
+            { type: 'arrow', x1: 684, y1: 242, x2: 786, y2: 286, stroke: '#4A505A', strokeWidth: 2.8, headSize: 8, dash: '6 3', label: '气流下洗 ↓', labelDx: 6, labelDy: -16, delay: 1.65, duration: 0.4 },
+
+            { type: 'circle', id: 'f-fast-1', cx: 0, cy: 0, r: 5, fill: '#1B5A8A', stroke: '#FFFFFF', strokeWidth: 1.5, delay: 0.9, duration: 0.15 },
+            { type: 'circle', id: 'f-fast-2', cx: 0, cy: 0, r: 5, fill: '#1B5A8A', stroke: '#FFFFFF', strokeWidth: 1.5, delay: 0.9, duration: 0.15 },
+            { type: 'circle', id: 'f-slow-1', cx: 0, cy: 0, r: 5, fill: '#B06D10', stroke: '#FFFFFF', strokeWidth: 1.5, delay: 0.9, duration: 0.15 },
+            { type: 'animate', target: 'f-fast-1', motionPath: 'M 68 202 C 184 200, 248 158, 376 156 C 492 154, 586 198, 754 248', dur: 1.75, repeat: 'indefinite' },
+            { type: 'animate', target: 'f-fast-2', motionPath: 'M 68 160 C 188 158, 266 130, 384 134 C 496 138, 590 176, 754 222', dur: 2.0, begin: 0.6, repeat: 'indefinite' },
+            { type: 'animate', target: 'f-slow-1', motionPath: 'M 68 260 C 186 262, 258 286, 396 290 C 512 293, 602 282, 754 300', dur: 3.3, repeat: 'indefinite' },
+
+            { type: 'rect', x: 74, y: 406, width: 206, height: 50, rx: 5, fill: '#ECF4FA', stroke: '#B3CFE5', strokeWidth: 1.4, delay: 1.8, duration: 0.3 },
+            { type: 'text', x: 177, y: 427, content: '1. 流管收窄', size: 11.5, weight: 700, color: '#1B5A8A', align: 'middle', delay: 1.84, duration: 0.2 },
+            { type: 'text', x: 177, y: 445, content: 'A₂ < A₁', size: 12, font: 'mono', color: '#16181D', align: 'middle', delay: 1.86, duration: 0.2 },
+            { type: 'arrow', x1: 286, y1: 431, x2: 332, y2: 431, stroke: '#16181D', strokeWidth: 2, headSize: 7, delay: 1.92, duration: 0.25 },
+            { type: 'rect', x: 337, y: 406, width: 206, height: 50, rx: 5, fill: '#ECF4FA', stroke: '#B3CFE5', strokeWidth: 1.4, delay: 1.98, duration: 0.3 },
+            { type: 'text', x: 440, y: 427, content: '2. 流速激增', size: 11.5, weight: 700, color: '#1B5A8A', align: 'middle', delay: 2.02, duration: 0.2 },
+            { type: 'text', x: 440, y: 445, content: 'v₂ > v₁ (连续性)', size: 12, font: 'mono', color: '#16181D', align: 'middle', delay: 2.04, duration: 0.2 },
+            { type: 'arrow', x1: 549, y1: 431, x2: 595, y2: 431, stroke: '#16181D', strokeWidth: 2, headSize: 7, delay: 2.1, duration: 0.25 },
+            { type: 'rect', x: 600, y: 406, width: 206, height: 50, rx: 5, fill: '#EBF6F1', stroke: '#AFD7C7', strokeWidth: 1.5, delay: 2.16, duration: 0.3 },
+            { type: 'text', x: 703, y: 427, content: '3. 压差产生升力', size: 11.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 2.2, duration: 0.2 },
+            { type: 'text', x: 703, y: 445, content: 'p上 < p下 (伯努利)', size: 12, font: 'mono', color: '#16181D', align: 'middle', delay: 2.22, duration: 0.2 }
+          ]
+        },
+        {
+          stage: 4,
+          stageType: 'conclusion',
+          stageLabel: '总结核心结论',
+          title: '统一视角：压差（微观）与下洗（宏观）一体两面',
+          narration: '升力并不存在“伯努利派”与“牛顿派”之争：伯努利方程从能量守恒与翼面局部压差说明“力如何施加”，牛顿第三定律从动量守恒说明“机翼把空气向下推，空气把机翼向上托”。真正主导升力的是迎角、翼型弯度与流速平方。',
+          keyInsight: '能量守恒（压差积分）≡ 动量守恒（气流下洗反作用力）',
+          formula: 'L = ½ ρ v² S C_L(α)',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 206, y: 44, width: 468, height: 78, rx: 8, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 2, shadow: true, delay: 0.05, duration: 0.4 },
+            { type: 'text', x: 440, y: 78, content: 'L = ½ ρ v² S C_L(α)', size: 22, weight: 700, font: 'mono', color: '#1D6E50', align: 'middle', delay: 0.2, duration: 0.35 },
+            { type: 'text', x: 440, y: 106, content: 'ρ 空气密度  ·  v 相对流速  ·  S 机翼面积  ·  C_L(α) 升力系数', size: 11.5, color: '#4A505A', align: 'middle', delay: 0.3, duration: 0.3 },
+
+            { type: 'arrow', x1: 226, y1: 164, x2: 332, y2: 125, stroke: '#1B5A8A', strokeWidth: 2, headSize: 7, delay: 0.45, duration: 0.35 },
+            { type: 'arrow', x1: 654, y1: 164, x2: 548, y2: 125, stroke: '#1D6E50', strokeWidth: 2, headSize: 7, delay: 0.45, duration: 0.35 },
+
+            { type: 'rect', x: 64, y: 166, width: 320, height: 176, rx: 8, fill: '#FFFFFF', stroke: '#1B5A8A', strokeWidth: 1.8, shadow: true, delay: 0.55, duration: 0.4 },
+            { type: 'rect', x: 64, y: 166, width: 320, height: 34, rx: 8, fill: '#ECF4FA', stroke: '#1B5A8A', strokeWidth: 1.2, delay: 0.6, duration: 0.3 },
+            { type: 'text', x: 224, y: 188, content: '微观局部 · 伯努利视角', size: 13, weight: 700, color: '#1B5A8A', align: 'middle', delay: 0.65, duration: 0.25 },
+            { type: 'path', d: 'M 152 242 C 160 218, 206 216, 256 232 C 274 238, 286 244, 294 246 C 254 250, 198 250, 152 242 Z', fill: '#E8E3D8', stroke: '#16181D', strokeWidth: 1.8, delay: 0.72, duration: 0.35 },
+            { type: 'arrow', x1: 210, y1: 225, x2: 210, y2: 207, stroke: '#1B5A8A', strokeWidth: 1.8, headSize: 5, delay: 0.82, duration: 0.2 },
+            { type: 'arrow', x1: 242, y1: 230, x2: 242, y2: 211, stroke: '#1B5A8A', strokeWidth: 1.8, headSize: 5, delay: 0.86, duration: 0.2 },
+            { type: 'arrow', x1: 224, y1: 264, x2: 224, y2: 250, stroke: '#B06D10', strokeWidth: 1.8, headSize: 5, delay: 0.9, duration: 0.2 },
+            { type: 'text', x: 92, y: 288, content: '· 基于流体能量守恒\n· 上方流管压缩 → v↑ → p↓\n· 对整个翼面压差积分得总升力', size: 12, color: '#4A505A', lineHeight: 1.6, delay: 0.95, duration: 0.3 },
+
+            { type: 'highlight', shape: 'circle', cx: 440, cy: 254, r: 34, color: '#1D6E50', fillOpacity: 0.14, pulse: true, delay: 0.85, duration: 0.4 },
+            { type: 'circle', cx: 440, cy: 254, r: 28, fill: '#FFFFFF', stroke: '#1D6E50', strokeWidth: 2, delay: 0.88, duration: 0.3 },
+            { type: 'text', x: 440, y: 254, content: '≡', size: 22, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.95, duration: 0.2 },
+            { type: 'text', x: 440, y: 270, content: '等价统一', size: 9.5, weight: 600, color: '#1D6E50', align: 'middle', delay: 0.98, duration: 0.2 },
+
+            { type: 'rect', x: 496, y: 166, width: 320, height: 176, rx: 8, fill: '#FFFFFF', stroke: '#1D6E50', strokeWidth: 1.8, shadow: true, delay: 0.65, duration: 0.4 },
+            { type: 'rect', x: 496, y: 166, width: 320, height: 34, rx: 8, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 1.2, delay: 0.7, duration: 0.3 },
+            { type: 'text', x: 656, y: 188, content: '宏观整体 · 牛顿视角', size: 13, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.75, duration: 0.25 },
+            { type: 'line', x1: 604, y1: 230, x2: 690, y2: 248, stroke: '#16181D', strokeWidth: 5, delay: 0.82, duration: 0.3 },
+            { type: 'arrow', x1: 682, y1: 247, x2: 724, y2: 264, stroke: '#4A505A', strokeWidth: 2, headSize: 6, delay: 0.9, duration: 0.25 },
+            { type: 'arrow', x1: 646, y1: 236, x2: 646, y2: 208, stroke: '#1D6E50', strokeWidth: 2.6, headSize: 7, delay: 0.94, duration: 0.25 },
+            { type: 'text', x: 524, y: 288, content: '· 基于动量守恒与第三定律\n· 机翼持续将空气向下偏转\n· 反作用力 F = dp/dt 托举机身', size: 12, color: '#4A505A', lineHeight: 1.6, delay: 1.0, duration: 0.3 },
+
+            { type: 'rect', x: 64, y: 378, width: 232, height: 78, rx: 6, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.2, duration: 0.35 },
+            { type: 'text', x: 180, y: 406, content: '✗ 摒弃等时误解', size: 12.5, weight: 700, color: '#C43D2B', align: 'middle', delay: 1.26, duration: 0.25 },
+            { type: 'text', x: 180, y: 432, content: '上下空气分子无需同时汇合\n上方气流实测远远先到', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.3, duration: 0.25 },
+
+            { type: 'rect', x: 324, y: 378, width: 232, height: 78, rx: 6, fill: '#FCF4E6', stroke: '#E8CFA2', strokeWidth: 1.4, delay: 1.34, duration: 0.35 },
+            { type: 'text', x: 440, y: 406, content: '✓ 核心控制变量', size: 12.5, weight: 700, color: '#B06D10', align: 'middle', delay: 1.4, duration: 0.25 },
+            { type: 'text', x: 440, y: 432, content: '迎角 α 与速度平方 v²\n过大迎角会失速分离', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.44, duration: 0.25 },
+
+            { type: 'rect', x: 584, y: 378, width: 232, height: 78, rx: 6, fill: '#EBF6F1', stroke: '#AFD7C7', strokeWidth: 1.4, delay: 1.48, duration: 0.35 },
+            { type: 'text', x: 700, y: 406, content: '✓ 倒飞与纸飞机', size: 12.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 1.54, duration: 0.25 },
+            { type: 'text', x: 700, y: 432, content: '抬头保持正迎角 α > 0\n照常压缩流管并下洗气流', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.58, duration: 0.25 }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'monty-hall',
+      shortTitle: '蒙提霍尔',
+      title: '蒙提霍尔三门悖论',
+      subtitle: '概率论 · 条件概率与信息更新',
+      tag: '数学 / 概率',
+      viewBox: { width: 880, height: 500 },
+      steps: [
+        {
+          stage: 1,
+          stageType: 'misconception',
+          stageLabel: '抛出现实误解',
+          title: '直觉陷阱：只剩两扇门，中奖率各占 50%？',
+          narration: '三扇门后藏着 1 辆跑车与 2 只山羊。你先选定 1 号门；知情的主持人故意打开藏着山羊的 3 号门，并问：“你要改选 2 号门吗？”绝大多数人的第一反应是：既然只剩两扇门，换与不换应该都是 1/2。',
+          keyInsight: '直觉陷阱：把“知情定向排除”当成了“无信息随机二分”',
+          formula: '错误直觉: P(1号) = P(2号) = 50%',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'text', x: 440, y: 48, content: '游戏规则：1 辆跑车 · 2 只山羊 · 主持人知情且必开山羊门', size: 12.5, color: '#5A6068', align: 'middle', bg: '#FFFFFF', bgStroke: '#DDD7CA', bgPad: 6, delay: 0.05, duration: 0.3 },
+
+            { type: 'highlight', shape: 'rect', x: 126, y: 98, width: 168, height: 240, color: '#1B5A8A', fillOpacity: 0.08, dash: '6 4', pulse: true, delay: 0.2, duration: 0.4 },
+            { type: 'rect', x: 136, y: 108, width: 148, height: 220, rx: 6, fill: '#FFFFFF', stroke: '#1B5A8A', strokeWidth: 2.5, shadow: true, delay: 0.22, duration: 0.4 },
+            { type: 'rect', x: 152, y: 126, width: 116, height: 82, rx: 3, fill: '#ECF4FA', stroke: '#B3CFE5', strokeWidth: 1.2, delay: 0.32, duration: 0.25 },
+            { type: 'rect', x: 152, y: 222, width: 116, height: 86, rx: 3, fill: '#FAF8F3', stroke: '#DDD7CA', strokeWidth: 1.2, delay: 0.35, duration: 0.25 },
+            { type: 'circle', cx: 262, cy: 215, r: 5.5, fill: '#B06D10', delay: 0.38, duration: 0.2 },
+            { type: 'text', x: 210, y: 179, content: '1', size: 36, weight: 700, font: 'serif', color: '#1B5A8A', align: 'middle', delay: 0.4, duration: 0.25 },
+            { type: 'text', x: 210, y: 88, content: '你已选择', size: 11.5, weight: 700, color: '#FFFFFF', align: 'middle', bg: '#1B5A8A', bgPad: 5, delay: 0.45, duration: 0.25 },
+
+            { type: 'rect', x: 366, y: 108, width: 148, height: 220, rx: 6, fill: '#FFFFFF', stroke: '#16181D', strokeWidth: 2, shadow: true, delay: 0.35, duration: 0.4 },
+            { type: 'rect', x: 382, y: 126, width: 116, height: 82, rx: 3, fill: '#FAF8F3', stroke: '#DDD7CA', strokeWidth: 1.2, delay: 0.45, duration: 0.25 },
+            { type: 'rect', x: 382, y: 222, width: 116, height: 86, rx: 3, fill: '#FAF8F3', stroke: '#DDD7CA', strokeWidth: 1.2, delay: 0.48, duration: 0.25 },
+            { type: 'circle', cx: 492, cy: 215, r: 5.5, fill: '#B06D10', delay: 0.5, duration: 0.2 },
+            { type: 'text', x: 440, y: 179, content: '2', size: 36, weight: 700, font: 'serif', color: '#16181D', align: 'middle', delay: 0.52, duration: 0.25 },
+            { type: 'text', x: 440, y: 88, content: '未开启', size: 11.5, weight: 600, color: '#4A505A', align: 'middle', bg: '#F3F0E8', bgStroke: '#DDD7CA', bgPad: 5, delay: 0.56, duration: 0.25 },
+
+            { type: 'rect', x: 596, y: 108, width: 148, height: 220, rx: 6, fill: '#F3F0E8', stroke: '#9AA1AC', strokeWidth: 1.6, dash: '5 4', hatch: 'slate', delay: 0.5, duration: 0.4 },
+            { type: 'text', x: 670, y: 88, content: '主持人故意打开', size: 11.5, weight: 700, color: '#C43D2B', align: 'middle', bg: '#FDF0ED', bgStroke: '#EBBDB5', bgPad: 5, delay: 0.65, duration: 0.25 },
+            { type: 'circle', cx: 670, cy: 196, r: 28, fill: '#FFFFFF', stroke: '#9AA1AC', strokeWidth: 1.6, delay: 0.72, duration: 0.25 },
+            { type: 'text', x: 670, y: 204, content: '羊', size: 22, weight: 700, font: 'serif', color: '#5A6068', align: 'middle', delay: 0.76, duration: 0.2 },
+            { type: 'line', x1: 622, y1: 248, x2: 718, y2: 248, stroke: '#C43D2B', strokeWidth: 1.5, delay: 0.8, duration: 0.25 },
+            { type: 'text', x: 670, y: 274, content: '✗ 已排除 · 山羊', size: 12, weight: 700, color: '#C43D2B', align: 'middle', delay: 0.85, duration: 0.25 },
+
+            { type: 'arrow', x1: 284, y1: 158, x2: 364, y2: 158, cx: 324, cy: 122, stroke: '#C43D2B', strokeWidth: 2.2, headSize: 7, doubleHead: true, label: '换吗？', labelDy: -12, delay: 1.0, duration: 0.45 },
+
+            { type: 'rect', x: 136, y: 358, width: 378, height: 34, rx: 4, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.4, delay: 1.2, duration: 0.35 },
+            { type: 'rect', x: 136, y: 358, width: 189, height: 34, rx: 4, fill: '#FDF0ED', stroke: '#C43D2B', strokeWidth: 1.5, delay: 1.28, duration: 0.35 },
+            { type: 'rect', x: 325, y: 358, width: 189, height: 34, rx: 4, fill: '#FDF0ED', stroke: '#C43D2B', strokeWidth: 1.5, delay: 1.34, duration: 0.35 },
+            { type: 'text', x: 230, y: 380, content: '直觉：50% ？', size: 12.5, weight: 700, color: '#C43D2B', align: 'middle', font: 'mono', delay: 1.42, duration: 0.25 },
+            { type: 'text', x: 419, y: 380, content: '直觉：50% ？', size: 12.5, weight: 700, color: '#C43D2B', align: 'middle', font: 'mono', delay: 1.46, duration: 0.25 },
+            { type: 'text', x: 670, y: 380, content: '0%（已开）', size: 12, color: '#7B828D', align: 'middle', font: 'mono', delay: 1.5, duration: 0.25 },
+
+            { type: 'rect', x: 150, y: 418, width: 580, height: 42, rx: 6, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.62, duration: 0.35 },
+            { type: 'text', x: 440, y: 444, content: '关键漏洞：主持人并不是盲开——他刻意避开了跑车！', size: 13, weight: 600, color: '#9E2B1C', align: 'middle', delay: 1.7, duration: 0.25 }
+          ]
+        },
+        {
+          stage: 2,
+          stageType: 'evidence',
+          stageLabel: '给出直观证据',
+          title: '尺度放大实验：如果有 100 扇门呢？',
+          narration: '把 3 扇门放大到 100 扇门，错觉瞬间瓦解：你盲选 1 号门（中奖率仅 1%）。知情的主持人接着打开其余 99 扇里的 98 扇山羊门，唯独留下 73 号门。此时 1 号和 73 号显然不再是五五开！',
+          keyInsight: '极端放大法：99% 的概率被压缩进唯一幸存的 73 号门',
+          formula: 'P(坚持1号) = 1%  ≪  P(改选73号) = 99%',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 56, y: 78, width: 138, height: 224, rx: 6, fill: '#FFFFFF', stroke: '#B06D10', strokeWidth: 2, shadow: true, delay: 0.08, duration: 0.35 },
+            { type: 'text', x: 125, y: 64, content: '你的盲选（1 扇）', size: 12, weight: 700, color: '#B06D10', align: 'middle', delay: 0.14, duration: 0.25 },
+            { type: 'text', x: 125, y: 176, content: '#1', size: 32, weight: 700, font: 'mono', color: '#16181D', align: 'middle', delay: 0.22, duration: 0.25 },
+            { type: 'text', x: 125, y: 214, content: '初始概率', size: 11, color: '#7B828D', align: 'middle', delay: 0.26, duration: 0.2 },
+            { type: 'text', x: 125, y: 244, content: '1 / 100', size: 16, weight: 700, font: 'mono', color: '#B06D10', align: 'middle', bg: '#FCF4E6', bgStroke: '#E8CFA2', bgPad: 5, delay: 0.3, duration: 0.25 },
+
+            { type: 'rect', x: 236, y: 78, width: 588, height: 224, rx: 6, fill: '#FAF8F3', stroke: '#1B5A8A', strokeWidth: 1.8, dash: '6 4', delay: 0.35, duration: 0.4 },
+            { type: 'text', x: 530, y: 64, content: '其余 99 扇门（初始总概率 = 99 / 100）', size: 12, weight: 700, color: '#1B5A8A', align: 'middle', delay: 0.42, duration: 0.25 },
+            { type: 'rect', x: 262, y: 108, width: 536, height: 156, rx: 4, fill: '#EFECE4', stroke: '#C5BCAE', strokeWidth: 1, hatch: 'slate', delay: 0.5, duration: 0.35 },
+            { type: 'grid', x: 262, y: 108, width: 536, height: 156, step: 26, stroke: '#D2CCC0', opacity: 0.9, delay: 0.56, duration: 0.3 },
+            { type: 'text', x: 428, y: 178, content: '98 扇山羊门已被主持人排除', size: 14, weight: 700, color: '#5A6068', align: 'middle', bg: '#FAF8F3', bgStroke: '#C5BCAE', bgPad: 7, delay: 0.72, duration: 0.3 },
+            { type: 'text', x: 428, y: 212, content: '✗ #2  ✗ #3  ✗ #4  …  ✗ #72  ✗ #74  …  ✗ #100', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.8, duration: 0.25 },
+
+            { type: 'arrow', x1: 542, y1: 156, x2: 642, y2: 174, cx: 595, cy: 140, stroke: '#1B5A8A', strokeWidth: 2, headSize: 7, delay: 0.96, duration: 0.4 },
+            { type: 'arrow', x1: 542, y1: 218, x2: 642, y2: 198, cx: 595, cy: 232, stroke: '#1B5A8A', strokeWidth: 2, headSize: 7, delay: 1.02, duration: 0.4 },
+            { type: 'text', x: 592, y: 132, content: '概率浓缩', size: 11, weight: 700, color: '#1B5A8A', align: 'middle', delay: 1.08, duration: 0.25 },
+
+            { type: 'highlight', shape: 'rect', x: 644, y: 118, width: 122, height: 136, color: '#1D6E50', fillOpacity: 0.16, pulse: true, delay: 1.15, duration: 0.4 },
+            { type: 'rect', x: 652, y: 126, width: 106, height: 120, rx: 6, fill: '#FFFFFF', stroke: '#1D6E50', strokeWidth: 2.6, shadow: true, delay: 1.18, duration: 0.35 },
+            { type: 'text', x: 705, y: 170, content: '#73', size: 28, weight: 700, font: 'mono', color: '#1D6E50', align: 'middle', delay: 1.26, duration: 0.25 },
+            { type: 'text', x: 705, y: 198, content: '唯一幸存门', size: 11, color: '#4A505A', align: 'middle', delay: 1.3, duration: 0.2 },
+            { type: 'text', x: 705, y: 228, content: '99 / 100', size: 14, weight: 700, font: 'mono', color: '#FFFFFF', align: 'middle', bg: '#1D6E50', bgPad: 4, delay: 1.35, duration: 0.25 },
+            { type: 'text', x: 530, y: 288, content: '主持人帮你连续“排雷”了 98 次，把整组 99% 的机会留给 #73', size: 11.5, color: '#1B5A8A', align: 'middle', delay: 1.42, duration: 0.25 },
+
+            { type: 'rect', x: 56, y: 334, width: 768, height: 126, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.5, delay: 1.5, duration: 0.35 },
+            { type: 'text', x: 78, y: 362, content: '中奖概率直观比例条', size: 12.5, weight: 700, color: '#16181D', delay: 1.55, duration: 0.2 },
+            { type: 'text', x: 78, y: 398, content: '坚持 #1 号门', size: 12, weight: 600, color: '#B06D10', delay: 1.6, duration: 0.2 },
+            { type: 'rect', x: 186, y: 382, width: 550, height: 22, rx: 3, fill: '#F3F0E8', stroke: '#DDD7CA', strokeWidth: 1, delay: 1.62, duration: 0.25 },
+            { type: 'rect', x: 186, y: 382, width: 7, height: 22, rx: 2, fill: '#B06D10', delay: 1.68, duration: 0.25 },
+            { type: 'text', x: 750, y: 398, content: '1%', size: 13, weight: 700, font: 'mono', color: '#B06D10', delay: 1.72, duration: 0.2 },
+
+            { type: 'text', x: 78, y: 438, content: '改选 #73 号门', size: 12, weight: 600, color: '#1D6E50', delay: 1.76, duration: 0.2 },
+            { type: 'rect', x: 186, y: 422, width: 550, height: 22, rx: 3, fill: '#F3F0E8', stroke: '#DDD7CA', strokeWidth: 1, delay: 1.78, duration: 0.25 },
+            { type: 'rect', x: 186, y: 422, width: 544, height: 22, rx: 3, fill: '#1D6E50', delay: 1.84, duration: 0.65 },
+            { type: 'text', x: 750, y: 438, content: '99%', size: 13, weight: 700, font: 'mono', color: '#1D6E50', delay: 2.0, duration: 0.2 }
+          ]
+        },
+        {
+          stage: 3,
+          stageType: 'diagram',
+          stageLabel: '动态 SVG 绘图指令',
+          title: '穷举样本空间：三门全部 3 种等可能局面',
+          narration: '回到 3 扇门，设你固定先选 1 号门。跑车只有 3 种等可能位置（各占 1/3）。只有一开始恰好猜中跑车（1/3）时“坚持”才赢；只要一开始选到山羊（2/3），主持人被迫排除另一只山羊，“换门”必然赢得跑车！',
+          keyInsight: '换门赢 ⇔ 首次选到山羊（概率 2/3）',
+          formula: 'P(换门胜) = 2/3 ≈ 66.7%  |  P(不换胜) = 1/3 ≈ 33.3%',
+          duration: 11,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 48, y: 56, width: 784, height: 36, rx: 4, fill: '#16181D', delay: 0, duration: 0.3 },
+            { type: 'text', x: 98, y: 79, content: '等可能局面', size: 11.5, weight: 600, color: '#FFFFFF', align: 'middle', delay: 0.08, duration: 0.2 },
+            { type: 'text', x: 215, y: 79, content: '1号门（你选）', size: 11.5, weight: 600, color: '#B3CFE5', align: 'middle', delay: 0.08, duration: 0.2 },
+            { type: 'text', x: 335, y: 79, content: '2号门', size: 11.5, weight: 600, color: '#FFFFFF', align: 'middle', delay: 0.08, duration: 0.2 },
+            { type: 'text', x: 455, y: 79, content: '3号门', size: 11.5, weight: 600, color: '#FFFFFF', align: 'middle', delay: 0.08, duration: 0.2 },
+            { type: 'text', x: 613, y: 79, content: '策略：不换', size: 11.5, weight: 600, color: '#FFFFFF', align: 'middle', delay: 0.08, duration: 0.2 },
+            { type: 'text', x: 761, y: 79, content: '策略：换门', size: 11.5, weight: 600, color: '#AFD7C7', align: 'middle', delay: 0.08, duration: 0.2 },
+
+            /* Row A */
+            { type: 'rect', x: 48, y: 108, width: 784, height: 80, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.4, delay: 0.2, duration: 0.3 },
+            { type: 'text', x: 98, y: 144, content: '局面 A', size: 13, weight: 700, color: '#16181D', align: 'middle', delay: 0.25, duration: 0.2 },
+            { type: 'text', x: 98, y: 164, content: 'P = 1/3', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.27, duration: 0.2 },
+            { type: 'rect', x: 164, y: 120, width: 102, height: 56, rx: 5, fill: '#ECF4FA', stroke: '#1B5A8A', strokeWidth: 2, delay: 0.32, duration: 0.25 },
+            { type: 'text', x: 215, y: 146, content: '★ 跑车', size: 13.5, weight: 700, color: '#1B5A8A', align: 'middle', delay: 0.36, duration: 0.2 },
+            { type: 'text', x: 215, y: 165, content: '首选中奖', size: 10, color: '#4A505A', align: 'middle', delay: 0.38, duration: 0.2 },
+            { type: 'rect', x: 284, y: 120, width: 102, height: 56, rx: 5, fill: '#FAF8F3', stroke: '#DDD7CA', strokeWidth: 1.2, delay: 0.36, duration: 0.25 },
+            { type: 'text', x: 335, y: 153, content: '山羊', size: 12.5, color: '#5A6068', align: 'middle', delay: 0.4, duration: 0.2 },
+            { type: 'rect', x: 404, y: 120, width: 102, height: 56, rx: 5, fill: '#F3F0E8', stroke: '#9AA1AC', strokeWidth: 1.2, dash: '4 3', hatch: 'slate', delay: 0.4, duration: 0.25 },
+            { type: 'text', x: 455, y: 146, content: '✗ 山羊', size: 12, color: '#7B828D', align: 'middle', delay: 0.44, duration: 0.2 },
+            { type: 'text', x: 455, y: 164, content: '任开 2 或 3', size: 9.5, color: '#7B828D', align: 'middle', delay: 0.46, duration: 0.2 },
+            { type: 'arrow', x1: 514, y1: 148, x2: 544, y2: 148, stroke: '#9AA1AC', strokeWidth: 1.6, headSize: 6, delay: 0.5, duration: 0.2 },
+            { type: 'rect', x: 552, y: 128, width: 122, height: 40, rx: 20, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 1.6, delay: 0.54, duration: 0.25 },
+            { type: 'text', x: 613, y: 153, content: '✓ 赢跑车', size: 12.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.58, duration: 0.2 },
+            { type: 'rect', x: 700, y: 128, width: 122, height: 40, rx: 20, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 0.58, duration: 0.25 },
+            { type: 'text', x: 761, y: 153, content: '✗ 得山羊', size: 12.5, weight: 600, color: '#C43D2B', align: 'middle', delay: 0.62, duration: 0.2 },
+
+            /* Row B */
+            { type: 'rect', x: 48, y: 204, width: 784, height: 80, rx: 6, fill: '#FFFFFF', stroke: '#AFD7C7', strokeWidth: 1.6, delay: 0.72, duration: 0.3 },
+            { type: 'text', x: 98, y: 240, content: '局面 B', size: 13, weight: 700, color: '#16181D', align: 'middle', delay: 0.78, duration: 0.2 },
+            { type: 'text', x: 98, y: 260, content: 'P = 1/3', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.8, duration: 0.2 },
+            { type: 'rect', x: 164, y: 216, width: 102, height: 56, rx: 5, fill: '#FAF8F3', stroke: '#1B5A8A', strokeWidth: 1.8, delay: 0.84, duration: 0.25 },
+            { type: 'text', x: 215, y: 249, content: '山羊', size: 12.5, color: '#5A6068', align: 'middle', delay: 0.88, duration: 0.2 },
+            { type: 'rect', x: 284, y: 216, width: 102, height: 56, rx: 5, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 2, delay: 0.88, duration: 0.25 },
+            { type: 'text', x: 335, y: 242, content: '★ 跑车', size: 13.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.92, duration: 0.2 },
+            { type: 'text', x: 335, y: 261, content: '换门即中', size: 10, color: '#1D6E50', align: 'middle', delay: 0.94, duration: 0.2 },
+            { type: 'rect', x: 404, y: 216, width: 102, height: 56, rx: 5, fill: '#F3F0E8', stroke: '#C43D2B', strokeWidth: 1.2, dash: '4 3', hatch: 'red', delay: 0.92, duration: 0.25 },
+            { type: 'text', x: 455, y: 242, content: '✗ 山羊', size: 12, color: '#C43D2B', align: 'middle', delay: 0.96, duration: 0.2 },
+            { type: 'text', x: 455, y: 260, content: '被迫必开 3', size: 9.5, color: '#C43D2B', align: 'middle', delay: 0.98, duration: 0.2 },
+            { type: 'arrow', x1: 246, y1: 216, x2: 312, y2: 216, cx: 279, cy: 196, stroke: '#1D6E50', strokeWidth: 2, headSize: 6, delay: 1.02, duration: 0.28 },
+            { type: 'arrow', x1: 514, y1: 244, x2: 544, y2: 244, stroke: '#9AA1AC', strokeWidth: 1.6, headSize: 6, delay: 1.04, duration: 0.2 },
+            { type: 'rect', x: 552, y: 224, width: 122, height: 40, rx: 20, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.08, duration: 0.25 },
+            { type: 'text', x: 613, y: 249, content: '✗ 得山羊', size: 12.5, weight: 600, color: '#C43D2B', align: 'middle', delay: 1.12, duration: 0.2 },
+            { type: 'rect', x: 700, y: 224, width: 122, height: 40, rx: 20, fill: '#1D6E50', stroke: '#1D6E50', strokeWidth: 1.6, delay: 1.12, duration: 0.25 },
+            { type: 'text', x: 761, y: 249, content: '✓ 赢跑车', size: 12.5, weight: 700, color: '#FFFFFF', align: 'middle', delay: 1.16, duration: 0.2 },
+
+            /* Row C */
+            { type: 'rect', x: 48, y: 300, width: 784, height: 80, rx: 6, fill: '#FFFFFF', stroke: '#AFD7C7', strokeWidth: 1.6, delay: 1.28, duration: 0.3 },
+            { type: 'text', x: 98, y: 336, content: '局面 C', size: 13, weight: 700, color: '#16181D', align: 'middle', delay: 1.34, duration: 0.2 },
+            { type: 'text', x: 98, y: 356, content: 'P = 1/3', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 1.36, duration: 0.2 },
+            { type: 'rect', x: 164, y: 312, width: 102, height: 56, rx: 5, fill: '#FAF8F3', stroke: '#1B5A8A', strokeWidth: 1.8, delay: 1.4, duration: 0.25 },
+            { type: 'text', x: 215, y: 345, content: '山羊', size: 12.5, color: '#5A6068', align: 'middle', delay: 1.44, duration: 0.2 },
+            { type: 'rect', x: 284, y: 312, width: 102, height: 56, rx: 5, fill: '#F3F0E8', stroke: '#C43D2B', strokeWidth: 1.2, dash: '4 3', hatch: 'red', delay: 1.44, duration: 0.25 },
+            { type: 'text', x: 335, y: 338, content: '✗ 山羊', size: 12, color: '#C43D2B', align: 'middle', delay: 1.48, duration: 0.2 },
+            { type: 'text', x: 335, y: 356, content: '被迫必开 2', size: 9.5, color: '#C43D2B', align: 'middle', delay: 1.5, duration: 0.2 },
+            { type: 'rect', x: 404, y: 312, width: 102, height: 56, rx: 5, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 2, delay: 1.48, duration: 0.25 },
+            { type: 'text', x: 455, y: 338, content: '★ 跑车', size: 13.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 1.52, duration: 0.2 },
+            { type: 'text', x: 455, y: 357, content: '换门即中', size: 10, color: '#1D6E50', align: 'middle', delay: 1.54, duration: 0.2 },
+            { type: 'arrow', x1: 240, y1: 312, x2: 432, y2: 312, cx: 336, cy: 286, stroke: '#1D6E50', strokeWidth: 2, headSize: 6, delay: 1.58, duration: 0.3 },
+            { type: 'arrow', x1: 514, y1: 340, x2: 544, y2: 340, stroke: '#9AA1AC', strokeWidth: 1.6, headSize: 6, delay: 1.6, duration: 0.2 },
+            { type: 'rect', x: 552, y: 320, width: 122, height: 40, rx: 20, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.64, duration: 0.25 },
+            { type: 'text', x: 613, y: 345, content: '✗ 得山羊', size: 12.5, weight: 600, color: '#C43D2B', align: 'middle', delay: 1.68, duration: 0.2 },
+            { type: 'rect', x: 700, y: 320, width: 122, height: 40, rx: 20, fill: '#1D6E50', stroke: '#1D6E50', strokeWidth: 1.6, delay: 1.68, duration: 0.25 },
+            { type: 'text', x: 761, y: 345, content: '✓ 赢跑车', size: 12.5, weight: 700, color: '#FFFFFF', align: 'middle', delay: 1.72, duration: 0.2 },
+
+            /* Tally Footer */
+            { type: 'text', x: 286, y: 438, content: '3 种局面完全等可能 → 统计胜率：', size: 13, weight: 600, color: '#4A505A', align: 'middle', delay: 1.85, duration: 0.25 },
+            { type: 'rect', x: 552, y: 406, width: 122, height: 52, rx: 6, fill: '#FAF8F3', stroke: '#C5BCAE', strokeWidth: 1.5, delay: 1.9, duration: 0.3 },
+            { type: 'text', x: 613, y: 428, content: '1 / 3 胜', size: 14, weight: 700, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.95, duration: 0.2 },
+            { type: 'text', x: 613, y: 448, content: '33.3%', size: 11.5, font: 'mono', color: '#7B828D', align: 'middle', delay: 1.98, duration: 0.2 },
+
+            { type: 'highlight', shape: 'rect', x: 694, y: 400, width: 134, height: 64, color: '#1D6E50', fillOpacity: 0.14, pulse: true, delay: 2.02, duration: 0.4 },
+            { type: 'rect', x: 700, y: 406, width: 122, height: 52, rx: 6, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 2.2, delay: 2.04, duration: 0.3 },
+            { type: 'text', x: 761, y: 428, content: '2 / 3 胜 ★', size: 14, weight: 700, font: 'mono', color: '#1D6E50', align: 'middle', delay: 2.08, duration: 0.2 },
+            { type: 'text', x: 761, y: 448, content: '66.7% · 翻倍', size: 11, font: 'mono', color: '#1D6E50', align: 'middle', delay: 2.1, duration: 0.2 }
+          ]
+        },
+        {
+          stage: 4,
+          stageType: 'conclusion',
+          stageLabel: '总结核心结论',
+          title: '贝叶斯更新：信息不会凭空均分概率',
+          narration: '选定 1 号门后，世界已被分为两组：“你的门 (1/3)”与“其余两门 (2/3)”。知情主持人在“其余两门”内部排除一只山羊，不会改变你最初猜中的概率，而是将“其余两门”完整的 2/3 概率全部转移到剩下那扇门上。',
+          keyInsight: '成立前提：主持人必须“知情”且“刻意避开跑车”',
+          formula: 'P(车在2 | 开3) = (1 × 1/3) / (½×1/3 + 1×1/3) = 2/3',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'text', x: 171, y: 74, content: '初始先验概率', size: 13, weight: 700, color: '#16181D', align: 'middle', delay: 0.05, duration: 0.25 },
+            { type: 'text', x: 424, y: 74, content: '主持人知情过滤（开 3 号羊门）', size: 12, weight: 600, color: '#1B5A8A', align: 'middle', bg: '#ECF4FA', bgStroke: '#B3CFE5', bgPad: 5, delay: 0.12, duration: 0.25 },
+            { type: 'text', x: 693, y: 74, content: '后验概率分布', size: 13, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.18, duration: 0.25 },
+
+            /* Before */
+            { type: 'rect', x: 78, y: 104, width: 186, height: 64, rx: 6, fill: '#FCF4E6', stroke: '#B06D10', strokeWidth: 1.8, delay: 0.25, duration: 0.3 },
+            { type: 'text', x: 171, y: 132, content: '1 号门（你选）', size: 12.5, weight: 700, color: '#16181D', align: 'middle', delay: 0.3, duration: 0.2 },
+            { type: 'text', x: 171, y: 152, content: '1 / 3  (33.3%)', size: 11.5, font: 'mono', color: '#B06D10', align: 'middle', delay: 0.32, duration: 0.2 },
+
+            { type: 'rect', x: 68, y: 186, width: 206, height: 152, rx: 8, fill: 'none', stroke: '#1B5A8A', strokeWidth: 1.6, dash: '6 4', delay: 0.38, duration: 0.3 },
+            { type: 'rect', x: 78, y: 196, width: 186, height: 60, rx: 5, fill: '#ECF4FA', stroke: '#1B5A8A', strokeWidth: 1.6, delay: 0.42, duration: 0.28 },
+            { type: 'text', x: 171, y: 224, content: '2 号门', size: 12.5, weight: 600, color: '#16181D', align: 'middle', delay: 0.46, duration: 0.2 },
+            { type: 'text', x: 171, y: 243, content: '1 / 3', size: 11.5, font: 'mono', color: '#1B5A8A', align: 'middle', delay: 0.48, duration: 0.2 },
+
+            { type: 'rect', x: 78, y: 266, width: 186, height: 60, rx: 5, fill: '#ECF4FA', stroke: '#1B5A8A', strokeWidth: 1.6, delay: 0.5, duration: 0.28 },
+            { type: 'text', x: 171, y: 294, content: '3 号门', size: 12.5, weight: 600, color: '#16181D', align: 'middle', delay: 0.54, duration: 0.2 },
+            { type: 'text', x: 171, y: 313, content: '1 / 3', size: 11.5, font: 'mono', color: '#1B5A8A', align: 'middle', delay: 0.56, duration: 0.2 },
+            { type: 'text', x: 171, y: 356, content: '其余两门合计 2 / 3', size: 11.5, weight: 700, color: '#1B5A8A', align: 'middle', delay: 0.6, duration: 0.2 },
+
+            /* Flow Arrows */
+            { type: 'arrow', x1: 270, y1: 136, x2: 576, y2: 136, stroke: '#B06D10', strokeWidth: 3, headSize: 8, label: '保持不变 1/3', labelDy: -12, delay: 0.72, duration: 0.45 },
+            { type: 'arrow', x1: 270, y1: 226, x2: 576, y2: 226, stroke: '#1B5A8A', strokeWidth: 3, headSize: 8, label: '原有 1/3', labelDy: -12, delay: 0.85, duration: 0.45 },
+            { type: 'path', id: 'bayes-merge', d: 'M 270 296 C 390 296, 445 276, 570 276', fill: 'none', stroke: '#1D6E50', strokeWidth: 3.2, delay: 0.96, duration: 0.5 },
+            { type: 'arrow', x1: 542, y1: 276, x2: 576, y2: 276, stroke: '#1D6E50', strokeWidth: 3.2, headSize: 8, delay: 1.38, duration: 0.15 },
+            { type: 'text', x: 424, y: 272, content: '+1/3 全部转移合并', size: 11.5, weight: 700, color: '#1D6E50', align: 'middle', bg: '#EBF6F1', bgStroke: '#AFD7C7', bgPad: 4, delay: 1.15, duration: 0.3 },
+            { type: 'circle', id: 'prob-drop', cx: 0, cy: 0, r: 6, fill: '#1D6E50', stroke: '#FFFFFF', strokeWidth: 2, delay: 1.2, duration: 0.2 },
+            { type: 'animate', target: 'prob-drop', motionPath: 'M 270 296 C 390 296, 445 276, 570 276', dur: 2.1, repeat: 'indefinite' },
+
+            /* After */
+            { type: 'rect', x: 584, y: 104, width: 218, height: 64, rx: 6, fill: '#FAF8F3', stroke: '#B06D10', strokeWidth: 1.6, delay: 1.1, duration: 0.3 },
+            { type: 'text', x: 693, y: 132, content: '坚持 1 号门', size: 12.5, weight: 600, color: '#4A505A', align: 'middle', delay: 1.15, duration: 0.2 },
+            { type: 'text', x: 693, y: 152, content: '1 / 3  (33.3%)', size: 12, font: 'mono', color: '#B06D10', align: 'middle', delay: 1.18, duration: 0.2 },
+
+            { type: 'highlight', shape: 'rect', x: 577, y: 181, width: 232, height: 142, color: '#1D6E50', fillOpacity: 0.13, pulse: true, delay: 1.24, duration: 0.4 },
+            { type: 'rect', x: 584, y: 188, width: 218, height: 128, rx: 6, fill: '#EBF6F1', stroke: '#1D6E50', strokeWidth: 2.4, shadow: true, delay: 1.26, duration: 0.35 },
+            { type: 'text', x: 693, y: 234, content: '改选 2 号门', size: 15, weight: 700, color: '#1D6E50', align: 'middle', delay: 1.32, duration: 0.2 },
+            { type: 'text', x: 693, y: 264, content: '2 / 3  (66.7%)', size: 17, weight: 700, font: 'mono', color: '#1D6E50', align: 'middle', delay: 1.36, duration: 0.2 },
+            { type: 'text', x: 693, y: 292, content: '★ 严格占优策略', size: 11, weight: 600, color: '#FFFFFF', align: 'middle', bg: '#1D6E50', bgPad: 4, delay: 1.4, duration: 0.2 },
+
+            { type: 'rect', x: 584, y: 326, width: 218, height: 26, rx: 4, fill: '#F3F0E8', stroke: '#C5BCAE', strokeWidth: 1, dash: '4 3', delay: 1.44, duration: 0.25 },
+            { type: 'text', x: 693, y: 343, content: '3 号门（已开）= 0%', size: 10.5, font: 'mono', color: '#7B828D', align: 'middle', delay: 1.48, duration: 0.2 },
+
+            /* Boundary condition comparison */
+            { type: 'rect', x: 78, y: 382, width: 350, height: 76, rx: 6, fill: '#EBF6F1', stroke: '#AFD7C7', strokeWidth: 1.5, delay: 1.6, duration: 0.35 },
+            { type: 'text', x: 253, y: 410, content: '✓ 经典前提：知情主持人', size: 12.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 1.66, duration: 0.2 },
+            { type: 'text', x: 253, y: 436, content: '必然避开跑车开门 → 注入信息 → 换门胜率 2/3', size: 11.5, color: '#4A505A', align: 'middle', delay: 1.7, duration: 0.2 },
+
+            { type: 'rect', x: 452, y: 382, width: 350, height: 76, rx: 6, fill: '#FCF4E6', stroke: '#E8CFA2', strokeWidth: 1.5, delay: 1.72, duration: 0.35 },
+            { type: 'text', x: 627, y: 410, content: '△ 变体对比：失忆/随机主持人', size: 12.5, weight: 700, color: '#B06D10', align: 'middle', delay: 1.78, duration: 0.2 },
+            { type: 'text', x: 627, y: 436, content: '若盲选开门碰巧露出山羊 → 换门胜率才是 1/2', size: 11.5, color: '#4A505A', align: 'middle', delay: 1.82, duration: 0.2 }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'fourier-square',
+      shortTitle: '傅里叶级数',
+      title: '傅里叶级数方波分解',
+      subtitle: '信号与分析 · 用光滑正弦波拼出直角',
+      tag: '数学 / 信号',
+      viewBox: { width: 880, height: 500 },
+      steps: [
+        {
+          stage: 1,
+          stageType: 'misconception',
+          stageLabel: '抛出现实误解',
+          title: '直觉冲突：圆润光滑的正弦波，怎能拼出直角？',
+          narration: '正弦波处处光滑、圆润、无限可导；方波却拥有笔直的水平平台与垂直的 90° 瞬间跳变。1807 年傅里叶宣称“任意周期函数都能拆成正弦波之和”时，连数学大师拉格朗日都当场反对：光滑曲线怎么可能拼出棱角？',
+          keyInsight: '直觉冲突：有限个光滑函数之和光滑，但无穷级数的极限可以断层',
+          formula: '直觉质疑: Σ aₙ sin(nωt)  ≟  sgn(sin(ωt))',
+          duration: 10,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 58, y: 74, width: 330, height: 262, rx: 8, fill: '#FFFFFF', stroke: '#B3CFE5', strokeWidth: 1.6, shadow: true, delay: 0.05, duration: 0.35 },
+            { type: 'grid', x: 76, y: 114, width: 294, height: 184, step: 32, opacity: 0.45, delay: 0.12, duration: 0.25 },
+            { type: 'line', x1: 76, y1: 206, x2: 370, y2: 206, stroke: '#9AA1AC', strokeWidth: 1.2, delay: 0.18, duration: 0.25 },
+            { type: 'text', x: 223, y: 100, content: '光滑正弦波  sin(t)', size: 13, weight: 700, color: '#1B5A8A', align: 'middle', delay: 0.2, duration: 0.25 },
+            { type: 'wave', x: 84, y: 206, width: 278, amplitude: 66, frequency: 1.5, mode: 'sine', stroke: '#1B5A8A', strokeWidth: 3.2, delay: 0.28, duration: 0.75 },
+            { type: 'highlight', shape: 'circle', cx: 130, cy: 140, r: 19, color: '#1B5A8A', fillOpacity: 0.14, pulse: true, delay: 0.95, duration: 0.35 },
+            { type: 'text', x: 223, y: 318, content: '处处圆润 · 无限可导 · 毫无棱角', size: 11.5, color: '#1B5A8A', align: 'middle', delay: 1.0, duration: 0.25 },
+
+            { type: 'highlight', shape: 'circle', cx: 440, cy: 205, r: 34, color: '#C43D2B', fillOpacity: 0.14, pulse: true, delay: 0.75, duration: 0.35 },
+            { type: 'circle', cx: 440, cy: 205, r: 27, fill: '#FDF0ED', stroke: '#C43D2B', strokeWidth: 2, delay: 0.78, duration: 0.25 },
+            { type: 'text', x: 440, y: 213, content: '≟', size: 22, weight: 700, color: '#C43D2B', align: 'middle', delay: 0.85, duration: 0.2 },
+            { type: 'arrow', x1: 392, y1: 205, x2: 410, y2: 205, stroke: '#C43D2B', strokeWidth: 2, headSize: 6, delay: 0.9, duration: 0.2 },
+            { type: 'arrow', x1: 488, y1: 205, x2: 470, y2: 205, stroke: '#C43D2B', strokeWidth: 2, headSize: 6, delay: 0.9, duration: 0.2 },
+
+            { type: 'rect', x: 492, y: 74, width: 330, height: 262, rx: 8, fill: '#FFFFFF', stroke: '#EBBDB5', strokeWidth: 1.6, shadow: true, delay: 0.18, duration: 0.35 },
+            { type: 'grid', x: 510, y: 114, width: 294, height: 184, step: 32, opacity: 0.45, delay: 0.25, duration: 0.25 },
+            { type: 'line', x1: 510, y1: 206, x2: 804, y2: 206, stroke: '#9AA1AC', strokeWidth: 1.2, delay: 0.3, duration: 0.25 },
+            { type: 'text', x: 657, y: 100, content: '理想方波  sgn(sin t)', size: 13, weight: 700, color: '#C43D2B', align: 'middle', delay: 0.32, duration: 0.25 },
+            { type: 'wave', x: 518, y: 206, width: 278, amplitude: 66, frequency: 1.5, mode: 'square', stroke: '#C43D2B', strokeWidth: 3.2, delay: 0.45, duration: 0.75 },
+            { type: 'highlight', shape: 'rect', x: 599, y: 132, width: 22, height: 148, color: '#C43D2B', fillOpacity: 0.15, dash: '4 3', pulse: true, delay: 1.1, duration: 0.35 },
+            { type: 'text', x: 657, y: 318, content: '水平平台 · 90° 垂直跳变（不可导）', size: 11.5, color: '#C43D2B', align: 'middle', delay: 1.15, duration: 0.25 },
+
+            { type: 'rect', x: 104, y: 372, width: 672, height: 76, rx: 6, fill: '#FDF0ED', stroke: '#EBBDB5', strokeWidth: 1.4, delay: 1.35, duration: 0.35 },
+            { type: 'text', x: 440, y: 400, content: '1807 · 法国科学院历史争论', size: 12, weight: 700, color: '#C43D2B', align: 'middle', delay: 1.42, duration: 0.25 },
+            { type: 'text', x: 440, y: 428, content: '拉格朗日质疑：“无论把多少条光滑正弦波加在一起，在跳变点处如何突然断开？”', size: 13, color: '#4A505A', align: 'middle', delay: 1.48, duration: 0.25 }
+          ]
+        },
+        {
+          stage: 2,
+          stageType: 'evidence',
+          stageLabel: '给出直观证据',
+          title: '“削峰填谷”：只加一个 3 次谐波，波峰立刻变平',
+          narration: '不必等到无穷多项！把基频 sin(t) 与振幅 1/3、频率 3 倍的谐波 ⅓sin(3t) 相加：在波峰中央（π/2），3 次波正好处于波谷，把尖峰“削平”；在左右两侧（π/6 与 5π/6），3 次波正好处于波峰，把肩膀“垫高”！',
+          keyInsight: '相消干涉削平波峰，相长干涉推陡边沿',
+          formula: 'f₂(t) = (4/π) [ sin(t) + ⅓ sin(3t) ]',
+          duration: 11,
+          clear: true,
+          commands: [
+            { type: 'grid', x: 76, y: 58, width: 728, height: 320, step: 36, majorEvery: 2, opacity: 0.5, delay: 0, duration: 0.25 },
+            { type: 'line', x1: 76, y1: 224, x2: 804, y2: 224, stroke: '#4A505A', strokeWidth: 1.4, delay: 0.1, duration: 0.3 },
+            { type: 'line', x1: 84, y1: 68, x2: 84, y2: 368, stroke: '#4A505A', strokeWidth: 1.4, delay: 0.12, duration: 0.3 },
+            { type: 'text', x: 84, y: 386, content: '0', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.15, duration: 0.2 },
+            { type: 'text', x: 262, y: 386, content: 'π/2', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.16, duration: 0.2 },
+            { type: 'text', x: 440, y: 386, content: 'π', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.17, duration: 0.2 },
+            { type: 'text', x: 618, y: 386, content: '3π/2', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.18, duration: 0.2 },
+            { type: 'text', x: 796, y: 386, content: '2π', size: 11, font: 'mono', color: '#7B828D', align: 'middle', delay: 0.19, duration: 0.2 },
+
+            /* Target reference square */
+            { type: 'wave', x: 84, y: 224, width: 712, amplitude: 92, frequency: 1, mode: 'square', stroke: '#9AA1AC', strokeWidth: 1.5, dash: '6 5', opacity: 0.65, delay: 0.22, duration: 0.45 },
+            /* k=1 fundamental */
+            { type: 'wave', x: 84, y: 224, width: 712, amplitude: 92, frequency: 1, mode: 'fourier', harmonics: [1], stroke: '#1B5A8A', strokeWidth: 2, dash: '5 4', opacity: 0.85, delay: 0.45, duration: 0.65 },
+            /* k=3 3rd harmonic */
+            { type: 'wave', x: 84, y: 224, width: 712, amplitude: 92, frequency: 1, mode: 'fourier', harmonics: [3], stroke: '#B06D10', strokeWidth: 2, dash: '4 3', opacity: 0.9, delay: 0.8, duration: 0.65 },
+            /* Sum k=1 + k=3 */
+            { type: 'wave', x: 84, y: 224, width: 712, amplitude: 92, frequency: 1, mode: 'fourier', harmonics: [1, 3], stroke: '#1D6E50', strokeWidth: 3.6, delay: 1.25, duration: 0.85 },
+
+            /* Exact analytical interference arrows at π/6 (143), π/2 (262), 5π/6 (381) */
+            { type: 'arrow', x1: 262, y1: 108, x2: 262, y2: 145, stroke: '#C43D2B', strokeWidth: 2.6, headSize: 7, delay: 1.75, duration: 0.35 },
+            { type: 'highlight', shape: 'circle', cx: 262, cy: 146, r: 15, color: '#C43D2B', fillOpacity: 0.14, pulse: true, delay: 1.82, duration: 0.3 },
+            { type: 'text', x: 262, y: 88, content: '削峰 ↓（相消）', size: 11.5, weight: 700, color: '#C43D2B', align: 'middle', bg: '#FDF0ED', bgStroke: '#EBBDB5', bgPad: 4, delay: 1.85, duration: 0.25 },
+
+            { type: 'arrow', x1: 143, y1: 165, x2: 143, y2: 127, stroke: '#1D6E50', strokeWidth: 2.4, headSize: 6, delay: 1.92, duration: 0.32 },
+            { type: 'text', x: 138, y: 110, content: '填肩 ↑', size: 11, weight: 700, color: '#1D6E50', align: 'middle', bg: '#EBF6F1', bgStroke: '#AFD7C7', bgPad: 3, delay: 1.98, duration: 0.2 },
+
+            { type: 'arrow', x1: 381, y1: 165, x2: 381, y2: 127, stroke: '#1D6E50', strokeWidth: 2.4, headSize: 6, delay: 2.02, duration: 0.32 },
+            { type: 'text', x: 386, y: 110, content: '填肩 ↑', size: 11, weight: 700, color: '#1D6E50', align: 'middle', bg: '#EBF6F1', bgStroke: '#AFD7C7', bgPad: 3, delay: 2.08, duration: 0.2 },
+
+            /* Bottom Legend Strip */
+            { type: 'rect', x: 76, y: 410, width: 728, height: 50, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.4, delay: 1.5, duration: 0.3 },
+            { type: 'line', x1: 102, y1: 435, x2: 134, y2: 435, stroke: '#1B5A8A', strokeWidth: 2.4, dash: '5 3', delay: 1.56, duration: 0.2 },
+            { type: 'text', x: 142, y: 440, content: 'k=1 基频 (4/π)sin t', size: 11.5, font: 'mono', color: '#1B5A8A', delay: 1.58, duration: 0.2 },
+            { type: 'line', x1: 318, y1: 435, x2: 350, y2: 435, stroke: '#B06D10', strokeWidth: 2.4, dash: '4 3', delay: 1.62, duration: 0.2 },
+            { type: 'text', x: 358, y: 440, content: 'k=3 谐波 (4/3π)sin 3t', size: 11.5, font: 'mono', color: '#B06D10', delay: 1.64, duration: 0.2 },
+            { type: 'line', x1: 548, y1: 435, x2: 582, y2: 435, stroke: '#1D6E50', strokeWidth: 3.8, delay: 1.68, duration: 0.2 },
+            { type: 'text', x: 590, y: 440, content: '叠加结果 f₂(t)（初步变方）', size: 11.5, weight: 700, color: '#1D6E50', delay: 1.7, duration: 0.2 }
+          ]
+        },
+        {
+          stage: 3,
+          stageType: 'diagram',
+          stageLabel: '动态 SVG 绘图指令',
+          title: '级数逐步逼近（1 → 4 → 12 项）与 1/k 频谱',
+          narration: '按规律持续加入振幅递减的奇次谐波：1/5·sin(5t)、1/7·sin(7t)… 直到 12 项（最高 k=23）。平台波纹迅速收细，跳变边沿越来越陡峭。右侧频谱图揭示了方波的“基因密码”：只含奇次谐波，振幅严格按 1/k 反比衰减。',
+          keyInsight: '高频负责雕刻“陡峭边沿”，低频决定“整体轮廓”',
+          formula: 'f_N(t) = (4/π) Σ_{m=1..N} sin((2m-1)t) / (2m-1)',
+          duration: 11,
+          clear: true,
+          commands: [
+            /* Row 1: N=1 */
+            { type: 'rect', x: 52, y: 52, width: 510, height: 122, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.3, delay: 0.04, duration: 0.28 },
+            { type: 'text', x: 70, y: 74, content: 'N = 1 项  [ k = 1 ]  粗略轮廓', size: 11.5, weight: 700, font: 'mono', color: '#1B5A8A', delay: 0.1, duration: 0.2 },
+            { type: 'line', x1: 78, y1: 124, x2: 536, y2: 124, stroke: '#D2CCC0', strokeWidth: 1, delay: 0.12, duration: 0.2 },
+            { type: 'wave', x: 82, y: 124, width: 452, amplitude: 32, frequency: 1, mode: 'square', stroke: '#B9C0CA', strokeWidth: 1.2, dash: '4 4', delay: 0.14, duration: 0.3 },
+            { type: 'wave', x: 82, y: 124, width: 452, amplitude: 32, frequency: 1, mode: 'fourier', harmonics: [1], stroke: '#1B5A8A', strokeWidth: 2.6, delay: 0.24, duration: 0.55 },
+
+            /* Row 2: N=4 */
+            { type: 'rect', x: 52, y: 190, width: 510, height: 122, rx: 6, fill: '#FFFFFF', stroke: '#B3CFE5', strokeWidth: 1.4, delay: 0.42, duration: 0.28 },
+            { type: 'text', x: 70, y: 212, content: 'N = 4 项  [ k = 1, 3, 5, 7 ]  平台显现', size: 11.5, weight: 700, font: 'mono', color: '#1B5A8A', delay: 0.48, duration: 0.2 },
+            { type: 'line', x1: 78, y1: 262, x2: 536, y2: 262, stroke: '#D2CCC0', strokeWidth: 1, delay: 0.5, duration: 0.2 },
+            { type: 'wave', x: 82, y: 262, width: 452, amplitude: 32, frequency: 1, mode: 'square', stroke: '#B9C0CA', strokeWidth: 1.2, dash: '4 4', delay: 0.52, duration: 0.3 },
+            { type: 'wave', x: 82, y: 262, width: 452, amplitude: 32, frequency: 1, mode: 'fourier', harmonics: [1, 3, 5, 7], stroke: '#1B5A8A', strokeWidth: 2.6, delay: 0.62, duration: 0.65 },
+
+            /* Row 3: N=12 */
+            { type: 'rect', x: 52, y: 328, width: 510, height: 126, rx: 6, fill: '#FFFFFF', stroke: '#AFD7C7', strokeWidth: 1.6, shadow: true, delay: 0.85, duration: 0.3 },
+            { type: 'text', x: 70, y: 350, content: 'N = 12 项 [ k = 1, 3, 5 … 23 ]  锐利直角逼近', size: 11.5, weight: 700, font: 'mono', color: '#1D6E50', delay: 0.92, duration: 0.2 },
+            { type: 'line', x1: 78, y1: 400, x2: 536, y2: 400, stroke: '#D2CCC0', strokeWidth: 1, delay: 0.94, duration: 0.2 },
+            { type: 'wave', x: 82, y: 400, width: 452, amplitude: 32, frequency: 1, mode: 'square', stroke: '#B9C0CA', strokeWidth: 1.2, dash: '4 4', delay: 0.96, duration: 0.3 },
+            { type: 'wave', x: 82, y: 400, width: 452, amplitude: 32, frequency: 1, mode: 'fourier', harmonics: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23], samples: 420, stroke: '#1D6E50', strokeWidth: 2.5, delay: 1.06, duration: 0.85 },
+            { type: 'highlight', shape: 'circle', cx: 298, cy: 363, r: 12, color: '#C43D2B', fillOpacity: 0.16, pulse: true, delay: 1.65, duration: 0.3 },
+            { type: 'text', x: 378, y: 358, content: '角部小尖峰（吉布斯现象）', size: 10, weight: 600, color: '#C43D2B', align: 'middle', bg: '#FDF0ED', bgStroke: '#EBBDB5', bgPad: 3, delay: 1.72, duration: 0.25 },
+
+            /* Right Panel Top: Rotating Phasors */
+            { type: 'rect', x: 584, y: 52, width: 244, height: 170, rx: 6, fill: '#FAF8F3', stroke: '#DDD7CA', strokeWidth: 1.4, delay: 0.5, duration: 0.3 },
+            { type: 'text', x: 706, y: 76, content: '谐波旋转矢量（相量）', size: 12, weight: 700, color: '#16181D', align: 'middle', delay: 0.56, duration: 0.2 },
+            { type: 'circle', cx: 706, cy: 146, r: 46, fill: '#FFFFFF', stroke: '#1B5A8A', strokeWidth: 1.5, dash: '4 3', delay: 0.62, duration: 0.25 },
+            { type: 'circle', cx: 706, cy: 146, r: 15.3, fill: 'none', stroke: '#B06D10', strokeWidth: 1.3, dash: '3 3', delay: 0.66, duration: 0.25 },
+            { type: 'line', x1: 652, y1: 146, x2: 760, y2: 146, stroke: '#D2CCC0', strokeWidth: 1, delay: 0.68, duration: 0.2 },
+            { type: 'line', x1: 706, y1: 92, x2: 706, y2: 200, stroke: '#D2CCC0', strokeWidth: 1, delay: 0.68, duration: 0.2 },
+            { type: 'arrow', id: 'phasor-1', x1: 706, y1: 146, x2: 752, y2: 146, stroke: '#1B5A8A', strokeWidth: 2.6, headSize: 6, delay: 0.72, duration: 0.25 },
+            { type: 'arrow', id: 'phasor-3', x1: 706, y1: 146, x2: 721, y2: 146, stroke: '#B06D10', strokeWidth: 2.2, headSize: 5, delay: 0.75, duration: 0.25 },
+            { type: 'circle', cx: 706, cy: 146, r: 3.5, fill: '#16181D', delay: 0.78, duration: 0.15 },
+            { type: 'animate', target: 'phasor-1', transform: 'rotate', from: 0, to: -360, pivotX: 706, pivotY: 146, dur: 4.5, repeat: 'indefinite' },
+            { type: 'animate', target: 'phasor-3', transform: 'rotate', from: 0, to: -360, pivotX: 706, pivotY: 146, dur: 1.5, repeat: 'indefinite' },
+            { type: 'text', x: 706, y: 211, content: '蓝 ω (半径1)  ·  橙 3ω (半径1/3)', size: 10, font: 'mono', color: '#5A6068', align: 'middle', delay: 0.8, duration: 0.2 },
+
+            /* Right Panel Bottom: 1/k Spectrum */
+            { type: 'rect', x: 584, y: 240, width: 244, height: 214, rx: 6, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.4, shadow: true, delay: 0.9, duration: 0.3 },
+            { type: 'text', x: 706, y: 266, content: '频域振幅谱  |cₖ| ∝ 1/k', size: 12, weight: 700, color: '#16181D', align: 'middle', delay: 0.96, duration: 0.2 },
+            { type: 'line', x1: 608, y1: 406, x2: 810, y2: 406, stroke: '#4A505A', strokeWidth: 1.3, delay: 1.0, duration: 0.2 },
+            { type: 'rect', x: 618, y: 298, width: 20, height: 108, rx: 2, fill: '#1B5A8A', delay: 1.08, duration: 0.35 },
+            { type: 'rect', x: 650, y: 370, width: 20, height: 36, rx: 2, fill: '#B06D10', delay: 1.16, duration: 0.3 },
+            { type: 'rect', x: 682, y: 384, width: 20, height: 22, rx: 2, fill: '#1B5A8A', opacity: 0.85, delay: 1.24, duration: 0.28 },
+            { type: 'rect', x: 714, y: 391, width: 20, height: 15, rx: 2, fill: '#1B5A8A', opacity: 0.72, delay: 1.32, duration: 0.25 },
+            { type: 'rect', x: 746, y: 394, width: 20, height: 12, rx: 2, fill: '#1D6E50', opacity: 0.85, delay: 1.4, duration: 0.22 },
+            { type: 'rect', x: 778, y: 396, width: 20, height: 10, rx: 2, fill: '#1D6E50', opacity: 0.75, delay: 1.48, duration: 0.2 },
+            { type: 'path', d: 'M 628 298 C 638 348, 650 364, 660 370 C 686 384, 730 392, 788 396', fill: 'none', stroke: '#C43D2B', strokeWidth: 1.6, dash: '4 3', delay: 1.56, duration: 0.45 },
+            { type: 'text', x: 628, y: 422, content: '1', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.2, duration: 0.15 },
+            { type: 'text', x: 660, y: 422, content: '3', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.25, duration: 0.15 },
+            { type: 'text', x: 692, y: 422, content: '5', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.3, duration: 0.15 },
+            { type: 'text', x: 724, y: 422, content: '7', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.35, duration: 0.15 },
+            { type: 'text', x: 756, y: 422, content: '9', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.4, duration: 0.15 },
+            { type: 'text', x: 788, y: 422, content: '11', size: 10.5, font: 'mono', color: '#4A505A', align: 'middle', delay: 1.45, duration: 0.15 },
+            { type: 'text', x: 706, y: 441, content: '所有偶次谐波 (2,4,6…) 振幅 = 0', size: 10, color: '#7B828D', align: 'middle', delay: 1.65, duration: 0.2 }
+          ]
+        },
+        {
+          stage: 4,
+          stageType: 'conclusion',
+          stageLabel: '总结核心结论',
+          title: '时域与频域对偶 · 吉布斯现象的深刻提醒',
+          narration: '傅里叶证明了正弦波是一套完备的数学积木。但拉格朗日的直觉也有一丝深刻洞见：有限项逼近在跳变角处永远残留约 8.95%（相对总跳变）的过冲（吉布斯现象）；随项数增加它被压得无限窄，在能量（L² 均方误差）意义下误差严格收敛到 0。',
+          keyInsight: '时域“锐利棱角” ⇔ 频域“长尾高频”；压缩本质上是舍弃微小高频',
+          formula: 'lim_{N→∞} ∫ |f(t) - f_N(t)|² dt = 0   |   过冲 ≈ 8.95%',
+          duration: 11,
+          clear: true,
+          commands: [
+            { type: 'rect', x: 56, y: 60, width: 482, height: 274, rx: 8, fill: '#FFFFFF', stroke: '#DDD7CA', strokeWidth: 1.5, shadow: true, delay: 0.04, duration: 0.3 },
+            { type: 'grid', x: 76, y: 92, width: 442, height: 222, step: 34, opacity: 0.42, delay: 0.1, duration: 0.25 },
+            { type: 'text', x: 78, y: 84, content: '跳变点特写（N = 15 项，k = 1..29）', size: 12, weight: 700, color: '#16181D', delay: 0.14, duration: 0.2 },
+            { type: 'line', x1: 86, y1: 208, x2: 508, y2: 208, stroke: '#9AA1AC', strokeWidth: 1.1, delay: 0.18, duration: 0.2 },
+            { type: 'line', x1: 86, y1: 132, x2: 508, y2: 132, stroke: '#1D6E50', strokeWidth: 1, dash: '4 4', opacity: 0.55, delay: 0.2, duration: 0.2 },
+            { type: 'line', x1: 274, y1: 118, x2: 344, y2: 118, stroke: '#C43D2B', strokeWidth: 1.2, dash: '3 3', delay: 0.25, duration: 0.2 },
+            { type: 'text', x: 510, y: 136, content: '+A', size: 10, font: 'mono', color: '#1D6E50', align: 'end', delay: 0.26, duration: 0.15 },
+            { type: 'text', x: 510, y: 286, content: '−A', size: 10, font: 'mono', color: '#7B828D', align: 'end', delay: 0.26, duration: 0.15 },
+
+            /* phase = Math.PI places the upward discontinuity cleanly at center x = 297 */
+            { type: 'wave', x: 88, y: 208, width: 418, amplitude: 76, frequency: 1, phase: 3.14159265, mode: 'square', stroke: '#4A505A', strokeWidth: 1.6, dash: '6 4', opacity: 0.7, delay: 0.3, duration: 0.45 },
+            { type: 'wave', x: 88, y: 208, width: 418, amplitude: 76, frequency: 1, phase: 3.14159265, mode: 'fourier', harmonics: [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29], samples: 520, stroke: '#1D6E50', strokeWidth: 2.7, delay: 0.52, duration: 0.9 },
+
+            { type: 'highlight', shape: 'circle', cx: 304, cy: 118, r: 16, color: '#C43D2B', fillOpacity: 0.16, pulse: true, delay: 1.25, duration: 0.35 },
+            { type: 'arrow', x1: 368, y1: 108, x2: 320, y2: 116, stroke: '#C43D2B', strokeWidth: 1.8, headSize: 6, delay: 1.32, duration: 0.28 },
+            { type: 'text', x: 434, y: 98, content: '吉布斯过冲 ≈ 8.95%\n（占总跳变 2A，N↑则变窄）', size: 10.5, weight: 600, color: '#C43D2B', align: 'middle', bg: '#FDF0ED', bgStroke: '#EBBDB5', bgPad: 4, lineHeight: 1.4, delay: 1.36, duration: 0.25 },
+            { type: 'text', x: 184, y: 176, content: 'L² 均方能量误差 → 0\n(拉格朗日与傅里叶各对一半)', size: 11, color: '#1D6E50', align: 'middle', bg: '#EBF6F1', bgStroke: '#AFD7C7', bgPad: 5, lineHeight: 1.45, delay: 1.48, duration: 0.25 },
+
+            /* Right Duality Card */
+            { type: 'rect', x: 562, y: 60, width: 262, height: 274, rx: 8, fill: '#FAF8F3', stroke: '#1D6E50', strokeWidth: 1.7, shadow: true, delay: 0.55, duration: 0.35 },
+            { type: 'text', x: 693, y: 90, content: '同一信号 · 双重视角', size: 13, weight: 700, color: '#1D6E50', align: 'middle', delay: 0.62, duration: 0.2 },
+            { type: 'rect', x: 590, y: 108, width: 206, height: 68, rx: 6, fill: '#FFFFFF', stroke: '#1B5A8A', strokeWidth: 1.6, delay: 0.72, duration: 0.3 },
+            { type: 'text', x: 693, y: 134, content: '时域  f(t)', size: 13.5, weight: 700, font: 'mono', color: '#1B5A8A', align: 'middle', delay: 0.78, duration: 0.2 },
+            { type: 'text', x: 693, y: 158, content: '观察振幅随时间如何跳变', size: 11.5, color: '#4A505A', align: 'middle', delay: 0.8, duration: 0.2 },
+
+            { type: 'arrow', x1: 693, y1: 180, x2: 693, y2: 230, stroke: '#1D6E50', strokeWidth: 2.4, headSize: 7, doubleHead: true, label: 'ℱ / ℱ⁻¹ 变换', labelDx: 48, labelDy: 4, delay: 0.88, duration: 0.3 },
+
+            { type: 'rect', x: 590, y: 234, width: 206, height: 68, rx: 6, fill: '#FFFFFF', stroke: '#B06D10', strokeWidth: 1.6, delay: 0.96, duration: 0.3 },
+            { type: 'text', x: 693, y: 260, content: '频域  F(ω)', size: 13.5, weight: 700, font: 'mono', color: '#B06D10', align: 'middle', delay: 1.02, duration: 0.2 },
+            { type: 'text', x: 693, y: 284, content: '拆解由哪些频率成分组成', size: 11.5, color: '#4A505A', align: 'middle', delay: 1.04, duration: 0.2 },
+
+            /* Bottom 3 Engineering Applications */
+            { type: 'rect', x: 56, y: 366, width: 238, height: 86, rx: 6, fill: '#ECF4FA', stroke: '#B3CFE5', strokeWidth: 1.4, delay: 1.55, duration: 0.3 },
+            { type: 'text', x: 175, y: 396, content: '01 · MP3 / AAC 音频', size: 12.5, weight: 700, color: '#1B5A8A', align: 'middle', delay: 1.6, duration: 0.2 },
+            { type: 'text', x: 175, y: 424, content: '剔除人耳听觉掩蔽的微弱高频\n体积缩小 10 倍仍保真', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.64, duration: 0.2 },
+
+            { type: 'rect', x: 321, y: 366, width: 238, height: 86, rx: 6, fill: '#FCF4E6', stroke: '#E8CFA2', strokeWidth: 1.4, delay: 1.68, duration: 0.3 },
+            { type: 'text', x: 440, y: 396, content: '02 · JPEG 图像压缩', size: 12.5, weight: 700, color: '#B06D10', align: 'middle', delay: 1.73, duration: 0.2 },
+            { type: 'text', x: 440, y: 424, content: '二维余弦分解，保留低频轮廓\n高频过度丢弃会产生振铃伪影', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.77, duration: 0.2 },
+
+            { type: 'rect', x: 586, y: 366, width: 238, height: 86, rx: 6, fill: '#EBF6F1', stroke: '#AFD7C7', strokeWidth: 1.4, delay: 1.81, duration: 0.3 },
+            { type: 'text', x: 705, y: 396, content: '03 · 高速数字电路', size: 12.5, weight: 700, color: '#1D6E50', align: 'middle', delay: 1.86, duration: 0.2 },
+            { type: 'text', x: 705, y: 424, content: '方波时钟包含极高次谐波\n信道带宽不足会让边沿变圆', size: 11.5, color: '#4A505A', align: 'middle', lineHeight: 1.45, delay: 1.9, duration: 0.2 }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const DEFAULT_LESSONS_SNAPSHOT = JSON.parse(JSON.stringify(LESSONS));
+
+  /* =========================================================================
+     State & DOM Refs
+     ========================================================================= */
+  const state = {
+    lessons: JSON.parse(JSON.stringify(LESSONS)),
+    lessonIdx: 0,
+    stepIdx: 0,
+    scope: 'step',       // 'step' | 'lesson'
+    playing: false,
+    speed: 1,
+    tts: false,
+    ruler: false,
+    liveApply: true,
+    stepElapsed: 0,
+    stepDrawEnd: 2.0,
+    stepTotalDur: 10.0,
+    contClock: 0,
+    lastRafTs: 0,
+    dragging: false,
+    renderItems: [],     // entrance items for current step
+    contAnims: [],       // continuous animation bindings
+    nodeMap: new Map(),  // cmdIndex -> outer <g>
+    idMap: new Map(),    // cmd.id -> { outer, target, cmd }
+    liveTimer: null,
+    toastTimer: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    workspace: $('workspace'),
+    switcher: $('lesson-switcher'),
+    lessonTitle: $('lesson-title'),
+    lessonTag: $('lesson-tag'),
+    lessonSubtitle: $('lesson-subtitle'),
+    stepper: $('stepper'),
+    stagePill: $('stage-pill'),
+    stepTitle: $('step-title'),
+    cmdProgress: $('cmd-progress'),
+    coordReadout: $('coord-readout'),
+    svgWrap: $('svg-wrap'),
+    svgStage: $('svg-stage'),
+    svgPaper: $('stage-paper'),
+    svgWorld: $('stage-world'),
+    svgRuler: $('stage-ruler'),
+    svgCache: $('stage-paths-cache'),
+    timeElapsed: $('time-elapsed'),
+    timeTotal: $('time-total'),
+    scrubber: $('scrubber'),
+    scrubberDraw: $('scrubber-draw'),
+    scrubberFill: $('scrubber-fill'),
+    scrubberThumb: $('scrubber-thumb'),
+    btnPrev: $('btn-prev'),
+    btnPlay: $('btn-play'),
+    btnNext: $('btn-next'),
+    btnReplay: $('btn-replay'),
+    btnRestart: $('btn-restart'),
+    btnTts: $('btn-tts'),
+    btnRuler: $('btn-ruler'),
+    btnTheater: $('btn-theater'),
+    btnExportSvg: $('btn-export-svg'),
+    btnExportJson: $('btn-export-json'),
+    btnHelp: $('btn-help'),
+    btnHelpClose: $('btn-help-close'),
+    helpModal: $('help-modal'),
+    speedSelect: $('speed-select'),
+    stepCounter: $('step-counter'),
+    keyInsight: $('key-insight'),
+    formulaBadge: $('formula-badge'),
+    narrationText: $('narration-text'),
+    clearModeLabel: $('clear-mode-label'),
+    cmdStrip: $('cmd-strip'),
+    scopeStep: $('scope-step'),
+    scopeLesson: $('scope-lesson'),
+    insertBar: $('insert-bar'),
+    lineGutter: $('line-gutter'),
+    editor: $('json-editor'),
+    editorStatus: $('editor-status'),
+    statusMsg: $('status-msg'),
+    chkLive: $('chk-live'),
+    btnFormat: $('btn-format'),
+    btnCopyJson: $('btn-copy-json'),
+    btnResetJson: $('btn-reset-json'),
+    btnStripFence: $('btn-strip-fence'),
+    btnApply: $('btn-apply'),
+    refList: $('ref-list'),
+    promptTopic: $('prompt-topic'),
+    promptOutput: $('prompt-output'),
+    btnCopyPrompt: $('btn-copy-prompt'),
+    importInput: $('import-input'),
+    btnImportClear: $('btn-import-clear'),
+    btnImportLoad: $('btn-import-load'),
+    toast: $('toast')
+  };
+
+  /* =========================================================================
+     Utilities
+     ========================================================================= */
+  const num = (v, fb = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fb);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInOutSine = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+
+  function applyEasing(t, name) {
+    const u = clamp(t, 0, 1);
+    if (name === 'ease' || name === 'ease-out') return easeOutCubic(u);
+    if (name === 'ease-in-out') return easeInOutSine(u);
+    return u;
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null && v !== '') el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function fontStack(kind) {
+    if (kind === 'mono') return '"SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+    if (kind === 'serif') return '"Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif';
+    return '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", Arial, sans-serif';
+  }
+
+  function showToast(msg) {
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2200);
+  }
+
+  function copyText(text, label = '已复制到剪贴板') {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(label);
+    } catch (_) {
+      showToast('复制失败，请手动全选复制');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function stripMarkdownFences(raw) {
+    const t = raw.trim();
+    const match = t.match(/^```(?:json|JSON)?\s*\n?([\s\S]*?)\n?\s*```$/);
+    return match ? match[1].trim() : t;
+  }
+
+  function hasMarkdownFence(raw) {
+    return /^```/.test(raw.trim());
+  }
+
+  function safeTotalLength(el) {
+    try {
+      if (el && typeof el.getTotalLength === 'function') {
+        const len = el.getTotalLength();
+        return Number.isFinite(len) ? len : 0;
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  function currentLesson() { return state.lessons[state.lessonIdx]; }
+  function currentStep() {
+    const l = currentLesson();
+    return l.steps[clamp(state.stepIdx, 0, l.steps.length - 1)];
+  }
+  function stageMeta(stageNum) {
+    return STAGES[clamp(Math.round(num(stageNum, 1)) - 1, 0, 3)];
+  }
+
+  /* =========================================================================
+     JSON Schema Validator
+     ========================================================================= */
+  function formatJsonError(err, source) {
+    const msg = err && err.message ? err.message : 'JSON 解析失败';
+    const posMatch = msg.match(/position\s+(\d+)/i);
+    if (posMatch) {
+      const pos = clamp(parseInt(posMatch[1], 10), 0, source.length);
+      const before = source.slice(0, pos);
+      const line = before.split('\n').length;
+      const col = pos - before.lastIndexOf('\n');
+      return `语法错误 (第 ${line} 行, 第 ${col} 列): ${msg}`;
+    }
+    return `语法错误: ${msg}`;
+  }
+
+  function validateStepObj(step, label = '步骤') {
+    const errors = [];
+    const warnings = [];
+    if (!step || typeof step !== 'object' || Array.isArray(step)) {
+      return { errors: [`${label}必须是 JSON 对象`], warnings };
+    }
+    const st = num(step.stage, NaN);
+    if (![1, 2, 3, 4].includes(st)) errors.push(`${label}.stage 必须为 1–4`);
+    if (typeof step.title !== 'string' || !step.title.trim()) errors.push(`${label}.title 不能为空`);
+    if (typeof step.narration !== 'string') errors.push(`${label}.narration 必须为字符串`);
+    if (!Array.isArray(step.commands)) {
+      errors.push(`${label}.commands 必须为数组`);
+      return { errors, warnings };
+    }
+    const ids = new Set();
+    step.commands.forEach((c, i) => {
+      if (!c || typeof c !== 'object') {
+        errors.push(`${label}.commands[${i}] 必须是对象`);
+        return;
+      }
+      if (!VALID_TYPES.includes(c.type)) {
+        errors.push(`${label}.commands[${i}].type "${c.type}" 不在支持列表中`);
+      }
+      if (c.id) ids.add(String(c.id));
+      if (c.type === 'path' && typeof c.d !== 'string') {
+        errors.push(`${label}.commands[${i}] (path) 缺少字符串字段 d`);
+      }
+    });
+    step.commands.forEach((c, i) => {
+      if (c && c.type === 'animate') {
+        if (!c.target) warnings.push(`animate[${i}] 缺少 target id`);
+        else if (!ids.has(String(c.target))) warnings.push(`animate[${i}] 目标 "${c.target}" 不在本步中`);
+      }
+    });
+    return { errors, warnings };
+  }
+
+  function validateLessonObj(lesson) {
+    const errors = [];
+    const warnings = [];
+    if (!lesson || typeof lesson !== 'object' || Array.isArray(lesson)) {
+      return { errors: ['课程根节点必须是 JSON 对象'], warnings };
+    }
+    if (typeof lesson.title !== 'string' || !lesson.title.trim()) errors.push('缺少课程标题 title');
+    if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) {
+      errors.push('steps 必须为非空数组');
+      return { errors, warnings };
+    }
+    const presentIds = new Set();
+    lesson.steps.forEach((s, i) => {
+      if (s && s.clear !== false) presentIds.clear();
+      const res = validateStepObj(s, `steps[${i}]`);
+      errors.push(...res.errors);
+      if (s && Array.isArray(s.commands)) {
+        s.commands.forEach((c) => { if (c && c.id) presentIds.add(String(c.id)); });
+      }
+      res.warnings.forEach((w) => {
+        const m = w.match(/目标 "([^"]+)"/);
+        if (!(m && presentIds.has(m[1]))) warnings.push(`steps[${i}] ${w}`);
+      });
+    });
+    return { errors, warnings };
+  }
+
+  /* =========================================================================
+     Procedural SVG Geometry Builders (All 10 Command Types)
+     ========================================================================= */
+  function buildWavePath(cmd) {
+    const x0 = num(cmd.x, 80);
+    const y0 = num(cmd.y, 250);
+    const w = Math.max(1, num(cmd.width, 600));
+    const amp = num(cmd.amplitude, 60);
+    const freq = num(cmd.frequency, 1);
+    const phase = num(cmd.phase, 0);
+    const mode = cmd.mode || 'sine';
+    const samples = clamp(Math.round(num(cmd.samples, mode === 'fourier' ? 320 : 220)), 24, 900);
+    const harmonics = Array.isArray(cmd.harmonics) && cmd.harmonics.length ? cmd.harmonics : [1, 3, 5];
+
+    const evalY = (u) => {
+      const theta = 2 * Math.PI * freq * u + phase;
+      if (mode === 'square') {
+        const s = Math.sin(theta);
+        return y0 - amp * (s >= 0 ? 1 : -1);
+      }
+      if (mode === 'sawtooth') {
+        const cyc = ((theta / (2 * Math.PI)) % 1 + 1) % 1;
+        return y0 - amp * (2 * cyc - 1);
+      }
+      if (mode === 'fourier') {
+        let sum = 0;
+        for (const h of harmonics) {
+          if (typeof h === 'number' && h !== 0) {
+            sum += (4 / (Math.PI * h)) * Math.sin(h * theta);
+          } else if (h && typeof h === 'object') {
+            const k = num(h.k, 1);
+            const a = num(h.amp, 1 / Math.max(1, Math.abs(k)));
+            const ph = num(h.phase, 0);
+            sum += a * Math.sin(k * theta + ph);
+          }
+        }
+        return y0 - amp * sum;
+      }
+      return y0 - amp * Math.sin(theta);
+    };
+
+    const parts = [];
+    let prevSign = null;
+    for (let i = 0; i <= samples; i++) {
+      const u = i / samples;
+      const px = x0 + u * w;
+      if (mode === 'square') {
+        const s = Math.sin(2 * Math.PI * freq * u + phase) >= 0 ? 1 : -1;
+        const py = y0 - amp * s;
+        if (i === 0) {
+          parts.push(`M ${px.toFixed(2)} ${py.toFixed(2)}`);
+        } else if (s !== prevSign) {
+          parts.push(`L ${px.toFixed(2)} ${(y0 - amp * prevSign).toFixed(2)}`);
+          parts.push(`L ${px.toFixed(2)} ${py.toFixed(2)}`);
+        } else if (i === samples) {
+          parts.push(`L ${px.toFixed(2)} ${py.toFixed(2)}`);
+        }
+        prevSign = s;
+      } else {
+        const py = evalY(u);
+        parts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(2)} ${py.toFixed(2)}`);
+      }
+    }
+    return parts.join(' ');
+  }
+
+  function buildArrowHead(tipX, tipY, angleRad, size, color) {
+    const back = size * 1.15;
+    const wing = size * 0.52;
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+    const bx = tipX - cos * back;
+    const by = tipY - sin * back;
+    const p1x = bx - sin * wing;
+    const p1y = by + cos * wing;
+    const p2x = bx + sin * wing;
+    const p2y = by - cos * wing;
+    return svgEl('polygon', {
+      points: `${tipX.toFixed(2)},${tipY.toFixed(2)} ${p1x.toFixed(2)},${p1y.toFixed(2)} ${p2x.toFixed(2)},${p2y.toFixed(2)}`,
+      fill: color
+    });
+  }
+
+  function hatchUrl(name) {
+    if (name === 'red' || name === 'amber' || name === 'blue' || name === 'slate') {
+      return `url(#hatch-${name})`;
+    }
+    return 'url(#hatch-slate)';
+  }
+
+  function buildCommandElement(cmd, cmdIdx, autoDelay, instant = false) {
+    const type = cmd.type;
+    if (type === 'animate') return null;
+
+    const targetOpacity = clamp(num(cmd.opacity, 1), 0, 1);
+    const delay = instant ? 0 : num(cmd.delay, autoDelay);
+    const defaultDur = (type === 'wave' || type === 'path') ? 0.6 : (type === 'arrow' || type === 'line') ? 0.42 : 0.32;
+    const duration = instant ? 0.001 : Math.max(0.05, num(cmd.duration, defaultDur));
+
+    const outer = svgEl('g', {
+      class: 'cmd-node',
+      'data-cmd-index': cmdIdx,
+      'data-cmd-type': type
+    });
+    const inner = svgEl('g', { class: 'anim-target' });
+    outer.appendChild(inner);
+
+    let animMeta = { kind: 'fade', outer, inner, targetOpacity, delay, duration, cmdIdx, cmd };
+    let primaryEl = inner;
+    let pulseTarget = null;
+
+    if (type === 'grid') {
+      const gx = num(cmd.x, 40), gy = num(cmd.y, 40);
+      const gw = Math.max(1, num(cmd.width, 800)), gh = Math.max(1, num(cmd.height, 420));
+      const step = Math.max(8, num(cmd.step, 40));
+      const majorEvery = Math.max(0, Math.round(num(cmd.majorEvery, 0)));
+      const stroke = cmd.stroke || '#E2DDD1';
+      const majorStroke = cmd.majorStroke || '#CFC8B9';
+
+      let dMinor = '', dMajor = '';
+      for (let i = 0, x = gx; x <= gx + gw + 0.1; i++, x += step) {
+        const seg = `M ${x.toFixed(1)} ${gy} L ${x.toFixed(1)} ${gy + gh} `;
+        if (majorEvery && i % majorEvery === 0) dMajor += seg; else dMinor += seg;
+      }
+      for (let i = 0, y = gy; y <= gy + gh + 0.1; i++, y += step) {
+        const seg = `M ${gx} ${y.toFixed(1)} L ${gx + gw} ${y.toFixed(1)} `;
+        if (majorEvery && i % majorEvery === 0) dMajor += seg; else dMinor += seg;
+      }
+      if (dMinor) inner.appendChild(svgEl('path', { d: dMinor, stroke, 'stroke-width': 0.85, fill: 'none' }));
+      if (dMajor) inner.appendChild(svgEl('path', { d: dMajor, stroke: majorStroke, 'stroke-width': 1.1, fill: 'none' }));
+      if (cmd.labels) {
+        const labelStep = majorEvery ? step * majorEvery : step * 2;
+        for (let x = gx; x <= gx + gw; x += labelStep) {
+          const t = svgEl('text', {
+            x, y: gy + gh + 13, fill: '#8B919B', 'font-size': 9.5,
+            'text-anchor': 'middle', 'font-family': fontStack('mono')
+          });
+          t.textContent = String(Math.round(x));
+          inner.appendChild(t);
+        }
+        for (let y = gy; y <= gy + gh; y += labelStep) {
+          const t = svgEl('text', {
+            x: gx - 6, y: y + 3, fill: '#8B919B', 'font-size': 9.5,
+            'text-anchor': 'end', 'font-family': fontStack('mono')
+          });
+          t.textContent = String(Math.round(y));
+          inner.appendChild(t);
+        }
+      }
+    } else if (type === 'line') {
+      const line = svgEl('line', {
+        x1: num(cmd.x1, 0), y1: num(cmd.y1, 0),
+        x2: num(cmd.x2, 100), y2: num(cmd.y2, 0),
+        stroke: cmd.stroke || '#16181D',
+        'stroke-width': num(cmd.strokeWidth, 2),
+        'stroke-linecap': cmd.linecap || 'round',
+        'stroke-dasharray': cmd.dash || ''
+      });
+      inner.appendChild(line);
+      primaryEl = line;
+      animMeta.kind = cmd.dash ? 'fade' : 'stroke';
+      animMeta.strokeEl = line;
+    } else if (type === 'rect') {
+      const rx = num(cmd.x, 0), ry = num(cmd.y, 0);
+      const rw = Math.max(0, num(cmd.width, 80)), rh = Math.max(0, num(cmd.height, 40));
+      const rect = svgEl('rect', {
+        x: rx, y: ry, width: rw, height: rh, rx: num(cmd.rx, 0),
+        fill: cmd.fill || 'none',
+        stroke: cmd.stroke || 'none',
+        'stroke-width': cmd.stroke ? num(cmd.strokeWidth, 1.5) : 0,
+        'stroke-dasharray': cmd.dash || '',
+        filter: cmd.shadow ? 'url(#soft-shadow)' : ''
+      });
+      inner.appendChild(rect);
+      if (cmd.hatch) {
+        inner.appendChild(svgEl('rect', {
+          x: rx, y: ry, width: rw, height: rh, rx: num(cmd.rx, 0),
+          fill: hatchUrl(cmd.hatch), stroke: 'none'
+        }));
+      }
+      primaryEl = rect;
+      animMeta.kind = 'pop';
+      animMeta.cx = rx + rw / 2;
+      animMeta.cy = ry + rh / 2;
+    } else if (type === 'circle') {
+      const cx = num(cmd.cx, 0), cy = num(cmd.cy, 0), r = Math.max(0, num(cmd.r, 12));
+      const circ = svgEl('circle', {
+        cx, cy, r,
+        fill: cmd.fill !== undefined ? cmd.fill : '#1B5A8A',
+        stroke: cmd.stroke || 'none',
+        'stroke-width': cmd.stroke ? num(cmd.strokeWidth, 1.5) : 0,
+        'stroke-dasharray': cmd.dash || ''
+      });
+      inner.appendChild(circ);
+      primaryEl = circ;
+      animMeta.kind = (cmd.fill === 'none' && cmd.stroke && !cmd.dash) ? 'stroke' : 'pop';
+      animMeta.strokeEl = circ;
+      animMeta.cx = cx;
+      animMeta.cy = cy;
+    } else if (type === 'path') {
+      const hasFill = cmd.fill && cmd.fill !== 'none';
+      const hasStroke = cmd.stroke && cmd.stroke !== 'none';
+      const p = svgEl('path', {
+        d: String(cmd.d || ''),
+        fill: cmd.fill || 'none',
+        stroke: cmd.stroke || (hasFill ? 'none' : '#16181D'),
+        'stroke-width': hasStroke || !hasFill ? num(cmd.strokeWidth, 2) : 0,
+        'stroke-linecap': cmd.linecap || 'round',
+        'stroke-linejoin': cmd.linejoin || 'round',
+        'stroke-dasharray': cmd.dash || '',
+        filter: cmd.shadow ? 'url(#soft-shadow)' : ''
+      });
+      inner.appendChild(p);
+      primaryEl = p;
+      animMeta.kind = (!cmd.dash && (hasStroke || !hasFill)) ? 'stroke' : 'fade';
+      animMeta.strokeEl = p;
+      animMeta.hasFill = Boolean(hasFill);
+    } else if (type === 'wave') {
+      const d = buildWavePath(cmd);
+      const wEl = svgEl('path', {
+        d,
+        fill: 'none',
+        stroke: cmd.stroke || '#1B5A8A',
+        'stroke-width': num(cmd.strokeWidth, 2.5),
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-dasharray': cmd.dash || ''
+      });
+      inner.appendChild(wEl);
+      primaryEl = wEl;
+      animMeta.kind = cmd.dash ? 'fade' : 'stroke';
+      animMeta.strokeEl = wEl;
+    } else if (type === 'arrow') {
+      const x1 = num(cmd.x1, 0), y1 = num(cmd.y1, 0);
+      const x2 = num(cmd.x2, 80), y2 = num(cmd.y2, 0);
+      const color = cmd.stroke || '#16181D';
+      const sw = num(cmd.strokeWidth, 2);
+      const hs = num(cmd.headSize, 8);
+      const curved = cmd.cx !== undefined && cmd.cy !== undefined;
+
+      let shaft, endAngle, startAngle, mx, my;
+      if (curved) {
+        const cx = num(cmd.cx, (x1 + x2) / 2), cy = num(cmd.cy, (y1 + y2) / 2);
+        endAngle = Math.atan2(y2 - cy, x2 - cx);
+        startAngle = Math.atan2(y1 - cy, x1 - cx);
+        const sx = cmd.doubleHead ? x1 - Math.cos(startAngle) * hs * 0.55 : x1;
+        const sy = cmd.doubleHead ? y1 - Math.sin(startAngle) * hs * 0.55 : y1;
+        const ex = x2 - Math.cos(endAngle) * hs * 0.55;
+        const ey = y2 - Math.sin(endAngle) * hs * 0.55;
+        shaft = svgEl('path', {
+          d: `M ${sx.toFixed(2)} ${sy.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${ex.toFixed(2)} ${ey.toFixed(2)}`,
+          fill: 'none', stroke: color, 'stroke-width': sw,
+          'stroke-linecap': 'round', 'stroke-dasharray': cmd.dash || ''
+        });
+        mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+        my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+      } else {
+        endAngle = Math.atan2(y2 - y1, x2 - x1);
+        startAngle = endAngle + Math.PI;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const trim = Math.min(len * 0.35, hs * 0.65);
+        const sx = cmd.doubleHead ? x1 + Math.cos(endAngle) * trim : x1;
+        const sy = cmd.doubleHead ? y1 + Math.sin(endAngle) * trim : y1;
+        const ex = x2 - Math.cos(endAngle) * trim;
+        const ey = y2 - Math.sin(endAngle) * trim;
+        shaft = svgEl('line', {
+          x1: sx.toFixed(2), y1: sy.toFixed(2), x2: ex.toFixed(2), y2: ey.toFixed(2),
+          stroke: color, 'stroke-width': sw,
+          'stroke-linecap': 'round', 'stroke-dasharray': cmd.dash || ''
+        });
+        mx = (x1 + x2) / 2;
+        my = (y1 + y2) / 2;
+      }
+
+      const heads = svgEl('g');
+      heads.appendChild(buildArrowHead(x2, y2, endAngle, hs, color));
+      if (cmd.doubleHead) heads.appendChild(buildArrowHead(x1, y1, startAngle, hs, color));
+
+      inner.appendChild(shaft);
+      inner.appendChild(heads);
+
+      let labelEl = null;
+      if (cmd.label) {
+        labelEl = svgEl('text', {
+          x: (mx + num(cmd.labelDx, 0)).toFixed(1),
+          y: (my + num(cmd.labelDy, -8)).toFixed(1),
+          fill: cmd.labelColor || color,
+          'font-size': num(cmd.labelSize, 11.5),
+          'font-weight': 700,
+          'text-anchor': 'middle',
+          'font-family': fontStack('sans')
+        });
+        labelEl.textContent = String(cmd.label);
+        inner.appendChild(labelEl);
+      }
+
+      animMeta.kind = cmd.dash ? 'fade' : 'arrow';
+      animMeta.strokeEl = shaft;
+      animMeta.headsEl = heads;
+      animMeta.labelEl = labelEl;
+    } else if (type === 'highlight') {
+      const shape = cmd.shape || 'circle';
+      const color = cmd.color || '#1B5A8A';
+      const fOp = clamp(num(cmd.fillOpacity, 0.14), 0, 1);
+      const sw = num(cmd.strokeWidth, 1.8);
+      let el, cx = 0, cy = 0, labelY = 0;
+
+      if (shape === 'rect') {
+        const x = num(cmd.x, 100), y = num(cmd.y, 100), w = num(cmd.width, 120), h = num(cmd.height, 80);
+        el = svgEl('rect', {
+          x, y, width: w, height: h, rx: num(cmd.rx, 8),
+          fill: color, 'fill-opacity': fOp,
+          stroke: cmd.stroke || color, 'stroke-width': sw,
+          'stroke-dasharray': cmd.dash || ''
+        });
+        cx = x + w / 2; cy = y + h / 2; labelY = y - 8;
+      } else if (shape === 'ellipse') {
+        cx = num(cmd.cx, 440); cy = num(cmd.cy, 250);
+        const rx = num(cmd.rx, 100), ry = num(cmd.ry, 40);
+        el = svgEl('ellipse', {
+          cx, cy, rx, ry,
+          fill: color, 'fill-opacity': fOp,
+          stroke: cmd.stroke || color, 'stroke-width': sw,
+          'stroke-dasharray': cmd.dash || ''
+        });
+        labelY = cy - ry - 8;
+      } else {
+        cx = num(cmd.cx, 440); cy = num(cmd.cy, 250);
+        const r = num(cmd.r, 30);
+        el = svgEl('circle', {
+          cx, cy, r,
+          fill: shape === 'ring' ? 'none' : color,
+          'fill-opacity': shape === 'ring' ? 0 : fOp,
+          stroke: cmd.stroke || color,
+          'stroke-width': shape === 'ring' ? Math.max(2.5, sw) : sw,
+          'stroke-dasharray': cmd.dash || ''
+        });
+        labelY = cy - r - 8;
+      }
+      inner.appendChild(el);
+      if (cmd.label) {
+        const t = svgEl('text', {
+          x: cx, y: labelY, fill: color, 'font-size': 11, 'font-weight': 700,
+          'text-anchor': 'middle', 'font-family': fontStack('sans')
+        });
+        t.textContent = String(cmd.label);
+        inner.appendChild(t);
+      }
+      primaryEl = el;
+      animMeta.kind = 'pop';
+      animMeta.cx = cx;
+      animMeta.cy = cy;
+      if (cmd.pulse) pulseTarget = { inner, cx, cy, baseFillOp: fOp, shapeEl: el };
+    } else if (type === 'text') {
+      const tx = num(cmd.x, 440), ty = num(cmd.y, 250);
+      const size = num(cmd.size, 13);
+      const lh = num(cmd.lineHeight, 1.45);
+      const lines = String(cmd.content ?? '').split('\n');
+      const tEl = svgEl('text', {
+        x: tx, y: ty,
+        fill: cmd.color || '#16181D',
+        'font-size': size,
+        'font-weight': cmd.weight || 400,
+        'text-anchor': cmd.align || 'start',
+        'font-family': fontStack(cmd.font || 'sans')
+      });
+      lines.forEach((lineStr, li) => {
+        const ts = svgEl('tspan', { x: tx, dy: li === 0 ? '0' : `${(size * lh).toFixed(1)}` });
+        ts.textContent = lineStr;
+        tEl.appendChild(ts);
+      });
+      inner.appendChild(tEl);
+      primaryEl = tEl;
+      animMeta.kind = 'text';
+      animMeta.needsBg = Boolean(cmd.bg || cmd.bgStroke);
+      animMeta.textEl = tEl;
+      animMeta.bg = cmd.bg;
+      animMeta.bgStroke = cmd.bgStroke;
+      animMeta.bgPad = num(cmd.bgPad, 5);
+    }
+
+    return { outer, inner, primaryEl, animMeta, pulseTarget };
+  }
+
+  /* =========================================================================
+     Step Compiler & Deterministic Timeline Engine
+     ========================================================================= */
+  function mountStep(stepIndex, resetClock = true) {
+    const lesson = currentLesson();
+    state.stepIdx = clamp(stepIndex, 0, lesson.steps.length - 1);
+    const step = lesson.steps[state.stepIdx];
+
+    // Clear SVG world & offscreen motion paths cache
+    dom.svgWorld.textContent = '';
+    dom.svgCache.textContent = '';
+    state.renderItems = [];
+    state.contAnims = [];
+    state.nodeMap.clear();
+    state.idMap.clear();
+
+    // Update viewBox if customized
+    const vbW = num(lesson.viewBox?.width, STAGE_W);
+    const vbH = num(lesson.viewBox?.height, STAGE_H);
+    dom.svgStage.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+    dom.svgPaper.setAttribute('width', String(vbW));
+    dom.svgPaper.setAttribute('height', String(vbH));
+
+    // Support cumulative steps (`clear: false`)
+    let startFrom = state.stepIdx;
+    while (startFrom > 0 && lesson.steps[startFrom].clear === false) {
+      startFrom--;
+    }
+
+    let maxDrawEnd = 0.6;
+    for (let si = startFrom; si <= state.stepIdx; si++) {
+      const s = lesson.steps[si];
+      const isCurrent = si === state.stepIdx;
+      const cmds = Array.isArray(s.commands) ? s.commands : [];
+      let autoDelay = 0;
+
+      cmds.forEach((cmd, ci) => {
+        if (!cmd || typeof cmd !== 'object' || cmd.type === 'animate') return;
+        const built = buildCommandElement(cmd, isCurrent ? ci : -1, autoDelay, !isCurrent);
+        if (!built) return;
+        dom.svgWorld.appendChild(built.outer);
+
+        // Measure stroke length after DOM mount
+        if (built.animMeta.strokeEl) {
+          built.animMeta.totalLen = safeTotalLength(built.animMeta.strokeEl);
+        }
+        // Build exact-fit pill background behind text
+        if (built.animMeta.needsBg && built.animMeta.textEl) {
+          try {
+            const box = built.animMeta.textEl.getBBox();
+            if (box.width > 0 && box.height > 0) {
+              const padX = built.animMeta.bgPad + 3;
+              const padY = Math.max(2, built.animMeta.bgPad - 1);
+              const pill = svgEl('rect', {
+                x: (box.x - padX).toFixed(1),
+                y: (box.y - padY).toFixed(1),
+                width: (box.width + padX * 2).toFixed(1),
+                height: (box.height + padY * 2).toFixed(1),
+                rx: 4,
+                fill: built.animMeta.bg || '#FFFFFF',
+                stroke: built.animMeta.bgStroke || 'none',
+                'stroke-width': built.animMeta.bgStroke ? 1.1 : 0
+              });
+              built.inner.insertBefore(pill, built.animMeta.textEl);
+            }
+          } catch (_) {}
+        }
+
+        if (cmd.id) {
+          state.idMap.set(String(cmd.id), {
+            outer: built.outer,
+            inner: built.inner,
+            primaryEl: built.primaryEl,
+            cmd
+          });
+        }
+        if (built.pulseTarget) {
+          state.contAnims.push({ mode: 'pulse', ...built.pulseTarget });
+        }
+        if (isCurrent) {
+          state.nodeMap.set(ci, built.outer);
+          state.renderItems.push(built.animMeta);
+          maxDrawEnd = Math.max(maxDrawEnd, built.animMeta.delay + built.animMeta.duration);
+          autoDelay += 0.1;
+        } else {
+          applyItemProgress(built.animMeta, 1);
+        }
+      });
+
+      // Register continuous `animate` commands
+      cmds.forEach((cmd, ci) => {
+        if (!cmd || cmd.type !== 'animate' || !cmd.target) return;
+        const entry = state.idMap.get(String(cmd.target));
+        if (!entry) return;
+        if (isCurrent) state.nodeMap.set(ci, entry.outer);
+        const dur = Math.max(0.1, num(cmd.dur, 2.0));
+        const begin = num(cmd.begin, 0);
+        const repeat = cmd.repeat === undefined ? 'indefinite' : cmd.repeat;
+        const yoyo = Boolean(cmd.yoyo);
+        const easing = cmd.easing || 'linear';
+
+        if (cmd.motionPath) {
+          const mp = svgEl('path', { d: String(cmd.motionPath) });
+          dom.svgCache.appendChild(mp);
+          const len = safeTotalLength(mp);
+          if (len > 0) {
+            state.contAnims.push({
+              mode: 'motion',
+              target: entry.inner,
+              pathEl: mp,
+              len,
+              rotateAuto: cmd.rotate === 'auto',
+              dur, begin, repeat, yoyo, easing
+            });
+          }
+        } else if (cmd.transform) {
+          state.contAnims.push({
+            mode: 'transform',
+            target: entry.inner,
+            kind: cmd.transform,
+            from: cmd.from,
+            to: cmd.to,
+            pivotX: num(cmd.pivotX, 0),
+            pivotY: num(cmd.pivotY, 0),
+            dur, begin, repeat, yoyo, easing
+          });
+        } else if (cmd.attr) {
+          state.contAnims.push({
+            mode: 'attr',
+            target: entry.primaryEl || entry.inner,
+            attr: String(cmd.attr),
+            from: num(cmd.from, 0),
+            to: num(cmd.to, 1),
+            values: Array.isArray(cmd.values) ? cmd.values.map((v) => num(v, 0)) : null,
+            dur, begin, repeat, yoyo, easing
+          });
+        }
+      });
+    }
+
+    state.stepDrawEnd = maxDrawEnd;
+    state.stepTotalDur = Math.max(maxDrawEnd + 2.5, num(step.duration, 9));
+    if (resetClock) {
+      state.stepElapsed = 0;
+      state.contClock = 0;
+    }
+
+    evaluateFrame();
+    updateThemeAndChrome();
+    renderCmdChips();
+    syncEditorFromState();
+    if (state.tts && state.playing) speakCurrentStep();
+  }
+
+  function applyItemProgress(item, rawP) {
+    const p = clamp(rawP, 0, 1);
+    const e = easeOutCubic(p);
+    const op = item.targetOpacity;
+
+    if (p <= 0) {
+      item.outer.setAttribute('opacity', '0');
+      item.outer.removeAttribute('transform');
+      return;
+    }
+
+    if (item.kind === 'stroke' && item.totalLen > 0) {
+      item.outer.setAttribute('opacity', op.toFixed(3));
+      item.outer.removeAttribute('transform');
+      const dashOff = item.totalLen * (1 - e);
+      item.strokeEl.setAttribute('stroke-dasharray', item.totalLen.toFixed(2));
+      item.strokeEl.setAttribute('stroke-dashoffset', dashOff.toFixed(2));
+      if (item.hasFill) {
+        const fp = clamp((p - 0.35) / 0.65, 0, 1);
+        item.strokeEl.setAttribute('fill-opacity', fp.toFixed(3));
+      }
+      if (p >= 0.999) {
+        item.strokeEl.removeAttribute('stroke-dasharray');
+        item.strokeEl.removeAttribute('stroke-dashoffset');
+      }
+    } else if (item.kind === 'arrow' && item.totalLen > 0) {
+      item.outer.setAttribute('opacity', op.toFixed(3));
+      const sp = easeOutCubic(clamp(p / 0.84, 0, 1));
+      item.strokeEl.setAttribute('stroke-dasharray', item.totalLen.toFixed(2));
+      item.strokeEl.setAttribute('stroke-dashoffset', (item.totalLen * (1 - sp)).toFixed(2));
+      if (sp >= 0.999) {
+        item.strokeEl.removeAttribute('stroke-dasharray');
+        item.strokeEl.removeAttribute('stroke-dashoffset');
+      }
+      const hp = easeOutCubic(clamp((p - 0.58) / 0.42, 0, 1));
+      item.headsEl.setAttribute('opacity', hp.toFixed(3));
+      if (item.labelEl) {
+        item.labelEl.setAttribute('opacity', clamp((p - 0.68) / 0.32, 0, 1).toFixed(3));
+      }
+    } else if (item.kind === 'pop') {
+      const s = 0.92 + 0.08 * e;
+      item.outer.setAttribute('opacity', (op * e).toFixed(3));
+      if (p >= 0.999) {
+        item.outer.removeAttribute('transform');
+      } else {
+        item.outer.setAttribute(
+          'transform',
+          `translate(${item.cx.toFixed(1)} ${item.cy.toFixed(1)}) scale(${s.toFixed(4)}) translate(${(-item.cx).toFixed(1)} ${(-item.cy).toFixed(1)})`
+        );
+      }
+    } else if (item.kind === 'text') {
+      const dy = (1 - e) * 6;
+      item.outer.setAttribute('opacity', (op * e).toFixed(3));
+      if (p >= 0.999) item.outer.removeAttribute('transform');
+      else item.outer.setAttribute('transform', `translate(0 ${dy.toFixed(2)})`);
+    } else {
+      item.outer.setAttribute('opacity', (op * e).toFixed(3));
+      item.outer.removeAttribute('transform');
+    }
+  }
+
+  function parsePair(val) {
+    if (Array.isArray(val)) return [num(val[0], 0), num(val[1], 0)];
+    if (typeof val === 'string') {
+      const parts = val.split(/[,\s]+/).map(Number);
+      return [num(parts[0], 0), num(parts[1], 0)];
+    }
+    return [num(val, 0), 0];
+  }
+
+  function cycleProgress(t, begin, dur, repeat, yoyo, easing) {
+    const local = Math.max(0, t - begin);
+    const cycles = local / dur;
+    if (repeat !== 'indefinite') {
+      const maxC = Math.max(1, num(repeat, 1));
+      if (cycles >= maxC) return yoyo && maxC % 2 === 0 ? 0 : 1;
+    }
+    const idx = Math.floor(cycles);
+    let frac = cycles - idx;
+    if (yoyo && idx % 2 === 1) frac = 1 - frac;
+    return applyEasing(frac, easing);
+  }
+
+  function evaluateFrame() {
+    let drawnCount = 0;
+    for (const item of state.renderItems) {
+      const p = clamp((state.stepElapsed - item.delay) / item.duration, 0, 1);
+      applyItemProgress(item, p);
+      if (p >= 0.99) drawnCount++;
+    }
+
+    // Continuous declarative animations
+    const t = state.contClock;
+    for (const a of state.contAnims) {
+      if (a.mode === 'pulse') {
+        const wave = 0.5 + 0.5 * Math.sin(t * 2.8);
+        const op = a.baseFillOp * (0.65 + 0.7 * wave);
+        a.shapeEl.setAttribute('fill-opacity', op.toFixed(3));
+        const sc = 1 + 0.025 * wave;
+        a.inner.setAttribute(
+          'transform',
+          `translate(${a.cx.toFixed(1)} ${a.cy.toFixed(1)}) scale(${sc.toFixed(4)}) translate(${(-a.cx).toFixed(1)} ${(-a.cy).toFixed(1)})`
+        );
+      } else if (a.mode === 'motion') {
+        const u = cycleProgress(t, a.begin, a.dur, a.repeat, a.yoyo, a.easing);
+        try {
+          const d = u * a.len;
+          const pt = a.pathEl.getPointAtLength(d);
+          if (a.rotateAuto) {
+            const pt2 = a.pathEl.getPointAtLength(Math.min(a.len, d + 1.5));
+            const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
+            a.target.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) rotate(${ang.toFixed(1)})`);
+          } else {
+            a.target.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)})`);
+          }
+        } catch (_) {}
+      } else if (a.mode === 'transform') {
+        const u = cycleProgress(t, a.begin, a.dur, a.repeat, a.yoyo, a.easing);
+        if (a.kind === 'rotate') {
+          const f = num(a.from, 0), to = num(a.to, 360);
+          const ang = f + (to - f) * u;
+          a.target.setAttribute('transform', `rotate(${ang.toFixed(2)} ${a.pivotX} ${a.pivotY})`);
+        } else if (a.kind === 'translate') {
+          const [fx, fy] = parsePair(a.from);
+          const [tx, ty] = parsePair(a.to);
+          a.target.setAttribute('transform', `translate(${(fx + (tx - fx) * u).toFixed(2)} ${(fy + (ty - fy) * u).toFixed(2)})`);
+        } else if (a.kind === 'scale') {
+          const f = num(a.from, 1), to = num(a.to, 1.15);
+          const s = f + (to - f) * u;
+          a.target.setAttribute(
+            'transform',
+            `translate(${a.pivotX} ${a.pivotY}) scale(${s.toFixed(4)}) translate(${-a.pivotX} ${-a.pivotY})`
+          );
+        }
+      } else if (a.mode === 'attr') {
+        const u = cycleProgress(t, a.begin, a.dur, a.repeat, a.yoyo, a.easing);
+        let val;
+        if (a.values && a.values.length >= 2) {
+          const seg = u * (a.values.length - 1);
+          const i = Math.min(a.values.length - 2, Math.floor(seg));
+          const f = seg - i;
+          val = a.values[i] + (a.values[i + 1] - a.values[i]) * f;
+        } else {
+          val = a.from + (a.to - a.from) * u;
+        }
+        a.target.setAttribute(a.attr, val.toFixed(3));
+      }
+    }
+
+    // Update scrubber & progress indicators
+    const pct = clamp((state.stepElapsed / state.stepTotalDur) * 100, 0, 100);
+    const drawPct = clamp((state.stepDrawEnd / state.stepTotalDur) * 100, 0, 100);
+    dom.scrubberDraw.style.width = `${drawPct.toFixed(1)}%`;
+    dom.scrubberFill.style.width = `${pct.toFixed(2)}%`;
+    dom.scrubberThumb.style.left = `${pct.toFixed(2)}%`;
+    dom.timeElapsed.textContent = `${state.stepElapsed.toFixed(1)}s`;
+    dom.timeTotal.textContent = `${state.stepTotalDur.toFixed(1)}s`;
+    dom.cmdProgress.textContent = `${drawnCount} / ${state.renderItems.length} 指令`;
+
+    // Sync drawn dot indicator on chips
+    const chips = dom.cmdStrip.children;
+    for (let i = 0; i < chips.length; i++) {
+      const chip = chips[i];
+      const end = Number(chip.dataset.end || 0);
+      chip.classList.toggle('drawn', state.stepElapsed >= end);
+    }
+  }
+
+  function rafLoop(ts) {
+    if (!state.lastRafTs) state.lastRafTs = ts;
+    const rawDt = Math.min(0.08, (ts - state.lastRafTs) / 1000);
+    state.lastRafTs = ts;
+    const dt = rawDt * state.speed;
+
+    if (!state.dragging) {
+      if (state.playing) {
+        state.stepElapsed += dt;
+        state.contClock += dt;
+        if (state.stepElapsed >= state.stepTotalDur) {
+          const lesson = currentLesson();
+          if (state.stepIdx < lesson.steps.length - 1) {
+            mountStep(state.stepIdx + 1, true);
+          } else {
+            state.stepElapsed = state.stepTotalDur;
+            state.playing = false;
+            updatePlayBtn();
+            showToast('课程演示完毕，可点击“重置”重播');
+          }
+        }
+        evaluateFrame();
+      } else if (state.stepElapsed < state.stepDrawEnd + 0.02) {
+        // Always complete the step's entrance choreography smoothly when stepping manually
+        state.stepElapsed = Math.min(state.stepDrawEnd + 0.05, state.stepElapsed + dt);
+        state.contClock += dt;
+        evaluateFrame();
+      } else if (state.contAnims.length > 0) {
+        // Keep ambient continuous physics particles & phasors smoothly alive
+        state.contClock += rawDt * state.speed;
+        evaluateFrame();
+      }
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  /* =========================================================================
+     UI Chrome Renderers
+     ========================================================================= */
+  function renderLessonSwitcher() {
+    dom.switcher.textContent = '';
+    state.lessons.forEach((lesson, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `lesson-pill${idx === state.lessonIdx ? ' active' : ''}`;
+      const numSpan = document.createElement('span');
+      numSpan.className = 'num';
+      numSpan.textContent = pad2(idx + 1);
+      const txtSpan = document.createElement('span');
+      txtSpan.textContent = lesson.shortTitle || lesson.title.slice(0, 8);
+      btn.append(numSpan, txtSpan);
+      btn.addEventListener('click', () => loadLesson(idx));
+      dom.switcher.appendChild(btn);
+    });
+  }
+
+  function updateThemeAndChrome() {
+    const lesson = currentLesson();
+    const step = currentStep();
+    const meta = stageMeta(step.stage);
+
+    const root = document.documentElement.style;
+    root.setProperty('--active-stage', meta.color);
+    root.setProperty('--active-soft', meta.soft);
+    root.setProperty('--active-line', meta.line);
+
+    dom.lessonTitle.textContent = lesson.title;
+    dom.lessonTag.textContent = lesson.tag || 'STEM 互动课';
+    dom.lessonSubtitle.textContent = lesson.subtitle || '';
+
+    dom.stagePill.textContent = meta.badge;
+    dom.stepTitle.textContent = step.title;
+    dom.stepCounter.textContent = `${pad2(state.stepIdx + 1)} / ${pad2(lesson.steps.length)}`;
+    dom.btnPrev.disabled = state.stepIdx === 0;
+    dom.btnNext.disabled = state.stepIdx >= lesson.steps.length - 1;
+
+    dom.keyInsight.textContent = step.keyInsight || step.stageLabel || meta.short;
+    if (step.formula) {
+      dom.formulaBadge.style.display = '';
+      dom.formulaBadge.textContent = step.formula;
+    } else {
+      dom.formulaBadge.style.display = 'none';
+    }
+    dom.narrationText.textContent = step.narration || '';
+    dom.clearModeLabel.textContent = step.clear === false
+      ? '模式: 叠加保留上步 (clear: false)'
+      : '模式: 清空重绘 (clear: true)';
+
+    // Render 4-stage stepper ribbon
+    dom.stepper.textContent = '';
+    STAGES.forEach((st) => {
+      const matchingIndices = [];
+      lesson.steps.forEach((s, i) => {
+        if (Math.round(num(s.stage, 1)) === st.id) matchingIndices.push(i);
+      });
+      const isActive = Math.round(num(step.stage, 1)) === st.id;
+      const isVisited = matchingIndices.some((i) => i < state.stepIdx);
+
+      const btn = document.createElement('button');
+      btn.className = `stage-tab${isActive ? ' active' : ''}${isVisited ? ' visited' : ''}`;
+      btn.dataset.stage = String(st.id);
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isActive));
+      btn.disabled = matchingIndices.length === 0;
+
+      const head = document.createElement('div');
+      head.className = 'st-head';
+      const label = document.createElement('span');
+      label.textContent = `STAGE 0${st.id}`;
+      const dots = document.createElement('span');
+      dots.className = 'stage-dots';
+      matchingIndices.forEach((mi) => {
+        const d = document.createElement('span');
+        d.className = `stage-dot${mi === state.stepIdx ? ' current' : mi < state.stepIdx ? ' done' : ''}`;
+        dots.appendChild(d);
+      });
+      head.append(label, dots);
+
+      const name = document.createElement('div');
+      name.className = 'st-name';
+      name.textContent = st.short;
+      btn.append(head, name);
+
+      btn.addEventListener('click', () => {
+        if (matchingIndices.length === 0) return;
+        const curPos = matchingIndices.indexOf(state.stepIdx);
+        const nextIdx = curPos >= 0 && matchingIndices.length > 1
+          ? matchingIndices[(curPos + 1) % matchingIndices.length]
+          : matchingIndices[0];
+        stopSpeech();
+        mountStep(nextIdx, true);
+      });
+      dom.stepper.appendChild(btn);
+    });
+
+    updatePlayBtn();
+  }
+
+  function updatePlayBtn() {
+    dom.btnPlay.textContent = state.playing ? '❚❚ 暂停' : '▶ 播放';
+  }
+
+  function renderCmdChips() {
+    const step = currentStep();
+    const cmds = Array.isArray(step.commands) ? step.commands : [];
+    dom.cmdStrip.textContent = '';
+
+    let autoDelay = 0;
+    cmds.forEach((cmd, ci) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'cmd-chip';
+      const end = cmd.type === 'animate' ? 0 : num(cmd.delay, autoDelay) + num(cmd.duration, 0.35);
+      if (cmd.type !== 'animate') autoDelay += 0.1;
+      chip.dataset.end = String(end.toFixed(2));
+
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      const lbl = document.createElement('span');
+      lbl.textContent = `${ci + 1}.${cmd.type}${cmd.id ? `#${cmd.id}` : ''}`;
+      chip.append(dot, lbl);
+
+      const focus = () => {
+        const node = state.nodeMap.get(ci);
+        if (!node) return;
+        dom.svgWrap.classList.add('dimming');
+        node.classList.add('is-focused');
+      };
+      const blur = () => {
+        dom.svgWrap.classList.remove('dimming');
+        const node = state.nodeMap.get(ci);
+        if (node) node.classList.remove('is-focused');
+      };
+      chip.addEventListener('mouseenter', focus);
+      chip.addEventListener('mouseleave', blur);
+      chip.addEventListener('focus', focus);
+      chip.addEventListener('blur', blur);
+      chip.addEventListener('click', () => {
+        const item = state.renderItems.find((it) => it.cmdIdx === ci);
+        if (item) {
+          state.stepElapsed = Math.max(0, item.delay);
+          evaluateFrame();
+        }
+      });
+
+      dom.cmdStrip.appendChild(chip);
+    });
+  }
+
+  function buildRulerOverlay() {
+    const g = dom.svgRuler;
+    g.textContent = '';
+    for (let x = 0; x <= STAGE_W; x += 40) {
+      const major = x % 80 === 0;
+      g.appendChild(svgEl('line', {
+        x1: x, y1: 0, x2: x, y2: STAGE_H,
+        stroke: major ? '#1B5A8A' : '#8DAAC2',
+        'stroke-width': major ? 0.8 : 0.45,
+        'stroke-opacity': major ? 0.35 : 0.25,
+        'stroke-dasharray': major ? '' : '2 3'
+      }));
+      if (major && x > 0 && x < STAGE_W) {
+        const t = svgEl('text', {
+          x: x + 3, y: 12, fill: '#1B5A8A', 'font-size': 9.5, 'font-weight': 700,
+          'font-family': fontStack('mono'), opacity: 0.78
+        });
+        t.textContent = String(x);
+        g.appendChild(t);
+      }
+    }
+    for (let y = 0; y <= STAGE_H; y += 40) {
+      const major = y % 80 === 0;
+      g.appendChild(svgEl('line', {
+        x1: 0, y1: y, x2: STAGE_W, y2: y,
+        stroke: major ? '#1B5A8A' : '#8DAAC2',
+        'stroke-width': major ? 0.8 : 0.45,
+        'stroke-opacity': major ? 0.35 : 0.25,
+        'stroke-dasharray': major ? '' : '2 3'
+      }));
+      if (major && y > 0 && y < STAGE_H) {
+        const t = svgEl('text', {
+          x: 4, y: y - 3, fill: '#1B5A8A', 'font-size': 9.5, 'font-weight': 700,
+          'font-family': fontStack('mono'), opacity: 0.78
+        });
+        t.textContent = String(y);
+        g.appendChild(t);
+      }
+    }
+  }
+
+  /* =========================================================================
+     JSON Editor, Gutter, Validation & Quick-Insert
+     ========================================================================= */
+  function updateGutter() {
+    const count = dom.editor.value.split('\n').length;
+    const nums = new Array(count);
+    for (let i = 0; i < count; i++) nums[i] = i + 1;
+    dom.lineGutter.textContent = nums.join('\n');
+    dom.lineGutter.scrollTop = dom.editor.scrollTop;
+  }
+
+  function setStatus(kind, msg) {
+    dom.editorStatus.className = `status-bar ${kind}`;
+    dom.statusMsg.textContent = msg;
+    dom.statusMsg.title = msg;
+  }
+
+  function syncEditorFromState() {
+    const target = state.scope === 'step' ? currentStep() : currentLesson();
+    dom.editor.value = JSON.stringify(target, null, 2);
+    dom.btnStripFence.style.display = 'none';
+    updateGutter();
+    const totalCmds = state.scope === 'step'
+      ? (target.commands?.length || 0)
+      : target.steps.reduce((acc, s) => acc + (s.commands?.length || 0), 0);
+    const summary = state.scope === 'step'
+      ? `✓ 第 ${state.stepIdx + 1} 步 · ${totalCmds} 条绘图指令`
+      : `✓ ${target.steps.length} 个步骤 · ${totalCmds} 条绘图指令`;
+    setStatus('ok', summary);
+  }
+
+  function applyEditorJson(replay = true, silent = false) {
+    const raw = dom.editor.value;
+    dom.btnStripFence.style.display = hasMarkdownFence(raw) ? '' : 'none';
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      setStatus('err', formatJsonError(err, raw));
+      return false;
+    }
+
+    if (state.scope === 'step') {
+      const { errors, warnings } = validateStepObj(parsed, '当前步骤');
+      if (errors.length) {
+        setStatus('err', `✗ ${errors[0]}`);
+        return false;
+      }
+      currentLesson().steps[state.stepIdx] = parsed;
+      mountStepPreservingEditor(replay);
+      if (warnings.length) setStatus('warn', `⚠ ${warnings[0]}`);
+      else setStatus('ok', `✓ 已渲染 · ${parsed.commands.length} 条指令`);
+    } else {
+      const { errors, warnings } = validateLessonObj(parsed);
+      if (errors.length) {
+        setStatus('err', `✗ ${errors[0]}`);
+        return false;
+      }
+      state.lessons[state.lessonIdx] = parsed;
+      state.stepIdx = clamp(state.stepIdx, 0, parsed.steps.length - 1);
+      renderLessonSwitcher();
+      mountStepPreservingEditor(replay);
+      const totalCmds = parsed.steps.reduce((a, s) => a + s.commands.length, 0);
+      if (warnings.length) setStatus('warn', `⚠ ${warnings[0]}`);
+      else setStatus('ok', `✓ 已渲染 · ${parsed.steps.length} 步 · ${totalCmds} 条指令`);
+    }
+    if (!silent) showToast('JSON 已应用并重播动画');
+    return true;
+  }
+
+  function mountStepPreservingEditor(replay) {
+    const saved = dom.editor.value;
+    const selStart = dom.editor.selectionStart;
+    const selEnd = dom.editor.selectionEnd;
+    const scroll = dom.editor.scrollTop;
+    mountStep(state.stepIdx, replay);
+    dom.editor.value = saved;
+    dom.editor.scrollTop = scroll;
+    updateGutter();
+    if (document.activeElement === dom.editor) {
+      try { dom.editor.setSelectionRange(selStart, selEnd); } catch (_) {}
+    }
+  }
+
+  function insertSampleCommand(type) {
+    const spec = CMD_SPECS.find((s) => s.type === type);
+    if (!spec) return;
+    const step = currentStep();
+    const copy = JSON.parse(JSON.stringify(spec.sample));
+    if (copy.id === 'demo-dot') copy.id = `node-${step.commands.length + 1}`;
+    step.commands.push(copy);
+    mountStep(state.stepIdx, true);
+    dom.editor.scrollTop = dom.editor.scrollHeight;
+    updateGutter();
+    showToast(`已向第 ${state.stepIdx + 1} 步插入 ${type} 指令`);
+  }
+
+  function populateInsertAndReference() {
+    CMD_SPECS.forEach((spec) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'insert-chip';
+      chip.textContent = spec.type;
+      chip.title = `插入 ${spec.type}: ${spec.desc}`;
+      chip.addEventListener('click', () => insertSampleCommand(spec.type));
+      dom.insertBar.appendChild(chip);
+
+      const card = document.createElement('div');
+      card.className = 'ref-card';
+      const head = document.createElement('div');
+      head.className = 'ref-head';
+      const title = document.createElement('span');
+      title.className = 'ref-type';
+      title.textContent = spec.type;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-btn';
+      btn.textContent = '+ 插入示例';
+      btn.addEventListener('click', () => {
+        insertSampleCommand(spec.type);
+        switchTab('editor');
+      });
+      head.append(title, btn);
+
+      const desc = document.createElement('div');
+      desc.className = 'ref-desc';
+      desc.textContent = spec.desc;
+
+      const props = document.createElement('div');
+      props.className = 'ref-props';
+      props.textContent = spec.props;
+
+      card.append(head, desc, props);
+      dom.refList.appendChild(card);
+    });
+  }
+
+  /* =========================================================================
+     Claude 4-Stage Prompt Generator
+     ========================================================================= */
+  function buildClaudePrompt(topic) {
+    const t = (topic || '请填写主题').trim();
+    return `你是一位严谨的理工科视觉化教学设计师。请为主题「${t}」生成一节离线互动 SVG 教学课程，严格仅返回合法 JSON（不要输出任何 Markdown 解释文字）。
+
+【强制四阶教学结构（写进 steps 数组）】
+1. stage: 1 (stageType: "misconception") — 抛出现实误解：先呈现人们最常见的直觉误区，并画出错误心智模型与反问。
+2. stage: 2 (stageType: "evidence") — 给出直观证据：用反例、思想实验、尺度放大或定量对比柱状图戳破误解。
+3. stage: 3 (stageType: "diagram") — 动态 SVG 绘图指令：分步绘制核心物理/数学机制，配合 animate 展示动态变化。
+4. stage: 4 (stageType: "conclusion") — 总结核心结论：提炼统一公式、成立前提与现实应用。
+
+【画布与视觉规范】
+- viewBox 固定 880 × 500，外边距至少 44px，避免任何文字重叠或裁切。
+- 瑞士编辑部配色：主墨 #16181D、次墨 #4A505A、误解红 #C43D2B（浅底 #FDF0ED）、证据琥珀 #B06D10（浅底 #FCF4E6）、图解钴蓝 #1B5A8A（浅底 #ECF4FA）、结论松绿 #1D6E50（浅底 #EBF6F1）。
+- 为每条指令设置递进 delay（秒）与 duration（秒），每步 14~26 条指令。
+
+【严格 JSON 格式】
+{
+  "id": "custom-topic-slug",
+  "shortTitle": "4~6字短标题",
+  "title": "完整中文标题",
+  "subtitle": "学科 · 一句话副标题",
+  "tag": "物理 / 数学",
+  "viewBox": { "width": 880, "height": 500 },
+  "steps": [
+    {
+      "stage": 1,
+      "stageType": "misconception",
+      "stageLabel": "抛出现实误解",
+      "title": "步骤标题",
+      "narration": "口语化、精准且有启发性的中文讲解词（70~120字）",
+      "keyInsight": "一句话核心洞察",
+      "formula": "关键公式或对比关系",
+      "duration": 10,
+      "clear": true,
+      "commands": [ ... ]
+    }
+  ]
+}
+
+【仅允许使用以下 10 种 SVG 绘图指令（type）】
+- grid: { type, x, y, width, height, step, majorEvery?, opacity?, delay, duration }
+- line: { type, id?, x1, y1, x2, y2, stroke?, strokeWidth?, dash?, delay, duration }
+- rect: { type, id?, x, y, width, height, rx?, fill?, stroke?, strokeWidth?, dash?, hatch?("slate"|"red"|"amber"|"blue"), shadow?, delay, duration }
+- circle: { type, id?, cx, cy, r, fill?, stroke?, strokeWidth?, delay, duration }
+- arrow: { type, id?, x1, y1, x2, y2, cx?, cy?, stroke?, strokeWidth?, dash?, headSize?, doubleHead?, label?, labelDx?, labelDy?, delay, duration }
+- wave: { type, id?, x, y, width, amplitude, frequency?, phase?, mode("sine"|"square"|"fourier"|"sawtooth"), harmonics?, stroke?, strokeWidth?, dash?, delay, duration }
+- text: { type, id?, x, y, content, size?, weight?, color?, align?("start"|"middle"|"end"), font?("sans"|"serif"|"mono"), bg?, bgStroke?, bgPad?, lineHeight?, delay, duration }
+- highlight: { type, id?, shape("rect"|"circle"|"ellipse"|"ring"), x?, y?, width?, height?, cx?, cy?, r?, rx?, ry?, color?, fillOpacity?, dash?, pulse?, label?, delay, duration }
+- path: { type, id?, d, fill?, stroke?, strokeWidth?, dash?, shadow?, delay, duration }
+- animate: { type, target, motionPath?, rotate?("auto"), transform?("rotate"|"translate"|"scale"), attr?, from?, to?, values?, pivotX?, pivotY?, dur, begin?, repeat?("indefinite"), yoyo?, easing? }
+（注：使用 motionPath 时，目标 circle 建议设 cx:0, cy:0。）`;
+  }
+
+  /* =========================================================================
+     Web Speech API (Offline Optional) & Exporters
+     ========================================================================= */
+  function stopSpeech() {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (_) {}
+  }
+
+  function speakCurrentStep() {
+    if (!state.tts) return;
+    try {
+      if (!('speechSynthesis' in window)) {
+        showToast('当前浏览器不支持离线语音朗读');
+        state.tts = false;
+        dom.btnTts.textContent = '朗读: 关';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const s = currentStep();
+      const u = new SpeechSynthesisUtterance(`${s.title}。${s.narration || ''}`);
+      u.lang = 'zh-CN';
+      u.rate = clamp(state.speed, 0.75, 1.8);
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportCurrentSvg() {
+    const clone = dom.svgStage.cloneNode(true);
+    const ruler = clone.querySelector('#stage-ruler');
+    const cache = clone.querySelector('#stage-paths-cache');
+    if (ruler) ruler.remove();
+    if (cache) cache.remove();
+    const l = currentLesson();
+    clone.setAttribute('width', String(num(l.viewBox?.width, STAGE_W)));
+    clone.setAttribute('height', String(num(l.viewBox?.height, STAGE_H)));
+    clone.setAttribute('xmlns', SVG_NS);
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`;
+    downloadFile(`${l.id || 'lesson'}-step${state.stepIdx + 1}.svg`, xml, 'image/svg+xml;charset=utf-8');
+    showToast('已导出当前步骤 SVG 矢量图');
+  }
+
+  function exportCurrentJson() {
+    const l = currentLesson();
+    downloadFile(`${l.id || 'lesson'}.json`, JSON.stringify(l, null, 2), 'application/json;charset=utf-8');
+    showToast('已导出课程 JSON');
+  }
+
+  /* =========================================================================
+     Navigation & Events
+     ========================================================================= */
+  function loadLesson(idx) {
+    stopSpeech();
+    state.playing = false;
+    state.lessonIdx = clamp(idx, 0, state.lessons.length - 1);
+    state.stepIdx = 0;
+    renderLessonSwitcher();
+    mountStep(0, true);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.itab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-pane').forEach((p) => {
+      p.classList.toggle('active', p.id === `pane-${name}`);
+    });
+    if (name === 'editor') updateGutter();
+  }
+
+  function togglePlay() {
+    state.playing = !state.playing;
+    if (state.playing) {
+      if (state.stepElapsed >= state.stepTotalDur - 0.05) {
+        if (state.stepIdx < currentLesson().steps.length - 1) mountStep(state.stepIdx + 1, true);
+        else state.stepElapsed = 0;
+      }
+      if (state.tts) speakCurrentStep();
+    } else {
+      stopSpeech();
+    }
+    updatePlayBtn();
+  }
+
+  function scrubToClientX(clientX) {
+    const rect = dom.scrubber.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    state.stepElapsed = ratio * state.stepTotalDur;
+    state.contClock = state.stepElapsed;
+    evaluateFrame();
+  }
+
+  function bindEvents() {
+    dom.btnPrev.addEventListener('click', () => {
+      if (state.stepIdx > 0) { stopSpeech(); mountStep(state.stepIdx - 1, true); }
+    });
+    dom.btnNext.addEventListener('click', () => {
+      if (state.stepIdx < currentLesson().steps.length - 1) { stopSpeech(); mountStep(state.stepIdx + 1, true); }
+    });
+    dom.btnPlay.addEventListener('click', togglePlay);
+    dom.btnReplay.addEventListener('click', () => {
+      stopSpeech();
+      state.stepElapsed = 0;
+      state.contClock = 0;
+      evaluateFrame();
+      if (state.tts) speakCurrentStep();
+    });
+    dom.btnRestart.addEventListener('click', () => {
+      stopSpeech();
+      state.playing = false;
+      mountStep(0, true);
+    });
+    dom.speedSelect.addEventListener('change', () => {
+      state.speed = Number(dom.speedSelect.value) || 1;
+    });
+    dom.btnTts.addEventListener('click', () => {
+      state.tts = !state.tts;
+      dom.btnTts.textContent = state.tts ? '朗读: 开' : '朗读: 关';
+      dom.btnTts.classList.toggle('active-toggle', state.tts);
+      if (state.tts) speakCurrentStep();
+      else stopSpeech();
+    });
+    dom.btnRuler.addEventListener('click', () => {
+      state.ruler = !state.ruler;
+      dom.svgRuler.style.display = state.ruler ? '' : 'none';
+      dom.btnRuler.classList.toggle('active-toggle', state.ruler);
+    });
+    dom.btnTheater.addEventListener('click', () => {
+      const on = dom.workspace.classList.toggle('theater');
+      dom.btnTheater.classList.toggle('active-toggle', on);
+      dom.btnTheater.textContent = on ? '显示编辑器' : '演示模式';
+    });
+    dom.btnExportSvg.addEventListener('click', exportCurrentSvg);
+    dom.btnExportJson.addEventListener('click', exportCurrentJson);
+
+    // SVG live coordinate readout
+    dom.svgStage.addEventListener('mousemove', (e) => {
+      const rect = dom.svgStage.getBoundingClientRect();
+      const l = currentLesson();
+      const vw = num(l.viewBox?.width, STAGE_W);
+      const vh = num(l.viewBox?.height, STAGE_H);
+      const x = Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * vw);
+      const y = Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * vh);
+      dom.coordReadout.textContent = `X ${clamp(x, 0, vw)} · Y ${clamp(y, 0, vh)}`;
+    });
+    dom.svgStage.addEventListener('mouseleave', () => {
+      const l = currentLesson();
+      dom.coordReadout.textContent = `${num(l.viewBox?.width, STAGE_W)} × ${num(l.viewBox?.height, STAGE_H)}`;
+    });
+
+    // Scrubber pointer drag
+    dom.scrubber.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      dom.scrubber.setPointerCapture(e.pointerId);
+      scrubToClientX(e.clientX);
+    });
+    dom.scrubber.addEventListener('pointermove', (e) => {
+      if (state.dragging) scrubToClientX(e.clientX);
+    });
+    const endDrag = () => { state.dragging = false; };
+    dom.scrubber.addEventListener('pointerup', endDrag);
+    dom.scrubber.addEventListener('pointercancel', endDrag);
+
+    // Inspector tabs
+    document.querySelectorAll('.itab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Editor scope toggle
+    dom.scopeStep.addEventListener('click', () => {
+      state.scope = 'step';
+      dom.scopeStep.classList.add('active');
+      dom.scopeLesson.classList.remove('active');
+      syncEditorFromState();
+    });
+    dom.scopeLesson.addEventListener('click', () => {
+      state.scope = 'lesson';
+      dom.scopeLesson.classList.add('active');
+      dom.scopeStep.classList.remove('active');
+      syncEditorFromState();
+    });
+
+    // Editor input / scroll / shortcuts
+    dom.editor.addEventListener('scroll', () => {
+      dom.lineGutter.scrollTop = dom.editor.scrollTop;
+    });
+    dom.editor.addEventListener('input', () => {
+      updateGutter();
+      dom.btnStripFence.style.display = hasMarkdownFence(dom.editor.value) ? '' : 'none';
+      clearTimeout(state.liveTimer);
+      if (state.liveApply) {
+        state.liveTimer = setTimeout(() => applyEditorJson(false, true), 360);
+      }
+    });
+    dom.editor.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        applyEditorJson(true, false);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = dom.editor.selectionStart;
+        const end = dom.editor.selectionEnd;
+        const v = dom.editor.value;
+        dom.editor.value = v.slice(0, s) + '  ' + v.slice(end);
+        dom.editor.selectionStart = dom.editor.selectionEnd = s + 2;
+        updateGutter();
+      }
+    });
+    dom.chkLive.addEventListener('change', () => {
+      state.liveApply = dom.chkLive.checked;
+    });
+    dom.btnApply.addEventListener('click', () => applyEditorJson(true, false));
+    dom.btnStripFence.addEventListener('click', () => {
+      dom.editor.value = stripMarkdownFences(dom.editor.value);
+      updateGutter();
+      applyEditorJson(true, false);
+    });
+    dom.btnFormat.addEventListener('click', () => {
+      try {
+        const obj = JSON.parse(stripMarkdownFences(dom.editor.value));
+        dom.editor.value = JSON.stringify(obj, null, 2);
+        updateGutter();
+        showToast('JSON 已格式化');
+      } catch (err) {
+        setStatus('err', formatJsonError(err, dom.editor.value));
+      }
+    });
+    dom.btnCopyJson.addEventListener('click', () => copyText(dom.editor.value, '已复制编辑器 JSON'));
+    dom.btnResetJson.addEventListener('click', () => {
+      const orig = DEFAULT_LESSONS_SNAPSHOT[state.lessonIdx];
+      if (!orig) {
+        showToast('自定义导入课程无默认快照');
+        return;
+      }
+      state.lessons[state.lessonIdx] = JSON.parse(JSON.stringify(orig));
+      mountStep(clamp(state.stepIdx, 0, orig.steps.length - 1), true);
+      showToast('已恢复该课程默认 JSON');
+    });
+
+    // Prompt generator & Claude importer
+    const refreshPrompt = () => {
+      dom.promptOutput.value = buildClaudePrompt(dom.promptTopic.value);
+    };
+    dom.promptTopic.addEventListener('input', refreshPrompt);
+    refreshPrompt();
+    dom.btnCopyPrompt.addEventListener('click', () => copyText(dom.promptOutput.value, '已复制 Claude 四阶教学提示词'));
+    dom.btnImportClear.addEventListener('click', () => { dom.importInput.value = ''; });
+    dom.btnImportLoad.addEventListener('click', () => {
+      const cleaned = stripMarkdownFences(dom.importInput.value);
+      if (!cleaned) { showToast('请先粘贴 JSON 内容'); return; }
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (err) {
+        showToast(formatJsonError(err, cleaned));
+        return;
+      }
+      const { errors } = validateLessonObj(parsed);
+      if (errors.length) {
+        showToast(`Schema 校验未通过: ${errors[0]}`);
+        return;
+      }
+      if (!parsed.id) parsed.id = `custom-${Date.now()}`;
+      if (!parsed.shortTitle) parsed.shortTitle = parsed.title.slice(0, 6);
+      state.lessons.push(parsed);
+      loadLesson(state.lessons.length - 1);
+      switchTab('editor');
+      showToast(`已载入新课程「${parsed.title}」`);
+    });
+
+    // Shortcuts modal & global keys
+    dom.btnHelp.addEventListener('click', () => dom.helpModal.classList.add('open'));
+    dom.btnHelpClose.addEventListener('click', () => dom.helpModal.classList.remove('open'));
+    dom.helpModal.addEventListener('click', (e) => {
+      if (e.target === dom.helpModal) dom.helpModal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+      if (e.key === 'Escape') {
+        dom.helpModal.classList.remove('open');
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (state.stepIdx > 0) { stopSpeech(); mountStep(state.stepIdx - 1, true); }
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (state.stepIdx < currentLesson().steps.length - 1) { stopSpeech(); mountStep(state.stepIdx + 1, true); }
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        state.stepElapsed = 0;
+        state.contClock = 0;
+        evaluateFrame();
+      }
+    });
+  }
+
+  /* =========================================================================
+     Bootstrap
+     ========================================================================= */
+  buildRulerOverlay();
+  populateInsertAndReference();
+  bindEvents();
+  loadLesson(0);
+  requestAnimationFrame(rafLoop);
+})();
+</script>
+</body>
+</html>

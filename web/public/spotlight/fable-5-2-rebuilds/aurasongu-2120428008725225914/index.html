@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VX-20 PHANTOM · 第五代隐身战斗机拆解与重组</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --panel: rgba(8, 14, 24, 0.72);
+      --panel-strong: rgba(10, 18, 32, 0.88);
+      --border: rgba(96, 178, 255, 0.22);
+      --border-hi: rgba(96, 210, 255, 0.58);
+      --cyan: #54d6ff;
+      --amber: #ffb84d;
+      --red: #ff5768;
+      --text: #e6f0ff;
+      --muted: #829ab8;
+      --font-sans: "Inter", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* Subtle cinematic vignette & telemetry frame */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(2, 5, 11, 0.62) 100%),
+        linear-gradient(180deg, rgba(4, 8, 16, 0.52) 0%, transparent 16%, transparent 78%, rgba(4, 8, 16, 0.72) 100%);
+      z-index: 2;
+    }
+
+    /* 3D Projected Callout Layer */
+    #callout-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+    #callout-layer.hidden { opacity: 0; }
+
+    #callout-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .callout-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate3d(-9999px, -9999px, 0);
+      background: rgba(6, 13, 24, 0.80);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(84, 214, 255, 0.34);
+      border-left: 2.5px solid var(--cyan);
+      padding: 5px 9px 5px 8px;
+      border-radius: 3px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(84, 214, 255, 0.06);
+      white-space: nowrap;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .callout-tag.amber {
+      border-color: rgba(255, 184, 77, 0.36);
+      border-left-color: var(--amber);
+    }
+    .callout-tag .cn {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #f0f7ff;
+      line-height: 1.25;
+    }
+    .callout-tag .en {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      opacity: 0.86;
+      margin-top: 1px;
+    }
+    .callout-tag.amber .en { color: var(--amber); }
+
+    /* HUD Wrapper */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.35s ease;
+    }
+    #hud.ui-hidden { opacity: 0; pointer-events: none; }
+
+    /* Top Left Aerospace Identity & Live Telemetry */
+    .hud-top-left {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+      min-width: 288px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .title-main {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+      color: #f4f9ff;
+    }
+    .phase-banner {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(130, 154, 184, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .phase-cn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--amber);
+      letter-spacing: 0.03em;
+    }
+    .phase-en {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .telemetry-grid {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(130, 154, 184, 0.16);
+    }
+    .tele-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .tele-k {
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Top Right Quick Tools */
+    .hud-top-right {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: 520px;
+    }
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .tool-btn:hover {
+      border-color: var(--border-hi);
+      background: rgba(16, 29, 48, 0.88);
+    }
+    .tool-btn:active { transform: translateY(1px); }
+    .tool-btn.active {
+      border-color: var(--cyan);
+      background: rgba(84, 214, 255, 0.15);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(84, 214, 255, 0.18);
+    }
+    .tool-btn.recording {
+      border-color: var(--red);
+      background: rgba(255, 87, 104, 0.22);
+      color: #ffdce0;
+      animation: recPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 87, 104, 0.45); }
+      50% { box-shadow: 0 0 14px 2px rgba(255, 87, 104, 0.55); }
+    }
+    .tool-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .tool-btn.active .tool-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .tool-btn.recording .tool-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    /* Bottom Video Player Control Dock */
+    .hud-bottom {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(940px, calc(100vw - 32px));
+      pointer-events: auto;
+      background: var(--panel-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 15px 11px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .phase-pills {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .phase-pills::-webkit-scrollbar { display: none; }
+    .phase-pill {
+      appearance: none;
+      flex: 1 0 auto;
+      border: 1px solid rgba(130, 154, 184, 0.18);
+      background: rgba(15, 25, 42, 0.58);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .phase-pill:hover {
+      color: var(--text);
+      border-color: rgba(84, 214, 255, 0.42);
+    }
+    .phase-pill.active {
+      color: #fff;
+      background: rgba(84, 214, 255, 0.16);
+      border-color: var(--cyan);
+    }
+
+    /* Timeline Scrubber */
+    .timeline-wrap {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 7px;
+    }
+    .timeline-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(130, 154, 184, 0.22);
+      overflow: hidden;
+    }
+    .timeline-segments {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    .timeline-seg {
+      height: 100%;
+      border-right: 1px solid rgba(5, 8, 15, 0.85);
+      opacity: 0.36;
+    }
+    .timeline-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #2d9cff 0%, #54d6ff 55%, #ffb84d 100%);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .timeline-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 12px rgba(84, 214, 255, 0.9);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .controls-left, .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(18, 30, 50, 0.72);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(84, 214, 255, 0.16);
+    }
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, rgba(44, 150, 255, 0.38), rgba(84, 214, 255, 0.25));
+      border-color: rgba(84, 214, 255, 0.65);
+      min-width: 84px;
+      justify-content: center;
+    }
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      padding: 0 4px;
+    }
+    .timecode span { color: var(--muted); }
+
+    .speed-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .speed-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid rgba(130, 154, 184, 0.15);
+      background: rgba(15, 25, 42, 0.65);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      height: 28px;
+      padding: 0 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .speed-btn:last-child { border-right: none; }
+    .speed-btn:hover { color: var(--text); }
+    .speed-btn.active {
+      background: rgba(84, 214, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .hotkey-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    /* Restore UI floating button when hidden */
+    #btn-restore-ui {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 12;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #btn-restore-ui.visible {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+    #btn-restore-ui.visible:hover { opacity: 1; }
+
+    /* Loading Splash */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #05080f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #loader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(84, 214, 255, 0.16);
+      border-top-color: var(--cyan);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-txt {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+    }
+
+    @media (max-width: 720px) {
+      .hud-top-left { top: 10px; left: 10px; min-width: 220px; padding: 9px 11px; }
+      .title-main { font-size: 13.5px; }
+      .hud-top-right { top: 10px; right: 10px; gap: 5px; }
+      .tool-btn { font-size: 10.5px; padding: 5px 8px; }
+      .hotkey-hint { display: none; }
+      .hud-bottom { bottom: 10px; padding: 8px 10px; }
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-txt">INITIALIZING VX-20 STEALTH AIRFRAME // 正在构建程序化隐身战机</div>
+  </div>
+
+  <canvas id="stage"></canvas>
+  <div class="vignette"></div>
+
+  <div id="callout-layer">
+    <svg id="callout-svg"></svg>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="brand-row">
+        <span class="brand-dot"></span>
+        <span>5TH-GEN STEALTH AIR SUPERIORITY · CAD</span>
+      </div>
+      <div class="title-main">VX-20 玄影 · 第五代隐身战斗机</div>
+      <div class="phase-banner">
+        <div class="phase-cn" id="phase-cn">01 · 隐身构型激光扫描</div>
+        <div class="phase-en" id="phase-en">PHASE 01 // STEALTH PROFILE &amp; RCS SCAN</div>
+      </div>
+      <div class="telemetry-grid">
+        <div class="tele-cell">
+          <span class="tele-k">拆解展开度</span>
+          <span class="tele-v" id="tele-explode">0%</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">独立总成</span>
+          <span class="tele-v" id="tele-modules">28 MOD</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">当前镜头</span>
+          <span class="tele-v" id="tele-cam">AUTO</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <button class="tool-btn active" id="btn-cam" title="切换自动电影运镜 / 自由拖拽视角 (C)">
+        <span class="tool-dot"></span>自动运镜
+      </button>
+      <button class="tool-btn active" id="btn-labels" title="显示/隐藏 3D 构件标注 (L)">
+        <span class="tool-dot"></span>构件标注
+      </button>
+      <button class="tool-btn active" id="btn-guides" title="显示/隐藏 拆解定位引导线 (G)">
+        <span class="tool-dot"></span>引导线
+      </button>
+      <button class="tool-btn" id="btn-xray" title="切换透视蓝图检阅模式 (X)">
+        <span class="tool-dot"></span>透视蓝图
+      </button>
+      <button class="tool-btn" id="btn-rec" title="录制当前 WebGL 画布为 WebM 视频">
+        <span class="tool-dot"></span>录制视频
+      </button>
+      <button class="tool-btn" id="btn-hide-ui" title="隐藏界面以获得纯净画面 (H)">
+        隐藏UI
+      </button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="phase-pills" id="phase-pills"></div>
+
+      <div class="timeline-wrap" id="timeline-wrap" title="拖动进度条定位任意拆解/重组时刻">
+        <div class="timeline-track">
+          <div class="timeline-segments" id="timeline-segments"></div>
+          <div class="timeline-fill" id="timeline-fill"></div>
+        </div>
+        <div class="timeline-thumb" id="timeline-thumb"></div>
+      </div>
+
+      <div class="controls-row">
+        <div class="controls-left">
+          <button class="ctrl-btn primary" id="btn-play">⏸ 暂停</button>
+          <button class="ctrl-btn" id="btn-replay" title="从头播放 (R)">↺ 重播</button>
+          <div class="timecode" id="timecode">00:00.0 <span>/ 00:36.0</span></div>
+        </div>
+        <div class="controls-right">
+          <span class="hotkey-hint">Space 播放 · 拖动画面可自由旋转 · X 透视 · H 隐藏UI</span>
+          <div class="speed-group" id="speed-group">
+            <button class="speed-btn" data-speed="0.5">0.5×</button>
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="1.5">1.5×</button>
+            <button class="speed-btn" data-speed="2">2×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="tool-btn" id="btn-restore-ui">显示控制栏 (H)</button>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. CONSTANTS, PHASES & EASING UTILITIES
+    // =========================================================================
+    const TOTAL_DURATION = 36.0;
+
+    const PHASES = [
+      { id: 0, start: 0.0,  end: 4.5,  short: '隐身全貌', cn: '01 · 隐身构型激光扫描',   en: 'PHASE 01 // STEALTH PROFILE & RCS SCAN',         color: '#3b82f6' },
+      { id: 1, start: 4.5,  end: 9.5,  short: '蒙皮解离', cn: '02 · 雷达吸波蒙皮与座舱展开', en: 'PHASE 02 // RAM SKIN, RADOME & CANOPY RELEASE',  color: '#38bdf8' },
+      { id: 2, start: 9.5,  end: 15.5, short: '翼面弹舱', cn: '03 · 多梁机翼与内置弹舱展开', en: 'PHASE 03 // MULTI-SPAR WINGS & WEAPONS BAYS',    color: '#22d3ee' },
+      { id: 3, start: 15.5, end: 20.5, short: '双发矢量', cn: '04 · 双发矢量涡扇动力抽离',   en: 'PHASE 04 // TWIN TVC TURBOFAN EXTRACTION',       color: '#f59e0b' },
+      { id: 4, start: 20.5, end: 25.5, short: '全维爆炸', cn: '05 · 全维度爆炸视图深度检阅', en: 'PHASE 05 // FULL EXPLODED AEROSPACE INSPECTION', color: '#fbbf24' },
+      { id: 5, start: 25.5, end: 32.5, short: '精密重组', cn: '06 · 逆序精密装配与隐身闭合', en: 'PHASE 06 // PRECISION REVERSE REASSEMBLY',       color: '#34d399' },
+      { id: 6, start: 32.5, end: 36.0, short: '推力点火', cn: '07 · 隐身校准与矢量加力点火', en: 'PHASE 07 // STEALTH LOCK & AFTERBURNER IGNITION', color: '#60a5fa' },
+    ];
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeInOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+    const easeOutBackSoft = (t) => {
+      const c1 = 0.85;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    // =========================================================================
+    // 2. RENDERER, SCENE, STUDIO HDR ENVIRONMENT & POST-PROCESSING
+    // =========================================================================
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050810);
+    scene.fog = new THREE.FogExp2(0x050810, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.15, 220);
+    camera.position.set(-11.5, 2.3, -12.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 52;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.target.set(0, 0.25, -0.4);
+
+    // Custom Aerospace Studio Softbox HDR IBL via PMREMGenerator
+    function createStudioEnvironment(glRenderer) {
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x05080f);
+
+      const addPanel = (w, h, color, intensity, pos, lookAt) => {
+        const geo = new THREE.PlaneGeometry(w, h);
+        const col = new THREE.Color(color).multiplyScalar(intensity);
+        const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...pos);
+        mesh.lookAt(...lookAt);
+        envScene.add(mesh);
+      };
+
+      // Long overhead studio softbox strips for razor-sharp stealth chine reflections
+      addPanel(32, 3.2, 0xdceeff, 4.8, [0, 14, 0], [0, 0, 0]);
+      addPanel(28, 1.8, 0xa8d4ff, 3.2, [9.5, 11, -2], [0, 0, 0]);
+      addPanel(28, 1.8, 0xa8d4ff, 2.8, [-9.5, 11, 2], [0, 0, 0]);
+      // Cool cyan lateral accent strips
+      addPanel(26, 2.5, 0x3ba8ff, 2.4, [-16, 4.5, 0], [0, 0, 0]);
+      addPanel(26, 2.5, 0x52b8ff, 2.1, [16, 5.2, -3], [0, 0, 0]);
+      // Warm aerospace tungsten accent strip to kiss gold canopy & titanium frames
+      addPanel(16, 3.0, 0xffb35c, 2.6, [12, 3.0, 14], [0, 0, 0]);
+      addPanel(14, 2.2, 0xffc878, 1.8, [-11, 2.4, -14], [0, 0, 0]);
+      // Subtle cool deck bounce
+      addPanel(34, 34, 0x162438, 1.2, [0, -9, 0], [0, 0, 0]);
+
+      const pmrem = new THREE.PMREMGenerator(glRenderer);
+      pmrem.compileEquirectangularShader();
+      const rt = pmrem.fromScene(envScene, 0.03);
+      pmrem.dispose();
+      return rt.texture;
+    }
+    scene.environment = createStudioEnvironment(renderer);
+
+    // Post-Processing: MSAA HalfFloat Composer + Selective Cinematic Bloom + OutputPass
+    const maxSamples = renderer.capabilities.isWebGL2 ? Math.min(4, renderer.capabilities.maxSamples || 4) : 0;
+    const composerRT = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+      type: THREE.HalfFloatType,
+      samples: maxSamples,
+    });
+    const composer = new EffectComposer(renderer, composerRT);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    composer.setSize(window.innerWidth, window.innerHeight);
+
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.42, // subtle cinematic bloom strength
+      0.55, // radius
+      0.92  // threshold so matte RAM panels never blow out
+    );
+    const outputPass = new OutputPass();
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+
+    // =========================================================================
+    // 3. PROCEDURAL PBR TEXTURES (STEALTH RAM SKIN, TITANIUM, MFD, HANGAR FLOOR)
+    // =========================================================================
+    function createStealthRAMTextures() {
+      const size = 1024;
+      const albedoC = document.createElement('canvas');
+      const roughC = document.createElement('canvas');
+      const bumpC = document.createElement('canvas');
+      albedoC.width = roughC.width = bumpC.width = size;
+      albedoC.height = roughC.height = bumpC.height = size;
+
+      const actx = albedoC.getContext('2d');
+      const rctx = roughC.getContext('2d');
+      const bctx = bumpC.getContext('2d');
+
+      // Base Have-Glass-V metallic slate stealth coat
+      actx.fillStyle = '#363f4b';
+      actx.fillRect(0, 0, size, size);
+      rctx.fillStyle = '#6e6e6e'; // ~0.43 roughness
+      rctx.fillRect(0, 0, size, size);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, size, size);
+
+      // Subtle low-observability splinter geometric stealth camouflage patches
+      const splinterPolys = [
+        { pts: [[0, 120], [340, 40], [520, 290], [180, 420]], col: '#2b333e', r: '#7d7d7d' },
+        { pts: [[560, 0], [1024, 90], [920, 410], [490, 260]], col: '#3e4957', r: '#626262' },
+        { pts: [[180, 480], [640, 380], [780, 740], [290, 860]], col: '#2c3440', r: '#7a7a7a' },
+        { pts: [[680, 560], [1024, 480], [1024, 960], [580, 1024]], col: '#424d5c', r: '#5f5f5f' },
+        { pts: [[0, 680], [270, 600], [340, 1024], [0, 1024]], col: '#3c4755', r: '#666666' },
+      ];
+      for (const p of splinterPolys) {
+        const drawPoly = (ctx, fill) => {
+          ctx.beginPath();
+          p.pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        };
+        drawPoly(actx, p.col);
+        drawPoly(rctx, p.r);
+      }
+
+      // Micro radar-absorbent carbon composite speckle noise
+      for (let i = 0; i < 6500; i++) {
+        const x = (i * 197.3) % size;
+        const y = ((i * 521.7) + Math.floor(i / 43) * 19) % size;
+        const v = (i % 7) - 3;
+        actx.fillStyle = v > 0 ? 'rgba(255,255,255,0.022)' : 'rgba(0,0,0,0.032)';
+        actx.fillRect(x, y, 2, 2);
+      }
+
+      // Signature 5th-gen sawtooth RAM access panel tape & engraved seams
+      const drawSawtoothLine = (yBase, amp, step) => {
+        // Light metallic-grey RAM sealant edge tape (signature F-22/F-35/J-20 look)
+        const strokeSaw = (ctx, color, width) => {
+          ctx.beginPath();
+          for (let x = 0; x <= size; x += step) {
+            const y = yBase + ((x / step) % 2 === 0 ? -amp : amp);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        };
+        strokeSaw(actx, 'rgba(116, 132, 152, 0.34)', 11);
+        strokeSaw(actx, 'rgba(16, 20, 27, 0.78)', 2.2);
+        strokeSaw(rctx, '#4f4f4f', 11); // slightly glossier RAM tape
+        strokeSaw(bctx, '#424242', 2.4);
+      };
+
+      [148, 332, 512, 696, 876].forEach((y, idx) => drawSawtoothLine(y, 12, idx % 2 === 0 ? 32 : 42));
+
+      // Diagonal stealth-aligned longitudinal panel seams (parallel to ~42 deg sweep)
+      const drawDiagSeam = (x0, y0, x1, y1) => {
+        [actx, rctx, bctx].forEach((ctx, ci) => {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          if (ci === 0) {
+            ctx.strokeStyle = 'rgba(112, 128, 148, 0.25)';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(14, 18, 24, 0.72)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          } else if (ci === 1) {
+            ctx.strokeStyle = '#555555';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#484848';
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          }
+        });
+      };
+
+      for (let x = 96; x < size; x += 192) {
+        drawDiagSeam(x, 0, x, size);
+      }
+
+      // Sawtooth maintenance hatches (diamond/trapezoid stealth panels)
+      const drawHatch = (cx, cy, w, h) => {
+        const pts = [
+          [cx - w * 0.5, cy],
+          [cx - w * 0.25, cy - h * 0.5],
+          [cx + w * 0.25, cy - h * 0.5],
+          [cx + w * 0.5, cy],
+          [cx + w * 0.25, cy + h * 0.5],
+          [cx - w * 0.25, cy + h * 0.5],
+        ];
+        const stroke = (ctx, col, lw) => {
+          ctx.beginPath();
+          pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+          ctx.closePath();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        };
+        stroke(actx, 'rgba(128, 144, 166, 0.36)', 6);
+        stroke(actx, 'rgba(15, 19, 25, 0.8)', 1.8);
+        stroke(bctx, '#383838', 2.0);
+      };
+
+      drawHatch(256, 240, 86, 52);
+      drawHatch(768, 240, 86, 52);
+      drawHatch(512, 420, 110, 62);
+      drawHatch(340, 610, 74, 48);
+      drawHatch(684, 610, 74, 48);
+      drawHatch(512, 790, 96, 54);
+
+      const makeTex = (c, isSRGB) => {
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        if (isSRGB) t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      };
+      return {
+        map: makeTex(albedoC, true),
+        roughnessMap: makeTex(roughC, false),
+        bumpMap: makeTex(bumpC, false),
+      };
+    }
+
+    function createHangarFloorTexture() {
+      const size = 2048;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // Dark obsidian brushed concrete base
+      const bgGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, size * 0.52);
+      bgGrad.addColorStop(0, '#101928');
+      bgGrad.addColorStop(0.45, '#09101b');
+      bgGrad.addColorStop(1, '#04070d');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle architectural grid
+      ctx.strokeStyle = 'rgba(72, 145, 220, 0.08)';
+      ctx.lineWidth = 1.5;
+      const step = 64;
+      for (let i = 0; i <= size; i += step) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+      }
+
+      // Concentric aerospace turntable calibration rings
+      const rings = [210, 390, 560, 720, 880];
+      rings.forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = idx === 2 ? 'rgba(84, 214, 255, 0.34)' : 'rgba(84, 175, 255, 0.16)';
+        ctx.lineWidth = idx === 2 ? 3 : 1.8;
+        if (idx % 2 === 1) ctx.setLineDash([12, 10]);
+        else ctx.setLineDash([]);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Compass degree ticks around outer calibration circle
+      for (let deg = 0; deg < 360; deg += 5) {
+        const rad = (deg * Math.PI) / 180;
+        const major = deg % 30 === 0;
+        const r0 = 720;
+        const r1 = major ? 752 : 736;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(rad) * r0, cy + Math.sin(rad) * r0);
+        ctx.lineTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
+        ctx.strokeStyle = major ? 'rgba(84, 214, 255, 0.45)' : 'rgba(84, 175, 255, 0.18)';
+        ctx.lineWidth = major ? 2.5 : 1.2;
+        ctx.stroke();
+
+        if (deg % 90 === 0) {
+          ctx.save();
+          ctx.translate(cx + Math.cos(rad) * 782, cy + Math.sin(rad) * 782);
+          ctx.rotate(rad + Math.PI / 2);
+          ctx.fillStyle = 'rgba(120, 210, 255, 0.55)';
+          ctx.font = 'bold 26px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(deg).padStart(3, '0') + '°', 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Aircraft longitudinal runway alignment centerline & chevrons
+      ctx.strokeStyle = 'rgba(255, 184, 77, 0.32)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([28, 18]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 860);
+      ctx.lineTo(cx, cy + 860);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Subtle caution corner brackets
+      ctx.strokeStyle = 'rgba(255, 184, 77, 0.25)';
+      ctx.lineWidth = 4;
+      for (let i = -3; i <= 3; i++) {
+        if (i === 0) continue;
+        const y = cy + i * 180;
+        ctx.beginPath();
+        ctx.moveTo(cx - 26, y + (i < 0 ? 16 : -16));
+        ctx.lineTo(cx, y);
+        ctx.lineTo(cx + 26, y + (i < 0 ? 16 : -16));
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    function createCockpitMFDTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 220;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#03121a';
+      ctx.fillRect(0, 0, 512, 220);
+
+      // Left tactical radar scope
+      ctx.strokeStyle = '#25f0c4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(92, 110, 68, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(92, 110, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(92, 42); ctx.lineTo(92, 178); ctx.moveTo(24, 110); ctx.lineTo(160, 110); ctx.stroke();
+      ctx.fillStyle = '#ff6b7a';
+      ctx.fillRect(112, 76, 7, 7);
+      ctx.fillRect(68, 68, 7, 7);
+
+      // Center artificial horizon & flight path
+      ctx.strokeStyle = '#4de1ff';
+      ctx.strokeRect(190, 26, 132, 168);
+      ctx.beginPath();
+      ctx.moveTo(205, 110); ctx.lineTo(307, 110);
+      ctx.moveTo(228, 82); ctx.lineTo(284, 82);
+      ctx.moveTo(228, 138); ctx.lineTo(284, 138);
+      ctx.stroke();
+      ctx.fillStyle = '#4de1ff';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('M 1.82', 202, 52);
+      ctx.fillText('ALT 42K', 202, 180);
+
+      // Right twin-engine telemetry bars
+      ctx.fillStyle = '#ffb84d';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText('ENG-1  N2 98%', 345, 56);
+      ctx.fillRect(345, 66, 136, 14);
+      ctx.fillText('ENG-2  N2 98%', 345, 112);
+      ctx.fillRect(345, 122, 136, 14);
+      ctx.fillStyle = '#25f0c4';
+      ctx.fillText('RCS: LOW-OBS', 345, 172);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSoftParticleTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(180, 230, 255, 0.95)');
+      g.addColorStop(0.35, 'rgba(90, 175, 255, 0.35)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // =========================================================================
+    // 4. SHARED MATERIALS LIBRARY
+    // =========================================================================
+    const ramTex = createStealthRAMTextures();
+
+    const MAT = {
+      ramSkin: new THREE.MeshStandardMaterial({
+        map: ramTex.map,
+        roughnessMap: ramTex.roughnessMap,
+        bumpMap: ramTex.bumpMap,
+        bumpScale: 0.015,
+        color: 0xb9c5d4,
+        metalness: 0.54,
+        roughness: 0.44,
+        envMapIntensity: 1.25,
+      }),
+      ramDark: new THREE.MeshStandardMaterial({
+        map: ramTex.map,
+        roughnessMap: ramTex.roughnessMap,
+        bumpMap: ramTex.bumpMap,
+        bumpScale: 0.012,
+        color: 0x768394,
+        metalness: 0.46,
+        roughness: 0.48,
+        envMapIntensity: 1.15,
+      }),
+      radome: new THREE.MeshStandardMaterial({
+        color: 0x262d37,
+        metalness: 0.32,
+        roughness: 0.38,
+        envMapIntensity: 1.2,
+      }),
+      titaniumFrame: new THREE.MeshStandardMaterial({
+        color: 0xb4bcc7,
+        metalness: 0.88,
+        roughness: 0.27,
+        envMapIntensity: 1.45,
+      }),
+      titaniumGold: new THREE.MeshStandardMaterial({
+        color: 0xc9a870,
+        metalness: 0.86,
+        roughness: 0.25,
+        envMapIntensity: 1.5,
+      }),
+      carbonInterior: new THREE.MeshStandardMaterial({
+        color: 0x1e242e,
+        metalness: 0.35,
+        roughness: 0.56,
+        envMapIntensity: 0.9,
+      }),
+      engineCasing: new THREE.MeshStandardMaterial({
+        color: 0x87909e,
+        metalness: 0.90,
+        roughness: 0.26,
+        envMapIntensity: 1.5,
+      }),
+      inconelHeat: new THREE.MeshStandardMaterial({
+        color: 0x72676f,
+        metalness: 0.92,
+        roughness: 0.24,
+        envMapIntensity: 1.55,
+      }),
+      nozzleCeramic: new THREE.MeshStandardMaterial({
+        color: 0x22262e,
+        metalness: 0.65,
+        roughness: 0.36,
+        envMapIntensity: 1.35,
+      }),
+      copperConduit: new THREE.MeshStandardMaterial({
+        color: 0xd68c4c,
+        metalness: 0.9,
+        roughness: 0.24,
+      }),
+      canopyGlass: new THREE.MeshPhysicalMaterial({
+        color: 0xc2922c,
+        metalness: 0.24,
+        roughness: 0.06,
+        transparent: true,
+        opacity: 0.54,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        iridescence: 0.9,
+        iridescenceIOR: 1.45,
+        envMapIntensity: 2.3,
+        depthWrite: false,
+      }),
+      sapphireGlass: new THREE.MeshPhysicalMaterial({
+        color: 0x3ea8ff,
+        metalness: 0.15,
+        roughness: 0.05,
+        transparent: true,
+        opacity: 0.68,
+        clearcoat: 1.0,
+        envMapIntensity: 2.2,
+      }),
+      fuelCell: new THREE.MeshStandardMaterial({
+        color: 0xc47b27,
+        metalness: 0.22,
+        roughness: 0.42,
+        emissive: 0x452105,
+        emissiveIntensity: 0.35,
+      }),
+      missileBody: new THREE.MeshStandardMaterial({
+        color: 0xd8dfe8,
+        metalness: 0.32,
+        roughness: 0.32,
+      }),
+      missileDark: new THREE.MeshStandardMaterial({
+        color: 0x202630,
+        metalness: 0.52,
+        roughness: 0.38,
+      }),
+      missileStripeY: new THREE.MeshStandardMaterial({
+        color: 0xe8b22c,
+        metalness: 0.2,
+        roughness: 0.4,
+      }),
+      missileStripeR: new THREE.MeshStandardMaterial({
+        color: 0xb83c32,
+        metalness: 0.25,
+        roughness: 0.42,
+      }),
+      rubber: new THREE.MeshStandardMaterial({
+        color: 0x171a20,
+        metalness: 0.08,
+        roughness: 0.84,
+      }),
+      chromeStrut: new THREE.MeshStandardMaterial({
+        color: 0xe2eaf4,
+        metalness: 0.96,
+        roughness: 0.12,
+      }),
+      seatFabric: new THREE.MeshStandardMaterial({
+        color: 0x252c36,
+        metalness: 0.12,
+        roughness: 0.78,
+      }),
+      mfdScreen: new THREE.MeshBasicMaterial({
+        map: createCockpitMFDTexture(),
+      }),
+      hudGlass: new THREE.MeshBasicMaterial({
+        color: 0x38ffcf,
+        transparent: true,
+        opacity: 0.42,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      glowCyan: new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0.35, 1.35, 2.0),
+      }),
+      glowAmber: new THREE.MeshBasicMaterial({
+        color: new THREE.Color(2.2, 1.15, 0.28),
+      }),
+      glowRed: new THREE.MeshBasicMaterial({
+        color: new THREE.Color(2.4, 0.25, 0.32),
+      }),
+      glowGreen: new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0.28, 2.2, 0.65),
+      }),
+      xraySkin: new THREE.MeshPhysicalMaterial({
+        color: 0x2ab8ff,
+        emissive: 0x0d5d8c,
+        emissiveIntensity: 0.75,
+        transparent: true,
+        opacity: 0.15,
+        roughness: 0.2,
+        metalness: 0.1,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+      xrayWire: new THREE.LineBasicMaterial({
+        color: 0x58dcff,
+        transparent: true,
+        opacity: 0.55,
+      }),
+    };
+
+    // Track skin meshes & their wireframe overlays for X-Ray & holographic scan effects
+    const skinMeshes = [];
+    const scanWireLines = [];
+    function registerSkinMesh(mesh, isDark = false) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      const origMat = isDark ? MAT.ramDark : MAT.ramSkin;
+      mesh.material = origMat;
+      skinMeshes.push({ mesh, origMat });
+
+      const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 24);
+      const wire = new THREE.LineSegments(edgesGeo, MAT.xrayWire.clone());
+      wire.visible = false;
+      mesh.add(wire);
+      scanWireLines.push({ wire, mesh });
+      return mesh;
+    }
+
+    // =========================================================================
+    // 5. PRECISION PARAMETRIC AEROSPACE GEOMETRY BUILDERS
+    // =========================================================================
+    // Push non-indexed quad with planar stealth UV mapping (x, z) so RAM pattern aligns across panels
+    function pushQuadWorldUV(posArr, uvArr, p0, p1, p2, p3, flip = false) {
+      const tris = flip
+        ? [p0, p2, p1, p0, p3, p2]
+        : [p0, p1, p2, p0, p2, p3];
+      for (const p of tris) {
+        posArr.push(p[0], p[1], p[2]);
+        uvArr.push((p[0] + 8.5) / 17.0, (p[2] + 10.5) / 21.0);
+      }
+    }
+
+    function pushTriWorldUV(posArr, uvArr, p0, p1, p2, flip = false) {
+      const pts = flip ? [p0, p2, p1] : [p0, p1, p2];
+      for (const p of pts) {
+        posArr.push(p[0], p[1], p[2]);
+        uvArr.push((p[0] + 8.5) / 17.0, (p[2] + 10.5) / 21.0);
+      }
+    }
+
+    /**
+     * Closed faceted stealth loft along Z (ordered from min Z to max Z).
+     * Each station: { z, pts: [[x, y], ...] } ordered CCW in XY plane.
+     */
+    function buildClosedStealthLoft(stations, capFront = true, capBack = true) {
+      const pos = [];
+      const uv = [];
+      const M = stations.length;
+      const N = stations[0].pts.length;
+
+      for (let i = 0; i < M - 1; i++) {
+        const s0 = stations[i];
+        const s1 = stations[i + 1];
+        for (let j = 0; j < N; j++) {
+          const jn = (j + 1) % N;
+          const a = [s0.pts[j][0],  s0.pts[j][1],  s0.z];
+          const b = [s0.pts[jn][0], s0.pts[jn][1], s0.z];
+          const c = [s1.pts[j][0],  s1.pts[j][1],  s1.z];
+          const d = [s1.pts[jn][0], s1.pts[jn][1], s1.z];
+          pushQuadWorldUV(pos, uv, a, b, d, c, false);
+        }
+      }
+
+      if (capFront) {
+        const s0 = stations[0];
+        let cx = 0, cy = 0;
+        for (const [x, y] of s0.pts) { cx += x; cy += y; }
+        const center = [cx / N, cy / N, s0.z];
+        for (let j = 0; j < N; j++) {
+          const jn = (j + 1) % N;
+          const a = [s0.pts[j][0], s0.pts[j][1], s0.z];
+          const b = [s0.pts[jn][0], s0.pts[jn][1], s0.z];
+          pushTriWorldUV(pos, uv, center, b, a, false);
+        }
+      }
+      if (capBack) {
+        const sL = stations[M - 1];
+        let cx = 0, cy = 0;
+        for (const [x, y] of sL.pts) { cx += x; cy += y; }
+        const center = [cx / N, cy / N, sL.z];
+        for (let j = 0; j < N; j++) {
+          const jn = (j + 1) % N;
+          const c = [sL.pts[j][0], sL.pts[j][1], sL.z];
+          const d = [sL.pts[jn][0], sL.pts[jn][1], sL.z];
+          pushTriWorldUV(pos, uv, center, c, d, false);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    /**
+     * Watertight composite stealth shell panel with real structural wall thickness.
+     * Stations ordered min Z -> max Z, pts ordered CCW on outer face.
+     * offsetVec: [ox, oy] direction to thicken inward (e.g. [0, -0.055] for dorsal skins).
+     */
+    function buildThickShellLoft(stations, offsetFn) {
+      const pos = [];
+      const uv = [];
+      const M = stations.length;
+      const N = stations[0].pts.length;
+
+      const outer = stations.map((s) => s.pts.map(([x, y]) => [x, y, s.z]));
+      const inner = stations.map((s) =>
+        s.pts.map(([x, y], j) => {
+          const [ox, oy] = offsetFn(x, y, s.z, j, N);
+          return [x + ox, y + oy, s.z];
+        })
+      );
+
+      // Outer & inner skins
+      for (let i = 0; i < M - 1; i++) {
+        for (let j = 0; j < N - 1; j++) {
+          pushQuadWorldUV(pos, uv, outer[i][j], outer[i][j + 1], outer[i + 1][j + 1], outer[i + 1][j], false);
+          pushQuadWorldUV(pos, uv, inner[i][j], inner[i][j + 1], inner[i + 1][j + 1], inner[i + 1][j], true);
+        }
+      }
+      // Front (i = 0) & Back (i = M - 1) rims
+      for (let j = 0; j < N - 1; j++) {
+        pushQuadWorldUV(pos, uv, outer[0][j], inner[0][j], inner[0][j + 1], outer[0][j + 1], false);
+        pushQuadWorldUV(pos, uv, outer[M - 1][j], outer[M - 1][j + 1], inner[M - 1][j + 1], inner[M - 1][j], false);
+      }
+      // Side rims (j = 0 and j = N - 1)
+      for (let i = 0; i < M - 1; i++) {
+        pushQuadWorldUV(pos, uv, outer[i][0], outer[i + 1][0], inner[i + 1][0], inner[i][0], false);
+        pushQuadWorldUV(pos, uv, outer[i][N - 1], inner[i][N - 1], inner[i + 1][N - 1], outer[i + 1][N - 1], false);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    /**
+     * Supersonic diamond-biconvex airfoil surface (solid wing, control surface, tail, or split upper/lower skin).
+     * side = +1 (starboard +X) or -1 (port -X).
+     */
+    function buildAirfoilSegment(cfg) {
+      const {
+        side = 1,
+        x0, x1,
+        zLE0, zTE0,
+        zLE1, zTE1,
+        y0 = 0, y1 = 0,
+        thick0 = 0.24, thick1 = 0.05,
+        cStart = 0.0, cEnd = 1.0,
+        mode = 'solid', // 'solid' | 'upperSkin' | 'lowerSkin'
+        skinThick = 0.035,
+        spanSegs = 4,
+      } = cfg;
+
+      // Airfoil thickness envelope h(u) for u in [0, 1] (supersonic diamond-biconvex)
+      const upperY = (u, t) => {
+        if (u <= 0.34) return (u / 0.34) * 0.56 * t;
+        if (u <= 0.72) return lerp(0.56, 0.34, (u - 0.34) / 0.38) * t;
+        return lerp(0.34, 0.0, (u - 0.72) / 0.28) * t;
+      };
+      const lowerY = (u, t) => {
+        if (u <= 0.34) return -(u / 0.34) * 0.42 * t;
+        if (u <= 0.72) return -lerp(0.42, 0.24, (u - 0.34) / 0.38) * t;
+        return -lerp(0.24, 0.0, (u - 0.72) / 0.28) * t;
+      };
+
+      const sampleChordUs = () => {
+        const raw = [cStart, 0.16, 0.34, 0.54, 0.72, 0.84, cEnd];
+        const filtered = raw.filter((u) => u >= cStart - 1e-4 && u <= cEnd + 1e-4);
+        filtered.sort((a, b) => a - b);
+        const dedup = [];
+        for (const u of filtered) {
+          if (dedup.length === 0 || Math.abs(u - dedup[dedup.length - 1]) > 0.01) dedup.push(u);
+        }
+        return dedup;
+      };
+      const chordUs = sampleChordUs();
+
+      const buildRingAtSpan = (s) => {
+        const x = side * lerp(x0, x1, s);
+        const zLE = lerp(zLE0, zLE1, s);
+        const zTE = lerp(zTE0, zTE1, s);
+        const yC = lerp(y0, y1, s);
+        const t = lerp(thick0, thick1, s);
+        const topPts = [];
+        const botPts = [];
+
+        for (const u of chordUs) {
+          const z = lerp(zLE, zTE, u);
+          const yt = yC + upperY(u, t);
+          const yb = yC + lowerY(u, t);
+          if (mode === 'solid') {
+            topPts.push([x, yt, z]);
+            botPts.push([x, yb, z]);
+          } else if (mode === 'upperSkin') {
+            topPts.push([x, yt, z]);
+            botPts.push([x, Math.max(yC + 0.004, yt - Math.min(skinThick, t * 0.38)), z]);
+          } else {
+            topPts.push([x, Math.min(yC - 0.004, yb + Math.min(skinThick, t * 0.34)), z]);
+            botPts.push([x, yb, z]);
+          }
+        }
+        return { topPts, botPts };
+      };
+
+      const spans = [];
+      for (let i = 0; i <= spanSegs; i++) spans.push(buildRingAtSpan(i / spanSegs));
+
+      const pos = [];
+      const uv = [];
+      const flip = side < 0;
+      const K = chordUs.length;
+
+      for (let i = 0; i < spanSegs; i++) {
+        const s0 = spans[i];
+        const s1 = spans[i + 1];
+        for (let j = 0; j < K - 1; j++) {
+          // Upper face: normal +Y when side > 0
+          pushQuadWorldUV(pos, uv, s0.topPts[j], s0.topPts[j + 1], s1.topPts[j + 1], s1.topPts[j], flip);
+          // Lower face: normal -Y when side > 0
+          pushQuadWorldUV(pos, uv, s0.botPts[j], s1.botPts[j], s1.botPts[j + 1], s0.botPts[j + 1], flip);
+        }
+        // Leading seam edge
+        pushQuadWorldUV(pos, uv, s0.botPts[0], s0.topPts[0], s1.topPts[0], s1.botPts[0], flip);
+        // Trailing seam edge
+        pushQuadWorldUV(pos, uv, s0.topPts[K - 1], s0.botPts[K - 1], s1.botPts[K - 1], s1.topPts[K - 1], flip);
+      }
+
+      // Root (i=0) and Tip (i=spanSegs) end caps
+      for (let j = 0; j < K - 1; j++) {
+        const r = spans[0];
+        pushQuadWorldUV(pos, uv, r.topPts[j], r.botPts[j], r.botPts[j + 1], r.topPts[j + 1], flip);
+        const tp = spans[spanSegs];
+        pushQuadWorldUV(pos, uv, tp.topPts[j], tp.topPts[j + 1], tp.botPts[j + 1], tp.botPts[j], flip);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
+    // =========================================================================
+    // 6. STUDIO HANGAR ENVIRONMENT, LIGHTING & ATMOSPHERE
+    // =========================================================================
+    // Hangar Deck Floor
+    const floorGeo = new THREE.CircleGeometry(52, 96);
+    floorGeo.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: createHangarFloorTexture(),
+      roughness: 0.34,
+      metalness: 0.42,
+      envMapIntensity: 0.85,
+    });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.position.y = -3.4;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    // Subtle overhead studio light strip fixtures (visual architectural framing)
+    const studioRig = new THREE.Group();
+    const lightStripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.85, 2.4) });
+    [-6.5, 0, 6.5].forEach((x) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 22), lightStripMat);
+      bar.position.set(x, 12.2, 0);
+      studioRig.add(bar);
+    });
+    // Subtle dark hangar structural arches far in background
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x0b111c, metalness: 0.7, roughness: 0.6 });
+    [-18, 0, 18].forEach((z) => {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(28, 0.32, 6, 48, Math.PI), archMat);
+      arch.position.set(0, -3.4, z);
+      studioRig.add(arch);
+    });
+    scene.add(studioRig);
+
+    // Ambient atmospheric dust motes
+    const dustCount = 260;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3 + 0] = (Math.random() - 0.5) * 34;
+      dustPos[i * 3 + 1] = Math.random() * 13 - 2.8;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustPoints = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({
+        map: createSoftParticleTexture(),
+        size: 0.16,
+        transparent: true,
+        opacity: 0.38,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    scene.add(dustPoints);
+
+    // Studio 3-Point + Rim + Dynamic Internal Inspection Lighting
+    const hemiLight = new THREE.HemisphereLight(0x88baff, 0x0b1220, 0.65);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xe4f1ff, 2.35);
+    keyLight.position.set(14, 19, -11);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 55;
+    keyLight.shadow.camera.left = -16;
+    keyLight.shadow.camera.right = 16;
+    keyLight.shadow.camera.top = 16;
+    keyLight.shadow.camera.bottom = -16;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimCoolLight = new THREE.DirectionalLight(0x4cb0ff, 1.55);
+    rimCoolLight.position.set(-16, 8, 12);
+    scene.add(rimCoolLight);
+
+    const accentWarmLight = new THREE.DirectionalLight(0xffb45c, 1.05);
+    accentWarmLight.position.set(11, 3.5, 16);
+    scene.add(accentWarmLight);
+
+    // Dynamic lights illuminating exposed internal core & engines during disassembly
+    const coreInspectLight = new THREE.PointLight(0x52c8ff, 0.0, 14, 1.6);
+    coreInspectLight.position.set(0, 1.4, -0.5);
+    scene.add(coreInspectLight);
+
+    const engineCoreLight = new THREE.PointLight(0xff9a38, 0.0, 12, 1.5);
+    engineCoreLight.position.set(0, 0.2, 6.2);
+    scene.add(engineCoreLight);
+
+    const bayLight = new THREE.PointLight(0x74d4ff, 0.0, 9, 1.6);
+    bayLight.position.set(0, -1.5, 0.0);
+    scene.add(bayLight);
+
+    // =========================================================================
+    // 7. FIFTH-GENERATION STEALTH FIGHTER ASSEMBLY ("VX-20 PHANTOM")
+    //    Coordinate System: Nose = -Z (-10.2), Tail/Nozzles = +Z (+9.4)
+    //    Starboard = +X, Port = -X, Up = +Y
+    // =========================================================================
+    const fighterRoot = new THREE.Group();
+    fighterRoot.position.y = 0.6;
+    scene.add(fighterRoot);
+
+    // Master registry of animated sub-assemblies for deterministic timeline scrubbing
+    const animatedParts = [];
+    const guideLinks = [];
+
+    function registerPart(group, cfg) {
+      fighterRoot.add(group);
+      const entry = {
+        id: cfg.id,
+        group,
+        basePos: group.position.clone(),
+        baseRot: group.rotation.clone(),
+        explodePos: new THREE.Vector3(...(cfg.explodePos || [0, 0, 0])),
+        explodeRot: new THREE.Euler(...(cfg.explodeRot || [0, 0, 0])),
+        dStart: cfg.dStart ?? 6.0,
+        dEnd: cfg.dEnd ?? 12.0,
+        rStart: cfg.rStart ?? 27.0,
+        rEnd: cfg.rEnd ?? 31.5,
+        floatAmp: cfg.floatAmp ?? 0.05,
+        floatPhase: cfg.floatPhase ?? animatedParts.length * 0.9,
+        currentE: 0,
+      };
+      animatedParts.push(entry);
+
+      if (cfg.guideCore && cfg.guidePart) {
+        guideLinks.push({
+          entry,
+          coreLocal: new THREE.Vector3(...cfg.guideCore),
+          partLocal: new THREE.Vector3(...cfg.guidePart),
+        });
+      }
+      return entry;
+    }
+
+    // -------------------------------------------------------------------------
+    // Helper: Fuselage Cross-Section Profile Curve (Stealth Faceted Chine!)
+    // -------------------------------------------------------------------------
+    function getFuselageEnvelope(z) {
+      // Smooth parametric stealth fuselage profile from z = -10.2 (nose) to z = +7.6 (aft tail)
+      let halfW, chineY, topY, botY, shoulderW, shoulderY, bellyW, hump = 0;
+
+      if (z < -6.8) {
+        // Nose Radome Cone (-10.2 -> -6.8)
+        const u = clamp((z - (-10.2)) / 3.4, 0, 1);
+        const p = Math.pow(u, 0.72);
+        halfW = 0.018 + p * 0.92;
+        chineY = lerp(-0.10, -0.05, u);
+        topY = lerp(-0.08, 0.44, Math.pow(u, 0.76));
+        botY = lerp(-0.12, -0.44, Math.pow(u, 0.78));
+        shoulderW = halfW * 0.56;
+        shoulderY = lerp(chineY, topY, 0.62);
+        bellyW = halfW * 0.52;
+      } else if (z < -2.0) {
+        // Forward Fuselage & Cockpit Chine Blending (-6.8 -> -2.0)
+        const u = clamp((z - (-6.8)) / 4.8, 0, 1);
+        const s = smoothstep(0, 1, u);
+        halfW = lerp(0.94, 1.66, s);
+        chineY = lerp(-0.05, 0.02, s);
+        topY = lerp(0.44, 0.78, s);
+        botY = lerp(-0.44, -0.62, s);
+        shoulderW = lerp(0.54, 1.08, s);
+        shoulderY = lerp(0.24, 0.58, s);
+        bellyW = lerp(0.50, 1.06, s);
+      } else if (z <= 4.6) {
+        // Center Stealth Fuselage, Weapons Bay & Twin-Engine Nacelle Blend (-2.0 -> +4.6)
+        const u = clamp((z - (-2.0)) / 6.6, 0, 1);
+        halfW = lerp(1.66, 1.72, Math.sin(u * Math.PI * 0.65));
+        chineY = lerp(0.02, 0.05, u);
+        topY = lerp(0.78, 0.74, u);
+        botY = lerp(-0.62, -0.58, u);
+        shoulderW = lerp(1.08, 1.32, u);
+        shoulderY = lerp(0.58, 0.68, u);
+        bellyW = lerp(1.06, 1.24, u);
+        hump = smoothstep(0.25, 0.9, u) * 0.16;
+      } else {
+        // Aft Twin Engine Nacelles & Beaver Tail (+4.6 -> +7.55)
+        const u = clamp((z - 4.6) / 2.95, 0, 1);
+        halfW = lerp(1.70, 1.48, u);
+        chineY = lerp(0.05, 0.04, u);
+        topY = lerp(0.74, 0.56, u);
+        botY = lerp(-0.58, -0.46, u);
+        shoulderW = lerp(1.32, 1.18, u);
+        shoulderY = lerp(0.68, 0.56, u);
+        bellyW = lerp(1.24, 1.12, u);
+        hump = lerp(0.16, 0.14, u);
+      }
+      return { halfW, chineY, topY, botY, shoulderW, shoulderY, bellyW, hump };
+    }
+
+    // -------------------------------------------------------------------------
+    // PART 01: INTERNAL TITANIUM STRUCTURAL SKELETON (CORE ANCHOR FRAME)
+    // -------------------------------------------------------------------------
+    const coreSkeleton = new THREE.Group();
+    fighterRoot.add(coreSkeleton);
+
+    // CNC-machined titanium fuselage ring bulkheads along longitudinal stations
+    const bulkheadZs = [-6.4, -5.0, -3.5, -2.0, -0.5, 1.0, 2.2, 3.6, 5.0, 6.3, 7.35];
+    bulkheadZs.forEach((z, idx) => {
+      const env = getFuselageEnvelope(z);
+      const scale = 0.88;
+      const outerShape = new THREE.Shape();
+      outerShape.moveTo(env.halfW * scale, env.chineY);
+      outerShape.lineTo(env.shoulderW * scale, env.shoulderY * scale);
+      outerShape.lineTo(0, env.topY * scale);
+      outerShape.lineTo(-env.shoulderW * scale, env.shoulderY * scale);
+      outerShape.lineTo(-env.halfW * scale, env.chineY);
+      outerShape.lineTo(-env.bellyW * scale, env.botY * scale);
+      outerShape.lineTo(env.bellyW * scale, env.botY * scale);
+      outerShape.closePath();
+
+      // Weight-saving structural cutout holes inside each bulkhead!
+      if (z < 1.8) {
+        // Center weapons / cockpit / avionics central cutout
+        const hole = new THREE.Path();
+        const hw = Math.max(0.22, env.bellyW * 0.52);
+        const hyT = z < -2.2 ? env.topY * 0.55 : env.topY * 0.42;
+        const hyB = env.botY * 0.62;
+        hole.moveTo(-hw, hyB);
+        hole.lineTo(hw, hyB);
+        hole.lineTo(hw * 0.82, hyT);
+        hole.lineTo(-hw * 0.82, hyT);
+        hole.closePath();
+        outerShape.holes.push(hole);
+      } else {
+        // Twin circular engine nacelle bays inside aft titanium bulkheads!
+        [-0.88, 0.88].forEach((ex) => {
+          const engHole = new THREE.Path();
+          engHole.absarc(ex, 0.02, 0.52, 0, Math.PI * 2, false);
+          outerShape.holes.push(engHole);
+        });
+      }
+
+      const bGeo = new THREE.ExtrudeGeometry(outerShape, {
+        depth: idx === 3 || idx === 6 ? 0.14 : 0.085,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.015,
+        bevelSegments: 1,
+      });
+      bGeo.translate(0, 0, -0.045);
+      const bMesh = new THREE.Mesh(bGeo, idx % 3 === 0 ? MAT.titaniumGold : MAT.titaniumFrame);
+      bMesh.position.z = z;
+      bMesh.castShadow = true;
+      bMesh.receiveShadow = true;
+      coreSkeleton.add(bMesh);
+    });
+
+    // Twin heavy keel longerons & dorsal spine beams connecting all bulkheads
+    const addLongeron = (x0, y0, z0, x1, y1, z1, r = 0.055, mat = MAT.titaniumFrame) => {
+      const curve = new THREE.LineCurve3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+      const geo = new THREE.TubeGeometry(curve, 1, r, 6, false);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      coreSkeleton.add(mesh);
+    };
+    // Center dorsal spine keel
+    addLongeron(0, 0.36, -6.4, 0, 0.62, -2.0, 0.055, MAT.titaniumGold);
+    addLongeron(0, 0.62, -2.0, 0, 0.50, 7.35, 0.065, MAT.titaniumGold);
+    // Lateral chine longerons (port & starboard)
+    [-1, 1].forEach((s) => {
+      addLongeron(s * 0.78, -0.04, -6.4, s * 1.44, 0.02, -2.0, 0.055, MAT.titaniumFrame);
+      addLongeron(s * 1.44, 0.02, -2.0, s * 1.48, 0.04, 4.6, 0.065, MAT.titaniumFrame);
+      addLongeron(s * 1.48, 0.04, 4.6, s * 1.30, 0.03, 7.35, 0.055, MAT.titaniumFrame);
+      // Lower keel rails flanking weapons bay
+      addLongeron(s * 0.84, -0.48, -2.2, s * 0.84, -0.46, 2.2, 0.05, MAT.titaniumFrame);
+      // Center nacelle firewall rail
+      addLongeron(s * 0.24, 0.02, 1.9, s * 0.24, 0.02, 7.35, 0.048, MAT.titaniumGold);
+    });
+
+    // Heavy titanium wing carry-through box beams (spanning fuselage core at z = -0.2, +1.5, +3.1)
+    [-0.1, 1.45, 3.05].forEach((z) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.22, 0.18), MAT.titaniumGold);
+      beam.position.set(0, 0.06, z);
+      beam.castShadow = true;
+      coreSkeleton.add(beam);
+    });
+
+    // Aft center beaver-tail wedge & tailhook fairing between twin nozzles
+    const beaverStations = [
+      { z: 5.2, pts: [[0.34, 0.04], [0.22, 0.42], [0, 0.50], [-0.22, 0.42], [-0.34, 0.04], [-0.24, -0.34], [0.24, -0.34]] },
+      { z: 7.4, pts: [[0.32, 0.04], [0.18, 0.34], [0, 0.38], [-0.18, 0.34], [-0.32, 0.04], [-0.20, -0.24], [0.20, -0.24]] },
+      { z: 8.6, pts: [[0.14, 0.02], [0.06, 0.08], [0, 0.09], [-0.06, 0.08], [-0.14, 0.02], [-0.06, -0.05], [0.06, -0.05]] },
+    ];
+    const beaverTail = new THREE.Mesh(buildClosedStealthLoft(beaverStations, true, true), MAT.ramDark);
+    registerSkinMesh(beaverTail, true);
+    coreSkeleton.add(beaverTail);
+
+    // -------------------------------------------------------------------------
+    // PART 02: NOSE RADOME CONE (SAW-TOOTH COMPOSITE RADOME)
+    // -------------------------------------------------------------------------
+    const radomeGroup = new THREE.Group();
+    const radomeZs = [-10.2, -9.6, -8.8, -7.8, -6.8];
+    const radomeStations = radomeZs.map((z) => {
+      const e = getFuselageEnvelope(z);
+      return {
+        z,
+        pts: [
+          [e.halfW, e.chineY],
+          [e.shoulderW, e.shoulderY],
+          [0, e.topY],
+          [-e.shoulderW, e.shoulderY],
+          [-e.halfW, e.chineY],
+          [-e.bellyW, e.botY],
+          [e.bellyW, e.botY],
+        ],
+      };
+    });
+    const radomeMesh = new THREE.Mesh(buildClosedStealthLoft(radomeStations, true, false), MAT.radome);
+    radomeMesh.castShadow = true;
+    radomeMesh.receiveShadow = true;
+    skinMeshes.push({ mesh: radomeMesh, origMat: MAT.radome });
+    const radomeWire = new THREE.LineSegments(new THREE.EdgesGeometry(radomeMesh.geometry, 24), MAT.xrayWire.clone());
+    radomeWire.visible = false;
+    radomeMesh.add(radomeWire);
+    scanWireLines.push({ wire: radomeWire, mesh: radomeMesh });
+    radomeGroup.add(radomeMesh);
+
+    // Lightning diverter strips & stealth nose tip sensor probe
+    const noseTip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.28, 6), MAT.titaniumFrame);
+    noseTip.rotation.x = -Math.PI / 2;
+    noseTip.position.set(0, -0.10, -10.32);
+    radomeGroup.add(noseTip);
+
+    // Sawtooth metallic RAM collar ring at back of radome
+    const collarGeo = new THREE.TorusGeometry(0.68, 0.025, 6, 12);
+    const collarMesh = new THREE.Mesh(collarGeo, MAT.titaniumGold);
+    collarMesh.scale.set(1.32, 0.64, 1.0);
+    collarMesh.position.set(0, -0.02, -6.82);
+    radomeGroup.add(collarMesh);
+
+    const partRadome = registerPart(radomeGroup, {
+      id: 'radome',
+      explodePos: [0, 0.15, -4.4],
+      dStart: 5.2, dEnd: 8.6,
+      rStart: 30.2, rEnd: 32.4,
+      floatAmp: 0.055,
+      guideCore: [0, -0.02, -6.75],
+      guidePart: [0, -0.02, -6.82],
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 03: AESA ACTIVE ELECTRONICALLY SCANNED ARRAY RADAR
+    // -------------------------------------------------------------------------
+    const radarGroup = new THREE.Group();
+    radarGroup.position.set(0, -0.02, -6.72);
+
+    // Gimbal mount & liquid cooling bulkhead plate
+    const radarMount = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 0.24, 16), MAT.titaniumFrame);
+    radarMount.rotation.x = Math.PI / 2;
+    radarMount.position.z = 0.24;
+    radarGroup.add(radarMount);
+
+    // Tilted upward 16 deg stealth RCS reduction AESA aperture disk
+    const aesaTilt = new THREE.Group();
+    aesaTilt.rotation.x = -0.28; // tilted up to deflect enemy radar upward!
+    radarGroup.add(aesaTilt);
+
+    const aesaBackplate = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.46, 0.08, 12), MAT.carbonInterior);
+    aesaBackplate.rotation.x = Math.PI / 2;
+    aesaTilt.add(aesaBackplate);
+
+    const aesaRim = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.028, 8, 24), MAT.titaniumGold);
+    aesaRim.position.z = -0.03;
+    aesaTilt.add(aesaRim);
+
+    // Instanced ~140 gold-copper T/R transceiver modules arranged in hexagonal lattice
+    const trPositions = [];
+    const hexDx = 0.068;
+    const hexDy = 0.058;
+    for (let row = -6; row <= 6; row++) {
+      for (let col = -6; col <= 6; col++) {
+        const px = col * hexDx + (Math.abs(row) % 2 === 1 ? hexDx * 0.5 : 0);
+        const py = row * hexDy;
+        if (px * px + py * py < 0.39 * 0.39) trPositions.push([px, py]);
+      }
+    }
+    const trGeo = new THREE.BoxGeometry(0.044, 0.036, 0.045);
+    const trMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.92, roughness: 0.22 });
+    const trInstanced = new THREE.InstancedMesh(trGeo, trMat, trPositions.length);
+    const dummy = new THREE.Object3D();
+    const cGold = new THREE.Color(0xdfab4f);
+    const cCopper = new THREE.Color(0xc97b3e);
+    trPositions.forEach(([px, py], i) => {
+      dummy.position.set(px, py, -0.052);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      trInstanced.setMatrixAt(i, dummy.matrix);
+      trInstanced.setColorAt(i, i % 5 === 0 ? cCopper : cGold);
+    });
+    trInstanced.instanceMatrix.needsUpdate = true;
+    trInstanced.instanceColor.needsUpdate = true;
+    aesaTilt.add(trInstanced);
+
+    // Subtle radar beam emission rings (visible when AESA is exposed!)
+    const radarPulseRings = [];
+    for (let i = 0; i < 3; i++) {
+      const rRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.24 + i * 0.14, 0.265 + i * 0.14, 32),
+        new THREE.MeshBasicMaterial({
+          color: 0x4ae4ff,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      rRing.position.z = -0.25 - i * 0.32;
+      aesaTilt.add(rRing);
+      radarPulseRings.push(rRing);
+    }
+
+    const partRadar = registerPart(radarGroup, {
+      id: 'aesa',
+      explodePos: [0, 0.08, -2.0],
+      dStart: 6.2, dEnd: 9.2,
+      rStart: 28.6, rEnd: 30.8,
+      floatAmp: 0.04,
+      guideCore: [0, -0.02, -6.4],
+      guidePart: [0, 0, 0.2],
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 04: GOLD-TINTED FRAMELESS STEALTH CANOPY
+    // -------------------------------------------------------------------------
+    const canopyGroup = new THREE.Group();
+    const canopyStations = [
+      { z: -6.35, w: 0.08, yB: 0.40, yT: 0.44 },
+      { z: -5.85, w: 0.38, yB: 0.44, yT: 0.84 },
+      { z: -5.10, w: 0.56, yB: 0.48, yT: 1.18 },
+      { z: -4.25, w: 0.58, yB: 0.52, yT: 1.24 },
+      { z: -3.25, w: 0.50, yB: 0.56, yT: 1.08 },
+      { z: -2.20, w: 0.30, yB: 0.62, yT: 0.78 },
+    ];
+
+    // Smooth curved bubble geometry (8-point half-arch per station)
+    const canopyPos = [];
+    const canopyUv = [];
+    const arcSegs = 10;
+    const canopyRings = canopyStations.map((st) => {
+      const pts = [];
+      for (let j = 0; j <= arcSegs; j++) {
+        const ang = (j / arcSegs) * Math.PI; // 0 (+X) -> PI (-X)
+        const x = Math.cos(ang) * st.w;
+        const y = st.yB + Math.pow(Math.sin(ang), 0.78) * (st.yT - st.yB);
+        pts.push([x, y, st.z]);
+      }
+      return pts;
+    });
+    for (let i = 0; i < canopyRings.length - 1; i++) {
+      for (let j = 0; j < arcSegs; j++) {
+        pushQuadWorldUV(canopyPos, canopyUv, canopyRings[i][j], canopyRings[i][j + 1], canopyRings[i + 1][j + 1], canopyRings[i + 1][j], false);
+      }
+    }
+    const canopyGeo = new THREE.BufferGeometry();
+    canopyGeo.setAttribute('position', new THREE.Float32BufferAttribute(canopyPos, 3));
+    canopyGeo.setAttribute('uv', new THREE.Float32BufferAttribute(canopyUv, 2));
+    canopyGeo.computeVertexNormals();
+    const canopyBubble = new THREE.Mesh(canopyGeo, MAT.canopyGlass);
+    canopyBubble.renderOrder = 3;
+    canopyGroup.add(canopyBubble);
+
+    // Matte stealth canopy sill frame & aft fairing arch
+    [-1, 1].forEach((s) => {
+      const railPts = canopyStations.map((st) => new THREE.Vector3(s * st.w, st.yB, st.z));
+      const railGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 16, 0.042, 6, false);
+      const rail = new THREE.Mesh(railGeo, MAT.ramDark);
+      canopyGroup.add(rail);
+    });
+    // Canopy aft titanium hinge & pneumatic actuator piston
+    const canopyHinge = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.34), MAT.titaniumFrame);
+    canopyHinge.position.set(0, 0.65, -2.32);
+    canopyGroup.add(canopyHinge);
+
+    const partCanopy = registerPart(canopyGroup, {
+      id: 'canopy',
+      explodePos: [0, 3.15, -0.35],
+      explodeRot: [0.16, 0, 0],
+      dStart: 4.8, dEnd: 8.2,
+      rStart: 30.0, rEnd: 32.3,
+      floatAmp: 0.06,
+      guideCore: [0, 0.56, -4.2],
+      guidePart: [0, 0.52, -4.2],
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 05: COCKPIT TUB, ZERO-ZERO EJECTION SEAT & WIDE-ANGLE HUD
+    // -------------------------------------------------------------------------
+    const cockpitGroup = new THREE.Group();
+    cockpitGroup.position.set(0, 0.12, -4.35);
+
+    // Armored carbon-titanium cockpit tub
+    const tub = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.44, 2.75), MAT.carbonInterior);
+    tub.position.set(0, 0.0, 0.05);
+    cockpitGroup.add(tub);
+
+    // Glare shield & panoramic glass MFD instrument console
+    const glareShield = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.16, 0.58), MAT.carbonInterior);
+    glareShield.position.set(0, 0.30, -0.95);
+    glareShield.rotation.x = 0.22;
+    cockpitGroup.add(glareShield);
+
+    const mfdMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.24), MAT.mfdScreen);
+    mfdMesh.position.set(0, 0.22, -0.68);
+    mfdMesh.rotation.x = -0.35;
+    cockpitGroup.add(mfdMesh);
+
+    // Wide-angle holographic HUD combiner glass + projector lens
+    const hudFrame = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.22), MAT.titaniumFrame);
+    hudFrame.position.set(0, 0.40, -0.82);
+    cockpitGroup.add(hudFrame);
+
+    const hudGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.24), MAT.hudGlass);
+    hudGlass.position.set(0, 0.54, -0.78);
+    hudGlass.rotation.x = -0.48;
+    cockpitGroup.add(hudGlass);
+
+    // Reclined Zero-Zero Ejection Seat (24 deg high-G recline)
+    const seat = new THREE.Group();
+    seat.position.set(0, 0.16, 0.22);
+    seat.rotation.x = -0.36;
+    const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.88, 0.14), MAT.seatFabric);
+    seatBack.position.set(0, 0.36, 0.18);
+    seat.add(seatBack);
+    const seatHeadbox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.22), MAT.titaniumGold);
+    seatHeadbox.position.set(0, 0.86, 0.15);
+    seat.add(seatHeadbox);
+    const seatPan = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.48), MAT.seatFabric);
+    seatPan.position.set(0, -0.02, -0.06);
+    seat.add(seatPan);
+    // Twin golden ejection rails behind seat
+    [-0.18, 0.18].forEach((x) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.05, 0.06), MAT.titaniumGold);
+      rail.position.set(x, 0.42, 0.28);
+      seat.add(rail);
+    });
+    // Side-stick HOTAS controller & throttle
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.18, 8), MAT.carbonInterior);
+    stick.position.set(0.34, 0.12, -0.25);
+    cockpitGroup.add(stick);
+    cockpitGroup.add(seat);
+
+    const partCockpit = registerPart(cockpitGroup, {
+      id: 'cockpit',
+      explodePos: [0, 1.65, -0.15],
+      dStart: 9.8, dEnd: 13.4,
+      rStart: 27.6, rEnd: 30.0,
+      floatAmp: 0.045,
+      guideCore: [0, 0.12, -4.35],
+      guidePart: [0, -0.18, 0],
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 06: FORWARD AVIONICS RACKS & CHIN SAPPHIRE EOTS SENSOR
+    // -------------------------------------------------------------------------
+    const eotsGroup = new THREE.Group();
+    eotsGroup.position.set(0, -0.50, -5.85);
+    // Faceted stealth sapphire optical prism housing
+    const eotsBody = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.42, 4), MAT.sapphireGlass);
+    eotsBody.rotation.x = Math.PI;
+    eotsBody.rotation.y = Math.PI / 4;
+    eotsBody.scale.set(1.0, 0.65, 1.45);
+    eotsGroup.add(eotsBody);
+    // Internal FLIR optical turret lens glowing cyan
+    const flirLens = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 12), MAT.glowCyan);
+    flirLens.position.set(0, -0.02, -0.04);
+    eotsGroup.add(flirLens);
+    const eotsMount = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.56), MAT.titaniumFrame);
+    eotsMount.position.y = 0.10;
+    eotsGroup.add(eotsMount);
+
+    const partEOTS = registerPart(eotsGroup, {
+      id: 'eots',
+      explodePos: [0, -1.65, -0.65],
+      dStart: 6.4, dEnd: 9.4,
+      rStart: 28.4, rEnd: 30.8,
+      floatAmp: 0.04,
+      guideCore: [0, -0.45, -5.85],
+      guidePart: [0, 0.12, 0],
+    });
+
+    // Modular Avionics LRU Black-Box Racks (Port & Starboard forward bays)
+    [-1, 1].forEach((side) => {
+      const avGroup = new THREE.Group();
+      avGroup.position.set(side * 0.72, -0.02, -5.3);
+      for (let i = 0; i < 4; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.30), MAT.carbonInterior);
+        blade.position.set(0, 0, i * 0.34 - 0.51);
+        avGroup.add(blade);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.04), i % 2 === 0 ? MAT.glowCyan : MAT.glowAmber);
+        led.position.set(side * 0.125, 0.08, i * 0.34 - 0.51);
+        avGroup.add(led);
+      }
+      const rackRail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.34, 1.48), MAT.titaniumGold);
+      rackRail.position.set(-side * 0.13, 0, 0);
+      avGroup.add(rackRail);
+
+      registerPart(avGroup, {
+        id: side > 0 ? 'avionicsR' : 'avionicsL',
+        explodePos: [side * 1.85, -0.15, -0.45],
+        dStart: 7.4, dEnd: 10.6,
+        rStart: 27.8, rEnd: 30.2,
+        floatAmp: 0.04,
+        guideCore: [side * 0.65, -0.02, -5.3],
+        guidePart: [-side * 0.12, 0, 0],
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 07: REMOVABLE OUTER FUSELAGE RAM STEALTH SKINS (MULTI-PANEL SHELLS)
+    // -------------------------------------------------------------------------
+    // 7A. Forward Port & Starboard Chine Cheek Skins (-6.8 -> -2.0)
+    [-1, 1].forEach((side) => {
+      const fZs = [-6.8, -5.6, -4.4, -3.2, -2.0];
+      const st = fZs.map((z) => {
+        const e = getFuselageEnvelope(z);
+        const pts = side > 0
+          ? [[e.bellyW, e.botY], [e.halfW, e.chineY], [e.shoulderW, e.shoulderY]]
+          : [[-e.shoulderW, e.shoulderY], [-e.halfW, e.chineY], [-e.bellyW, e.botY]];
+        return { z, pts };
+      });
+      const geo = buildThickShellLoft(st, (x) => [-Math.sign(x) * 0.055, 0]);
+      const mesh = registerSkinMesh(new THREE.Mesh(geo), false);
+      const grp = new THREE.Group();
+      grp.add(mesh);
+
+      registerPart(grp, {
+        id: side > 0 ? 'fwdSkinR' : 'fwdSkinL',
+        explodePos: [side * 2.75, 0.35, -0.55],
+        explodeRot: [0, 0, -side * 0.08],
+        dStart: 5.4, dEnd: 8.8,
+        rStart: 29.8, rEnd: 32.2,
+        floatAmp: 0.05,
+        guideCore: [side * 1.15, 0.02, -4.4],
+        guidePart: [side * 1.22, 0.02, -4.4],
+      });
+    });
+
+    // 7B. Center-Aft Dorsal RAM Stealth Deck Panels (Port & Starboard halves, -2.0 -> +7.5)
+    [-1, 1].forEach((side) => {
+      const dZs = [-2.0, -0.4, 1.2, 2.8, 4.6, 6.1, 7.48];
+      const st = dZs.map((z) => {
+        const e = getFuselageEnvelope(z);
+        const humpY = e.shoulderY + e.hump;
+        const pts = side > 0
+          ? [[e.halfW, e.chineY], [e.shoulderW, humpY], [0.02, e.topY]]
+          : [[-0.02, e.topY], [-e.shoulderW, humpY], [-e.halfW, e.chineY]];
+        return { z, pts };
+      });
+      const geo = buildThickShellLoft(st, () => [0, -0.058]);
+      const mesh = registerSkinMesh(new THREE.Mesh(geo), false);
+      const grp = new THREE.Group();
+      grp.add(mesh);
+
+      // Aerial refueling dorsal slipway hatch detail on starboard deck
+      if (side > 0) {
+        const refuel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.68), MAT.ramDark);
+        refuel.position.set(0.28, 0.78, -0.4);
+        grp.add(refuel);
+      }
+
+      registerPart(grp, {
+        id: side > 0 ? 'dorsalR' : 'dorsalL',
+        explodePos: [side * 1.75, 2.85, 0.25],
+        explodeRot: [0.03, 0, -side * 0.14],
+        dStart: 4.9, dEnd: 8.6,
+        rStart: 29.9, rEnd: 32.4,
+        floatAmp: 0.06,
+        guideCore: [side * 0.9, 0.58, 2.2],
+        guidePart: [side * 0.9, 0.68, 2.2],
+      });
+    });
+
+    // 7C. Aft Ventral Nacelle Lower Shrouds (+2.0 -> +7.48, Port & Starboard)
+    [-1, 1].forEach((side) => {
+      const aZs = [2.0, 3.4, 4.6, 6.0, 7.48];
+      const st = aZs.map((z) => {
+        const e = getFuselageEnvelope(z);
+        const pts = side > 0
+          ? [[0.18, e.botY], [e.bellyW, e.botY], [e.halfW, e.chineY]]
+          : [[-e.halfW, e.chineY], [-e.bellyW, e.botY], [-0.18, e.botY]];
+        return { z, pts };
+      });
+      const geo = buildThickShellLoft(st, () => [0, 0.055]);
+      const mesh = registerSkinMesh(new THREE.Mesh(geo), true);
+      const grp = new THREE.Group();
+      grp.add(mesh);
+
+      registerPart(grp, {
+        id: side > 0 ? 'aftBellyR' : 'aftBellyL',
+        explodePos: [side * 1.55, -2.15, 0.65],
+        explodeRot: [-0.04, 0, side * 0.10],
+        dStart: 15.6, dEnd: 18.4,
+        rStart: 28.4, rEnd: 31.0,
+        floatAmp: 0.05,
+        guideCore: [side * 0.88, -0.52, 4.8],
+        guidePart: [side * 0.88, -0.56, 4.8],
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 08: DSI / CARET STEALTH INTAKES & INTERNAL SERPENTINE S-DUCTS
+    // -------------------------------------------------------------------------
+    let partSDuctL;
+    [-1, 1].forEach((side) => {
+      // 8A. External Canted Stealth Diverterless Intake Cowl (with DSI compression bump!)
+      const cowlGroup = new THREE.Group();
+      const cowlStations = [
+        { z: -3.75, pts: [
+          [side * 1.72, 0.06], [side * 1.56, 0.42], [side * 1.12, 0.36],
+          [side * 1.06, -0.34], [side * 1.56, -0.44],
+        ]},
+        { z: -2.65, pts: [
+          [side * 1.88, 0.06], [side * 1.66, 0.48], [side * 1.18, 0.44],
+          [side * 1.14, -0.42], [side * 1.66, -0.48],
+        ]},
+        { z: -1.35, pts: [
+          [side * 1.78, 0.04], [side * 1.58, 0.46], [side * 1.18, 0.46],
+          [side * 1.14, -0.44], [side * 1.56, -0.46],
+        ]},
+      ];
+      if (side < 0) cowlStations.forEach((s) => s.pts.reverse());
+      const cowlMesh = registerSkinMesh(new THREE.Mesh(buildClosedStealthLoft(cowlStations, false, true)), true);
+      cowlGroup.add(cowlMesh);
+
+      // Diverterless Supersonic Inlet (DSI) aerodynamic compression bump inside lip
+      const bumpGeo = new THREE.SphereGeometry(0.28, 16, 12);
+      bumpGeo.scale(0.55, 1.15, 2.4);
+      const bumpMesh = new THREE.Mesh(bumpGeo, MAT.ramSkin);
+      bumpMesh.position.set(side * 1.14, 0.02, -3.15);
+      cowlGroup.add(bumpMesh);
+
+      registerPart(cowlGroup, {
+        id: side > 0 ? 'intakeR' : 'intakeL',
+        explodePos: [side * 3.1, 0.15, -0.95],
+        dStart: 9.6, dEnd: 13.0,
+        rStart: 28.8, rEnd: 31.4,
+        floatAmp: 0.05,
+        guideCore: [side * 1.42, 0.02, -2.5],
+        guidePart: [side * 1.42, 0.02, -2.5],
+      });
+
+      // 8B. Internal Radar-Blocking Serpentine S-Duct Tube (hides front compressor face!)
+      const ductGroup = new THREE.Group();
+      const sCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 1.38, 0.0, -2.65),
+        new THREE.Vector3(side * 1.36, 0.16, -1.1),
+        new THREE.Vector3(side * 1.06, 0.20, 0.45),
+        new THREE.Vector3(side * 0.88, 0.02, 1.92),
+      ]);
+      const ductGeo = new THREE.TubeGeometry(sCurve, 28, 0.40, 16, false);
+      const ductMesh = new THREE.Mesh(ductGeo, MAT.carbonInterior);
+      ductMesh.castShadow = true;
+      ductGroup.add(ductMesh);
+
+      // Radar-absorbent stiffening rings along the S-duct
+      [0.2, 0.5, 0.8].forEach((u) => {
+        const pt = sCurve.getPoint(u);
+        const tan = sCurve.getTangent(u);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.022, 8, 20), MAT.titaniumGold);
+        ring.position.copy(pt);
+        ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan);
+        ductGroup.add(ring);
+      });
+
+      const entry = registerPart(ductGroup, {
+        id: side > 0 ? 'sductR' : 'sductL',
+        explodePos: [side * 1.45, 0.85, -0.2],
+        dStart: 11.4, dEnd: 14.8,
+        rStart: 26.8, rEnd: 29.2,
+        floatAmp: 0.045,
+        guideCore: [side * 1.12, 0.1, -0.4],
+        guidePart: [side * 1.12, 0.1, -0.4],
+      });
+      if (side < 0) partSDuctL = entry;
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 09: INTERNAL CONFORMAL FUEL CELLS (SADDLE COMPOSITE TANKS)
+    // -------------------------------------------------------------------------
+    const fuelGroup = new THREE.Group();
+    const fuelCenter = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.36, 2.75), MAT.fuelCell);
+    fuelCenter.position.set(0, 0.24, 0.15);
+    fuelGroup.add(fuelCenter);
+    [-1, 1].forEach((s) => {
+      const wingRootTank = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 2.1), MAT.fuelCell);
+      wingRootTank.position.set(s * 0.86, 0.22, 0.45);
+      fuelGroup.add(wingRootTank);
+    });
+    registerPart(fuelGroup, {
+      id: 'fuelCells',
+      explodePos: [0, 1.85, 0.15],
+      dStart: 16.5, dEnd: 19.6,
+      rStart: 25.8, rEnd: 28.2,
+      floatAmp: 0.04,
+      guideCore: [0, 0.24, 0.15],
+      guidePart: [0, 0.24, 0.15],
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 10: MULTI-LAYERED STEALTH WINGS (UPPER SKIN + TITANIUM SKELETON +
+    //          LOWER SKIN + LEADING-EDGE SLATS + TRAILING-EDGE FLAPERONS)
+    // -------------------------------------------------------------------------
+    let partWingBoxR;
+    const wingNavLights = [];
+    [-1, 1].forEach((side) => {
+      const wCfg = {
+        side,
+        x0: 1.54, x1: 7.25,
+        zLE0: -2.55, zTE0: 4.55,
+        zLE1: 2.30,  zTE1: 3.65,
+        y0: 0.05,    y1: -0.02,
+        thick0: 0.32, thick1: 0.065,
+      };
+
+      // 10A. Internal Multi-Spar Titanium Wing Box Skeleton (4 spars + 7 ribs!)
+      const wingBoxGroup = new THREE.Group();
+      const sparFracs = [0.18, 0.38, 0.58, 0.78];
+      sparFracs.forEach((f, si) => {
+        const z0 = lerp(wCfg.zLE0, wCfg.zTE0, f);
+        const z1 = lerp(wCfg.zLE1, wCfg.zTE1, f);
+        const p0 = new THREE.Vector3(side * wCfg.x0, wCfg.y0, z0);
+        const p1 = new THREE.Vector3(side * (wCfg.x1 - 0.15), wCfg.y1, z1);
+        const len = p0.distanceTo(p1);
+        const mid = p0.clone().add(p1).multiplyScalar(0.5);
+        const h = lerp(wCfg.thick0, wCfg.thick1, 0.45) * (si === 1 ? 0.85 : 0.72);
+        const spar = new THREE.Mesh(
+          new THREE.BoxGeometry(len, h, 0.055),
+          si === 1 ? MAT.titaniumGold : MAT.titaniumFrame
+        );
+        spar.position.copy(mid);
+        const dir = p1.clone().sub(p0).normalize();
+        spar.rotation.y = -Math.atan2(dir.z, dir.x);
+        spar.castShadow = true;
+        wingBoxGroup.add(spar);
+      });
+
+      // 7 spanwise airfoil-profiled structural ribs
+      for (let r = 0; r < 7; r++) {
+        const s = (r + 0.35) / 7.2;
+        const x = side * lerp(wCfg.x0, wCfg.x1 - 0.25, s);
+        const zLE = lerp(wCfg.zLE0, wCfg.zLE1, s);
+        const zTE = lerp(wCfg.zTE0, wCfg.zTE1, s);
+        const zA = lerp(zLE, zTE, 0.16);
+        const zB = lerp(zLE, zTE, 0.80);
+        const yC = lerp(wCfg.y0, wCfg.y1, s);
+        const h = lerp(wCfg.thick0, wCfg.thick1, s) * 0.74;
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, h, zB - zA), MAT.titaniumFrame);
+        rib.position.set(x, yC, (zA + zB) * 0.5);
+        wingBoxGroup.add(rib);
+      }
+
+      // Wingtip conformal ECM/RWR pod & Navigation Strobe LED (Red port / Green starboard)
+      const tipLight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.055, 0.24),
+        side > 0 ? MAT.glowGreen : MAT.glowRed
+      );
+      tipLight.position.set(side * 7.25, -0.02, 2.55);
+      wingBoxGroup.add(tipLight);
+      wingNavLights.push(tipLight);
+
+      const boxEntry = registerPart(wingBoxGroup, {
+        id: side > 0 ? 'wingBoxR' : 'wingBoxL',
+        explodePos: [side * 2.15, 0.0, 0.05],
+        dStart: 10.6, dEnd: 14.4,
+        rStart: 27.6, rEnd: 30.2,
+        floatAmp: 0.04,
+        guideCore: [side * 1.54, 0.05, 1.1],
+        guidePart: [side * 1.54, 0.05, 1.1],
+      });
+      if (side > 0) partWingBoxR = boxEntry;
+
+      // 10B. Upper Carbon-Composite Stealth Wing Skin
+      const upperWingMesh = registerSkinMesh(
+        new THREE.Mesh(buildAirfoilSegment({ ...wCfg, cStart: 0.14, cEnd: 0.82, mode: 'upperSkin', skinThick: 0.036 })),
+        false
+      );
+      const upperGrp = new THREE.Group();
+      upperGrp.add(upperWingMesh);
+      registerPart(upperGrp, {
+        id: side > 0 ? 'wingUpperR' : 'wingUpperL',
+        explodePos: [side * 2.55, 1.85, 0.05],
+        explodeRot: [0, 0, -side * 0.05],
+        dStart: 9.8, dEnd: 13.8,
+        rStart: 28.4, rEnd: 31.2,
+        floatAmp: 0.055,
+        guideCore: [side * 4.2, 0.06, 1.8],
+        guidePart: [side * 4.2, 0.16, 1.8],
+      });
+
+      // 10C. Lower Stealth Wing Skin
+      const lowerWingMesh = registerSkinMesh(
+        new THREE.Mesh(buildAirfoilSegment({ ...wCfg, cStart: 0.14, cEnd: 0.82, mode: 'lowerSkin', skinThick: 0.032 })),
+        true
+      );
+      const lowerGrp = new THREE.Group();
+      lowerGrp.add(lowerWingMesh);
+      registerPart(lowerGrp, {
+        id: side > 0 ? 'wingLowerR' : 'wingLowerL',
+        explodePos: [side * 2.45, -1.45, 0.05],
+        explodeRot: [0, 0, side * 0.04],
+        dStart: 10.2, dEnd: 14.2,
+        rStart: 28.2, rEnd: 31.0,
+        floatAmp: 0.05,
+      });
+
+      // 10D. Leading-Edge Maneuvering Flap (Slat)
+      const slatMesh = registerSkinMesh(
+        new THREE.Mesh(buildAirfoilSegment({ ...wCfg, cStart: 0.0, cEnd: 0.145, mode: 'solid', spanSegs: 2 })),
+        true
+      );
+      const slatGrp = new THREE.Group();
+      slatGrp.add(slatMesh);
+      registerPart(slatGrp, {
+        id: side > 0 ? 'slatR' : 'slatL',
+        explodePos: [side * 3.25, 0.28, -1.45],
+        explodeRot: [0.08, 0, 0],
+        dStart: 11.2, dEnd: 14.8,
+        rStart: 28.6, rEnd: 31.2,
+        floatAmp: 0.055,
+      });
+
+      // 10E. Trailing-Edge Flaperon & Aileron
+      const flapMesh = registerSkinMesh(
+        new THREE.Mesh(buildAirfoilSegment({ ...wCfg, cStart: 0.815, cEnd: 1.0, mode: 'solid', spanSegs: 2 })),
+        true
+      );
+      const flapGrp = new THREE.Group();
+      flapGrp.add(flapMesh);
+      registerPart(flapGrp, {
+        id: side > 0 ? 'flapR' : 'flapL',
+        explodePos: [side * 3.10, -0.25, 1.55],
+        explodeRot: [-0.09, 0, 0],
+        dStart: 11.5, dEnd: 15.1,
+        rStart: 28.4, rEnd: 31.0,
+        floatAmp: 0.055,
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 11: TWIN CANTED VERTICAL STABILIZERS (V-TAILS, CANTED ±28°)
+    // -------------------------------------------------------------------------
+    [-1, 1].forEach((side) => {
+      const vTailGroup = new THREE.Group();
+      vTailGroup.position.set(side * 1.42, 0.44, 0);
+
+      // Build fin vertically in local Y, then cant outward by 28 deg around Z!
+      const finTilt = new THREE.Group();
+      finTilt.rotation.z = -side * 0.49; // ~28 deg cant outward
+      vTailGroup.add(finTilt);
+
+      // Construct fin using buildAirfoilSegment rotated 90 deg around Z
+      const finGeo = buildAirfoilSegment({
+        side: 1,
+        x0: 0.0, x1: 2.55,
+        zLE0: 4.10, zTE0: 7.45,
+        zLE1: 6.35, zTE1: 7.95,
+        y0: 0, y1: 0,
+        thick0: 0.16, thick1: 0.045,
+        mode: 'solid',
+        spanSegs: 3,
+      });
+      finGeo.rotateZ(Math.PI / 2);
+      const finMesh = registerSkinMesh(new THREE.Mesh(finGeo), false);
+      finTilt.add(finMesh);
+
+      // Titanium root attachment spar stub visible when detached
+      const rootStub = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 1.25), MAT.titaniumGold);
+      rootStub.position.set(0, -0.14, 5.75);
+      finTilt.add(rootStub);
+
+      registerPart(vTailGroup, {
+        id: side > 0 ? 'vtailR' : 'vtailL',
+        explodePos: [side * 2.1, 2.35, 1.1],
+        dStart: 11.8, dEnd: 15.2,
+        rStart: 28.2, rEnd: 30.8,
+        floatAmp: 0.055,
+        guideCore: [side * 1.42, 0.48, 5.8],
+        guidePart: [0, 0.05, 5.8],
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 12: ALL-MOVING HORIZONTAL STABILATORS (WITH TITANIUM SPINDLE SHAFTS)
+    // -------------------------------------------------------------------------
+    [-1, 1].forEach((side) => {
+      const stabGroup = new THREE.Group();
+      const stabMesh = registerSkinMesh(
+        new THREE.Mesh(buildAirfoilSegment({
+          side,
+          x0: 1.54, x1: 4.85,
+          zLE0: 5.35, zTE0: 7.55,
+          zLE1: 7.65, zTE1: 8.65,
+          y0: 0.04, y1: -0.02,
+          thick0: 0.15, thick1: 0.04,
+          mode: 'solid',
+          spanSegs: 3,
+        })),
+        true
+      );
+      stabGroup.add(stabMesh);
+
+      // Titanium all-moving pivot torque shaft
+      const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.65, 12), MAT.titaniumGold);
+      spindle.rotation.z = Math.PI / 2;
+      spindle.position.set(side * 1.32, 0.04, 6.45);
+      stabGroup.add(spindle);
+
+      registerPart(stabGroup, {
+        id: side > 0 ? 'stabR' : 'stabL',
+        explodePos: [side * 2.55, -0.12, 1.35],
+        explodeRot: [0.06, 0, 0],
+        dStart: 12.2, dEnd: 15.4,
+        rStart: 28.0, rEnd: 30.6,
+        floatAmp: 0.05,
+        guideCore: [side * 1.48, 0.04, 6.45],
+        guidePart: [side * 1.32, 0.04, 6.45],
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 13: INTERNAL WEAPONS BAY, SAWTOOTH DOORS & 6× AIR-TO-AIR MISSILES
+    // -------------------------------------------------------------------------
+    function buildMissile(isLongRange = true) {
+      const g = new THREE.Group();
+      const len = isLongRange ? 3.55 : 2.75;
+      const rad = isLongRange ? 0.095 : 0.068;
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len * 0.78, 12), MAT.missileBody);
+      body.rotation.x = Math.PI / 2;
+      g.add(body);
+
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(rad, len * 0.22, 12),
+        isLongRange ? MAT.missileDark : MAT.sapphireGlass
+      );
+      nose.rotation.x = -Math.PI / 2;
+      nose.position.z = -len * 0.5;
+      g.add(nose);
+
+      // Warhead & rocket motor tactical bands
+      const band1 = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.015, rad * 1.015, 0.09, 12), MAT.missileStripeY);
+      band1.rotation.x = Math.PI / 2;
+      band1.position.z = -len * 0.24;
+      g.add(band1);
+
+      const band2 = new THREE.Mesh(new THREE.CylinderGeometry(rad * 1.015, rad * 1.015, 0.09, 12), MAT.missileStripeR);
+      band2.rotation.x = Math.PI / 2;
+      band2.position.z = len * 0.06;
+      g.add(band2);
+
+      // Clipped stealth cruciform fins (mid + tail)
+      const finSpan = isLongRange ? 0.36 : 0.28;
+      [0, Math.PI / 2].forEach((rot) => {
+        const tailFin = new THREE.Mesh(new THREE.BoxGeometry(finSpan, 0.014, 0.34), MAT.missileDark);
+        tailFin.position.z = len * 0.30;
+        tailFin.rotation.z = rot + Math.PI / 4;
+        g.add(tailFin);
+
+        if (isLongRange) {
+          const midFin = new THREE.Mesh(new THREE.BoxGeometry(finSpan * 0.88, 0.014, 0.42), MAT.missileDark);
+          midFin.position.z = -len * 0.04;
+          midFin.rotation.z = rot + Math.PI / 4;
+          g.add(midFin);
+        }
+      });
+
+      // Tail nozzle ring
+      const noz = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.72, rad * 0.85, 0.14, 10), MAT.nozzleCeramic);
+      noz.rotation.x = Math.PI / 2;
+      noz.position.z = len * 0.41;
+      g.add(noz);
+      return g;
+    }
+
+    // 13A. Ventral Main Weapons Bay Doors (Port & Starboard)
+    [-1, 1].forEach((side) => {
+      const doorGroup = new THREE.Group();
+      doorGroup.position.set(side * 0.92, -0.60, -0.15);
+      const doorPanel = registerSkinMesh(new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.05, 4.15)), true);
+      doorPanel.position.set(-side * 0.45, 0, 0);
+      doorGroup.add(doorPanel);
+
+      // Internal structural stiffener ribs on inside of bay door
+      for (let i = -3; i <= 3; i++) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.03, 0.04), MAT.titaniumFrame);
+        rib.position.set(-side * 0.45, 0.035, i * 0.56);
+        doorGroup.add(rib);
+      }
+
+      registerPart(doorGroup, {
+        id: side > 0 ? 'bayDoorR' : 'bayDoorL',
+        explodePos: [side * 1.15, -1.35, 0],
+        explodeRot: [0, 0, -side * 1.32],
+        dStart: 6.0, dEnd: 9.2,
+        rStart: 29.4, rEnd: 32.0,
+        floatAmp: 0.035,
+      });
+    });
+
+    // 13B. Main Internal Weapons Bay Payload Rack (4× BVR Air-to-Air Missiles)
+    const mainPayloadGroup = new THREE.Group();
+    mainPayloadGroup.position.set(0, -0.34, -0.18);
+    // Pneumatic trapeze launcher rack ceiling
+    const rackPlate = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 3.65), MAT.titaniumFrame);
+    rackPlate.position.y = 0.24;
+    mainPayloadGroup.add(rackPlate);
+
+    [-0.56, -0.19, 0.19, 0.56].forEach((mx, i) => {
+      const m = buildMissile(true);
+      m.position.set(mx, i === 1 || i === 2 ? -0.02 : 0.04, (i % 2 === 0 ? -0.08 : 0.08));
+      mainPayloadGroup.add(m);
+      const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.18, 0.95), MAT.titaniumGold);
+      pylon.position.set(mx, 0.14, 0);
+      mainPayloadGroup.add(pylon);
+    });
+
+    const partWeaponsBay = registerPart(mainPayloadGroup, {
+      id: 'weaponsBay',
+      explodePos: [0, -2.15, 0],
+      dStart: 12.0, dEnd: 15.2,
+      rStart: 26.2, rEnd: 29.0,
+      floatAmp: 0.05,
+      guideCore: [0, -0.32, -0.18],
+      guidePart: [0, 0.24, 0],
+    });
+
+    // 13C. Side Short-Range IR Missile Bays (2× AIM-9X / PL-10 class on extending trapeze rails)
+    [-1, 1].forEach((side) => {
+      const sideBayGroup = new THREE.Group();
+      sideBayGroup.position.set(side * 1.32, -0.24, 0.05);
+      const mIR = buildMissile(false);
+      sideBayGroup.add(mIR);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 2.2), MAT.titaniumGold);
+      rail.position.set(-side * 0.08, 0.06, 0);
+      sideBayGroup.add(rail);
+      const sideDoor = registerSkinMesh(new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.34, 3.05)), true);
+      sideDoor.position.set(side * 0.14, -0.02, 0);
+      sideBayGroup.add(sideDoor);
+
+      registerPart(sideBayGroup, {
+        id: side > 0 ? 'sideBayR' : 'sideBayL',
+        explodePos: [side * 2.55, -1.15, 0.05],
+        explodeRot: [0, 0, side * 0.18],
+        dStart: 12.6, dEnd: 15.4,
+        rStart: 26.8, rEnd: 29.4,
+        floatAmp: 0.05,
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 14: TRICYCLE LANDING GEAR ASSEMBLIES (NOSE & TWIN MAIN OLEO STRUTS)
+    // -------------------------------------------------------------------------
+    function buildLandingGear(isNose = false) {
+      const g = new THREE.Group();
+      const strutH = isNose ? 0.95 : 1.05;
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, strutH * 0.62, 10), MAT.titaniumFrame);
+      upper.position.y = -strutH * 0.3;
+      g.add(upper);
+      const oleo = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, strutH * 0.45, 10), MAT.chromeStrut);
+      oleo.position.y = -strutH * 0.72;
+      g.add(oleo);
+
+      // Drag brace & hydraulic actuator
+      const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.68, 8), MAT.titaniumGold);
+      brace.position.set(0, -0.35, -0.24);
+      brace.rotation.x = 0.62;
+      g.add(brace);
+
+      const wheelCount = isNose ? 2 : 1;
+      const wheelR = isNose ? 0.22 : 0.32;
+      const wheelW = isNose ? 0.11 : 0.18;
+      for (let w = 0; w < wheelCount; w++) {
+        const wx = wheelCount === 2 ? (w === 0 ? -0.10 : 0.10) : 0;
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 18), MAT.rubber);
+        tire.rotation.z = Math.PI / 2;
+        tire.position.set(wx, -strutH, 0);
+        g.add(tire);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.54, wheelR * 0.54, wheelW + 0.012, 12), MAT.titaniumFrame);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.set(wx, -strutH, 0);
+        g.add(rim);
+      }
+      return g;
+    }
+
+    const noseGear = buildLandingGear(true);
+    noseGear.position.set(0, -0.42, -4.75);
+    noseGear.scale.set(0.01, 0.01, 0.01); // Stowed cleanly in wheel bay when assembled!
+    // Actually keep full scale and rotate folded forward into bay when assembled!
+    noseGear.scale.set(1, 1, 1);
+    noseGear.rotation.x = -Math.PI * 0.49;
+    noseGear.position.set(0, -0.26, -4.35);
+    registerPart(noseGear, {
+      id: 'noseGear',
+      explodePos: [0, -1.25, -0.45],
+      explodeRot: [Math.PI * 0.49, 0, 0],
+      dStart: 13.0, dEnd: 15.5,
+      rStart: 26.2, rEnd: 28.6,
+      floatAmp: 0.03,
+    });
+
+    // -------------------------------------------------------------------------
+    // PART 15: TWIN AFTERBURNING TURBOFAN ENGINES + SPINNING FANS +
+    //          SERRATED THRUST-VECTORING STEALTH EXHAUST NOZZLES + PLUME
+    // -------------------------------------------------------------------------
+    const spinningFans = [];
+    const nozzlePetalArrays = [];
+    const afterburnerPlumes = [];
+    const flameholderGlows = [];
+    let partEngineR;
+    let partNozzleR;
+
+    [-1, 1].forEach((side) => {
+      const ex = side * 0.88;
+
+      // 15A. Turbofan Engine Core (z = +1.95 -> +7.45)
+      const engGroup = new THREE.Group();
+      engGroup.position.set(ex, 0.02, 4.70);
+
+      // Front fan intake casing
+      const fanCase = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.45, 0.95, 24), MAT.engineCasing);
+      fanCase.rotation.x = Math.PI / 2;
+      fanCase.position.z = -2.25;
+      fanCase.castShadow = true;
+      engGroup.add(fanCase);
+
+      // Spinning Titanium Front Compressor Fan (22 pitched blades + cone spinner)
+      const fanRotGroup = new THREE.Group();
+      fanRotGroup.position.z = -2.62;
+      const spinner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 14), MAT.titaniumGold);
+      spinner.rotation.x = -Math.PI / 2;
+      spinner.position.z = -0.14;
+      fanRotGroup.add(spinner);
+
+      const bladeGeo = new THREE.BoxGeometry(0.055, 0.36, 0.016);
+      for (let b = 0; b < 22; b++) {
+        const ang = (b / 22) * Math.PI * 2;
+        const blade = new THREE.Mesh(bladeGeo, MAT.titaniumFrame);
+        blade.position.set(Math.cos(ang) * 0.25, Math.sin(ang) * 0.25, 0);
+        blade.rotation.z = ang - Math.PI / 2;
+        blade.rotation.y = 0.42;
+        fanRotGroup.add(blade);
+      }
+      engGroup.add(fanRotGroup);
+      spinningFans.push({ group: fanRotGroup, dir: side });
+
+      // High-Pressure Compressor & Bypass Duct
+      const compBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 1.95, 20), MAT.engineCasing);
+      compBody.rotation.x = Math.PI / 2;
+      compBody.position.z = -0.82;
+      compBody.castShadow = true;
+      engGroup.add(compBody);
+
+      // Stiffening titanium flange rings along engine core
+      [-2.68, -1.78, -0.95, -0.10, 0.85, 1.85, 2.68].forEach((rz, ri) => {
+        const flange = new THREE.Mesh(
+          new THREE.TorusGeometry(ri < 3 ? 0.455 : 0.445, 0.024, 8, 24),
+          ri % 2 === 0 ? MAT.titaniumGold : MAT.titaniumFrame
+        );
+        flange.position.z = rz;
+        engGroup.add(flange);
+      });
+
+      // Combustor & Afterburner Heat-Tinted Inconel Section
+      const abBody = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.43, 2.55, 20), MAT.inconelHeat);
+      abBody.rotation.x = Math.PI / 2;
+      abBody.position.z = 1.42;
+      abBody.castShadow = true;
+      engGroup.add(abBody);
+
+      // Accessory gearbox + copper/gold hydraulic & fuel manifolds
+      const gearbox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.92), MAT.carbonInterior);
+      gearbox.position.set(0, -0.44, -0.95);
+      engGroup.add(gearbox);
+
+      [-1, 1].forEach((pSide) => {
+        const pipeCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(pSide * 0.46, 0.14, -2.0),
+          new THREE.Vector3(pSide * 0.50, 0.24, -0.6),
+          new THREE.Vector3(pSide * 0.48, 0.16, 0.9),
+          new THREE.Vector3(pSide * 0.46, 0.05, 2.3),
+        ]);
+        const pipe = new THREE.Mesh(new THREE.TubeGeometry(pipeCurve, 20, 0.022, 6, false), MAT.copperConduit);
+        engGroup.add(pipe);
+      });
+
+      // Internal glowing ceramic afterburner flameholder rings at aft engine face
+      const fhMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 0.75, 0.22) });
+      flameholderGlows.push(fhMat);
+      [0.16, 0.29].forEach((fr) => {
+        const fh = new THREE.Mesh(new THREE.TorusGeometry(fr, 0.022, 8, 24), fhMat);
+        fh.position.z = 2.66;
+        engGroup.add(fh);
+      });
+
+      const engEntry = registerPart(engGroup, {
+        id: side > 0 ? 'engineR' : 'engineL',
+        explodePos: [side * 0.95, 0.05, 4.35],
+        dStart: 15.8, dEnd: 19.6,
+        rStart: 25.5, rEnd: 28.4,
+        floatAmp: 0.045,
+        guideCore: [ex, 0.02, 4.70],
+        guidePart: [0, 0, -2.65],
+      });
+      if (side > 0) partEngineR = engEntry;
+
+      // 15B. Serrated Stealth Thrust-Vectoring Exhaust Nozzle (z = +7.45 -> +9.35)
+      const nozGroup = new THREE.Group();
+      nozGroup.position.set(ex, 0.02, 7.48);
+
+      const nozRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.44, 0.34, 20), MAT.titaniumFrame);
+      nozRing.rotation.x = Math.PI / 2;
+      nozRing.position.z = 0.17;
+      nozGroup.add(nozRing);
+
+      // 12 Articulated Serrated Sawtooth Stealth Ceramic Petals + Inner Titanium Flaps
+      const petalPivots = [];
+      const petalCount = 12;
+      for (let p = 0; p < petalCount; p++) {
+        const ang = (p / petalCount) * Math.PI * 2;
+        const holder = new THREE.Group();
+        holder.rotation.z = ang;
+        holder.position.z = 0.30;
+
+        const pivot = new THREE.Group();
+        pivot.position.y = 0.43;
+        holder.add(pivot);
+
+        // Sawtooth diamond stealth petal shape
+        const pShape = new THREE.Shape();
+        pShape.moveTo(-0.115, 0);
+        pShape.lineTo(0.115, 0);
+        pShape.lineTo(0.095, 1.02);
+        pShape.lineTo(0.0, 1.48); // radar-deflecting sawtooth tip!
+        pShape.lineTo(-0.095, 1.02);
+        pShape.closePath();
+
+        const pGeo = new THREE.ExtrudeGeometry(pShape, { depth: 0.036, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1 });
+        pGeo.rotateX(Math.PI / 2);
+        const outerPetal = new THREE.Mesh(pGeo, MAT.nozzleCeramic);
+        outerPetal.position.y = 0.02;
+        pivot.add(outerPetal);
+
+        const innerFlap = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 1.15), MAT.titaniumGold);
+        innerFlap.position.set(0, -0.025, 0.62);
+        pivot.add(innerFlap);
+
+        // Subtle hydraulic TVC actuator rod
+        const act = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.46, 6), MAT.chromeStrut);
+        act.rotation.x = Math.PI / 2;
+        act.position.set(0, 0.07, 0.14);
+        pivot.add(act);
+
+        nozGroup.add(holder);
+        petalPivots.push(pivot);
+      }
+      nozzlePetalArrays.push(petalPivots);
+
+      // Translucent Mach-Diamond Afterburner Plume (activates during ignition phase & subtle idle!)
+      const plumeGroup = new THREE.Group();
+      plumeGroup.position.z = 1.35;
+
+      const outerPlumeGeo = new THREE.ConeGeometry(0.36, 3.6, 20, 1, true);
+      outerPlumeGeo.rotateX(Math.PI / 2);
+      outerPlumeGeo.translate(0, 0, 1.8);
+      const outerPlumeMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0.35, 0.82, 2.2),
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      plumeGroup.add(new THREE.Mesh(outerPlumeGeo, outerPlumeMat));
+
+      const innerPlumeGeo = new THREE.ConeGeometry(0.21, 2.5, 16, 1, true);
+      innerPlumeGeo.rotateX(Math.PI / 2);
+      innerPlumeGeo.translate(0, 0, 1.25);
+      const innerPlumeMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1.4, 1.75, 2.5),
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      plumeGroup.add(new THREE.Mesh(innerPlumeGeo, innerPlumeMat));
+
+      // 4 glowing Mach shock diamonds inside the exhaust jet
+      for (let d = 0; d < 4; d++) {
+        const diamond = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.18 - d * 0.032, 0),
+          new THREE.MeshBasicMaterial({
+            color: new THREE.Color(1.8, 1.35, 0.9),
+            transparent: true,
+            opacity: 0.65 - d * 0.12,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          })
+        );
+        diamond.scale.set(0.85, 0.85, 1.75);
+        diamond.position.z = 0.45 + d * 0.62;
+        plumeGroup.add(diamond);
+      }
+      nozGroup.add(plumeGroup);
+      afterburnerPlumes.push({ group: plumeGroup, outerMat: outerPlumeMat, innerMat: innerPlumeMat });
+
+      const nozEntry = registerPart(nozGroup, {
+        id: side > 0 ? 'nozzleR' : 'nozzleL',
+        explodePos: [side * 1.15, 0.05, 6.45],
+        dStart: 16.4, dEnd: 20.2,
+        rStart: 25.5, rEnd: 28.0,
+        floatAmp: 0.045,
+        guideCore: [ex, 0.02, 7.45],
+        guidePart: [0, 0, 0.12],
+      });
+      if (side > 0) partNozzleR = nozEntry;
+    });
+
+    // Update module count badge
+    document.getElementById('tele-modules').textContent = `${animatedParts.length} MOD`;
+
+    // =========================================================================
+    // 8. HOLOGRAPHIC LASER SCAN PLANE & 3D CAD ASSEMBLY GUIDE VECTORS
+    // =========================================================================
+    const scanGroup = new THREE.Group();
+    const scanPlaneMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0.3, 1.6, 2.3),
+      transparent: true,
+      opacity: 0.0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const scanSheet = new THREE.Mesh(new THREE.PlaneGeometry(18.5, 6.2), scanPlaneMat);
+    scanGroup.add(scanSheet);
+
+    const scanRimMat = new THREE.LineBasicMaterial({
+      color: 0x62ecff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+    });
+    const scanFrame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(18.5, 6.2)), scanRimMat);
+    scanGroup.add(scanFrame);
+    fighterRoot.add(scanGroup);
+
+    // Dynamic CAD Guide Vector Lines connecting exploded modules to core airframe
+    const guideLinePositions = new Float32Array(guideLinks.length * 2 * 3);
+    const guideGeo = new THREE.BufferGeometry();
+    guideGeo.setAttribute('position', new THREE.BufferAttribute(guideLinePositions, 3));
+    const guideMat = new THREE.LineBasicMaterial({
+      color: 0x54d6ff,
+      transparent: true,
+      opacity: 0.52,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const guideLinesMesh = new THREE.LineSegments(guideGeo, guideMat);
+    scene.add(guideLinesMesh);
+
+    const guideDotsMat = new THREE.PointsMaterial({
+      map: createSoftParticleTexture(),
+      size: 0.22,
+      color: 0x7ae8ff,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const guideDotsMesh = new THREE.Points(guideGeo, guideDotsMat);
+    scene.add(guideDotsMesh);
+
+    // =========================================================================
+    // 9. 3D-PROJECTED AEROSPACE SUBSYSTEM CALLOUT LABELS
+    // =========================================================================
+    const CALLOUT_DEFS = [
+      { id: 'c_radome',  cn: '低可探测复合雷达罩',    en: 'SAWTOOTH RAM RADOME',        part: partRadome,     anchor: new THREE.Vector3(0, 0.2, -8.3),   offset: [-140, -54], tone: 'cyan' },
+      { id: 'c_aesa',    cn: 'AESA 有源相控阵雷达',   en: 'ACTIVE T/R ARRAY RADAR',     part: partRadar,      anchor: new THREE.Vector3(0, 0.25, -0.05), offset: [115, -62],  tone: 'amber' },
+      { id: 'c_canopy',  cn: '镀金隐身一体座舱盖',    en: 'ITO GOLD-TINTED CANOPY',     part: partCanopy,     anchor: new THREE.Vector3(0, 1.18, -4.3),  offset: [118, -56],  tone: 'amber' },
+      { id: 'c_cockpit', cn: '零-零弹射座椅与全息HUD', en: 'EJECTION SEAT & WIDE HUD',   part: partCockpit,    anchor: new THREE.Vector3(0, 0.65, -0.2),  offset: [-168, -44], tone: 'cyan' },
+      { id: 'c_eots',    cn: '蓝宝石 EOTS 光电瞄准',  en: 'SAPPHIRE EOTS PRISM',        part: partEOTS,       anchor: new THREE.Vector3(0, -0.1, 0),     offset: [-150, 44],  tone: 'cyan' },
+      { id: 'c_sduct',   cn: 'DSI 与 S 形隐身进气道', en: 'SERPENTINE S-DUCT INLET',    part: partSDuctL,     anchor: new THREE.Vector3(-1.2, 0.2, -0.6),offset: [-168, -28], tone: 'cyan' },
+      { id: 'c_wing',    cn: '复合材料翼面与钛合金梁', en: 'MULTI-SPAR STEALTH WING',    part: partWingBoxR,   anchor: new THREE.Vector3(4.6, 0.1, 1.8),  offset: [120, -48],  tone: 'cyan' },
+      { id: 'c_bay',     cn: '内置隐身弹舱 · 6× 导弹', en: 'INTERNAL WEAPONS BAY',       part: partWeaponsBay, anchor: new THREE.Vector3(0, -0.1, 0.2),   offset: [118, 56],   tone: 'amber' },
+      { id: 'c_engine',  cn: '双发大推力涡扇发动机',  en: 'TWIN AFTERBURNING TURBOFAN', part: partEngineR,    anchor: new THREE.Vector3(0, 0.35, 0.2),   offset: [128, -52],  tone: 'amber' },
+      { id: 'c_nozzle',  cn: '锯齿隐身矢量尾喷口',    en: 'SERRATED TVC STEALTH NOZZLE',part: partNozzleR,    anchor: new THREE.Vector3(0, 0.1, 1.1),    offset: [118, 44],   tone: 'cyan' },
+    ];
+
+    const calloutLayer = document.getElementById('callout-layer');
+    const calloutSvg = document.getElementById('callout-svg');
+    const calloutItems = CALLOUT_DEFS.map((def) => {
+      const el = document.createElement('div');
+      el.className = `callout-tag${def.tone === 'amber' ? ' amber' : ''}`;
+      el.innerHTML = `<div class="cn">${def.cn}</div><div class="en">${def.en}</div>`;
+      calloutLayer.appendChild(el);
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', def.tone === 'amber' ? 'rgba(255,184,77,0.68)' : 'rgba(84,214,255,0.68)');
+      line.setAttribute('stroke-width', '1.25');
+      calloutSvg.appendChild(line);
+
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', '3.2');
+      dot.setAttribute('fill', def.tone === 'amber' ? '#ffb84d' : '#54d6ff');
+      calloutSvg.appendChild(dot);
+
+      return { def, el, line, dot };
+    });
+
+    // =========================================================================
+    // 10. CINEMATIC MULTI-KEYFRAME CAMERA CHOREOGRAPHY
+    // =========================================================================
+    const CAMERA_KEYS = [
+      { t: 0.0,  pos: [-11.5,  2.3, -12.8], target: [ 0.0,  0.3, -0.5] }, // Low menacing stealth nose reveal
+      { t: 4.5,  pos: [ 10.2,  4.1, -12.0], target: [ 0.0,  0.4, -0.6] }, // Sweeps past chines as laser scan finishes
+      { t: 9.5,  pos: [ 14.8,  7.6, -11.8], target: [ 0.0,  0.6, -1.0] }, // High front 3/4: radome, AESA, canopy & dorsal deck
+      { t: 15.5, pos: [ 21.8,  7.8,   2.2], target: [ 0.4,  0.2,  0.6] }, // Starboard wide flank: layered wing & weapons bay
+      { t: 20.5, pos: [ 14.5,  5.6,  19.8], target: [ 0.0,  0.4,  3.8] }, // Rear-starboard hero: twin engines & serrated TVC nozzles
+      { t: 23.6, pos: [-19.2, 10.8,  14.8], target: [ 0.0,  0.4,  0.8] }, // Grand full-exploded CAD inspection overview
+      { t: 26.8, pos: [-18.4,  7.8, -11.6], target: [ 0.0,  0.3,  0.0] }, // Reverse precision reassembly sweeps back forward
+      { t: 31.2, pos: [-13.2,  4.2, -12.4], target: [ 0.0,  0.3, -0.8] }, // Canopy, dorsal RAM panels & radome lock flush
+      { t: 33.4, pos: [-13.8,  2.8,  10.8], target: [ 0.0,  0.3,  2.2] }, // Low whip-glide to tail for afterburner ignition!
+      { t: 34.8, pos: [-15.8,  2.5,  -2.4], target: [ 0.0,  0.3, -0.3] }, // Clear port wingtip arc back to hero start
+      { t: 36.0, pos: [-11.5,  2.3, -12.8], target: [ 0.0,  0.3, -0.5] }, // Exact seamless loop closure
+    ];
+
+    const tmpCamPos = new THREE.Vector3();
+    const tmpCamTgt = new THREE.Vector3();
+
+    function sampleCinematicCamera(t, outPos, outTgt) {
+      let i = 0;
+      while (i < CAMERA_KEYS.length - 2 && t > CAMERA_KEYS[i + 1].t) i++;
+      const k0 = CAMERA_KEYS[Math.max(0, i - 1)];
+      const k1 = CAMERA_KEYS[i];
+      const k2 = CAMERA_KEYS[i + 1];
+      const k3 = CAMERA_KEYS[Math.min(CAMERA_KEYS.length - 1, i + 2)];
+
+      const span = Math.max(0.001, k2.t - k1.t);
+      const u = clamp((t - k1.t) / span, 0, 1);
+      // Smooth Catmull-Rom spline evaluation with eased local time
+      const s = smoothstep(0, 1, u) * 0.55 + u * 0.45;
+      const s2 = s * s;
+      const s3 = s2 * s;
+
+      const evalCR = (p0, p1, p2, p3) =>
+        0.5 * (
+          (2 * p1) +
+          (-p0 + p2) * s +
+          (2 * p0 - 5 * p1 + 4 * p2 - p3) * s2 +
+          (-p0 + 3 * p1 - 3 * p2 + p3) * s3
+        );
+
+      outPos.set(
+        evalCR(k0.pos[0], k1.pos[0], k2.pos[0], k3.pos[0]),
+        evalCR(k0.pos[1], k1.pos[1], k2.pos[1], k3.pos[1]),
+        evalCR(k0.pos[2], k1.pos[2], k2.pos[2], k3.pos[2])
+      );
+      outTgt.set(
+        evalCR(k0.target[0], k1.target[0], k2.target[0], k3.target[0]),
+        evalCR(k0.target[1], k1.target[1], k2.target[1], k3.target[1]),
+        evalCR(k0.target[2], k1.target[2], k2.target[2], k3.target[2])
+      );
+    }
+
+    // =========================================================================
+    // 11. PLAYBACK STATE, UI BINDINGS & WEBM VIDEO RECORDER
+    // =========================================================================
+    const state = {
+      time: 0,
+      playing: true,
+      speed: 1.0,
+      autoCamera: true,
+      showLabels: true,
+      showGuides: true,
+      xrayMode: false,
+      uiHidden: false,
+      camBlend: 1.0,
+      scrubbing: false,
+      recording: false,
+    };
+
+    const elPhaseCn = document.getElementById('phase-cn');
+    const elPhaseEn = document.getElementById('phase-en');
+    const elTeleExplode = document.getElementById('tele-explode');
+    const elTeleCam = document.getElementById('tele-cam');
+    const elTimecode = document.getElementById('timecode');
+    const elTimelineFill = document.getElementById('timeline-fill');
+    const elTimelineThumb = document.getElementById('timeline-thumb');
+    const elTimelineWrap = document.getElementById('timeline-wrap');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReplay = document.getElementById('btn-replay');
+    const btnCam = document.getElementById('btn-cam');
+    const btnLabels = document.getElementById('btn-labels');
+    const btnGuides = document.getElementById('btn-guides');
+    const btnXray = document.getElementById('btn-xray');
+    const btnRec = document.getElementById('btn-rec');
+    const btnHideUI = document.getElementById('btn-hide-ui');
+    const btnRestoreUI = document.getElementById('btn-restore-ui');
+    const hudEl = document.getElementById('hud');
+
+    // Build Phase Jump Pills & Timeline Chapter Segments
+    const pillsWrap = document.getElementById('phase-pills');
+    const segsWrap = document.getElementById('timeline-segments');
+    const phasePillEls = PHASES.map((ph) => {
+      const btn = document.createElement('button');
+      btn.className = 'phase-pill';
+      btn.textContent = ph.short;
+      btn.addEventListener('click', () => {
+        state.time = ph.start + 0.05;
+        if (!state.playing) updateSceneAtTime(state.time, 0);
+      });
+      pillsWrap.appendChild(btn);
+
+      const seg = document.createElement('div');
+      seg.className = 'timeline-seg';
+      seg.style.width = `${((ph.end - ph.start) / TOTAL_DURATION) * 100}%`;
+      seg.style.background = ph.color;
+      segsWrap.appendChild(seg);
+      return btn;
+    });
+
+    function syncToggleUI() {
+      btnPlay.textContent = state.playing ? '⏸ 暂停' : '▶ 播放';
+      btnCam.classList.toggle('active', state.autoCamera);
+      btnCam.innerHTML = `<span class="tool-dot"></span>${state.autoCamera ? '自动运镜' : '自由视角'}`;
+      elTeleCam.textContent = state.autoCamera ? 'AUTO' : 'ORBIT';
+      btnLabels.classList.toggle('active', state.showLabels);
+      calloutLayer.classList.toggle('hidden', !state.showLabels || state.uiHidden);
+      btnGuides.classList.toggle('active', state.showGuides);
+      btnXray.classList.toggle('active', state.xrayMode);
+      hudEl.classList.toggle('ui-hidden', state.uiHidden);
+      btnRestoreUI.classList.toggle('visible', state.uiHidden);
+    }
+
+    function applyXrayMode(enabled) {
+      state.xrayMode = enabled;
+      for (const item of skinMeshes) {
+        item.mesh.material = enabled ? MAT.xraySkin : item.origMat;
+      }
+      for (const sw of scanWireLines) {
+        sw.wire.visible = enabled;
+        sw.wire.material.opacity = enabled ? 0.45 : 0.0;
+      }
+      syncToggleUI();
+    }
+
+    btnPlay.addEventListener('click', () => {
+      state.playing = !state.playing;
+      syncToggleUI();
+    });
+    btnReplay.addEventListener('click', () => {
+      state.time = 0;
+      state.playing = true;
+      state.autoCamera = true;
+      state.camBlend = 0.0;
+      syncToggleUI();
+    });
+    btnCam.addEventListener('click', () => {
+      state.autoCamera = !state.autoCamera;
+      if (state.autoCamera) state.camBlend = 0.0;
+      syncToggleUI();
+    });
+    btnLabels.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      syncToggleUI();
+    });
+    btnGuides.addEventListener('click', () => {
+      state.showGuides = !state.showGuides;
+      syncToggleUI();
+    });
+    btnXray.addEventListener('click', () => applyXrayMode(!state.xrayMode));
+    btnHideUI.addEventListener('click', () => {
+      state.uiHidden = true;
+      syncToggleUI();
+    });
+    btnRestoreUI.addEventListener('click', () => {
+      state.uiHidden = false;
+      syncToggleUI();
+    });
+
+    // If user drags or zooms mouse, seamlessly hand over to free OrbitControls
+    controls.addEventListener('start', () => {
+      if (state.autoCamera) {
+        state.autoCamera = false;
+        syncToggleUI();
+      }
+    });
+
+    // Speed buttons
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.speed = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Timeline Scrubber Pointer Drag
+    function scrubFromClientX(clientX) {
+      const rect = elTimelineWrap.getBoundingClientRect();
+      const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+      state.time = ratio * TOTAL_DURATION;
+    }
+    elTimelineWrap.addEventListener('pointerdown', (e) => {
+      state.scrubbing = true;
+      elTimelineWrap.setPointerCapture(e.pointerId);
+      scrubFromClientX(e.clientX);
+    });
+    elTimelineWrap.addEventListener('pointermove', (e) => {
+      if (state.scrubbing) scrubFromClientX(e.clientX);
+    });
+    elTimelineWrap.addEventListener('pointerup', (e) => {
+      if (state.scrubbing) {
+        state.scrubbing = false;
+        elTimelineWrap.releasePointerCapture(e.pointerId);
+      }
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') { e.preventDefault(); state.playing = !state.playing; syncToggleUI(); }
+      else if (e.code === 'ArrowRight') { state.time = (state.time + 1.0) % TOTAL_DURATION; }
+      else if (e.code === 'ArrowLeft') { state.time = (state.time - 1.0 + TOTAL_DURATION) % TOTAL_DURATION; }
+      else if (e.key === 'c' || e.key === 'C') { state.autoCamera = !state.autoCamera; if (state.autoCamera) state.camBlend = 0; syncToggleUI(); }
+      else if (e.key === 'l' || e.key === 'L') { state.showLabels = !state.showLabels; syncToggleUI(); }
+      else if (e.key === 'g' || e.key === 'G') { state.showGuides = !state.showGuides; syncToggleUI(); }
+      else if (e.key === 'x' || e.key === 'X') { applyXrayMode(!state.xrayMode); }
+      else if (e.key === 'h' || e.key === 'H') { state.uiHidden = !state.uiHidden; syncToggleUI(); }
+      else if (e.key === 'r' || e.key === 'R') { state.time = 0; state.playing = true; state.autoCamera = true; syncToggleUI(); }
+    });
+
+    // WebM Video Recorder (MediaRecorder on WebGL canvas.captureStream)
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    btnRec.addEventListener('click', () => {
+      if (state.recording && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+      if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        alert('当前浏览器不支持 Canvas MediaRecorder 录制功能。');
+        return;
+      }
+      const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+      const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      try {
+        const stream = canvas.captureStream(60);
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 10_000_000 } : undefined);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          state.recording = false;
+          btnRec.classList.remove('recording');
+          btnRec.innerHTML = '<span class="tool-dot"></span>录制视频';
+          const blob = new Blob(recordedChunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'vx20-stealth-fighter-disassembly.webm';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 500);
+        };
+        mediaRecorder.start(250);
+        state.recording = true;
+        btnRec.classList.add('recording');
+        btnRec.innerHTML = '<span class="tool-dot"></span>停止录制';
+      } catch (err) {
+        console.error('Recording failed:', err);
+        alert('录制初始化失败：' + err.message);
+      }
+    });
+
+    // =========================================================================
+    // 12. DETERMINISTIC TIMELINE EVALUATION & RENDER LOOP
+    // =========================================================================
+    const tmpWorldA = new THREE.Vector3();
+    const tmpWorldB = new THREE.Vector3();
+    const tmpProj = new THREE.Vector3();
+
+    function evaluatePartExplode(part, t) {
+      if (t <= part.dStart) return 0;
+      if (t < part.dEnd) {
+        const u = (t - part.dStart) / (part.dEnd - part.dStart);
+        return easeInOutCubic(u);
+      }
+      if (t <= part.rStart) return 1;
+      if (t < part.rEnd) {
+        const u = (t - part.rStart) / (part.rEnd - part.rStart);
+        return 1 - easeInOutQuart(u);
+      }
+      return 0;
+    }
+
+    let elapsedReal = 0;
+
+    function updateSceneAtTime(t, dt) {
+      elapsedReal += dt;
+
+      // 1. Subtle zero-G suspension float on master fighter root
+      fighterRoot.position.y = 0.62 + Math.sin(elapsedReal * 1.15) * 0.08;
+      fighterRoot.rotation.z = Math.sin(elapsedReal * 0.72) * 0.008;
+
+      // 2. Update all 28+ mechanical sub-assemblies deterministically from timestamp t
+      let sumExplode = 0;
+      for (const p of animatedParts) {
+        const e = evaluatePartExplode(p, t);
+        p.currentE = e;
+        sumExplode += e;
+
+        // Micro zero-G breathing float only when separated
+        const floatY = e > 0.02 ? Math.sin(elapsedReal * 1.65 + p.floatPhase) * p.floatAmp * e : 0;
+
+        p.group.position.set(
+          p.basePos.x + p.explodePos.x * e,
+          p.basePos.y + p.explodePos.y * e + floatY,
+          p.basePos.z + p.explodePos.z * e
+        );
+        p.group.rotation.set(
+          p.baseRot.x + p.explodeRot.x * e,
+          p.baseRot.y + p.explodeRot.y * e,
+          p.baseRot.z + p.explodeRot.z * e
+        );
+      }
+      const avgExplode = sumExplode / animatedParts.length;
+
+      // 3. Dynamic internal inspection lighting smoothly tracks disassembly factor
+      coreInspectLight.intensity = avgExplode * 5.2;
+      bayLight.intensity = partWeaponsBay.currentE * 4.4;
+      const ignitionAmt = smoothstep(32.5, 33.2, t) * (1 - smoothstep(35.0, 35.9, t));
+      const idleGlow = (1 - avgExplode) * 0.35 + ignitionAmt * 1.65;
+      engineCoreLight.intensity = partEngineR.currentE * 4.5 + ignitionAmt * 6.5;
+
+      // 4. Spin twin turbofan compressor blades continuously (accelerates during ignition!)
+      const fanSpeed = 5.5 + ignitionAmt * 16.0;
+      for (const f of spinningFans) {
+        f.group.rotation.z += dt * fanSpeed * f.dir;
+      }
+
+      // 5. Articulate Thrust-Vectoring Sawtooth Nozzle Petals + Afterburner Mach Plume
+      const vectorPitch = Math.sin(elapsedReal * 2.2) * (0.05 * partNozzleR.currentE + 0.09 * ignitionAmt);
+      const petalClose = 0.08 + (1 - ignitionAmt) * 0.06;
+      nozzlePetalArrays.forEach((petals, ni) => {
+        petals.forEach((pivot, pi) => {
+          const ang = (pi / petals.length) * Math.PI * 2;
+          // Convergent-divergent vector pitch modulation
+          pivot.rotation.x = petalClose + Math.cos(ang) * vectorPitch * (ni === 0 ? 1 : -1);
+        });
+      });
+
+      const plumePower = clamp(ignitionAmt * 1.25 + (t < 4.5 ? 0.18 : 0.0), 0, 1.3);
+      const flicker = 0.92 + Math.sin(elapsedReal * 48.0) * 0.08;
+      afterburnerPlumes.forEach((p) => {
+        p.group.visible = plumePower > 0.01 && partNozzleR.currentE < 0.08;
+        p.group.scale.set(0.82 + plumePower * 0.25, 0.82 + plumePower * 0.25, (0.28 + plumePower * 1.05) * flicker);
+        p.outerMat.opacity = clamp(plumePower * 0.38, 0, 0.5);
+        p.innerMat.opacity = clamp(plumePower * 0.62, 0, 0.78);
+      });
+      flameholderGlows.forEach((m) => {
+        const g = 0.55 + partEngineR.currentE * 0.8 + ignitionAmt * 1.45;
+        m.color.setRGB(1.8 * g, 0.75 * g, 0.24 * g);
+      });
+
+      // 6. AESA Radar holographic pulse wave when radome is open
+      const radarExpose = partRadar.currentE;
+      radarPulseRings.forEach((ring, idx) => {
+        const wave = (elapsedReal * 1.15 + idx * 0.33) % 1.0;
+        ring.position.z = -0.14 - wave * 1.45;
+        const sc = 0.7 + wave * 1.15;
+        ring.scale.set(sc, sc, 1);
+        ring.material.opacity = radarExpose * Math.sin(wave * Math.PI) * 0.55;
+      });
+
+      // 7. Wingtip Navigation Strobe Pulse
+      const strobe = Math.pow(Math.max(0, Math.sin(elapsedReal * 4.2)), 6);
+      MAT.glowRed.color.setRGB(1.8 + strobe * 1.8, 0.2, 0.26);
+      MAT.glowGreen.color.setRGB(0.2, 1.8 + strobe * 1.8, 0.55);
+
+      // 8. Holographic Laser Scan Plane Sweep (Phase 1 nose->tail & Phase 7 tail->nose)
+      let scanActive = 0;
+      let scanZ = -12;
+      if (t >= 0.6 && t <= 4.3) {
+        const u = (t - 0.6) / 3.7;
+        scanZ = lerp(-10.8, 9.8, easeInOutCubic(u));
+        scanActive = Math.sin(u * Math.PI);
+      } else if (t >= 32.2 && t <= 34.6) {
+        const u = (t - 32.2) / 2.4;
+        scanZ = lerp(9.8, -10.8, easeInOutCubic(u));
+        scanActive = Math.sin(u * Math.PI);
+      }
+      scanGroup.position.z = scanZ;
+      scanPlaneMat.opacity = scanActive * 0.14;
+      scanRimMat.opacity = scanActive * 0.68;
+      scanGroup.visible = scanActive > 0.01;
+
+      // Brief wireframe flash across stealth skins as the holographic laser scan sweeps past!
+      if (!state.xrayMode) {
+        for (const sw of scanWireLines) {
+          if (scanActive > 0.02) {
+            sw.wire.visible = true;
+            sw.wire.material.opacity = scanActive * 0.34;
+          } else {
+            sw.wire.visible = false;
+          }
+        }
+      }
+
+      // 9. Update World Matrices & Dynamic 3D CAD Guide Lines
+      fighterRoot.updateMatrixWorld(true);
+      const showGuideNow = state.showGuides && avgExplode > 0.02;
+      guideLinesMesh.visible = showGuideNow;
+      guideDotsMesh.visible = showGuideNow;
+      if (showGuideNow) {
+        const arr = guideGeo.attributes.position.array;
+        for (let i = 0; i < guideLinks.length; i++) {
+          const gl = guideLinks[i];
+          const off = i * 6;
+          if (gl.entry.currentE > 0.03) {
+            tmpWorldA.copy(gl.coreLocal).applyMatrix4(fighterRoot.matrixWorld);
+            tmpWorldB.copy(gl.partLocal).applyMatrix4(gl.entry.group.matrixWorld);
+            arr[off + 0] = tmpWorldA.x; arr[off + 1] = tmpWorldA.y; arr[off + 2] = tmpWorldA.z;
+            arr[off + 3] = tmpWorldB.x; arr[off + 4] = tmpWorldB.y; arr[off + 5] = tmpWorldB.z;
+          } else {
+            arr[off + 0] = arr[off + 1] = arr[off + 2] = 0;
+            arr[off + 3] = arr[off + 4] = arr[off + 5] = 0;
+          }
+        }
+        guideGeo.attributes.position.needsUpdate = true;
+        guideMat.opacity = clamp(avgExplode * 0.62, 0, 0.55);
+        guideDotsMat.opacity = clamp(avgExplode * 0.9, 0, 0.85);
+      }
+
+      // 10. Subtle slow drift on ambient studio motes
+      dustPoints.rotation.y = elapsedReal * 0.015;
+
+      // 11. Cinematic Auto Camera vs Free OrbitControls
+      if (state.autoCamera) {
+        sampleCinematicCamera(t, tmpCamPos, tmpCamTgt);
+        state.camBlend = Math.min(1.0, state.camBlend + dt * 1.4);
+        const k = state.camBlend < 0.99 ? 1 - Math.exp(-dt * 4.5) : 1 - Math.exp(-dt * 12.0);
+        camera.position.lerp(tmpCamPos, k);
+        controls.target.lerp(tmpCamTgt, k);
+        camera.lookAt(controls.target);
+      } else {
+        controls.update();
+      }
+
+      // 12. Update 3D-Projected Subsystem Callout Labels & SVG Leader Lines
+      if (state.showLabels && !state.uiHidden) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const placedBoxes = [];
+
+        for (const item of calloutItems) {
+          const vis = smoothstep(0.42, 0.88, item.def.part.currentE);
+          if (vis < 0.02) {
+            item.el.style.opacity = '0';
+            item.line.setAttribute('opacity', '0');
+            item.dot.setAttribute('opacity', '0');
+            continue;
+          }
+          tmpProj.copy(item.def.anchor).applyMatrix4(item.def.part.group.matrixWorld).project(camera);
+          if (tmpProj.z > 1.0 || tmpProj.x < -1.05 || tmpProj.x > 1.05 || tmpProj.y < -1.05 || tmpProj.y > 1.05) {
+            item.el.style.opacity = '0';
+            item.line.setAttribute('opacity', '0');
+            item.dot.setAttribute('opacity', '0');
+            continue;
+          }
+
+          const ax = (tmpProj.x * 0.5 + 0.5) * w;
+          const ay = (-tmpProj.y * 0.5 + 0.5) * h;
+
+          let tx = clamp(ax + item.def.offset[0], 24, w - 185);
+          let ty = clamp(ay + item.def.offset[1], 88, h - 135);
+
+          // Gentle overlap avoidance so tags stay clean & magazine-crisp
+          for (const prev of placedBoxes) {
+            if (Math.abs(tx - prev.x) < 168 && Math.abs(ty - prev.y) < 42) {
+              ty = clamp(prev.y + (ty >= prev.y ? 44 : -44), 88, h - 135);
+            }
+          }
+          placedBoxes.push({ x: tx, y: ty });
+
+          const goRight = tx >= ax;
+          const tagW = item.el.offsetWidth || 156;
+          const tagH = item.el.offsetHeight || 36;
+          const drawX = goRight ? tx : tx - tagW * 0.55;
+          const attachX = goRight ? drawX : drawX + tagW;
+          const attachY = ty + tagH * 0.5;
+          const elbowX = ax + (attachX - ax) * 0.55;
+
+          item.el.style.opacity = vis.toFixed(3);
+          item.el.style.transform = `translate3d(${drawX.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+
+          item.line.setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${attachY.toFixed(1)} ${attachX.toFixed(1)},${attachY.toFixed(1)}`);
+          item.line.setAttribute('opacity', (vis * 0.85).toFixed(3));
+          item.dot.setAttribute('cx', ax.toFixed(1));
+          item.dot.setAttribute('cy', ay.toFixed(1));
+          item.dot.setAttribute('opacity', vis.toFixed(3));
+        }
+      }
+
+      // 13. Sync HUD Telemetry, Phase Pills & Timeline Bar
+      const pct = (t / TOTAL_DURATION) * 100;
+      elTimelineFill.style.width = `${pct.toFixed(2)}%`;
+      elTimelineThumb.style.left = `${pct.toFixed(2)}%`;
+      elTimecode.innerHTML = `${formatTime(t)} <span>/ ${formatTime(TOTAL_DURATION)}</span>`;
+      elTeleExplode.textContent = `${Math.round(avgExplode * 100)}%`;
+
+      const activePhase = PHASES.find((ph) => t >= ph.start && t < ph.end) || PHASES[PHASES.length - 1];
+      if (elPhaseCn.dataset.pid !== String(activePhase.id)) {
+        elPhaseCn.dataset.pid = String(activePhase.id);
+        elPhaseCn.textContent = activePhase.cn;
+        elPhaseEn.textContent = activePhase.en;
+        phasePillEls.forEach((pill, idx) => pill.classList.toggle('active', idx === activePhase.id));
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+    }
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    });
+
+    // Main Animation Loop
+    let lastNow = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+
+      if (state.playing && !state.scrubbing) {
+        state.time = (state.time + dt * state.speed) % TOTAL_DURATION;
+      }
+
+      updateSceneAtTime(state.time, dt);
+      composer.render();
+    }
+
+    // Initialize UI & Dismiss Loader Smoothly
+    syncToggleUI();
+    updateSceneAtTime(0, 0);
+    composer.render();
+    requestAnimationFrame(() => {
+      document.getElementById('loader').classList.add('done');
+      lastNow = performance.now();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

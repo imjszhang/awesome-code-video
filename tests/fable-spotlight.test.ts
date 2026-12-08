@@ -60,8 +60,14 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
     assert.equal(catalogText.includes(item.id), false, item.id);
   }
   assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-gallery.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-research-repos.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-prompt-rebuilds.json'), true);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-gallery'), false);
+  assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/check-readme.mjs').includes('fable-52-prompt-rebuilds'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-gallery'), false);
+  assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/traceability.mjs').includes('fable-52-prompt-rebuilds'), false);
   const posters = readdirSync(new URL('../web/public/previews', import.meta.url));
   for (const item of items) assert.equal(posters.some(name => name.includes(item.id)), false, item.id);
   const stills = new Map(fableSpotlightPosters.map(record => [record.id, record]));
@@ -183,7 +189,7 @@ test('spotlight index lists all posts, keeps catalog routes unchanged, and is a 
   assert.equal(routeForPath('/spotlight/other/').type, 'notfound');
   assert.equal(routeForPath(`/${FABLE_SPOTLIGHT_PATH}extra/`).type, 'notfound');
   const paths = allPaths();
-  assert.equal(paths.filter(entry => entry.startsWith('spotlight/')).join(','), FABLE_SPOTLIGHT_PATH);
+  assert.deepEqual(paths.filter(entry => entry.startsWith('spotlight/')), [FABLE_SPOTLIGHT_PATH, 'spotlight/fable-5-2/projects/']);
   assert.equal(paths.includes('saved/'), true);
   const build = read('scripts/build-web.ts');
   assert.match(build, /const paths=allPaths\(\)/);

@@ -1,0 +1,3014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>思い出横丁 · Rainy Tokyo Alley</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #060811;
+    color: #eef2fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Segoe UI", sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  #scene {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #scene:active { cursor: grabbing; }
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background:
+      radial-gradient(ellipse at 50% 48%, transparent 50%, rgba(3, 5, 13, 0.62) 100%),
+      linear-gradient(to bottom, rgba(4, 6, 14, 0.35) 0%, transparent 18%, transparent 82%, rgba(3, 5, 12, 0.55) 100%);
+  }
+  .title-badge {
+    position: fixed; top: 18px; left: 20px; z-index: 10;
+    padding: 10px 15px;
+    border-radius: 12px;
+    background: rgba(8, 11, 22, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .title-jp {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.16em;
+    color: #fff3e6;
+    text-shadow: 0 0 12px rgba(255, 92, 66, 0.65);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .title-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #ff563f;
+    box-shadow: 0 0 10px #ff563f, 0 0 18px rgba(255, 86, 63, 0.7);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  .title-sub {
+    margin-top: 3px;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(198, 214, 240, 0.72);
+  }
+  .hud-dock {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 10;
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 5px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 8px;
+    border-radius: 15px;
+    background: rgba(8, 11, 22, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.52);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .sep {
+    width: 1px; height: 20px; margin: 0 3px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .btn {
+    appearance: none; border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(226, 234, 248, 0.84);
+    font: 500 11.5px/1 inherit; letter-spacing: 0.03em;
+    padding: 7px 11px; border-radius: 9px;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+  }
+  .btn.active {
+    background: rgba(255, 88, 62, 0.22);
+    border-color: rgba(255, 118, 86, 0.6);
+    color: #fff4ec;
+    box-shadow: 0 0 14px rgba(255, 88, 62, 0.28);
+  }
+  .btn.audio-on {
+    background: rgba(42, 210, 255, 0.2);
+    border-color: rgba(74, 224, 255, 0.62);
+    color: #e6fbff;
+    box-shadow: 0 0 14px rgba(42, 210, 255, 0.28);
+  }
+  .btn.rain-btn {
+    background: rgba(130, 170, 255, 0.09);
+    border-color: rgba(150, 188, 255, 0.22);
+  }
+  .hint {
+    position: fixed; top: 18px; right: 20px; z-index: 10;
+    font-size: 10px; letter-spacing: 0.08em;
+    color: rgba(196, 210, 236, 0.56);
+    background: rgba(8, 11, 22, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 10px; border-radius: 8px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.35s ease;
+  }
+  body.hud-hidden .title-badge,
+  body.hud-hidden .hud-dock,
+  body.hud-hidden .hint {
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+  }
+  body.hud-hidden .hud-dock { transform: translate(-50%, 14px); }
+  .restore-hud {
+    position: fixed; bottom: 16px; right: 16px; z-index: 11;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  body.hud-hidden .restore-hud { opacity: 0.72; pointer-events: auto; }
+  body.hud-hidden .restore-hud:hover { opacity: 1; }
+  #err-banner {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: #070a13; color: #ffd4cc;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 28px; font-size: 14px; line-height: 1.6;
+  }
+  @media (max-width: 720px) {
+    .hint { display: none; }
+    .btn { padding: 6px 8px; font-size: 10.5px; }
+    .title-badge { top: 12px; left: 12px; padding: 8px 12px; }
+    .title-jp { font-size: 14px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+
+<div class="title-badge">
+  <div class="title-jp"><span class="title-dot"></span>思い出横丁 · 新宿</div>
+  <div class="title-sub">Shinjuku Rainy Alley · 01:42 AM · 13°C</div>
+</div>
+
+<div class="hint">Drag to Orbit · Scroll to Zoom · Space: Tour · 1-6: Views · M: Rain · H: HUD</div>
+
+<div class="hud-dock" id="hud">
+  <button class="btn active" data-preset="tour">Walking Tour</button>
+  <button class="btn" data-preset="hero">Street</button>
+  <button class="btn" data-preset="puddle">Puddle Low</button>
+  <button class="btn" data-preset="ramen">Ramen Stall</button>
+  <button class="btn" data-preset="vending">Vending</button>
+  <button class="btn" data-preset="canyon">Neon Canyon</button>
+  <button class="btn" data-preset="orbit">Free Orbit</button>
+  <div class="sep"></div>
+  <button class="btn rain-btn" id="rain-toggle">Rain: Heavy</button>
+  <button class="btn" id="audio-toggle">Audio: Off</button>
+  <button class="btn" id="hud-toggle" title="Toggle HUD (H)">Hide</button>
+</div>
+
+<button class="btn restore-hud" id="hud-restore">UI [H]</button>
+<div id="err-banner"></div>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.164.1/build/three.module.js';
+import { OrbitControls } from 'https://unpkg.com/three@0.164.1/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'https://unpkg.com/three@0.164.1/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://unpkg.com/three@0.164.1/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://unpkg.com/three@0.164.1/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'https://unpkg.com/three@0.164.1/examples/jsm/postprocessing/OutputPass.js';
+
+try {
+  initApp();
+} catch (err) {
+  const el = document.getElementById('err-banner');
+  el.style.display = 'flex';
+  el.textContent = 'WebGL initialization failed: ' + (err && err.message ? err.message : String(err));
+}
+
+function initApp() {
+  // Deterministic PRNG for balanced, curated procedural layout
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20260419);
+
+  function place(obj, x, y, z, rx = 0, ry = 0, rz = 0) {
+    obj.position.set(x, y, z);
+    obj.rotation.set(rx, ry, rz);
+    return obj;
+  }
+
+  // ---------- Renderer, Scene, Camera ----------
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(getDpr());
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+
+  const scene = new THREE.Scene();
+  const FOG_COLOR = new THREE.Color(0x080c18);
+  const FOG_DENSITY = 0.0225;
+  scene.background = FOG_COLOR;
+  scene.fog = new THREE.FogExp2(FOG_COLOR.getHex(), FOG_DENSITY);
+
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.12, 160);
+  camera.position.set(0.28, 1.84, 18.4);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.492;
+  controls.minPolarAngle = 0.16;
+  controls.minDistance = 1.2;
+  controls.maxDistance = 36;
+  controls.target.set(0.0, 2.7, -8.0);
+  controls.update();
+
+  // ---------- Selective HDR Bloom Post-Processing ----------
+  let composer = null;
+  let bloomPass = null;
+  try {
+    const supportsHalfFloat =
+      renderer.capabilities.isWebGL2 &&
+      (renderer.extensions.has('EXT_color_buffer_float') ||
+       renderer.extensions.has('EXT_color_buffer_half_float'));
+    const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+      type: supportsHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType
+    });
+    composer = new EffectComposer(renderer, rt);
+    composer.setPixelRatio(getDpr());
+    composer.setSize(window.innerWidth, window.innerHeight);
+    composer.addPass(new RenderPass(scene, camera));
+    bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      supportsHalfFloat ? 0.44 : 0.34,
+      0.56,
+      supportsHalfFloat ? 0.88 : 0.72
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+  } catch (_) {
+    composer = null;
+  }
+
+  // ---------- Global Animation Registries ----------
+  const MAX_EMITTERS = 18;
+  const emitPos = Array.from({ length: MAX_EMITTERS }, () => new THREE.Vector3(0, -100, 0));
+  const emitCol = Array.from({ length: MAX_EMITTERS }, () => new THREE.Vector3(0, 0, 0));
+  const emitSize = Array.from({ length: MAX_EMITTERS }, () => new THREE.Vector3(0.4, 0.4, 0));
+  let emitCount = 0;
+
+  function registerEmitter(x, y, z, hex, widthRad, halfHeight, power) {
+    if (emitCount >= MAX_EMITTERS) return -1;
+    const idx = emitCount++;
+    const c = new THREE.Color(hex);
+    emitPos[idx].set(x, y, z);
+    emitCol[idx].set(c.r, c.g, c.b);
+    emitSize[idx].set(widthRad, halfHeight, power);
+    return idx;
+  }
+
+  const swayingLanterns = [];
+  const swayingNoren = [];
+  const flickerSigns = [];
+  const acFans = [];
+  const beacons = [];
+  const steamSprites = [];
+
+  // ---------- Shared Canvas Texture Helpers ----------
+  const JP_SANS = '"Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif';
+  const JP_SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", "Noto Serif JP", serif';
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function finishTex(c, isColor = true, repeatX = 1, repeatY = 1) {
+    const tex = new THREE.CanvasTexture(c);
+    if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    if (repeatX !== 1 || repeatY !== 1) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+    }
+    return tex;
+  }
+
+  function makeGlowTex(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,255,255,0.28)') {
+    const c = makeCanvas(128, 128);
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(64, 64, 1, 64, 64, 62);
+    grd.addColorStop(0, inner);
+    grd.addColorStop(0.26, mid);
+    grd.addColorStop(0.62, 'rgba(255,255,255,0.05)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 128);
+    return finishTex(c, true);
+  }
+  const glowTex = makeGlowTex();
+
+  function addHalo(parent, x, y, z, hex, sx, sy, opacity = 0.34) {
+    const mat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: new THREE.Color(hex),
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(mat);
+    sp.position.set(x, y, z);
+    sp.scale.set(sx, sy, 1);
+    parent.add(sp);
+    return sp;
+  }
+
+  function makeSteamTex() {
+    const c = makeCanvas(128, 128);
+    const g = c.getContext('2d');
+    const r = mulberry32(883);
+    for (let i = 0; i < 14; i++) {
+      const px = 40 + r() * 48;
+      const py = 40 + r() * 48;
+      const rad = 18 + r() * 34;
+      const grd = g.createRadialGradient(px, py, 2, px, py, rad);
+      grd.addColorStop(0, 'rgba(235, 240, 252, 0.16)');
+      grd.addColorStop(0.55, 'rgba(215, 224, 242, 0.06)');
+      grd.addColorStop(1, 'rgba(200, 212, 232, 0)');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 128, 128);
+    }
+    return finishTex(c, true);
+  }
+  const steamTex = makeSteamTex();
+
+  function makeFacadeTex(kind, seed) {
+    const r = mulberry32(seed);
+    const c = makeCanvas(256, 256);
+    const g = c.getContext('2d');
+    if (kind === 'cedar' || kind === 'hinoki') {
+      g.fillStyle = kind === 'cedar' ? '#1c1512' : '#2f2119';
+      g.fillRect(0, 0, 256, 256);
+      const planks = 12;
+      const pw = 256 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = (r() - 0.5) * 18;
+        const base = kind === 'cedar' ? [34, 25, 20] : [58, 40, 29];
+        g.fillStyle = `rgb(${base[0] + shade},${base[1] + shade * 0.8},${base[2] + shade * 0.65})`;
+        g.fillRect(i * pw + 1, 0, pw - 2, 256);
+        for (let k = 0; k < 22; k++) {
+          g.fillStyle = r() > 0.5 ? 'rgba(0,0,0,0.16)' : 'rgba(255,220,185,0.04)';
+          g.fillRect(i * pw + 1 + r() * (pw - 3), r() * 256, 1.2, 16 + r() * 55);
+        }
+        g.fillStyle = 'rgba(0,0,0,0.58)';
+        g.fillRect(i * pw, 0, 1.5, 256);
+      }
+      // horizontal battens
+      for (let y = 64; y < 256; y += 64) {
+        g.fillStyle = 'rgba(10,7,6,0.42)';
+        g.fillRect(0, y, 256, 4);
+      }
+    } else if (kind === 'stucco') {
+      g.fillStyle = '#3d3730';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 600; i++) {
+        const a = 0.04 + r() * 0.06;
+        g.fillStyle = r() > 0.5 ? `rgba(220,205,182,${a})` : `rgba(18,16,14,${a})`;
+        g.fillRect(r() * 256, r() * 256, 2 + r() * 8, 2 + r() * 8);
+      }
+      // rain grime drips
+      for (let i = 0; i < 24; i++) {
+        const x = r() * 256;
+        const grd = g.createLinearGradient(x, 0, x, 90 + r() * 140);
+        grd.addColorStop(0, 'rgba(12,14,18,0.34)');
+        grd.addColorStop(1, 'rgba(12,14,18,0)');
+        g.fillStyle = grd;
+        g.fillRect(x, 0, 3 + r() * 9, 240);
+      }
+      // dark timber framing
+      g.fillStyle = '#1b1410';
+      g.fillRect(0, 0, 256, 10);
+      g.fillRect(0, 124, 256, 8);
+      g.fillRect(0, 0, 9, 256);
+      g.fillRect(124, 0, 8, 256);
+    } else if (kind === 'tile') {
+      g.fillStyle = '#1a2328';
+      g.fillRect(0, 0, 256, 256);
+      const cols = 8, rows = 16;
+      const tw = 256 / cols, th = 256 / rows;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const s = (r() - 0.5) * 20;
+          g.fillStyle = `rgb(${36 + s},${48 + s},${54 + s})`;
+          g.fillRect(x * tw + 1, y * th + 1, tw - 2, th - 2);
+        }
+      }
+      const stain = g.createLinearGradient(0, 0, 0, 256);
+      stain.addColorStop(0, 'rgba(8,10,14,0.35)');
+      stain.addColorStop(0.6, 'rgba(8,10,14,0.06)');
+      stain.addColorStop(1, 'rgba(6,8,12,0.52)');
+      g.fillStyle = stain;
+      g.fillRect(0, 0, 256, 256);
+    } else if (kind === 'corrugated') {
+      g.fillStyle = '#202630';
+      g.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 8) {
+        const grd = g.createLinearGradient(x, 0, x + 8, 0);
+        grd.addColorStop(0, '#141820');
+        grd.addColorStop(0.45, '#333b48');
+        grd.addColorStop(1, '#151921');
+        g.fillStyle = grd;
+        g.fillRect(x, 0, 8, 256);
+      }
+      // subtle rust streaks
+      for (let i = 0; i < 18; i++) {
+        g.fillStyle = `rgba(98,48,26,${0.12 + r() * 0.16})`;
+        g.fillRect(r() * 256, r() * 190, 4 + r() * 12, 20 + r() * 70);
+      }
+    } else {
+      // weathered Showa dark concrete/brick
+      g.fillStyle = '#23242b';
+      g.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 16) {
+        const off = ((y / 16) % 2) * 16;
+        for (let x = -16; x < 256; x += 32) {
+          const s = (r() - 0.5) * 18;
+          g.fillStyle = `rgb(${42 + s},${40 + s},${46 + s})`;
+          g.fillRect(x + off + 1, y + 1, 30, 14);
+        }
+      }
+      for (let i = 0; i < 20; i++) {
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        g.fillRect(r() * 256, r() * 256, 6 + r() * 22, 12 + r() * 50);
+      }
+    }
+    const damp = g.createLinearGradient(0, 170, 0, 256);
+    damp.addColorStop(0, 'rgba(0,0,0,0)');
+    damp.addColorStop(1, 'rgba(0,0,0,0.48)');
+    g.fillStyle = damp;
+    g.fillRect(0, 170, 256, 86);
+    return finishTex(c, true, 1, 1);
+  }
+
+  function makeRoofTileTex() {
+    const c = makeCanvas(128, 128);
+    const g = c.getContext('2d');
+    g.fillStyle = '#181c24';
+    g.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y += 16) {
+      for (let x = 0; x < 128; x += 16) {
+        const grd = g.createLinearGradient(x, y, x + 16, y);
+        grd.addColorStop(0, '#10131a');
+        grd.addColorStop(0.5, '#2b3240');
+        grd.addColorStop(1, '#0f1218');
+        g.fillStyle = grd;
+        g.fillRect(x, y + 1, 16, 14);
+      }
+      g.fillStyle = 'rgba(0,0,0,0.65)';
+      g.fillRect(0, y, 128, 2);
+    }
+    return finishTex(c, true, 3, 1);
+  }
+  const roofTileTex = makeRoofTileTex();
+
+  function makeWindowTex(mode, seed) {
+    const r = mulberry32(seed);
+    const c = makeCanvas(192, 192);
+    const g = c.getContext('2d');
+    if (mode === 'shop-warm') {
+      const grd = g.createLinearGradient(0, 0, 0, 192);
+      grd.addColorStop(0, '#ffd48a');
+      grd.addColorStop(0.45, '#ff9d42');
+      grd.addColorStop(1, '#8c3b14');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      // subtle interior menu strips & bottle silhouettes
+      g.fillStyle = 'rgba(65, 22, 8, 0.34)';
+      for (let i = 0; i < 6; i++) {
+        g.fillRect(16 + i * 28, 16, 14, 42 + (i % 2) * 8);
+      }
+      g.fillStyle = 'rgba(42, 14, 6, 0.52)';
+      g.fillRect(0, 134, 192, 58);
+      for (let i = 0; i < 8; i++) {
+        const bx = 14 + i * 22;
+        const bh = 22 + r() * 20;
+        g.fillRect(bx, 134 - bh, 8 + r() * 5, bh);
+      }
+      // silhouette patron head occasionally
+      if (r() > 0.35) {
+        g.beginPath();
+        g.arc(62 + r() * 68, 96, 15, 0, Math.PI * 2);
+        g.fill();
+        g.fillRect(45 + (r() > 0.5 ? 20 : 0), 110, 44, 42);
+      }
+      // sliding wood koshi lattice
+      g.fillStyle = '#1d120c';
+      g.fillRect(0, 0, 192, 8);
+      g.fillRect(0, 184, 192, 8);
+      g.fillRect(93, 0, 6, 192);
+      for (let x = 0; x < 192; x += 24) g.fillRect(x, 0, 3.5, 192);
+      for (let y = 46; y < 180; y += 44) g.fillRect(0, y, 192, 3.5);
+    } else if (mode === 'shop-cool') {
+      const grd = g.createLinearGradient(0, 0, 0, 192);
+      grd.addColorStop(0, '#c6ffe9');
+      grd.addColorStop(0.5, '#52c29b');
+      grd.addColorStop(1, '#1a423c');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      g.fillStyle = 'rgba(12, 28, 26, 0.45)';
+      g.fillRect(0, 138, 192, 54);
+      for (let i = 0; i < 4; i++) {
+        g.beginPath();
+        g.arc(34 + i * 42, 48, 12, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255, 224, 148, 0.65)';
+        g.fill();
+      }
+      g.fillStyle = '#181310';
+      for (let x = 0; x < 192; x += 48) g.fillRect(x, 0, 5, 192);
+      g.fillRect(0, 120, 192, 5);
+    } else if (mode === 'warm') {
+      const grd = g.createLinearGradient(0, 0, 0, 192);
+      grd.addColorStop(0, '#ffcb7d');
+      grd.addColorStop(1, '#a95823');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      g.fillStyle = 'rgba(42, 20, 10, 0.35)';
+      for (let y = 0; y < 192; y += 12) g.fillRect(0, y, 192, 2);
+      g.fillStyle = '#1a1411';
+      g.fillRect(93, 0, 6, 192);
+      g.fillRect(0, 93, 192, 5);
+    } else if (mode === 'tv') {
+      const grd = g.createRadialGradient(96, 105, 8, 96, 105, 110);
+      grd.addColorStop(0, '#72c8ff');
+      grd.addColorStop(0.6, '#265380');
+      grd.addColorStop(1, '#0e1d30');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      g.fillStyle = '#11161e';
+      g.fillRect(93, 0, 6, 192);
+      g.fillRect(0, 96, 192, 5);
+    } else if (mode === 'magenta') {
+      const grd = g.createLinearGradient(0, 0, 192, 192);
+      grd.addColorStop(0, '#ff6ec7');
+      grd.addColorStop(0.6, '#87246e');
+      grd.addColorStop(1, '#260b29');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      g.fillStyle = '#190f18';
+      for (let y = 0; y < 192; y += 22) g.fillRect(0, y, 192, 4);
+      g.fillRect(93, 0, 6, 192);
+    } else {
+      // dark wet glass
+      const grd = g.createLinearGradient(0, 0, 192, 192);
+      grd.addColorStop(0, '#131d2d');
+      grd.addColorStop(0.5, '#0b101b');
+      grd.addColorStop(1, '#1a1524');
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 192, 192);
+      g.strokeStyle = 'rgba(130, 180, 240, 0.14)';
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(22, 14); g.lineTo(140, 130); g.stroke();
+      g.fillStyle = '#0c0e14';
+      g.fillRect(93, 0, 6, 192);
+      g.fillRect(0, 94, 192, 5);
+    }
+    return finishTex(c, true);
+  }
+
+  function makeNeonTex({
+    text,
+    sub = '',
+    vertical = true,
+    bg = '#0c0810',
+    color = '#ff4838',
+    core = '#fff3ea',
+    border = null,
+    style = 'tube',
+    icon = null,
+    serif = false,
+    w = vertical ? 224 : 512,
+    h = vertical ? 640 : 192
+  }) {
+    const c = makeCanvas(w, h);
+    const g = c.getContext('2d');
+
+    if (style === 'lightbox') {
+      const grd = g.createLinearGradient(0, 0, 0, h);
+      grd.addColorStop(0, bg);
+      grd.addColorStop(0.5, color);
+      grd.addColorStop(1, bg);
+      g.fillStyle = grd;
+      g.fillRect(0, 0, w, h);
+      // subtle acrylic glow & horizontal fluorescent rib
+      const rad = g.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
+      rad.addColorStop(0, 'rgba(255,255,255,0.28)');
+      rad.addColorStop(1, 'rgba(0,0,0,0.42)');
+      g.fillStyle = rad;
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(0,0,0,0.09)';
+      g.lineWidth = 2;
+      for (let y = 8; y < h; y += 14) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      }
+      g.strokeStyle = border || '#181210';
+      g.lineWidth = 14;
+      g.strokeRect(7, 7, w - 14, h - 14);
+    } else {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, w, h);
+      // subtle dark metal backing patina
+      const rad = g.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.55);
+      rad.addColorStop(0, color + '33');
+      rad.addColorStop(1, 'rgba(0,0,0,0.55)');
+      g.fillStyle = rad;
+      g.fillRect(0, 0, w, h);
+      // neon tube border
+      const bCol = border || color;
+      g.save();
+      g.strokeStyle = bCol;
+      g.shadowColor = bCol;
+      g.shadowBlur = 24;
+      g.lineWidth = 7;
+      g.strokeRect(14, 14, w - 28, h - 28);
+      g.shadowBlur = 8;
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 2.2;
+      g.strokeRect(14, 14, w - 28, h - 28);
+      g.restore();
+    }
+
+    const fontFam = serif ? JP_SERIF : JP_SANS;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+
+    const drawGlyph = (ch, x, y, size, rotateDash = false) => {
+      g.save();
+      g.translate(x, y);
+      if (rotateDash && (ch === 'ー' || ch === '−' || ch === '─')) {
+        g.rotate(Math.PI / 2);
+      }
+      g.font = `900 ${size}px ${fontFam}`;
+      if (style === 'lightbox') {
+        g.shadowColor = 'rgba(255,255,255,0.35)';
+        g.shadowBlur = 6;
+        g.fillStyle = core;
+        g.fillText(ch, 0, 0);
+      } else {
+        // Multi-pass bent glass neon glow
+        g.shadowColor = color;
+        g.shadowBlur = 34;
+        g.fillStyle = color;
+        g.fillText(ch, 0, 0);
+
+        g.shadowBlur = 16;
+        g.strokeStyle = color;
+        g.lineWidth = Math.max(4, size * 0.08);
+        g.strokeText(ch, 0, 0);
+
+        g.shadowBlur = 6;
+        g.fillStyle = core;
+        g.fillText(ch, 0, 0);
+      }
+      g.restore();
+    };
+
+    // Optional mini icon motif
+    let topOffset = 0;
+    if (icon === 'cup' && vertical) {
+      topOffset = 58;
+      g.save();
+      g.strokeStyle = border || color;
+      g.shadowColor = border || color;
+      g.shadowBlur = 18;
+      g.lineWidth = 5;
+      g.strokeRect(w * 0.5 - 26, 46, 48, 34);
+      g.beginPath(); g.arc(w * 0.5 + 22, 63, 12, -Math.PI * 0.5, Math.PI * 0.5); g.stroke();
+      g.beginPath(); g.moveTo(w * 0.5 - 12, 38); g.quadraticCurveTo(w * 0.5 - 18, 28, w * 0.5 - 8, 22); g.stroke();
+      g.beginPath(); g.moveTo(w * 0.5 + 6, 38); g.quadraticCurveTo(w * 0.5, 28, w * 0.5 + 10, 22); g.stroke();
+      g.restore();
+    } else if (icon === 'note' && vertical) {
+      topOffset = 58;
+      drawGlyph('♫', w * 0.5, 62, 54, false);
+    } else if (icon === 'moon' && vertical) {
+      topOffset = 56;
+      g.save();
+      g.strokeStyle = border || color;
+      g.shadowColor = border || color;
+      g.shadowBlur = 20;
+      g.lineWidth = 6;
+      g.beginPath(); g.arc(w * 0.5, 60, 22, 0.4, Math.PI * 1.75); g.stroke();
+      g.restore();
+    }
+
+    const chars = [...text];
+    if (vertical) {
+      const avail = h - 74 - topOffset - (sub ? 44 : 0);
+      const step = avail / Math.max(chars.length, 1);
+      const fSize = Math.min(w * 0.64, step * 0.88);
+      const startY = 38 + topOffset + step * 0.5;
+      chars.forEach((ch, i) => drawGlyph(ch, w * 0.5, startY + i * step, fSize, true));
+      if (sub) {
+        g.save();
+        g.font = `700 22px ${JP_SANS}`;
+        g.fillStyle = style === 'lightbox' ? core : (border || core);
+        g.shadowColor = border || color;
+        g.shadowBlur = 10;
+        g.fillText(sub, w * 0.5, h - 42);
+        g.restore();
+      }
+    } else {
+      const fSize = Math.min(h * (sub ? 0.48 : 0.62), (w - 58) / Math.max(chars.length * 0.96, 1));
+      const cy = sub ? h * 0.43 : h * 0.52;
+      const span = Math.min(w - 76, chars.length * fSize * 1.08);
+      const startX = w * 0.5 - span * 0.5 + span / (chars.length * 2);
+      const stepX = span / chars.length;
+      chars.forEach((ch, i) => drawGlyph(ch, startX + i * stepX, cy, fSize, false));
+      if (sub) {
+        g.save();
+        g.font = `700 ${Math.round(h * 0.145)}px ${JP_SANS}`;
+        g.fillStyle = style === 'lightbox' ? core : (border || core);
+        g.shadowColor = border || color;
+        g.shadowBlur = 10;
+        g.fillText(sub, w * 0.5, h * 0.81);
+        g.restore();
+      }
+    }
+    return finishTex(c, true);
+  }
+
+  function makeNorenTex(text, bg, fg = '#f8efe0') {
+    const c = makeCanvas(256, 128);
+    const g = c.getContext('2d');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 256, 128);
+    // subtle woven linen texture
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let y = 0; y < 128; y += 3) g.fillRect(0, y, 256, 1);
+    g.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let x = 0; x < 256; x += 4) g.fillRect(x, 0, 1, 128);
+    // lower damp darkening
+    const grd = g.createLinearGradient(0, 82, 0, 128);
+    grd.addColorStop(0, 'rgba(0,0,0,0)');
+    grd.addColorStop(1, 'rgba(0,0,0,0.34)');
+    g.fillStyle = grd;
+    g.fillRect(0, 82, 256, 46);
+    // top rod hem
+    g.fillStyle = 'rgba(0,0,0,0.32)';
+    g.fillRect(0, 0, 256, 12);
+    // circle crest + kanji
+    g.strokeStyle = fg;
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(12, 18); g.lineTo(244, 18); g.stroke();
+    g.beginPath(); g.moveTo(12, 114); g.lineTo(244, 114); g.stroke();
+    const chars = [...text];
+    const step = 224 / chars.length;
+    g.fillStyle = fg;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `800 ${Math.min(54, step * 0.82)}px ${JP_SERIF}`;
+    chars.forEach((ch, i) => g.fillText(ch, 16 + step * (i + 0.5), 67));
+    return finishTex(c, true);
+  }
+
+  function makeLanternTex(text, style = 'red') {
+    const c = makeCanvas(256, 192);
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 192);
+    if (style === 'red') {
+      grd.addColorStop(0, '#c81c10');
+      grd.addColorStop(0.32, '#ff4520');
+      grd.addColorStop(0.55, '#ff7332');
+      grd.addColorStop(0.82, '#e32b14');
+      grd.addColorStop(1, '#9e120a');
+    } else {
+      grd.addColorStop(0, '#c9791a');
+      grd.addColorStop(0.45, '#ffe099');
+      grd.addColorStop(0.85, '#f09e30');
+      grd.addColorStop(1, '#a85a12');
+    }
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 256, 192);
+    // bamboo hoop ribs
+    for (let y = 14; y < 192; y += 16) {
+      g.fillStyle = 'rgba(55, 8, 2, 0.34)';
+      g.fillRect(0, y, 256, 2.5);
+    }
+    // vertical brush kanji on front and opposite side
+    const chars = [...text];
+    g.fillStyle = style === 'red' ? '#170402' : '#1b0d04';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const fSize = chars.length <= 1 ? 74 : chars.length === 2 ? 52 : 34;
+    g.font = `900 ${fSize}px ${JP_SERIF}`;
+    [64, 192].forEach((cx) => {
+      const span = Math.min(132, chars.length * (fSize * 1.04));
+      const sy = 96 - span * 0.5 + span / (chars.length * 2);
+      chars.forEach((ch, i) => {
+        g.save();
+        g.translate(cx, sy + i * (span / chars.length));
+        if (ch === 'ー') g.rotate(Math.PI / 2);
+        g.fillText(ch, 0, 0);
+        g.restore();
+      });
+    });
+    return finishTex(c, true);
+  }
+
+  function makeVendingTex(theme) {
+    const c = makeCanvas(256, 448);
+    const g = c.getContext('2d');
+    const cfg = theme === 'red'
+      ? { body: '#c41d24', dark: '#5e0c12', accent: '#ffffff', label: 'DRINK' }
+      : theme === 'cyan'
+      ? { body: '#1282b8', dark: '#0a3552', accent: '#c8f8ff', label: 'AQUA' }
+      : { body: '#d49a2a', dark: '#4f330d', accent: '#fff4d1', label: 'COFFEE' };
+
+    g.fillStyle = cfg.body;
+    g.fillRect(0, 0, 256, 448);
+    g.fillStyle = cfg.dark;
+    g.fillRect(0, 0, 10, 448);
+    g.fillRect(246, 0, 10, 448);
+    g.fillRect(0, 434, 256, 14);
+
+    // Bright upper display window
+    const winGrd = g.createLinearGradient(18, 18, 18, 256);
+    winGrd.addColorStop(0, '#f4fbff');
+    winGrd.addColorStop(0.5, '#dff2ff');
+    winGrd.addColorStop(1, '#c4e4f7');
+    g.fillStyle = winGrd;
+    g.fillRect(18, 20, 220, 232);
+
+    const canColors = ['#e63946', '#2ec4b6', '#ffbe0b', '#3a86ff', '#fb5607', '#72efdd', '#2b9348', '#f8f9fa', '#6f4e37', '#ff66a3'];
+    const r = mulberry32(theme === 'red' ? 11 : theme === 'cyan' ? 22 : 33);
+    for (let row = 0; row < 3; row++) {
+      const sy = 28 + row * 74;
+      // top fluorescent highlight
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      g.fillRect(20, sy, 216, 4);
+      // drink cans/bottles
+      for (let col = 0; col < 8; col++) {
+        const cx = 25 + col * 26;
+        const tall = row === 2 ? 42 : 34;
+        const colHex = canColors[Math.floor(r() * canColors.length)];
+        g.fillStyle = colHex;
+        g.fillRect(cx, sy + 50 - tall, 19, tall);
+        g.fillStyle = 'rgba(255,255,255,0.45)';
+        g.fillRect(cx + 3, sy + 52 - tall, 4, tall - 4);
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        g.fillRect(cx + 14, sy + 50 - tall, 5, tall);
+        if (tall > 38) {
+          g.fillStyle = '#e5eef5';
+          g.fillRect(cx + 5, sy + 5, 9, 6);
+        }
+      }
+      // hot (あったか〜い red) / cold (つめた〜い blue) bar
+      for (let col = 0; col < 8; col++) {
+        const isHot = row === 0 && (theme === 'gold' || col >= 4);
+        g.fillStyle = isHot ? '#e52521' : '#0b78d6';
+        g.fillRect(24 + col * 26, sy + 52, 21, 9);
+        // tiny glowing price button
+        g.fillStyle = '#fffde6';
+        g.fillRect(28 + col * 26, sy + 63, 13, 6);
+      }
+    }
+    // Window frame & glass diagonal sheen
+    g.strokeStyle = '#1b222c';
+    g.lineWidth = 4;
+    g.strokeRect(18, 20, 220, 232);
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.beginPath();
+    g.moveTo(20, 20); g.lineTo(105, 20); g.lineTo(20, 150);
+    g.closePath(); g.fill();
+
+    // Glowing brand panel
+    g.fillStyle = cfg.accent;
+    g.fillRect(20, 266, 136, 48);
+    g.fillStyle = cfg.body;
+    g.font = `900 26px ${JP_SANS}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(cfg.label, 88, 286);
+    g.font = `700 10px ${JP_SANS}`;
+    g.fillText('自動販売機 · ¥130', 88, 304);
+
+    // Coin/IC card panel
+    g.fillStyle = '#161b22';
+    g.fillRect(168, 266, 68, 56);
+    g.fillStyle = '#ff3838';
+    g.fillRect(176, 274, 24, 12);
+    g.fillStyle = '#4de8ff';
+    g.fillRect(206, 274, 22, 16);
+    g.fillStyle = '#9aa6b8';
+    g.fillRect(178, 296, 18, 16);
+
+    // Pickup dispenser flap
+    g.fillStyle = '#0e1116';
+    g.fillRect(26, 344, 204, 68);
+    g.strokeStyle = '#3c4654';
+    g.lineWidth = 3;
+    g.strokeRect(26, 344, 204, 68);
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    g.fillRect(32, 348, 192, 10);
+
+    return finishTex(c, true);
+  }
+
+  function makeSakeBarrelTex() {
+    const c = makeCanvas(256, 192);
+    const g = c.getContext('2d');
+    g.fillStyle = '#c9b38c';
+    g.fillRect(0, 0, 256, 192);
+    for (let x = 0; x < 256; x += 4) {
+      g.fillStyle = x % 8 === 0 ? 'rgba(90,68,36,0.2)' : 'rgba(255,244,218,0.12)';
+      g.fillRect(x, 0, 2, 192);
+    }
+    g.fillStyle = '#8a1e16';
+    g.fillRect(0, 12, 256, 18);
+    g.fillRect(0, 162, 256, 18);
+    g.fillStyle = '#1d120c';
+    g.fillRect(0, 32, 256, 10);
+    g.fillRect(0, 150, 256, 10);
+    g.fillStyle = '#1b110a';
+    g.font = `900 54px ${JP_SERIF}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('正宗', 68, 98);
+    g.fillText('清酒', 194, 98);
+    return finishTex(c, true);
+  }
+
+  function makeSafetyWrapTex() {
+    const c = makeCanvas(64, 128);
+    const g = c.getContext('2d');
+    g.fillStyle = '#e0b019';
+    g.fillRect(0, 0, 64, 128);
+    g.fillStyle = '#18181b';
+    for (let y = -64; y < 192; y += 28) {
+      g.beginPath();
+      g.moveTo(0, y); g.lineTo(64, y + 26); g.lineTo(64, y + 40); g.lineTo(0, y + 14);
+      g.closePath(); g.fill();
+    }
+    return finishTex(c, true);
+  }
+  const safetyWrapTex = makeSafetyWrapTex();
+
+  // ---------- Atmospheric Rainy Tokyo Sky Dome ----------
+  const skyUniforms = { uTime: { value: 0 } };
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: skyUniforms,
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      varying vec3 vDir;
+      float hash(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = p * 2.08 + vec2(1.7, -1.2);
+          a *= 0.5;
+        }
+        return v;
+      }
+      void main() {
+        float h = clamp(vDir.y, 0.0, 1.0);
+        vec3 zenith = vec3(0.014, 0.020, 0.046);
+        vec3 mid = vec3(0.036, 0.048, 0.095);
+        vec3 horizon = vec3(0.088, 0.068, 0.135);
+        vec3 col = mix(horizon, mid, smoothstep(0.0, 0.28, h));
+        col = mix(col, zenith, smoothstep(0.24, 0.85, h));
+
+        // Subtle Shinjuku city light pollution glow toward -Z horizon
+        float cityBias = smoothstep(0.4, -0.95, vDir.z) * smoothstep(0.55, 0.0, h);
+        col += vec3(0.11, 0.035, 0.085) * cityBias * 0.55;
+        col += vec3(0.02, 0.065, 0.11) * smoothstep(-0.2, 0.9, vDir.x) * cityBias * 0.35;
+
+        // Drifting low overcast rain clouds
+        if (vDir.y > 0.01) {
+          vec2 cuv = vDir.xz / (vDir.y + 0.24) * 1.45 + vec2(uTime * 0.014, uTime * 0.008);
+          float cl = fbm(cuv);
+          float mask = smoothstep(0.01, 0.22, h) * smoothstep(0.95, 0.2, h);
+          vec3 cloudTint = mix(vec3(0.025, 0.034, 0.065), vec3(0.14, 0.08, 0.16), cityBias);
+          col = mix(col, cloudTint, smoothstep(0.36, 0.78, cl) * mask * 0.62);
+        }
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(125, 24, 16), skyMat);
+  scene.add(skyDome);
+
+  // ---------- Scene Lights (Tuned for rich contrast & fast WebGL2) ----------
+  scene.add(new THREE.HemisphereLight(0x364d82, 0x241620, 0.62));
+  const moonDir = new THREE.DirectionalLight(0x668ad1, 0.48);
+  moonDir.position.set(-7, 24, 12);
+  scene.add(moonDir);
+
+  const alleyLights = [
+    [-1.55, 2.55, 13.0, 0xff9b48, 15, 11.5],
+    [ 1.65, 2.15, 14.8, 0xffe0e8, 11,  8.5],
+    [ 1.50, 3.70, 11.2, 0xff5a30, 15, 11.5],
+    [-1.50, 3.80,  7.5, 0x2cf2c2, 13, 10.5],
+    [ 1.50, 4.10,  7.1, 0x28d4ff, 15, 11.5],
+    [-1.55, 2.15,  4.7, 0x7be6ff, 11,  8.5],
+    [-1.45, 4.30,  0.8, 0xff622e, 17, 12.5],
+    [ 1.50, 3.80,  0.2, 0xff36b8, 16, 12.0],
+    [-1.45, 3.90, -6.1, 0xd445ff, 15, 12.0],
+    [ 1.50, 3.85, -6.5, 0xff8438, 15, 12.0],
+    [ 0.00, 3.60,-13.2, 0xff7c3d, 16, 14.0],
+    [ 0.00, 4.30,-20.6, 0x4cc9ff, 18, 17.0]
+  ];
+  alleyLights.forEach(([x, y, z, col, intensity, dist]) => {
+    const pl = new THREE.PointLight(col, intensity, dist, 1.45);
+    pl.position.set(x, y, z);
+    scene.add(pl);
+  });
+
+  // ---------- Wet Reflective Asphalt Road + Puddles + Ripples Shader ----------
+  const roadUniforms = {
+    uTime: { value: 0 },
+    uRainStrength: { value: 1.0 },
+    uFogColor: { value: FOG_COLOR.clone() },
+    uFogDensity: { value: FOG_DENSITY },
+    uEmitPos: { value: emitPos },
+    uEmitCol: { value: emitCol },
+    uEmitSize: { value: emitSize }
+  };
+
+  const roadMat = new THREE.ShaderMaterial({
+    uniforms: roadUniforms,
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uRainStrength;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uEmitPos[18];
+      uniform vec3 uEmitCol[18];
+      uniform vec3 uEmitSize[18];
+      varying vec3 vWorldPos;
+      varying vec2 vUv;
+
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec2 hash22(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          v += a * vnoise(p);
+          p = rot * p * 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      vec3 rainRipples(vec2 p, float t) {
+        vec2 grad = vec2(0.0);
+        float glint = 0.0;
+        for (int layer = 0; layer < 2; layer++) {
+          float scale = layer == 0 ? 1.55 : 2.95;
+          float speed = layer == 0 ? 1.12 : 1.52;
+          vec2 sp = p * scale;
+          vec2 cell = floor(sp);
+          vec2 f = fract(sp);
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 nb = vec2(float(x), float(y));
+              vec2 id = cell + nb;
+              vec2 rnd = hash22(id + float(layer) * 23.1);
+              float phase = fract(t * speed * (0.62 + 0.58 * rnd.x) + rnd.y);
+              vec2 center = nb + 0.16 + 0.68 * hash22(id + 9.4);
+              vec2 diff = f - center;
+              float d = length(diff);
+              float r = phase * (0.42 + 0.44 * rnd.y);
+              float env = (1.0 - phase) * (1.0 - phase) * smoothstep(0.0, 0.07, phase);
+              float band = exp(-pow((d - r) * 22.0, 2.0));
+              float wave = sin((d - r) * 56.0) * band * env;
+              vec2 dir = diff / max(d, 0.001);
+              grad += dir * wave * (layer == 0 ? 0.18 : 0.11);
+              glint += band * env * smoothstep(0.35, 1.0, abs(cos((d - r) * 56.0))) * 0.34;
+            }
+          }
+        }
+        return vec3(grad.x, grad.y, glint);
+      }
+
+      void main() {
+        vec2 wxz = vWorldPos.xz;
+        vec3 toCamVec = cameraPosition - vWorldPos;
+        float camDist = length(toCamVec);
+        vec3 V = toCamVec / max(camDist, 0.0001);
+
+        // Procedural puddle map (deeper in wheel/footpath troughs & curb edges)
+        float nBig = fbm(wxz * 0.27 + vec2(3.1, 1.4));
+        float nMid = fbm(wxz * 0.95 - vec2(1.2, 4.7));
+        float curbWet = smoothstep(1.35, 2.45, abs(wxz.x)) * 0.26;
+        float trackWet = exp(-pow(abs(wxz.x) - 0.68, 2.0) * 1.45) * 0.18;
+        float puddleRaw = nBig * 0.72 + nMid * 0.28 + curbWet + trackWet;
+        float puddle = smoothstep(0.45, 0.61, puddleRaw);
+        float damp = smoothstep(0.28, 0.54, puddleRaw);
+
+        // Asphalt mineral aggregate & micro cracks
+        float g1 = vnoise(wxz * 16.0);
+        float g2 = vnoise(wxz * 42.0);
+        float crack = smoothstep(0.025, 0.0, abs(fbm(wxz * 0.72) - 0.5));
+        vec2 aspGrad = vec2(g1 - 0.5, g2 - 0.5) * 0.24 * (1.0 - puddle * 0.92);
+
+        // Distance-faded concentric raindrop ripples
+        float ripFade = exp(-camDist * 0.048);
+        vec3 rip = rainRipples(wxz, uTime);
+        vec2 ripGrad = rip.xy * (0.24 + 0.96 * puddle) * uRainStrength * ripFade;
+        vec3 N = normalize(vec3(aspGrad.x + ripGrad.x, 1.0, aspGrad.y + ripGrad.y));
+
+        // Base asphalt color + faded Japanese street edge lines + crosswalk dashes
+        vec3 baseCol = mix(vec3(0.032, 0.036, 0.048), vec3(0.011, 0.014, 0.022), damp * 0.8 + puddle * 0.2);
+        baseCol += (g2 - 0.5) * 0.014 * (1.0 - puddle * 0.85);
+        baseCol *= (1.0 - crack * 0.35);
+
+        float worn = smoothstep(0.26, 0.74, fbm(wxz * 2.2));
+        float edgeStripe = smoothstep(0.065, 0.035, abs(abs(wxz.x) - 2.18)) * smoothstep(23.0, 18.0, abs(wxz.y));
+        baseCol = mix(baseCol, vec3(0.22, 0.23, 0.25) * (0.42 + 0.58 * (1.0 - puddle * 0.5)), edgeStripe * worn * 0.45);
+
+        float xwalkZ = smoothstep(0.7, 0.55, abs(wxz.y - 20.6)) + smoothstep(0.7, 0.55, abs(wxz.y + 24.8));
+        float xwalkBars = step(0.45, fract(wxz.x * 1.15));
+        baseCol = mix(baseCol, vec3(0.18, 0.19, 0.21), clamp(xwalkZ, 0.0, 1.0) * xwalkBars * worn * 0.28 * step(abs(wxz.x), 2.35));
+
+        // Subtle manhole cover relief rings
+        float mh1 = length(wxz - vec2(0.42, 6.2));
+        float mh2 = length(wxz - vec2(-0.55, -8.4));
+        float mh = min(mh1, mh2);
+        if (mh < 0.42) {
+          float ringPat = 0.5 + 0.5 * sin(mh * 48.0);
+          baseCol = mix(baseCol, vec3(0.04, 0.045, 0.055) + ringPat * 0.018, 0.72);
+        }
+
+        // Reflection ray & Fresnel
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = mix(0.07 + 0.18 * puddle, 0.96, pow(1.0 - ndv, 3.2));
+        float rough = mix(0.38, 0.038, puddle) + (1.0 - g1) * 0.07 * (1.0 - puddle);
+        vec3 rd = normalize(reflect(-V, N));
+        rd.y = max(rd.y, 0.012);
+
+        // Sky / alley canyon ambient reflection
+        vec3 skyRefl = mix(vec3(0.065, 0.055, 0.115), vec3(0.014, 0.022, 0.048), clamp(rd.y * 2.8, 0.0, 1.0));
+        vec3 refl = skyRefl * (0.45 + 0.65 * puddle);
+        vec3 diffuseBounce = vec3(0.008, 0.011, 0.020);
+        float rippleEnergy = rip.z * (0.28 + 0.92 * puddle) * uRainStrength * ripFade;
+
+        // Analytical neon / lantern / vending machine reflections
+        for (int i = 0; i < 18; i++) {
+          vec3 es = uEmitSize[i];
+          if (es.z <= 0.001) continue;
+          vec3 ep = uEmitPos[i];
+          vec3 ec = uEmitCol[i];
+          vec3 toE = ep - vWorldPos;
+          float dist = length(toE);
+          float t = max(dot(toE, rd), 0.12);
+          vec3 cp = vWorldPos + rd * t;
+          float cy = clamp(cp.y, ep.y - es.y, ep.y + es.y);
+          float horiz = length(cp.xz - ep.xz);
+          float vert = abs(cp.y - cy);
+          float spreadH = es.x + t * mix(0.026, 0.22, rough);
+          float spreadV = 0.20 + t * mix(0.075, 0.56, rough);
+          float gH = exp(-(horiz * horiz) / (2.0 * spreadH * spreadH));
+          float gV = exp(-(vert * vert) / (2.0 * spreadV * spreadV));
+          float atten = 1.0 / (1.0 + 0.012 * dist * dist);
+          float specWeight = es.z * gH * gV * atten * (0.48 + 1.55 * puddle);
+          refl += ec * specWeight;
+
+          // Subtle diffuse ground pool + ripple crest sparkle
+          float bounce = es.z / (1.0 + 0.11 * dist * dist);
+          diffuseBounce += ec * bounce * (0.14 + rippleEnergy * 0.26);
+        }
+
+        // Subtle wall-base ambient occlusion & micro specular glints on rough wet gravel
+        float ao = mix(0.46, 1.0, smoothstep(2.92, 1.95, abs(wxz.x)));
+        float sparkle = pow(hash12(floor(wxz * 85.0)), 18.0) * (1.0 - puddle) * exp(-camDist * 0.08);
+        vec3 col = (baseCol * (1.0 + diffuseBounce * 3.8) + diffuseBounce * 0.18 + refl * fresnel + diffuseBounce * sparkle * 1.4) * ao;
+
+        // Distance exponential fog matching scene.fog
+        float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * camDist * camDist);
+        col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 68), roadMat);
+  place(roadMesh, 0, 0, -4, -Math.PI / 2, 0, 0);
+  scene.add(roadMesh);
+
+  // Far ground apron under overpass & skyline
+  const farGroundMat = new THREE.MeshStandardMaterial({ color: 0x070a12, roughness: 0.35, metalness: 0.2 });
+  const farGround = new THREE.Mesh(new THREE.PlaneGeometry(90, 62), farGroundMat);
+  place(farGround, 0, -0.02, -56, -Math.PI / 2, 0, 0);
+  scene.add(farGround);
+
+  // Raised wet concrete curbs & slotted steel rain drainage grates along both edges
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0x1d222c, roughness: 0.28, metalness: 0.18 });
+  const grateCanvas = makeCanvas(64, 64);
+  const gg = grateCanvas.getContext('2d');
+  gg.fillStyle = '#080a0e';
+  gg.fillRect(0, 0, 64, 64);
+  gg.fillStyle = '#3c4554';
+  gg.fillRect(0, 0, 64, 5);
+  gg.fillRect(0, 59, 64, 5);
+  for (let x = 4; x < 64; x += 8) gg.fillRect(x, 0, 3, 64);
+  const grateTex = finishTex(grateCanvas, true, 1, 70);
+  const grateMat = new THREE.MeshStandardMaterial({ map: grateTex, roughness: 0.24, metalness: 0.72 });
+
+  [-1, 1].forEach((side) => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.055, 56), curbMat);
+    place(curb, side * 2.86, 0.027, -2);
+    scene.add(curb);
+    const grate = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 54), grateMat);
+    place(grate, side * 2.46, 0.008, -2, -Math.PI / 2, 0, 0);
+    scene.add(grate);
+  });
+
+  // ---------- Shared Materials & Geometries ----------
+  const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x161a22, roughness: 0.42, metalness: 0.72 });
+  const rustMetalMat = new THREE.MeshStandardMaterial({ color: 0x262324, roughness: 0.58, metalness: 0.55 });
+  const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x1d140f, roughness: 0.65, metalness: 0.05 });
+  const warmWoodMat = new THREE.MeshStandardMaterial({ color: 0x3b2619, roughness: 0.55, metalness: 0.05 });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0x2d323d, roughness: 0.78, metalness: 0.06 });
+  const acBoxMat = new THREE.MeshStandardMaterial({ color: 0x707780, roughness: 0.55, metalness: 0.22 });
+  const pipeMat = new THREE.MeshStandardMaterial({ color: 0x383f4a, roughness: 0.35, metalness: 0.55 });
+  const roofMat = new THREE.MeshStandardMaterial({ map: roofTileTex, roughness: 0.26, metalness: 0.28 });
+
+  // Ribbed Chochin Lantern LatheGeometry
+  const lanternPts = [];
+  for (let i = 0; i <= 18; i++) {
+    const u = i / 18;
+    const y = (u - 0.5) * 0.44;
+    const bulge = Math.sin(u * Math.PI);
+    const rib = 0.94 + 0.06 * Math.sin(u * Math.PI * 11);
+    const r = Math.max(0.032, 0.145 * Math.pow(bulge, 0.68) * rib);
+    lanternPts.push(new THREE.Vector2(r, y));
+  }
+  const lanternBodyGeo = new THREE.LatheGeometry(lanternPts, 16);
+  const lanternCapGeo = new THREE.CylinderGeometry(0.068, 0.074, 0.042, 12);
+  const lanternCordGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.18, 5);
+  const lanternTasselGeo = new THREE.CylinderGeometry(0.012, 0.004, 0.09, 6);
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x110b09, roughness: 0.35, metalness: 0.25 });
+
+  const lanternWords = ['酒', '焼鳥', 'ラーメン', '居酒屋', 'もつ焼', 'おでん', '生'];
+  const lanternMatsRed = lanternWords.map((w) => {
+    const t = makeLanternTex(w, 'red');
+    return new THREE.MeshStandardMaterial({
+      map: t,
+      emissiveMap: t,
+      emissive: new THREE.Color(0xff5226),
+      emissiveIntensity: 1.55,
+      roughness: 0.55
+    });
+  });
+  const lanternMatsGold = ['酒', '呑', '麺'].map((w) => {
+    const t = makeLanternTex(w, 'gold');
+    return new THREE.MeshStandardMaterial({
+      map: t,
+      emissiveMap: t,
+      emissive: new THREE.Color(0xffb44c),
+      emissiveIntensity: 1.4,
+      roughness: 0.55
+    });
+  });
+
+  function createLantern(parent, x, y, z, scale = 1, wordIdx = -1, gold = false) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y, z);
+    const cord = new THREE.Mesh(lanternCordGeo, capMat);
+    cord.position.set(0, -0.09, 0);
+    pivot.add(cord);
+
+    const bodyY = -0.39 * scale;
+    const mat = gold
+      ? lanternMatsGold[(wordIdx >= 0 ? wordIdx : Math.floor(rng() * 3)) % lanternMatsGold.length]
+      : lanternMatsRed[(wordIdx >= 0 ? wordIdx : Math.floor(rng() * lanternWords.length)) % lanternMatsRed.length];
+    const body = new THREE.Mesh(lanternBodyGeo, mat);
+    body.position.set(0, bodyY, 0);
+    body.scale.set(scale, scale, scale);
+    body.rotation.y = (rng() - 0.5) * 0.6;
+    pivot.add(body);
+
+    const topCap = new THREE.Mesh(lanternCapGeo, capMat);
+    topCap.position.set(0, bodyY + 0.22 * scale, 0);
+    topCap.scale.set(scale, scale, scale);
+    pivot.add(topCap);
+
+    const botCap = new THREE.Mesh(lanternCapGeo, capMat);
+    botCap.position.set(0, bodyY - 0.22 * scale, 0);
+    botCap.scale.set(scale, scale, scale);
+    pivot.add(botCap);
+
+    const tassel = new THREE.Mesh(lanternTasselGeo, capMat);
+    tassel.position.set(0, bodyY - 0.28 * scale, 0);
+    tassel.scale.set(scale, scale, scale);
+    pivot.add(tassel);
+
+    addHalo(pivot, 0, bodyY, 0, gold ? 0xffbb55 : 0xff4620, 0.92 * scale, 0.98 * scale, 0.25);
+
+    parent.add(pivot);
+    swayingLanterns.push({
+      pivot,
+      phase: rng() * Math.PI * 2,
+      speed: 1.15 + rng() * 0.65,
+      amp: 0.045 + rng() * 0.045
+    });
+    return pivot;
+  }
+
+  function createNoren(parent, x, y, z, width, height, text, bg, fg = '#f8f0e2') {
+    const tex = makeNorenTex(text, bg, fg);
+    const panels = 4;
+    const gap = 0.022;
+    const pw = (width - gap * (panels - 1)) / panels;
+    const holder = new THREE.Group();
+    holder.position.set(x, y, z);
+
+    // bamboo hanging rod
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, width + 0.14, 6), warmWoodMat);
+    place(rod, 0, 0, 0, 0, 0, Math.PI / 2);
+    holder.add(rod);
+
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(bg),
+      emissiveIntensity: 0.18,
+      roughness: 0.88,
+      side: THREE.DoubleSide
+    });
+
+    for (let i = 0; i < panels; i++) {
+      const geo = new THREE.PlaneGeometry(pw, height);
+      const uv = geo.attributes.uv;
+      const u0 = i / panels;
+      const u1 = (i + 1) / panels;
+      uv.setXY(0, u0, 1);
+      uv.setXY(1, u1, 1);
+      uv.setXY(2, u0, 0);
+      uv.setXY(3, u1, 0);
+      geo.translate(0, -height * 0.5, 0);
+      const strip = new THREE.Mesh(geo, mat);
+      const px = -width * 0.5 + pw * 0.5 + i * (pw + gap);
+      strip.position.set(px, -0.008, 0);
+      holder.add(strip);
+      swayingNoren.push({
+        mesh: strip,
+        phase: rng() * Math.PI * 2 + i * 0.45,
+        speed: 1.45 + rng() * 0.4
+      });
+    }
+    parent.add(holder);
+  }
+
+  function createACUnit(parent, x, y, z) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.52, 0.30), acBoxMat);
+    box.position.set(0, 0, 0.15);
+    g.add(box);
+    // wall mounting L-brackets
+    [-0.26, 0.26].forEach((bx) => {
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.34), rustMetalMat);
+      br.position.set(bx, -0.28, 0.15);
+      g.add(br);
+    });
+    // dark grille disc + fan blades
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), darkMetalMat);
+    hole.position.set(-0.12, 0, 0.305);
+    g.add(hole);
+    const fan = new THREE.Group();
+    fan.position.set(-0.12, 0, 0.308);
+    for (let i = 0; i < 3; i++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.005), concreteMat);
+      blade.rotation.z = (i * Math.PI) / 3;
+      fan.add(blade);
+    }
+    g.add(fan);
+    acFans.push(fan);
+    // copper/white insulated hose pipe
+    const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.9, 5), concreteMat);
+    hose.position.set(0.38, -0.35, 0.12);
+    g.add(hose);
+    parent.add(g);
+  }
+
+  function createBladeSign(buildingGroup, side, bz, localX, y, w, h, neonOpts, emitPower = 0, flicker = false) {
+    const thick = 0.16;
+    const zOut = 0.28 + w * 0.5;
+    const tex = makeNeonTex({ vertical: true, ...neonOpts });
+    const neonMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(neonOpts.emissive || neonOpts.color),
+      emissiveIntensity: neonOpts.intensity || 1.95,
+      roughness: 0.22,
+      metalness: 0.1
+    });
+    // In building local space (+Z out into alley, X along alley), broad faces are +X (idx 0) and -X (idx 1)
+    const signMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(thick, h, w),
+      [neonMat, neonMat, darkMetalMat, darkMetalMat, darkMetalMat, darkMetalMat]
+    );
+    signMesh.position.set(localX, y, zOut);
+    buildingGroup.add(signMesh);
+
+    // Twin iron mounting brackets to facade wall
+    [-h * 0.34, h * 0.34].forEach((dy) => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.34), rustMetalMat);
+      strut.position.set(localX, y + dy, 0.16);
+      buildingGroup.add(strut);
+    });
+
+    // World coordinates for atmospheric halo + wet asphalt analytical reflection
+    const wx = side * 2.85 + (side < 0 ? zOut : -zOut);
+    const wz = bz + (side < 0 ? -localX : localX);
+    const halo = addHalo(scene, wx, y, wz, neonOpts.color, w * 3.1, h * 1.55, 0.24);
+
+    let emitIdx = -1;
+    if (emitPower > 0) {
+      emitIdx = registerEmitter(wx, y, wz, neonOpts.color, 0.42, h * 0.46, emitPower);
+    }
+    if (flicker) {
+      flickerSigns.push({
+        mat: neonMat,
+        halo,
+        baseEmissive: neonMat.emissiveIntensity,
+        baseHalo: 0.24,
+        emitIdx,
+        baseEmit: emitPower,
+        seed: rng() * 100
+      });
+    }
+  }
+
+  function createFasciaSign(buildingGroup, localX, y, w, h, neonOpts, zOff = 0.14) {
+    const tex = makeNeonTex({ vertical: false, ...neonOpts });
+    const neonMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(neonOpts.emissive || neonOpts.color),
+      emissiveIntensity: neonOpts.intensity || 1.65,
+      roughness: 0.25,
+      metalness: 0.1
+    });
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, 0.15),
+      [darkMetalMat, darkMetalMat, darkMetalMat, darkMetalMat, neonMat, darkMetalMat]
+    );
+    mesh.position.set(localX, y, zOff);
+    buildingGroup.add(mesh);
+    addHalo(buildingGroup, localX, y, zOff + 0.15, neonOpts.color, w * 1.35, h * 2.6, 0.18);
+    return neonMat;
+  }
+
+  // ---------- Build 12 Dense Multi-Story Wooden Izakayas & Ramen Stalls ----------
+  const facadeKinds = ['cedar', 'hinoki', 'stucco', 'tile', 'corrugated', 'brick'];
+  const facadeMats = {};
+  facadeKinds.forEach((k, i) => {
+    const tex = makeFacadeTex(k, 100 + i * 37);
+    facadeMats[k] = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: k === 'tile' ? 0.32 : k === 'corrugated' ? 0.42 : 0.72,
+      metalness: k === 'corrugated' ? 0.48 : 0.08
+    });
+  });
+
+  const winTextures = {
+    shopWarmA: makeWindowTex('shop-warm', 401),
+    shopWarmB: makeWindowTex('shop-warm', 402),
+    shopCool:  makeWindowTex('shop-cool', 403),
+    warm:      makeWindowTex('warm', 404),
+    tv:        makeWindowTex('tv', 405),
+    magenta:   makeWindowTex('magenta', 406),
+    dark:      makeWindowTex('dark', 407)
+  };
+
+  function makeWinMat(key, emissiveHex, intensity) {
+    const t = winTextures[key];
+    return new THREE.MeshStandardMaterial({
+      map: t,
+      emissiveMap: t,
+      emissive: new THREE.Color(emissiveHex),
+      emissiveIntensity: intensity,
+      roughness: 0.18,
+      metalness: 0.12
+    });
+  }
+  const winMatShopWarmA = makeWinMat('shopWarmA', 0xff9e44, 1.35);
+  const winMatShopWarmB = makeWinMat('shopWarmB', 0xff8a36, 1.25);
+  const winMatShopCool  = makeWinMat('shopCool',  0x5ef0bc, 1.15);
+  const winMatWarm      = makeWinMat('warm',      0xffb259, 0.95);
+  const winMatTV        = makeWinMat('tv',        0x4fb8ff, 0.78);
+  const winMatMagenta   = makeWinMat('magenta',   0xff54ba, 0.92);
+  const winMatDark      = makeWinMat('dark',      0x18253d, 0.12);
+
+  // Register Arch emitter #0 first so foreground center puddle shines
+  registerEmitter(0, 5.15, 14.3, 0xff6b38, 1.45, 0.42, 1.45);
+
+  const buildingSpecs = [
+    // LEFT SIDE (side = -1, facing +X)
+    {
+      side: -1, z: 13.4, dz: 6.1, h: 9.6, baseKind: 'cedar', upperKind: 'hinoki',
+      shop: 'warmA', noren: ['らーめん', '#8f1713'], hasCounter: true, steam: true,
+      fascia: { text: 'ラーメン', sub: '一龍 · 深夜営業', color: '#ff4228', core: '#fff5e6', border: '#ffb238', style: 'tube' },
+      blade: { lx: 1.2, y: 4.55, w: 0.86, h: 2.85, emit: 2.0, opts: { text: 'ラーメン', sub: '一龍', color: '#ff3822', core: '#fff4e4', border: '#ffae30', style: 'tube' } },
+      lanterns: [0, 2, 1, 2], roofSlope: true
+    },
+    {
+      side: -1, z: 6.7, dz: 6.4, h: 11.6, baseKind: 'stucco', upperKind: 'tile',
+      shop: 'cool', noren: ['珈琲館', '#184a45'],
+      fascia: { text: '喫茶', sub: 'COFFEE · 昭和48年', color: '#24e6b8', core: '#f0fffc', border: '#ffe082', style: 'tube', serif: true },
+      blade: { lx: -0.9, y: 5.15, w: 0.84, h: 2.55, emit: 1.85, opts: { text: '喫茶', sub: 'CAFE', color: '#20f2bf', core: '#effffb', border: '#ffda75', icon: 'cup', serif: true } },
+      lanterns: [], balconyFloor: 2
+    },
+    {
+      side: -1, z: -0.1, dz: 6.6, h: 13.2, baseKind: 'hinoki', upperKind: 'cedar',
+      shop: 'warmB', noren: ['居酒屋', '#1b2b4a'], hasBarrels: true,
+      fascia: { text: '居酒屋', sub: 'やきとり · 地酒 · おでん', color: '#ff6a28', core: '#1e0804', border: '#201008', bg: '#ffbb5c', style: 'lightbox', serif: true, intensity: 1.35 },
+      blade: { lx: -0.9, y: 6.15, w: 0.92, h: 3.35, emit: 2.2, opts: { text: '居酒屋', sub: '酒処', color: '#ff5222', core: '#fff2dc', border: '#ffbc42', serif: true } },
+      lanterns: [3, 0, 1, 4, 5], roofSlope: true, balconyFloor: 3
+    },
+    {
+      side: -1, z: -6.9, dz: 6.4, h: 10.8, baseKind: 'brick', upperKind: 'corrugated',
+      shop: 'warmA', noren: ['音楽酒', '#3d1545'],
+      fascia: { text: '音楽', sub: 'JAZZ & VINYL BAR', color: '#ff3ec8', core: '#fff0fb', border: '#54e2ff', style: 'tube' },
+      blade: { lx: -0.8, y: 5.1, w: 0.86, h: 2.7, emit: 2.0, flicker: true, opts: { text: '音楽', sub: 'BAR', color: '#e638ff', core: '#fdf0ff', border: '#ff48b0', icon: 'note' } },
+      lanterns: [0, 6], balconyFloor: 2
+    },
+    {
+      side: -1, z: -13.6, dz: 6.4, h: 12.6, baseKind: 'cedar', upperKind: 'stucco',
+      shop: 'warmB', noren: ['焼鳥', '#6e2311'], steam: true,
+      fascia: { text: '焼鳥', sub: '備長炭 · もつ焼', color: '#ff7a26', core: '#fff3de', border: '#ff3b22', style: 'tube', serif: true },
+      blade: { lx: -0.7, y: 5.65, w: 0.84, h: 2.65, emit: 1.7, opts: { text: '焼鳥', sub: '炭火', color: '#ff6d1f', core: '#fff1d6', border: '#ffc84a', serif: true } },
+      lanterns: [1, 4, 0, 1], roofSlope: true
+    },
+    {
+      side: -1, z: -20.2, dz: 6.2, h: 11.4, baseKind: 'corrugated', upperKind: 'brick',
+      shop: 'warmA', noren: ['呑み処', '#242b3d'],
+      fascia: { text: '酒処', sub: '思い出横丁', color: '#ff4d6d', core: '#fff0f3', border: '#ffb703', style: 'tube', serif: true },
+      blade: { lx: 0.4, y: 5.2, w: 0.8, h: 2.4, emit: 0, opts: { text: '酒処', color: '#ff4769', core: '#fff0f3', border: '#ffd166', serif: true } },
+      lanterns: [0, 3, 5]
+    },
+
+    // RIGHT SIDE (side = +1, facing -X)
+    {
+      side: 1, z: 13.0, dz: 6.2, h: 10.4, baseKind: 'hinoki', upperKind: 'stucco',
+      shop: 'warmB', noren: ['居酒屋', '#7a1914'], hasBarrels: true,
+      fascia: { text: '居酒屋', sub: '呑兵衛 · 名代もつ煮', color: '#ff5226', core: '#fff3e2', border: '#ffc247', style: 'tube', serif: true },
+      blade: { lx: -1.6, y: 4.95, w: 0.88, h: 2.95, emit: 2.05, opts: { text: '居酒屋', sub: '名代', color: '#ff4d24', core: '#fff3e0', border: '#ffbe3d', serif: true } },
+      lanterns: [3, 0, 5, 1], roofSlope: true, balconyFloor: 2
+    },
+    {
+      side: 1, z: 6.4, dz: 6.4, h: 12.8, baseKind: 'tile', upperKind: 'brick',
+      shop: 'warmA', noren: ['深夜', '#132a47'], hasCounter: true,
+      fascia: { text: '深夜', sub: 'MIDNIGHT DINER · 24H', color: '#1fd6ff', core: '#ebfbff', border: '#ff45a8', style: 'tube' },
+      blade: { lx: 0.7, y: 5.75, w: 0.88, h: 2.85, emit: 2.25, flicker: true, opts: { text: '深夜', sub: '24H', color: '#1ed4ff', core: '#edfcff', border: '#ff44a6', icon: 'moon' } },
+      lanterns: [0, 6], balconyFloor: 3
+    },
+    {
+      side: 1, z: -0.3, dz: 6.4, h: 11.2, baseKind: 'stucco', upperKind: 'corrugated',
+      shop: 'cool', noren: ['音楽', '#47123b'],
+      fascia: { text: '音楽', sub: 'LIVE · RECORDS · B1F', color: '#ff2fa8', core: '#fff0f8', border: '#38e8ff', style: 'tube' },
+      blade: { lx: 0.5, y: 4.75, w: 0.86, h: 2.65, emit: 2.1, opts: { text: '音楽', sub: 'LIVE', color: '#ff2ca4', core: '#fff0f9', border: '#4ae4ff', icon: 'note' } },
+      lanterns: [], balconyFloor: 2
+    },
+    {
+      side: 1, z: -7.0, dz: 6.4, h: 13.8, baseKind: 'cedar', upperKind: 'hinoki',
+      shop: 'warmA', noren: ['らーめん', '#8c1512'], hasCounter: true, steam: true,
+      fascia: { text: 'ラーメン', sub: '豚骨 · 餃子 · 替玉', color: '#ffaa2b', core: '#1e0903', border: '#1d0d08', bg: '#ff4924', style: 'lightbox', intensity: 1.4 },
+      blade: { lx: 0.7, y: 6.45, w: 0.92, h: 3.1, emit: 2.0, opts: { text: 'ラーメン', sub: '豚骨', color: '#ff4524', core: '#fff5e0', border: '#ffcc3d' } },
+      lanterns: [2, 0, 2, 1], roofSlope: true, balconyFloor: 3
+    },
+    {
+      side: 1, z: -13.6, dz: 6.4, h: 10.2, baseKind: 'stucco', upperKind: 'tile',
+      shop: 'cool', noren: ['喫茶', '#1b473e'],
+      fascia: { text: '喫茶', sub: '純喫茶 · サイフォン珈琲', color: '#2df2b8', core: '#f0fffa', border: '#80e5ff', style: 'tube', serif: true },
+      blade: { lx: 0.6, y: 4.55, w: 0.82, h: 2.45, emit: 1.75, opts: { text: '喫茶', sub: '珈琲', color: '#29f0b5', core: '#edfff9', border: '#75e8ff', icon: 'cup', serif: true } },
+      lanterns: [], balconyFloor: 2
+    },
+    {
+      side: 1, z: -20.2, dz: 6.2, h: 12.6, baseKind: 'brick', upperKind: 'corrugated',
+      shop: 'warmB', noren: ['深夜酒', '#17223b'],
+      fascia: { text: '深夜', sub: 'BAR · WHISKY', color: '#5c9eff', core: '#eef5ff', border: '#ff47b8', style: 'tube' },
+      blade: { lx: 0.5, y: 5.9, w: 0.84, h: 2.65, emit: 0, opts: { text: '深夜', sub: 'BAR', color: '#45b8ff', core: '#eef8ff', border: '#ff47b8' } },
+      lanterns: [0, 3]
+    }
+  ];
+
+  // Store steam source positions
+  const steamOrigins = [];
+  const stoolMat = new THREE.MeshStandardMaterial({ color: 0x991c18, roughness: 0.35, metalness: 0.1 });
+  const barrelTex = makeSakeBarrelTex();
+  const barrelMat = new THREE.MeshStandardMaterial({ map: barrelTex, roughness: 0.78 });
+
+  buildingSpecs.forEach((sp, bIdx) => {
+    const setback = (rng() - 0.5) * 0.16;
+    const g = new THREE.Group();
+    place(g, sp.side * (2.88 + setback), 0, sp.z, 0, sp.side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+    scene.add(g);
+
+    const depth = 4.6;
+    const w = sp.dz - 0.12;
+    const groundH = 3.15;
+    const upperH = sp.h - groundH;
+
+    // Ground floor mass
+    const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(w, groundH, depth), facadeMats[sp.baseKind]);
+    baseMesh.position.set(0, groundH * 0.5, -depth * 0.5);
+    g.add(baseMesh);
+
+    // Upper floor mass (slight authentic Showa overhang)
+    const overhang = (bIdx % 2 === 0 ? 0.12 : 0.0);
+    const upperMesh = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, upperH, depth + overhang), facadeMats[sp.upperKind]);
+    upperMesh.position.set(0, groundH + upperH * 0.5, -(depth + overhang) * 0.5 + overhang);
+    g.add(upperMesh);
+
+    // Corner timber / metal trim pillars + rainwater downspout
+    [-w * 0.49, w * 0.49].forEach((px, pIdx) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, sp.h, 0.14), darkWoodMat);
+      col.position.set(px, sp.h * 0.5, 0.03);
+      g.add(col);
+      if (pIdx === 0) {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, sp.h - 0.4, 6), pipeMat);
+        pipe.position.set(px + 0.13, (sp.h - 0.4) * 0.5, 0.07);
+        g.add(pipe);
+      }
+    });
+
+    // Horizontal story belt beams
+    const floors = Math.max(2, Math.round(sp.h / 3.1));
+    for (let fl = 1; fl < floors; fl++) {
+      const fy = fl * 3.08;
+      if (fy > sp.h - 0.4) break;
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.16, 0.22), darkWoodMat);
+      beam.position.set(0, fy, overhang + 0.06);
+      g.add(beam);
+    }
+
+    // Recessed warm glowing storefront door & window
+    const shopW = Math.min(3.5, w * 0.62);
+    const shopX = sp.side < 0 ? -0.35 : 0.35;
+    const shopMat = sp.shop === 'cool' ? winMatShopCool : sp.shop === 'warmB' ? winMatShopWarmB : winMatShopWarmA;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(shopW + 0.22, 2.32, 0.18), darkWoodMat);
+    frame.position.set(shopX, 1.18, 0.04);
+    g.add(frame);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(shopW, 2.12), shopMat);
+    glass.position.set(shopX, 1.16, 0.135);
+    g.add(glass);
+
+    // Subtle interior spill sprite on doorway
+    addHalo(g, shopX, 1.45, 0.35, sp.shop === 'cool' ? 0x4ef0ba : 0xff9438, shopW * 1.1, 2.4, 0.16);
+
+    // Hanging swaying cloth Noren split curtain
+    if (sp.noren) {
+      createNoren(g, shopX, 2.24, 0.28, Math.min(2.35, shopW * 0.72), 0.72, sp.noren[0], sp.noren[1]);
+    }
+
+    // Sloped tiled or corrugated storefront eave / awning (hisashi)
+    const eaveD = 0.92;
+    const eave = new THREE.Mesh(new THREE.BoxGeometry(w - 0.18, 0.09, eaveD), sp.roofSlope ? roofMat : rustMetalMat);
+    place(eave, 0, 2.74, eaveD * 0.44, 0.28, 0, 0);
+    g.add(eave);
+    // Support wooden diagonal brackets
+    [-w * 0.38, 0, w * 0.38].forEach((bx) => {
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.78), darkWoodMat);
+      place(br, bx, 2.46, 0.34, -0.52, 0, 0);
+      g.add(br);
+    });
+
+    // Fascia horizontal neon sign mounted right above eave
+    if (sp.fascia) {
+      createFasciaSign(g, shopX * 0.4, 3.24, Math.min(3.4, w * 0.58), 0.72, sp.fascia, overhang + 0.18);
+    }
+
+    // Vertical protruding Japanese neon blade sign (袖看板)
+    if (sp.blade) {
+      createBladeSign(
+        g, sp.side, sp.z,
+        sp.blade.lx, sp.blade.y, sp.blade.w, sp.blade.h,
+        sp.blade.opts, sp.blade.emit, !!sp.blade.flicker
+      );
+    }
+
+    // Eave red chochin paper lanterns
+    if (sp.lanterns && sp.lanterns.length) {
+      const count = sp.lanterns.length;
+      const span = Math.min(w - 1.3, count * 0.88);
+      sp.lanterns.forEach((wi, idx) => {
+        const lx = shopX * 0.35 - span * 0.5 + (count === 1 ? 0 : (idx / (count - 1)) * span);
+        createLantern(g, lx, 2.66, 0.72, 0.92, wi, (bIdx + idx) % 7 === 0);
+      });
+    }
+
+    // Ramen/Diner wooden exterior bar ledge & red vinyl round stools
+    if (sp.hasCounter) {
+      const ledge = new THREE.Mesh(new THREE.BoxGeometry(shopW * 0.68, 0.06, 0.34), warmWoodMat);
+      ledge.position.set(shopX, 0.92, 0.28);
+      g.add(ledge);
+      const nStools = 3;
+      for (let s = 0; s < nStools; s++) {
+        const sx = shopX - 0.68 + s * 0.68;
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 12), stoolMat);
+        seat.position.set(sx, 0.54, 0.54);
+        g.add(seat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.52, 6), darkMetalMat);
+        leg.position.set(sx, 0.26, 0.54);
+        g.add(leg);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.02, 10), darkMetalMat);
+        base.position.set(sx, 0.04, 0.54);
+        g.add(base);
+      }
+    }
+
+    // Stacked straw-wrapped sake barrels (菰樽)
+    if (sp.hasBarrels) {
+      const bx = -shopX * 2.1;
+      const clampedX = Math.max(-w * 0.36, Math.min(w * 0.36, bx));
+      for (let r = 0; r < 2; r++) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.44, 14), barrelMat);
+        bar.position.set(clampedX + (r === 0 ? -0.14 : 0.18), 0.24, 0.34);
+        g.add(bar);
+      }
+      const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.42, 14), barrelMat);
+      topBar.position.set(clampedX + 0.02, 0.67, 0.34);
+      g.add(topBar);
+    }
+
+    // Register steam origin in world coords
+    if (sp.steam) {
+      const wx = sp.side * (2.88 + setback) + (sp.side < 0 ? 0.58 : -0.58);
+      const wz = sp.z + (sp.side < 0 ? -shopX : shopX);
+      steamOrigins.push({ x: wx, y: 1.45, z: wz, tint: 0xffd2a6 });
+    }
+
+    // Upper floor windows (2F, 3F, 4F)
+    const upperFloors = Math.floor((sp.h - 3.3) / 2.85);
+    for (let uf = 0; uf < upperFloors; uf++) {
+      const wy = 4.55 + uf * 2.85;
+      if (wy > sp.h - 0.8) break;
+      const winCount = w > 6.2 ? 3 : 2;
+      const winW = 1.15;
+      const winH = 1.32;
+      for (let wi = 0; wi < winCount; wi++) {
+        const wx = -w * 0.31 + (winCount === 1 ? 0 : (wi / (winCount - 1)) * w * 0.62);
+        const pick = rng();
+        const wMat = pick < 0.36 ? winMatDark
+          : pick < 0.72 ? winMatWarm
+          : pick < 0.88 ? winMatTV
+          : winMatMagenta;
+        const wFrame = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.14, winH + 0.14, 0.10), darkWoodMat);
+        wFrame.position.set(wx, wy, overhang + 0.04);
+        g.add(wFrame);
+        const wPane = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), wMat);
+        wPane.position.set(wx, wy, overhang + 0.095);
+        g.add(wPane);
+        // tiny top rain hood over window
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.22, 0.06, 0.24), darkMetalMat);
+        sill.position.set(wx, wy + winH * 0.5 + 0.06, overhang + 0.12);
+        g.add(sill);
+      }
+
+      // Iron balcony on selected floor
+      if (sp.balconyFloor === uf + 2) {
+        const bw = w * 0.58;
+        const bx = (bIdx % 2 === 0 ? -0.35 : 0.35);
+        const by = wy - 0.85;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, 0.52), rustMetalMat);
+        slab.position.set(bx, by, overhang + 0.26);
+        g.add(slab);
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.04, 0.04), darkMetalMat);
+        topRail.position.set(bx, by + 0.82, overhang + 0.50);
+        g.add(topRail);
+        for (let rx = -bw * 0.48; rx <= bw * 0.49; rx += 0.36) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.82, 0.025), darkMetalMat);
+          post.position.set(bx + rx, by + 0.41, overhang + 0.50);
+          g.add(post);
+        }
+      }
+
+      // Wall-mounted AC outdoor compressor units
+      if (rng() > 0.3) {
+        const ax = (uf % 2 === 0 ? 1 : -1) * (w * 0.36);
+        createACUnit(g, ax, wy - 0.72, overhang + 0.02);
+      }
+    }
+
+    // Rooftop detail (tiled sloped roof eave OR flat Showa parapet + rooftop water tank / antenna)
+    if (sp.roofSlope) {
+      const rEave = new THREE.Mesh(new THREE.BoxGeometry(w + 0.28, 0.18, 1.45), roofMat);
+      place(rEave, 0, sp.h + 0.12, overhang + 0.28, 0.32, 0, 0);
+      g.add(rEave);
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(w + 0.32, 0.16, 0.24), darkMetalMat);
+      ridge.position.set(0, sp.h + 0.38, -0.35);
+      g.add(ridge);
+    } else {
+      const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.42, 0.24), concreteMat);
+      parapet.position.set(0, sp.h + 0.21, overhang - 0.02);
+      g.add(parapet);
+    }
+    if (bIdx % 3 === 1) {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.15, 10), concreteMat);
+      tank.position.set(0.4, sp.h + 0.85, -1.6);
+      g.add(tank);
+    }
+    if (bIdx % 2 === 0) {
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 2.2, 5), darkMetalMat);
+      mast.position.set(-w * 0.25, sp.h + 1.1, -0.8);
+      g.add(mast);
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.025, 0.025), darkMetalMat);
+      cross.position.set(-w * 0.25, sp.h + 1.9, -0.8);
+      g.add(cross);
+    }
+  });
+
+  // Extra street-level drain steam points
+  steamOrigins.push({ x: -1.85, y: 0.12, z: 3.4, tint: 0x9cdfff });
+  steamOrigins.push({ x: 1.92, y: 0.12, z: -11.5, tint: 0xffb38a });
+
+  // Extra warm foreground & far-exit reflection emitters
+  registerEmitter(-2.45, 1.5, 13.4, 0xff9a44, 0.65, 0.55, 1.25);
+
+  // ---------- Overhead Omoide Yokocho Entrance Neon Archways ----------
+  function buildArchway(zPos, text, sub, color, border) {
+    const ag = new THREE.Group();
+    ag.position.set(0, 0, zPos);
+    scene.add(ag);
+    [-2.58, 2.58].forEach((px) => {
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 5.7, 8), darkMetalMat);
+      pillar.position.set(px, 2.85, 0);
+      ag.add(pillar);
+    });
+    // Steel truss top/bottom rails
+    [4.62, 5.66].forEach((by) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.11, 0.18), darkMetalMat);
+      bar.position.set(0, by, 0);
+      ag.add(bar);
+    });
+    for (let x = -2.35; x <= 2.35; x += 0.58) {
+      const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.04, 0.08), rustMetalMat);
+      v.position.set(x, 5.14, 0);
+      ag.add(v);
+    }
+    const tex = makeNeonTex({
+      text, sub, vertical: false, color, border, core: '#fff7ea',
+      bg: '#14080a', serif: true, w: 640, h: 192
+    });
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex, emissiveMap: tex,
+      emissive: new THREE.Color(color),
+      emissiveIntensity: 1.85,
+      roughness: 0.2
+    });
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(4.15, 1.12, 0.24),
+      [darkMetalMat, darkMetalMat, darkMetalMat, darkMetalMat, mat, mat]
+    );
+    board.position.set(0, 5.14, 0);
+    ag.add(board);
+    addHalo(ag, 0, 5.14, 0, color, 5.8, 2.4, 0.28);
+
+    // 4 festive red chochin lanterns hanging beneath arch edges
+    [-1.95, -1.35, 1.35, 1.95].forEach((lx, i) => {
+      createLantern(ag, lx, 4.62, 0, 0.88, i, false);
+    });
+  }
+  buildArchway(14.3, '思い出横丁', 'SHINJUKU WEST · OMOIDE YOKOCHO', '#ff5430', '#ffc44d');
+  buildArchway(-22.8, '新宿西口', 'KEEP OUT OF RAIN · OPEN LATE', '#28d0ff', '#ff47b8');
+
+  // ---------- Overhead Crisscrossing Chochin Lantern Garlands ----------
+  const garlandZs = [9.5, 3.3, -3.5, -10.2, -16.8];
+  const cableMat = new THREE.MeshBasicMaterial({ color: 0x0b0e15 });
+  garlandZs.forEach((gz, gi) => {
+    const yEnd = 4.48 + (gi % 2) * 0.22;
+    const sag = 0.56;
+    const skew = gi % 2 === 0 ? 0.55 : -0.55;
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-2.78, yEnd, gz - skew),
+      new THREE.Vector3(0, yEnd - sag, gz),
+      new THREE.Vector3(2.78, yEnd, gz + skew)
+    );
+    const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.014, 4, false), cableMat);
+    scene.add(wire);
+    const count = 5;
+    for (let i = 0; i < count; i++) {
+      const t = 0.16 + (i / (count - 1)) * 0.68;
+      const pt = curve.getPoint(t);
+      createLantern(scene, pt.x, pt.y, pt.z, 0.84, gi * 2 + i, (gi + i) % 6 === 0);
+    }
+  });
+  registerEmitter(0, 3.9, 9.5, 0xff4920, 1.3, 0.35, 1.05);
+  registerEmitter(0, 4.0, 3.3, 0xff5226, 1.3, 0.35, 1.0);
+
+  // ---------- Glowing Humming Tokyo Vending Machines (自動販売機) ----------
+  const vendSpecs = [
+    { side:  1, z: 14.8, theme: 'red',  glow: 0xffd2d8, emit: 1.55 },
+    { side: -1, z:  4.7, theme: 'cyan', glow: 0x70ebff, emit: 1.55 },
+    { side:  1, z: -5.6, theme: 'gold', glow: 0xffe09c, emit: 1.4  },
+    { side: -1, z:-12.0, theme: 'red',  glow: 0xffc8d0, emit: 0    }
+  ];
+  const vendMats = {};
+  ['red', 'cyan', 'gold'].forEach((th) => {
+    const tex = makeVendingTex(th);
+    vendMats[th] = {
+      front: new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(th === 'cyan' ? 0xc2f6ff : th === 'gold' ? 0xfff0cc : 0xffeef0),
+        emissiveIntensity: 1.55,
+        roughness: 0.18,
+        metalness: 0.15
+      }),
+      body: new THREE.MeshStandardMaterial({
+        color: th === 'red' ? 0x8f151b : th === 'cyan' ? 0x0f5f87 : 0x8f661a,
+        roughness: 0.34,
+        metalness: 0.45
+      })
+    };
+  });
+
+  vendSpecs.forEach((vs) => {
+    const vm = vendMats[vs.theme];
+    const w = 1.12, h = 1.92, d = 0.68;
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      [vm.body, vm.body, vm.body, vm.body, vm.front, vm.body]
+    );
+    const wx = vs.side * 2.48;
+    place(mesh, wx, h * 0.5 + 0.04, vs.z, 0, vs.side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+    scene.add(mesh);
+
+    // Adjacent plastic recycling bin with twin round bottle holes
+    const bin = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, 0.38), concreteMat);
+    place(bin, vs.side * 2.55, 0.43, vs.z + (vs.side > 0 ? -0.84 : 0.84));
+    scene.add(bin);
+
+    addHalo(scene, wx - vs.side * 0.45, 1.18, vs.z, vs.glow, 2.2, 2.5, 0.24);
+    if (vs.emit > 0) {
+      registerEmitter(wx - vs.side * 0.22, 1.15, vs.z, vs.glow, 0.58, 0.78, vs.emit);
+    }
+  });
+
+  // Final emitter slot at distant alley exit
+  registerEmitter(0, 5.1, -22.2, 0x3ec8ff, 1.6, 0.9, 1.7);
+
+  // ---------- Tangled Concrete Utility Poles & Overhead Cables ----------
+  const poleCoords = [
+    [-2.38,  16.1],
+    [ 2.38,   9.7],
+    [-2.38,   2.1],
+    [ 2.38,  -2.9],
+    [-2.38,  -9.6],
+    [ 2.38, -16.7]
+  ];
+  const insulatorMat = new THREE.MeshStandardMaterial({ color: 0xbac6d6, roughness: 0.22, metalness: 0.1 });
+  const safetyMat = new THREE.MeshStandardMaterial({ map: safetyWrapTex, roughness: 0.45 });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x3b404a, roughness: 0.82, metalness: 0.08 });
+  const poleAnchors = [];
+
+  poleCoords.forEach(([px, pz], idx) => {
+    const pg = new THREE.Group();
+    pg.position.set(px, 0, pz);
+    scene.add(pg);
+
+    const h = 11.4 + (idx % 2) * 0.9;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.165, h, 10), poleMat);
+    pole.position.set(0, h * 0.5, 0);
+    pg.add(pole);
+
+    // Yellow/black Tokyo reflective hazard band
+    const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.167, 0.92, 10), safetyMat);
+    wrap.position.set(0, 1.45, 0);
+    pg.add(wrap);
+
+    // Small glowing blue/white street address plaque
+    const plaque = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.34, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x225588, emissive: 0x122a44, emissiveIntensity: 0.4, roughness: 0.3 })
+    );
+    plaque.position.set(px < 0 ? 0.14 : -0.14, 2.35, 0);
+    pg.add(plaque);
+
+    // Metal climbing spikes
+    for (let sy = 3.2; sy < h - 1.8; sy += 0.62) {
+      const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.22, 4), rustMetalMat);
+      place(spike, 0, sy, (Math.round(sy * 2) % 2 === 0 ? 1 : -1) * 0.17, Math.PI / 2, 0, 0);
+      pg.add(spike);
+    }
+
+    // Two upper steel cross-arms + ceramic insulators
+    const inward = px < 0 ? 1 : -1;
+    const anchors = [];
+    [h - 1.15, h - 2.15, h - 3.35].forEach((ay, ai) => {
+      const armLen = ai < 2 ? 1.55 : 0.95;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 0.08, 0.08), rustMetalMat);
+      arm.position.set(inward * 0.22, ay, 0);
+      pg.add(arm);
+      const offsets = ai < 2 ? [-0.62, -0.18, 0.26, 0.68] : [-0.34, 0.34];
+      offsets.forEach((ox) => {
+        const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.045, 0.13, 6), insulatorMat);
+        ins.position.set(inward * 0.22 + ox, ay + 0.09, 0);
+        pg.add(ins);
+        anchors.push(new THREE.Vector3(px + inward * 0.22 + ox, ay + 0.12, pz));
+      });
+    });
+    poleAnchors.push(anchors);
+
+    // Cylindrical gray pole-mounted transformer drum (変圧器)
+    if (idx % 2 === 0 || idx === 3) {
+      const tx = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.86, 12), acBoxMat);
+      tx.position.set(inward * 0.34, h - 2.95, 0.14);
+      pg.add(tx);
+      const txCap = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.08, 12), darkMetalMat);
+      txCap.position.set(inward * 0.34, h - 2.51, 0.14);
+      pg.add(txCap);
+    }
+
+    // Cool mercury-vapor alley streetlamp arm on alternate poles
+    if (idx === 0 || idx === 2 || idx === 4 || idx === 5) {
+      const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.045, 0.045), rustMetalMat);
+      place(lArm, inward * 0.42, 6.45, 0, 0, 0, inward * 0.18);
+      pg.add(lArm);
+      const bulb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.06, 0.14),
+        new THREE.MeshBasicMaterial({ color: 0xdff5ff })
+      );
+      bulb.position.set(inward * 0.78, 6.50, 0);
+      pg.add(bulb);
+      addHalo(pg, inward * 0.78, 6.46, 0, 0x9be2ff, 1.5, 1.2, 0.22);
+    }
+  });
+
+  function addCable(a, b, sag = 0.75, radius = 0.013) {
+    const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+    mid.y -= sag;
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, radius, 4, false), cableMat);
+    scene.add(tube);
+  }
+
+  // Longitudinal & chaotic diagonal overhead wire web between poles
+  for (let i = 0; i < poleAnchors.length - 1; i++) {
+    const A = poleAnchors[i];
+    const B = poleAnchors[i + 1];
+    // Cross-alley diagonal bundles
+    for (let k = 0; k < 5; k++) {
+      const pa = A[(k * 2) % A.length];
+      const pb = B[(k * 2 + 1) % B.length];
+      addCable(pa, pb, 0.55 + rng() * 0.95, 0.011 + rng() * 0.008);
+    }
+    // Same-side longitudinal bundles
+    if (i + 2 < poleAnchors.length) {
+      const C = poleAnchors[i + 2];
+      for (let k = 0; k < 4; k++) {
+        addCable(A[k], C[k], 0.8 + rng() * 0.85, 0.014);
+      }
+    }
+    // Drop wires into adjacent building facades
+    for (let d = 0; d < 3; d++) {
+      const pa = A[6 + (d % 4)];
+      const side = poleCoords[i][0] < 0 ? -1 : 1;
+      const targetSide = d === 0 ? -side : side;
+      const target = new THREE.Vector3(targetSide * 2.86, 5.8 + rng() * 2.6, poleCoords[i][1] + (rng() - 0.5) * 6.5);
+      addCable(pa, target, 0.35 + rng() * 0.45, 0.009);
+    }
+  }
+
+  // ---------- Street-Level Clutter & Storytelling Props ----------
+  // Stacked plastic beer crates (red, blue, yellow)
+  const crateColors = [0xa8201a, 0x1b4f8a, 0xc49518];
+  const crateMats = crateColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.05 }));
+  const crateSpots = [
+    [-2.52, 10.6, 2], [2.52, 10.2, 1], [-2.52, 1.9, 2],
+    [2.52, 2.5, 2], [-2.52, -4.1, 1], [2.52, -9.8, 2], [-2.52, -16.4, 2]
+  ];
+  crateSpots.forEach(([cx, cz, stack], idx) => {
+    for (let s = 0; s < stack; s++) {
+      const cr = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.31, 0.34), crateMats[(idx + s) % 3]);
+      place(cr, cx, 0.20 + s * 0.31, cz, 0, (rng() - 0.5) * 0.35, 0);
+      scene.add(cr);
+    }
+  });
+
+  // Illuminated standing A-frame / andon menu signboards
+  function addAndonSign(x, z, text, sub, color, rotY) {
+    const tex = makeNeonTex({ text, sub, vertical: true, color, core: '#1d0d06', bg: '#ffe3a8', style: 'lightbox', w: 160, h: 320, intensity: 1.2 });
+    const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(color), emissiveIntensity: 1.15, roughness: 0.3 });
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.86, 0.36),
+      [darkWoodMat, darkWoodMat, darkWoodMat, darkWoodMat, mat, mat]
+    );
+    place(box, x, 0.48, z, 0, rotY, 0);
+    scene.add(box);
+    addHalo(scene, x, 0.52, z, color, 1.15, 1.25, 0.16);
+  }
+  addAndonSign(-2.24, 15.2, '営業中', '¥850', '#ff8c3a', 0.25);
+  addAndonSign( 2.24,  8.0, '深夜酒', 'OPEN', '#4ae2ff', -0.28);
+  addAndonSign(-2.22, -2.1, '生ビール', '¥500', '#ffaa38', 0.18);
+  addAndonSign( 2.22, -8.5, 'ラーメン', '営業中', '#ff6430', -0.2);
+
+  // Retro parked Japanese city bicycle (ママチャリ) leaning by left pole
+  function addBicycle(x, z, rotY) {
+    const bg = new THREE.Group();
+    place(bg, x, 0.04, z, 0, rotY, 0.14);
+    const wheelGeo = new THREE.TorusGeometry(0.31, 0.022, 6, 18);
+    [-0.52, 0.52].forEach((wx) => {
+      const wh = new THREE.Mesh(wheelGeo, darkMetalMat);
+      wh.position.set(wx, 0.31, 0);
+      bg.add(wh);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.06, 6), pipeMat);
+      place(hub, wx, 0.31, 0, Math.PI / 2, 0, 0);
+      bg.add(hub);
+    });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x3a5b6e, roughness: 0.32, metalness: 0.65 });
+    const tube1 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.72, 6), frameMat);
+    place(tube1, 0.02, 0.44, 0, 0, 0, 1.18);
+    bg.add(tube1);
+    const seatPost = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.56, 6), frameMat);
+    place(seatPost, -0.18, 0.56, 0, 0, 0, 0.25);
+    bg.add(seatPost);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.14), darkMetalMat);
+    seat.position.set(-0.24, 0.84, 0);
+    bg.add(seat);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.66, 6), pipeMat);
+    place(stem, 0.40, 0.64, 0, 0, 0, 0.24);
+    bg.add(stem);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.52, 6), pipeMat);
+    place(bar, 0.32, 0.94, 0, Math.PI / 2, 0, 0);
+    bg.add(bar);
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.30), rustMetalMat);
+    basket.position.set(0.56, 0.74, 0);
+    bg.add(basket);
+    scene.add(bg);
+  }
+  addBicycle(-2.28, 8.9, Math.PI * 0.52);
+  addBicycle( 2.28, -1.9, -Math.PI * 0.48);
+
+  // Clear Japanese vinyl umbrellas (ビニール傘) leaning beside doorways
+  const umbMat = new THREE.MeshStandardMaterial({
+    color: 0xdff0ff, transparent: true, opacity: 0.36, roughness: 0.12, metalness: 0.1, side: THREE.DoubleSide
+  });
+  function addUmbrella(x, z, tiltX, tiltZ) {
+    const ug = new THREE.Group();
+    place(ug, x, 0.42, z, tiltX, 0.4, tiltZ);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.22, 8, 1, true), umbMat);
+    cone.position.set(0, 0.24, 0);
+    ug.add(cone);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.78, 5), insulatorMat);
+    ug.add(shaft);
+    scene.add(ug);
+  }
+  addUmbrella(2.26, 12.1, 0.32, 0.52);
+  addUmbrella(-2.22, 6.2, -0.25, -0.48);
+
+  // ---------- Elevated JR Train Overpass & Animated Passing Commuter Train ----------
+  const overpassZ = -27.8;
+  const overpass = new THREE.Group();
+  overpass.position.set(0, 0, overpassZ);
+  scene.add(overpass);
+
+  [-4.6, 4.6, -13.5, 13.5].forEach((px) => {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.5, 5.6, 3.4), concreteMat);
+    pier.position.set(px, 2.8, 0);
+    overpass.add(pier);
+  });
+  const girder = new THREE.Mesh(new THREE.BoxGeometry(58, 1.75, 4.2), rustMetalMat);
+  girder.position.set(0, 6.25, 0);
+  overpass.add(girder);
+  // Subtle hazard stripe under girder clearance
+  const clearStripe = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.26, 0.08), safetyMat);
+  clearStripe.position.set(0, 5.52, 2.12);
+  overpass.add(clearStripe);
+  const bridgeRail = new THREE.Mesh(new THREE.BoxGeometry(58, 0.12, 0.12), darkMetalMat);
+  bridgeRail.position.set(0, 7.65, 2.04);
+  overpass.add(bridgeRail);
+
+  // Commuter train sliding across behind mist
+  const trainGroup = new THREE.Group();
+  trainGroup.position.set(-46, 8.2, overpassZ - 0.1);
+  scene.add(trainGroup);
+  const trainTexC = makeCanvas(256, 64);
+  const tg = trainTexC.getContext('2d');
+  tg.fillStyle = '#5e6672';
+  tg.fillRect(0, 0, 256, 64);
+  tg.fillStyle = '#6ec83c'; // Yamanote line green stripe
+  tg.fillRect(0, 42, 256, 9);
+  tg.fillStyle = '#ffefc4';
+  for (let wx = 12; wx < 240; wx += 30) tg.fillRect(wx, 14, 21, 22);
+  const trainTex = finishTex(trainTexC, true);
+  const trainMat = new THREE.MeshStandardMaterial({
+    map: trainTex, emissiveMap: trainTex,
+    emissive: new THREE.Color(0xffe6a6), emissiveIntensity: 0.72,
+    roughness: 0.35, metalness: 0.55
+  });
+  for (let car = 0; car < 5; car++) {
+    const cm = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.1, 2.2), trainMat);
+    cm.position.set(car * 7.55, 0, 0);
+    trainGroup.add(cm);
+  }
+  const headGlow = addHalo(trainGroup, 5 * 7.55 - 3.2, -0.3, 1.3, 0xfff0c2, 4.0, 2.5, 0.35);
+  headGlow.renderOrder = 2;
+
+  // ---------- Distant Shinjuku High-Rise Skyline Silhouettes ----------
+  function makeSkylineWinTex(seed) {
+    const r = mulberry32(seed);
+    const c = makeCanvas(128, 256);
+    const g = c.getContext('2d');
+    g.fillStyle = '#090d17';
+    g.fillRect(0, 0, 128, 256);
+    for (let y = 8; y < 248; y += 8) {
+      const bandOn = r() > 0.42;
+      for (let x = 6; x < 122; x += 7) {
+        if (bandOn && r() > 0.52) {
+          g.fillStyle = r() > 0.35 ? 'rgba(255,228,176,0.68)' : 'rgba(130,210,255,0.62)';
+          g.fillRect(x, y, 4, 4);
+        }
+      }
+    }
+    return finishTex(c, true);
+  }
+  const skyWinMats = [1, 2, 3].map((s) => {
+    const t = makeSkylineWinTex(900 + s * 17);
+    return new THREE.MeshStandardMaterial({
+      map: t, emissiveMap: t, emissive: new THREE.Color(0xffe2ba), emissiveIntensity: 0.52, roughness: 0.65
+    });
+  });
+  const towerSpecs = [
+    [-19, -46, 8.5, 34], [-10.5, -52, 9.2, 44], [-1.5, -58, 10.4, 52],
+    [ 8.2, -48, 8.8, 38], [ 17.5, -45, 9.5, 32], [-6.2, -41, 6.2, 26],
+    [ 4.2, -40, 6.6, 29], [ 12.8, -56, 10.0, 46], [-15.2, -60, 11.0, 48]
+  ];
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2828 });
+  towerSpecs.forEach(([tx, tz, tw, th], i) => {
+    const bld = new THREE.Mesh(new THREE.BoxGeometry(tw, th, tw * 0.8), skyWinMats[i % 3]);
+    bld.position.set(tx, th * 0.5 - 0.5, tz);
+    scene.add(bld);
+    if (th >= 34) {
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), beaconMat);
+      sp.position.set(tx, th + 0.1, tz + tw * 0.35);
+      scene.add(sp);
+      const h = addHalo(scene, tx, th + 0.1, tz + tw * 0.35, 0xff2626, 2.8, 2.8, 0.55);
+      beacons.push({ halo: h, phase: i * 1.4 });
+    }
+  });
+
+  // Two misty giant distant Shinjuku neon billboards behind the overpass
+  [
+    { x: -3.2, y: 15.8, z: -38.5, w: 3.6, h: 10.8, text: '新宿歌舞伎', color: '#ff2e97', border: '#38e6ff' },
+    { x:  3.6, y: 17.5, z: -41.0, w: 3.4, h:  9.8, text: '東京深夜街', color: '#1fd6ff', border: '#ff5238' }
+  ].forEach((bb) => {
+    const t = makeNeonTex({ text: bb.text, vertical: true, color: bb.color, border: bb.border, core: '#ffffff', w: 200, h: 560 });
+    const m = new THREE.MeshBasicMaterial({ map: t, fog: true });
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(bb.w, bb.h), m);
+    p.position.set(bb.x, bb.y, bb.z);
+    scene.add(p);
+    addHalo(scene, bb.x, bb.y, bb.z + 0.5, bb.color, 11.0, 16.0, 0.22);
+  });
+
+  // ---------- GPU-Instanced Animated Falling Rain Streaks ----------
+  const RAIN_COUNT = 1900;
+  const rainBase = new THREE.PlaneGeometry(1, 1);
+  rainBase.translate(0, 0.5, 0);
+  const rainGeo = new THREE.InstancedBufferGeometry();
+  rainGeo.index = rainBase.index;
+  rainGeo.attributes.position = rainBase.attributes.position;
+  rainGeo.attributes.uv = rainBase.attributes.uv;
+
+  const seeds = new Float32Array(RAIN_COUNT * 4);
+  const tints = new Float32Array(RAIN_COUNT * 3);
+  const palette = [
+    new THREE.Color(0xcce4ff),
+    new THREE.Color(0xb8d8f8),
+    new THREE.Color(0xffbfa0),
+    new THREE.Color(0x9cf4ff),
+    new THREE.Color(0xffb2df)
+  ];
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const rx = (rng() - 0.5) * 8.6;
+    const ry = rng();
+    const rz = -28 + rng() * 52;
+    const rw = 0.65 + rng() * 0.85;
+    seeds[i * 4 + 0] = rx;
+    seeds[i * 4 + 1] = ry;
+    seeds[i * 4 + 2] = rz;
+    seeds[i * 4 + 3] = rw;
+
+    // Tint rain streaks subtly based on nearby alley neon palette
+    let c = palette[0];
+    if (Math.abs(rx) < 2.6 && rz > -21 && rz < 16) {
+      const p = rng();
+      if (p < 0.24) c = palette[2];
+      else if (p < 0.44) c = palette[3];
+      else if (p < 0.56) c = palette[4];
+      else c = palette[1];
+    }
+    tints[i * 3 + 0] = c.r;
+    tints[i * 3 + 1] = c.g;
+    tints[i * 3 + 2] = c.b;
+  }
+  rainGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
+  rainGeo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tints, 3));
+  rainGeo.instanceCount = RAIN_COUNT;
+
+  const rainUniforms = {
+    uTime: { value: 0 },
+    uRainStrength: { value: 1.0 }
+  };
+  const rainMat = new THREE.ShaderMaterial({
+    uniforms: rainUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      attribute vec4 aSeed;
+      attribute vec3 aTint;
+      uniform float uTime;
+      uniform float uRainStrength;
+      varying vec2 vUv;
+      varying vec3 vTint;
+      varying float vAlpha;
+      void main() {
+        vUv = uv;
+        float hSpan = 16.5;
+        float speed = (12.0 + 7.5 * aSeed.w) * (0.72 + 0.36 * uRainStrength);
+        float y = mod(aSeed.y * hSpan - uTime * speed, hSpan);
+        float windX = 0.058 * (0.7 + 0.45 * uRainStrength);
+        float windZ = 0.022;
+        vec3 basePos = vec3(
+          aSeed.x + (hSpan - y) * windX,
+          y,
+          aSeed.z + (hSpan - y) * windZ
+        );
+        vec3 fallDir = normalize(vec3(windX, -1.0, windZ));
+        vec3 toCam = normalize(cameraPosition - basePos);
+        vec3 rawSide = cross(fallDir, toCam);
+        vec3 side = length(rawSide) > 0.001 ? normalize(rawSide) : vec3(1.0, 0.0, 0.0);
+        float len = (0.34 + 0.36 * aSeed.w) * (0.7 + 0.38 * uRainStrength);
+        float width = 0.0085 + 0.0045 * aSeed.w;
+        vec3 wp = basePos + side * (position.x * width) - fallDir * (position.y * len);
+
+        float camDist = length(cameraPosition - basePos);
+        float fadeNear = smoothstep(0.55, 2.1, camDist);
+        float fadeFar = exp(-camDist * 0.044);
+        float fadeY = smoothstep(0.0, 0.3, y) * smoothstep(hSpan, hSpan - 2.2, y);
+        vTint = aTint;
+        vAlpha = fadeNear * fadeFar * fadeY * (0.24 + 0.22 * aSeed.w) * clamp(uRainStrength, 0.25, 1.45);
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vTint;
+      varying float vAlpha;
+      void main() {
+        float across = smoothstep(0.0, 0.85, 1.0 - abs(vUv.x * 2.0 - 1.0));
+        float along = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.14, vUv.y);
+        float a = across * along * vAlpha;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(vTint, a);
+      }
+    `
+  });
+  const rainMesh = new THREE.Mesh(rainGeo, rainMat);
+  rainMesh.frustumCulled = false;
+  scene.add(rainMesh);
+
+  // ---------- 3D Concentric Puddle Splash Rings & Droplet Crowns ----------
+  const SPLASH_COUNT = 145;
+  const ringGeo = new THREE.RingGeometry(0.76, 1.0, 18);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.65,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const splashRings = new THREE.InstancedMesh(ringGeo, ringMat, SPLASH_COUNT);
+  splashRings.frustumCulled = false;
+  scene.add(splashRings);
+
+  const splashData = [];
+  const tmpColor = new THREE.Color();
+  const dummy = new THREE.Object3D();
+
+  function pickLocalNeonColor(x, z) {
+    let best = 0;
+    let bestD = 1e9;
+    for (let i = 0; i < emitCount; i++) {
+      const dx = emitPos[i].x - x;
+      const dz = emitPos[i].z - z;
+      const d = dx * dx + dz * dz;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    const c = emitCol[best];
+    return new THREE.Color(0.35 + c.x * 0.65, 0.40 + c.y * 0.60, 0.48 + c.z * 0.52);
+  }
+
+  for (let i = 0; i < SPLASH_COUNT; i++) {
+    const sx = (rng() - 0.5) * 4.5;
+    const sz = -22 + rng() * 43;
+    const col = pickLocalNeonColor(sx, sz);
+    splashData.push({
+      x: sx, z: sz,
+      phase: rng(),
+      speed: 0.9 + rng() * 1.15,
+      maxR: 0.11 + rng() * 0.16,
+      col
+    });
+    splashRings.setColorAt(i, col);
+  }
+  if (splashRings.instanceColor) splashRings.instanceColor.needsUpdate = true;
+
+  // Tiny bouncing splash droplet crowns on puddle impact
+  const DROP_COUNT = 84;
+  const dropGeo = new THREE.OctahedronGeometry(0.012, 0);
+  const dropMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const splashDrops = new THREE.InstancedMesh(dropGeo, dropMat, DROP_COUNT);
+  splashDrops.frustumCulled = false;
+  scene.add(splashDrops);
+  const dropData = [];
+  for (let i = 0; i < DROP_COUNT; i++) {
+    const base = splashData[i % SPLASH_COUNT];
+    const ang = rng() * Math.PI * 2;
+    dropData.push({
+      sIdx: i % SPLASH_COUNT,
+      vx: Math.cos(ang) * (0.04 + rng() * 0.08),
+      vz: Math.sin(ang) * (0.04 + rng() * 0.08),
+      vh: 0.06 + rng() * 0.11,
+      col: base.col
+    });
+    splashDrops.setColorAt(i, base.col);
+  }
+  if (splashDrops.instanceColor) splashDrops.instanceColor.needsUpdate = true;
+
+  // ---------- Rising Warm Ramen Stall & Drain Steam Wisps ----------
+  steamOrigins.forEach((orig) => {
+    for (let i = 0; i < 6; i++) {
+      const sm = new THREE.SpriteMaterial({
+        map: steamTex,
+        color: new THREE.Color(orig.tint),
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      });
+      const sp = new THREE.Sprite(sm);
+      scene.add(sp);
+      steamSprites.push({
+        sp, orig,
+        phase: rng(),
+        speed: 0.16 + rng() * 0.12,
+        driftX: (rng() - 0.5) * 0.35,
+        driftZ: (rng() - 0.5) * 0.45,
+        baseScale: 0.65 + rng() * 0.55
+      });
+    }
+  });
+
+  // ---------- Pure Web Audio Procedural Rain & Tokyo Alley Hum ----------
+  class RainAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.enabled = false;
+      this.dripTimer = null;
+      this.level = 1.0;
+    }
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      this.ctx = ctx;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      this.master = master;
+
+      // Stereo pink/white noise rain hiss buffer (3 seconds)
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          d[i] = (b0 + b1 + b2 + w * 0.19) * 0.52;
+        }
+      }
+
+      const hissSrc = ctx.createBufferSource();
+      hissSrc.buffer = buf;
+      hissSrc.loop = true;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.value = 2100;
+      hp.Q.value = 0.55;
+      const hissGain = ctx.createGain();
+      hissGain.gain.value = 0.28;
+      hissSrc.connect(hp).connect(hissGain).connect(master);
+      hissSrc.start();
+
+      // Subtle slow wind gust modulating rain filter frequency
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.11;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 460;
+      lfo.connect(lfoGain).connect(hp.frequency);
+      lfo.start();
+
+      // Low urban rain-on-roofs & distant Shinjuku rumble
+      const rumSrc = ctx.createBufferSource();
+      rumSrc.buffer = buf;
+      rumSrc.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 220;
+      const rumGain = ctx.createGain();
+      rumGain.gain.value = 0.42;
+      rumSrc.connect(lp).connect(rumGain).connect(master);
+      rumSrc.start();
+
+      // Faint East-Japan 100 Hz neon ballast / vending compressor hum
+      const hum = ctx.createOscillator();
+      hum.type = 'triangle';
+      hum.frequency.value = 100;
+      const humLp = ctx.createBiquadFilter();
+      humLp.type = 'lowpass';
+      humLp.frequency.value = 240;
+      const humGain = ctx.createGain();
+      humGain.gain.value = 0.014;
+      hum.connect(humLp).connect(humGain).connect(master);
+      hum.start();
+
+      // Occasional crisp metallic awning / puddle droplet patter ticks
+      const scheduleDrip = () => {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        const pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+        const f0 = 900 + Math.random() * 2400;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.48, now + 0.042);
+        const amp = (0.008 + Math.random() * 0.018) * this.level;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp, now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+        if (pan) {
+          pan.pan.value = Math.random() * 1.6 - 0.8;
+          osc.connect(g).connect(pan).connect(this.master);
+        } else {
+          osc.connect(g).connect(this.master);
+        }
+        osc.start(now);
+        osc.stop(now + 0.055);
+        const delay = (75 + Math.random() * 220) / Math.max(0.45, this.level);
+        this.dripTimer = window.setTimeout(scheduleDrip, delay);
+      };
+      this.scheduleDrip = scheduleDrip;
+    }
+    setLevel(lvl) {
+      this.level = lvl;
+      if (this.enabled && this.ctx && this.master) {
+        this.master.gain.setTargetAtTime(0.52 * lvl, this.ctx.currentTime, 0.25);
+      }
+    }
+    toggle() {
+      this.init();
+      if (!this.ctx) return false;
+      this.enabled = !this.enabled;
+      if (this.enabled) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.master.gain.setTargetAtTime(0.52 * this.level, this.ctx.currentTime, 0.3);
+        if (this.scheduleDrip) this.scheduleDrip();
+      } else {
+        this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.25);
+        if (this.dripTimer) { clearTimeout(this.dripTimer); this.dripTimer = null; }
+      }
+      return this.enabled;
+    }
+  }
+  const rainAudio = new RainAudioEngine();
+
+  // ---------- Cinematic Walking-Tour Auto-Camera & Street Presets ----------
+  // Stays strictly inside clear center corridor (|x| <= 0.85, y <= 3.1) so camera never clips lanterns or signs
+  const tourPosCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 0.28, 1.84,  18.4), // iconic opening hero framing arch & full neon canyon
+    new THREE.Vector3(-0.34, 1.68,  11.8), // gliding past steaming ラーメン stall
+    new THREE.Vector3( 0.42, 1.66,   5.4), // between 喫茶 & 深夜
+    new THREE.Vector3(-0.28, 1.62,  -1.6), // towering 居酒屋 & magenta 音楽
+    new THREE.Vector3( 0.22, 1.54,  -9.6), // deep alley toward overpass & passing train
+    new THREE.Vector3( 0.56, 1.05, -14.2), // graceful turnaround pan facing warm storefronts
+    new THREE.Vector3(-0.08, 0.62, -13.4), // dramatic low-angle puddle skim looking back up alley
+    new THREE.Vector3(-0.38, 1.24,  -1.8), // gliding back low over glowing neon reflections
+    new THREE.Vector3( 0.42, 2.38,   9.6), // gently rising beneath lantern garlands
+    new THREE.Vector3(-0.48, 2.02,  16.8)  // smooth arc back outside entrance arch
+  ], true, 'catmullrom', 0.45);
+
+  const tourLookCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 0.00, 2.75,  -8.0),
+    new THREE.Vector3(-0.95, 2.40,   2.2),
+    new THREE.Vector3( 0.25, 3.05,  -7.5),
+    new THREE.Vector3(-0.20, 3.10, -14.5),
+    new THREE.Vector3( 0.00, 3.20, -28.0),
+    new THREE.Vector3(-2.60, 2.30, -12.0),
+    new THREE.Vector3( 0.00, 2.85,   8.0),
+    new THREE.Vector3( 0.20, 3.20,  16.0),
+    new THREE.Vector3( 0.60, 2.55,  19.0),
+    new THREE.Vector3( 1.90, 2.45,  12.0)
+  ], true, 'catmullrom', 0.45);
+
+  const PRESETS = {
+    hero:    { pos: [ 0.28, 1.84,  18.4], target: [ 0.00, 2.75,  -8.0] },
+    puddle:  { pos: [-0.24, 0.42,  13.8], target: [ 0.05, 2.55, -14.0] },
+    ramen:   { pos: [ 1.15, 1.52,  15.6], target: [-2.65, 2.15,  12.6] },
+    vending: { pos: [-0.95, 1.38,  17.4], target: [ 2.42, 1.35,  14.1] },
+    canyon:  { pos: [ 0.00, 5.20,  22.6], target: [ 0.00, 3.85, -18.0] },
+    orbit:   { pos: [ 0.65, 2.85,  19.5], target: [ 0.00, 2.60,   2.0] }
+  };
+
+  let mode = 'tour';
+  let tourProgress = 0;
+  const TOUR_DURATION = 68; // seconds per full cinematic loop
+  let transition = null;
+  const tourPosTmp = new THREE.Vector3();
+  const tourLookTmp = new THREE.Vector3();
+  const smoothPos = camera.position.clone();
+  const smoothLook = controls.target.clone();
+
+  const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+  function setActiveButton(name) {
+    presetButtons.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+  }
+
+  function activatePreset(name) {
+    setActiveButton(name);
+    if (name === 'tour') {
+      mode = 'tour';
+      transition = null;
+      smoothPos.copy(camera.position);
+      smoothLook.copy(controls.target);
+      return;
+    }
+    mode = name;
+    const p = PRESETS[name] || PRESETS.hero;
+    transition = {
+      t: 0,
+      dur: 1.35,
+      fromPos: camera.position.clone(),
+      fromTarget: controls.target.clone(),
+      toPos: new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]),
+      toTarget: new THREE.Vector3(p.target[0], p.target[1], p.target[2])
+    };
+  }
+
+  // Disengage Auto-Tour smoothly the instant user interacts via mouse/touch/wheel
+  controls.addEventListener('start', () => {
+    if (mode === 'tour' || transition) {
+      mode = 'orbit';
+      transition = null;
+      setActiveButton('orbit');
+    }
+  });
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => activatePreset(btn.dataset.preset));
+  });
+
+  // Rain intensity cycler (Drizzle / Heavy / Storm)
+  const rainModes = [
+    { label: 'Rain: Drizzle', strength: 0.45, audio: 0.55 },
+    { label: 'Rain: Heavy',   strength: 1.00, audio: 1.00 },
+    { label: 'Rain: Storm',   strength: 1.42, audio: 1.38 }
+  ];
+  let rainIdx = 1;
+  let targetRain = 1.0;
+  let currentRain = 1.0;
+  const rainBtn = document.getElementById('rain-toggle');
+  rainBtn.addEventListener('click', () => {
+    rainIdx = (rainIdx + 1) % rainModes.length;
+    const rm = rainModes[rainIdx];
+    rainBtn.textContent = rm.label;
+    targetRain = rm.strength;
+    rainAudio.setLevel(rm.audio);
+  });
+
+  const audioBtn = document.getElementById('audio-toggle');
+  function toggleAudioUI() {
+    const on = rainAudio.toggle();
+    audioBtn.textContent = on ? 'Audio: On' : 'Audio: Off';
+    audioBtn.classList.toggle('audio-on', on);
+  }
+  audioBtn.addEventListener('click', toggleAudioUI);
+
+  function toggleHud() {
+    document.body.classList.toggle('hud-hidden');
+  }
+  document.getElementById('hud-toggle').addEventListener('click', toggleHud);
+  document.getElementById('hud-restore').addEventListener('click', toggleHud);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      activatePreset(mode === 'tour' ? 'orbit' : 'tour');
+    } else if (e.key === '1') activatePreset('hero');
+    else if (e.key === '2') activatePreset('puddle');
+    else if (e.key === '3') activatePreset('ramen');
+    else if (e.key === '4') activatePreset('vending');
+    else if (e.key === '5') activatePreset('canyon');
+    else if (e.key === '6') activatePreset('orbit');
+    else if (e.key === 'm' || e.key === 'M') toggleAudioUI();
+    else if (e.key === 'h' || e.key === 'H') toggleHud();
+  });
+
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = getDpr();
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h);
+    if (composer) {
+      composer.setPixelRatio(dpr);
+      composer.setSize(w, h);
+    }
+  });
+
+  // ---------- Main Animation Loop ----------
+  let lastNow = performance.now();
+  let elapsed = 0;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.max(0, Math.min((now - lastNow) * 0.001, 0.05));
+    lastNow = now;
+    elapsed += dt;
+
+    // Smooth rain strength transitions
+    currentRain += (targetRain - currentRain) * Math.min(1, dt * 3.0);
+    skyUniforms.uTime.value = elapsed;
+    roadUniforms.uTime.value = elapsed;
+    roadUniforms.uRainStrength.value = currentRain;
+    rainUniforms.uTime.value = elapsed;
+    rainUniforms.uRainStrength.value = currentRain;
+
+    // Sway red chochin paper lanterns in gentle rainy breeze
+    const windGust = 0.72 + 0.35 * Math.sin(elapsed * 0.48) * currentRain;
+    for (let i = 0; i < swayingLanterns.length; i++) {
+      const l = swayingLanterns[i];
+      l.pivot.rotation.z = Math.sin(elapsed * l.speed + l.phase) * l.amp * windGust;
+      l.pivot.rotation.x = Math.cos(elapsed * (l.speed * 0.78) + l.phase * 1.3) * l.amp * 0.58 * windGust;
+    }
+
+    // Sway cloth noren storefront curtains
+    for (let i = 0; i < swayingNoren.length; i++) {
+      const n = swayingNoren[i];
+      n.mesh.rotation.x = 0.03 + Math.sin(elapsed * n.speed + n.phase) * 0.065 * windGust;
+    }
+
+    // Subtle organic neon electrical stutter flicker (syncs with puddle reflection!)
+    for (let i = 0; i < flickerSigns.length; i++) {
+      const f = flickerSigns[i];
+      const cyc = (elapsed * 0.24 + f.seed) % 1.0;
+      let mult = 1.0;
+      if (cyc > 0.91 && cyc < 0.96) {
+        const s = Math.sin(elapsed * 58.0 + f.seed) * Math.sin(elapsed * 93.0);
+        mult = s > 0.25 ? 0.32 : 0.92;
+      } else {
+        mult = 0.96 + 0.04 * Math.sin(elapsed * 14.0 + f.seed);
+      }
+      f.mat.emissiveIntensity = f.baseEmissive * mult;
+      f.halo.material.opacity = f.baseHalo * mult;
+      if (f.emitIdx >= 0) {
+        emitSize[f.emitIdx].z = f.baseEmit * mult;
+      }
+    }
+
+    // Spin AC outdoor compressor fans
+    for (let i = 0; i < acFans.length; i++) {
+      acFans[i].rotation.z -= dt * (5.2 + (i % 3) * 1.4);
+    }
+
+    // Blink distant Shinjuku skyscraper aviation beacons
+    for (let i = 0; i < beacons.length; i++) {
+      const b = beacons[i];
+      const pulse = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 2.1 + b.phase), 4.0);
+      b.halo.material.opacity = 0.14 + 0.55 * pulse;
+    }
+
+    // Passing elevated commuter train every 16 seconds
+    const trainCycle = (elapsed + 5.0) % 16.0;
+    if (trainCycle < 6.8) {
+      trainGroup.visible = true;
+      trainGroup.position.x = -56 + (trainCycle / 6.8) * 102;
+    } else {
+      trainGroup.visible = false;
+    }
+
+    // Update 3D concentric puddle splash rings & tiny bouncing droplet crowns
+    const rFactor = Math.min(1.35, Math.max(0.32, currentRain));
+    for (let i = 0; i < SPLASH_COUNT; i++) {
+      const s = splashData[i];
+      s.phase = (s.phase + dt * s.speed * (0.75 + 0.32 * currentRain)) % 1.0;
+      const p = s.phase;
+      const rad = 0.014 + Math.pow(p, 0.72) * s.maxR;
+      dummy.position.set(s.x, 0.011, s.z);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(rad, rad, 1);
+      dummy.updateMatrix();
+      splashRings.setMatrixAt(i, dummy.matrix);
+
+      const fade = (1.0 - p) * (1.0 - p) * Math.min(1.0, p * 12.0) * 0.58 * rFactor;
+      tmpColor.setRGB(s.col.r * fade, s.col.g * fade, s.col.b * fade);
+      splashRings.setColorAt(i, tmpColor);
+    }
+    splashRings.instanceMatrix.needsUpdate = true;
+    if (splashRings.instanceColor) splashRings.instanceColor.needsUpdate = true;
+
+    for (let i = 0; i < DROP_COUNT; i++) {
+      const d = dropData[i];
+      const s = splashData[d.sIdx];
+      const p = s.phase * 2.4;
+      if (p < 1.0) {
+        const y = 0.015 + 4.0 * d.vh * p * (1.0 - p);
+        dummy.position.set(s.x + d.vx * p, y, s.z + d.vz * p);
+        dummy.rotation.set(0, 0, 0);
+        const sc = (1.0 - p) * 0.95;
+        dummy.scale.set(sc, sc * 1.45, sc);
+        dummy.updateMatrix();
+        splashDrops.setMatrixAt(i, dummy.matrix);
+        const a = (1.0 - p) * 0.72 * rFactor;
+        tmpColor.setRGB(d.col.r * a, d.col.g * a, d.col.b * a);
+        splashDrops.setColorAt(i, tmpColor);
+      } else {
+        dummy.position.set(0, -10, 0);
+        dummy.scale.set(0.001, 0.001, 0.001);
+        dummy.updateMatrix();
+        splashDrops.setMatrixAt(i, dummy.matrix);
+        tmpColor.setRGB(0, 0, 0);
+        splashDrops.setColorAt(i, tmpColor);
+      }
+    }
+    splashDrops.instanceMatrix.needsUpdate = true;
+    if (splashDrops.instanceColor) splashDrops.instanceColor.needsUpdate = true;
+
+    // Update rising steam wisps
+    for (let i = 0; i < steamSprites.length; i++) {
+      const st = steamSprites[i];
+      st.phase = (st.phase + dt * st.speed) % 1.0;
+      const p = st.phase;
+      st.sp.position.set(
+        st.orig.x + st.driftX * p + Math.sin(elapsed * 0.9 + i) * 0.14 * p,
+        st.orig.y + p * 1.75,
+        st.orig.z + st.driftZ * p
+      );
+      const sc = st.baseScale * (0.65 + p * 1.25);
+      st.sp.scale.set(sc, sc, 1);
+      st.sp.material.opacity = Math.sin(p * Math.PI) * 0.22;
+    }
+
+    // Update camera (Auto Walking Tour / Smooth Preset Transition / Free Orbit)
+    if (mode === 'tour') {
+      tourProgress = ((tourProgress + dt / TOUR_DURATION) % 1.0 + 1.0) % 1.0;
+      tourPosCurve.getPointAt(tourProgress, tourPosTmp);
+      tourLookCurve.getPointAt(tourProgress, tourLookTmp);
+      // Gentle Steadicam walking cadence at eye-level
+      const bob = Math.sin(elapsed * 3.1) * 0.022;
+      const sway = Math.sin(elapsed * 1.55) * 0.018;
+      tourPosTmp.y += bob;
+      tourPosTmp.x += sway;
+      const k = 1 - Math.exp(-dt * 2.6);
+      smoothPos.lerp(tourPosTmp, k);
+      smoothLook.lerp(tourLookTmp, k);
+      camera.position.copy(smoothPos);
+      controls.target.copy(smoothLook);
+      camera.lookAt(smoothLook);
+    } else if (transition) {
+      transition.t = Math.min(1, transition.t + dt / transition.dur);
+      const e = 1 - Math.pow(1 - transition.t, 3);
+      camera.position.lerpVectors(transition.fromPos, transition.toPos, e);
+      controls.target.lerpVectors(transition.fromTarget, transition.toTarget, e);
+      controls.update();
+      if (transition.t >= 1) transition = null;
+    } else {
+      controls.update();
+    }
+
+    // Render with selective HDR bloom (safe fallback to direct render)
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>

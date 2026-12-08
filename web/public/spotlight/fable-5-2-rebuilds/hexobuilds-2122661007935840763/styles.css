@@ -1,0 +1,410 @@
+:root {
+  --ink-warm: #f7ead7;
+  --ink-muted: rgba(247, 234, 215, 0.72);
+  --ink-soft: rgba(247, 234, 215, 0.48);
+  --amber-glow: #f5b461;
+  --amber-bright: #ffd699;
+  --glass-bg: rgba(25, 17, 14, 0.62);
+  --glass-border: rgba(255, 221, 175, 0.16);
+  --glass-hover: rgba(255, 214, 153, 0.14);
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #160f0d;
+  color: var(--ink-warm);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at 40% 45%, #261812 0%, #140d0b 100%);
+}
+
+#scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+
+#scene-canvas.interactive-hover {
+  cursor: pointer;
+}
+
+/* Editorial Title Whisper (calm top-right negative space) */
+.corner-title {
+  position: fixed;
+  top: 20px;
+  right: 28px;
+  text-align: right;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  text-shadow: 0 2px 16px rgba(15, 9, 7, 0.72);
+}
+
+.corner-title .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--amber-bright);
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+
+.corner-title h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(19px, 2.1vw, 26px);
+  letter-spacing: 0.02em;
+  color: var(--ink-warm);
+  opacity: 0.9;
+}
+
+/* Hover Tooltip for Diegetic Objects */
+.scene-tooltip {
+  position: fixed;
+  z-index: 15;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(24, 15, 12, 0.82);
+  border: 1px solid rgba(255, 221, 175, 0.22);
+  color: var(--ink-warm);
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  transform: translate(-50%, -125%) scale(0.96);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.scene-tooltip.visible {
+  opacity: 1;
+  transform: translate(-50%, -140%) scale(1);
+}
+
+/* Literary Quote Whisper when turning pages */
+.reading-whisper {
+  position: fixed;
+  top: 84px;
+  right: 28px;
+  max-width: min(350px, 40vw);
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: rgba(26, 17, 13, 0.74);
+  border: 1px solid rgba(255, 217, 166, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(10, 6, 4, 0.45);
+  pointer-events: none;
+  z-index: 14;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.reading-whisper.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.whisper-quote {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #fcefd9;
+  margin-bottom: 8px;
+}
+
+.whisper-author {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber-glow);
+  opacity: 0.88;
+}
+
+/* Floating Bottom Control Dock */
+.control-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 12px 34px rgba(8, 5, 4, 0.52),
+    inset 0 1px 0 rgba(255, 232, 198, 0.1);
+  transition: opacity 0.55s ease, transform 0.55s ease, background 0.3s ease;
+  max-width: calc(100vw - 28px);
+}
+
+.control-dock:hover {
+  background: rgba(28, 19, 15, 0.78);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-label {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--amber-bright);
+  min-width: 96px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Custom warm range slider */
+#evening-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffbe6b 0%, #e88952 40%, #6f6ea8 78%, #2a3357 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+#evening-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff3dd;
+  border: 2px solid #d4833e;
+  box-shadow: 0 0 10px rgba(255, 190, 107, 0.7);
+  transition: transform 0.18s ease;
+}
+
+#evening-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+}
+
+#evening-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff3dd;
+  border: 2px solid #d4833e;
+  box-shadow: 0 0 10px rgba(255, 190, 107, 0.7);
+  cursor: pointer;
+}
+
+.preset-dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.preset-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.preset-btn:hover {
+  color: var(--ink-warm);
+  background: var(--glass-hover);
+}
+
+.preset-btn.active {
+  color: #1a0f0a;
+  background: var(--amber-glow);
+  font-weight: 600;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 224, 182, 0.16);
+}
+
+.toggle-group {
+  gap: 6px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  color: var(--ink-warm);
+  background: var(--glass-hover);
+}
+
+.icon-btn.active {
+  color: #ffe8c2;
+  background: rgba(245, 180, 97, 0.2);
+  border-color: rgba(255, 206, 138, 0.34);
+  box-shadow: 0 0 14px rgba(245, 180, 97, 0.16);
+}
+
+.subtle-btn {
+  padding: 6px 8px;
+  opacity: 0.72;
+}
+
+.subtle-btn:hover {
+  opacity: 1;
+}
+
+/* Idle softening so the artwork breathes */
+.stage.ui-idle .control-dock {
+  opacity: 0.34;
+}
+
+.stage.ui-idle .corner-title {
+  opacity: 0.42;
+}
+
+.stage.ui-idle .control-dock:hover {
+  opacity: 1;
+}
+
+/* Zen mode */
+.stage.zen-mode .control-dock,
+.stage.zen-mode .corner-title {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(16px);
+}
+
+.stage.zen-mode .corner-title {
+  transform: translateY(-10px);
+}
+
+.zen-restore {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 25;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 182, 0.22);
+  background: rgba(25, 17, 14, 0.52);
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, background 0.25s ease, color 0.25s ease;
+  backdrop-filter: blur(8px);
+}
+
+.zen-restore svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stage.zen-mode .zen-restore {
+  opacity: 0.48;
+  pointer-events: auto;
+}
+
+.stage.zen-mode .zen-restore:hover {
+  opacity: 1;
+  color: var(--amber-bright);
+  background: rgba(35, 23, 18, 0.78);
+}
+
+/* Compact responsive dock for smaller viewports */
+@media (max-width: 900px) {
+  .preset-dots {
+    display: none;
+  }
+  .group-label {
+    min-width: auto;
+    font-size: 12px;
+  }
+  .icon-btn span {
+    display: none;
+  }
+  .icon-btn {
+    padding: 7px;
+  }
+  #evening-slider {
+    width: 88px;
+  }
+  .control-dock {
+    gap: 10px;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .corner-title {
+    top: 16px;
+    left: 16px;
+  }
+  .reading-whisper {
+    top: 70px;
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
