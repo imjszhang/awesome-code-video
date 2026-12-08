@@ -76,8 +76,8 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
   assert.equal(html.includes('linda-mhmd/freelancer-templates'),false);
  }
  assert.match(home,/<b>313<\/b><span>curated resources<\/span>/);
- assert.match(home,/<b>142<\/b><span>films &amp; scenes<\/span>/);
- assert.match(home,/<b>79<\/b><span>shots &amp; presets<\/span>/);
+ assert.match(home,/<b>104<\/b><span>films &amp; scenes<\/span>/);
+ assert.match(home,/<b>117<\/b><span>shots &amp; presets<\/span>/);
  assert.match(home,/<b>46<\/b><span>visual styles<\/span>/);
  assert.match(home,/<b>54<\/b><span>source projects<\/span>/);
  assert.equal(projects.length,54);
@@ -107,15 +107,15 @@ test('library filters split films from scenes and read stored completeness field
  assert.equal(projects.length,54);
  assert.equal(coreCount,267);
  assert.equal(kindCount('film'),37);
- assert.equal(kindCount('scene'),105);
- assert.equal(kindCount('film','scene'),142);
+ assert.equal(kindCount('scene'),67);
+ assert.equal(kindCount('film','scene'),104);
  const grouped=kindGroups.flatMap(group=>group.kinds.map(kind=>kind.id));
  assert.deepEqual(new Set(grouped),new Set(Object.keys(kindNames)));
  assert.equal(new Set(grouped).size,grouped.length);
  assert.deepEqual(kindGroups.find(group=>group.id==='core')!.kinds.map(kind=>kind.id),['film','scene','shot','preset','style']);
  assert.deepEqual(kindGroups.find(group=>group.id==='reference')!.kinds.map(kind=>kind.id),['workflow','generative_prompt','framework','tool','collection']);
  assert.equal(filterResources({kind:'film'}).length,37);
- assert.equal(filterResources({kind:'scene'}).length,105);
+ assert.equal(filterResources({kind:'scene'}).length,67);
  assert.ok(filterResources({kind:'film'}).every(resource=>resource.kind==='film'));
  assert.ok(filterResources({kind:'scene'}).every(resource=>resource.kind==='scene'));
  for(const item of completenessFilters){
@@ -134,9 +134,9 @@ test('library filters split films from scenes and read stored completeness field
  const library=renderToString(React.createElement(App,{path:'/library/'}));
  assert.ok(library.indexOf('kind-group-core')<library.indexOf('kind-group-reference'));
  assert.match(library,/Films<span>37<\/span>/);
- assert.match(library,/Scenes<span>105<\/span>/);
+ assert.match(library,/Scenes<span>67<\/span>/);
  assert.match(library,/Map animation presets<span>6<\/span>/);
- assert.match(library,/Shot recipes<span>73<\/span>/);
+ assert.match(library,/Shot recipes<span>111<\/span>/);
  assert.match(library,/Visual styles<span>46<\/span>/);
  assert.match(library,/Optional stack and genre tags\. Some resources have none\. Filtering does not change the catalog\./);
  assert.match(library,/Stack and genre tags are optional, and some resources have none\. Filtering does not change the catalog itself\./);
@@ -155,12 +155,12 @@ test('library filters split films from scenes and read stored completeness field
  const home=renderToString(React.createElement(App,{path:'/'})).replace(/<!--[\s\S]*?-->/g,'');
  const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
  assert.match(signal,/<b>313<\/b><span>curated resources<\/span>/);
- assert.match(signal,/<b>142<\/b><span>films &amp; scenes<\/span>/);
+ assert.match(signal,/<b>104<\/b><span>films &amp; scenes<\/span>/);
  assert.match(signal,/<b>54<\/b><span>source projects<\/span>/);
  assert.doesNotMatch(signal,/<b>296<\/b>/);
  assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
  assert.match(home,/href="\/library\/\?kind=film">37 /);
- assert.match(home,/href="\/library\/\?kind=scene">105 /);
+ assert.match(home,/href="\/library\/\?kind=scene">67 /);
 });
 test('library tag filters list used public stack and genre values only',()=>{
  assert.deepEqual([...tagFilterAllowlist.stack],[...RESOURCE_TAG_VALUES.stack]);
@@ -168,22 +168,22 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.deepEqual(tagFilterVocabulary.groups.map(group=>group.id),['stack','genre']);
  const tagged=resources.filter(resource=>resource.tags);
  const untagged=resources.filter(resource=>!resource.tags);
- assert.equal(tagged.length,231);
- assert.equal(untagged.length,82);
- assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,219);
- assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,22);
- assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,10);
+ assert.equal(tagged.length,313);
+ assert.equal(untagged.length,0);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,228);
+ assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,313);
+ assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,228);
  const open=filterResources();
  assert.equal(open.length,313);
- assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags));
+ assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags?.stack?.length));
  assert.deepEqual(tagFilterVocabulary.groups[0].options.map(option=>[option.value,option.count]),[
-  ['remotion',155],['hyperframes',51],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',2],['html',5],['python',3],['manim',1],
+  ['remotion',156],['hyperframes',41],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',3],['html',23],['python',4],['manim',1],
  ]);
  assert.deepEqual(tagFilterVocabulary.groups[1].options.map(option=>[option.value,option.count]),[
-  ['short-film',1],['game',2],['interactive',1],['explainer',17],['motion-graphics',3],
+  ['short-film',49],['game',10],['interactive',12],['explainer',62],['music-video',10],['motion-graphics',154],['simulation',25],['product-demo',77],['data-story',32],['maps-travel',10],['typography',59],
  ]);
  const offered=new Set(tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>option.value)));
- for(const rejected of ['source','method','fable-5-2','blender','unreal','unity','music-video','simulation'])assert.equal(offered.has(rejected),false,rejected);
+ for(const rejected of ['source','method','fable-5-2','blender','unreal','unity'])assert.equal(offered.has(rejected),false,rejected);
  const stackOr=filterResources({stack:'html,threejs'});
  const stackUnion=new Set([...filterResources({stack:'html'}),...filterResources({stack:'threejs'})].map(resource=>resource.id));
  assert.deepEqual(stackOr.map(resource=>resource.id).sort(),[...stackUnion].sort());
@@ -201,8 +201,8 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.equal(both.some(resource=>resource.id==='butterfly-life'),false);
  assert.equal(both.some(resource=>resource.id==='gvp-character-intro-mogra'),false);
  const htmlExplainers=filterResources({stack:'html,threejs',genre:'explainer'});
- assert.deepEqual(htmlExplainers.map(resource=>resource.id),['edulab']);
- assert.deepEqual(filterResources({kind:'film',genre:'game'}).map(resource=>resource.id),['claude-quest']);
+ assert.deepEqual(htmlExplainers.map(resource=>resource.id),['anatomy-ripple-tank','kinetic-tech','huashu-art-motion','edulab']);
+ assert.deepEqual(filterResources({kind:'film',genre:'game'}).map(resource=>resource.id),['claude-quest','od-8-bit-orbit-video-template']);
  const filmsWithVideo=filterResources({kind:'film',genre:'game',video:'1'});
  assert.deepEqual(filmsWithVideo.map(resource=>resource.id),filterResources({kind:'film',genre:'game'}).filter(resource=>matchesCompleteness(resource,'video')).map(resource=>resource.id));
  const remotionFilms=filterResources({kind:'film',stack:'remotion',video:'1'});
@@ -210,7 +210,7 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.ok(remotionFilms.every(resource=>resource.kind==='film'&&resource.tags?.stack?.includes('remotion')&&matchesCompleteness(resource,'video')));
  assert.deepEqual(filterResources({stack:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
  assert.deepEqual(filterResources({stack:'source,method',genre:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
- assert.deepEqual(filterResources({stack:'blender,unreal,unity',genre:'music-video,simulation'}).length,313);
+ assert.deepEqual(filterResources({stack:'blender,unreal,unity'}).length,313);
  assert.deepEqual(filterResources({stack:'remotion,fable-5-2'}).map(resource=>resource.id),filterResources({stack:'remotion'}).map(resource=>resource.id));
  assert.equal(filterResources({package:'1',stack:'remotion'}).length,filterResources({stack:'remotion'}).length);
  const library=renderToString(React.createElement(App,{path:'/library/'}));

@@ -286,12 +286,12 @@ test('spotlight and homepage keep the film list and the curated counts', () => {
   const home = renderToString(React.createElement(App, {path: '/'}));
   const signal = home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
   assert.match(signal, /<b>313<\/b><span>curated resources<\/span>/);
-  assert.match(signal, /<b>142<\/b><span>films &amp; scenes<\/span>/);
-  assert.match(signal, /<b>79<\/b><span>shots &amp; presets<\/span>/);
+  assert.match(signal, /<b>104<\/b><span>films &amp; scenes<\/span>/);
+  assert.match(signal, /<b>117<\/b><span>shots &amp; presets<\/span>/);
   assert.match(signal, /<b>46<\/b><span>visual styles<\/span>/);
   assert.match(signal, /<b>54<\/b><span>source projects<\/span>/);
-  assert.equal(kindCount('film', 'scene'), 142);
-  assert.equal(kindCount('shot', 'preset'), 79);
+  assert.equal(kindCount('film', 'scene'), 104);
+  assert.equal(kindCount('shot', 'preset'), 117);
   assert.equal(kindCount('style'), 46);
   const spotlightStart = home.indexOf('class="fable-spotlight"');
   const spotlightEnd = home.indexOf('id="featured"');
