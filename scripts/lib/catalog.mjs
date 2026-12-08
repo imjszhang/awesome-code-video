@@ -7,7 +7,7 @@ export const CANDIDATE_STATUSES = Object.freeze(['pending', 'researching', 'acce
 /** Controlled tags on data/resources.json only. No source, method, or spotlight ids. */
 export const RESOURCE_TAG_VALUES = Object.freeze({
   stack: Object.freeze(['remotion', 'hyperframes', 'motion-canvas', 'revideo', 'theatre-js', 'blender', 'unreal', 'unity', 'threejs', 'html', 'python', 'manim']),
-  genre: Object.freeze(['short-film', 'game', 'interactive', 'explainer', 'music-video', 'motion-graphics', 'simulation']),
+  genre: Object.freeze(['short-film', 'game', 'interactive', 'explainer', 'music-video', 'motion-graphics', 'simulation', 'product-demo', 'data-story', 'maps-travel', 'typography']),
 });
 const FORBIDDEN_RESOURCE_TAG = 'fable-5-2';
 const SECTIONS = new Map([

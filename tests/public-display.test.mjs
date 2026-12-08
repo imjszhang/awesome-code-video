@@ -43,7 +43,7 @@ test('the isolation rule selects the retained freelancer-templates inventory', (
     counts[resource.preview.kind] += 1;
   }
   assert.deepEqual(counts, { withPreview: 305, video: 228, thumb_link: 71, embed: 6 });
-  assert.deepEqual(publicCategoryCounts(resources), { core: 267, filmAndScene: 142, maps: 6, shots: 73, styles: 46 });
+  assert.deepEqual(publicCategoryCounts(resources), { core: 267, filmAndScene: 104, maps: 6, shots: 111, styles: 46 });
   assert.equal(isolatedPosterBasenames(resources).length, 688);
 });
 
@@ -112,6 +112,6 @@ test('public READMEs list the public index and leave the 688 records in data', a
     assert.equal(chinese.includes(url), false, url);
   }
   assert.match(english, /contains 267 reusable/);
-  assert.match(chinese, /首批 267 个可复用单元：142 个成片或场景工程、6 个地图镜头、73 个镜头配方、46 个风格文件/);
+  assert.match(chinese, /首批 267 个可复用单元：104 个成片或场景工程、6 个地图镜头、111 个镜头配方、46 个风格文件/);
   assert.equal(resources.filter(isIsolatedResource).length, 688);
 });

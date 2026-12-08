@@ -191,7 +191,7 @@ export const projectPackageFilter = {
  */
 export const tagFilterAllowlist = {
  stack:['remotion','hyperframes','motion-canvas','revideo','theatre-js','blender','unreal','unity','threejs','html','python','manim'],
- genre:['short-film','game','interactive','explainer','music-video','motion-graphics','simulation'],
+ genre:['short-film','game','interactive','explainer','music-video','motion-graphics','simulation','product-demo','data-story','maps-travel','typography'],
 } as const;
 export type TagFilterGroup = keyof typeof tagFilterAllowlist;
 const rejectedTagValues = new Set(['source','method','fable-5-2']);
