@@ -1,0 +1,4407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PRISMATICA — Holographic Collector Card</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-base: #07080d;
+    --bg-glow-a: rgba(0, 245, 212, 0.16);
+    --bg-glow-b: rgba(155, 93, 229, 0.18);
+    --bg-glow-c: rgba(255, 209, 102, 0.08);
+    --accent-a: #00f5d4;
+    --accent-b: #a855f7;
+    --accent-c: #ffd166;
+    --edge-hi: #fff2cc;
+    --edge-mid: #7cf7e4;
+    --edge-lo: #24193c;
+    --ink-hi: #f6f7fb;
+    --ink-mid: rgba(235, 239, 250, 0.72);
+    --ink-lo: rgba(220, 226, 245, 0.44);
+    --surface: rgba(14, 16, 26, 0.68);
+    --surface-border: rgba(255, 255, 255, 0.11);
+    --surface-border-hi: rgba(255, 255, 255, 0.24);
+    --font-display: 'Didot', 'Bodoni MT', 'Optima', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'SF Mono', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+    --u: 1px;
+    --mx: 50%;
+    --my: 35%;
+    --edge-shift: 50%;
+    --card-radius: calc(19 * var(--u));
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--ink-hi);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Studio ambient backdrop */
+  .studio-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(62vw 58vh at 24% 22%, var(--bg-glow-a), transparent 70%),
+      radial-gradient(60vw 60vh at 78% 72%, var(--bg-glow-b), transparent 72%),
+      radial-gradient(45vw 40vh at 50% 48%, var(--bg-glow-c), transparent 68%),
+      radial-gradient(110vw 110vh at 50% 48%, #101320 0%, #07080d 62%, #030407 100%);
+    transition: background 0.65s ease;
+  }
+
+  .studio-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.85) 0%, transparent 74%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.85) 0%, transparent 74%);
+  }
+
+  .studio-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(520px 520px at var(--spot-x, 50%) var(--spot-y, 45%), rgba(255, 255, 255, 0.055), transparent 66%);
+  }
+
+  #dust-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .studio-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(2, 3, 6, 0.72) 100%);
+  }
+
+  /* Main layout */
+  .app {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(12px, 2.2vh, 24px) clamp(14px, 3vw, 32px) clamp(12px, 2.2vh, 22px);
+  }
+
+  /* Top gallery header */
+  .topbar {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--accent-a), var(--accent-b) 55%, var(--accent-c));
+    box-shadow: 0 0 18px -2px var(--bg-glow-a), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    position: relative;
+    transition: background 0.5s ease;
+  }
+
+  .brand-mark::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #07080d;
+    transform: rotate(45deg);
+    border-radius: 1.5px;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand-name {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--ink-hi);
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-lo);
+    margin-top: 2px;
+  }
+
+  .telemetry {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(12, 14, 22, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-mid);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .telemetry-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .telemetry-label {
+    color: var(--ink-lo);
+  }
+
+  .telemetry-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent-a);
+    box-shadow: 0 0 8px var(--accent-a);
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .telemetry-sep {
+    width: 1px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Center hero stage */
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    perspective: 1450px;
+    perspective-origin: 50% 50%;
+    min-height: 0;
+  }
+
+  .card-ambient-halo {
+    position: absolute;
+    width: calc(var(--cw, 360px) * 1.38);
+    height: calc(var(--cw, 360px) * 1.55);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 42% 38%, var(--bg-glow-a), transparent 58%),
+      radial-gradient(circle at 60% 62%, var(--bg-glow-b), transparent 60%);
+    filter: blur(42px);
+    opacity: 0.85;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: background 0.6s ease;
+  }
+
+  .card-floor-shadow {
+    position: absolute;
+    width: calc(var(--cw, 360px) * 0.92);
+    height: calc(var(--cw, 360px) * 1.24);
+    border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 78%);
+    filter: blur(28px);
+    pointer-events: none;
+    will-change: transform, opacity;
+    transform: translate3d(0, 34px, -160px) scale(0.95);
+  }
+
+  /* Hit area sizing */
+  .card-hit {
+    position: relative;
+    width: min(calc(clamp(300px, calc(100dvh - 188px), 576px) * 63 / 88), calc(100vw - 44px), 412px);
+    aspect-ratio: 63 / 88;
+    cursor: grab;
+    touch-action: none;
+    transform-style: preserve-3d;
+    outline: none;
+    border-radius: var(--card-radius);
+  }
+
+  .card-hit:active {
+    cursor: grabbing;
+  }
+
+  .card-hit:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: calc(var(--card-radius) + 7px);
+    border: 1.5px solid var(--accent-a);
+    box-shadow: 0 0 0 4px rgba(0, 245, 212, 0.16);
+    pointer-events: none;
+  }
+
+  .card-rig {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .card-flipper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Seamless rounded-corner metallic card thickness slices */
+  .card-slice {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    background: linear-gradient(
+      115deg,
+      var(--edge-lo) 0%,
+      var(--edge-mid) 22%,
+      var(--edge-hi) 36%,
+      var(--accent-b) 50%,
+      var(--edge-hi) 64%,
+      var(--edge-mid) 78%,
+      var(--edge-lo) 100%
+    );
+    background-size: 260% 260%;
+    background-position: var(--edge-shift) 50%;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+
+  .card-slice:nth-child(1) { transform: translateZ(-2.2px); }
+  .card-slice:nth-child(2) { transform: translateZ(-1.32px); }
+  .card-slice:nth-child(3) { transform: translateZ(-0.44px); }
+  .card-slice:nth-child(4) { transform: translateZ(0.44px); }
+  .card-slice:nth-child(5) { transform: translateZ(1.32px); }
+  .card-slice:nth-child(6) { transform: translateZ(2.2px); }
+
+  /* Card faces */
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    isolation: isolate;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #0b0d16;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      inset 0 0 0 1.2px rgba(255, 255, 255, 0.26);
+  }
+
+  .card-front {
+    transform: translateZ(2.75px);
+  }
+
+  .card-back {
+    transform: rotateY(180deg) translateZ(2.75px);
+  }
+
+  .foil-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Subtle acrylic specular glaze over vector text layer */
+  .face-glaze {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 24%,
+        transparent 56%
+      ),
+      linear-gradient(
+        125deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.055) 48%,
+        transparent 72%
+      );
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.42),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+    z-index: 4;
+  }
+
+  /* ================= FRONT CARD TYPOGRAPHY OVERLAY ================= */
+  .front-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    color: var(--ink-hi);
+  }
+
+  .front-header {
+    position: absolute;
+    left: calc(19 * var(--u));
+    right: calc(19 * var(--u));
+    top: calc(17 * var(--u));
+    height: calc(25 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(8 * var(--u));
+  }
+
+  .series-tag {
+    display: flex;
+    align-items: center;
+    gap: calc(5 * var(--u));
+    font-family: var(--font-mono);
+    font-size: calc(7.4 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  .series-glyph {
+    font-size: calc(9.5 * var(--u));
+    color: var(--accent-a);
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+  }
+
+  .rarity-group {
+    display: flex;
+    align-items: center;
+    gap: calc(5 * var(--u));
+  }
+
+  .rarity-pill {
+    font-family: var(--font-mono);
+    font-size: calc(6.8 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: calc(2.6 * var(--u)) calc(6.5 * var(--u));
+    border-radius: 999px;
+    background: rgba(6, 8, 15, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .grade-badge {
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+    border-radius: calc(4.5 * var(--u));
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: calc(8.2 * var(--u));
+    font-weight: 800;
+    color: #07080d;
+    background: linear-gradient(135deg, #fff8dc 0%, var(--accent-c) 50%, var(--accent-a) 100%);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65), inset 0 1px 0.5px rgba(255, 255, 255, 0.75);
+  }
+
+  /* Floating subtle HUD marks inside art window corners */
+  .window-hud {
+    position: absolute;
+    left: calc(18 * var(--u));
+    right: calc(18 * var(--u));
+    top: calc(48 * var(--u));
+    height: calc(278 * var(--u));
+    padding: calc(9 * var(--u)) calc(11 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .window-hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: calc(6.2 * var(--u));
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.62);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .window-edition-chip {
+    padding: calc(2 * var(--u)) calc(6 * var(--u));
+    border-radius: calc(3 * var(--u));
+    background: rgba(5, 7, 13, 0.45);
+    border: 0.8px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  /* Lower plaque */
+  .front-plaque {
+    position: absolute;
+    left: calc(18 * var(--u));
+    right: calc(18 * var(--u));
+    top: calc(334 * var(--u));
+    height: calc(133 * var(--u));
+    padding: calc(9.5 * var(--u)) calc(14 * var(--u)) calc(8.5 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .plaque-top {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.8 * var(--u));
+  }
+
+  .plaque-archetype {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: calc(6.5 * var(--u));
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+    color: var(--accent-a);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .plaque-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(8 * var(--u));
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: calc(23.5 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.02;
+    text-transform: uppercase;
+    background: linear-gradient(
+      115deg,
+      #ffffff 0%,
+      var(--accent-a) 22%,
+      #fff8e6 42%,
+      var(--accent-c) 58%,
+      var(--accent-b) 78%,
+      #ffffff 100%
+    );
+    background-size: 240% 240%;
+    background-position: var(--mx) var(--my);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  }
+
+  .card-subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: calc(9.8 * var(--u));
+    letter-spacing: 0.05em;
+    color: rgba(244, 246, 255, 0.84);
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  .plaque-divider {
+    height: calc(6 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+  }
+
+  .plaque-divider::before,
+  .plaque-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  }
+
+  .plaque-divider span {
+    width: calc(4.5 * var(--u));
+    height: calc(4.5 * var(--u));
+    background: var(--accent-c);
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px var(--accent-c);
+  }
+
+  .front-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(8 * var(--u));
+  }
+
+  .stat-cell {
+    background: rgba(255, 255, 255, 0.045);
+    border: 0.8px solid rgba(255, 255, 255, 0.13);
+    border-radius: calc(5.5 * var(--u));
+    padding: calc(4.5 * var(--u)) calc(7 * var(--u)) calc(5 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(2.8 * var(--u));
+  }
+
+  .stat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .stat-k {
+    font-family: var(--font-mono);
+    font-size: calc(6.1 * var(--u));
+    letter-spacing: 0.14em;
+    color: rgba(230, 236, 252, 0.6);
+  }
+
+  .stat-v {
+    font-family: var(--font-mono);
+    font-size: calc(11 * var(--u));
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  .stat-track {
+    width: 100%;
+    height: calc(2.6 * var(--u));
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b) 65%, var(--accent-c));
+    box-shadow: 0 0 6px var(--accent-a);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flavor-quote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: calc(8.4 * var(--u));
+    line-height: 1.24;
+    letter-spacing: 0.02em;
+    color: rgba(235, 240, 252, 0.72);
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  .front-footer {
+    position: absolute;
+    left: calc(22 * var(--u));
+    right: calc(22 * var(--u));
+    bottom: calc(14 * var(--u));
+    height: calc(16 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: calc(6.3 * var(--u));
+    letter-spacing: 0.13em;
+    color: rgba(242, 245, 255, 0.76);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  .holo-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+  }
+
+  .holo-seal-gem {
+    width: calc(9.5 * var(--u));
+    height: calc(9.5 * var(--u));
+    border-radius: 50%;
+    background: conic-gradient(
+      from 45deg,
+      #ff7eb6,
+      #ffd166,
+      #06d6a0,
+      #38bdf8,
+      #a855f7,
+      #ff7eb6
+    );
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  }
+
+  /* ================= BACK SPEC SHEET OVERLAY ================= */
+  .back-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    padding: calc(17 * var(--u)) calc(19 * var(--u)) calc(16 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--ink-hi);
+  }
+
+  .back-topbar {
+    height: calc(20 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(5 * var(--u));
+    font-family: var(--font-mono);
+    font-size: calc(6.5 * var(--u));
+    letter-spacing: 0.16em;
+    color: rgba(245, 248, 255, 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .back-grade {
+    padding: calc(2 * var(--u)) calc(6 * var(--u));
+    border-radius: calc(3.5 * var(--u));
+    background: linear-gradient(135deg, rgba(255, 245, 210, 0.22), rgba(255, 255, 255, 0.08));
+    border: 0.8px solid rgba(255, 255, 255, 0.34);
+    color: var(--accent-c);
+    font-weight: 700;
+  }
+
+  .back-crest-stage {
+    height: calc(114 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(8 * var(--u));
+  }
+
+  .crest-meta {
+    width: calc(82 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--u));
+    font-family: var(--font-mono);
+    font-size: calc(5.8 * var(--u));
+    letter-spacing: 0.12em;
+    color: rgba(232, 238, 255, 0.62);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  .crest-meta.right {
+    text-align: right;
+  }
+
+  .crest-meta strong {
+    display: block;
+    font-size: calc(7.1 * var(--u));
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.08em;
+    margin-top: calc(1 * var(--u));
+  }
+
+  .back-panel {
+    background: rgba(6, 8, 15, 0.72);
+    border: 0.8px solid rgba(255, 255, 255, 0.14);
+    border-radius: calc(8 * var(--u));
+    padding: calc(8 * var(--u)) calc(11 * var(--u));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .spec-identity {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--u));
+  }
+
+  .spec-title-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 0.8px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: calc(4.5 * var(--u));
+  }
+
+  .spec-name {
+    font-family: var(--font-display);
+    font-size: calc(15 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #fff;
+  }
+
+  .spec-code {
+    font-family: var(--font-mono);
+    font-size: calc(6.8 * var(--u));
+    letter-spacing: 0.13em;
+    color: var(--accent-a);
+  }
+
+  .spec-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(4.5 * var(--u)) calc(10 * var(--u));
+  }
+
+  .spec-kv {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.8 * var(--u));
+  }
+
+  .spec-k {
+    font-family: var(--font-mono);
+    font-size: calc(5.4 * var(--u));
+    letter-spacing: 0.15em;
+    color: rgba(215, 224, 248, 0.48);
+  }
+
+  .spec-v {
+    font-size: calc(7.7 * var(--u));
+    font-weight: 500;
+    color: rgba(246, 248, 255, 0.92);
+    letter-spacing: 0.02em;
+  }
+
+  .section-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: calc(5.6 * var(--u));
+    letter-spacing: 0.17em;
+    color: rgba(220, 228, 250, 0.56);
+    margin-bottom: calc(5.5 * var(--u));
+  }
+
+  .section-kicker span:last-child {
+    color: var(--accent-c);
+  }
+
+  .back-bars {
+    display: flex;
+    flex-direction: column;
+    gap: calc(5.8 * var(--u));
+  }
+
+  .bbar-row {
+    display: grid;
+    grid-template-columns: calc(78 * var(--u)) 1fr calc(31 * var(--u));
+    align-items: center;
+    gap: calc(7 * var(--u));
+  }
+
+  .bbar-label {
+    font-family: var(--font-mono);
+    font-size: calc(6.1 * var(--u));
+    letter-spacing: 0.11em;
+    color: rgba(235, 240, 255, 0.8);
+  }
+
+  .bbar-track {
+    height: calc(4.2 * var(--u));
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b) 58%, var(--accent-c));
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bbar-val {
+    font-family: var(--font-mono);
+    font-size: calc(6.5 * var(--u));
+    font-weight: 600;
+    text-align: right;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spectrum-wrap {
+    width: 100%;
+    height: calc(46 * var(--u));
+  }
+
+  .spectrum-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .provenance-note {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: calc(7.8 * var(--u));
+    line-height: 1.32;
+    color: rgba(236, 241, 255, 0.78);
+    text-align: center;
+    padding: calc(1 * var(--u)) calc(6 * var(--u));
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  .back-verify {
+    height: calc(36 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(8 * var(--u));
+    padding: calc(5 * var(--u)) calc(9 * var(--u));
+    border-radius: calc(7 * var(--u));
+    background: rgba(5, 7, 13, 0.78);
+    border: 0.8px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .barcode-svg {
+    width: calc(96 * var(--u));
+    height: calc(22 * var(--u));
+    flex-shrink: 0;
+  }
+
+  .verify-hash {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: calc(5.5 * var(--u));
+    line-height: 1.38;
+    letter-spacing: 0.09em;
+    color: rgba(226, 232, 248, 0.65);
+  }
+
+  .verify-hash strong {
+    display: block;
+    font-size: calc(6 * var(--u));
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .verify-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(1.5 * var(--u));
+    flex-shrink: 0;
+  }
+
+  .verify-stamp-orb {
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      var(--accent-a),
+      var(--accent-c),
+      #ff7eb6,
+      var(--accent-b),
+      #38bdf8,
+      var(--accent-a)
+    );
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3), inset 0 0 0 1.4px rgba(255, 255, 255, 0.7);
+    position: relative;
+  }
+
+  .verify-stamp-orb::after {
+    content: '';
+    position: absolute;
+    inset: calc(4.5 * var(--u));
+    background: #07080d;
+    transform: rotate(45deg);
+  }
+
+  .verify-stamp span {
+    font-family: var(--font-mono);
+    font-size: calc(4.7 * var(--u));
+    letter-spacing: 0.14em;
+    color: rgba(245, 248, 255, 0.72);
+  }
+
+  /* ================= BOTTOM CONTROL DOCK ================= */
+  .dock-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 780px;
+  }
+
+  .dock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .theme-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 0 4px;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dock-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 7px 11px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .dock-btn:hover {
+    background: rgba(255, 255, 255, 0.075);
+    color: var(--ink-hi);
+  }
+
+  .dock-btn:active {
+    transform: scale(0.96);
+  }
+
+  .dock-btn:focus-visible {
+    outline: none;
+    border-color: var(--accent-a);
+    box-shadow: 0 0 0 2px rgba(0, 245, 212, 0.2);
+  }
+
+  .dock-btn.is-active {
+    background: rgba(255, 255, 255, 0.115);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  .swatch-aether { background: conic-gradient(#00f5d4, #a855f7, #ffd166, #00f5d4); }
+  .swatch-solaris { background: conic-gradient(#ffd166, #fb5607, #ff006e, #ffd166); }
+  .swatch-verdant { background: conic-gradient(#06d6a0, #38bdf8, #e9ff70, #06d6a0); }
+  .swatch-obsidian { background: conic-gradient(#1f2437, #c084fc, #60a5fa, #f472b6, #1f2437); }
+
+  .dock-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .dock-btn.is-active .live-dot {
+    background: var(--accent-a);
+    box-shadow: 0 0 8px var(--accent-a);
+  }
+
+  .pattern-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--accent-a);
+  }
+
+  .hint-line {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    color: var(--ink-lo);
+    text-align: center;
+  }
+
+  .hint-line kbd {
+    font-family: inherit;
+    color: rgba(235, 240, 255, 0.68);
+    padding: 0 3px;
+  }
+
+  @media (max-width: 680px) {
+    .telemetry {
+      display: none;
+    }
+    .topbar {
+      justify-content: center;
+    }
+    .dock {
+      border-radius: 16px;
+      padding: 5px 6px;
+      gap: 4px;
+    }
+    .dock-sep {
+      display: none;
+    }
+    .dock-btn {
+      font-size: 11px;
+      padding: 6px 9px;
+      gap: 5px;
+    }
+    .hint-line {
+      font-size: 9px;
+    }
+    .card-hit {
+      width: min(calc(clamp(260px, calc(100dvh - 208px), 520px) * 63 / 88), calc(100vw - 32px));
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="studio-bg" aria-hidden="true"></div>
+  <div class="studio-grid" aria-hidden="true"></div>
+  <div class="studio-spotlight" id="spotlight" aria-hidden="true"></div>
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+  <div class="studio-vignette" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-name">PRISMATICA</span>
+          <span class="brand-sub">ARCHIVE SERIES IV · HOLOGRAPHIC SPECIMEN</span>
+        </div>
+      </div>
+      <div class="telemetry" aria-hidden="true">
+        <span class="telemetry-item">
+          <span class="telemetry-dot"></span>
+          <span id="tel-engine">WEBGL2</span>
+        </span>
+        <span class="telemetry-sep"></span>
+        <span class="telemetry-item">
+          <span class="telemetry-label">PITCH</span>
+          <span id="tel-pitch">+00.0°</span>
+        </span>
+        <span class="telemetry-item">
+          <span class="telemetry-label">YAW</span>
+          <span id="tel-yaw">+00.0°</span>
+        </span>
+        <span class="telemetry-sep"></span>
+        <span class="telemetry-item">
+          <span class="telemetry-label">FACE</span>
+          <span id="tel-face">FRONT</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" aria-label="Holographic card showcase">
+      <div class="card-ambient-halo" id="card-halo" aria-hidden="true"></div>
+      <div class="card-floor-shadow" id="card-shadow" aria-hidden="true"></div>
+
+      <div
+        class="card-hit"
+        id="card-hit"
+        tabindex="0"
+        role="button"
+        aria-pressed="false"
+        aria-label="Interactive holographic collector card. Move pointer to tilt, click or press Space to flip."
+      >
+        <div class="card-rig" id="card-rig">
+          <div class="card-flipper" id="card-flipper">
+            <!-- Rounded physical metallic thickness layers -->
+            <div class="card-slice" aria-hidden="true"></div>
+            <div class="card-slice" aria-hidden="true"></div>
+            <div class="card-slice" aria-hidden="true"></div>
+            <div class="card-slice" aria-hidden="true"></div>
+            <div class="card-slice" aria-hidden="true"></div>
+            <div class="card-slice" aria-hidden="true"></div>
+
+            <!-- FRONT FACE -->
+            <article class="card-face card-front" aria-label="Card front artwork">
+              <canvas class="foil-canvas" id="front-canvas"></canvas>
+              <div class="front-ui">
+                <div class="front-header">
+                  <div class="series-tag">
+                    <span class="series-glyph" id="f-glyph">✦</span>
+                    <span id="f-series">CELESTIAL ARCHIVE</span>
+                  </div>
+                  <div class="rarity-group">
+                    <span class="rarity-pill" id="f-rarity">SSR · PRISM</span>
+                    <span class="grade-badge">10</span>
+                  </div>
+                </div>
+
+                <div class="window-hud">
+                  <div class="window-hud-row">
+                    <span id="f-coord-l">ARC // 01</span>
+                    <span class="window-edition-chip" id="f-edition">1ST EDITION</span>
+                  </div>
+                  <div class="window-hud-row">
+                    <span id="f-grating">DIFFRACTION 1200 L/MM</span>
+                    <span id="f-index">n = 2.418</span>
+                  </div>
+                </div>
+
+                <div class="front-plaque">
+                  <div class="plaque-top">
+                    <div class="plaque-archetype">
+                      <span id="f-archetype">ARCHETYPE // LIGHT REFRACTION</span>
+                      <span id="f-element">PRISM</span>
+                    </div>
+                    <div class="plaque-title-row">
+                      <h1 class="card-title" id="f-title">AETHERION</h1>
+                      <span class="card-subtitle" id="f-subtitle">Prism Sovereign</span>
+                    </div>
+                  </div>
+
+                  <div class="plaque-divider"><span></span></div>
+
+                  <div class="front-stats" id="f-stats">
+                    <div class="stat-cell">
+                      <div class="stat-head">
+                        <span class="stat-k" id="fs-k0">LUM</span>
+                        <span class="stat-v" id="fs-v0">98</span>
+                      </div>
+                      <div class="stat-track"><div class="stat-fill" id="fs-b0" style="width: 98%"></div></div>
+                    </div>
+                    <div class="stat-cell">
+                      <div class="stat-head">
+                        <span class="stat-k" id="fs-k1">RES</span>
+                        <span class="stat-v" id="fs-v1">94</span>
+                      </div>
+                      <div class="stat-track"><div class="stat-fill" id="fs-b1" style="width: 94%"></div></div>
+                    </div>
+                    <div class="stat-cell">
+                      <div class="stat-head">
+                        <span class="stat-k" id="fs-k2">REF</span>
+                        <span class="stat-v" id="fs-v2">100</span>
+                      </div>
+                      <div class="stat-track"><div class="stat-fill" id="fs-b2" style="width: 100%"></div></div>
+                    </div>
+                  </div>
+
+                  <p class="flavor-quote" id="f-quote">“One white ray enters silence; seven kingdoms emerge in flame.”</p>
+                </div>
+
+                <div class="front-footer">
+                  <span id="f-serial">NO. 001 / 050</span>
+                  <span id="f-wave">λ 420–680 NM</span>
+                  <span class="holo-seal">
+                    <span class="holo-seal-gem"></span>
+                    <span>MMXXVI</span>
+                  </span>
+                </div>
+              </div>
+              <div class="face-glaze" aria-hidden="true"></div>
+            </article>
+
+            <!-- BACK FACE (SPEC SHEET) -->
+            <article class="card-face card-back" aria-label="Card back specification sheet">
+              <canvas class="foil-canvas" id="back-canvas"></canvas>
+              <div class="back-ui">
+                <div class="back-topbar">
+                  <span>SPECIMEN DOSSIER</span>
+                  <span id="b-serial-top">PRSM-001/050</span>
+                  <span class="back-grade">GEM MT 10</span>
+                </div>
+
+                <div class="back-crest-stage">
+                  <div class="crest-meta">
+                    <div>SECTOR<strong id="b-meta-0">RA 18h 36m</strong></div>
+                    <div>EPOCH<strong id="b-meta-1">IV · MMXXVI</strong></div>
+                    <div>GRATING<strong id="b-meta-2">1200 L/MM</strong></div>
+                  </div>
+                  <div class="crest-meta right">
+                    <div>PEAK λ<strong id="b-meta-3">492 NM</strong></div>
+                    <div>INDEX<strong id="b-meta-4">2.418 nD</strong></div>
+                    <div>EDITION<strong id="b-meta-5">01 OF 50</strong></div>
+                  </div>
+                </div>
+
+                <div class="back-panel spec-identity">
+                  <div class="spec-title-line">
+                    <span class="spec-name" id="b-name">AETHERION</span>
+                    <span class="spec-code" id="b-code">CLASS // SSR-PRISM</span>
+                  </div>
+                  <div class="spec-kv-grid">
+                    <div class="spec-kv">
+                      <span class="spec-k">DESIGNATION</span>
+                      <span class="spec-v" id="b-desig">Prism Sovereign</span>
+                    </div>
+                    <div class="spec-kv">
+                      <span class="spec-k">FOIL PROCESS</span>
+                      <span class="spec-v" id="b-foil">Thin-Film Micro-Grating</span>
+                    </div>
+                    <div class="spec-kv">
+                      <span class="spec-k">SUBSTRATE</span>
+                      <span class="spec-v" id="b-sub">420gsm Obsidian Core</span>
+                    </div>
+                    <div class="spec-kv">
+                      <span class="spec-k">EDGE FINISH</span>
+                      <span class="spec-v" id="b-edge">Beveled Prism Platinum</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="back-panel">
+                  <div class="section-kicker">
+                    <span>OPTICAL &amp; ATTRIBUTE TELEMETRY</span>
+                    <span>CALIBRATED</span>
+                  </div>
+                  <div class="back-bars">
+                    <div class="bbar-row">
+                      <span class="bbar-label">DISPERSION</span>
+                      <div class="bbar-track"><div class="bbar-fill" id="bb-0" style="width: 98%"></div></div>
+                      <span class="bbar-val" id="bv-0">98.4</span>
+                    </div>
+                    <div class="bbar-row">
+                      <span class="bbar-label">COHERENCE</span>
+                      <div class="bbar-track"><div class="bbar-fill" id="bb-1" style="width: 94%"></div></div>
+                      <span class="bbar-val" id="bv-1">94.1</span>
+                    </div>
+                    <div class="bbar-row">
+                      <span class="bbar-label">BRILLIANCE</span>
+                      <div class="bbar-track"><div class="bbar-fill" id="bb-2" style="width: 99%"></div></div>
+                      <span class="bbar-val" id="bv-2">99.2</span>
+                    </div>
+                    <div class="bbar-row">
+                      <span class="bbar-label">RARITY IDX</span>
+                      <div class="bbar-track"><div class="bbar-fill" id="bb-3" style="width: 96%"></div></div>
+                      <span class="bbar-val" id="bv-3">96.0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="back-panel">
+                  <div class="section-kicker">
+                    <span>SPECTRAL REFLECTANCE PROFILE</span>
+                    <span id="b-peak-label">380–740 NM</span>
+                  </div>
+                  <div class="spectrum-wrap">
+                    <svg id="spectrum-svg" viewBox="0 0 296 46" preserveAspectRatio="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="spec-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#8b5cf6" />
+                          <stop offset="22%" stop-color="#38bdf8" />
+                          <stop offset="44%" stop-color="#00f5d4" />
+                          <stop offset="64%" stop-color="#ffd166" />
+                          <stop offset="84%" stop-color="#fb5607" />
+                          <stop offset="100%" stop-color="#ff2e93" />
+                        </linearGradient>
+                        <linearGradient id="spec-fill" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34" />
+                          <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.36" />
+                          <stop offset="44%" stop-color="#00f5d4" stop-opacity="0.38" />
+                          <stop offset="64%" stop-color="#ffd166" stop-opacity="0.36" />
+                          <stop offset="84%" stop-color="#fb5607" stop-opacity="0.34" />
+                          <stop offset="100%" stop-color="#ff2e93" stop-opacity="0.32" />
+                        </linearGradient>
+                      </defs>
+                      <g stroke="rgba(255,255,255,0.09)" stroke-width="0.6">
+                        <line x1="0" y1="8" x2="296" y2="8" />
+                        <line x1="0" y1="22" x2="296" y2="22" />
+                        <line x1="0" y1="36" x2="296" y2="36" />
+                        <line x1="59" y1="2" x2="59" y2="36" stroke-dasharray="2 2" />
+                        <line x1="118" y1="2" x2="118" y2="36" stroke-dasharray="2 2" />
+                        <line x1="178" y1="2" x2="178" y2="36" stroke-dasharray="2 2" />
+                        <line x1="237" y1="2" x2="237" y2="36" stroke-dasharray="2 2" />
+                      </g>
+                      <path id="spec-area" fill="url(#spec-fill)" d="" />
+                      <path id="spec-line" fill="none" stroke="url(#spec-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="" />
+                      <circle id="spec-dot" cx="120" cy="10" r="2.7" fill="#ffffff" stroke="rgba(0,0,0,0.65)" stroke-width="0.8" />
+                      <g fill="rgba(220,228,250,0.48)" font-family="monospace" font-size="5.5">
+                        <text x="0" y="44">380</text>
+                        <text x="68" y="44">470</text>
+                        <text x="140" y="44">560</text>
+                        <text x="210" y="44">650</text>
+                        <text x="275" y="44">740nm</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+
+                <p class="provenance-note" id="b-note">
+                  Minted using vacuum-deposited dielectric interference layers locked over micro-embossed metallic relief plates.
+                </p>
+
+                <div class="back-verify">
+                  <svg class="barcode-svg" id="barcode-svg" viewBox="0 0 112 24" aria-hidden="true"></svg>
+                  <div class="verify-hash">
+                    <strong id="b-hash">SHA-F1: 8A4E·C910·77B2</strong>
+                    <span id="b-mint">PRISMATICA VAULT · CERT #04192</span>
+                  </div>
+                  <div class="verify-stamp">
+                    <div class="verify-stamp-orb"></div>
+                    <span>AUTH</span>
+                  </div>
+                </div>
+              </div>
+              <div class="face-glaze" aria-hidden="true"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="dock-wrap">
+      <nav class="dock" aria-label="Card showcase controls">
+        <div class="theme-group" role="tablist" aria-label="Card themes">
+          <button class="dock-btn is-active" role="tab" aria-selected="true" data-theme="aether" title="Aether theme (1)">
+            <span class="swatch swatch-aether"></span>
+            <span>Aether</span>
+          </button>
+          <button class="dock-btn" role="tab" aria-selected="false" data-theme="solaris" title="Solaris theme (2)">
+            <span class="swatch swatch-solaris"></span>
+            <span>Solaris</span>
+          </button>
+          <button class="dock-btn" role="tab" aria-selected="false" data-theme="verdant" title="Verdant theme (3)">
+            <span class="swatch swatch-verdant"></span>
+            <span>Verdant</span>
+          </button>
+          <button class="dock-btn" role="tab" aria-selected="false" data-theme="obsidian" title="Obsidian theme (4)">
+            <span class="swatch swatch-obsidian"></span>
+            <span>Obsidian</span>
+          </button>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="action-group">
+          <button class="dock-btn" id="btn-flip" type="button" aria-pressed="false" title="Flip card (Space / F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16" />
+              <path d="M3 21v-5h5" />
+            </svg>
+            <span>Flip</span>
+          </button>
+
+          <button class="dock-btn is-active" id="btn-orbit" type="button" aria-pressed="true" title="Toggle auto-orbit showcase (O)">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Auto-Orbit</span>
+          </button>
+
+          <button class="dock-btn" id="btn-pattern" type="button" title="Cycle foil diffraction pattern (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2" />
+            </svg>
+            <span class="pattern-tag" id="pattern-label">COSMOS</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="hint-line">
+        Move or drag to tilt · Click or <kbd>Space</kbd> to flip · <kbd>1–4</kbd> themes · <kbd>O</kbd> orbit · <kbd>P</kbd> foil cut
+      </div>
+    </footer>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. COLLECTOR CARD THEME DEFINITIONS
+  ========================================================================= */
+  const PATTERNS = ['COSMOS', 'GUILLOCHÉ', 'CRACKED ICE'];
+
+  const THEMES = {
+    aether: {
+      id: 'aether',
+      name: 'AETHERION',
+      subtitle: 'Prism Sovereign',
+      glyph: '✦',
+      series: 'CELESTIAL ARCHIVE',
+      rarity: 'SSR · PRISM',
+      coordL: 'ARC // 01',
+      edition: '1ST EDITION',
+      grating: 'DIFFRACTION 1200 L/MM',
+      index: 'n = 2.418',
+      archetype: 'ARCHETYPE // LIGHT REFRACTION',
+      element: 'PRISM',
+      stats: [
+        { k: 'LUM', v: 98 },
+        { k: 'RES', v: 94 },
+        { k: 'REF', v: 100 }
+      ],
+      quote: '“One white ray enters silence; seven kingdoms emerge in flame.”',
+      serial: 'NO. 001 / 050',
+      serialCode: 'PRSM-001/050',
+      wave: 'λ 420–680 NM',
+      classCode: 'CLASS // SSR-PRISM',
+      foilProcess: 'Thin-Film Micro-Grating',
+      substrate: '420gsm Obsidian Core',
+      edgeFinish: 'Beveled Prism Platinum',
+      meta: ['RA 18h 36m', 'IV · MMXXVI', '1200 L/MM', '492 NM', '2.418 nD', '01 OF 50'],
+      telemetry: [98.4, 94.1, 99.2, 96.0],
+      peakLabel: 'PEAK 492 NM',
+      curve: [0.24, 0.56, 0.84, 0.96, 0.72, 0.64, 0.88, 0.78, 0.52, 0.68, 0.42, 0.22],
+      note: 'Vacuum-deposited dielectric interference film bonded across micro-embossed astrolabe relief plates and diamond-dust lacquer.',
+      hash: 'SHA-F1: 8A4E·C910·77B2',
+      mint: 'PRISMATICA VAULT · CERT #04192',
+      defaultPattern: 0,
+      css: {
+        '--bg-base': '#06080f',
+        '--bg-glow-a': 'rgba(0, 245, 212, 0.17)',
+        '--bg-glow-b': 'rgba(168, 85, 247, 0.20)',
+        '--bg-glow-c': 'rgba(255, 209, 102, 0.08)',
+        '--accent-a': '#00f5d4',
+        '--accent-b': '#a855f7',
+        '--accent-c': '#ffd166',
+        '--edge-hi': '#fff7dc',
+        '--edge-mid': '#7cf7e4',
+        '--edge-lo': '#1f1638'
+      },
+      tintA: [0.00, 0.96, 0.83],
+      tintB: [0.66, 0.33, 0.97],
+      tintC: [1.00, 0.82, 0.40],
+      foilScale: 1.06,
+      darkHolo: 0.0,
+      dustColors: ['#00f5d4', '#a855f7', '#ffd166', '#e2e8f0']
+    },
+
+    solaris: {
+      id: 'solaris',
+      name: 'HELIOS IX',
+      subtitle: 'Solar Archon',
+      glyph: '☀',
+      series: 'CORONA CHRONICLE',
+      rarity: 'UR · AURIC',
+      coordL: 'SOL // 09',
+      edition: 'GOLD RESERVE',
+      grating: 'GUILLOCHÉ 1800 L/MM',
+      index: 'n = 2.612',
+      archetype: 'ARCHETYPE // RADIANT CORONA',
+      element: 'SOLAR',
+      stats: [
+        { k: 'FLX', v: 100 },
+        { k: 'COR', v: 96 },
+        { k: 'AWR', v: 92 }
+      ],
+      quote: '“Even in total eclipse, a sovereign crown refuses the dark.”',
+      serial: 'NO. 009 / 025',
+      serialCode: 'SOLR-009/025',
+      wave: 'λ 535–710 NM',
+      classCode: 'CLASS // UR-AURIC',
+      foilProcess: '24K Vapor Guilloché Foil',
+      substrate: '450gsm Crimson Slate',
+      edgeFinish: 'Gilded Sunburst Gold',
+      meta: ['DEC +23° 26′', 'IV · MMXXVI', '1800 L/MM', '596 NM', '2.612 nD', '09 OF 25'],
+      telemetry: [95.2, 97.6, 100.0, 98.8],
+      peakLabel: 'PEAK 596 NM',
+      curve: [0.14, 0.22, 0.34, 0.48, 0.62, 0.84, 0.97, 0.92, 0.86, 0.72, 0.54, 0.36],
+      note: 'Struck with radial harmonic engine-turning over warm auric bronze foil for directional sunburst diffraction under point illumination.',
+      hash: 'SHA-F1: F49C·21D8·0E63',
+      mint: 'PRISMATICA VAULT · CERT #07809',
+      defaultPattern: 1,
+      css: {
+        '--bg-base': '#0e0709',
+        '--bg-glow-a': 'rgba(255, 183, 3, 0.18)',
+        '--bg-glow-b': 'rgba(255, 0, 110, 0.17)',
+        '--bg-glow-c': 'rgba(251, 86, 7, 0.10)',
+        '--accent-a': '#ffd166',
+        '--accent-b': '#fb5607',
+        '--accent-c': '#ff4d8d',
+        '--edge-hi': '#fff3c4',
+        '--edge-mid': '#ffb703',
+        '--edge-lo': '#3d121d'
+      },
+      tintA: [1.00, 0.78, 0.22],
+      tintB: [0.98, 0.34, 0.04],
+      tintC: [1.00, 0.22, 0.56],
+      foilScale: 1.08,
+      darkHolo: 0.0,
+      dustColors: ['#ffd166', '#fb8500', '#ff4d8d', '#fff1d0']
+    },
+
+    verdant: {
+      id: 'verdant',
+      name: 'SYLVARA',
+      subtitle: 'Jade Automaton',
+      glyph: '❖',
+      series: 'BOTANICA RELIC',
+      rarity: 'SR · OPALINE',
+      coordL: 'BIO // 14',
+      edition: 'FOIL PROOF',
+      grating: 'OPALINE 1440 L/MM',
+      index: 'n = 2.185',
+      archetype: 'ARCHETYPE // LIVING CRYSTAL',
+      element: 'VERDANT',
+      stats: [
+        { k: 'VIT', v: 97 },
+        { k: 'HRM', v: 99 },
+        { k: 'SYN', v: 91 }
+      ],
+      quote: '“Petals cut from deep-earth jade remember every dawn.”',
+      serial: 'NO. 014 / 100',
+      serialCode: 'VRDN-014/100',
+      wave: 'λ 465–590 NM',
+      classCode: 'CLASS // SR-OPALINE',
+      foilProcess: 'Bio-Opaline Micro-Facet',
+      substrate: '410gsm Deep Jade Core',
+      edgeFinish: 'Brushed Emerald Gold',
+      meta: ['LAT 04° 12′', 'IV · MMXXVI', '1440 L/MM', '528 NM', '2.185 nD', '14 OF 100'],
+      telemetry: [93.8, 99.1, 95.6, 91.5],
+      peakLabel: 'PEAK 528 NM',
+      curve: [0.18, 0.42, 0.74, 0.90, 0.98, 0.92, 0.78, 0.60, 0.40, 0.32, 0.24, 0.16],
+      note: 'Inspired by morpho-wing photonic lattices; layered silicate micro-spheres shift smoothly from emerald jade through electric aqua and champagne.',
+      hash: 'SHA-F1: 3B7D·E054·99A1',
+      mint: 'PRISMATICA VAULT · CERT #02914',
+      defaultPattern: 0,
+      css: {
+        '--bg-base': '#050c0b',
+        '--bg-glow-a': 'rgba(6, 214, 160, 0.18)',
+        '--bg-glow-b': 'rgba(56, 189, 248, 0.16)',
+        '--bg-glow-c': 'rgba(233, 255, 112, 0.08)',
+        '--accent-a': '#06d6a0',
+        '--accent-b': '#38bdf8',
+        '--accent-c': '#e9ff70',
+        '--edge-hi': '#f4ffcf',
+        '--edge-mid': '#34d399',
+        '--edge-lo': '#0b2d29'
+      },
+      tintA: [0.02, 0.84, 0.63],
+      tintB: [0.22, 0.74, 0.97],
+      tintC: [0.91, 1.00, 0.44],
+      foilScale: 1.04,
+      darkHolo: 0.0,
+      dustColors: ['#06d6a0', '#38bdf8', '#e9ff70', '#d1fae5']
+    },
+
+    obsidian: {
+      id: 'obsidian',
+      name: 'NYX-00',
+      subtitle: 'Void Monolith',
+      glyph: '◈',
+      series: 'NULL PROTOCOL',
+      rarity: 'EX · BLACK HOLO',
+      coordL: 'NUL // 00',
+      edition: 'ARTIST PROOF',
+      grating: 'VORONOI 2400 L/MM',
+      index: 'n = 2.890',
+      archetype: 'ARCHETYPE // SINGULARITY RIFT',
+      element: 'VOID',
+      stats: [
+        { k: 'GRV', v: 100 },
+        { k: 'ENT', v: 99 },
+        { k: 'SHD', v: 97 }
+      ],
+      quote: '“Where no light escapes, only the fracture speaks in color.”',
+      serial: 'NO. 000 / 010',
+      serialCode: 'OBSD-000/010',
+      wave: 'λ 390–700 NM',
+      classCode: 'CLASS // EX-MONOLITH',
+      foilProcess: 'Bismuth Black-Diamond',
+      substrate: '480gsm Carbon Titanium',
+      edgeFinish: 'Oil-Slick Mirror Black',
+      meta: ['SGR A* 00', 'IV · MMXXVI', '2400 L/MM', '438 NM', '2.890 nD', '00 OF 10'],
+      telemetry: [100.0, 96.4, 93.8, 100.0],
+      peakLabel: 'DUAL 438/642 NM',
+      curve: [0.76, 0.96, 0.78, 0.44, 0.28, 0.36, 0.30, 0.52, 0.82, 0.94, 0.74, 0.48],
+      note: 'Ultra-low-albedo stealth carbon stock accented with oxidized bismuth fracture shards that ignite into violent spectral arcs at oblique angles.',
+      hash: 'SHA-F1: 000F·D4B7·C88E',
+      mint: 'PRISMATICA VAULT · CERT #00001',
+      defaultPattern: 2,
+      css: {
+        '--bg-base': '#050508',
+        '--bg-glow-a': 'rgba(192, 132, 252, 0.16)',
+        '--bg-glow-b': 'rgba(96, 165, 250, 0.15)',
+        '--bg-glow-c': 'rgba(244, 114, 182, 0.08)',
+        '--accent-a': '#c084fc',
+        '--accent-b': '#60a5fa',
+        '--accent-c': '#f472b6',
+        '--edge-hi': '#f5e8ff',
+        '--edge-mid': '#818cf8',
+        '--edge-lo': '#11121a'
+      },
+      tintA: [0.75, 0.52, 0.99],
+      tintB: [0.38, 0.65, 0.98],
+      tintC: [0.96, 0.45, 0.71],
+      foilScale: 1.24,
+      darkHolo: 1.0,
+      dustColors: ['#c084fc', '#60a5fa', '#f472b6', '#cbd5e1']
+    }
+  };
+
+  const THEME_KEYS = ['aether', 'solaris', 'verdant', 'obsidian'];
+
+  /* =========================================================================
+     2. DETERMINISTIC PRNG & CANVAS DRAWING UTILITIES
+  ========================================================================= */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function polyPath(ctx, pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+
+  // Helper to pack mask channel RGBA:
+  // R = metallic foil strength (0..255)
+  // G = micro-glitter flake density (0..255)
+  // B = embossed relief height (0..255)
+  // A = facet spectral phase offset (0..255, NOTE: canvas 2D premultiplies alpha when compositing,
+  //     so we draw crisp non-blended alpha using exact 255 or store relief carefully in B and keep
+  //     mask canvas RGB un-premultiplied by setting source alpha = 1.0 or writing phase smoothly!)
+  // IMPORTANT: Keeping alpha = 1.0 avoids canvas premultiplication distorting R/G/B!
+  // We encode: R = foil strength, G = glitter density, B = emboss height + facet step variation.
+  function mCol(foil, glitter, relief) {
+    const r = Math.max(0, Math.min(255, Math.round(foil * 255)));
+    const g = Math.max(0, Math.min(255, Math.round(glitter * 255)));
+    const b = Math.max(0, Math.min(255, Math.round(relief * 255)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function mColAlpha(foil, glitter, relief, a) {
+    const r = Math.max(0, Math.min(255, Math.round(foil * 255)));
+    const g = Math.max(0, Math.min(255, Math.round(glitter * 255)));
+    const b = Math.max(0, Math.min(255, Math.round(relief * 255)));
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  /* =========================================================================
+     3. HIGH-DPI PROCEDURAL ARTWORK & EMBOSS MASK GENERATORS
+  ========================================================================= */
+  const TEX_W = 756;
+  const TEX_H = 1056; // exact 63:88 aspect ratio
+  const S = TEX_W / 360; // scale factor relative to 360x502.86 base design units
+
+  const textureCache = new Map();
+
+  function drawCornerBracket(ctx, x, y, dx, dy, len) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * len, y);
+    ctx.lineTo(x + dx * 5 * S, y);
+    ctx.lineTo(x, y + dy * 5 * S);
+    ctx.lineTo(x, y + dy * len);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x + dx * 8.5 * S, y + dy * 8.5 * S, 1.8 * S, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawOrnateFrame(aCtx, mCtx, theme) {
+    const W = TEX_W, H = TEX_H;
+    const isObs = theme.id === 'obsidian';
+
+    // Outer metallic border substrate
+    const bgGrad = aCtx.createLinearGradient(0, 0, W, H);
+    if (theme.id === 'aether') {
+      bgGrad.addColorStop(0, '#1d2747');
+      bgGrad.addColorStop(0.28, '#2d3f6e');
+      bgGrad.addColorStop(0.5, '#191d36');
+      bgGrad.addColorStop(0.75, '#3b2e66');
+      bgGrad.addColorStop(1, '#16243d');
+    } else if (theme.id === 'solaris') {
+      bgGrad.addColorStop(0, '#3a1f16');
+      bgGrad.addColorStop(0.28, '#6e4720');
+      bgGrad.addColorStop(0.5, '#2b1318');
+      bgGrad.addColorStop(0.76, '#703824');
+      bgGrad.addColorStop(1, '#2b1812');
+    } else if (theme.id === 'verdant') {
+      bgGrad.addColorStop(0, '#0f2f2b');
+      bgGrad.addColorStop(0.3, '#1e544a');
+      bgGrad.addColorStop(0.52, '#0c2123');
+      bgGrad.addColorStop(0.76, '#274d3d');
+      bgGrad.addColorStop(1, '#0d2625');
+    } else {
+      bgGrad.addColorStop(0, '#11121a');
+      bgGrad.addColorStop(0.3, '#1d1f2d');
+      bgGrad.addColorStop(0.52, '#090a10');
+      bgGrad.addColorStop(0.78, '#1e1b2c');
+      bgGrad.addColorStop(1, '#0d0e15');
+    }
+    aCtx.fillStyle = bgGrad;
+    aCtx.fillRect(0, 0, W, H);
+
+    // Mask: outer frame gets strong metallic foil + medium micro-glitter + base bevel
+    mCtx.fillStyle = mCol(isObs ? 0.88 : 0.92, isObs ? 0.52 : 0.64, 0.52);
+    mCtx.fillRect(0, 0, W, H);
+
+    // Fine diagonal engraved guilloche lines in outer frame
+    aCtx.save();
+    mCtx.save();
+    aCtx.strokeStyle = isObs ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.09)';
+    aCtx.lineWidth = 1.1 * S;
+    mCtx.strokeStyle = mCol(0.98, 0.72, 0.76);
+    mCtx.lineWidth = 1.2 * S;
+    const step = 7.5 * S;
+    for (let i = -H; i < W + H; i += step) {
+      aCtx.beginPath();
+      aCtx.moveTo(i, 0);
+      aCtx.lineTo(i + H * 0.45, H);
+      aCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.moveTo(i, 0);
+      mCtx.lineTo(i + H * 0.45, H);
+      mCtx.stroke();
+    }
+    aCtx.restore();
+    mCtx.restore();
+
+    // Inner dark recessed mat inside outer chamfer
+    roundRectPath(aCtx, 9.5 * S, 9.5 * S, W - 19 * S, H - 19 * S, 13.5 * S);
+    aCtx.fillStyle = isObs ? '#07080d' : 'rgba(8, 10, 18, 0.72)';
+    aCtx.fill();
+
+    roundRectPath(mCtx, 9.5 * S, 9.5 * S, W - 19 * S, H - 19 * S, 13.5 * S);
+    mCtx.fillStyle = mCol(isObs ? 0.62 : 0.56, 0.35, 0.32);
+    mCtx.fill();
+
+    // Raised gilded double border tracks
+    const strokeCol = isObs ? 'rgba(220,210,255,0.45)' : 'rgba(255,244,218,0.58)';
+    aCtx.strokeStyle = strokeCol;
+    aCtx.lineWidth = 1.8 * S;
+    roundRectPath(aCtx, 9.5 * S, 9.5 * S, W - 19 * S, H - 19 * S, 13.5 * S);
+    aCtx.stroke();
+
+    mCtx.strokeStyle = mCol(1.0, 0.75, 0.96);
+    mCtx.lineWidth = 2.8 * S;
+    roundRectPath(mCtx, 9.5 * S, 9.5 * S, W - 19 * S, H - 19 * S, 13.5 * S);
+    mCtx.stroke();
+
+    aCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+    aCtx.lineWidth = 0.8 * S;
+    roundRectPath(aCtx, 13.5 * S, 13.5 * S, W - 27 * S, H - 27 * S, 10.5 * S);
+    aCtx.stroke();
+
+    mCtx.strokeStyle = mCol(0.95, 0.6, 0.82);
+    mCtx.lineWidth = 1.4 * S;
+    roundRectPath(mCtx, 13.5 * S, 13.5 * S, W - 27 * S, H - 27 * S, 10.5 * S);
+    mCtx.stroke();
+
+    // Ornate corner brackets
+    const pad = 13.5 * S;
+    const len = 24 * S;
+    aCtx.strokeStyle = isObs ? '#c4b5fd' : '#fff3d6';
+    aCtx.fillStyle = aCtx.strokeStyle;
+    aCtx.lineWidth = 1.3 * S;
+    mCtx.strokeStyle = mCol(1.0, 0.9, 1.0);
+    mCtx.fillStyle = mCol(1.0, 0.95, 1.0);
+    mCtx.lineWidth = 2.2 * S;
+
+    const corners = [
+      [pad, pad, 1, 1],
+      [W - pad, pad, -1, 1],
+      [pad, H - pad, 1, -1],
+      [W - pad, H - pad, -1, -1]
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      drawCornerBracket(aCtx, cx, cy, dx, dy, len);
+      drawCornerBracket(mCtx, cx, cy, dx, dy, len);
+    }
+
+    // Side registration micro-ticks along outer border
+    aCtx.strokeStyle = 'rgba(255,255,255,0.26)';
+    aCtx.lineWidth = 0.9 * S;
+    mCtx.strokeStyle = mCol(1.0, 0.5, 0.9);
+    mCtx.lineWidth = 1.4 * S;
+    for (let i = 0; i < 15; i++) {
+      const y = (96 + i * 21) * S;
+      const wTick = i % 5 === 0 ? 5.2 * S : 2.6 * S;
+      aCtx.beginPath();
+      aCtx.moveTo(4 * S, y);
+      aCtx.lineTo(4 * S + wTick, y);
+      aCtx.moveTo(W - 4 * S, y);
+      aCtx.lineTo(W - 4 * S - wTick, y);
+      aCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.moveTo(4 * S, y);
+      mCtx.lineTo(4 * S + wTick, y);
+      mCtx.moveTo(W - 4 * S, y);
+      mCtx.lineTo(W - 4 * S - wTick, y);
+      mCtx.stroke();
+    }
+  }
+
+  /* ---- FRONT ARTWORK: AETHER (Aetherion, Prism Sovereign) ---- */
+  function drawAetherArt(aCtx, mCtx, wx, wy, ww, wh) {
+    const cx = wx + ww * 0.5;
+    const cy = wy + wh * 0.51;
+    const rng = mulberry32(1017);
+
+    // Deep cosmic backdrop
+    const sky = aCtx.createRadialGradient(cx, cy - 22 * S, 8 * S, cx, cy, wh * 0.78);
+    sky.addColorStop(0, '#1e2c63');
+    sky.addColorStop(0.32, '#171940');
+    sky.addColorStop(0.68, '#0c0d24');
+    sky.addColorStop(1, '#050611');
+    aCtx.fillStyle = sky;
+    aCtx.fillRect(wx, wy, ww, wh);
+
+    // Mask base for window: rich cosmic foil + glitter bed
+    mCtx.fillStyle = mCol(0.76, 0.82, 0.30);
+    mCtx.fillRect(wx, wy, ww, wh);
+
+    // Nebula plasma blooms
+    const blooms = [
+      [cx - 62 * S, cy - 46 * S, 130 * S, 'rgba(0, 245, 212, 0.28)'],
+      [cx + 68 * S, cy + 16 * S, 145 * S, 'rgba(168, 85, 247, 0.34)'],
+      [cx + 12 * S, cy - 82 * S, 110 * S, 'rgba(56, 189, 248, 0.24)'],
+      [cx - 28 * S, cy + 68 * S, 115 * S, 'rgba(255, 209, 102, 0.16)']
+    ];
+    for (const [bx, by, br, col] of blooms) {
+      const g = aCtx.createRadialGradient(bx, by, 0, bx, by, br);
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      aCtx.fillStyle = g;
+      aCtx.fillRect(wx, wy, ww, wh);
+    }
+
+    // Subtle rising prism beam columns
+    for (let i = -3; i <= 3; i++) {
+      const bx = cx + i * 38 * S;
+      const bg = aCtx.createLinearGradient(bx, wy + wh, bx, wy);
+      bg.addColorStop(0, 'rgba(0,245,212,0)');
+      bg.addColorStop(0.5, i % 2 === 0 ? 'rgba(0,245,212,0.08)' : 'rgba(192,132,252,0.08)');
+      bg.addColorStop(1, 'rgba(255,209,102,0)');
+      aCtx.fillStyle = bg;
+      aCtx.fillRect(bx - 10 * S, wy, 20 * S, wh);
+    }
+
+    // Deep starfield
+    for (let i = 0; i < 160; i++) {
+      const sx = wx + rng() * ww;
+      const sy = wy + rng() * wh;
+      const sr = (0.45 + Math.pow(rng(), 3.2) * 2.1) * S;
+      const al = 0.28 + rng() * 0.72;
+      aCtx.fillStyle = i % 9 === 0 ? `rgba(255,220,140,${al})` : i % 7 === 0 ? `rgba(120,255,240,${al})` : `rgba(255,255,255,${al})`;
+      aCtx.beginPath();
+      aCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+      aCtx.fill();
+
+      if (sr > 1.3 * S) {
+        mCtx.fillStyle = mCol(1.0, 1.0, 0.92);
+        mCtx.beginPath();
+        mCtx.arc(sx, sy, sr * 1.4, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+    }
+
+    // Concentric engraved Astrolabe rings
+    const radii = [124, 111, 96, 78, 56];
+    for (let i = 0; i < radii.length; i++) {
+      const r = radii[i] * S;
+      aCtx.strokeStyle = i % 2 === 0 ? 'rgba(255, 232, 178, 0.48)' : 'rgba(130, 245, 236, 0.36)';
+      aCtx.lineWidth = (i === 1 ? 1.8 : 0.95) * S;
+      if (i === 2) aCtx.setLineDash([4 * S, 4 * S]);
+      else aCtx.setLineDash([]);
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.65, i % 2 === 0 ? 0.94 : 0.78);
+      mCtx.lineWidth = (i === 1 ? 3.2 : 1.9) * S;
+      mCtx.beginPath();
+      mCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      mCtx.stroke();
+    }
+    aCtx.setLineDash([]);
+
+    // 72 degree ticks around astrolabe ring
+    for (let i = 0; i < 72; i++) {
+      const ang = (i / 72) * Math.PI * 2;
+      const major = i % 6 === 0;
+      const r0 = (major ? 105 : 108.5) * S;
+      const r1 = (major ? 117.5 : 113.5) * S;
+      aCtx.strokeStyle = major ? 'rgba(255,236,185,0.72)' : 'rgba(255,255,255,0.28)';
+      aCtx.lineWidth = (major ? 1.3 : 0.65) * S;
+      aCtx.beginPath();
+      aCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+      aCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+      aCtx.stroke();
+
+      if (major) {
+        mCtx.strokeStyle = mCol(1.0, 0.85, 0.96);
+        mCtx.lineWidth = 2.0 * S;
+        mCtx.beginPath();
+        mCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        mCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+        mCtx.stroke();
+      }
+    }
+
+    // Tilted dual orbital ellipses
+    for (const tilt of [-0.46, 0.46]) {
+      aCtx.save();
+      mCtx.save();
+      aCtx.translate(cx, cy);
+      aCtx.rotate(tilt);
+      mCtx.translate(cx, cy);
+      mCtx.rotate(tilt);
+
+      aCtx.strokeStyle = tilt < 0 ? 'rgba(0, 245, 212, 0.56)' : 'rgba(255, 209, 102, 0.54)';
+      aCtx.lineWidth = 1.5 * S;
+      aCtx.beginPath();
+      aCtx.ellipse(0, 0, 128 * S, 41 * S, 0, 0, Math.PI * 2);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.9, 0.95);
+      mCtx.lineWidth = 2.6 * S;
+      mCtx.beginPath();
+      mCtx.ellipse(0, 0, 128 * S, 41 * S, 0, 0, Math.PI * 2);
+      mCtx.stroke();
+      aCtx.restore();
+      mCtx.restore();
+    }
+
+    // Cardinal radiant compass needles behind crystal
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const len = (i % 2 === 0 ? 126 : 86) * S;
+      const wid = (i % 2 === 0 ? 7.5 : 4.2) * S;
+      const tip = [cx + Math.cos(ang) * len, cy + Math.sin(ang) * len];
+      const lft = [cx + Math.cos(ang - Math.PI / 2) * wid, cy + Math.sin(ang - Math.PI / 2) * wid];
+      const rgt = [cx + Math.cos(ang + Math.PI / 2) * wid, cy + Math.sin(ang + Math.PI / 2) * wid];
+
+      const g = aCtx.createLinearGradient(cx, cy, tip[0], tip[1]);
+      g.addColorStop(0, 'rgba(255,248,220,0.85)');
+      g.addColorStop(0.55, i % 2 === 0 ? 'rgba(130,248,236,0.45)' : 'rgba(186,128,255,0.38)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      aCtx.fillStyle = g;
+      polyPath(aCtx, [[cx, cy], lft, tip, rgt]);
+      aCtx.fill();
+
+      mCtx.fillStyle = mCol(0.95, 0.72, i % 2 === 0 ? 0.85 : 0.7);
+      polyPath(mCtx, [[cx, cy], lft, tip, rgt]);
+      mCtx.fill();
+    }
+
+    // Radiant core halo behind central prism
+    const halo = aCtx.createRadialGradient(cx, cy, 4 * S, cx, cy, 92 * S);
+    halo.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+    halo.addColorStop(0.24, 'rgba(0, 245, 212, 0.42)');
+    halo.addColorStop(0.55, 'rgba(168, 85, 247, 0.24)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    aCtx.fillStyle = halo;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 92 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Central faceted octahedral Prism Sovereign crystal
+    const top = [cx, cy - 86 * S];
+    const bot = [cx, cy + 86 * S];
+    const upL = [cx - 46 * S, cy - 22 * S];
+    const upC = [cx - 11 * S, cy - 12 * S];
+    const upR = [cx + 46 * S, cy - 22 * S];
+    const upM = [cx + 21 * S, cy - 16 * S];
+    const loL = [cx - 41 * S, cy + 20 * S];
+    const loC = [cx - 15 * S, cy + 28 * S];
+    const loM = [cx + 16 * S, cy + 26 * S];
+    const loR = [cx + 41 * S, cy + 20 * S];
+    const farL = [cx - 58 * S, cy];
+    const farR = [cx + 58 * S, cy];
+
+    const facets = [
+      { pts: [top, farL, upL], c0: '#9bf6ff', c1: '#2b59c3', rel: 0.72, foil: 1.0 },
+      { pts: [top, upL, upC], c0: '#ffffff', c1: '#48bfe3', rel: 0.96, foil: 1.0 },
+      { pts: [top, upC, upM], c0: '#e0fbfc', c1: '#a855f7', rel: 0.84, foil: 0.98 },
+      { pts: [top, upM, upR], c0: '#ffd166', c1: '#7209b7', rel: 0.62, foil: 1.0 },
+      { pts: [top, upR, farR], c0: '#ff9ebb', c1: '#3a0ca3', rel: 0.45, foil: 0.95 },
+
+      { pts: [farL, loL, upL], c0: '#00f5d4', c1: '#1d3557', rel: 0.55, foil: 0.98 },
+      { pts: [upL, loL, loC, upC], c0: '#80ffdb', c1: '#5e60ce', rel: 0.90, foil: 1.0 },
+      { pts: [upC, loC, loM, upM], c0: '#ffffff', c1: '#c77dff', rel: 1.00, foil: 1.0 },
+      { pts: [upM, loM, loR, upR], c0: '#ffe5a3', c1: '#9d4edd', rel: 0.76, foil: 1.0 },
+      { pts: [upR, loR, farR], c0: '#f72585', c1: '#240046', rel: 0.42, foil: 0.96 },
+
+      { pts: [bot, farL, loL], c0: '#14213d', c1: '#00b4d8', rel: 0.48, foil: 0.95 },
+      { pts: [bot, loL, loC], c0: '#4ea8de', c1: '#5390d9', rel: 0.80, foil: 1.0 },
+      { pts: [bot, loC, loM], c0: '#e0aaff', c1: '#64dfdf', rel: 0.92, foil: 1.0 },
+      { pts: [bot, loM, loR], c0: '#ffd166', c1: '#5a189a', rel: 0.66, foil: 1.0 },
+      { pts: [bot, loR, farR], c0: '#240046', c1: '#b5179e', rel: 0.38, foil: 0.94 }
+    ];
+
+    for (const f of facets) {
+      let minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
+      for (const [px, py] of f.pts) {
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+      const fg = aCtx.createLinearGradient(minX, minY, maxX, maxY);
+      fg.addColorStop(0, f.c0);
+      fg.addColorStop(1, f.c1);
+      aCtx.fillStyle = fg;
+      polyPath(aCtx, f.pts);
+      aCtx.fill();
+
+      aCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      aCtx.lineWidth = 0.9 * S;
+      aCtx.stroke();
+
+      mCtx.fillStyle = mCol(f.foil, 0.88, f.rel);
+      polyPath(mCtx, f.pts);
+      mCtx.fill();
+      mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+      mCtx.lineWidth = 1.6 * S;
+      mCtx.stroke();
+    }
+
+    // Inner heart star inside crystal
+    const star = aCtx.createRadialGradient(cx + 2 * S, cy + 4 * S, 0, cx + 2 * S, cy + 4 * S, 26 * S);
+    star.addColorStop(0, 'rgba(255,255,255,0.98)');
+    star.addColorStop(0.35, 'rgba(128,255,219,0.52)');
+    star.addColorStop(1, 'rgba(255,255,255,0)');
+    aCtx.fillStyle = star;
+    aCtx.beginPath();
+    aCtx.arc(cx + 2 * S, cy + 4 * S, 26 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Floating orbiting satellite crystal shards
+    const shards = [
+      [-92, -62, 11, -0.5, '#80ffdb'],
+      [94, -56, 10, 0.45, '#ffd166'],
+      [-86, 60, 9, 0.65, '#c77dff'],
+      [88, 64, 12, -0.55, '#4cc9f0'],
+      [0, -112, 8.5, 0, '#fff3b0'],
+      [0, 112, 8.5, Math.PI, '#9bf6ff']
+    ];
+    for (const [ox, oy, sz, rot, col] of shards) {
+      aCtx.save();
+      mCtx.save();
+      aCtx.translate(cx + ox * S, cy + oy * S);
+      aCtx.rotate(rot);
+      mCtx.translate(cx + ox * S, cy + oy * S);
+      mCtx.rotate(rot);
+
+      const pts = [[0, -sz * 1.45 * S], [sz * 0.65 * S, 0], [0, sz * 1.15 * S], [-sz * 0.65 * S, 0]];
+      aCtx.fillStyle = col;
+      polyPath(aCtx, pts);
+      aCtx.fill();
+      aCtx.strokeStyle = '#ffffff';
+      aCtx.lineWidth = 0.8 * S;
+      aCtx.stroke();
+
+      mCtx.fillStyle = mCol(1.0, 0.96, 0.98);
+      polyPath(mCtx, pts);
+      mCtx.fill();
+
+      aCtx.restore();
+      mCtx.restore();
+    }
+  }
+
+  /* ---- FRONT ARTWORK: SOLARIS (Helios IX, Solar Archon) ---- */
+  function drawSolarisArt(aCtx, mCtx, wx, wy, ww, wh) {
+    const cx = wx + ww * 0.5;
+    const cy = wy + wh * 0.49;
+    const rng = mulberry32(2099);
+
+    const sky = aCtx.createRadialGradient(cx, cy, 10 * S, cx, cy, wh * 0.78);
+    sky.addColorStop(0, '#7c2d12');
+    sky.addColorStop(0.28, '#4a121f');
+    sky.addColorStop(0.65, '#1d0910');
+    sky.addColorStop(1, '#090306');
+    aCtx.fillStyle = sky;
+    aCtx.fillRect(wx, wy, ww, wh);
+
+    mCtx.fillStyle = mCol(0.80, 0.74, 0.28);
+    mCtx.fillRect(wx, wy, ww, wh);
+
+    // 48 radiating guilloche sunburst rays
+    for (let i = 0; i < 48; i++) {
+      const ang = (i / 48) * Math.PI * 2;
+      const isLong = i % 2 === 0;
+      const isMajor = i % 6 === 0;
+      const rInner = 40 * S;
+      const rOuter = (isMajor ? 185 : isLong ? 150 : 112) * S;
+      const spread = (isMajor ? 0.055 : 0.036);
+
+      const p0 = [cx + Math.cos(ang - spread) * rInner, cy + Math.sin(ang - spread) * rInner];
+      const p1 = [cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter];
+      const p2 = [cx + Math.cos(ang + spread) * rInner, cy + Math.sin(ang + spread) * rInner];
+
+      const rg = aCtx.createLinearGradient(cx, cy, p1[0], p1[1]);
+      rg.addColorStop(0, isMajor ? '#fff7d6' : '#ffd166');
+      rg.addColorStop(0.45, isLong ? '#fb8500' : '#ff2e7a');
+      rg.addColorStop(1, 'rgba(255, 80, 0, 0)');
+      aCtx.fillStyle = rg;
+      polyPath(aCtx, [p0, p1, p2]);
+      aCtx.fill();
+
+      mCtx.fillStyle = mCol(0.96, isMajor ? 0.92 : 0.65, isMajor ? 0.96 : isLong ? 0.78 : 0.56);
+      polyPath(mCtx, [p0, p1, p2]);
+      mCtx.fill();
+    }
+
+    // Harmonic spirograph guilloche mandala rings
+    for (let k = 0; k < 2; k++) {
+      const baseR = (k === 0 ? 84 : 110) * S;
+      const amp = (k === 0 ? 11 : 8) * S;
+      const freq = k === 0 ? 12 : 24;
+      aCtx.beginPath();
+      mCtx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const t = (i / 240) * Math.PI * 2;
+        const r = baseR + Math.sin(t * freq + k * 0.5) * amp;
+        const x = cx + Math.cos(t) * r;
+        const y = cy + Math.sin(t) * r;
+        if (i === 0) { aCtx.moveTo(x, y); mCtx.moveTo(x, y); }
+        else { aCtx.lineTo(x, y); mCtx.lineTo(x, y); }
+      }
+      aCtx.closePath();
+      mCtx.closePath();
+      aCtx.strokeStyle = k === 0 ? 'rgba(255,235,165,0.68)' : 'rgba(255,140,180,0.42)';
+      aCtx.lineWidth = (k === 0 ? 1.5 : 1.0) * S;
+      aCtx.stroke();
+      mCtx.strokeStyle = mCol(1.0, 0.85, 0.94);
+      mCtx.lineWidth = 2.6 * S;
+      mCtx.stroke();
+    }
+
+    // Stylized Art-Deco winged solar blades (left & right symmetric)
+    for (const side of [-1, 1]) {
+      for (let b = 0; b < 5; b++) {
+        const yOff = (-22 + b * 14) * S;
+        const reach = (132 - b * 14) * S;
+        const droop = (-26 + b * 18) * S;
+        const pts = [
+          [cx + side * 44 * S, cy + yOff],
+          [cx + side * (reach * 0.62), cy + droop - 14 * S],
+          [cx + side * reach, cy + droop],
+          [cx + side * (reach * 0.72), cy + droop + 10 * S],
+          [cx + side * 46 * S, cy + yOff + 10 * S]
+        ];
+        const wg = aCtx.createLinearGradient(cx + side * 44 * S, cy, cx + side * reach, cy + droop);
+        wg.addColorStop(0, '#fff4cc');
+        wg.addColorStop(0.5, b % 2 === 0 ? '#ffb703' : '#fb5607');
+        wg.addColorStop(1, b % 2 === 0 ? '#ff006e' : '#9d174d');
+        aCtx.fillStyle = wg;
+        polyPath(aCtx, pts);
+        aCtx.fill();
+        aCtx.strokeStyle = 'rgba(255, 248, 220, 0.78)';
+        aCtx.lineWidth = 0.9 * S;
+        aCtx.stroke();
+
+        mCtx.fillStyle = mCol(1.0, 0.78, 0.65 + (b % 3) * 0.14);
+        polyPath(mCtx, pts);
+        mCtx.fill();
+        mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+        mCtx.lineWidth = 1.6 * S;
+        mCtx.stroke();
+      }
+    }
+
+    // Vertical celestial spire
+    const spireTop = [[cx, cy - 118 * S], [cx + 12 * S, cy - 42 * S], [cx, cy - 30 * S], [cx - 12 * S, cy - 42 * S]];
+    const spireBot = [[cx, cy + 122 * S], [cx + 11 * S, cy + 44 * S], [cx, cy + 32 * S], [cx - 11 * S, cy + 44 * S]];
+    for (const sp of [spireTop, spireBot]) {
+      const sg = aCtx.createLinearGradient(cx - 12 * S, cy - 118 * S, cx + 12 * S, cy + 122 * S);
+      sg.addColorStop(0, '#fff9db');
+      sg.addColorStop(0.5, '#ffb703');
+      sg.addColorStop(1, '#fb5607');
+      aCtx.fillStyle = sg;
+      polyPath(aCtx, sp);
+      aCtx.fill();
+      aCtx.strokeStyle = '#fff';
+      aCtx.lineWidth = 0.9 * S;
+      aCtx.stroke();
+
+      mCtx.fillStyle = mCol(1.0, 0.9, 0.95);
+      polyPath(mCtx, sp);
+      mCtx.fill();
+    }
+
+    // Blazing corona flare behind eclipsed sun
+    const cor = aCtx.createRadialGradient(cx, cy, 34 * S, cx, cy, 88 * S);
+    cor.addColorStop(0, 'rgba(255, 250, 224, 1.0)');
+    cor.addColorStop(0.28, 'rgba(255, 190, 40, 0.78)');
+    cor.addColorStop(0.62, 'rgba(255, 50, 110, 0.28)');
+    cor.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    aCtx.fillStyle = cor;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 88 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Eclipsed Obsidian Sun Core
+    const sunR = 42 * S;
+    const diskGrad = aCtx.createRadialGradient(cx - 10 * S, cy - 12 * S, 4 * S, cx, cy, sunR);
+    diskGrad.addColorStop(0, '#27131e');
+    diskGrad.addColorStop(0.75, '#0b0408');
+    diskGrad.addColorStop(1, '#1f0b14');
+    aCtx.fillStyle = diskGrad;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, sunR, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Keep inner eclipse core stealthy matte with faint inner ring
+    mCtx.fillStyle = mCol(0.32, 0.35, 0.18);
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, sunR - 2 * S, 0, Math.PI * 2);
+    mCtx.fill();
+
+    // Golden plasma rim ring
+    aCtx.strokeStyle = '#fff6d1';
+    aCtx.lineWidth = 3.2 * S;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, sunR, 0, Math.PI * 2);
+    aCtx.stroke();
+
+    mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+    mCtx.lineWidth = 5 * S;
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, sunR, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    // Inner sacred eye / diamond sigil inside eclipsed sun
+    aCtx.strokeStyle = 'rgba(255, 220, 125, 0.88)';
+    aCtx.lineWidth = 1.2 * S;
+    polyPath(aCtx, [[cx, cy - 22 * S], [cx + 22 * S, cy], [cx, cy + 22 * S], [cx - 22 * S, cy]]);
+    aCtx.stroke();
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 10 * S, 0, Math.PI * 2);
+    aCtx.stroke();
+    aCtx.fillStyle = '#fff4c2';
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 4 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    mCtx.strokeStyle = mCol(1.0, 0.95, 0.96);
+    mCtx.lineWidth = 2.2 * S;
+    polyPath(mCtx, [[cx, cy - 22 * S], [cx + 22 * S, cy], [cx, cy + 22 * S], [cx - 22 * S, cy]]);
+    mCtx.stroke();
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, 10 * S, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    // Floating ember sparks
+    for (let i = 0; i < 85; i++) {
+      const ex = wx + rng() * ww;
+      const ey = wy + rng() * wh;
+      const er = (0.6 + Math.pow(rng(), 2.8) * 2.2) * S;
+      aCtx.fillStyle = i % 3 === 0 ? 'rgba(255,244,194,0.88)' : 'rgba(255,158,68,0.68)';
+      aCtx.beginPath();
+      aCtx.arc(ex, ey, er, 0, Math.PI * 2);
+      aCtx.fill();
+      if (er > 1.5 * S) {
+        mCtx.fillStyle = mCol(1.0, 1.0, 0.94);
+        mCtx.beginPath();
+        mCtx.arc(ex, ey, er * 1.4, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+    }
+  }
+
+  /* ---- FRONT ARTWORK: VERDANT (Sylvara, Jade Automaton) ---- */
+  function drawVerdantArt(aCtx, mCtx, wx, wy, ww, wh) {
+    const cx = wx + ww * 0.5;
+    const cy = wy + wh * 0.52;
+    const rng = mulberry32(3141);
+
+    const sky = aCtx.createRadialGradient(cx, cy - 20 * S, 8 * S, cx, cy, wh * 0.78);
+    sky.addColorStop(0, '#0f5c52');
+    sky.addColorStop(0.38, '#0b3438');
+    sky.addColorStop(0.72, '#061a20');
+    sky.addColorStop(1, '#030b0e');
+    aCtx.fillStyle = sky;
+    aCtx.fillRect(wx, wy, ww, wh);
+
+    mCtx.fillStyle = mCol(0.74, 0.80, 0.30);
+    mCtx.fillRect(wx, wy, ww, wh);
+
+    // Diagonal sun-drenched caustic shafts
+    for (let i = 0; i < 5; i++) {
+      const sx = wx + (30 + i * 68) * S;
+      const cg = aCtx.createLinearGradient(sx, wy, sx + 75 * S, wy + wh);
+      cg.addColorStop(0, 'rgba(233, 255, 112, 0.14)');
+      cg.addColorStop(0.5, 'rgba(6, 214, 160, 0.11)');
+      cg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      aCtx.fillStyle = cg;
+      polyPath(aCtx, [
+        [sx, wy],
+        [sx + 26 * S, wy],
+        [sx + 92 * S, wy + wh],
+        [sx + 56 * S, wy + wh]
+      ]);
+      aCtx.fill();
+    }
+
+    // Subtle hexagonal conservatory glass lattice
+    const hexR = 24 * S;
+    const dx = hexR * 1.5;
+    const dy = hexR * Math.sqrt(3);
+    aCtx.strokeStyle = 'rgba(130, 255, 225, 0.11)';
+    aCtx.lineWidth = 0.75 * S;
+    mCtx.strokeStyle = mCol(0.92, 0.55, 0.52);
+    mCtx.lineWidth = 1.2 * S;
+    for (let col = -1; col < ww / dx + 2; col++) {
+      for (let row = -1; row < wh / dy + 2; row++) {
+        const hx = wx + col * dx;
+        const hy = wy + row * dy + (col % 2 === 0 ? 0 : dy * 0.5);
+        aCtx.beginPath();
+        mCtx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3;
+          const px = hx + Math.cos(ang) * hexR;
+          const py = hy + Math.sin(ang) * hexR;
+          if (k === 0) { aCtx.moveTo(px, py); mCtx.moveTo(px, py); }
+          else { aCtx.lineTo(px, py); mCtx.lineTo(px, py); }
+        }
+        aCtx.closePath();
+        mCtx.closePath();
+        aCtx.stroke();
+        mCtx.stroke();
+      }
+    }
+
+    // Art-Nouveau sweeping botanical golden halo arches
+    for (const r of [118, 92, 68]) {
+      aCtx.strokeStyle = r === 92 ? 'rgba(233,255,140,0.60)' : 'rgba(86,240,210,0.34)';
+      aCtx.lineWidth = (r === 92 ? 1.8 : 0.9) * S;
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, r * S, 0, Math.PI * 2);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.78, r === 92 ? 0.96 : 0.72);
+      mCtx.lineWidth = (r === 92 ? 3.2 : 1.7) * S;
+      mCtx.beginPath();
+      mCtx.arc(cx, cy, r * S, 0, Math.PI * 2);
+      mCtx.stroke();
+    }
+
+    // Symmetrical filigree side stems
+    for (const side of [-1, 1]) {
+      aCtx.strokeStyle = 'rgba(233, 255, 165, 0.62)';
+      aCtx.lineWidth = 1.6 * S;
+      aCtx.beginPath();
+      aCtx.moveTo(cx + side * 12 * S, cy + 124 * S);
+      aCtx.bezierCurveTo(
+        cx + side * 116 * S, cy + 92 * S,
+        cx + side * 128 * S, cy - 38 * S,
+        cx + side * 52 * S, cy - 112 * S
+      );
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.86, 0.94);
+      mCtx.lineWidth = 2.8 * S;
+      mCtx.beginPath();
+      mCtx.moveTo(cx + side * 12 * S, cy + 124 * S);
+      mCtx.bezierCurveTo(
+        cx + side * 116 * S, cy + 92 * S,
+        cx + side * 128 * S, cy - 38 * S,
+        cx + side * 52 * S, cy - 112 * S
+      );
+      mCtx.stroke();
+    }
+
+    // Soft jade glow behind lotus
+    const glow = aCtx.createRadialGradient(cx, cy, 6 * S, cx, cy, 102 * S);
+    glow.addColorStop(0, 'rgba(233, 255, 160, 0.62)');
+    glow.addColorStop(0.35, 'rgba(6, 214, 160, 0.42)');
+    glow.addColorStop(0.7, 'rgba(56, 189, 248, 0.16)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    aCtx.fillStyle = glow;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 102 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // 3 concentric tiers of crystalline faceted jade/opal lotus petals
+    const tiers = [
+      { count: 12, r0: 18, r1: 104, w: 0.25, rot: 0.26, c0: '#0a4d4e', c1: '#38bdf8', rel: 0.56 },
+      { count: 10, r0: 14, r1: 82, w: 0.27, rot: 0.0, c0: '#06d6a0', c1: '#67e8f9', rel: 0.78 },
+      { count: 6, r0: 10, r1: 58, w: 0.34, rot: -Math.PI / 6, c0: '#e9ff70', c1: '#34d399', rel: 0.94 }
+    ];
+
+    for (const tier of tiers) {
+      for (let i = 0; i < tier.count; i++) {
+        const ang = tier.rot + (i / tier.count) * Math.PI * 2 - Math.PI / 2;
+        const base = [cx + Math.cos(ang) * tier.r0 * S, cy + Math.sin(ang) * tier.r0 * S];
+        const midR = (tier.r0 + tier.r1 * 0.58) * S;
+        const tip = [cx + Math.cos(ang) * tier.r1 * S, cy + Math.sin(ang) * tier.r1 * S];
+        const left = [cx + Math.cos(ang - tier.w) * midR, cy + Math.sin(ang - tier.w) * midR];
+        const right = [cx + Math.cos(ang + tier.w) * midR, cy + Math.sin(ang + tier.w) * midR];
+
+        // Left half of faceted petal
+        const gL = aCtx.createLinearGradient(base[0], base[1], tip[0], tip[1]);
+        gL.addColorStop(0, tier.c0);
+        gL.addColorStop(1, '#f0fff4');
+        aCtx.fillStyle = gL;
+        polyPath(aCtx, [base, left, tip]);
+        aCtx.fill();
+
+        // Right half (slightly deeper shade for real 3D bevel ridge)
+        const gR = aCtx.createLinearGradient(base[0], base[1], tip[0], tip[1]);
+        gR.addColorStop(0, '#062c30');
+        gR.addColorStop(0.55, tier.c1);
+        gR.addColorStop(1, tier.c0);
+        aCtx.fillStyle = gR;
+        polyPath(aCtx, [base, tip, right]);
+        aCtx.fill();
+
+        aCtx.strokeStyle = 'rgba(240, 255, 225, 0.72)';
+        aCtx.lineWidth = 0.8 * S;
+        polyPath(aCtx, [base, left, tip, right]);
+        aCtx.stroke();
+        aCtx.beginPath();
+        aCtx.moveTo(base[0], base[1]);
+        aCtx.lineTo(tip[0], tip[1]);
+        aCtx.stroke();
+
+        // Separate embossed relief levels on left/right facet halves!
+        mCtx.fillStyle = mCol(0.98, 0.85, Math.min(1, tier.rel + 0.08));
+        polyPath(mCtx, [base, left, tip]);
+        mCtx.fill();
+        mCtx.fillStyle = mCol(0.94, 0.72, Math.max(0.2, tier.rel - 0.14));
+        polyPath(mCtx, [base, tip, right]);
+        mCtx.fill();
+        mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+        mCtx.lineWidth = 1.4 * S;
+        mCtx.beginPath();
+        mCtx.moveTo(base[0], base[1]);
+        mCtx.lineTo(tip[0], tip[1]);
+        mCtx.stroke();
+      }
+    }
+
+    // Center hexagonal emerald heart jewel
+    const corePts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 - Math.PI / 2;
+      corePts.push([cx + Math.cos(a) * 20 * S, cy + Math.sin(a) * 20 * S]);
+    }
+    const coreG = aCtx.createRadialGradient(cx - 5 * S, cy - 6 * S, 1 * S, cx, cy, 22 * S);
+    coreG.addColorStop(0, '#ffffff');
+    coreG.addColorStop(0.38, '#e9ff70');
+    coreG.addColorStop(0.75, '#06d6a0');
+    coreG.addColorStop(1, '#0b3b3c');
+    aCtx.fillStyle = coreG;
+    polyPath(aCtx, corePts);
+    aCtx.fill();
+    aCtx.strokeStyle = '#ffffff';
+    aCtx.lineWidth = 1.2 * S;
+    aCtx.stroke();
+
+    mCtx.fillStyle = mCol(1.0, 1.0, 1.0);
+    polyPath(mCtx, corePts);
+    mCtx.fill();
+
+    // Luminous floating spore pearls
+    for (let i = 0; i < 95; i++) {
+      const px = wx + rng() * ww;
+      const py = wy + rng() * wh;
+      const pr = (0.55 + Math.pow(rng(), 2.9) * 2.3) * S;
+      aCtx.fillStyle = i % 3 === 0 ? 'rgba(233,255,112,0.82)' : i % 2 === 0 ? 'rgba(103,232,249,0.72)' : 'rgba(255,255,255,0.75)';
+      aCtx.beginPath();
+      aCtx.arc(px, py, pr, 0, Math.PI * 2);
+      aCtx.fill();
+      if (pr > 1.4 * S) {
+        mCtx.fillStyle = mCol(1.0, 1.0, 0.94);
+        mCtx.beginPath();
+        mCtx.arc(px, py, pr * 1.4, 0, Math.PI * 2);
+        mCtx.fill();
+      }
+    }
+  }
+
+  /* ---- FRONT ARTWORK: OBSIDIAN (Nyx-00, Void Monolith) ---- */
+  function drawObsidianArt(aCtx, mCtx, wx, wy, ww, wh) {
+    const cx = wx + ww * 0.5;
+    const cy = wy + wh * 0.47;
+    const rng = mulberry32(9001);
+
+    // Ultra-deep void black background
+    const sky = aCtx.createRadialGradient(cx, cy, 8 * S, cx, cy, wh * 0.8);
+    sky.addColorStop(0, '#18142b');
+    sky.addColorStop(0.45, '#0a0a12');
+    sky.addColorStop(1, '#030306');
+    aCtx.fillStyle = sky;
+    aCtx.fillRect(wx, wy, ww, wh);
+
+    // High-contrast bismuth dark holo mask
+    mCtx.fillStyle = mCol(0.54, 0.62, 0.24);
+    mCtx.fillRect(wx, wy, ww, wh);
+
+    // Perspective horizon mirror grid in lower window
+    const horY = wy + wh * 0.72;
+    aCtx.strokeStyle = 'rgba(165, 180, 252, 0.22)';
+    aCtx.lineWidth = 0.75 * S;
+    mCtx.strokeStyle = mCol(0.95, 0.55, 0.62);
+    mCtx.lineWidth = 1.2 * S;
+    for (let i = 0; i < 8; i++) {
+      const t = Math.pow(i / 7, 1.8);
+      const y = horY + t * (wy + wh - horY);
+      aCtx.beginPath();
+      aCtx.moveTo(wx, y);
+      aCtx.lineTo(wx + ww, y);
+      aCtx.stroke();
+      mCtx.beginPath();
+      mCtx.moveTo(wx, y);
+      mCtx.lineTo(wx + ww, y);
+      mCtx.stroke();
+    }
+    for (let i = -8; i <= 8; i++) {
+      const bx = cx + i * 38 * S;
+      const tx = cx + i * 9 * S;
+      aCtx.beginPath();
+      aCtx.moveTo(tx, horY);
+      aCtx.lineTo(bx, wy + wh);
+      aCtx.stroke();
+      mCtx.beginPath();
+      mCtx.moveTo(tx, horY);
+      mCtx.lineTo(bx, wy + wh);
+      mCtx.stroke();
+    }
+
+    // Topographic gravity-well contour rings behind monolith
+    for (let i = 1; i <= 11; i++) {
+      const rx = (28 + i * 14.5) * S;
+      const ry = (28 + i * 11.5) * S;
+      aCtx.strokeStyle = i % 3 === 0 ? 'rgba(192, 132, 252, 0.30)' : 'rgba(148, 163, 184, 0.14)';
+      aCtx.lineWidth = (i % 3 === 0 ? 1.15 : 0.7) * S;
+      aCtx.beginPath();
+      aCtx.ellipse(cx, cy, rx, ry, -0.22, 0, Math.PI * 2);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(0.95, 0.65, 0.45 + (i % 2) * 0.34);
+      mCtx.lineWidth = 1.6 * S;
+      mCtx.beginPath();
+      mCtx.ellipse(cx, cy, rx, ry, -0.22, 0, Math.PI * 2);
+      mCtx.stroke();
+    }
+
+    // Subtle singularity rift back-glow
+    const riftGlow = aCtx.createRadialGradient(cx, cy, 4 * S, cx, cy, 118 * S);
+    riftGlow.addColorStop(0, 'rgba(244, 114, 182, 0.44)');
+    riftGlow.addColorStop(0.32, 'rgba(139, 92, 246, 0.32)');
+    riftGlow.addColorStop(0.65, 'rgba(56, 189, 248, 0.16)');
+    riftGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    aCtx.fillStyle = riftGlow;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, 118 * S, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Cleaved Isometric Black-Diamond Monolith (Upper Half + Lower Half shifted apart by plasma rift!)
+    // Upper half shifted up-left slightly
+    const ux = -4.5 * S, uy = -5.5 * S;
+    const uTop = [cx + ux, cy - 92 * S + uy];
+    const uLft = [cx - 50 * S + ux, cy - 26 * S + uy];
+    const uRgt = [cx + 50 * S + ux, cy - 26 * S + uy];
+    const uCutL = [cx - 46 * S + ux, cy + 16 * S + uy];
+    const uCutM = [cx + 2 * S + ux, cy + 2 * S + uy];
+    const uCutR = [cx + 48 * S + ux, cy - 10 * S + uy];
+
+    const monoFacets = [
+      { pts: [uTop, uLft, uCutL, uCutM], c0: '#27293d', c1: '#090a10', rel: 0.88, foil: 0.96 },
+      { pts: [uTop, uCutM, uCutR, uRgt], c0: '#151624', c1: '#040408', rel: 0.52, foil: 0.92 },
+      // Glowing beveled cut face
+      { pts: [uCutL, uCutM, uCutR, [cx - 4 * S + ux, cy + 12 * S + uy]], c0: '#f472b6', c1: '#60a5fa', rel: 1.0, foil: 1.0 }
+    ];
+
+    // Lower half shifted down-right
+    const lx = 4.5 * S, ly = 6.5 * S;
+    const lBot = [cx + lx, cy + 92 * S + ly];
+    const lCutL = [cx - 46 * S + lx, cy + 20 * S + ly];
+    const lCutM = [cx + 2 * S + lx, cy + 6 * S + ly];
+    const lCutR = [cx + 48 * S + lx, cy - 6 * S + ly];
+    const lLft = [cx - 48 * S + lx, cy + 36 * S + ly];
+    const lRgt = [cx + 48 * S + lx, cy + 32 * S + ly];
+
+    monoFacets.push(
+      { pts: [lCutL, lCutM, lBot, lLft], c0: '#1d1f30', c1: '#05050a', rel: 0.74, foil: 0.95 },
+      { pts: [lCutM, lCutR, lRgt, lBot], c0: '#11111c', c1: '#030307', rel: 0.38, foil: 0.90 }
+    );
+
+    for (const f of monoFacets) {
+      const fg = aCtx.createLinearGradient(cx - 50 * S, cy - 90 * S, cx + 50 * S, cy + 90 * S);
+      fg.addColorStop(0, f.c0);
+      fg.addColorStop(1, f.c1);
+      aCtx.fillStyle = fg;
+      polyPath(aCtx, f.pts);
+      aCtx.fill();
+      aCtx.strokeStyle = 'rgba(224, 212, 255, 0.56)';
+      aCtx.lineWidth = 1.0 * S;
+      aCtx.stroke();
+
+      mCtx.fillStyle = mCol(f.foil, 0.86, f.rel);
+      polyPath(mCtx, f.pts);
+      mCtx.fill();
+      mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+      mCtx.lineWidth = 2.0 * S;
+      mCtx.stroke();
+    }
+
+    // Incandescent chromatic singularity slash across the cleave
+    const slashG = aCtx.createLinearGradient(cx - 108 * S, cy + 36 * S, cx + 108 * S, cy - 28 * S);
+    slashG.addColorStop(0, 'rgba(96, 165, 250, 0)');
+    slashG.addColorStop(0.24, '#60a5fa');
+    slashG.addColorStop(0.5, '#ffffff');
+    slashG.addColorStop(0.76, '#f472b6');
+    slashG.addColorStop(1, 'rgba(192, 132, 252, 0)');
+    aCtx.fillStyle = slashG;
+    polyPath(aCtx, [
+      [cx - 116 * S, cy + 38 * S],
+      [cx + 116 * S, cy - 30 * S],
+      [cx + 48 * S, cy - 4 * S],
+      [cx - 48 * S, cy + 25 * S]
+    ]);
+    aCtx.fill();
+
+    mCtx.fillStyle = mCol(1.0, 1.0, 1.0);
+    polyPath(mCtx, [
+      [cx - 116 * S, cy + 38 * S],
+      [cx + 116 * S, cy - 30 * S],
+      [cx + 48 * S, cy - 4 * S],
+      [cx - 48 * S, cy + 25 * S]
+    ]);
+    mCtx.fill();
+
+    // Anti-gravity orbiting bismuth razor shards
+    const shards = [
+      [-86, -42, 16, 7, -0.4],
+      [88, -58, 18, 8, 0.35],
+      [-94, 48, 14, 6, 0.5],
+      [82, 52, 19, 8, -0.6],
+      [-58, -76, 10, 4.5, 0.2],
+      [62, 16, 12, 5, -0.28],
+      [-64, 8, 11, 5, 0.8]
+    ];
+    for (let i = 0; i < shards.length; i++) {
+      const [ox, oy, sw, sh, rot] = shards[i];
+      aCtx.save();
+      mCtx.save();
+      aCtx.translate(cx + ox * S, cy + oy * S);
+      aCtx.rotate(rot);
+      mCtx.translate(cx + ox * S, cy + oy * S);
+      mCtx.rotate(rot);
+
+      const pts = [[-sw * S, 0], [0, -sh * S], [sw * S, 0], [0, sh * S]];
+      aCtx.fillStyle = i % 2 === 0 ? '#1d1b30' : '#111827';
+      polyPath(aCtx, pts);
+      aCtx.fill();
+      aCtx.strokeStyle = i % 3 === 0 ? '#f472b6' : i % 2 === 0 ? '#c084fc' : '#60a5fa';
+      aCtx.lineWidth = 1.1 * S;
+      aCtx.stroke();
+
+      mCtx.fillStyle = mCol(1.0, 0.95, 0.72 + (i % 3) * 0.12);
+      polyPath(mCtx, pts);
+      mCtx.fill();
+
+      aCtx.restore();
+      mCtx.restore();
+    }
+
+    // Stark technical reticle framing ticks
+    aCtx.strokeStyle = 'rgba(255,255,255,0.28)';
+    aCtx.lineWidth = 0.8 * S;
+    const rx = 104 * S, ry = 88 * S, rl = 12 * S;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      aCtx.beginPath();
+      aCtx.moveTo(cx + sx * rx, cy + sy * (ry - rl));
+      aCtx.lineTo(cx + sx * rx, cy + sy * ry);
+      aCtx.lineTo(cx + sx * (rx - rl), cy + sy * ry);
+      aCtx.stroke();
+    }
+
+    // Fine cosmic dust
+    for (let i = 0; i < 110; i++) {
+      const px = wx + rng() * ww;
+      const py = wy + rng() * wh;
+      const pr = (0.4 + Math.pow(rng(), 3.2) * 1.9) * S;
+      aCtx.fillStyle = i % 5 === 0 ? 'rgba(192,132,252,0.75)' : i % 7 === 0 ? 'rgba(96,165,250,0.75)' : 'rgba(255,255,255,0.55)';
+      aCtx.beginPath();
+      aCtx.arc(px, py, pr, 0, Math.PI * 2);
+      aCtx.fill();
+    }
+  }
+
+  /* ---- BUILD COMPLETE FRONT ART + MASK CANVASES ---- */
+  function buildFrontPair(theme) {
+    const art = document.createElement('canvas');
+    const mask = document.createElement('canvas');
+    art.width = mask.width = TEX_W;
+    art.height = mask.height = TEX_H;
+    const aCtx = art.getContext('2d');
+    const mCtx = mask.getContext('2d');
+
+    drawOrnateFrame(aCtx, mCtx, theme);
+
+    // Header pill recess
+    const hx = 18 * S, hy = 17 * S, hw = 324 * S, hh = 25 * S;
+    roundRectPath(aCtx, hx, hy, hw, hh, 6 * S);
+    aCtx.fillStyle = 'rgba(7, 9, 17, 0.72)';
+    aCtx.fill();
+    aCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    aCtx.lineWidth = 0.9 * S;
+    aCtx.stroke();
+
+    roundRectPath(mCtx, hx, hy, hw, hh, 6 * S);
+    mCtx.fillStyle = mCol(0.32, 0.25, 0.35);
+    mCtx.fill();
+    mCtx.strokeStyle = mCol(1.0, 0.8, 0.92);
+    mCtx.lineWidth = 1.6 * S;
+    mCtx.stroke();
+
+    // Art Window clipped drawing
+    const wx = 18 * S, wy = 48 * S, ww = 324 * S, wh = 278 * S, wr = 9 * S;
+    aCtx.save();
+    mCtx.save();
+    roundRectPath(aCtx, wx, wy, ww, wh, wr);
+    aCtx.clip();
+    roundRectPath(mCtx, wx, wy, ww, wh, wr);
+    mCtx.clip();
+
+    if (theme.id === 'aether') drawAetherArt(aCtx, mCtx, wx, wy, ww, wh);
+    else if (theme.id === 'solaris') drawSolarisArt(aCtx, mCtx, wx, wy, ww, wh);
+    else if (theme.id === 'verdant') drawVerdantArt(aCtx, mCtx, wx, wy, ww, wh);
+    else drawObsidianArt(aCtx, mCtx, wx, wy, ww, wh);
+
+    // Soft inner bezel vignette inside art window
+    const vig = aCtx.createRadialGradient(wx + ww * 0.5, wy + wh * 0.5, ww * 0.34, wx + ww * 0.5, wy + wh * 0.5, wh * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.44)');
+    aCtx.fillStyle = vig;
+    aCtx.fillRect(wx, wy, ww, wh);
+
+    aCtx.restore();
+    mCtx.restore();
+
+    // Raised metallic bevel border around art window
+    roundRectPath(aCtx, wx, wy, ww, wh, wr);
+    aCtx.strokeStyle = 'rgba(255, 248, 232, 0.72)';
+    aCtx.lineWidth = 1.8 * S;
+    aCtx.stroke();
+
+    roundRectPath(mCtx, wx, wy, ww, wh, wr);
+    mCtx.strokeStyle = mCol(1.0, 0.92, 1.0);
+    mCtx.lineWidth = 3.2 * S;
+    mCtx.stroke();
+
+    // Lower Enamel Title Plaque (low foil inside so text is crisp, high foil border!)
+    const px = 18 * S, py = 334 * S, pw = 324 * S, ph = 133 * S, pr = 9 * S;
+    const pGrad = aCtx.createLinearGradient(px, py, px, py + ph);
+    pGrad.addColorStop(0, 'rgba(11, 13, 24, 0.90)');
+    pGrad.addColorStop(1, 'rgba(6, 7, 14, 0.96)');
+    roundRectPath(aCtx, px, py, pw, ph, pr);
+    aCtx.fillStyle = pGrad;
+    aCtx.fill();
+
+    // Subtle matte-foil contrast inside plaque
+    roundRectPath(mCtx, px, py, pw, ph, pr);
+    mCtx.fillStyle = mCol(0.18, 0.14, 0.22);
+    mCtx.fill();
+
+    // Subtle fine micro-line ornament along top edge of plaque
+    aCtx.save();
+    roundRectPath(aCtx, px, py, pw, ph, pr);
+    aCtx.clip();
+    const topTint = aCtx.createLinearGradient(px, py, px + pw, py);
+    topTint.addColorStop(0, 'rgba(255,255,255,0)');
+    topTint.addColorStop(0.5, theme.css['--accent-a']);
+    topTint.addColorStop(1, 'rgba(255,255,255,0)');
+    aCtx.globalAlpha = 0.16;
+    aCtx.fillStyle = topTint;
+    aCtx.fillRect(px, py, pw, 22 * S);
+    aCtx.restore();
+
+    roundRectPath(aCtx, px, py, pw, ph, pr);
+    aCtx.strokeStyle = 'rgba(255, 246, 228, 0.56)';
+    aCtx.lineWidth = 1.4 * S;
+    aCtx.stroke();
+
+    roundRectPath(mCtx, px, py, pw, ph, pr);
+    mCtx.strokeStyle = mCol(1.0, 0.85, 0.98);
+    mCtx.lineWidth = 2.6 * S;
+    mCtx.stroke();
+
+    return { art, mask };
+  }
+
+  /* ---- BUILD COMPLETE BACK ART + EMBOSS MEDALLION MASK CANVASES ---- */
+  function buildBackPair(theme) {
+    const art = document.createElement('canvas');
+    const mask = document.createElement('canvas');
+    art.width = mask.width = TEX_W;
+    art.height = mask.height = TEX_H;
+    const aCtx = art.getContext('2d');
+    const mCtx = mask.getContext('2d');
+    const W = TEX_W, H = TEX_H;
+
+    drawOrnateFrame(aCtx, mCtx, theme);
+
+    // Repeating geometric rosette lattice in recessed interior
+    const ix = 16 * S, iy = 16 * S, iw = W - 32 * S, ih = H - 32 * S;
+    aCtx.save();
+    mCtx.save();
+    roundRectPath(aCtx, ix, iy, iw, ih, 10 * S);
+    aCtx.clip();
+    roundRectPath(mCtx, ix, iy, iw, ih, 10 * S);
+    mCtx.clip();
+
+    const bg = aCtx.createRadialGradient(W * 0.5, H * 0.22, 12 * S, W * 0.5, H * 0.45, H * 0.72);
+    if (theme.id === 'aether') {
+      bg.addColorStop(0, '#1c2b56');
+      bg.addColorStop(0.5, '#0c1024');
+      bg.addColorStop(1, '#060711');
+    } else if (theme.id === 'solaris') {
+      bg.addColorStop(0, '#521e1b');
+      bg.addColorStop(0.5, '#1b0a10');
+      bg.addColorStop(1, '#080306');
+    } else if (theme.id === 'verdant') {
+      bg.addColorStop(0, '#104943');
+      bg.addColorStop(0.5, '#071f22');
+      bg.addColorStop(1, '#030b0d');
+    } else {
+      bg.addColorStop(0, '#1d1930');
+      bg.addColorStop(0.5, '#090910');
+      bg.addColorStop(1, '#030306');
+    }
+    aCtx.fillStyle = bg;
+    aCtx.fillRect(ix, iy, iw, ih);
+
+    mCtx.fillStyle = mCol(0.42, 0.36, 0.24);
+    mCtx.fillRect(ix, iy, iw, ih);
+
+    // Subtle guilloche wave background curves
+    aCtx.strokeStyle = 'rgba(255,255,255,0.055)';
+    aCtx.lineWidth = 0.8 * S;
+    mCtx.strokeStyle = mCol(0.76, 0.48, 0.50);
+    mCtx.lineWidth = 1.2 * S;
+    const step = 18 * S;
+    for (let r = step; r < H; r += step) {
+      aCtx.beginPath();
+      aCtx.arc(W * 0.5, 98 * S, r, 0, Math.PI * 2);
+      aCtx.stroke();
+      mCtx.beginPath();
+      mCtx.arc(W * 0.5, 98 * S, r, 0, Math.PI * 2);
+      mCtx.stroke();
+    }
+
+    // Embossed Holographic Crest Medallion in upper center
+    const cx = W * 0.5;
+    const cy = 98 * S;
+    const mr = 49 * S;
+
+    const halo = aCtx.createRadialGradient(cx, cy, 4 * S, cx, cy, mr * 1.45);
+    halo.addColorStop(0, theme.css['--bg-glow-a']);
+    halo.addColorStop(0.6, theme.css['--bg-glow-b']);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    aCtx.fillStyle = halo;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, mr * 1.45, 0, Math.PI * 2);
+    aCtx.fill();
+
+    // Medallion base disk (full mirror holographic foil!)
+    const md = aCtx.createRadialGradient(cx - 10 * S, cy - 10 * S, 2 * S, cx, cy, mr);
+    md.addColorStop(0, 'rgba(255,255,255,0.28)');
+    md.addColorStop(0.55, 'rgba(255,255,255,0.10)');
+    md.addColorStop(1, 'rgba(0,0,0,0.55)');
+    aCtx.fillStyle = md;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, mr, 0, Math.PI * 2);
+    aCtx.fill();
+
+    mCtx.fillStyle = mCol(0.98, 0.94, 0.58);
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, mr, 0, Math.PI * 2);
+    mCtx.fill();
+
+    // Concentric embossed crest rings
+    for (const [rr, lw, rel] of [[49, 2.2, 1.0], [43, 0.9, 0.85], [35, 1.4, 0.95], [22, 0.8, 0.82]]) {
+      aCtx.strokeStyle = rr === 49 ? 'rgba(255,248,225,0.85)' : 'rgba(255,255,255,0.45)';
+      aCtx.lineWidth = lw * S;
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, rr * S, 0, Math.PI * 2);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.96, rel);
+      mCtx.lineWidth = (lw + 1.2) * S;
+      mCtx.beginPath();
+      mCtx.arc(cx, cy, rr * S, 0, Math.PI * 2);
+      mCtx.stroke();
+    }
+
+    // 36 engraved radial sunburst notches in medallion rim
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const r0 = 36.5 * S, r1 = 42.2 * S;
+      aCtx.strokeStyle = i % 3 === 0 ? 'rgba(255,245,215,0.75)' : 'rgba(255,255,255,0.28)';
+      aCtx.lineWidth = (i % 3 === 0 ? 1.1 : 0.6) * S;
+      aCtx.beginPath();
+      aCtx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      aCtx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      aCtx.stroke();
+
+      mCtx.strokeStyle = mCol(1.0, 0.9, 0.96);
+      mCtx.lineWidth = 1.6 * S;
+      mCtx.beginPath();
+      mCtx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      mCtx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      mCtx.stroke();
+    }
+
+    // Theme-specific central embossed crest glyph
+    aCtx.strokeStyle = '#ffffff';
+    aCtx.fillStyle = theme.css['--accent-a'];
+    mCtx.strokeStyle = mCol(1.0, 1.0, 1.0);
+    mCtx.fillStyle = mCol(1.0, 1.0, 0.96);
+    aCtx.lineWidth = 1.4 * S;
+    mCtx.lineWidth = 2.6 * S;
+
+    if (theme.id === 'aether') {
+      // Faceted octahedron seal
+      polyPath(aCtx, [[cx, cy - 28 * S], [cx + 19 * S, cy], [cx, cy + 28 * S], [cx - 19 * S, cy]]);
+      aCtx.fillStyle = 'rgba(0,245,212,0.34)';
+      aCtx.fill(); aCtx.stroke();
+      polyPath(aCtx, [[cx - 19 * S, cy], [cx, cy - 8 * S], [cx + 19 * S, cy], [cx, cy + 8 * S]]);
+      aCtx.stroke();
+      polyPath(mCtx, [[cx, cy - 28 * S], [cx + 19 * S, cy], [cx, cy + 28 * S], [cx - 19 * S, cy]]);
+      mCtx.fill(); mCtx.stroke();
+    } else if (theme.id === 'solaris') {
+      // 8-point solar star + eclipse ring
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const len = (i % 2 === 0 ? 29 : 21) * S;
+        polyPath(aCtx, [
+          [cx + Math.cos(ang - 0.25) * 9 * S, cy + Math.sin(ang - 0.25) * 9 * S],
+          [cx + Math.cos(ang) * len, cy + Math.sin(ang) * len],
+          [cx + Math.cos(ang + 0.25) * 9 * S, cy + Math.sin(ang + 0.25) * 9 * S]
+        ]);
+        aCtx.fillStyle = 'rgba(255,209,102,0.5)';
+        aCtx.fill(); aCtx.stroke();
+        polyPath(mCtx, [
+          [cx + Math.cos(ang - 0.25) * 9 * S, cy + Math.sin(ang - 0.25) * 9 * S],
+          [cx + Math.cos(ang) * len, cy + Math.sin(ang) * len],
+          [cx + Math.cos(ang + 0.25) * 9 * S, cy + Math.sin(ang + 0.25) * 9 * S]
+        ]);
+        mCtx.fill();
+      }
+      aCtx.fillStyle = '#0c0508';
+      aCtx.beginPath(); aCtx.arc(cx, cy, 10 * S, 0, Math.PI * 2); aCtx.fill(); aCtx.stroke();
+    } else if (theme.id === 'verdant') {
+      // 6-petal crystalline lotus seal
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3 - Math.PI / 2;
+        const pts = [
+          [cx, cy],
+          [cx + Math.cos(ang - 0.34) * 16 * S, cy + Math.sin(ang - 0.34) * 16 * S],
+          [cx + Math.cos(ang) * 28 * S, cy + Math.sin(ang) * 28 * S],
+          [cx + Math.cos(ang + 0.34) * 16 * S, cy + Math.sin(ang + 0.34) * 16 * S]
+        ];
+        aCtx.fillStyle = 'rgba(6,214,160,0.34)';
+        polyPath(aCtx, pts); aCtx.fill(); aCtx.stroke();
+        polyPath(mCtx, pts); mCtx.fill(); mCtx.stroke();
+      }
+    } else {
+      // Cleaved void diamond
+      polyPath(aCtx, [[cx - 2 * S, cy - 28 * S], [cx + 20 * S, cy - 4 * S], [cx - 22 * S, cy + 4 * S]]);
+      aCtx.fillStyle = 'rgba(192,132,252,0.25)';
+      aCtx.fill(); aCtx.stroke();
+      polyPath(aCtx, [[cx + 2 * S, cy + 28 * S], [cx + 22 * S, cy - 2 * S], [cx - 20 * S, cy + 8 * S]]);
+      aCtx.fill(); aCtx.stroke();
+      aCtx.strokeStyle = '#f472b6';
+      aCtx.beginPath();
+      aCtx.moveTo(cx - 28 * S, cy + 10 * S);
+      aCtx.lineTo(cx + 28 * S, cy - 8 * S);
+      aCtx.stroke();
+      polyPath(mCtx, [[cx - 2 * S, cy - 28 * S], [cx + 20 * S, cy - 4 * S], [cx - 22 * S, cy + 4 * S]]);
+      mCtx.fill();
+      polyPath(mCtx, [[cx + 2 * S, cy + 28 * S], [cx + 22 * S, cy - 2 * S], [cx - 20 * S, cy + 8 * S]]);
+      mCtx.fill();
+    }
+
+    // Dampen foil intensity slightly in lower spec-sheet area so fine numbers stay effortlessly legible
+    const legibilityGrad = mCtx.createLinearGradient(0, 152 * S, 0, H);
+    legibilityGrad.addColorStop(0, mColAlpha(0.24, 0.18, 0.24, 0));
+    legibilityGrad.addColorStop(0.12, mColAlpha(0.24, 0.18, 0.24, 0.72));
+    legibilityGrad.addColorStop(1, mColAlpha(0.22, 0.16, 0.24, 0.78));
+    mCtx.fillStyle = legibilityGrad;
+    mCtx.fillRect(ix, 152 * S, iw, ih - 136 * S);
+
+    aCtx.restore();
+    mCtx.restore();
+
+    return { art, mask };
+  }
+
+  function getThemeTextures(themeId) {
+    if (!textureCache.has(themeId)) {
+      const theme = THEMES[themeId];
+      textureCache.set(themeId, {
+        front: buildFrontPair(theme),
+        back: buildBackPair(theme)
+      });
+    }
+    return textureCache.get(themeId);
+  }
+
+  /* =========================================================================
+     4. WEBGL2 HOLOGRAPHIC FOIL, DIFFRACTION & MICRO-GLITTER ENGINE
+        (with automatic graceful 2D Canvas fallback)
+  ========================================================================= */
+  const VERT_SRC = `#version 300 es
+precision highp float;
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+}
+`;
+
+  const FRAG_SRC = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uArtTex;
+uniform sampler2D uMaskTex;
+uniform vec2 uTexel;
+uniform vec2 uTilt;
+uniform vec2 uPointer;
+uniform float uTime;
+uniform float uAspect;
+uniform int uPattern;
+uniform float uIsBack;
+uniform float uFlash;
+uniform float uFlipGlow;
+uniform vec3 uTintA;
+uniform vec3 uTintB;
+uniform vec3 uTintC;
+uniform float uFoilScale;
+uniform float uDarkHolo;
+
+// Sin-free precision-safe hashes (Dave Hoskins)
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec2 hash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+mat2 rot2(float a) {
+  float c = cos(a);
+  float s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+  for (int i = 0; i < 3; i++) {
+    v += a * vnoise(p);
+    p = m * p * 2.04 + vec2(17.3, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
+
+// Smooth CIE-inspired thin-film rainbow dispersion (400-700nm)
+vec3 spectral(float t) {
+  vec3 c = 0.52 + 0.48 * cos(6.2831853 * (t + vec3(0.00, 0.33, 0.67)));
+  return pow(clamp(c, 0.0, 1.0), vec3(0.88));
+}
+
+// Exact-border Voronoi for Cracked Ice holographic shards
+// Returns vec3(edgeDist, cellId, cellHash2)
+vec3 voronoi(vec2 x) {
+  vec2 n = floor(x);
+  vec2 f = fract(x);
+
+  vec2 mg = vec2(0.0);
+  vec2 mr = vec2(0.0);
+  float md = 8.0;
+  vec2 bestCell = n;
+
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      vec2 r = g + (0.12 + 0.76 * o) - f;
+      float d = dot(r, r);
+      if (d < md) {
+        md = d;
+        mr = r;
+        mg = g;
+        bestCell = n + g;
+      }
+    }
+  }
+
+  float edge = 8.0;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = mg + vec2(float(i), float(j));
+      vec2 o = hash22(n + g);
+      vec2 r = g + (0.12 + 0.76 * o) - f;
+      vec2 diff = r - mr;
+      if (dot(diff, diff) > 0.0001) {
+        edge = min(edge, dot(0.5 * (mr + r), normalize(diff)));
+      }
+    }
+  }
+
+  vec2 ch = hash22(bestCell + vec2(3.7, 11.1));
+  return vec3(edge, ch.x, ch.y);
+}
+
+// Soft rounded box mask in UV space
+float boxMask(vec2 uv, vec2 bMin, vec2 bMax, float feather) {
+  vec2 lo = smoothstep(bMin, bMin + feather, uv);
+  vec2 hi = 1.0 - smoothstep(bMax - feather, bMax, uv);
+  return lo.x * lo.y * hi.x * hi.y;
+}
+
+// Physical angle-reactive micro-glitter flake layer
+vec3 glitterLayer(vec2 p, vec3 H, float scale, float angle, float density, float sharp, float phaseShift) {
+  vec2 rp = rot2(angle) * p * scale;
+  vec2 cell = floor(rp);
+  vec2 f = fract(rp);
+
+  vec2 hA = hash22(cell + vec2(12.7, 43.1));
+  vec2 hB = hash22(cell + vec2(71.3, 19.9));
+
+  if (hA.x > density) return vec3(0.0);
+
+  vec2 jitter = 0.22 + 0.56 * hB;
+  vec2 d = f - jitter;
+  float dist = length(d);
+  float radius = 0.16 + 0.20 * hA.y;
+  float disc = smoothstep(radius, radius * 0.22, dist);
+  if (disc <= 0.001) return vec3(0.0);
+
+  // Each micro-flake carries a unique 3D tilted surface normal
+  vec2 tilt = (hash22(cell + vec2(91.1, 5.4)) - 0.5) * 1.45;
+  vec3 fn = normalize(vec3(tilt, 0.76));
+
+  float ndh = max(dot(fn, H), 0.0);
+  float spark = pow(ndh, sharp);
+
+  vec3 col = mix(spectral(hA.y * 1.6 + phaseShift + dot(tilt, H.xy) * 1.4), vec3(1.0), 0.36);
+  return col * disc * spark;
+}
+
+// Rare bright 4-point diffraction star glints
+vec3 starGlints(vec2 p, vec3 H, float scale, float phaseShift) {
+  vec2 rp = rot2(-0.37) * p * scale;
+  vec2 cell = floor(rp);
+  vec2 f = fract(rp);
+  vec2 h1 = hash22(cell + vec2(5.1, 88.3));
+  if (h1.x > 0.36) return vec3(0.0);
+
+  vec2 h2 = hash22(cell + vec2(29.4, 61.7));
+  vec2 d = f - (0.28 + 0.44 * h2);
+  vec2 rd = rot2(h1.y * 1.57) * d;
+
+  vec2 tilt = (hash22(cell + vec2(14.9, 102.2)) - 0.5) * 1.35;
+  vec3 fn = normalize(vec3(tilt, 0.84));
+  float spark = pow(max(dot(fn, H), 0.0), 34.0);
+  if (spark < 0.04) return vec3(0.0);
+
+  float core = exp(-dot(d, d) * 115.0);
+  float rayX = exp(-abs(rd.y) * 58.0) * exp(-abs(rd.x) * 8.5);
+  float rayY = exp(-abs(rd.x) * 58.0) * exp(-abs(rd.y) * 8.5);
+  float star = core * 1.2 + (rayX + rayY) * 0.58;
+
+  vec3 col = mix(spectral(h2.x + phaseShift), vec3(1.0), 0.58);
+  return col * star * spark;
+}
+
+// Subtle floating cosmos holographic bokeh rings (classic collector card foil orbs)
+vec3 cosmosOrbs(vec2 p, vec2 tilt, float phaseShift) {
+  vec3 acc = vec3(0.0);
+  for (int layer = 0; layer < 2; layer++) {
+    float sc = layer == 0 ? 5.6 : 9.2;
+    vec2 shift = tilt * (layer == 0 ? vec2(-0.24, 0.20) : vec2(-0.38, 0.32));
+    vec2 q = (p + shift) * sc;
+    vec2 cell = floor(q);
+    vec2 f = fract(q);
+    vec2 h = hash22(cell + float(layer) * 41.7);
+    if (h.x > 0.48) continue;
+
+    vec2 c = 0.28 + 0.44 * hash22(cell + vec2(17.3, 53.9) + float(layer) * 13.0);
+    float d = length(f - c);
+    float r = 0.14 + 0.17 * h.y;
+
+    float ring = exp(-pow((d - r) * 28.0, 2.0)) * 0.65;
+    float soft = smoothstep(r * 1.15, 0.0, d) * 0.34;
+    float vis = 0.42 + 0.58 * sin(dot(tilt, vec2(4.2, 3.7)) + h.y * 6.2831 + float(layer) * 2.0);
+    acc += spectral(h.y * 1.3 + phaseShift + float(layer) * 0.25) * (ring + soft) * max(vis, 0.0);
+  }
+  return acc;
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec2 p = uv * vec2(uAspect, 1.0);
+  vec2 centerP = vec2(uAspect * 0.5, uIsBack > 0.5 ? 0.195 : 0.372);
+
+  vec3 baseArt = texture(uArtTex, uv).rgb;
+  vec3 mask = texture(uMaskTex, uv).rgb;
+  float foilMask = mask.r;
+  float glitterMask = mask.g;
+  float height = mask.b;
+
+  // Finite-difference micro-normal from embossed artwork relief channel
+  float hL = texture(uMaskTex, uv - vec2(uTexel.x * 1.7, 0.0)).b;
+  float hR = texture(uMaskTex, uv + vec2(uTexel.x * 1.7, 0.0)).b;
+  float hU = texture(uMaskTex, uv - vec2(0.0, uTexel.y * 1.7)).b;
+  float hD = texture(uMaskTex, uv + vec2(0.0, uTexel.y * 1.7)).b;
+  vec2 grad = vec2(hL - hR, hU - hD);
+  vec3 N = normalize(vec3(grad * 2.8, 1.0));
+
+  // View vector & twin studio lights tracking physical tilt & pointer
+  vec2 centered = (uv - 0.5) * vec2(uAspect, 1.0);
+  vec3 V = normalize(vec3(-centered * 0.42 + uTilt * vec2(0.86, 0.74), 1.0));
+
+  vec2 ptrDelta = (uPointer - uv) * vec2(uAspect, 1.0);
+  vec3 L1 = normalize(vec3(ptrDelta * 1.48 - uTilt * vec2(0.28, 0.24), 0.76));
+  vec3 H1 = normalize(L1 + V);
+
+  vec3 L2 = normalize(vec3(-0.68 - uTilt.x * 0.62, -0.78 - uTilt.y * 0.52, 0.86));
+  vec3 H2 = normalize(L2 + V);
+
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = pow(1.0 - ndv, 2.35);
+
+  // Inner depth window mask (front art window or back embossed crest)
+  float winMask = 0.0;
+  if (uIsBack < 0.5) {
+    winMask = boxMask(uv, vec2(0.052, 0.097), vec2(0.948, 0.646), 0.012);
+  } else {
+    float md = length(p - centerP);
+    winMask = smoothstep(0.105, 0.088, md);
+  }
+
+  // Angle-driven primary diffraction phase
+  float tiltAngle = uTilt.x * 1.38 - uTilt.y * 0.96;
+  float ptrAngle = (uPointer.x - 0.5) * 0.85 + (uPointer.y - 0.5) * 0.55;
+  float basePhase = dot(p, vec2(1.45, 0.92)) + tiltAngle + ptrAngle * 0.65 + height * 0.85 + dot(grad, V.xy) * 2.2;
+
+  // Theme-harmonized rainbow dispersion (blends full 400-700nm spectrum with theme signature accents)
+  vec3 rawRainbow = spectral(basePhase);
+  float themeMixW = clamp(0.5 + 0.5 * sin(basePhase * 6.28318), 0.0, 1.0);
+  vec3 themeTri = mix(mix(uTintA, uTintB, themeMixW), uTintC, pow(sin(basePhase * 3.14159 + 1.1) * 0.5 + 0.5, 2.0));
+  vec3 holoHue = mix(rawRainbow, themeTri, 0.24);
+
+  // Selectable holographic diffraction micro-pattern
+  vec3 patternHolo = vec3(0.0);
+  float edgeFacetGlint = 0.0;
+
+  if (uPattern == 0) {
+    // 0: COSMOS — fluid nebula interference swirls + diagonal grating + bokeh foil orbs
+    float n1 = fbm(p * 3.8 + uTilt * vec2(-0.55, 0.45) + vec2(uTime * 0.03, -uTime * 0.02));
+    float n2 = fbm(p * 7.4 - uTilt * vec2(0.45, -0.35) + vec2(n1 * 1.4));
+    float grating = 0.5 + 0.5 * sin(dot(p, normalize(vec2(0.76, 0.65))) * 155.0 + n1 * 9.0 + tiltAngle * 8.0);
+    float band = 0.42 + 0.58 * sin((dot(p, vec2(2.4, -1.6)) + n1 * 1.5 + tiltAngle * 1.35) * 6.28318);
+    vec3 cSpec = spectral(basePhase + n1 * 0.68 + n2 * 0.34);
+    patternHolo = mix(holoHue, cSpec, 0.65) * (0.48 + 0.40 * band + 0.18 * grating);
+
+    // Classic floating parallax holo orbs inside window / medallion
+    vec3 orbs = cosmosOrbs(p, uTilt, tiltAngle * 0.6 + uTime * 0.04);
+    patternHolo += orbs * winMask * 0.68;
+  } else if (uPattern == 1) {
+    // 1: GUILLOCHE — precision laser-etched anisotropic concentric fingerprint grooves
+    vec2 dp = p - centerP;
+    float rad = length(dp);
+    float ang = atan(dp.y, dp.x);
+    float wave = sin(ang * 12.0 + rad * 12.0) * 0.008;
+    float groove = sin((rad + wave) * 230.0 - tiltAngle * 10.0);
+    float crossGroove = sin((p.x - p.y) * 195.0 + tiltAngle * 7.0);
+    float etched = mix(crossGroove, groove, 0.35 + 0.65 * winMask);
+
+    // Perturb diffraction direction radially so a vivid brushed "vinyl bowtie" sheen swings around center!
+    vec2 rDir = rad > 0.001 ? dp / rad : vec2(1.0, 0.0);
+    float aniso = abs(dot(rDir, normalize(H1.xy + vec2(0.001, 0.001))));
+    float bowtie = pow(clamp(aniso, 0.0, 1.0), 2.2);
+    float bowtie2 = pow(clamp(1.0 - aniso, 0.0, 1.0), 3.0);
+
+    vec3 gSpec = spectral(basePhase * 0.85 + ang * 0.3183 * 2.0 + rad * 2.4 + etched * 0.09);
+    patternHolo = mix(holoHue, gSpec, 0.72) * (0.34 + 0.76 * bowtie + 0.38 * bowtie2);
+    patternHolo *= (0.78 + 0.32 * etched);
+    N = normalize(N + vec3(rDir * etched * 0.14 * foilMask, 0.0));
+  } else {
+    // 2: CRACKED ICE — dual-scale Voronoi prismatic crystal shards snapping into brilliance
+    vec3 v1 = voronoi(p * 11.5 + uTilt * vec2(-0.08, 0.07));
+    vec3 v2 = voronoi(rot2(0.62) * p * 23.0);
+
+    vec3 shardN1 = normalize(vec3((vec2(v1.y, v1.z) - 0.5) * 1.65, 0.72));
+    vec3 shardN2 = normalize(vec3((vec2(v2.y, v2.z) - 0.5) * 1.45, 0.78));
+
+    float flash1 = pow(max(dot(shardN1, H1), 0.0), 5.5);
+    float flash1b = pow(max(dot(shardN1, H2), 0.0), 6.5);
+    float flash2 = pow(max(dot(shardN2, H1), 0.0), 9.0);
+
+    vec3 sCol1 = spectral(v1.y * 2.2 + tiltAngle * 0.95 + ptrAngle * 0.7);
+    vec3 sCol2 = spectral(v2.z * 2.4 - tiltAngle * 0.8 + v1.z);
+
+    float seam1 = smoothstep(0.055, 0.0, v1.x);
+    float seam2 = smoothstep(0.045, 0.0, v2.x) * 0.45;
+    edgeFacetGlint = (seam1 + seam2) * (0.35 + 0.95 * pow(max(dot(N, H1), 0.0), 3.0));
+
+    patternHolo = sCol1 * (0.16 + 1.38 * flash1 + 0.72 * flash1b) + sCol2 * (0.08 + 0.92 * flash2);
+    patternHolo = mix(patternHolo, holoHue * 0.55, 0.16);
+  }
+
+  // Deep sub-surface parallax starfield dust inside art window / medallion
+  vec2 paraP = p + uTilt * vec2(-0.048, 0.042);
+  float deepSpark = 0.0;
+  vec2 dsCell = floor(paraP * 32.0);
+  vec2 dsF = fract(paraP * 32.0);
+  vec2 dsH = hash22(dsCell + vec2(3.1, 77.7));
+  if (dsH.x < 0.22) {
+    float dd = length(dsF - (0.25 + 0.5 * hash22(dsCell + vec2(19.2, 4.8))));
+    deepSpark = exp(-dd * dd * 180.0) * (0.45 + 0.55 * sin(uTime * 2.2 + dsH.y * 12.0 + tiltAngle * 6.0));
+  }
+
+  // Multi-scale physical micro-glitter diffraction flakes
+  vec3 gFine = glitterLayer(p, H1, 92.0, 0.21, 0.62, 34.0, basePhase * 0.5);
+  vec3 gFine2 = glitterLayer(p, H2, 78.0, -0.74, 0.46, 38.0, basePhase * 0.5 + 0.35);
+  vec3 gMed = glitterLayer(p, H1, 44.0, 0.58, 0.48, 28.0, tiltAngle * 0.9);
+  vec3 gStars = starGlints(p, H1, 16.5, tiltAngle * 0.7);
+
+  vec3 totalGlitter = (gFine * 1.15 + gFine2 * 0.65 + gMed * 1.35) * glitterMask;
+  totalGlitter += gStars * glitterMask * (0.45 + 0.85 * winMask) * 1.35;
+
+  // Directional studio specular highlights & bevel relief lighting
+  float specKey = pow(max(dot(N, H1), 0.0), 18.0);
+  float specTight = pow(max(dot(N, H1), 0.0), 72.0);
+  float specRim = pow(max(dot(N, H2), 0.0), 14.0);
+
+  // Embossed ridge micro-bevel glint
+  float ridgeMag = clamp(length(grad) * 3.8, 0.0, 1.0);
+  float ridgeLit = max(dot(N, L1), 0.0) * 0.7 + max(dot(N, L2), 0.0) * 0.5;
+  vec3 ridgeSheen = mix(vec3(1.0, 0.98, 0.92), spectral(basePhase + 0.22), 0.55) * ridgeMag * ridgeLit * 0.46;
+
+  // Broad sweeping diagonal softbox glass reflection across card face
+  float diag = dot(uv - 0.5, normalize(vec2(0.80, 0.60)));
+  float sweepCenter = (uPointer.x - 0.5) * 0.88 + (uPointer.y - 0.5) * 0.52 + uTilt.x * 0.24 - uTilt.y * 0.14;
+  float sheenWide = exp(-pow((diag - sweepCenter) * 4.9, 2.0));
+  float sheenCrisp = exp(-pow((diag - sweepCenter + 0.115) * 24.0, 2.0));
+  float sheenBack = exp(-pow((diag + sweepCenter * 0.65 - 0.18) * 6.5, 2.0));
+
+  // Tilt activity boost (card gleams softly even at rest, intensifies strongly as you angle it)
+  float angleEnergy = clamp(length(uTilt) * 0.72 + sheenWide * 0.62 + uFlipGlow * 0.85, 0.28, 1.35);
+
+  // Energy-conserving holographic foil composition
+  vec3 col = baseArt;
+
+  if (uDarkHolo > 0.5) {
+    // Obsidian oil-slick bismuth mode: keeps deep carbon black rich, erupts in vivid chromatic bands along highlights
+    float oilGate = clamp(0.18 + 0.82 * (sheenWide * 0.75 + specKey * 0.65 + fresnel * 0.9 + ridgeMag * 0.55 + sheenBack * 0.35), 0.0, 1.4);
+    vec3 bismuth = patternHolo * foilMask * uFoilScale * oilGate * 0.58;
+    col += bismuth * (0.48 + baseArt * 1.45);
+    col += totalGlitter * 0.78 * (0.45 + 0.75 * oilGate);
+    col += spectral(basePhase + 0.4) * edgeFacetGlint * foilMask * 0.55;
+  } else {
+    // Classic bright secret-rare rainbow prism blend (combines tinted metallic multiplication + luminous screen)
+    float holoPower = foilMask * uFoilScale * (0.26 + 0.44 * angleEnergy);
+    float luma = dot(baseArt, vec3(0.299, 0.587, 0.114));
+    vec3 dodgeLike = baseArt * (0.78 + patternHolo * 1.05);
+    vec3 screenLike = patternHolo * (0.28 + 0.65 * sheenWide + 0.38 * fresnel + 0.32 * sheenBack);
+    col = mix(baseArt, dodgeLike, clamp(foilMask * 0.68, 0.0, 0.78));
+    col += screenLike * holoPower * (0.55 + 0.55 * (1.0 - luma * 0.45));
+    col += totalGlitter * (0.58 + 0.62 * angleEnergy);
+    col += mix(vec3(1.0), spectral(basePhase + 0.15), 0.6) * edgeFacetGlint * foilMask * 0.42;
+  }
+
+  // Deep parallax sparkles in window / crest
+  col += spectral(dsH.y + tiltAngle) * deepSpark * winMask * 0.75;
+
+  // Embossed ridge glint
+  col += ridgeSheen * (0.35 + 0.65 * foilMask);
+
+  // Subtle chromatic-fringed glass specular glare tracking pointer
+  float ptrDist = length(ptrDelta);
+  float ptrSpot = exp(-ptrDist * ptrDist * 5.2);
+  vec3 chromaGlare = vec3(
+    exp(-pow((diag - sweepCenter - 0.012) * 10.5, 2.0)),
+    exp(-pow((diag - sweepCenter) * 10.5, 2.0)),
+    exp(-pow((diag - sweepCenter + 0.012) * 10.5, 2.0))
+  );
+
+  col += chromaGlare * (0.09 + 0.16 * foilMask) * (0.55 + 0.45 * ptrSpot);
+  col += vec3(1.0, 0.99, 0.97) * sheenCrisp * (0.11 + 0.14 * foilMask);
+  col += mix(vec3(1.0), holoHue, 0.28) * specKey * ptrSpot * (0.14 + 0.20 * foilMask);
+  col += vec3(1.0) * specTight * ptrSpot * (0.16 + 0.24 * foilMask);
+  col += mix(uTintB, uTintA, 0.5) * specRim * fresnel * (0.14 + 0.22 * foilMask);
+
+  // Perimeter Fresnel prismatic bevel rim
+  vec2 edgeD = min(uv, 1.0 - uv) * vec2(uAspect, 1.0);
+  float rimDist = min(edgeD.x, edgeD.y);
+  float rimMask = smoothstep(0.022, 0.0, rimDist);
+  col += mix(vec3(1.0), spectral(basePhase + 0.5), 0.68) * rimMask * (0.18 + 0.42 * fresnel + 0.35 * uFlipGlow);
+
+  // Mid-flip gleaming sheen sweep
+  if (uFlipGlow > 0.001) {
+    float fgBand = exp(-pow((uv.x - 0.5 + uTilt.x * 0.2) * 3.2, 2.0));
+    col += mix(vec3(1.0), spectral(basePhase + uv.x * 1.4), 0.5) * uFlipGlow * fgBand * 0.26;
+  }
+
+  // Theme switch prism sweep transition flourish
+  if (uFlash > 0.001) {
+    float fPos = mix(-0.95, 0.95, 1.0 - uFlash);
+    float fBand = exp(-pow((diag - fPos) * 7.5, 2.0)) * sin(uFlash * 3.14159265);
+    col += mix(spectral(diag * 2.8 + uFlash * 2.0), vec3(1.0), 0.38) * fBand * (0.45 + 0.65 * foilMask);
+  }
+
+  // Soft ACES-inspired filmic curve to keep bright holo sparkles vibrant without harsh clipping
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+  col = clamp(col, 0.0, 1.0);
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+  function createFaceRenderer(canvas, isBack) {
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl2', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: false
+      });
+    } catch (_) {
+      gl = null;
+    }
+
+    if (gl) {
+      const compiled = initWebGL2(gl, canvas, isBack);
+      if (compiled) return compiled;
+    }
+    return initCanvas2DFallback(canvas, isBack);
+  }
+
+  function initWebGL2(gl, canvas, isBack) {
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      return null;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.deleteProgram(prog);
+      return null;
+    }
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const locPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    function makeTex() {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return tex;
+    }
+
+    const artTex = makeTex();
+    const maskTex = makeTex();
+    let currentPair = null;
+    let contextLost = false;
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+    }, false);
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      if (currentPair) uploadPair(currentPair);
+    }, false);
+
+    const u = {
+      uArtTex: gl.getUniformLocation(prog, 'uArtTex'),
+      uMaskTex: gl.getUniformLocation(prog, 'uMaskTex'),
+      uTexel: gl.getUniformLocation(prog, 'uTexel'),
+      uTilt: gl.getUniformLocation(prog, 'uTilt'),
+      uPointer: gl.getUniformLocation(prog, 'uPointer'),
+      uTime: gl.getUniformLocation(prog, 'uTime'),
+      uAspect: gl.getUniformLocation(prog, 'uAspect'),
+      uPattern: gl.getUniformLocation(prog, 'uPattern'),
+      uIsBack: gl.getUniformLocation(prog, 'uIsBack'),
+      uFlash: gl.getUniformLocation(prog, 'uFlash'),
+      uFlipGlow: gl.getUniformLocation(prog, 'uFlipGlow'),
+      uTintA: gl.getUniformLocation(prog, 'uTintA'),
+      uTintB: gl.getUniformLocation(prog, 'uTintB'),
+      uTintC: gl.getUniformLocation(prog, 'uTintC'),
+      uFoilScale: gl.getUniformLocation(prog, 'uFoilScale'),
+      uDarkHolo: gl.getUniformLocation(prog, 'uDarkHolo')
+    };
+
+    function uploadPair(pair) {
+      currentPair = pair;
+      if (contextLost) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, artTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pair.art);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pair.mask);
+    }
+
+    function resize(cssW, cssH, dpr) {
+      const w = Math.max(1, Math.round(cssW * dpr));
+      const h = Math.max(1, Math.round(cssH * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function render(state) {
+      if (contextLost || !currentPair) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, artTex);
+      gl.uniform1i(u.uArtTex, 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
+      gl.uniform1i(u.uMaskTex, 1);
+
+      gl.uniform2f(u.uTexel, 1 / TEX_W, 1 / TEX_H);
+      gl.uniform2f(u.uTilt, state.tiltX, state.tiltY);
+      gl.uniform2f(u.uPointer, state.ptrX, state.ptrY);
+      gl.uniform1f(u.uTime, state.time);
+      gl.uniform1f(u.uAspect, 63 / 88);
+      gl.uniform1i(u.uPattern, state.pattern);
+      gl.uniform1f(u.uIsBack, isBack ? 1.0 : 0.0);
+      gl.uniform1f(u.uFlash, state.flash);
+      gl.uniform1f(u.uFlipGlow, state.flipGlow);
+      gl.uniform3fv(u.uTintA, state.theme.tintA);
+      gl.uniform3fv(u.uTintB, state.theme.tintB);
+      gl.uniform3fv(u.uTintC, state.theme.tintC);
+      gl.uniform1f(u.uFoilScale, state.theme.foilScale);
+      gl.uniform1f(u.uDarkHolo, state.theme.darkHolo);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+    }
+
+    return { mode: 'WEBGL2', uploadPair, resize, render };
+  }
+
+  /* ---- Graceful 2D Canvas procedural holographic fallback ---- */
+  function initCanvas2DFallback(canvas, isBack) {
+    const ctx = canvas.getContext('2d');
+    const rng = mulberry32(isBack ? 7711 : 4423);
+    const flakes = [];
+    for (let i = 0; i < 420; i++) {
+      flakes.push({
+        x: rng(),
+        y: rng(),
+        r: 0.7 + rng() * 1.9,
+        nx: (rng() - 0.5) * 1.6,
+        ny: (rng() - 0.5) * 1.6,
+        hue: rng() * 360,
+        star: rng() < 0.08
+      });
+    }
+    let currentPair = null;
+
+    function uploadPair(pair) {
+      currentPair = pair;
+    }
+
+    function resize(cssW, cssH, dpr) {
+      const w = Math.max(1, Math.round(cssW * dpr));
+      const h = Math.max(1, Math.round(cssH * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function render(state) {
+      if (!ctx || !currentPair) return;
+      const w = canvas.width, h = canvas.height;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.drawImage(currentPair.art, 0, 0, w, h);
+
+      // Angle-reactive diagonal rainbow foil sheen
+      const shift = (state.tiltX * 0.45 + (state.ptrX - 0.5) * 0.35);
+      const grad = ctx.createLinearGradient(
+        w * (-0.3 + shift),
+        h * (-0.2 - state.tiltY * 0.3),
+        w * (1.3 + shift),
+        h * (1.2 - state.tiltY * 0.3)
+      );
+      const hueBase = ((state.tiltX * 140 - state.tiltY * 95 + state.ptrX * 80) % 360 + 360) % 360;
+      for (let i = 0; i <= 6; i++) {
+        grad.addColorStop(i / 6, `hsla(${(hueBase + i * 58) % 360}, 95%, 64%, 0.42)`);
+      }
+      ctx.globalCompositeOperation = 'color-dodge';
+      ctx.globalAlpha = state.theme.darkHolo > 0.5 ? 0.42 : 0.55;
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Scintillating micro-glitter flakes
+      ctx.globalCompositeOperation = 'lighter';
+      const hx = state.tiltX * 0.9 + (state.ptrX - 0.5) * 0.7;
+      const hy = state.tiltY * 0.9 + (state.ptrY - 0.5) * 0.7;
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        if (!isBack && f.y > 0.66 && f.y < 0.92 && f.x > 0.06 && f.x < 0.94) continue;
+        if (isBack && f.y > 0.33) continue;
+        const d = Math.max(0, 1 - Math.hypot(f.nx - hx, f.ny - hy) * 1.45);
+        const sp = d * d * d * d;
+        if (sp < 0.08) continue;
+        ctx.globalAlpha = sp * 0.9;
+        ctx.fillStyle = `hsl(${(f.hue + hueBase) % 360}, 95%, 78%)`;
+        const fx = f.x * w, fy = f.y * h;
+        const fr = f.r * (w / 360);
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+        if (f.star && sp > 0.35) {
+          ctx.fillRect(fx - fr * 4.5, fy - fr * 0.3, fr * 9, fr * 0.6);
+          ctx.fillRect(fx - fr * 0.3, fy - fr * 4.5, fr * 0.6, fr * 9);
+        }
+      }
+
+      // Pointer specular glare
+      const gx = state.ptrX * w, gy = state.ptrY * h;
+      const spot = ctx.createRadialGradient(gx, gy, 0, gx, gy, w * 0.72);
+      spot.addColorStop(0, 'rgba(255,255,255,0.40)');
+      spot.addColorStop(0.28, 'rgba(255,255,255,0.12)');
+      spot.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+
+    return { mode: 'CANVAS2D', uploadPair, resize, render };
+  }
+
+  /* =========================================================================
+     5. AMBIENT FLOATING GALLERY DUST BACKDROP
+  ========================================================================= */
+  const dustCanvas = document.getElementById('dust-canvas');
+  const dustCtx = dustCanvas.getContext('2d');
+  const dustParticles = [];
+  const dustRng = mulberry32(5512);
+  for (let i = 0; i < 30; i++) {
+    dustParticles.push({
+      x: dustRng(),
+      y: dustRng(),
+      r: 0.7 + dustRng() * 1.9,
+      vx: (dustRng() - 0.5) * 0.009,
+      vy: -0.005 - dustRng() * 0.011,
+      phase: dustRng() * Math.PI * 2,
+      ci: Math.floor(dustRng() * 4),
+      alpha: 0.14 + dustRng() * 0.34
+    });
+  }
+
+  function resizeDust() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dustCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+    dustCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+  }
+
+  function drawDust(dt, t, colors) {
+    if (!dustCtx) return;
+    const w = dustCanvas.width, h = dustCanvas.height;
+    dustCtx.clearRect(0, 0, w, h);
+    const scale = Math.min(w, h) / 900;
+    for (let i = 0; i < dustParticles.length; i++) {
+      const p = dustParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.y < -0.04) { p.y = 1.04; p.x = (p.x + 0.37) % 1; }
+      if (p.x < -0.04) p.x = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+      const tw = 0.5 + 0.5 * Math.sin(t * 1.4 + p.phase);
+      dustCtx.globalAlpha = p.alpha * (0.35 + 0.65 * tw);
+      dustCtx.fillStyle = colors[p.ci];
+      dustCtx.beginPath();
+      dustCtx.arc(p.x * w, p.y * h, Math.max(0.8, p.r * scale * 1.4), 0, Math.PI * 2);
+      dustCtx.fill();
+    }
+    dustCtx.globalAlpha = 1;
+  }
+
+  /* =========================================================================
+     6. DOM UPDATES FOR THEME SWITCHING, SPECTRAL CURVE & BARCODE
+  ========================================================================= */
+  const rootStyle = document.documentElement.style;
+  const el = (id) => document.getElementById(id);
+
+  function renderSpectrumCurve(values) {
+    const W = 296, topY = 5, botY = 36;
+    const pts = values.map((v, i) => [
+      (i / (values.length - 1)) * W,
+      botY - v * (botY - topY)
+    ]);
+
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    el('spec-line').setAttribute('d', d);
+    el('spec-area').setAttribute('d', `${d} L ${W} ${botY} L 0 ${botY} Z`);
+
+    let maxIdx = 0;
+    for (let i = 1; i < values.length; i++) {
+      if (values[i] > values[maxIdx]) maxIdx = i;
+    }
+    const dot = el('spec-dot');
+    dot.setAttribute('cx', pts[maxIdx][0].toFixed(1));
+    dot.setAttribute('cy', pts[maxIdx][1].toFixed(1));
+  }
+
+  function renderBarcode(seedStr) {
+    let seed = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      seed ^= seedStr.charCodeAt(i);
+      seed = Math.imul(seed, 16777619);
+    }
+    const rng = mulberry32(seed);
+    const svg = el('barcode-svg');
+    let bars = '';
+    let x = 2;
+    while (x < 109) {
+      const bw = rng() > 0.72 ? 2.6 : rng() > 0.35 ? 1.5 : 0.85;
+      const tall = x < 10 || x > 100 || (x > 52 && x < 59);
+      const h = tall ? 22 : 18;
+      if (x + bw <= 110) {
+        bars += `<rect x="${x.toFixed(1)}" y="1" width="${bw.toFixed(1)}" height="${h}" fill="rgba(244,247,255,0.88)" rx="0.2" />`;
+      }
+      x += bw + (rng() > 0.65 ? 2.1 : 1.15);
+    }
+    svg.innerHTML = bars;
+  }
+
+  const frontCanvas = el('front-canvas');
+  const backCanvas = el('back-canvas');
+  const frontRenderer = createFaceRenderer(frontCanvas, false);
+  const backRenderer = createFaceRenderer(backCanvas, true);
+  el('tel-engine').textContent = frontRenderer.mode;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = {
+    themeId: 'aether',
+    pattern: 0,
+    autoOrbit: !prefersReducedMotion,
+    flipped: false,
+    // Interactive pointer normalized relative to card [0..1]
+    isHovering: false,
+    isDragging: false,
+    hoverBlend: 0,
+    targetPtrX: 0.5,
+    targetPtrY: 0.36,
+    ptrX: 0.5,
+    ptrY: 0.36,
+    // Physical tilt degrees
+    targetRx: 0,
+    targetRy: 0,
+    rx: 0,
+    ry: 0,
+    // Flip spring physics (0 = front, 180 = back)
+    flipTarget: 0,
+    flipDeg: 0,
+    flipVel: 0,
+    // Transition flash sweep (1 -> 0)
+    flash: 0,
+    // Orbit clock
+    orbitTime: 0.8,
+    time: 0,
+    // Hover elevation spring
+    lift: 0
+  };
+
+  function applyTheme(themeId, triggerFlash = true, syncDefaultPattern = true) {
+    const theme = THEMES[themeId];
+    if (!theme) return;
+    state.themeId = themeId;
+
+    for (const [k, v] of Object.entries(theme.css)) {
+      rootStyle.setProperty(k, v);
+    }
+
+    // Front UI
+    el('f-glyph').textContent = theme.glyph;
+    el('f-series').textContent = theme.series;
+    el('f-rarity').textContent = theme.rarity;
+    el('f-coord-l').textContent = theme.coordL;
+    el('f-edition').textContent = theme.edition;
+    el('f-grating').textContent = theme.grating;
+    el('f-index').textContent = theme.index;
+    el('f-archetype').textContent = theme.archetype;
+    el('f-element').textContent = theme.element;
+    el('f-title').textContent = theme.name;
+    el('f-subtitle').textContent = theme.subtitle;
+    el('f-quote').textContent = theme.quote;
+    el('f-serial').textContent = theme.serial;
+    el('f-wave').textContent = theme.wave;
+
+    theme.stats.forEach((st, i) => {
+      el(`fs-k${i}`).textContent = st.k;
+      el(`fs-v${i}`).textContent = String(st.v);
+      el(`fs-b${i}`).style.width = `${st.v}%`;
+    });
+
+    // Back UI (spec sheet)
+    el('b-serial-top').textContent = theme.serialCode;
+    theme.meta.forEach((m, i) => {
+      el(`b-meta-${i}`).textContent = m;
+    });
+    el('b-name').textContent = theme.name;
+    el('b-code').textContent = theme.classCode;
+    el('b-desig').textContent = theme.subtitle;
+    el('b-foil').textContent = theme.foilProcess;
+    el('b-sub').textContent = theme.substrate;
+    el('b-edge').textContent = theme.edgeFinish;
+    theme.telemetry.forEach((val, i) => {
+      el(`bb-${i}`).style.width = `${val}%`;
+      el(`bv-${i}`).textContent = val.toFixed(1);
+    });
+    el('b-peak-label').textContent = theme.peakLabel;
+    el('b-note').textContent = theme.note;
+    el('b-hash').textContent = theme.hash;
+    el('b-mint').textContent = theme.mint;
+
+    renderSpectrumCurve(theme.curve);
+    renderBarcode(theme.serialCode + theme.hash);
+
+    // Upload high-DPI procedural textures to front & back shaders
+    const pair = getThemeTextures(themeId);
+    frontRenderer.uploadPair(pair.front);
+    backRenderer.uploadPair(pair.back);
+
+    if (syncDefaultPattern) {
+      state.pattern = theme.defaultPattern;
+      el('pattern-label').textContent = PATTERNS[state.pattern];
+    }
+
+    // Update theme buttons active state
+    document.querySelectorAll('[data-theme]').forEach((btn) => {
+      const active = btn.dataset.theme === themeId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (triggerFlash) {
+      state.flash = 1.0;
+    }
+  }
+
+  function toggleFlip() {
+    state.flipped = !state.flipped;
+    state.flipTarget = state.flipped ? 180 : 0;
+    // Inject gentle crisp initial angular velocity impulse for tactile weight
+    state.flipVel += state.flipped ? 180 : -180;
+    el('btn-flip').classList.toggle('is-active', state.flipped);
+    el('btn-flip').setAttribute('aria-pressed', state.flipped ? 'true' : 'false');
+    el('card-hit').setAttribute('aria-pressed', state.flipped ? 'true' : 'false');
+  }
+
+  function setAutoOrbit(enabled) {
+    state.autoOrbit = enabled;
+    const btn = el('btn-orbit');
+    btn.classList.toggle('is-active', enabled);
+    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+  }
+
+  function cyclePattern() {
+    state.pattern = (state.pattern + 1) % PATTERNS.length;
+    el('pattern-label').textContent = PATTERNS[state.pattern];
+    state.flash = 0.72;
+  }
+
+  /* =========================================================================
+     7. RESPONSIVE CARD SCALING & CANVAS RESIZING
+  ========================================================================= */
+  const cardHit = el('card-hit');
+  const cardRig = el('card-rig');
+  const cardFlipper = el('card-flipper');
+  const cardShadow = el('card-shadow');
+  const cardHalo = el('card-halo');
+  const spotlight = el('spotlight');
+  const stage = el('stage');
+  const telPitch = el('tel-pitch');
+  const telYaw = el('tel-yaw');
+  const telFace = el('tel-face');
+
+  function syncCardSize() {
+    const rect = cardHit.getBoundingClientRect();
+    const w = Math.max(180, rect.width);
+    const h = Math.max(250, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    rootStyle.setProperty('--u', `${w / 360}px`);
+    rootStyle.setProperty('--cw', `${w}px`);
+    frontRenderer.resize(w, h, dpr);
+    backRenderer.resize(w, h, dpr);
+    resizeDust();
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncCardSize).observe(cardHit);
+  }
+  window.addEventListener('resize', syncCardSize, { passive: true });
+
+  /* =========================================================================
+     8. MOUSE, TOUCH & KEYBOARD INTERACTIONS
+  ========================================================================= */
+  const MAX_PITCH = 17.5;
+  const MAX_YAW = 20.5;
+  let downPos = null;
+  let downTime = 0;
+
+  function updatePointerFromClient(clientX, clientY, wideFactor = 1.0) {
+    const rect = cardHit.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const nx = Math.max(-1.25, Math.min(1.25, (clientX - cx) / (rect.width * 0.5 * wideFactor)));
+    const ny = Math.max(-1.25, Math.min(1.25, (clientY - cy) / (rect.height * 0.5 * wideFactor)));
+
+    // Soft tanh-like saturation at edges for silky corner tracking
+    const sx = nx / (1 + Math.abs(nx) * 0.2);
+    const sy = ny / (1 + Math.abs(ny) * 0.2);
+
+    state.targetRy = sx * MAX_YAW;
+    state.targetRx = -sy * MAX_PITCH;
+    state.targetPtrX = Math.max(0.02, Math.min(0.98, 0.5 + sx * 0.48));
+    state.targetPtrY = Math.max(0.02, Math.min(0.98, 0.5 + sy * 0.48));
+
+    spotlight.style.setProperty('--spot-x', `${(clientX / window.innerWidth) * 100}%`);
+    spotlight.style.setProperty('--spot-y', `${(clientY / window.innerHeight) * 100}%`);
+  }
+
+  // Gentle tracking over surrounding stage, tighter over card itself
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && !state.isDragging) return;
+    state.isHovering = true;
+    const rect = cardHit.getBoundingClientRect();
+    const inside = e.clientX >= rect.left - 36 && e.clientX <= rect.right + 36 &&
+                   e.clientY >= rect.top - 36 && e.clientY <= rect.bottom + 36;
+    updatePointerFromClient(e.clientX, e.clientY, inside ? 1.0 : 1.75);
+  });
+
+  stage.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      state.isHovering = false;
+      state.targetRx = 0;
+      state.targetRy = 0;
+      state.targetPtrX = 0.5;
+      state.targetPtrY = 0.36;
+    }
+  });
+
+  cardHit.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    downPos = { x: e.clientX, y: e.clientY };
+    downTime = performance.now();
+    state.isDragging = true;
+    state.isHovering = true;
+    if (e.pointerType !== 'mouse') {
+      try { cardHit.setPointerCapture(e.pointerId); } catch (_) {}
+      updatePointerFromClient(e.clientX, e.clientY, 1.0);
+    }
+  });
+
+  cardHit.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && state.isDragging) {
+      updatePointerFromClient(e.clientX, e.clientY, 1.0);
+    }
+  });
+
+  function handlePointerRelease(e, cancelled) {
+    if (!state.isDragging) return;
+    state.isDragging = false;
+    if (!cancelled && downPos) {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      const elapsed = performance.now() - downTime;
+      if (dist < 11 && elapsed < 480) {
+        toggleFlip();
+      }
+    }
+    downPos = null;
+    if (e.pointerType !== 'mouse') {
+      state.isHovering = false;
+      state.targetRx = 0;
+      state.targetRy = 0;
+      state.targetPtrX = 0.5;
+      state.targetPtrY = 0.36;
+    }
+  }
+
+  cardHit.addEventListener('pointerup', (e) => handlePointerRelease(e, false));
+  cardHit.addEventListener('pointercancel', (e) => handlePointerRelease(e, true));
+
+  // Controls
+  document.querySelectorAll('[data-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.theme, true, true);
+    });
+  });
+
+  el('btn-flip').addEventListener('click', toggleFlip);
+  el('btn-orbit').addEventListener('click', () => setAutoOrbit(!state.autoOrbit));
+  el('btn-pattern').addEventListener('click', cyclePattern);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const isCardFocused = document.activeElement === cardHit;
+
+    if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
+      if (e.code === 'Space' && tag === 'BUTTON') return;
+      e.preventDefault();
+      toggleFlip();
+    } else if (e.key === 'Enter' && isCardFocused) {
+      e.preventDefault();
+      toggleFlip();
+    } else if (e.key === 'o' || e.key === 'O') {
+      setAutoOrbit(!state.autoOrbit);
+    } else if (e.key === 'p' || e.key === 'P') {
+      cyclePattern();
+    } else if (e.key >= '1' && e.key <= '4') {
+      const idx = Number(e.key) - 1;
+      if (THEME_KEYS[idx]) applyTheme(THEME_KEYS[idx], true, true);
+    }
+  });
+
+  /* =========================================================================
+     9. ANIMATION LOOP (SPRING PHYSICS + SHADER RENDERING)
+  ========================================================================= */
+  function formatDeg(val) {
+    const sign = val >= -0.05 ? '+' : '-';
+    const abs = Math.abs(val);
+    return `${sign}${abs < 10 ? '0' : ''}${abs.toFixed(1)}°`;
+  }
+
+  // Initialize theme, orbit button state, and canvas resolution
+  setAutoOrbit(state.autoOrbit);
+  applyTheme('aether', false, true);
+  syncCardSize();
+
+  let lastTs = performance.now();
+  let lastTelUpdate = 0;
+
+  function tick(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) * 0.001));
+    lastTs = ts;
+    state.time += dt;
+
+    // Smooth blend between Auto-Orbit showcase and direct user pointer tracking
+    const blendTarget = state.isHovering ? 1 : 0;
+    state.hoverBlend += (blendTarget - state.hoverBlend) * (1 - Math.exp(-7.5 * dt));
+
+    if (state.autoOrbit) {
+      state.orbitTime += dt * (1 - state.hoverBlend * 0.85);
+    }
+
+    // Graceful figure-8 Lissajous showcase trajectory
+    const ot = state.orbitTime;
+    const orbitRx = state.autoOrbit
+      ? Math.sin(ot * 0.92) * 12.6 + Math.sin(ot * 1.95 + 0.4) * 2.4
+      : Math.sin(state.time * 0.7) * 0.9;
+    const orbitRy = state.autoOrbit
+      ? Math.sin(ot * 0.66 + 0.65) * 16.2 + Math.cos(ot * 1.42) * 2.2
+      : Math.cos(state.time * 0.55) * 1.1;
+    const orbitPtrX = state.autoOrbit
+      ? 0.5 + Math.sin(ot * 0.66 + 0.65) * 0.36 + Math.cos(ot * 1.42) * 0.06
+      : 0.5 + Math.cos(state.time * 0.55) * 0.06;
+    const orbitPtrY = state.autoOrbit
+      ? 0.46 - Math.sin(ot * 0.92) * 0.30
+      : 0.36 + Math.sin(state.time * 0.7) * 0.04;
+
+    const goalRx = orbitRx * (1 - state.hoverBlend) + state.targetRx * state.hoverBlend;
+    const goalRy = orbitRy * (1 - state.hoverBlend) + state.targetRy * state.hoverBlend;
+    const goalPx = orbitPtrX * (1 - state.hoverBlend) + state.targetPtrX * state.hoverBlend;
+    const goalPy = orbitPtrY * (1 - state.hoverBlend) + state.targetPtrY * state.hoverBlend;
+
+    // Exponential damping for velvety inertia
+    const dampTilt = 1 - Math.exp(-10.5 * dt);
+    const dampPtr = 1 - Math.exp(-12.5 * dt);
+    state.rx += (goalRx - state.rx) * dampTilt;
+    state.ry += (goalRy - state.ry) * dampTilt;
+    state.ptrX += (goalPx - state.ptrX) * dampPtr;
+    state.ptrY += (goalPy - state.ptrY) * dampPtr;
+
+    // Hover elevation spring
+    const liftGoal = state.isHovering ? 1 : 0;
+    state.lift += (liftGoal - state.lift) * (1 - Math.exp(-8.0 * dt));
+
+    // Underdamped harmonic spring solver for 3D card flip (0° <-> 180°)
+    const k = 108;
+    const c = 14.8;
+    const flipErr = state.flipTarget - state.flipDeg;
+    const flipAcc = flipErr * k - state.flipVel * c;
+    state.flipVel += flipAcc * dt;
+    state.flipDeg += state.flipVel * dt;
+    if (Math.abs(flipErr) < 0.015 && Math.abs(state.flipVel) < 0.04) {
+      state.flipDeg = state.flipTarget;
+      state.flipVel = 0;
+    }
+
+    // Transition prism flash decay
+    if (state.flash > 0.001) {
+      state.flash = Math.max(0, state.flash - dt * 1.9);
+    } else {
+      state.flash = 0;
+    }
+
+    // Dynamic Z-arc & mid-flip scale/glow
+    const flipRad = (state.flipDeg * Math.PI) / 180;
+    const sinFlip = Math.abs(Math.sin(flipRad));
+    const cosFlip = Math.cos(flipRad);
+    const floatY = (state.autoOrbit ? Math.sin(ot * 1.15) * 6.5 : Math.sin(state.time * 0.9) * 2.0) * (1 - state.hoverBlend * 0.65);
+    const scale = 1 + state.lift * 0.022 + sinFlip * 0.042;
+    const flipZ = sinFlip * 64 + state.lift * 16;
+
+    // Apply transforms
+    cardRig.style.transform =
+      `translate3d(0, ${floatY.toFixed(2)}px, ${flipZ.toFixed(2)}px) ` +
+      `rotateX(${state.rx.toFixed(3)}deg) rotateY(${state.ry.toFixed(3)}deg) ` +
+      `scale(${scale.toFixed(4)})`;
+
+    cardFlipper.style.transform = `rotateY(${state.flipDeg.toFixed(3)}deg)`;
+
+    // Dynamic floor shadow shifts opposite tilt & narrows gracefully during 90° flip edge
+    const shX = -state.ry * 1.9;
+    const shY = 32 + state.rx * 1.35 + floatY * 0.35 + sinFlip * 18;
+    const shScaleX = Math.max(0.22, Math.abs(cosFlip) * 0.92 + 0.14);
+    const shScaleY = 0.94 - state.lift * 0.04;
+    cardShadow.style.transform =
+      `translate3d(${shX.toFixed(1)}px, ${shY.toFixed(1)}px, -160px) ` +
+      `scale(${shScaleX.toFixed(3)}, ${shScaleY.toFixed(3)})`;
+    cardShadow.style.opacity = (0.76 - sinFlip * 0.25 - state.lift * 0.1).toFixed(3);
+
+    // Subtle parallax ambient halo glow
+    cardHalo.style.transform = `translate3d(${(state.ry * 1.6).toFixed(1)}px, ${(-state.rx * 1.4).toFixed(1)}px, 0) scale(${(1 + sinFlip * 0.08).toFixed(3)})`;
+
+    // Sync CSS specular glaze & foil title gradient with exact shader pointer
+    rootStyle.setProperty('--mx', `${(state.ptrX * 100).toFixed(2)}%`);
+    rootStyle.setProperty('--my', `${(state.ptrY * 100).toFixed(2)}%`);
+    const edgeShift = (((state.flipDeg * 1.1 + state.ry * 2.4 + 50) % 100) + 100) % 100;
+    rootStyle.setProperty('--edge-shift', `${edgeShift.toFixed(2)}%`);
+
+    // Render active holographic shader pass(es)
+    const theme = THEMES[state.themeId];
+    const normTiltX = state.ry / 20.0;
+    const normTiltY = state.rx / 20.0;
+    const flipGlow = Math.pow(sinFlip, 1.35);
+
+    const shaderState = {
+      tiltX: normTiltX + Math.sin(flipRad) * 0.55,
+      tiltY: normTiltY,
+      ptrX: state.ptrX,
+      ptrY: state.ptrY,
+      time: state.time,
+      pattern: state.pattern,
+      flash: state.flash,
+      flipGlow,
+      theme
+    };
+
+    if (cosFlip >= -0.08) {
+      frontRenderer.render(shaderState);
+    }
+    if (cosFlip <= 0.08) {
+      backRenderer.render({
+        ...shaderState,
+        tiltX: normTiltX - Math.sin(flipRad) * 0.55
+      });
+    }
+
+    // Subtle floating museum spotlight dust
+    drawDust(dt, state.time, theme.dustColors);
+
+    // Throttled header telemetry readout (~20fps keeps DOM calm & legible)
+    if (ts - lastTelUpdate > 48) {
+      lastTelUpdate = ts;
+      telPitch.textContent = formatDeg(state.rx);
+      telYaw.textContent = formatDeg(state.ry);
+      telFace.textContent = cosFlip >= 0 ? 'FRONT' : 'BACK';
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

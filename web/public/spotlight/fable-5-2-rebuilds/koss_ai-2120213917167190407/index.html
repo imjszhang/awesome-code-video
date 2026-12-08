@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARES-IX // Martian Surface Operations</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23c85e38'/><circle cx='11' cy='12' r='4' fill='%23f5a982'/></svg>">
+<style>
+  :root {
+    --bg: rgba(16, 11, 10, 0.58);
+    --bg-strong: rgba(14, 9, 8, 0.78);
+    --border: rgba(255, 198, 166, 0.22);
+    --border-hi: rgba(94, 234, 255, 0.55);
+    --text: #f7ece4;
+    --muted: rgba(242, 214, 198, 0.62);
+    --accent: #ff8c52;
+    --cyan: #5eeaff;
+    --ok: #5ef2a5;
+    --warn: #ffbe55;
+    --font-sans: 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #9b583e; color: var(--text); font-family: var(--font-sans); }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Subtle vignette & film polish */
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(28, 12, 8, 0.42) 100%);
+  }
+
+  /* 3D Projected Target Reticle */
+  #target-bracket {
+    position: fixed; z-index: 4; pointer-events: none; display: none;
+    transform: translate(-50%, -50%);
+  }
+  #target-bracket .ring {
+    width: 46px; height: 46px; border: 1.5px solid var(--cyan); border-radius: 4px;
+    transform: rotate(45deg); box-shadow: 0 0 14px rgba(94, 234, 255, 0.55), inset 0 0 8px rgba(94, 234, 255, 0.25);
+    animation: pulseLock 0.8s ease-in-out infinite alternate;
+  }
+  #target-bracket .tag {
+    position: absolute; left: 36px; top: -12px; white-space: nowrap;
+    background: var(--bg-strong); border: 1px solid var(--border-hi); border-radius: 4px;
+    padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--cyan);
+  }
+  @keyframes pulseLock { from { transform: rotate(45deg) scale(0.92); opacity: 0.82; } to { transform: rotate(45deg) scale(1.06); opacity: 1; } }
+
+  /* Mastcam POV Reticle */
+  #mast-reticle {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none;
+    align-items: center; justify-content: center;
+  }
+  #mast-reticle.show { display: flex; }
+
+  /* HUD Layout */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; transition: opacity 0.3s ease; }
+  #hud.hidden .hud-panel { opacity: 0; pointer-events: none !important; transform: translateY(6px); }
+  #hud.hidden #hud-restore { opacity: 1; pointer-events: auto; }
+
+  .hud-panel {
+    pointer-events: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(10, 4, 2, 0.34), inset 0 1px 0 rgba(255, 226, 208, 0.08);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
+  }
+
+  /* Top Bar */
+  #top-bar {
+    position: fixed; top: 14px; left: 14px; right: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    pointer-events: none;
+  }
+  .brand-pill {
+    display: flex; align-items: center; gap: 10px; padding: 7px 13px;
+  }
+  .brand-title { font-weight: 700; font-size: 14px; letter-spacing: 0.14em; line-height: 1.1; }
+  .brand-sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); letter-spacing: 0.08em; margin-top: 1px; }
+  .status-chip {
+    display: flex; align-items: center; gap: 5px; margin-left: 6px; padding: 3px 8px;
+    border-radius: 99px; background: rgba(94, 242, 165, 0.12); border: 1px solid rgba(94, 242, 165, 0.35);
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--ok);
+  }
+  .status-chip.auto { background: rgba(94, 234, 255, 0.14); border-color: rgba(94, 234, 255, 0.45); color: var(--cyan); }
+  .status-chip.laser { background: rgba(255, 140, 82, 0.18); border-color: rgba(255, 140, 82, 0.55); color: #ffb288; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: blink 1.6s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.38; } }
+
+  /* Compass */
+  .compass-pill {
+    position: relative; width: 220px; height: 34px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #compass-canvas { width: 220px; height: 34px; display: block; }
+  .compass-hdg {
+    position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 9px; color: var(--accent); font-weight: 700;
+    background: rgba(16, 10, 8, 0.85); padding: 0 4px; border-radius: 3px;
+  }
+
+  /* Top Right Controls */
+  .util-pill { display: flex; align-items: center; gap: 6px; padding: 5px 8px; }
+  .clock-readout { font-family: var(--font-mono); font-size: 10px; color: var(--muted); padding: 0 6px 0 4px; letter-spacing: 0.05em; border-right: 1px solid var(--border); }
+  .mini-btn {
+    background: rgba(255, 224, 206, 0.06); border: 1px solid rgba(255, 204, 174, 0.18);
+    color: var(--text); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em;
+    padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .mini-btn:hover { background: rgba(255, 160, 110, 0.18); border-color: rgba(255, 160, 110, 0.5); }
+  .mini-btn.active { background: rgba(94, 234, 255, 0.16); border-color: var(--border-hi); color: var(--cyan); }
+
+  /* Left Telemetry Stack */
+  #telemetry {
+    position: fixed; top: 66px; left: 14px; width: 224px; padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .sec-label {
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255, 202, 170, 0.12); padding-bottom: 3px; margin-bottom: 4px;
+  }
+  .telem-hero { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .speed-val { font-family: var(--font-mono); font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .speed-unit { font-family: var(--font-mono); font-size: 9.5px; color: var(--accent); letter-spacing: 0.08em; }
+  .attitude-wrap { width: 52px; height: 52px; flex-shrink: 0; }
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .kv { display: flex; justify-content: space-between; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { color: var(--text); font-weight: 500; }
+
+  .bar-track { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.09); overflow: hidden; margin-top: 3px; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.25s ease; }
+
+  /* 6-Wheel Suspension Mini Schematic */
+  .bogie-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
+  .wheel-cell {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 204, 174, 0.12);
+    border-radius: 5px; padding: 3px 5px; font-family: var(--font-mono); font-size: 8.5px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .wheel-cell-top { display: flex; justify-content: space-between; color: var(--muted); }
+  .wheel-bar { position: relative; height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+  .wheel-dot { position: absolute; top: 0; bottom: 0; width: 32%; background: var(--cyan); border-radius: 2px; left: 34%; transition: left 0.06s linear; }
+
+  /* Right Side: Radar + Spectrometer */
+  #right-stack {
+    position: fixed; top: 66px; right: 14px; width: 212px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    pointer-events: none;
+  }
+  .radar-panel { padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #radar-canvas { width: 122px; height: 122px; border-radius: 50%; display: block; border: 1px solid rgba(255, 198, 166, 0.22); }
+  .radar-meta { font-family: var(--font-mono); font-size: 8.5px; color: var(--muted); letter-spacing: 0.08em; display: flex; justify-content: space-between; width: 100%; }
+
+  #spec-panel { width: 212px; padding: 10px 11px; display: none; }
+  #spec-panel.show { display: block; }
+  .spec-name { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--cyan); letter-spacing: 0.06em; }
+  .spec-sub { font-family: var(--font-mono); font-size: 8.8px; color: var(--muted); margin-bottom: 6px; }
+  .elem-row { display: grid; grid-template-columns: 42px 1fr 34px; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 9px; margin-bottom: 3px; }
+  .elem-bar { height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+  .elem-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), #a6f7ff); border-radius: 2px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Bottom Control Dock */
+  #bottom-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+    max-width: calc(100vw - 260px); flex-wrap: nowrap;
+  }
+  .dock-group { display: flex; align-items: center; gap: 4px; }
+  .dock-sep { width: 1px; height: 24px; background: var(--border); margin: 0 3px; }
+  .ctrl-btn {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 56px; height: 38px; padding: 0 9px; border-radius: 7px;
+    background: rgba(255, 226, 206, 0.055); border: 1px solid rgba(255, 204, 174, 0.16);
+    color: var(--text); font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.06em; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .ctrl-btn .key { font-size: 7.5px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+  .ctrl-btn:hover { background: rgba(255, 160, 110, 0.18); border-color: rgba(255, 160, 110, 0.5); transform: translateY(-1px); }
+  .ctrl-btn.active {
+    background: rgba(255, 140, 82, 0.22); border-color: rgba(255, 152, 98, 0.78); color: #ffd9c4;
+    box-shadow: 0 0 14px rgba(255, 140, 82, 0.22), inset 0 1px 0 rgba(255, 220, 195, 0.25);
+  }
+  .ctrl-btn.active-cyan {
+    background: rgba(94, 234, 255, 0.18); border-color: var(--border-hi); color: var(--cyan);
+    box-shadow: 0 0 14px rgba(94, 234, 255, 0.24);
+  }
+  .ctrl-btn.laser-btn:hover, .ctrl-btn.laser-btn.firing {
+    background: rgba(94, 234, 255, 0.26); border-color: var(--cyan); color: #fff;
+    box-shadow: 0 0 18px rgba(94, 234, 255, 0.45);
+  }
+
+  /* Compact Drive Pad (Bottom Right) */
+  #drive-pad {
+    position: fixed; bottom: 14px; right: 14px; padding: 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .pad-row { display: flex; gap: 3px; }
+  .pad-key {
+    width: 28px; height: 24px; border-radius: 5px;
+    background: rgba(255, 224, 206, 0.06); border: 1px solid rgba(255, 204, 174, 0.2);
+    color: var(--text); font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.08s ease; touch-action: none;
+  }
+  .pad-key.pressed { background: var(--accent); border-color: #ffd0b5; color: #160905; box-shadow: 0 0 10px rgba(255, 140, 82, 0.6); }
+  .pad-hint { font-family: var(--font-mono); font-size: 7.5px; color: var(--muted); letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* Subtle Tip Toast (Bottom Left) */
+  #toast {
+    position: fixed; bottom: 14px; left: 14px; padding: 6px 10px;
+    font-family: var(--font-mono); font-size: 9px; color: var(--muted); letter-spacing: 0.05em;
+    max-width: 224px; line-height: 1.45;
+  }
+  #toast strong { color: var(--text); font-weight: 600; }
+
+  /* Restore HUD button when hidden */
+  #hud-restore {
+    position: fixed; top: 14px; right: 14px; z-index: 20; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  @media (max-width: 980px) {
+    #telemetry { width: 192px; padding: 8px 9px; gap: 6px; }
+    .speed-val { font-size: 21px; }
+    #toast, .compass-pill { display: none; }
+    #bottom-dock { max-width: calc(100vw - 130px); overflow-x: auto; left: 14px; transform: none; }
+    .ctrl-btn { min-width: 48px; padding: 0 7px; font-size: 8.5px; }
+  }
+  @media (max-width: 680px) {
+    #telemetry, #right-stack { display: none; }
+    #bottom-dock { max-width: calc(100vw - 28px); bottom: 10px; }
+    #drive-pad { bottom: 64px; right: 10px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="vignette"></div>
+
+<div id="target-bracket">
+  <div class="ring"></div>
+  <div class="tag" id="target-tag">LOCK // 0.0M</div>
+</div>
+
+<div id="mast-reticle">
+  <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+    <circle cx="80" cy="80" r="34" stroke="rgba(94,234,255,0.45)" stroke-width="1" stroke-dasharray="6 6"/>
+    <circle cx="80" cy="80" r="3" fill="rgba(94,234,255,0.85)"/>
+    <path d="M80 24V42M80 118V136M24 80H42M118 80H136" stroke="rgba(255,198,166,0.65)" stroke-width="1.2"/>
+    <path d="M36 52V36H52M108 36H124V52M124 108V124H108M52 124H36V108" stroke="rgba(94,234,255,0.6)" stroke-width="1.2"/>
+  </svg>
+</div>
+
+<button id="hud-restore" class="mini-btn hud-panel" title="Show HUD (H)">HUD [H]</button>
+
+<div id="hud">
+  <div id="top-bar">
+    <div class="hud-panel brand-pill">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.5" stroke="#ff8c52" stroke-width="1.4"/>
+        <path d="M4.5 14.5C8 10.5 14.5 9 19.5 11.5" stroke="#5eeaff" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="16.2" cy="7.8" r="1.8" fill="#ffd2b8"/>
+        <circle cx="8.5" cy="14" r="1.3" fill="#ff8c52"/>
+      </svg>
+      <div>
+        <div class="brand-title">ARES-IX</div>
+        <div class="brand-sub">JEZERO CRATER · SOL 412</div>
+      </div>
+      <div class="status-chip" id="status-chip"><span class="status-dot"></span><span id="status-text">NOMINAL</span></div>
+    </div>
+
+    <div class="hud-panel compass-pill">
+      <canvas id="compass-canvas" width="220" height="34"></canvas>
+      <div class="compass-hdg" id="hdg-label">000°</div>
+    </div>
+
+    <div class="hud-panel util-pill">
+      <span class="clock-readout" id="mtc-clock">MTC 14:22:08</span>
+      <button class="mini-btn" id="btn-atmo" title="Cycle Lighting / Dust">DAY</button>
+      <button class="mini-btn active" id="btn-sfx" title="Toggle Audio">SFX</button>
+      <button class="mini-btn" id="btn-hud" title="Hide HUD (H)">H</button>
+    </div>
+  </div>
+
+  <div id="telemetry" class="hud-panel">
+    <div>
+      <div class="sec-label"><span>MOBILITY TELEMETRY</span><span id="drive-mode">4WS</span></div>
+      <div class="telem-hero">
+        <div>
+          <div class="speed-val" id="t-speed">0.0</div>
+          <div class="speed-unit">M/S · <span id="t-odo">0.0</span>M ODO</div>
+        </div>
+        <svg class="attitude-wrap" viewBox="0 0 56 56">
+          <defs><clipPath id="horClip"><circle cx="28" cy="28" r="22"/></clipPath></defs>
+          <circle cx="28" cy="28" r="23" fill="rgba(0,0,0,0.38)" stroke="rgba(255,198,166,0.32)" stroke-width="1"/>
+          <g clip-path="url(#horClip)">
+            <g id="att-horizon" transform="translate(28 28)">
+              <rect x="-36" y="-36" width="72" height="36" fill="rgba(216,138,104,0.28)"/>
+              <rect x="-36" y="0" width="72" height="36" fill="rgba(122,56,34,0.48)"/>
+              <line x1="-32" y1="0" x2="32" y2="0" stroke="#ff9a68" stroke-width="1.2"/>
+              <line x1="-10" y1="-8" x2="10" y2="-8" stroke="rgba(255,224,206,0.4)" stroke-width="0.8"/>
+              <line x1="-10" y1="8" x2="10" y2="8" stroke="rgba(255,224,206,0.4)" stroke-width="0.8"/>
+            </g>
+          </g>
+          <path d="M16 28H23L28 31L33 28H40" stroke="#5eeaff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kv-grid" style="margin-top:6px;">
+        <div class="kv"><span>PITCH</span><span id="t-pitch">+0.0°</span></div>
+        <div class="kv"><span>ROLL</span><span id="t-roll">+0.0°</span></div>
+        <div class="kv"><span>ELEV</span><span id="t-elev">0.0m</span></div>
+        <div class="kv"><span>STEER</span><span id="t-steer">0°</span></div>
+        <div class="kv"><span>POS X</span><span id="t-x">0.0</span></div>
+        <div class="kv"><span>POS Z</span><span id="t-z">0.0</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>ROCKER-BOGIE DEFLECT</span><span id="t-diff">Δ0.0°</span></div>
+      <div class="bogie-grid">
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>LF</span><span id="wv-0">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-0"></div></div></div>
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>LM</span><span id="wv-1">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-1"></div></div></div>
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>LR</span><span id="wv-2">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-2"></div></div></div>
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>RF</span><span id="wv-3">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-3"></div></div></div>
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>RM</span><span id="wv-4">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-4"></div></div></div>
+        <div class="wheel-cell"><div class="wheel-cell-top"><span>RR</span><span id="wv-5">0</span></div><div class="wheel-bar"><div class="wheel-dot" id="wb-5"></div></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>HYBRID POWER &amp; ENV</span><span id="t-batt">94.2%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="batt-bar" style="width:94.2%"></div></div>
+      <div class="kv-grid" style="margin-top:6px;">
+        <div class="kv"><span>MMRTG</span><span id="t-rtg">112W</span></div>
+        <div class="kv"><span>SOLAR</span><span id="t-solar">186W</span></div>
+        <div class="kv"><span>CORE</span><span id="t-core">198°C</span></div>
+        <div class="kv"><span>AMB</span><span id="t-amb">-44°C</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="right-stack">
+    <div class="hud-panel radar-panel">
+      <canvas id="radar-canvas" width="122" height="122"></canvas>
+      <div class="radar-meta"><span>LIDAR 45M</span><span id="scan-count">0 SCANNED</span></div>
+    </div>
+    <div id="spec-panel" class="hud-panel">
+      <div class="sec-label"><span>LIBS SPECTROMETER</span><span id="spec-dist">0.0M</span></div>
+      <div class="spec-name" id="spec-name">TARGET READY</div>
+      <div class="spec-sub" id="spec-class">PRESS [F] OR CLICK ROCK</div>
+      <div id="spec-bars"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hud-panel">
+    <strong>DRAG</strong> Orbit · <strong>SCROLL</strong> Zoom<br>
+    <strong>CLICK ROCK</strong> Fire LIBS Laser
+  </div>
+
+  <div id="bottom-dock" class="hud-panel">
+    <div class="dock-group">
+      <button class="ctrl-btn active" data-cam="orbit">ORBIT<span class="key">1</span></button>
+      <button class="ctrl-btn" data-cam="chase">CHASE<span class="key">2</span></button>
+      <button class="ctrl-btn" data-cam="mast">MAST<span class="key">3</span></button>
+      <button class="ctrl-btn" data-cam="bogie">BOGIE<span class="key">4</span></button>
+      <button class="ctrl-btn" data-cam="arm">ARM<span class="key">5</span></button>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-group">
+      <button class="ctrl-btn" id="btn-auto">AUTO<span class="key">X</span></button>
+      <button class="ctrl-btn active" id="btn-lights">LEDS<span class="key">T</span></button>
+      <button class="ctrl-btn active" id="btn-solar">SOLAR<span class="key">G</span></button>
+      <button class="ctrl-btn" id="btn-mast">SCAN<span class="key">M</span></button>
+      <button class="ctrl-btn" id="btn-arm">STOW<span class="key">R</span></button>
+      <button class="ctrl-btn laser-btn" id="btn-laser">LASER<span class="key">F</span></button>
+    </div>
+  </div>
+
+  <div id="drive-pad" class="hud-panel">
+    <div class="pad-row"><div class="pad-key" data-k="w">W</div></div>
+    <div class="pad-row">
+      <div class="pad-key" data-k="a">A</div>
+      <div class="pad-key" data-k="s">S</div>
+      <div class="pad-key" data-k="d">D</div>
+    </div>
+    <div class="pad-hint">WASD / ARROWS</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ============================================================================
+// UTILS & DETERMINISTIC NOISE
+// ============================================================================
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = (a) => {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+};
+const hash2 = (x, y) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+};
+function noise2D(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy);
+  const b = hash2(ix + 1, iy);
+  const c = hash2(ix, iy + 1);
+  const d = hash2(ix + 1, iy + 1);
+  return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+}
+function fbm(x, y, oct = 4) {
+  let v = 0, amp = 0.5, freq = 1.0;
+  for (let i = 0; i < oct; i++) {
+    v += amp * (noise2D(x * freq, y * freq) * 2 - 1);
+    freq *= 2.03;
+    amp *= 0.5;
+  }
+  return v;
+}
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(20412);
+
+// ============================================================================
+// PROCEDURAL WEB AUDIO (Optional, zero-error safe unlock)
+// ============================================================================
+const sfx = {
+  ctx: null, enabled: true, ready: false,
+  windGain: null, driveOsc: null, driveGain: null,
+  unlock() {
+    if (this.ready || !this.enabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      // Filtered brown/pink Martian wind bed
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.035 * w) / 1.035;
+        data[i] = last * 2.8;
+      }
+      const windSrc = this.ctx.createBufferSource();
+      windSrc.buffer = buf; windSrc.loop = true;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass'; filt.frequency.value = 190; filt.Q.value = 0.9;
+      this.windGain = this.ctx.createGain();
+      this.windGain.gain.value = 0.032;
+      windSrc.connect(filt).connect(this.windGain).connect(this.ctx.destination);
+      windSrc.start();
+
+      // Subtle brushless drive motor hum
+      this.driveOsc = this.ctx.createOscillator();
+      this.driveOsc.type = 'triangle';
+      this.driveOsc.frequency.value = 65;
+      const dFilt = this.ctx.createBiquadFilter();
+      dFilt.type = 'lowpass'; dFilt.frequency.value = 260;
+      this.driveGain = this.ctx.createGain();
+      this.driveGain.gain.value = 0.0;
+      this.driveOsc.connect(dFilt).connect(this.driveGain).connect(this.ctx.destination);
+      this.driveOsc.start();
+      this.ready = true;
+    } catch (_) {}
+  },
+  update(speedNorm, windBoost) {
+    if (!this.ready || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const g = this.enabled ? 1 : 0;
+    this.windGain.gain.setTargetAtTime(g * (0.026 + windBoost * 0.045), t, 0.25);
+    this.driveGain.gain.setTargetAtTime(g * speedNorm * 0.032, t, 0.08);
+    this.driveOsc.frequency.setTargetAtTime(58 + speedNorm * 95, t, 0.08);
+  },
+  laser() {
+    if (!this.ready || !this.enabled || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1180, t);
+      osc.frequency.exponentialRampToValueAtTime(190, t + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(640, t + 0.32);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.65);
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass'; filt.frequency.setValueAtTime(900, t); filt.Q.value = 2.2;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.085, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      osc.connect(filt).connect(gain).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.72);
+    } catch (_) {}
+  },
+  servo(freq = 280, dur = 0.22) {
+    if (!this.ready || !this.enabled || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.linearRampToValueAtTime(freq * 1.28, t + dur);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.024, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+};
+window.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+window.addEventListener('keydown', () => sfx.unlock(), { once: true });
+
+// ============================================================================
+// PROCEDURAL CANVAS TEXTURES
+// ============================================================================
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+function createRegolithTextures() {
+  const size = 512;
+  const [ac, actx] = makeCanvas(size, size);
+  const [bc, bctx] = makeCanvas(size, size);
+  const aImg = actx.createImageData(size, size);
+  const bImg = bctx.createImageData(size, size);
+  const ad = aImg.data, bd = bImg.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      // Seamless periodic ripples + grain
+      const phase = (u * 14 + v * 6) * Math.PI * 2 + Math.sin(v * Math.PI * 4) * 1.15;
+      const ripple = Math.pow(0.5 + 0.5 * Math.sin(phase), 1.35);
+      const coarse = noise2D(Math.cos(u * Math.PI * 2) * 3 + 5, Math.sin(v * Math.PI * 2) * 3 + 5);
+      const fine = hash2(x * 1.3, y * 1.7);
+      const pebble = fine > 0.968 ? (fine - 0.968) * 18 : 0;
+      const h = clamp(0.45 * ripple + 0.25 * coarse + 0.22 * fine + pebble * 0.45, 0, 1);
+      const shade = 0.84 + h * 0.26 - (pebble > 0.12 ? 0.14 : 0);
+      const idx = (y * size + x) * 4;
+      ad[idx] = clamp(216 * shade, 0, 255);
+      ad[idx + 1] = clamp(168 * shade, 0, 255);
+      ad[idx + 2] = clamp(142 * shade, 0, 255);
+      ad[idx + 3] = 255;
+      const bv = clamp(h * 255, 0, 255);
+      bd[idx] = bd[idx + 1] = bd[idx + 2] = bv; bd[idx + 3] = 255;
+    }
+  }
+  actx.putImageData(aImg, 0, 0);
+  bctx.putImageData(bImg, 0, 0);
+  const map = new THREE.CanvasTexture(ac);
+  const bump = new THREE.CanvasTexture(bc);
+  map.colorSpace = THREE.SRGBColorSpace;
+  [map, bump].forEach(t => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(34, 34);
+    t.anisotropy = 4;
+  });
+  return { map, bump };
+}
+
+function createChassisTexture() {
+  const [c, ctx] = makeCanvas(512, 512);
+  ctx.fillStyle = '#e7dfd6';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle Martian dust weathering gradient at bottom
+  const dust = ctx.createLinearGradient(0, 320, 0, 512);
+  dust.addColorStop(0, 'rgba(168, 88, 52, 0)');
+  dust.addColorStop(1, 'rgba(154, 76, 44, 0.36)');
+  ctx.fillStyle = dust;
+  ctx.fillRect(0, 320, 512, 192);
+
+  // Micro speckle noise
+  for (let i = 0; i < 2400; i++) {
+    const a = 0.025 + Math.random() * 0.04;
+    ctx.fillStyle = i % 2 ? `rgba(110,60,38,${a})` : `rgba(255,255,255,${a})`;
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  }
+
+  // Recessed aerospace panel grid
+  ctx.strokeStyle = 'rgba(55, 48, 44, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(14, 14, 484, 484);
+  ctx.beginPath();
+  ctx.moveTo(14, 170); ctx.lineTo(498, 170);
+  ctx.moveTo(14, 352); ctx.lineTo(498, 352);
+  ctx.moveTo(190, 14); ctx.lineTo(190, 170);
+  ctx.moveTo(336, 170); ctx.lineTo(336, 498);
+  ctx.stroke();
+
+  // Accent mission stripe (aerospace burnt orange + gold)
+  ctx.fillStyle = '#c95a2e';
+  ctx.fillRect(16, 178, 480, 18);
+  ctx.fillStyle = '#d4a347';
+  ctx.fillRect(16, 200, 480, 5);
+
+  // Dark thermal radiator louvers
+  ctx.fillStyle = '#262322';
+  ctx.fillRect(354, 224, 122, 104);
+  ctx.fillStyle = '#48423f';
+  for (let y = 232; y < 322; y += 9) ctx.fillRect(362, y, 106, 4);
+
+  // Hazard caution chevrons
+  ctx.save();
+  ctx.beginPath(); ctx.rect(28, 448, 140, 24); ctx.clip();
+  ctx.fillStyle = '#e09a2b'; ctx.fillRect(28, 448, 140, 24);
+  ctx.fillStyle = '#1c1816';
+  for (let x = 10; x < 180; x += 22) {
+    ctx.beginPath(); ctx.moveTo(x, 472); ctx.lineTo(x + 11, 472); ctx.lineTo(x + 21, 448); ctx.lineTo(x + 10, 448); ctx.fill();
+  }
+  ctx.restore();
+
+  // Stencil typography
+  ctx.fillStyle = '#25211f';
+  ctx.font = '700 44px system-ui, sans-serif';
+  ctx.fillText('ARES-IX', 32, 272);
+  ctx.font = '600 14px monospace';
+  ctx.fillStyle = '#5a4e47';
+  ctx.fillText('MARS DEEP-RECON // HYBRID', 34, 298);
+  ctx.fillText('SOL-412 · WEB BAY 02', 34, 320);
+
+  // Rivets along seams
+  ctx.fillStyle = 'rgba(70, 62, 58, 0.55)';
+  for (let x = 28; x <= 484; x += 28) {
+    [22, 162, 360, 490].forEach(y => {
+      ctx.beginPath(); ctx.arc(x, y, 2.1, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createSolarTexture() {
+  const [c, ctx] = makeCanvas(512, 512);
+  ctx.fillStyle = '#0d1526';
+  ctx.fillRect(0, 0, 512, 512);
+  const cols = 6, rows = 10;
+  const cw = 512 / cols, ch = 512 / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const x = col * cw + 3, y = r * ch + 3, w = cw - 6, h = ch - 6;
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      const tint = (r + col) % 2 ? 0 : 8;
+      g.addColorStop(0, `rgb(${15 + tint}, ${38 + tint}, ${86 + tint})`);
+      g.addColorStop(0.5, `rgb(${12 + tint}, ${29 + tint}, ${70 + tint})`);
+      g.addColorStop(1, `rgb(${24 + tint}, ${52 + tint}, ${106 + tint})`);
+      ctx.fillStyle = g;
+      // Chamfered triple-junction cell
+      const chm = 5;
+      ctx.beginPath();
+      ctx.moveTo(x + chm, y); ctx.lineTo(x + w - chm, y);
+      ctx.lineTo(x + w, y + chm); ctx.lineTo(x + w, y + h - chm);
+      ctx.lineTo(x + w - chm, y + h); ctx.lineTo(x + chm, y + h);
+      ctx.lineTo(x, y + h - chm); ctx.lineTo(x, y + chm);
+      ctx.closePath(); ctx.fill();
+
+      // Fine silver grid fingers
+      ctx.strokeStyle = 'rgba(175, 215, 255, 0.22)';
+      ctx.lineWidth = 0.7;
+      for (let fy = y + 6; fy < y + h - 3; fy += 6) {
+        ctx.beginPath(); ctx.moveTo(x + 2, fy); ctx.lineTo(x + w - 2, fy); ctx.stroke();
+      }
+      // Twin gold-silver collector busbars
+      ctx.fillStyle = 'rgba(218, 194, 130, 0.65)';
+      ctx.fillRect(x + w * 0.28, y + 1, 1.6, h - 2);
+      ctx.fillRect(x + w * 0.72, y + 1, 1.6, h - 2);
+    }
+  }
+  // Subtle perimeter frame line
+  ctx.strokeStyle = 'rgba(220, 186, 110, 0.45)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 508, 508);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createKaptonBump() {
+  const [c, ctx] = makeCanvas(256, 256);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 420; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256;
+    const s = 10 + Math.random() * 26;
+    const v = Math.floor(45 + Math.random() * 175);
+    ctx.fillStyle = `rgba(${v},${v},${v},0.48)`;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + (Math.random() - 0.5) * s, y + (Math.random() - 0.5) * s);
+    ctx.lineTo(x + (Math.random() - 0.5) * s, y + (Math.random() - 0.5) * s);
+    ctx.closePath(); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+function createDustSprite() {
+  const [c, ctx] = makeCanvas(64, 64);
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255, 224, 198, 0.95)');
+  g.addColorStop(0.42, 'rgba(232, 162, 126, 0.42)');
+  g.addColorStop(1, 'rgba(200, 120, 88, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createTrackTexture() {
+  const [c, ctx] = makeCanvas(128, 64);
+  ctx.clearRect(0, 0, 128, 64);
+  // Dark compacted tire depression with chevron grouser bars
+  const g = ctx.createLinearGradient(0, 0, 128, 0);
+  g.addColorStop(0, 'rgba(64, 28, 16, 0)');
+  g.addColorStop(0.12, 'rgba(64, 28, 16, 0.45)');
+  g.addColorStop(0.88, 'rgba(64, 28, 16, 0.45)');
+  g.addColorStop(1, 'rgba(64, 28, 16, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 6, 128, 52);
+  ctx.strokeStyle = 'rgba(38, 15, 8, 0.85)';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  [18, 44].forEach(y => {
+    ctx.beginPath();
+    ctx.moveTo(16, y + 6); ctx.lineTo(64, y - 6); ctx.lineTo(112, y + 6);
+    ctx.stroke();
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// ============================================================================
+// SCENE, RENDERER & ATMOSPHERE PRESETS
+// ============================================================================
+const container = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const fog = new THREE.FogExp2(0xd28564, 0.0068);
+scene.fog = fog;
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.12, 650);
+camera.position.set(5.4, 2.7, 6.2);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.4;
+controls.maxDistance = 42;
+controls.maxPolarAngle = Math.PI * 0.488;
+controls.target.set(0, 1.05, 0.25);
+
+// Lightweight procedural PMREM environment for crisp reflections on titanium, gold Kapton & lenses
+(() => {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const skyG = new THREE.SphereGeometry(20, 16, 12);
+  const skyM = new THREE.MeshBasicMaterial({ color: 0xd08866, side: THREE.BackSide });
+  envScene.add(new THREE.Mesh(skyG, skyM));
+  const gndG = new THREE.PlaneGeometry(40, 40);
+  const gndM = new THREE.MeshBasicMaterial({ color: 0x6b321d });
+  const gnd = new THREE.Mesh(gndG, gndM);
+  gnd.rotation.x = -Math.PI / 2; gnd.position.y = -4;
+  envScene.add(gnd);
+  const sunG = new THREE.CircleGeometry(3.2, 16);
+  const sunM = new THREE.MeshBasicMaterial({ color: 0xfff0dc });
+  const sunCard = new THREE.Mesh(sunG, sunM);
+  sunCard.position.set(-10, 7, 10); sunCard.lookAt(0, 0, 0);
+  envScene.add(sunCard);
+  const zenithG = new THREE.CircleGeometry(9, 16);
+  const zenithM = new THREE.MeshBasicMaterial({ color: 0x86594e });
+  const zenithCard = new THREE.Mesh(zenithG, zenithM);
+  zenithCard.position.set(0, 14, 0); zenithCard.rotation.x = Math.PI / 2;
+  envScene.add(zenithCard);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  [skyG, gndG, sunG, zenithG].forEach(g => g.dispose());
+  [skyM, gndM, sunM, zenithM].forEach(m => m.dispose());
+  pmrem.dispose();
+})();
+
+const ATMO_MODES = [
+  {
+    name: 'DAY', ambTemp: -44, wind: 7.4, solarMult: 1.0, fogDensity: 0.0064,
+    fogColor: 0xd68866, zenith: 0x6e443c, mid: 0xbb6e52, horizon: 0xdf9270,
+    sunColor: 0xffe4c4, sunDir: new THREE.Vector3(-0.62, 0.37, 0.69).normalize(),
+    sunInt: 2.95, hemiSky: 0xf0ab8a, hemiGnd: 0x5c2b1a, hemiInt: 1.05,
+    exposure: 1.06, dust: 0.25, beamAlpha: 0.14, spotInt: 52
+  },
+  {
+    name: 'DUSK', ambTemp: -72, wind: 4.8, solarMult: 0.26, fogDensity: 0.0082,
+    fogColor: 0x7c483d, zenith: 0x1d1c2e, mid: 0x59393c, horizon: 0xb9684e,
+    sunColor: 0xd8e2f5, sunDir: new THREE.Vector3(-0.78, 0.11, 0.61).normalize(),
+    sunInt: 1.15, hemiSky: 0x846978, hemiGnd: 0x2a1410, hemiInt: 0.58,
+    exposure: 0.94, dust: 0.18, beamAlpha: 0.34, spotInt: 135
+  },
+  {
+    name: 'STORM', ambTemp: -58, wind: 21.6, solarMult: 0.42, fogDensity: 0.0175,
+    fogColor: 0xba6a45, zenith: 0x723d27, mid: 0xa65836, horizon: 0xc97850,
+    sunColor: 0xffb380, sunDir: new THREE.Vector3(-0.55, 0.44, 0.71).normalize(),
+    sunInt: 1.45, hemiSky: 0xd8885f, hemiGnd: 0x4f2414, hemiInt: 0.98,
+    exposure: 0.96, dust: 0.88, beamAlpha: 0.28, spotInt: 110
+  }
+];
+let atmoIdx = 0;
+
+// Dusty Salmon Sky Dome Shader
+const skyUniforms = {
+  uSunDir: { value: ATMO_MODES[0].sunDir.clone() },
+  uZenith: { value: new THREE.Color(ATMO_MODES[0].zenith) },
+  uMid: { value: new THREE.Color(ATMO_MODES[0].mid) },
+  uHorizon: { value: new THREE.Color(ATMO_MODES[0].horizon) },
+  uSunColor: { value: new THREE.Color(ATMO_MODES[0].sunColor) },
+  uTime: { value: 0 },
+  uDust: { value: ATMO_MODES[0].dust }
+};
+const skyMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(480, 32, 24),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: skyUniforms,
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunDir;
+      uniform vec3 uZenith;
+      uniform vec3 uMid;
+      uniform vec3 uHorizon;
+      uniform vec3 uSunColor;
+      uniform float uTime;
+      uniform float uDust;
+      varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, 0.0, 1.0);
+        vec3 col = mix(uHorizon, uMid, pow(h, 0.42));
+        col = mix(col, uZenith, pow(h, 1.25));
+        if (d.y < 0.0) {
+          col = mix(uHorizon, uHorizon * 0.55, clamp(-d.y * 5.0, 0.0, 1.0));
+        }
+        // Subtle high-altitude dust cirrus streaks
+        float wisp = sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.03) * cos(d.z * 11.0 - d.x * 4.0 + uTime * 0.02);
+        float wispMask = smoothstep(0.04, 0.25, h) * (1.0 - smoothstep(0.35, 0.85, h));
+        col += uHorizon * (wisp * 0.045 * wispMask);
+
+        // Martian atmospheric scattering (warm Mie haze + pale cool-blue inner sun halo)
+        float sd = max(dot(d, normalize(uSunDir)), 0.0);
+        col += uSunColor * pow(sd, 4.5) * (0.28 + uDust * 0.14);
+        col += vec3(0.76, 0.86, 0.98) * pow(sd, 38.0) * (0.34 * (1.0 - uDust * 0.72));
+        float disc = smoothstep(0.9986, 0.99945, sd) * (1.0 - uDust * 0.65);
+        col += vec3(1.0, 0.97, 0.92) * disc * 1.85;
+
+        // Thick lower dust band
+        col = mix(col, uHorizon * 1.04, pow(1.0 - h, 6.0) * (0.38 + uDust * 0.45));
+
+        // Faint Phobos silhouette high in sky
+        vec3 phobosDir = normalize(vec3(0.52, 0.58, -0.62));
+        float pm = smoothstep(0.99935, 0.99962, dot(d, phobosDir));
+        col = mix(col, vec3(0.92, 0.78, 0.72), pm * 0.32 * (1.0 - uDust));
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  })
+);
+scene.add(skyMesh);
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight(ATMO_MODES[0].hemiSky, ATMO_MODES[0].hemiGnd, ATMO_MODES[0].hemiInt);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(ATMO_MODES[0].sunColor, ATMO_MODES[0].sunInt);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 2;
+sunLight.shadow.camera.far = 110;
+const sc = 26;
+sunLight.shadow.camera.left = -sc;
+sunLight.shadow.camera.right = sc;
+sunLight.shadow.camera.top = sc;
+sunLight.shadow.camera.bottom = -sc;
+sunLight.shadow.bias = -0.0004;
+sunLight.shadow.normalBias = 0.032;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+// Subtle bounce fill opposite sun
+const rimLight = new THREE.DirectionalLight(0xb86d52, 0.42);
+rimLight.position.set(24, 12, -26);
+scene.add(rimLight);
+
+// ============================================================================
+// PROCEDURAL MARTIAN TERRAIN (Craters, Dunes, Rim Escarpments)
+// ============================================================================
+const CRATERS = [
+  { x: 18, z: 22, r: 13.5, depth: 2.35, rim: 0.92 },
+  { x: -16, z: 16, r: 7.4, depth: 1.25, rim: 0.48 },
+  { x: -32, z: -18, r: 16.0, depth: 2.8, rim: 1.05 },
+  { x: 38, z: -14, r: 14.5, depth: 2.4, rim: 0.88 },
+  { x: 4, z: -28, r: 10.2, depth: 1.65, rim: 0.62 },
+  { x: -6, z: 44, r: 18.0, depth: 3.1, rim: 1.2 },
+  { x: 48, z: 36, r: 21.0, depth: 3.4, rim: 1.35 },
+  { x: -46, z: 32, r: 15.0, depth: 2.5, rim: 0.95 },
+  { x: 26, z: -48, r: 17.5, depth: 2.9, rim: 1.1 },
+  { x: -28, z: -52, r: 12.0, depth: 2.0, rim: 0.72 },
+  { x: 9.5, z: -8.5, r: 4.4, depth: 0.62, rim: 0.28 },
+  { x: -11.5, z: -4.2, r: 3.8, depth: 0.48, rim: 0.24 },
+  { x: 64, z: 4, r: 19.0, depth: 3.0, rim: 1.4 },
+  { x: -62, z: -4, r: 16.5, depth: 2.7, rim: 1.25 }
+];
+
+function getTerrainHeight(x, z) {
+  const distFromOrigin = Math.hypot(x, z);
+  // Gentle landing zone flattening right near (0, 0) for crisp opening composition
+  const padFlat = clamp((distFromOrigin - 2.2) / 9.0, 0, 1);
+
+  // Rolling basin hills
+  let h = fbm(x * 0.017 + 3.1, z * 0.017 - 1.7, 4) * 3.1;
+  // Wind-sculpted transverse Martian dunes
+  const warp = fbm(x * 0.045, z * 0.045, 2) * 2.4;
+  const duneWave = Math.sin(x * 0.19 + z * 0.12 + warp);
+  const duneMask = clamp(0.45 + 0.55 * fbm(x * 0.028 - 4.2, z * 0.028 + 2.8, 2), 0.12, 1.0);
+  h += (Math.pow(0.5 + 0.5 * duneWave, 1.55) - 0.4) * 0.82 * duneMask * (0.28 + 0.72 * padFlat);
+
+  // Rocky micro-undulations for lively rocker-bogie motion
+  h += fbm(x * 0.16, z * 0.16, 2) * 0.18 * (0.22 + 0.78 * padFlat);
+
+  // Explicit impact craters
+  for (let i = 0; i < CRATERS.length; i++) {
+    const c = CRATERS[i];
+    const dx = x - c.x, dz = z - c.z;
+    const maxR = c.r * 1.75;
+    if (Math.abs(dx) > maxR || Math.abs(dz) > maxR) continue;
+    const d = Math.hypot(dx, dz);
+    if (d > maxR) continue;
+    const u = d / c.r;
+    if (u < 1.0) {
+      h -= c.depth * Math.pow(1.0 - Math.pow(u, 2.35), 0.92);
+    }
+    const rimErode = 0.82 + 0.34 * noise2D(dx * 0.25 + c.x, dz * 0.25 + c.z);
+    const rimBell = Math.exp(-Math.pow((u - 1.02) / 0.24, 2));
+    h += c.rim * rimBell * rimErode;
+  }
+
+  // Jezero-style layered outer caldera rim rising at far horizon
+  if (distFromOrigin > 66) {
+    const t = clamp((distFromOrigin - 66) / 62, 0, 1);
+    const ridgeNoise = 0.65 + 0.55 * Math.abs(fbm(x * 0.022 + 8, z * 0.022 - 5, 3));
+    const terrace = Math.pow(t, 1.85) * 26.0 * ridgeNoise;
+    // Slight stepped sedimentary strata
+    h += terrace - Math.sin(terrace * 1.15) * 0.42 * t;
+  }
+  return h;
+}
+
+function getTerrainNormal(x, z, out = new THREE.Vector3()) {
+  const e = 0.28;
+  const hL = getTerrainHeight(x - e, z);
+  const hR = getTerrainHeight(x + e, z);
+  const hD = getTerrainHeight(x, z - e);
+  const hU = getTerrainHeight(x, z + e);
+  return out.set(hL - hR, 2 * e, hD - hU).normalize();
+}
+
+const TERRAIN_SIZE = 260;
+const TERRAIN_SEG = 192;
+const terrainGeo = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, TERRAIN_SEG, TERRAIN_SEG);
+terrainGeo.rotateX(-Math.PI / 2);
+const posAttr = terrainGeo.attributes.position;
+for (let i = 0; i < posAttr.count; i++) {
+  const x = posAttr.getX(i), z = posAttr.getZ(i);
+  posAttr.setY(i, getTerrainHeight(x, z));
+}
+terrainGeo.computeVertexNormals();
+
+// Elevation, slope & strata vertex coloring
+const normAttr = terrainGeo.attributes.normal;
+const colors = new Float32Array(posAttr.count * 3);
+const cBasalt = new THREE.Color(0x6e3522);
+const cSand = new THREE.Color(0xc97349);
+const cOchre = new THREE.Color(0xd98e62);
+const cRidge = new THREE.Color(0x9d4b2f);
+const cTemp = new THREE.Color();
+
+for (let i = 0; i < posAttr.count; i++) {
+  const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
+  const ny = normAttr.getY(i);
+  const slope = clamp((1 - ny) * 3.8, 0, 1);
+  const n = noise2D(x * 0.06 + 11, z * 0.06 - 7);
+  cTemp.copy(cSand).lerp(cOchre, clamp(n * 0.7 + y * 0.04, 0, 1));
+  // Darker basaltic dust inside low crater floors
+  if (y < -0.7) cTemp.lerp(cBasalt, clamp((-0.7 - y) * 0.28, 0, 0.72));
+  // Exposed rust-terracotta bedrock on steep rims & mesas
+  cTemp.lerp(cRidge, slope * 0.65);
+  // Subtle horizontal sedimentary banding on distant caldera walls
+  if (y > 4.0) {
+    const band = 0.5 + 0.5 * Math.sin(y * 1.9 + n * 1.4);
+    cTemp.multiplyScalar(0.84 + band * 0.24);
+  }
+  colors[i * 3] = cTemp.r;
+  colors[i * 3 + 1] = cTemp.g;
+  colors[i * 3 + 2] = cTemp.b;
+}
+terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+const regolithTex = createRegolithTextures();
+const terrainMat = new THREE.MeshStandardMaterial({
+  map: regolithTex.map,
+  bumpMap: regolithTex.bump,
+  bumpScale: 0.075,
+  vertexColors: true,
+  roughness: 0.93,
+  metalness: 0.03
+});
+const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+terrainMesh.receiveShadow = true;
+scene.add(terrainMesh);
+
+// ============================================================================
+// SCATTERED MARTIAN ROCKS & GEOLOGIC TARGETS
+// ============================================================================
+const ROCK_CATALOG = [
+  { cls: 'OLIVINE BASALT', el: [['SiO₂', 46], ['Fe₂O₃', 21], ['MgO', 14], ['Al₂O₃', 10], ['CaO', 9]] },
+  { cls: 'HEMATITE CONCRETION', el: [['Fe₂O₃', 48], ['SiO₂', 28], ['Al₂O₃', 11], ['MgO', 7], ['TiO₂', 6]] },
+  { cls: 'PHYLLOSILICATE VEIN', el: [['SiO₂', 54], ['Al₂O₃', 18], ['Fe₂O₃', 13], ['MgO', 9], ['H₂O', 6]] },
+  { cls: 'PYROXENE BRECCIA', el: [['SiO₂', 49], ['Fe₂O₃', 18], ['CaO', 14], ['MgO', 12], ['Al₂O₃', 7]] },
+  { cls: 'CARBONATE OUTCROP', el: [['CaO', 34], ['MgO', 24], ['SiO₂', 22], ['Fe₂O₃', 14], ['SO₃', 6]] },
+  { cls: 'MAGNETITE NODULE', el: [['Fe₂O₃', 42], ['SiO₂', 31], ['TiO₂', 11], ['MgO', 9], ['Al₂O₃', 7]] }
+];
+const ROCK_CODES = ['BELVA', 'NERETVA', 'SKINNER', 'KODIAK', 'ARTUBY', 'CHEYAVA', 'ROCHETTE', 'FAILLE', 'WILDCAT', 'OTIS', 'CASTELL', 'YAVAPAI'];
+
+function createRockGeo(detail, flatY, seed, angularity) {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n1 = fbm(x * 1.4 + seed, z * 1.4 - seed + y * 0.9, 3);
+    const n2 = noise2D(y * 3.8 + seed * 2, x * 2.1 + z * 2.1);
+    const s = 1.0 + n1 * angularity + (n2 - 0.5) * 0.16;
+    x *= s; z *= s;
+    y *= s * flatY;
+    if (y < -0.35 * flatY) y *= 0.65; // slightly flatter seated underside
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+const rockGeos = [
+  createRockGeo(2, 0.64, 1.7, 0.34), // angular basalt boulder
+  createRockGeo(2, 0.42, 7.3, 0.28), // layered sedimentary slab
+  createRockGeo(1, 0.72, 13.1, 0.38) // rough ventifact shard
+];
+const rockMat = new THREE.MeshStandardMaterial({
+  bumpMap: regolithTex.bump,
+  bumpScale: 0.045,
+  roughness: 0.87,
+  metalness: 0.08
+});
+
+const rockTargets = []; // scannable / collidable rocks
+const tierData = [[], [], []];
+const rockPalette = [0x6e3a29, 0x854630, 0x563229, 0x995539, 0x7a4434, 0x4b2f2a];
+
+// Guaranteed scenic hero target rocks near starting position for instant laser spectacle
+const heroSpecs = [
+  { x: -4.2, z: 7.4, r: 0.92, t: 0, col: 0x5c372f },
+  { x: 5.4, z: 8.6, r: 0.78, t: 1, col: 0x8d4a31 },
+  { x: -1.6, z: 12.8, r: 1.08, t: 0, col: 0x67392b },
+  { x: 9.8, z: 4.5, r: 1.24, t: 1, col: 0x7d432e },
+  { x: -9.5, z: 2.6, r: 1.15, t: 0, col: 0x55332b },
+  { x: 3.6, z: -7.8, r: 0.88, t: 1, col: 0x8a4d34 }
+];
+let rockSerial = 101;
+const dummy = new THREE.Object3D();
+const tmpCol = new THREE.Color();
+
+function registerRock(x, z, r, tier, colorHex) {
+  const y = getTerrainHeight(x, z);
+  const sy = r * (0.72 + rng() * 0.45);
+  const sx = r * (0.82 + rng() * 0.42);
+  const sz = r * (0.82 + rng() * 0.42);
+  const baseY = y + sy * 0.16;
+  const rotX = (rng() - 0.5) * 0.36;
+  const rotY = rng() * Math.PI * 2;
+  const rotZ = (rng() - 0.5) * 0.36;
+  tierData[tier].push({ x, y: baseY, z, sx, sy, sz, rotX, rotY, rotZ, col: colorHex });
+  if (r >= 0.42) {
+    const cat = ROCK_CATALOG[rockTargets.length % ROCK_CATALOG.length];
+    const code = ROCK_CODES[rockTargets.length % ROCK_CODES.length];
+    rockTargets.push({
+      id: rockTargets.length,
+      name: `${code}-${rockSerial++}`,
+      cls: cat.cls,
+      el: cat.el.map(([sym, pct]) => [sym, clamp(Math.round(pct + (rng() - 0.5) * 6), 2, 65)]),
+      pos: new THREE.Vector3(x, y + sy * 0.36, z),
+      radius: Math.max(sx, sz) * 0.78,
+      scanned: false
+    });
+  }
+}
+
+heroSpecs.forEach(s => registerRock(s.x, s.z, s.r, s.t, s.col));
+
+// Scatter ~410 varied boulders, slabs & pebbles across the crater floor
+for (let i = 0; i < 410; i++) {
+  const ang = rng() * Math.PI * 2;
+  const dist = 5.2 + Math.pow(rng(), 0.72) * 88;
+  const x = Math.cos(ang) * dist;
+  const z = Math.sin(ang) * dist;
+  if (dist < 6.0 && Math.abs(x) < 3.6) continue; // keep start runway open
+  const roll = rng();
+  let r, tier;
+  if (roll > 0.87) { r = 0.85 + rng() * 1.45; tier = rng() > 0.45 ? 0 : 1; }
+  else if (roll > 0.52) { r = 0.32 + rng() * 0.52; tier = rng() > 0.5 ? 1 : 0; }
+  else { r = 0.09 + rng() * 0.22; tier = 2; }
+  const col = rockPalette[Math.floor(rng() * rockPalette.length)];
+  registerRock(x, z, r, tier, col);
+}
+
+const rockMeshes = tierData.map((list, tier) => {
+  const im = new THREE.InstancedMesh(rockGeos[tier], rockMat, list.length);
+  im.castShadow = tier < 2;
+  im.receiveShadow = true;
+  list.forEach((d, i) => {
+    dummy.position.set(d.x, d.y, d.z);
+    dummy.rotation.set(d.rotX, d.rotY, d.rotZ);
+    dummy.scale.set(d.sx, d.sy, d.sz);
+    dummy.updateMatrix();
+    im.setMatrixAt(i, dummy.matrix);
+    tmpCol.setHex(d.col).offsetHSL((rng() - 0.5) * 0.02, (rng() - 0.5) * 0.06, (rng() - 0.5) * 0.07);
+    im.setColorAt(i, tmpCol);
+  });
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  scene.add(im);
+  return im;
+});
+
+// Distant Landing Relay Beacon on Crater Rim (sci-fi scale & landmark)
+const beaconLightMat = new THREE.MeshBasicMaterial({ color: 0xff9442 });
+(() => {
+  const bx = -24, bz = 52;
+  const by = getTerrainHeight(bx, bz);
+  const bg = new THREE.Group();
+  bg.position.set(bx, by, bz);
+  const baseM = new THREE.MeshStandardMaterial({ color: 0xd9cfc4, roughness: 0.48, metalness: 0.35 });
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x2b2928, roughness: 0.55, metalness: 0.72 });
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.6, 0.45, 6), darkM);
+  pad.position.y = 0.2; pad.castShadow = true; bg.add(pad);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.78, 1.8, 6), baseM);
+  body.position.y = 1.25; body.castShadow = true; bg.add(body);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 4.6, 8), darkM);
+  spire.position.y = 4.2; bg.add(spire);
+  const strobe = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), beaconLightMat);
+  strobe.position.y = 6.6; bg.add(strobe);
+  scene.add(bg);
+})();
+
+// ============================================================================
+// BUILD FUTURISTIC 6-WHEEL ROVER ("ARES-IX")
+// Coordinate Convention: Local +Z = Forward, +Y = Up, +X = Left
+// ============================================================================
+const UP = new THREE.Vector3(0, 1, 0);
+const strutGeoUnit = new THREE.CylinderGeometry(1, 1, 1, 10);
+function alignStrut(mesh, a, b, radius) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 0.001) { mesh.visible = false; return; }
+  mesh.visible = true;
+  mesh.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5);
+  mesh.scale.set(radius, len, radius);
+  _sDir.set(dx / len, dy / len, dz / len);
+  mesh.quaternion.setFromUnitVectors(UP, _sDir);
+}
+const _sDir = new THREE.Vector3();
+
+// Shared PBR Materials
+const chassisTex = createChassisTexture();
+const solarTex = createSolarTexture();
+const kaptonBump = createKaptonBump();
+
+const matCeramic = new THREE.MeshStandardMaterial({ color: 0xeae2d9, map: chassisTex, roughness: 0.42, metalness: 0.14 });
+const matWhite = new THREE.MeshStandardMaterial({ color: 0xebe3da, roughness: 0.38, metalness: 0.16 });
+const matTitanium = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.34, metalness: 0.84 });
+const matDarkAlloy = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.48, metalness: 0.78 });
+const matCarbon = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.55, metalness: 0.45 });
+const matCopper = new THREE.MeshStandardMaterial({ color: 0xc27a44, roughness: 0.3, metalness: 0.88 });
+const matKapton = new THREE.MeshStandardMaterial({ color: 0xe8b23c, bumpMap: kaptonBump, bumpScale: 0.032, roughness: 0.24, metalness: 0.94 });
+const matSolar = new THREE.MeshStandardMaterial({ map: solarTex, roughness: 0.18, metalness: 0.62, emissive: 0x07152e, emissiveIntensity: 0.35 });
+const matLens = new THREE.MeshStandardMaterial({ color: 0x0a1c36, roughness: 0.05, metalness: 0.95, emissive: 0x103c66, emissiveIntensity: 0.45 });
+const matHeadLED = new THREE.MeshBasicMaterial({ color: 0xf4fbff });
+const matCyanLED = new THREE.MeshBasicMaterial({ color: 0x5eeaff });
+const matAmberLED = new THREE.MeshBasicMaterial({ color: 0xffa642 });
+const matTailLED = new THREE.MeshBasicMaterial({ color: 0xff3b24 });
+const matRTGGlow = new THREE.MeshBasicMaterial({ color: 0xff7028 });
+
+const roverGroup = new THREE.Group();
+scene.add(roverGroup);
+
+// --- 1. Main Warm Electronics Box (WEB) & Faceted Hull ---
+const hull = new THREE.Group();
+roverGroup.add(hull);
+
+const coreBox = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.56, 2.04), matCeramic);
+coreBox.position.set(0, 0.06, 0.08);
+coreBox.castShadow = true; coreBox.receiveShadow = true;
+hull.add(coreBox);
+
+// Sloped futuristic front nose fairing
+const noseWedge = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.44, 0.42), matWhite);
+noseWedge.position.set(0, 0.02, 1.14);
+noseWedge.rotation.x = 0.28;
+noseWedge.castShadow = true;
+hull.add(noseWedge);
+
+// Upper deck armored cap with beveled overhangs
+const topDeck = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 2.18), matWhite);
+topDeck.position.set(0, 0.36, 0.08);
+topDeck.castShadow = true; topDeck.receiveShadow = true;
+hull.add(topDeck);
+
+// Top deck dark anti-glare strips & recessed electronics frame
+const deckInlay = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.02, 1.72), matDarkAlloy);
+deckInlay.position.set(0, 0.405, 0.05);
+hull.add(deckInlay);
+
+// Gold Kapton MLI insulated belly & under-chassis rails
+const kaptonBelly = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.16, 1.88), matKapton);
+kaptonBelly.position.set(0, -0.24, 0.08);
+kaptonBelly.castShadow = true;
+hull.add(kaptonBelly);
+
+[-0.64, 0.64].forEach(sx => {
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 2.34), matCarbon);
+  rail.position.set(sx, -0.20, 0.08);
+  rail.castShadow = true;
+  hull.add(rail);
+  // Side Kapton thermal panels
+  const foil = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.72), matKapton);
+  foil.position.set(sx * 1.07, 0.02, -0.35);
+  hull.add(foil);
+  // Subtle futuristic cyan corner status strips
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.035, 0.34), matCyanLED);
+  strip.position.set(sx * 1.11, 0.26, 0.84);
+  hull.add(strip);
+});
+
+// Rear bumper & tail status light bars
+const rearBar = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 0.16), matDarkAlloy);
+rearBar.position.set(0, 0.02, -0.98);
+hull.add(rearBar);
+[-0.48, 0.48].forEach(sx => {
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.045, 0.04), matTailLED);
+  tail.position.set(sx, 0.08, -1.06);
+  hull.add(tail);
+});
+
+// Front bumper, dual Hazcam stereo eyes & LED Headlight Pods
+const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.15, 0.20), matDarkAlloy);
+frontBumper.position.set(0, -0.06, 1.24);
+frontBumper.castShadow = true;
+hull.add(frontBumper);
+
+[-0.18, 0.18].forEach(sx => {
+  const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12), matTitanium);
+  bezel.rotation.x = Math.PI / 2;
+  bezel.position.set(sx, 0.14, 1.32);
+  hull.add(bezel);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), matLens);
+  eye.position.set(sx, 0.14, 1.35);
+  hull.add(eye);
+});
+
+// Volumetric Headlight Beam Shader
+const beamConeGeo = new THREE.CylinderGeometry(0.06, 2.35, 13.5, 22, 1, true);
+beamConeGeo.translate(0, -13.5 / 2, 0);
+beamConeGeo.rotateX(-Math.PI / 2);
+const beamMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.DoubleSide,
+  uniforms: {
+    uColor: { value: new THREE.Color(0xdcf4ff) },
+    uAlpha: { value: ATMO_MODES[0].beamAlpha }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vViewPos;
+    void main() {
+      vUv = uv;
+      vNormal = normalize(normalMatrix * normal);
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vViewPos = -mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    uniform float uAlpha;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vViewPos;
+    void main() {
+      float fres = pow(abs(dot(normalize(vNormal), normalize(vViewPos))), 1.55);
+      float axial = pow(vUv.y, 1.85) * smoothstep(1.0, 0.96, vUv.y);
+      gl_FragColor = vec4(uColor, fres * axial * uAlpha);
+    }
+  `
+});
+
+const headlights = [];
+const headBeamMeshes = [];
+[-0.50, 0.50].forEach(sx => {
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.18), matDarkAlloy);
+  pod.position.set(sx, 0.24, 1.24);
+  pod.castShadow = true;
+  hull.add(pod);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.19), matTitanium);
+  rim.position.set(sx, 0.305, 1.24);
+  hull.add(rim);
+  // Quad LED emitter chips per pod
+  for (let q = -1.5; q <= 1.5; q += 1) {
+    const led = new THREE.Mesh(new THREE.CircleGeometry(0.028, 10), matHeadLED);
+    led.position.set(sx + q * 0.068, 0.24, 1.335);
+    hull.add(led);
+  }
+  // Amber side marker LED
+  const mk = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.08), matAmberLED);
+  mk.position.set(sx + Math.sign(sx) * 0.165, 0.24, 1.26);
+  hull.add(mk);
+
+  // Real SpotLight casting beam onto terrain & rocks
+  const spot = new THREE.SpotLight(0xe6f5ff, ATMO_MODES[0].spotInt, 38, Math.PI * 0.24, 0.62, 1.45);
+  spot.position.set(sx, 0.24, 1.35);
+  const tgt = new THREE.Object3D();
+  tgt.position.set(sx * 0.85, -1.65, 10.5);
+  hull.add(spot);
+  hull.add(tgt);
+  spot.target = tgt;
+  headlights.push(spot);
+
+  const cone = new THREE.Mesh(beamConeGeo, beamMat);
+  cone.position.set(sx, 0.24, 1.34);
+  cone.rotation.x = 0.15;
+  hull.add(cone);
+  headBeamMeshes.push(cone);
+});
+
+// Sample cache canisters neatly racked on upper deck
+for (let i = 0; i < 4; i++) {
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.22, 10), matKapton);
+  tube.rotation.z = Math.PI / 2;
+  tube.position.set(0.38, 0.44, -0.34 - i * 0.11);
+  hull.add(tube);
+}
+
+// --- 2. MMRTG Nuclear Generator with 8 Radial Cooling Fins ---
+const rtgGroup = new THREE.Group();
+rtgGroup.position.set(0, 0.22, -1.28);
+rtgGroup.rotation.x = -0.44; // tilted majestically upward aft
+hull.add(rtgGroup);
+
+const rtgCore = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.94, 16), matDarkAlloy);
+rtgCore.rotation.x = Math.PI / 2;
+rtgCore.castShadow = true;
+rtgGroup.add(rtgCore);
+
+const rtgCapA = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.24, 0.12, 16), matWhite);
+rtgCapA.rotation.x = Math.PI / 2; rtgCapA.position.z = 0.44;
+rtgGroup.add(rtgCapA);
+const rtgCapB = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.21, 0.14, 16), matCopper);
+rtgCapB.rotation.x = Math.PI / 2; rtgCapB.position.z = -0.51;
+rtgGroup.add(rtgCapB);
+
+// 8 radial trapezoid cooling fins + subtle hot core emitter bands
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2;
+  const finHolder = new THREE.Group();
+  finHolder.rotation.z = a;
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.22, 0.78), matWhite);
+  fin.position.set(0, 0.28, -0.02);
+  fin.castShadow = true;
+  finHolder.add(fin);
+  // Dark outer edge trim + subtle warm heat-glow strip at root
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.03, 0.79), matDarkAlloy);
+  edge.position.set(0, 0.39, -0.02);
+  finHolder.add(edge);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.038, 0.68), matRTGGlow);
+  glow.position.set(0, 0.195, -0.02);
+  finHolder.add(glow);
+  rtgGroup.add(finHolder);
+}
+// Tubular mounting cradle + coolant loops
+[-0.22, 0.22].forEach(sx => {
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.56, 8), matKapton);
+  pipe.rotation.x = Math.PI / 2 - 0.35;
+  pipe.position.set(sx, -0.14, 0.36);
+  rtgGroup.add(pipe);
+});
+const rtgLight = new THREE.PointLight(0xff6a24, 1.4, 3.2, 2);
+rtgLight.position.set(0, 0.1, -0.2);
+rtgGroup.add(rtgLight);
+
+// --- 3. Twin Deployable Winged Solar Panels ---
+const solarWings = [];
+[-1, 1].forEach(side => {
+  const pivot = new THREE.Group();
+  pivot.position.set(side * 0.72, 0.38, -0.18);
+  hull.add(pivot);
+
+  // Dual hinges
+  [-0.46, 0.46].forEach(hz => {
+    const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 10), matTitanium);
+    hinge.rotation.x = Math.PI / 2;
+    hinge.position.set(0, 0, hz);
+    pivot.add(hinge);
+  });
+
+  // Tapered aerospace wing frame
+  const wingLen = 1.08, wingZ = 1.48;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(wingLen, 0.036, wingZ), matTitanium);
+  frame.position.set(side * (wingLen * 0.5 + 0.05), 0, 0);
+  frame.castShadow = true; frame.receiveShadow = true;
+  pivot.add(frame);
+
+  // Dark underside carbon backing
+  const back = new THREE.Mesh(new THREE.BoxGeometry(wingLen - 0.08, 0.012, wingZ - 0.08), matCarbon);
+  back.position.set(side * (wingLen * 0.5 + 0.05), -0.02, 0);
+  pivot.add(back);
+
+  // Photovoltaic array top face
+  const cellPanel = new THREE.Mesh(new THREE.BoxGeometry(wingLen - 0.07, 0.012, wingZ - 0.07), matSolar);
+  cellPanel.position.set(side * (wingLen * 0.5 + 0.05), 0.021, 0);
+  cellPanel.receiveShadow = true;
+  pivot.add(cellPanel);
+
+  // Secondary folding winglet tip for sleek futuristic silhouette
+  const tip = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, wingZ * 0.78), matTitanium);
+  tip.position.set(side * (wingLen + 0.21), 0.025, -0.06);
+  tip.rotation.z = side * 0.16;
+  tip.castShadow = true;
+  pivot.add(tip);
+  const tipCells = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.01, wingZ * 0.72), matSolar);
+  tipCells.position.set(side * (wingLen + 0.21), 0.043, -0.06);
+  tipCells.rotation.z = side * 0.16;
+  pivot.add(tipCells);
+
+  // Gold perimeter edge trim
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.044, wingZ + 0.02), matCopper);
+  trim.position.set(side * (wingLen + 0.05), 0, 0);
+  pivot.add(trim);
+
+  solarWings.push({ pivot, side });
+});
+
+// --- 4. High-Gain Dish Antenna & UHF Mast ---
+const hgaBase = new THREE.Group();
+hgaBase.position.set(-0.42, 0.41, -0.68);
+hull.add(hgaBase);
+const hgaPed = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.28, 10), matTitanium);
+hgaPed.position.y = 0.14; hgaBase.add(hgaPed);
+const hgaYaw = new THREE.Group();
+hgaYaw.position.y = 0.28; hgaBase.add(hgaYaw);
+const hgaTilt = new THREE.Group();
+hgaYaw.add(hgaTilt);
+
+const dishPts = [];
+for (let i = 0; i <= 10; i++) {
+  const r = (i / 10) * 0.36;
+  dishPts.push(new THREE.Vector2(r, r * r * 0.82));
+}
+const dish = new THREE.Mesh(new THREE.LatheGeometry(dishPts, 24), matWhite);
+dish.material = matWhite.clone();
+dish.material.side = THREE.DoubleSide;
+dish.castShadow = true;
+hgaTilt.add(dish);
+const feedHorn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.014, 0.26, 8), matCopper);
+feedHorn.position.y = 0.16; hgaTilt.add(feedHorn);
+const dishRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.012, 8, 24), matTitanium);
+dishRing.rotation.x = Math.PI / 2; dishRing.position.y = 0.105; hgaTilt.add(dishRing);
+hgaTilt.rotation.x = 0.55;
+
+// UHF Helical Antenna + Wind Boom
+const uhf = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.022, 0.68, 8), matDarkAlloy);
+uhf.position.set(0.48, 0.72, -0.82); hull.add(uhf);
+const uhfTip = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), matCopper);
+uhfTip.position.set(0.48, 1.07, -0.82); hull.add(uhfTip);
+
+// Working Center Differential Bar on Top Deck
+const diffPivot = new THREE.Group();
+diffPivot.position.set(0, 0.47, 0.26);
+hull.add(diffPivot);
+const diffPost = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.12, 12), matCopper);
+diffPost.position.set(0, 0.42, 0.26); hull.add(diffPost);
+const diffBeam = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.045, 0.06), matTitanium);
+diffBeam.castShadow = true; diffPivot.add(diffBeam);
+[-0.66, 0.66].forEach(sx => {
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.07, 10), matDarkAlloy);
+  cap.position.x = sx; diffPivot.add(cap);
+});
+const diffRodL = new THREE.Mesh(strutGeoUnit, matTitanium);
+const diffRodR = new THREE.Mesh(strutGeoUnit, matTitanium);
+roverGroup.add(diffRodL, diffRodR);
+
+// --- 5. Articulated Mast & Mastcam-Z / SuperCam Laser Head ---
+const mastBase = new THREE.Group();
+mastBase.position.set(0.42, 0.40, 0.84);
+hull.add(mastBase);
+
+const mastFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.1, 14), matDarkAlloy);
+mastFlange.position.y = 0.05; mastBase.add(mastFlange);
+const mastPole = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.062, 0.96, 12), matWhite);
+mastPole.position.y = 0.56; mastPole.castShadow = true; mastBase.add(mastPole);
+const mastRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.88, 0.018), matKapton);
+mastRibbon.position.set(-0.058, 0.54, 0); mastBase.add(mastRibbon);
+// Meteorological REMS sensor fins on mast
+const metFin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.026, 0.05), matTitanium);
+metFin.position.set(0.11, 0.62, 0); mastBase.add(metFin);
+
+const mastYawGroup = new THREE.Group();
+mastYawGroup.position.y = 1.07;
+mastBase.add(mastYawGroup);
+const mastCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.075, 0.11, 14), matCopper);
+mastYawGroup.add(mastCollar);
+
+const mastPitchGroup = new THREE.Group();
+mastPitchGroup.position.y = 0.13;
+mastYawGroup.add(mastPitchGroup);
+
+// Iconic sculpted Mastcam head
+const headBody = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.30), matWhite);
+headBody.castShadow = true; mastPitchGroup.add(headBody);
+const headVisor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.04, 0.38), matDarkAlloy);
+headVisor.position.set(0, 0.125, 0.04); mastPitchGroup.add(headVisor);
+const headFace = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.17, 0.03), matCarbon);
+headFace.position.set(0, 0.0, 0.15); mastPitchGroup.add(headFace);
+const headChin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.24), matKapton);
+headChin.position.set(0, -0.135, 0.0); mastPitchGroup.add(headChin);
+
+// Central SuperCam Laser Spectrometer Cyclops Lens
+const superRing = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.084, 0.09, 20), matTitanium);
+superRing.rotation.x = Math.PI / 2; superRing.position.set(0, 0.01, 0.17);
+mastPitchGroup.add(superRing);
+const superGold = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.009, 8, 20), matCopper);
+superGold.position.set(0, 0.01, 0.214);
+mastPitchGroup.add(superGold);
+const superLens = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), matLens);
+superLens.scale.set(1, 1, 0.45); superLens.position.set(0, 0.01, 0.195);
+mastPitchGroup.add(superLens);
+const laserGlowMat = new THREE.MeshBasicMaterial({ color: 0x5eeaff });
+const laserAperture = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), laserGlowMat);
+laserAperture.position.set(0, 0.01, 0.226);
+mastPitchGroup.add(laserAperture);
+
+// Dual Mastcam-Z stereo optical barrels flanking head
+[-0.145, 0.145].forEach(sx => {
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.08, 14), matDarkAlloy);
+  bar.rotation.x = Math.PI / 2; bar.position.set(sx, 0.02, 0.17);
+  mastPitchGroup.add(bar);
+  const g = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), matLens);
+  g.position.set(sx, 0.02, 0.20); mastPitchGroup.add(g);
+});
+// Mastcam POV anchor nodes
+const mastCamNode = new THREE.Object3D();
+mastCamNode.position.set(0, 0.05, 0.27);
+mastPitchGroup.add(mastCamNode);
+const mastLookNode = new THREE.Object3D();
+mastLookNode.position.set(0, 0.05, 6.0);
+mastPitchGroup.add(mastLookNode);
+
+// --- 6. 5-DOF Articulated Robotic Arm & Science Turret ---
+const armMount = new THREE.Group();
+armMount.position.set(-0.44, 0.02, 1.30);
+hull.add(armMount);
+const mountPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.12, 12), matDarkAlloy);
+mountPlate.rotation.x = Math.PI / 2; armMount.add(mountPlate);
+
+const armAz = new THREE.Group();
+armMount.add(armAz);
+const shDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.16, 14), matCopper);
+shDrum.position.z = 0.08; armAz.add(shDrum);
+
+const armSh = new THREE.Group();
+armSh.position.z = 0.08;
+armAz.add(armSh);
+const ARM_L1 = 0.66;
+const upperBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.054, ARM_L1, 10), matWhite);
+upperBoom.rotation.x = Math.PI / 2; upperBoom.position.z = ARM_L1 * 0.5; upperBoom.castShadow = true;
+armSh.add(upperBoom);
+const upperCable = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, ARM_L1 * 0.9, 8), matKapton);
+upperCable.rotation.x = Math.PI / 2; upperCable.position.set(0, 0.058, ARM_L1 * 0.5);
+armSh.add(upperCable);
+
+const armEl = new THREE.Group();
+armEl.position.z = ARM_L1;
+armSh.add(armEl);
+const elDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.14, 14), matDarkAlloy);
+elDrum.rotation.z = Math.PI / 2; armEl.add(elDrum);
+const elCap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.16, 12), matCopper);
+elCap.rotation.z = Math.PI / 2; armEl.add(elCap);
+
+const ARM_L2 = 0.56;
+[-0.032, 0.032].forEach(ox => {
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.025, ARM_L2, 8), matTitanium);
+  rail.rotation.x = Math.PI / 2; rail.position.set(ox, 0, ARM_L2 * 0.5); rail.castShadow = true;
+  armEl.add(rail);
+});
+
+const armWr = new THREE.Group();
+armWr.position.z = ARM_L2;
+armEl.add(armWr);
+const wrDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.12, 12), matDarkAlloy);
+wrDrum.rotation.z = Math.PI / 2; armWr.add(wrDrum);
+
+// Science Turret Carousel (Coring Drill + UV Spectrometer + Scoop)
+const armTurret = new THREE.Group();
+armTurret.position.z = 0.10;
+armWr.add(armTurret);
+const turretHub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.11, 8), matWhite);
+turretHub.rotation.x = Math.PI / 2; turretHub.castShadow = true;
+armTurret.add(turretHub);
+
+// Percussion coring drill facing +Z along wrist axis
+const drillHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.14, 10), matCopper);
+drillHousing.rotation.x = Math.PI / 2; drillHousing.position.z = 0.08;
+armTurret.add(drillHousing);
+const drillBit = new THREE.Group();
+drillBit.position.z = 0.15;
+armTurret.add(drillBit);
+const bitShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.024, 0.18, 6), matTitanium);
+bitShaft.rotation.x = Math.PI / 2; bitShaft.position.z = 0.08;
+drillBit.add(bitShaft);
+const drillTipNode = new THREE.Object3D();
+drillTipNode.position.z = 0.17;
+drillBit.add(drillTipNode);
+
+// Flanking SHERLOC UV Raman lens + cyan inspection ring
+const uvRing = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.008, 8, 16), matCyanLED);
+uvRing.position.set(0.11, 0.0, 0.05);
+armTurret.add(uvRing);
+const uvBody = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.10, 12), matDarkAlloy);
+uvBody.rotation.x = Math.PI / 2; uvBody.position.set(0.11, 0, 0);
+armTurret.add(uvBody);
+const macroCam = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.11), matDarkAlloy);
+macroCam.position.set(-0.10, 0.02, 0.02);
+armTurret.add(macroCam);
+
+const armScanLight = new THREE.PointLight(0x5eeaff, 0, 3.6, 2);
+armScanLight.position.set(0.04, 0, 0.14);
+armTurret.add(armScanLight);
+
+// --- 7. 6 Custom Cleated Titanium Wheels + Rocker-Bogie Linkages ---
+const WHEEL_R = 0.34;
+const WHEEL_W = 0.28;
+const TRACK_X = 1.24;
+const WHEEL_Z = [1.42, -0.10, -1.36]; // Front, Mid, Rear
+const ROCKER_PIVOT_Z = 0.26;
+const CHASSIS_H = 0.96;
+
+function buildWheelMesh() {
+  const wg = new THREE.Group();
+  // Main outer titanium drum
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, WHEEL_W, 24, 1, true), matDarkAlloy);
+  tire.rotation.z = Math.PI / 2; tire.castShadow = true; tire.receiveShadow = true;
+  wg.add(tire);
+  // Inner cylinder wall so wheel looks thick and airless
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_R - 0.032, WHEEL_R - 0.032, WHEEL_W, 24, 1, true), matTitanium);
+  inner.material = matTitanium.clone(); inner.material.side = THREE.BackSide;
+  inner.rotation.z = Math.PI / 2;
+  wg.add(inner);
+  // Side rim flanges
+  [-WHEEL_W * 0.48, WHEEL_W * 0.48].forEach(ox => {
+    const fl = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R - 0.014, 0.018, 8, 24), matTitanium);
+    fl.rotation.y = Math.PI / 2; fl.position.x = ox;
+    wg.add(fl);
+  });
+  // 18 alternating angled chevron grouser cleats
+  const cleatGeo = new THREE.BoxGeometry(WHEEL_W * 0.94, 0.028, 0.026);
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const cg = new THREE.Group();
+    cg.rotation.x = a;
+    const c = new THREE.Mesh(cleatGeo, matTitanium);
+    c.position.y = WHEEL_R + 0.008;
+    c.rotation.y = (i % 2 ? 1 : -1) * 0.24;
+    cg.add(c);
+    wg.add(cg);
+  }
+  // Central anodized copper drive-motor hub + subtle glowing status ring
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, WHEEL_W * 0.78, 14), matCopper);
+  hub.rotation.z = Math.PI / 2;
+  wg.add(hub);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, WHEEL_W * 0.88, 12), matDarkAlloy);
+  cap.rotation.z = Math.PI / 2;
+  wg.add(cap);
+  // 6 angled spring-titanium flexure spokes
+  const spokeGeo = new THREE.BoxGeometry(0.04, WHEEL_R - 0.12, 0.022);
+  for (let s = 0; s < 6; s++) {
+    const sg = new THREE.Group();
+    sg.rotation.x = (s / 6) * Math.PI * 2;
+    const sp = new THREE.Mesh(spokeGeo, matTitanium);
+    sp.position.set(0, 0.11 + (WHEEL_R - 0.12) * 0.5, 0.032);
+    sp.rotation.x = 0.28;
+    sg.add(sp);
+    wg.add(sg);
+  }
+  return wg;
+}
+
+const wheels = []; // [LF, LM, LR, RF, RM, RR]
+const sideLinks = [];
+const jointBallGeo = new THREE.SphereGeometry(0.062, 10, 10);
+
+[1, -1].forEach((sideSign, sIdx) => {
+  // Rocker-bogie dynamic strut tubes attached cleanly inside roverGroup local space
+  const mkStrut = (mat = matTitanium) => {
+    const m = new THREE.Mesh(strutGeoUnit, mat);
+    m.castShadow = true;
+    roverGroup.add(m);
+    return m;
+  };
+  const mkJoint = (mat = matCopper, sc = 1) => {
+    const m = new THREE.Mesh(jointBallGeo, mat);
+    m.scale.setScalar(sc);
+    roverGroup.add(m);
+    return m;
+  };
+  // Fixed chassis side differential shaft bearing
+  const bearing = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.098, 0.24, 14), matDarkAlloy);
+  bearing.rotation.z = Math.PI / 2;
+  bearing.position.set(sideSign * 0.79, 0.04, ROCKER_PIVOT_Z);
+  hull.add(bearing);
+
+  sideLinks.push({
+    side: sideSign,
+    rockerFrontUp: mkStrut(matWhite),
+    rockerFrontDn: mkStrut(matTitanium),
+    rockerBrace: mkStrut(matDarkAlloy),
+    rockerRear: mkStrut(matWhite),
+    bogieMid: mkStrut(matTitanium),
+    bogieRear: mkStrut(matTitanium),
+    bogieTie: mkStrut(matDarkAlloy),
+    jPivot: mkJoint(matCopper, 1.15),
+    jKnee: mkJoint(matDarkAlloy, 1.0),
+    jBogie: mkJoint(matCopper, 1.12),
+    pPivot: new THREE.Vector3(sideSign * 0.90, 0.04, ROCKER_PIVOT_Z),
+    pKnee: new THREE.Vector3(),
+    pBogie: new THREE.Vector3(),
+    pDiffTab: new THREE.Vector3()
+  });
+
+  WHEEL_Z.forEach((wz, wIdx) => {
+    const steerGroup = new THREE.Group();
+    roverGroup.add(steerGroup);
+
+    // Steering actuator canister + C-fork wrap over wheel
+    const isSteerable = wIdx !== 1;
+    const act = new THREE.Mesh(
+      new THREE.CylinderGeometry(isSteerable ? 0.068 : 0.05, isSteerable ? 0.068 : 0.05, 0.13, 12),
+      isSteerable ? matCopper : matDarkAlloy
+    );
+    act.position.y = WHEEL_R + 0.10;
+    steerGroup.add(act);
+
+    const yokeTop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.09), matTitanium);
+    yokeTop.position.set(-sideSign * 0.06, WHEEL_R + 0.04, 0);
+    steerGroup.add(yokeTop);
+    const yokeArm = new THREE.Mesh(new THREE.BoxGeometry(0.055, WHEEL_R + 0.08, 0.095), matTitanium);
+    yokeArm.position.set(-sideSign * (WHEEL_W * 0.5 + 0.05), (WHEEL_R + 0.04) * 0.5, 0);
+    yokeArm.castShadow = true;
+    steerGroup.add(yokeArm);
+
+    const spinGroup = buildWheelMesh();
+    steerGroup.add(spinGroup);
+
+    wheels.push({
+      side: sideSign,
+      sIdx,
+      wIdx, // 0=F, 1=M, 2=R
+      localX: sideSign * TRACK_X,
+      localZ: wz,
+      steerGroup,
+      spinGroup,
+      steerAngle: 0,
+      spinAngle: 0,
+      deflect: 0,
+      worldContact: new THREE.Vector3(),
+      lastTrackPos: new THREE.Vector3(999, 0, 999),
+      localTop: new THREE.Vector3()
+    });
+  });
+});
+
+// ============================================================================
+// TIRE TRACKS RING BUFFER (Instanced Chevron Imprints)
+// ============================================================================
+const MAX_TRACKS = 900;
+const trackGeo = new THREE.PlaneGeometry(0.30, 0.22);
+trackGeo.rotateX(-Math.PI / 2);
+const trackMat = new THREE.MeshBasicMaterial({
+  map: createTrackTexture(),
+  transparent: true,
+  opacity: 0.44,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  polygonOffsetUnits: -2
+});
+const trackMesh = new THREE.InstancedMesh(trackGeo, trackMat, MAX_TRACKS);
+trackMesh.frustumCulled = false;
+dummy.scale.set(0, 0, 0);
+dummy.updateMatrix();
+for (let i = 0; i < MAX_TRACKS; i++) trackMesh.setMatrixAt(i, dummy.matrix);
+trackMesh.instanceMatrix.needsUpdate = true;
+scene.add(trackMesh);
+let trackCursor = 0;
+const _tNorm = new THREE.Vector3();
+const _tFwd = new THREE.Vector3();
+const _tLeft = new THREE.Vector3();
+const _tMat = new THREE.Matrix4();
+
+function stampTrack(wx, wy, wz, heading) {
+  getTerrainNormal(wx, wz, _tNorm);
+  _tFwd.set(Math.sin(heading), 0, Math.cos(heading));
+  _tLeft.crossVectors(_tNorm, _tFwd).normalize();
+  _tFwd.crossVectors(_tLeft, _tNorm).normalize();
+  _tMat.makeBasis(_tLeft, _tNorm, _tFwd);
+  _tMat.setPosition(wx + _tNorm.x * 0.022, wy + _tNorm.y * 0.022, wz + _tNorm.z * 0.022);
+  trackMesh.setMatrixAt(trackCursor, _tMat);
+  trackCursor = (trackCursor + 1) % MAX_TRACKS;
+  trackMesh.instanceMatrix.needsUpdate = true;
+}
+
+// ============================================================================
+// AMBIENT DUST, WHEEL PLUMES & LIBS LASER PLASMA FX
+// ============================================================================
+const dustSprite = createDustSprite();
+
+// 1. Ambient wind-blown Martian dust
+const DUST_COUNT = 1250;
+const dustPos = new Float32Array(DUST_COUNT * 3);
+const dustPhase = new Float32Array(DUST_COUNT);
+const DUST_BOX = 66;
+for (let i = 0; i < DUST_COUNT; i++) {
+  dustPos[i * 3] = (rng() - 0.5) * DUST_BOX;
+  dustPos[i * 3 + 1] = rng() * 14;
+  dustPos[i * 3 + 2] = (rng() - 0.5) * DUST_BOX;
+  dustPhase[i] = rng() * Math.PI * 2;
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({
+  map: dustSprite,
+  color: 0xf4b692,
+  size: 0.34,
+  transparent: true,
+  opacity: 0.36,
+  depthWrite: false,
+  sizeAttenuation: true
+});
+const dustPoints = new THREE.Points(dustGeo, dustMat);
+dustPoints.frustumCulled = false;
+scene.add(dustPoints);
+
+// 2. Dynamic Wheel Kick-up & Drill Dust Plumes
+const PLUME_COUNT = 220;
+const plumePos = new Float32Array(PLUME_COUNT * 3);
+const plumeVel = new Float32Array(PLUME_COUNT * 3);
+const plumeLife = new Float32Array(PLUME_COUNT);
+for (let i = 0; i < PLUME_COUNT; i++) { plumePos[i * 3 + 1] = -999; plumeLife[i] = 0; }
+const plumeGeo = new THREE.BufferGeometry();
+plumeGeo.setAttribute('position', new THREE.BufferAttribute(plumePos, 3));
+const plumeMat = new THREE.PointsMaterial({
+  map: dustSprite,
+  color: 0xd98a62,
+  size: 0.85,
+  transparent: true,
+  opacity: 0.34,
+  depthWrite: false
+});
+const plumePoints = new THREE.Points(plumeGeo, plumeMat);
+plumePoints.frustumCulled = false;
+scene.add(plumePoints);
+let plumeCursor = 0;
+function spawnPlume(x, y, z, vx, vy, vz) {
+  const i = plumeCursor;
+  plumeCursor = (plumeCursor + 1) % PLUME_COUNT;
+  plumePos[i * 3] = x; plumePos[i * 3 + 1] = y; plumePos[i * 3 + 2] = z;
+  plumeVel[i * 3] = vx; plumeVel[i * 3 + 1] = vy; plumeVel[i * 3 + 2] = vz;
+  plumeLife[i] = 0.7 + Math.random() * 0.65;
+}
+
+// 3. LIBS Laser Spectrometer Beam + Plasma Sparks
+const laserGroup = new THREE.Group();
+laserGroup.visible = false;
+scene.add(laserGroup);
+const laserCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false });
+const laserGlowBeamMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false });
+const laserHaloMat = new THREE.MeshBasicMaterial({ color: 0x80f8ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+const laserCore = new THREE.Mesh(strutGeoUnit, laserCoreMat);
+const laserOuter = new THREE.Mesh(strutGeoUnit, laserGlowBeamMat);
+const laserHalo = new THREE.Mesh(strutGeoUnit, laserHaloMat);
+const laserImpactBall = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), laserCoreMat);
+const laserImpactRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.08, 0.24, 24),
+  new THREE.MeshBasicMaterial({ color: 0x5eeaff, side: THREE.DoubleSide, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+const laserLight = new THREE.PointLight(0x5eeaff, 0, 14, 1.8);
+laserGroup.add(laserCore, laserOuter, laserHalo, laserImpactBall, laserImpactRing, laserLight);
+
+// Plasma spark burst
+const SPARK_COUNT = 90;
+const sparkPos = new Float32Array(SPARK_COUNT * 3);
+const sparkVel = new Float32Array(SPARK_COUNT * 3);
+const sparkLife = new Float32Array(SPARK_COUNT);
+for (let i = 0; i < SPARK_COUNT; i++) sparkPos[i * 3 + 1] = -999;
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+const sparkMat = new THREE.PointsMaterial({
+  map: dustSprite,
+  color: 0xa6f9ff,
+  size: 0.28,
+  transparent: true,
+  opacity: 0.95,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+const sparkPoints = new THREE.Points(sparkGeo, sparkMat);
+sparkPoints.frustumCulled = false;
+scene.add(sparkPoints);
+let sparkCursor = 0;
+function spawnSparks(origin, count = 8) {
+  for (let k = 0; k < count; k++) {
+    const i = sparkCursor;
+    sparkCursor = (sparkCursor + 1) % SPARK_COUNT;
+    sparkPos[i * 3] = origin.x; sparkPos[i * 3 + 1] = origin.y; sparkPos[i * 3 + 2] = origin.z;
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.4 + Math.random() * 3.8;
+    sparkVel[i * 3] = Math.cos(a) * sp;
+    sparkVel[i * 3 + 1] = 1.4 + Math.random() * 3.6;
+    sparkVel[i * 3 + 2] = Math.sin(a) * sp;
+    sparkLife[i] = 0.28 + Math.random() * 0.42;
+  }
+}
+
+// ============================================================================
+// ROVER SIMULATION STATE & CONTROLS
+// ============================================================================
+const state = {
+  x: 0, z: 0, y: getTerrainHeight(0, 0) + CHASSIS_H,
+  yaw: 0.14,
+  pitch: 0, roll: 0, diffAngle: 0,
+  speed: 0, steer: 0, odo: 0,
+  spotTurning: false,
+  batt: 94.2,
+  camMode: 'orbit',
+  autoExplore: false,
+  autoState: 'drive', // 'drive' | 'scan'
+  autoTimer: 0,
+  autoTarget: new THREE.Vector3(-4.2, 0, 7.4),
+  autoRock: null,
+  lightsOn: true,
+  solarDeployed: true,
+  solarAngle: 0.14,
+  mastScan: false,
+  mastYaw: 0, mastPitch: 0.08,
+  mastScanPhase: 0,
+  armMode: 0, // 0=STOW, 1=INSPECT, 2=DRILL
+  armCur: { az: 1.38, sh: -0.42, el: 0.96, wr: -0.42 },
+  laserActive: false,
+  laserTimer: 0,
+  laserSlew: 0,
+  laserTargetPos: new THREE.Vector3(),
+  laserRock: null,
+  scannedCount: 0,
+  solClockSec: 14 * 3600 + 22 * 60 + 8
+};
+
+const ARM_POSES = [
+  { name: 'STOW', az: 1.38, sh: -0.42, el: 0.96, wr: -0.42 },
+  { name: 'INSPECT', az: 0.16, sh: -0.26, el: 0.80, wr: -0.18 },
+  { name: 'DRILL', az: 0.22, sh: 0.36, el: 0.58, wr: 0.63 }
+];
+
+const keys = { w: false, a: false, s: false, d: false };
+
+// UI References
+const $ = (id) => document.getElementById(id);
+const ui = {
+  hud: $('hud'),
+  statusChip: $('status-chip'), statusText: $('status-text'),
+  compass: $('compass-canvas').getContext('2d'), hdgLabel: $('hdg-label'),
+  clock: $('mtc-clock'), btnAtmo: $('btn-atmo'), btnSfx: $('btn-sfx'),
+  speed: $('t-speed'), odo: $('t-odo'), driveMode: $('drive-mode'),
+  pitch: $('t-pitch'), roll: $('t-roll'), elev: $('t-elev'), steer: $('t-steer'),
+  tx: $('t-x'), tz: $('t-z'), diff: $('t-diff'),
+  horizon: $('att-horizon'),
+  batt: $('t-batt'), battBar: $('batt-bar'),
+  rtg: $('t-rtg'), solar: $('t-solar'), core: $('t-core'), amb: $('t-amb'),
+  radar: $('radar-canvas').getContext('2d'), scanCount: $('scan-count'),
+  specPanel: $('spec-panel'), specDist: $('spec-dist'), specName: $('spec-name'),
+  specClass: $('spec-class'), specBars: $('spec-bars'),
+  bracket: $('target-bracket'), targetTag: $('target-tag'),
+  mastReticle: $('mast-reticle'),
+  btnAuto: $('btn-auto'), btnLights: $('btn-lights'), btnSolar: $('btn-solar'),
+  btnMast: $('btn-mast'), btnArm: $('btn-arm'), btnLaser: $('btn-laser'),
+  wVals: [0,1,2,3,4,5].map(i => $(`wv-${i}`)),
+  wBars: [0,1,2,3,4,5].map(i => $(`wb-${i}`)),
+  camBtns: [...document.querySelectorAll('[data-cam]')],
+  padKeys: [...document.querySelectorAll('.pad-key')]
+};
+
+function setStatus(label, cls = '') {
+  ui.statusText.textContent = label;
+  ui.statusChip.className = 'status-chip' + (cls ? ' ' + cls : '');
+}
+
+function setCamMode(mode) {
+  state.camMode = mode;
+  ui.camBtns.forEach(b => b.classList.toggle('active', b.dataset.cam === mode));
+  ui.mastReticle.classList.toggle('show', mode === 'mast');
+  controls.enabled = mode === 'orbit';
+  if (mode === 'orbit') {
+    const fX = Math.sin(state.yaw), fZ = Math.cos(state.yaw);
+    const lX = Math.cos(state.yaw), lZ = -Math.sin(state.yaw);
+    controls.target.set(state.x, state.y + 0.15, state.z);
+    camera.position.set(state.x + fX * 5.2 + lX * 4.8, state.y + 1.85, state.z + fZ * 5.2 + lZ * 4.8);
+    controls.update();
+  }
+  sfx.servo(380, 0.11);
+}
+
+function pickNextAutoWaypoint() {
+  // Prefer an unscanned rock between 9m and 42m away
+  let best = null, bestScore = Infinity;
+  for (let i = 0; i < rockTargets.length; i++) {
+    const r = rockTargets[i];
+    if (r.scanned) continue;
+    const d = Math.hypot(r.pos.x - state.x, r.pos.z - state.z);
+    if (d < 8 || d > 46) continue;
+    const radial = Math.hypot(r.pos.x, r.pos.z);
+    if (radial > 66) continue;
+    if (d < bestScore) { bestScore = d; best = r; }
+  }
+  if (best) {
+    state.autoRock = best;
+    const dx = state.x - best.pos.x, dz = state.z - best.pos.z;
+    const dn = Math.hypot(dx, dz) || 1;
+    state.autoTarget.set(best.pos.x + (dx / dn) * 6.8, 0, best.pos.z + (dz / dn) * 6.8);
+  } else {
+    state.autoRock = null;
+    const a = rng() * Math.PI * 2;
+    const r = 14 + rng() * 48;
+    state.autoTarget.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+  }
+  state.autoState = 'drive';
+}
+
+function toggleAuto(force) {
+  state.autoExplore = force !== undefined ? force : !state.autoExplore;
+  ui.btnAuto.classList.toggle('active-cyan', state.autoExplore);
+  if (state.autoExplore) {
+    if (state.armMode === 2) cycleArm(0); // lift drill before driving
+    pickNextAutoWaypoint();
+    setStatus('AUTO-NAV', 'auto');
+    sfx.servo(340, 0.16);
+  } else {
+    setStatus('NOMINAL');
+  }
+}
+
+function toggleLights() {
+  state.lightsOn = !state.lightsOn;
+  ui.btnLights.classList.toggle('active', state.lightsOn);
+  const preset = ATMO_MODES[atmoIdx];
+  headlights.forEach(s => { s.intensity = state.lightsOn ? preset.spotInt : 0; });
+  headBeamMeshes.forEach(m => { m.visible = state.lightsOn; });
+  matHeadLED.color.setHex(state.lightsOn ? 0xf4fbff : 0x3b4046);
+  sfx.servo(480, 0.08);
+}
+
+function toggleSolar() {
+  state.solarDeployed = !state.solarDeployed;
+  ui.btnSolar.classList.toggle('active', state.solarDeployed);
+  sfx.servo(210, 0.34);
+}
+
+function toggleMastScan() {
+  state.mastScan = !state.mastScan;
+  ui.btnMast.classList.toggle('active-cyan', state.mastScan);
+  if (state.mastScan) state.mastScanPhase = 0;
+  sfx.servo(300, 0.22);
+}
+
+function cycleArm(explicit) {
+  state.armMode = explicit !== undefined ? explicit : (state.armMode + 1) % 3;
+  const pose = ARM_POSES[state.armMode];
+  ui.btnArm.innerHTML = `${pose.name}<span class="key">R</span>`;
+  ui.btnArm.classList.toggle('active', state.armMode > 0);
+  if (state.armMode === 2) setStatus('SAMPLING', 'auto');
+  else if (!state.autoExplore && !state.laserActive) setStatus('NOMINAL');
+  sfx.servo(190 + state.armMode * 45, 0.28);
+}
+
+function showSpectrum(rock, dist) {
+  ui.specPanel.classList.add('show');
+  ui.specDist.textContent = `${dist.toFixed(1)}M`;
+  ui.specName.textContent = rock ? rock.name : 'REGOLITH SAMPLE';
+  ui.specClass.textContent = rock ? rock.cls : 'AEOLIAN IRON-OXIDE SAND';
+  const list = rock ? rock.el : [['SiO₂', 45], ['Fe₂O₃', 22], ['Al₂O₃', 11], ['MgO', 9], ['SO₃', 7]];
+  ui.specBars.innerHTML = list.map(([sym, pct]) =>
+    `<div class="elem-row"><span>${sym}</span><div class="elem-bar"><div class="elem-fill" style="width:0%" data-w="${pct}%"></div></div><span style="text-align:right;color:#bfefff">${pct}%</span></div>`
+  ).join('');
+  requestAnimationFrame(() => {
+    ui.specBars.querySelectorAll('.elem-fill').forEach(el => { el.style.width = el.dataset.w; });
+  });
+}
+
+function triggerLaser(specificRock = null, explicitPoint = null) {
+  let targetRock = specificRock;
+  let targetPos = explicitPoint ? explicitPoint.clone() : null;
+
+  if (!targetRock && !targetPos) {
+    // Pick nearest rock in front hemisphere (or closest overall within 28m)
+    const fX = Math.sin(state.yaw), fZ = Math.cos(state.yaw);
+    let bestScore = Infinity;
+    for (let i = 0; i < rockTargets.length; i++) {
+      const r = rockTargets[i];
+      const dx = r.pos.x - state.x, dz = r.pos.z - state.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 2.2 || d > 28) continue;
+      const dot = (dx * fX + dz * fZ) / d;
+      const score = d * (dot > 0.1 ? 0.72 : 1.55) * (r.scanned ? 1.35 : 0.85);
+      if (score < bestScore) { bestScore = score; targetRock = r; }
+    }
+  }
+
+  if (targetRock) {
+    targetPos = targetRock.pos.clone();
+    if (!targetRock.scanned) {
+      targetRock.scanned = true;
+      state.scannedCount++;
+      ui.scanCount.textContent = `${state.scannedCount} SCANNED`;
+    }
+  } else if (!targetPos) {
+    const fX = Math.sin(state.yaw), fZ = Math.cos(state.yaw);
+    const tx = state.x + fX * 11, tz = state.z + fZ * 11;
+    targetPos = new THREE.Vector3(tx, getTerrainHeight(tx, tz) + 0.05, tz);
+  }
+
+  state.laserActive = true;
+  state.laserTimer = 1.95;
+  state.laserSlew = 0.24; // brief mast lock-on before plasma burst
+  state.laserTargetPos.copy(targetPos);
+  state.laserRock = targetRock;
+  state.mastScan = false;
+  ui.btnMast.classList.remove('active-cyan');
+  ui.btnLaser.classList.add('firing');
+  setStatus('LIBS ACTIVE', 'laser');
+
+  const dist = Math.hypot(targetPos.x - state.x, targetPos.z - state.z);
+  showSpectrum(targetRock, dist);
+  sfx.servo(340, 0.18);
+  setTimeout(() => { if (state.laserActive) sfx.laser(); }, 220);
+}
+
+function applyAtmo(idx) {
+  atmoIdx = idx % ATMO_MODES.length;
+  const p = ATMO_MODES[atmoIdx];
+  ui.btnAtmo.textContent = p.name;
+  fog.color.setHex(p.fogColor);
+  fog.density = p.fogDensity;
+  skyUniforms.uSunDir.value.copy(p.sunDir);
+  skyUniforms.uZenith.value.setHex(p.zenith);
+  skyUniforms.uMid.value.setHex(p.mid);
+  skyUniforms.uHorizon.value.setHex(p.horizon);
+  skyUniforms.uSunColor.value.setHex(p.sunColor);
+  skyUniforms.uDust.value = p.dust;
+  sunLight.color.setHex(p.sunColor);
+  sunLight.intensity = p.sunInt;
+  hemiLight.color.setHex(p.hemiSky);
+  hemiLight.groundColor.setHex(p.hemiGnd);
+  hemiLight.intensity = p.hemiInt;
+  renderer.toneMappingExposure = p.exposure;
+  beamMat.uniforms.uAlpha.value = p.beamAlpha;
+  headlights.forEach(s => { s.intensity = state.lightsOn ? p.spotInt : 0; });
+  dustMat.opacity = 0.30 + p.dust * 0.45;
+  dustMat.size = 0.32 + p.dust * 0.28;
+  ui.amb.textContent = `${p.ambTemp}°C`;
+}
+
+// Button listeners
+ui.camBtns.forEach(b => b.addEventListener('click', () => setCamMode(b.dataset.cam)));
+ui.btnAuto.addEventListener('click', () => toggleAuto());
+ui.btnLights.addEventListener('click', toggleLights);
+ui.btnSolar.addEventListener('click', toggleSolar);
+ui.btnMast.addEventListener('click', toggleMastScan);
+ui.btnArm.addEventListener('click', () => cycleArm());
+ui.btnLaser.addEventListener('click', () => triggerLaser());
+ui.btnAtmo.addEventListener('click', () => applyAtmo(atmoIdx + 1));
+ui.btnSfx.addEventListener('click', () => {
+  sfx.enabled = !sfx.enabled;
+  if (sfx.enabled) sfx.unlock();
+  ui.btnSfx.classList.toggle('active', sfx.enabled);
+});
+const toggleHud = () => ui.hud.classList.toggle('hidden');
+$('btn-hud').addEventListener('click', toggleHud);
+$('hud-restore').addEventListener('click', toggleHud);
+
+// On-screen WASD drive pad (mouse + touch)
+ui.padKeys.forEach(el => {
+  const k = el.dataset.k;
+  const down = (e) => {
+    e.preventDefault();
+    keys[k] = true; el.classList.add('pressed');
+    if (state.autoExplore) toggleAuto(false);
+    sfx.unlock();
+  };
+  const up = () => { keys[k] = false; el.classList.remove('pressed'); };
+  el.addEventListener('pointerdown', down);
+  window.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+});
+
+// Keyboard handling
+const keyMap = {
+  KeyW: 'w', ArrowUp: 'w',
+  KeyS: 's', ArrowDown: 's',
+  KeyA: 'a', ArrowLeft: 'a',
+  KeyD: 'd', ArrowRight: 'd'
+};
+function syncPadVisuals() {
+  ui.padKeys.forEach(el => el.classList.toggle('pressed', !!keys[el.dataset.k]));
+}
+window.addEventListener('keydown', (e) => {
+  if (keyMap[e.code]) {
+    e.preventDefault();
+    keys[keyMap[e.code]] = true;
+    syncPadVisuals();
+    if (state.autoExplore) toggleAuto(false);
+    return;
+  }
+  if (e.repeat) return;
+  switch (e.code) {
+    case 'Digit1': setCamMode('orbit'); break;
+    case 'Digit2': setCamMode('chase'); break;
+    case 'Digit3': setCamMode('mast'); break;
+    case 'Digit4': setCamMode('bogie'); break;
+    case 'Digit5': setCamMode('arm'); break;
+    case 'KeyX': toggleAuto(); break;
+    case 'KeyT': toggleLights(); break;
+    case 'KeyG': toggleSolar(); break;
+    case 'KeyM': toggleMastScan(); break;
+    case 'KeyR': cycleArm(); break;
+    case 'KeyF': case 'KeyL': case 'Space': e.preventDefault(); triggerLaser(); break;
+    case 'KeyH': toggleHud(); break;
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (keyMap[e.code]) { keys[keyMap[e.code]] = false; syncPadVisuals(); }
+});
+
+// Click-on-rock raycast laser trigger (ignores drags used for OrbitControls)
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let downXY = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', (e) => { downXY = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (e.button !== 0) return;
+  if (Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 5) return;
+  pointerNDC.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects([rockMeshes[0], rockMeshes[1], terrainMesh], false);
+  if (!hits.length) return;
+  const pt = hits[0].point;
+  if (Math.hypot(pt.x - state.x, pt.z - state.z) > 42) return;
+  // Find nearest catalog rock to click point
+  let chosen = null, bestD = 2.4;
+  for (let i = 0; i < rockTargets.length; i++) {
+    const r = rockTargets[i];
+    const d = r.pos.distanceTo(pt);
+    if (d < bestD + r.radius) { bestD = d; chosen = r; }
+  }
+  triggerLaser(chosen, chosen ? null : pt);
+});
+
+// ============================================================================
+// PHYSICS, ROCKER-BOGIE KINEMATICS & ANIMATION LOOP
+// ============================================================================
+const _basis = new THREE.Matrix4();
+const _cLeft = new THREE.Vector3();
+const _cUp = new THREE.Vector3();
+const _cFwd = new THREE.Vector3();
+const _wHubWorld = new THREE.Vector3();
+const _wHubLocal = new THREE.Vector3();
+const _beamStart = new THREE.Vector3();
+const _mastLocal = new THREE.Vector3();
+const _camGoal = new THREE.Vector3();
+const _lookGoal = new THREE.Vector3();
+const _prevRoverPos = new THREE.Vector3();
+const _proj = new THREE.Vector3();
+const _diffL = new THREE.Vector3();
+const _diffR = new THREE.Vector3();
+const _drillWorld = new THREE.Vector3();
+
+function updateRover(dt, elapsed) {
+  _prevRoverPos.set(state.x, state.y, state.z);
+
+  // --- Drive Input (Manual or Auto-Explore) ---
+  let throttle = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+  let turnCmd = (keys.a ? 1 : 0) - (keys.d ? 1 : 0); // +1 = left (+yaw)
+
+  if (state.autoExplore) {
+    if (state.autoState === 'drive') {
+      const dx = state.autoTarget.x - state.x;
+      const dz = state.autoTarget.z - state.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 1.6) {
+        throttle = 0; turnCmd = 0;
+        if (state.autoRock && !state.autoRock.scanned) {
+          triggerLaser(state.autoRock);
+          state.autoState = 'scan';
+          state.autoTimer = 2.6;
+        } else {
+          pickNextAutoWaypoint();
+        }
+      } else {
+        let desiredYaw = Math.atan2(dx, dz);
+        // Smooth boulder avoidance
+        const fX = Math.sin(state.yaw), fZ = Math.cos(state.yaw);
+        const lX = Math.cos(state.yaw), lZ = -Math.sin(state.yaw);
+        for (let i = 0; i < rockTargets.length; i++) {
+          const r = rockTargets[i];
+          if (r.radius < 0.72 || r === state.autoRock) continue;
+          const rx = r.pos.x - state.x, rz = r.pos.z - state.z;
+          const fwd = rx * fX + rz * fZ;
+          const lat = rx * lX + rz * lZ;
+          if (fwd > 0 && fwd < 5.4 && Math.abs(lat) < r.radius + 1.65) {
+            desiredYaw += (lat > 0 ? -1 : 1) * 0.72;
+          }
+        }
+        const err = wrapAngle(desiredYaw - state.yaw);
+        turnCmd = clamp(err * 1.85, -1, 1);
+        throttle = Math.abs(err) > 1.15 ? 0.12 : clamp(dist * 0.25, 0.35, 0.74);
+      }
+    } else {
+      throttle = 0; turnCmd = 0;
+      state.autoTimer -= dt;
+      if (state.autoTimer <= 0) pickNextAutoWaypoint();
+    }
+  }
+
+  // Auto-stow drill if driver accelerates
+  if (Math.abs(throttle) > 0.15 && state.armMode === 2) cycleArm(1);
+
+  const MAX_SPEED = 5.4;
+  const slopeBrake = Math.sin(state.pitch) * 1.4; // uphill feels weighty!
+  const targetSpeed = throttle * MAX_SPEED;
+  const accel = throttle !== 0 ? 3.4 : 4.6;
+  state.speed = lerp(state.speed, targetSpeed, clamp(accel * dt, 0, 1));
+  if (Math.abs(throttle) < 0.01 && Math.abs(state.speed) < 0.04) state.speed = 0;
+  else state.speed = clamp(state.speed + slopeBrake * dt * 0.3, -MAX_SPEED * 0.65, MAX_SPEED);
+
+  const maxSteer = 0.44;
+  state.steer = lerp(state.steer, turnCmd * maxSteer, clamp(7.5 * dt, 0, 1));
+
+  // Stationary zero-radius spot turn (like Curiosity/Perseverance) vs 4WS Ackermann curve
+  state.spotTurning = Math.abs(state.speed) < 0.14 && Math.abs(turnCmd) > 0.1;
+  let yawRate = 0;
+  if (state.spotTurning) {
+    yawRate = turnCmd * 0.86;
+    state.yaw = wrapAngle(state.yaw + yawRate * dt);
+  } else if (Math.abs(state.speed) > 0.01) {
+    yawRate = (state.speed / 1.85) * Math.tan(state.steer);
+    state.yaw = wrapAngle(state.yaw + yawRate * dt);
+  }
+
+  const moveDist = state.speed * dt;
+  state.x += Math.sin(state.yaw) * moveDist;
+  state.z += Math.cos(state.yaw) * moveDist;
+  state.odo += Math.abs(moveDist);
+
+  // Soft nudge around large boulders
+  for (let i = 0; i < rockTargets.length; i++) {
+    const r = rockTargets[i];
+    if (r.radius < 0.72) continue;
+    const dx = state.x - r.pos.x, dz = state.z - r.pos.z;
+    const minD = r.radius + 1.38;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < minD * minD && d2 > 0.0001) {
+      const d = Math.sqrt(d2);
+      const push = (minD - d) * 0.65;
+      state.x += (dx / d) * push;
+      state.z += (dz / d) * push;
+      state.speed *= 0.84;
+    }
+  }
+
+  // Keep inside caldera rim wall
+  const radial = Math.hypot(state.x, state.z);
+  if (radial > 88) {
+    const s = 88 / radial;
+    state.x *= s; state.z *= s;
+    state.speed *= 0.5;
+  }
+
+  // --- Sample Terrain Under All 6 Wheels ---
+  const hFx = Math.sin(state.yaw), hFz = Math.cos(state.yaw);
+  const hLx = Math.cos(state.yaw), hLz = -Math.sin(state.yaw);
+
+  const hubY = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 6; i++) {
+    const w = wheels[i];
+    const wx = state.x + hLx * w.localX + hFx * w.localZ;
+    const wz = state.z + hLz * w.localX + hFz * w.localZ;
+    const wy = getTerrainHeight(wx, wz);
+    w.worldContact.set(wx, wy, wz);
+    hubY[i] = wy + WHEEL_R;
+  }
+
+  // True Rocker-Bogie Differential Averaging
+  const zF = WHEEL_Z[0], zM = WHEEL_Z[1], zR = WHEEL_Z[2];
+  const zB = (zM + zR) * 0.5;
+  const tPiv = (ROCKER_PIVOT_Z - zB) / (zF - zB);
+
+  const bL = (hubY[1] + hubY[2]) * 0.5;
+  const bR = (hubY[4] + hubY[5]) * 0.5;
+  const sideYL = lerp(bL, hubY[0], tPiv);
+  const sideYR = lerp(bR, hubY[3], tPiv);
+  const rAngL = Math.atan2(hubY[0] - bL, zF - zB);
+  const rAngR = Math.atan2(hubY[3] - bR, zF - zB);
+
+  const goalY = (sideYL + sideYR) * 0.5 + (CHASSIS_H - WHEEL_R);
+  const goalPitch = (rAngL + rAngR) * 0.5; // + = nose up (front higher than rear)
+  const goalRoll = Math.atan2(sideYL - sideYR, TRACK_X * 2); // + = left side higher
+
+  const damp = clamp(11.5 * dt, 0, 1);
+  state.y = lerp(state.y, goalY, damp);
+  state.pitch = lerp(state.pitch, goalPitch, damp);
+  state.roll = lerp(state.roll, goalRoll, damp);
+  state.diffAngle = lerp(state.diffAngle, (rAngL - rAngR) * 0.5, damp);
+
+  // Build exact orthonormal chassis orientation basis (left, up, forward)
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+  const cr = Math.cos(state.roll), sr = Math.sin(state.roll);
+  _cFwd.set(hFx * cp, sp, hFz * cp).normalize();
+  _cLeft.set(hLx * cr, sr, hLz * cr).normalize();
+  _cUp.crossVectors(_cFwd, _cLeft).normalize();
+  _cLeft.crossVectors(_cUp, _cFwd).normalize();
+  _basis.makeBasis(_cLeft, _cUp, _cFwd);
+
+  roverGroup.position.set(state.x, state.y, state.z);
+  roverGroup.quaternion.setFromRotationMatrix(_basis);
+  roverGroup.updateMatrixWorld(true);
+
+  // --- Ground All 6 Wheels & Steer / Spin / Stamp Tracks ---
+  const nomHubY = -(CHASSIS_H - WHEEL_R);
+  for (let i = 0; i < 6; i++) {
+    const w = wheels[i];
+    _wHubWorld.set(w.worldContact.x, w.worldContact.y + WHEEL_R, w.worldContact.z);
+    _wHubLocal.copy(_wHubWorld);
+    roverGroup.worldToLocal(_wHubLocal);
+    const clampedY = clamp(_wHubLocal.y, nomHubY - 0.42, nomHubY + 0.42);
+    w.deflect = clampedY - nomHubY;
+    w.steerGroup.position.set(w.localX, clampedY, w.localZ);
+    w.localTop.set(w.localX, clampedY + WHEEL_R + 0.14, w.localZ);
+
+    // Steering geometry
+    let goalSteer = 0;
+    if (state.spotTurning) {
+      if (w.wIdx === 0) goalSteer = -w.side * Math.atan2(Math.abs(w.localZ), TRACK_X) * 0.92;
+      else if (w.wIdx === 2) goalSteer = w.side * Math.atan2(Math.abs(w.localZ), TRACK_X) * 0.92;
+    } else if (w.wIdx !== 1) {
+      // 4-wheel counter-steering with subtle Ackermann bias
+      const sign = w.wIdx === 0 ? 1 : -0.9;
+      const innerBoost = (Math.sign(state.steer) === w.side) ? 1.14 : 0.9;
+      goalSteer = state.steer * sign * innerBoost;
+    }
+    w.steerAngle = lerp(w.steerAngle, goalSteer, clamp(10 * dt, 0, 1));
+    w.steerGroup.rotation.y = w.steerAngle;
+
+    // Spin wheels forward/backward or opposite for spot-turn
+    let wheelTravel = moveDist;
+    if (state.spotTurning) {
+      const turnR = Math.hypot(TRACK_X, w.localZ);
+      wheelTravel = -w.side * yawRate * turnR * dt;
+    } else if (Math.abs(yawRate) > 0.001) {
+      wheelTravel -= w.side * yawRate * TRACK_X * 0.35 * dt;
+    }
+    w.spinAngle += wheelTravel / WHEEL_R;
+    w.spinGroup.rotation.x = w.spinAngle;
+
+    // Leave persistent chevron tire tracks in Martian sand
+    const td = w.worldContact.distanceTo(w.lastTrackPos);
+    if (td >= 0.25 && (Math.abs(state.speed) > 0.06 || state.spotTurning)) {
+      stampTrack(w.worldContact.x, w.worldContact.y, w.worldContact.z, state.yaw + w.steerAngle);
+      w.lastTrackPos.copy(w.worldContact);
+      // Kick up warm dust puff behind tires
+      if (Math.random() < clamp(Math.abs(state.speed) / 4.2, 0.08, 0.72)) {
+        const atmo = ATMO_MODES[atmoIdx];
+        spawnPlume(
+          w.worldContact.x + (Math.random() - 0.5) * 0.16,
+          w.worldContact.y + 0.08,
+          w.worldContact.z + (Math.random() - 0.5) * 0.16,
+          -hFx * state.speed * 0.18 + atmo.wind * 0.08 + (Math.random() - 0.5) * 0.35,
+          0.35 + Math.random() * 0.45,
+          -hFz * state.speed * 0.18 + (Math.random() - 0.5) * 0.35
+        );
+      }
+    }
+  }
+
+  // --- Seal Rocker-Bogie Strut Linkages Mathematically ---
+  for (let s = 0; s < 2; s++) {
+    const lk = sideLinks[s];
+    const wF = wheels[s * 3 + 0].localTop;
+    const wM = wheels[s * 3 + 1].localTop;
+    const wR = wheels[s * 3 + 2].localTop;
+
+    lk.pBogie.set(lk.side * 1.08, (wM.y + wR.y) * 0.5 + 0.18, (zM + zR) * 0.5);
+    lk.pKnee.set(lk.side * 1.07, lerp(lk.pPivot.y, wF.y, 0.50) + 0.21, lerp(ROCKER_PIVOT_Z, zF, 0.54));
+    lk.pDiffTab.set(lk.side * 0.90, lk.pPivot.y + 0.28, ROCKER_PIVOT_Z + (wF.y - lk.pBogie.y) * 0.22);
+
+    lk.jPivot.position.copy(lk.pPivot);
+    lk.jKnee.position.copy(lk.pKnee);
+    lk.jBogie.position.copy(lk.pBogie);
+
+    alignStrut(lk.rockerFrontUp, lk.pPivot, lk.pKnee, 0.044);
+    alignStrut(lk.rockerFrontDn, lk.pKnee, wF, 0.038);
+    alignStrut(lk.rockerBrace, lk.pPivot, wF, 0.018);
+    alignStrut(lk.rockerRear, lk.pPivot, lk.pBogie, 0.044);
+    alignStrut(lk.bogieMid, lk.pBogie, wM, 0.034);
+    alignStrut(lk.bogieRear, lk.pBogie, wR, 0.034);
+    alignStrut(lk.bogieTie, wM, wR, 0.014);
+  }
+
+  // Working top-deck differential beam & tie rods
+  diffPivot.rotation.y = clamp(state.diffAngle * 1.35, -0.35, 0.35);
+  const dyOff = Math.sin(diffPivot.rotation.y) * 0.66;
+  const dxOff = Math.cos(diffPivot.rotation.y) * 0.66;
+  _diffL.set(dxOff, 0.47, ROCKER_PIVOT_Z - dyOff);
+  _diffR.set(-dxOff, 0.47, ROCKER_PIVOT_Z + dyOff);
+  alignStrut(diffRodL, _diffL, sideLinks[0].pDiffTab, 0.016);
+  alignStrut(diffRodR, _diffR, sideLinks[1].pDiffTab, 0.016);
+
+  // --- Deployable Solar Wings (Subtle Sun Dihedral vs Aerodynamic Dust-Shed Stow) ---
+  const goalSolar = state.solarDeployed ? 0.14 : 1.06;
+  state.solarAngle = lerp(state.solarAngle, goalSolar, clamp(4.2 * dt, 0, 1));
+  solarWings.forEach(w => { w.pivot.rotation.z = w.side * state.solarAngle; });
+
+  // --- High-Gain Antenna Gentle Earth Tracking ---
+  hgaYaw.rotation.y = Math.sin(elapsed * 0.18) * 0.55 - state.yaw * 0.25;
+  hgaTilt.rotation.x = 0.58 + Math.cos(elapsed * 0.13) * 0.08;
+
+  // --- Mastcam Slew (Laser Target Lock / Panoramic Scan / Idle Look) ---
+  let goalMastYaw = state.steer * 0.55;
+  let goalMastPitch = 0.08 + Math.sin(elapsed * 0.7) * 0.025;
+  if (state.laserActive) {
+    _mastLocal.copy(state.laserTargetPos);
+    mastBase.worldToLocal(_mastLocal);
+    _mastLocal.y -= 1.20;
+    goalMastYaw = Math.atan2(_mastLocal.x, _mastLocal.z);
+    goalMastPitch = clamp(-Math.atan2(_mastLocal.y, Math.hypot(_mastLocal.x, _mastLocal.z)), -0.65, 0.95);
+  } else if (state.mastScan) {
+    state.mastScanPhase += dt * 0.85;
+    goalMastYaw = Math.sin(state.mastScanPhase) * 1.48;
+    goalMastPitch = 0.12 + Math.sin(state.mastScanPhase * 2.0) * 0.16;
+  }
+  const mSpeed = state.laserActive ? 11.0 : 4.2;
+  state.mastYaw = wrapAngle(state.mastYaw + wrapAngle(goalMastYaw - state.mastYaw) * clamp(mSpeed * dt, 0, 1));
+  state.mastPitch = lerp(state.mastPitch, goalMastPitch, clamp(mSpeed * dt, 0, 1));
+  mastYawGroup.rotation.y = state.mastYaw;
+  mastPitchGroup.rotation.x = state.mastPitch;
+
+  // --- Articulated 5-DOF Robotic Arm & Drill ---
+  const ap = ARM_POSES[state.armMode];
+  const aLerp = clamp(4.8 * dt, 0, 1);
+  state.armCur.az = lerp(state.armCur.az, ap.az, aLerp);
+  state.armCur.sh = lerp(state.armCur.sh, ap.sh, aLerp);
+  state.armCur.el = lerp(state.armCur.el, ap.el, aLerp);
+  state.armCur.wr = lerp(state.armCur.wr, ap.wr, aLerp);
+  armAz.rotation.y = state.armCur.az;
+  armSh.rotation.x = state.armCur.sh + (state.armMode === 2 ? Math.sin(elapsed * 32) * 0.008 : 0);
+  armEl.rotation.x = state.armCur.el;
+  armWr.rotation.x = state.armCur.wr;
+
+  if (state.armMode === 2) {
+    drillBit.rotation.z += dt * 22;
+    armScanLight.intensity = 2.6 + Math.sin(elapsed * 14) * 0.7;
+    if (Math.random() < 0.45) {
+      drillTipNode.getWorldPosition(_drillWorld);
+      const gy = getTerrainHeight(_drillWorld.x, _drillWorld.z);
+      spawnPlume(
+        _drillWorld.x + (Math.random() - 0.5) * 0.08,
+        Math.max(gy + 0.04, _drillWorld.y),
+        _drillWorld.z + (Math.random() - 0.5) * 0.08,
+        (Math.random() - 0.5) * 0.55, 0.35 + Math.random() * 0.4, (Math.random() - 0.5) * 0.55
+      );
+    }
+  } else {
+    armScanLight.intensity = lerp(armScanLight.intensity, state.armMode === 1 ? 1.1 : 0, dt * 6);
+  }
+
+  // --- LIBS Laser Spectrometer Beam FX ---
+  roverGroup.updateMatrixWorld(true);
+  if (state.laserActive) {
+    state.laserTimer -= dt;
+    state.laserSlew = Math.max(0, state.laserSlew - dt);
+    const firing = state.laserSlew <= 0 && state.laserTimer > 0.18;
+    laserGroup.visible = firing;
+    laserGlowMat.color.setHex(firing ? 0xffffff : 0x5eeaff);
+
+    if (firing) {
+      laserAperture.getWorldPosition(_beamStart);
+      const pulse = 0.72 + 0.28 * Math.sin(elapsed * 68) * Math.cos(elapsed * 29);
+      alignStrut(laserCore, _beamStart, state.laserTargetPos, 0.014 * pulse);
+      alignStrut(laserOuter, _beamStart, state.laserTargetPos, 0.042 * pulse);
+      alignStrut(laserHalo, _beamStart, state.laserTargetPos, 0.095 * pulse);
+      laserCoreMat.opacity = 0.92;
+      laserGlowBeamMat.opacity = 0.48 * pulse;
+      laserHaloMat.opacity = 0.18 * pulse;
+
+      laserImpactBall.position.copy(state.laserTargetPos);
+      laserImpactBall.scale.setScalar(0.85 + 0.55 * Math.random());
+      laserImpactRing.position.copy(state.laserTargetPos);
+      laserImpactRing.lookAt(camera.position);
+      const ringS = 0.65 + ((elapsed * 5.5) % 1) * 2.1;
+      laserImpactRing.scale.setScalar(ringS);
+      laserImpactRing.material.opacity = (1 - ((elapsed * 5.5) % 1)) * 0.85;
+      laserLight.position.copy(state.laserTargetPos).addScaledVector(_cUp, 0.25);
+      laserLight.intensity = 22 * pulse;
+      if (Math.random() < 0.75) spawnSparks(state.laserTargetPos, 3);
+    } else {
+      laserLight.intensity = 0;
+    }
+
+    // 3D-projected cyan target lock bracket
+    _proj.copy(state.laserTargetPos).project(camera);
+    if (_proj.z < 1) {
+      ui.bracket.style.display = 'block';
+      ui.bracket.style.left = `${(_proj.x * 0.5 + 0.5) * window.innerWidth}px`;
+      ui.bracket.style.top = `${(-_proj.y * 0.5 + 0.5) * window.innerHeight}px`;
+      const d = Math.hypot(state.laserTargetPos.x - state.x, state.laserTargetPos.z - state.z);
+      ui.targetTag.textContent = `${state.laserRock ? state.laserRock.name : 'REGOLITH'} // ${d.toFixed(1)}M`;
+    } else {
+      ui.bracket.style.display = 'none';
+    }
+
+    if (state.laserTimer <= 0) {
+      state.laserActive = false;
+      laserGroup.visible = false;
+      laserLight.intensity = 0;
+      ui.bracket.style.display = 'none';
+      ui.btnLaser.classList.remove('firing');
+      setStatus(state.autoExplore ? 'AUTO-NAV' : (state.armMode === 2 ? 'SAMPLING' : 'NOMINAL'),
+                state.autoExplore || state.armMode === 2 ? 'auto' : '');
+    }
+  }
+
+  // --- Keep Sun Shadow Frustum Centered on Rover ---
+  const sunDir = ATMO_MODES[atmoIdx].sunDir;
+  sunLight.target.position.set(state.x, state.y, state.z);
+  sunLight.position.set(state.x + sunDir.x * 46, state.y + sunDir.y * 46, state.z + sunDir.z * 46);
+  skyMesh.position.copy(camera.position);
+
+  // Subtle beacon strobe pulse
+  const strobeOn = Math.sin(elapsed * 3.1) > 0.78;
+  beaconLightMat.color.setHex(strobeOn ? 0xffe0a8 : 0x5c2310);
+
+  // Subtle RTG thermal hum
+  rtgLight.intensity = 1.25 + Math.sin(elapsed * 2.2) * 0.18;
+
+  // Hybrid battery charge/drain dynamics
+  const atmo = ATMO_MODES[atmoIdx];
+  const solarW = state.solarDeployed ? Math.round(188 * atmo.solarMult * (0.96 + 0.04 * Math.sin(elapsed * 0.4))) : 18;
+  const rtgW = 112;
+  const drawW = 85 + Math.abs(state.speed) * 28 + (state.lightsOn ? 24 : 0) + (state.laserActive ? 140 : 0) + (state.armMode === 2 ? 55 : 0);
+  state.batt = clamp(state.batt + (solarW + rtgW - drawW) * 0.00018 * dt, 18, 100);
+  ui.solar.textContent = `${solarW}W`;
+  ui.rtg.textContent = `${rtgW}W`;
+  sfx.update(clamp((Math.abs(state.speed) + (state.spotTurning ? 1.8 : 0)) / MAX_SPEED, 0, 1), atmo.dust);
+}
+
+function updateParticles(dt, elapsed) {
+  const wind = ATMO_MODES[atmoIdx].wind * 0.42;
+  const cx = camera.position.x, cz = camera.position.z;
+  const half = DUST_BOX * 0.5;
+  for (let i = 0; i < DUST_COUNT; i++) {
+    const k = i * 3;
+    dustPos[k] += wind * dt;
+    dustPos[k + 1] += Math.sin(elapsed * 1.1 + dustPhase[i]) * 0.14 * dt;
+    dustPos[k + 2] += wind * 0.34 * dt;
+    if (dustPos[k] - cx > half) dustPos[k] -= DUST_BOX;
+    else if (dustPos[k] - cx < -half) dustPos[k] += DUST_BOX;
+    if (dustPos[k + 2] - cz > half) dustPos[k + 2] -= DUST_BOX;
+    else if (dustPos[k + 2] - cz < -half) dustPos[k + 2] += DUST_BOX;
+    const floor = getTerrainHeight(dustPos[k], dustPos[k + 2]) + 0.25;
+    if (dustPos[k + 1] < floor || dustPos[k + 1] > floor + 15) dustPos[k + 1] = floor + Math.random() * 12;
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+
+  for (let i = 0; i < PLUME_COUNT; i++) {
+    if (plumeLife[i] <= 0) continue;
+    plumeLife[i] -= dt;
+    const k = i * 3;
+    if (plumeLife[i] <= 0) { plumePos[k + 1] = -999; continue; }
+    plumePos[k] += (plumeVel[k] + wind * 0.25) * dt;
+    plumePos[k + 1] += plumeVel[k + 1] * dt;
+    plumePos[k + 2] += plumeVel[k + 2] * dt;
+    plumeVel[k] *= 0.96; plumeVel[k + 1] -= 0.45 * dt; plumeVel[k + 2] *= 0.96;
+  }
+  plumeGeo.attributes.position.needsUpdate = true;
+
+  for (let i = 0; i < SPARK_COUNT; i++) {
+    if (sparkLife[i] <= 0) continue;
+    sparkLife[i] -= dt;
+    const k = i * 3;
+    if (sparkLife[i] <= 0) { sparkPos[k + 1] = -999; continue; }
+    sparkPos[k] += sparkVel[k] * dt;
+    sparkPos[k + 1] += sparkVel[k + 1] * dt;
+    sparkPos[k + 2] += sparkVel[k + 2] * dt;
+    sparkVel[k + 1] -= 3.72 * dt; // authentic Martian gravity!
+  }
+  sparkGeo.attributes.position.needsUpdate = true;
+}
+
+function updateCamera(dt) {
+  const fX = Math.sin(state.yaw), fZ = Math.cos(state.yaw);
+  const lX = Math.cos(state.yaw), lZ = -Math.sin(state.yaw);
+
+  if (state.camMode === 'orbit') {
+    const dx = state.x - _prevRoverPos.x;
+    const dy = state.y - _prevRoverPos.y;
+    const dz = state.z - _prevRoverPos.z;
+    camera.position.x += dx; camera.position.y += dy; camera.position.z += dz;
+    controls.target.x += dx; controls.target.y += dy; controls.target.z += dz;
+    controls.update();
+    const minY = getTerrainHeight(camera.position.x, camera.position.z) + 0.45;
+    if (camera.position.y < minY) camera.position.y = minY;
+  } else if (state.camMode === 'chase') {
+    _camGoal.set(state.x - fX * 6.8 + lX * state.steer * 1.4, state.y + 2.55, state.z - fZ * 6.8 + lZ * state.steer * 1.4);
+    const minY = getTerrainHeight(_camGoal.x, _camGoal.z) + 0.7;
+    if (_camGoal.y < minY) _camGoal.y = minY;
+    camera.position.lerp(_camGoal, clamp(5.5 * dt, 0, 1));
+    _lookGoal.set(state.x + fX * 2.8, state.y + 0.55, state.z + fZ * 2.8);
+    camera.lookAt(_lookGoal);
+  } else if (state.camMode === 'mast') {
+    mastCamNode.getWorldPosition(_camGoal);
+    mastLookNode.getWorldPosition(_lookGoal);
+    camera.position.copy(_camGoal);
+    camera.lookAt(_lookGoal);
+  } else if (state.camMode === 'bogie') {
+    _camGoal.set(state.x + lX * 3.15 + fX * 0.65, state.y - 0.12, state.z + lZ * 3.15 + fZ * 0.65);
+    const minY = getTerrainHeight(_camGoal.x, _camGoal.z) + 0.34;
+    if (_camGoal.y < minY) _camGoal.y = minY;
+    camera.position.lerp(_camGoal, clamp(8.0 * dt, 0, 1));
+    _lookGoal.set(state.x + lX * 0.95 + fX * 0.22, state.y - 0.36, state.z + lZ * 0.95 + fZ * 0.22);
+    camera.lookAt(_lookGoal);
+  } else if (state.camMode === 'arm') {
+    _camGoal.set(state.x - lX * 1.85 + fX * 3.55, state.y + 0.52, state.z - lZ * 1.85 + fZ * 3.55);
+    const minY = getTerrainHeight(_camGoal.x, _camGoal.z) + 0.4;
+    if (_camGoal.y < minY) _camGoal.y = minY;
+    camera.position.lerp(_camGoal, clamp(7.0 * dt, 0, 1));
+    _lookGoal.set(state.x - lX * 0.12 + fX * 1.75, state.y - 0.28, state.z - lZ * 0.12 + fZ * 1.75);
+    camera.lookAt(_lookGoal);
+  }
+}
+
+// ============================================================================
+// HUD TELEMETRY, COMPASS TAPE & LIDAR RADAR
+// ============================================================================
+let hudAccum = 0;
+function updateHUD(dt) {
+  hudAccum += dt;
+  state.solClockSec = (state.solClockSec + dt) % 88775; // Martian Sol length!
+  if (hudAccum < 0.06) return;
+  hudAccum = 0;
+
+  const hdgDeg = ((Math.round((-state.yaw * 180) / Math.PI) % 360) + 360) % 360;
+  ui.hdgLabel.textContent = `${String(hdgDeg).padStart(3, '0')}°`;
+
+  const sec = Math.floor(state.solClockSec);
+  const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  ui.clock.textContent = `MTC ${hh}:${mm}:${ss}`;
+
+  ui.speed.textContent = Math.abs(state.speed).toFixed(1);
+  ui.odo.textContent = state.odo.toFixed(1);
+  ui.driveMode.textContent = state.spotTurning ? 'PIVOT' : (state.autoExplore ? 'AUTO' : '4WS');
+
+  const pDeg = (state.pitch * 180) / Math.PI;
+  const rDeg = (state.roll * 180) / Math.PI;
+  ui.pitch.textContent = `${pDeg >= 0 ? '+' : ''}${pDeg.toFixed(1)}°`;
+  ui.roll.textContent = `${rDeg >= 0 ? '+' : ''}${rDeg.toFixed(1)}°`;
+  ui.elev.textContent = `${(state.y - CHASSIS_H).toFixed(1)}m`;
+  ui.steer.textContent = `${Math.round((state.steer * 180) / Math.PI)}°`;
+  ui.tx.textContent = state.x.toFixed(1);
+  ui.tz.textContent = state.z.toFixed(1);
+  ui.diff.textContent = `Δ${Math.abs((state.diffAngle * 180) / Math.PI).toFixed(1)}°`;
+  ui.horizon.setAttribute('transform', `translate(28 28) rotate(${(-rDeg).toFixed(1)}) translate(0 ${clamp(pDeg * 0.72, -16, 16).toFixed(1)})`);
+
+  ui.batt.textContent = `${state.batt.toFixed(1)}%`;
+  ui.battBar.style.width = `${state.batt.toFixed(1)}%`;
+  ui.core.textContent = `${(197 + Math.abs(state.speed) * 1.1).toFixed(0)}°C`;
+
+  for (let i = 0; i < 6; i++) {
+    const cm = Math.round(wheels[i].deflect * 100);
+    ui.wVals[i].textContent = `${cm >= 0 ? '+' : ''}${cm}`;
+    ui.wBars[i].style.left = `${clamp(34 + wheels[i].deflect * 115, 2, 66)}%`;
+  }
+
+  // Compass tape
+  const cc = ui.compass;
+  cc.clearRect(0, 0, 220, 34);
+  const dirs = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+  const pxPerDeg = 1.65;
+  cc.font = '600 9px monospace';
+  cc.textAlign = 'center';
+  for (let d = -75; d <= 75; d += 15) {
+    const snap = Math.round(hdgDeg / 15) * 15 + d;
+    const norm = ((snap % 360) + 360) % 360;
+    const x = 110 + (snap - hdgDeg) * pxPerDeg;
+    if (x < -10 || x > 230) continue;
+    const major = norm % 45 === 0;
+    cc.strokeStyle = major ? 'rgba(255,220,198,0.68)' : 'rgba(255,204,174,0.26)';
+    cc.beginPath(); cc.moveTo(x, 0); cc.lineTo(x, major ? 8 : 5); cc.stroke();
+    if (dirs[norm]) {
+      cc.fillStyle = norm === 0 ? '#ff8c52' : 'rgba(247,236,228,0.82)';
+      cc.fillText(dirs[norm], x, 19);
+    }
+  }
+  cc.strokeStyle = '#ff8c52';
+  cc.beginPath(); cc.moveTo(110, 0); cc.lineTo(110, 10); cc.stroke();
+
+  // Top-down Lidar Radar (heading-up)
+  const rc = ui.radar;
+  const R = 61, range = 45;
+  rc.clearRect(0, 0, 122, 122);
+  rc.fillStyle = 'rgba(18, 10, 8, 0.72)';
+  rc.beginPath(); rc.arc(R, R, R, 0, Math.PI * 2); rc.fill();
+  rc.strokeStyle = 'rgba(255, 192, 158, 0.14)';
+  rc.lineWidth = 1;
+  [R * 0.33, R * 0.66].forEach(rr => { rc.beginPath(); rc.arc(R, R, rr, 0, Math.PI * 2); rc.stroke(); });
+  rc.beginPath(); rc.moveTo(R, 4); rc.lineTo(R, 118); rc.moveTo(4, R); rc.lineTo(118, R); rc.stroke();
+
+  // View cone
+  rc.fillStyle = 'rgba(94, 234, 255, 0.08)';
+  rc.beginPath(); rc.moveTo(R, R); rc.arc(R, R, R - 2, -Math.PI * 0.68, -Math.PI * 0.32); rc.closePath(); rc.fill();
+
+  const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+  const toRadar = (wx, wz) => {
+    const dx = wx - state.x, dz = wz - state.z;
+    const fwd = dx * sinY + dz * cosY;
+    const right = -dx * cosY + dz * sinY;
+    return [R + (right / range) * R, R - (fwd / range) * R];
+  };
+
+  // Craters
+  rc.strokeStyle = 'rgba(255, 148, 92, 0.28)';
+  for (let i = 0; i < CRATERS.length; i++) {
+    const c = CRATERS[i];
+    const [rx, ry] = toRadar(c.x, c.z);
+    const cr = (c.r / range) * R;
+    if (Math.hypot(rx - R, ry - R) < R + cr) {
+      rc.beginPath(); rc.arc(rx, ry, cr, 0, Math.PI * 2); rc.stroke();
+    }
+  }
+  // Scannable rocks
+  for (let i = 0; i < rockTargets.length; i++) {
+    const t = rockTargets[i];
+    const [rx, ry] = toRadar(t.pos.x, t.pos.z);
+    if (Math.hypot(rx - R, ry - R) > R - 3) continue;
+    rc.fillStyle = t.scanned ? '#5eeaff' : 'rgba(255, 182, 138, 0.72)';
+    rc.beginPath(); rc.arc(rx, ry, t.radius > 0.9 ? 2.4 : 1.5, 0, Math.PI * 2); rc.fill();
+  }
+  // Auto-explore waypoint
+  if (state.autoExplore) {
+    const [wx, wy] = toRadar(state.autoTarget.x, state.autoTarget.z);
+    const d = Math.hypot(wx - R, wy - R);
+    const k = d > R - 5 ? (R - 5) / d : 1;
+    const px = R + (wx - R) * k, py = R + (wy - R) * k;
+    rc.strokeStyle = '#5ef2a5';
+    rc.beginPath(); rc.arc(px, py, 3.8, 0, Math.PI * 2); rc.stroke();
+  }
+  // Rover center chevron
+  rc.fillStyle = '#ff8c52';
+  rc.beginPath(); rc.moveTo(R, R - 5.5); rc.lineTo(R + 4, R + 4); rc.lineTo(R, R + 2); rc.lineTo(R - 4, R + 4); rc.closePath(); rc.fill();
+}
+
+// ============================================================================
+// INIT & RESIZE
+// ============================================================================
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Snap initial suspension cleanly on frame 0
+for (let k = 0; k < 20; k++) updateRover(0.05, 0);
+camera.position.set(state.x + 4.9, state.y + 1.85, state.z + 5.6);
+controls.target.set(state.x, state.y + 0.15, state.z + 0.15);
+controls.update();
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  skyUniforms.uTime.value = elapsed;
+  updateRover(dt, elapsed);
+  updateParticles(dt, elapsed);
+  updateCamera(dt);
+  updateHUD(dt);
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

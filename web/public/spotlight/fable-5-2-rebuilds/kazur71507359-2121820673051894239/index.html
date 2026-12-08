@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ピクセル・ガウシアンスプラット・ジオラマ — うみ / よるの森</title>
+<style>
+  :root {
+    --bg: #05070e;
+    --panel: rgba(9, 13, 24, 0.76);
+    --panel-border: rgba(160, 190, 235, 0.22);
+    --text: #e8f0ff;
+    --muted: #8ea1c2;
+    --accent-sea: #3ce6d4;
+    --accent-forest: #ff9c47;
+    --accent: #3ce6d4;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #glCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+    image-rendering: pixelated;
+  }
+
+  #glCanvas.dragging {
+    cursor: grabbing;
+  }
+
+  #glCanvas.panning {
+    cursor: move;
+  }
+
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    z-index: 10;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+  }
+
+  .scene-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .scene-switch {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid rgba(170, 195, 240, 0.22);
+    background: rgba(20, 28, 48, 0.65);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    padding: 9px 13px;
+    min-height: 38px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: rgba(36, 50, 82, 0.85);
+    border-color: rgba(190, 215, 255, 0.45);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn.active[data-scene="sea"] {
+    background: rgba(20, 90, 96, 0.65);
+    border-color: var(--accent-sea);
+    color: #cffff9;
+    box-shadow: 0 0 14px rgba(60, 230, 212, 0.28);
+  }
+
+  .btn.active[data-scene="forest"] {
+    background: rgba(112, 48, 24, 0.68);
+    border-color: var(--accent-forest);
+    color: #ffe7cc;
+    box-shadow: 0 0 14px rgba(255, 156, 71, 0.28);
+  }
+
+  .status-line {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-left: 2px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    display: inline-block;
+  }
+
+  .tool-panel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .btn.compact {
+    padding: 8px 10px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .bottom-bar {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .help-panel {
+    padding: 8px 13px;
+    font-size: 11.5px;
+    color: #bfd0eb;
+    line-height: 1.55;
+    max-width: min(720px, 94vw);
+    text-align: center;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .help-panel.hidden {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+
+  .help-panel kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    margin: 0 1px;
+    font-family: inherit;
+    font-size: 10.5px;
+    color: #eef5ff;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+  }
+
+  .help-sep {
+    color: rgba(160, 185, 225, 0.4);
+    margin: 0 6px;
+  }
+
+  .help-mobile {
+    display: none;
+  }
+
+  #errorOverlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #060811;
+    color: #f0f4ff;
+    padding: 24px;
+    text-align: center;
+    z-index: 100;
+  }
+
+  #errorOverlay.visible {
+    display: flex;
+  }
+
+  #errorOverlay .box {
+    max-width: 440px;
+    background: rgba(20, 26, 44, 0.92);
+    border: 1px solid rgba(255, 110, 110, 0.4);
+    border-radius: 8px;
+    padding: 20px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 680px) {
+    .top-bar {
+      gap: 8px;
+    }
+    .scene-panel {
+      padding: 6px 8px;
+    }
+    .btn {
+      font-size: 12.5px;
+      padding: 8px 11px;
+      min-height: 40px;
+    }
+    .btn.compact {
+      font-size: 11.5px;
+      padding: 8px 9px;
+      min-height: 40px;
+    }
+    .status-line {
+      font-size: 10px;
+    }
+    .help-desktop {
+      display: none;
+    }
+    .help-mobile {
+      display: inline;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="glCanvas" aria-label="ピクセル調ガウシアンスプラットジオラマ"></canvas>
+
+<div class="hud">
+  <div class="top-bar">
+    <div class="card scene-panel">
+      <div class="scene-switch" role="tablist" aria-label="シーン切替">
+        <button id="btnSea" class="btn active" data-scene="sea" role="tab" aria-selected="true">うみ</button>
+        <button id="btnForest" class="btn" data-scene="forest" role="tab" aria-selected="false">よるの森</button>
+      </div>
+      <div class="status-line">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">30,000 splats · 320×180</span>
+      </div>
+    </div>
+
+    <div class="card tool-panel">
+      <button id="btnPixel" class="btn compact" title="ドット粗さを切り替え">ドット: 標準</button>
+      <button id="btnReset" class="btn compact" title="カメラ視点をリセット (R)">リセット</button>
+      <button id="btnHelp" class="btn compact" title="操作ガイドの表示/非表示" aria-expanded="true">?</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div id="helpPanel" class="card help-panel">
+      <span class="help-desktop">
+        ドラッグ: 回転<span class="help-sep">|</span>右ドラッグ / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>・<kbd>Q</kbd><kbd>E</kbd>: 平行移動<span class="help-sep">|</span>ホイール / <kbd>+</kbd><kbd>-</kbd>: 拡大縮小<span class="help-sep">|</span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>: 回転<span class="help-sep">|</span><kbd>R</kbd>: リセット
+      </span>
+      <span class="help-mobile">
+        1本指ドラッグ: 回転<span class="help-sep">|</span>2本指ドラッグ: 平行移動<span class="help-sep">|</span>ピンチ: 拡大縮小
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="errorOverlay">
+  <div class="box">
+    <h2 style="margin-bottom:8px;font-size:16px;">WebGL2 を初期化できませんでした</h2>
+    <p id="errorMessage" style="font-size:13px;color:#b8c7e0;">このページは WebGL2 に対応したブラウザでご覧ください。</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. Constants & WebGL2 Initialization
+  // =========================================================================
+  const TEX_W = 256;
+  const TEX_H = 128;
+  const MAX_SPLATS = TEX_W * TEX_H; // 32,768 capacity
+  const TARGET_SPLATS = 30000;
+
+  const canvas = document.getElementById('glCanvas');
+  const btnSea = document.getElementById('btnSea');
+  const btnForest = document.getElementById('btnForest');
+  const btnPixel = document.getElementById('btnPixel');
+  const btnReset = document.getElementById('btnReset');
+  const btnHelp = document.getElementById('btnHelp');
+  const helpPanel = document.getElementById('helpPanel');
+  const statusText = document.getElementById('statusText');
+  const statusDot = document.getElementById('statusDot');
+  const errorOverlay = document.getElementById('errorOverlay');
+  const errorMessage = document.getElementById('errorMessage');
+
+  function showError(msg) {
+    errorMessage.textContent = msg;
+    errorOverlay.classList.add('visible');
+  }
+
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: false,
+    powerPreference: 'high-performance'
+  });
+
+  if (!gl) {
+    showError('お使いのブラウザまたは端末で WebGL2 コンテキストを作成できませんでした。');
+    return;
+  }
+
+  // =========================================================================
+  // 2. Deterministic PRNG & Math Helpers
+  // =========================================================================
+  function createRng(seed) {
+    let s = seed >>> 0;
+    return function rand() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  // Smooth deterministic 2D/3D value noise for terrain & organic variation
+  function hash2(ix, iz) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function noise2D(x, z) {
+    const ix = Math.floor(x);
+    const iz = Math.floor(z);
+    const fx = x - ix;
+    const fz = z - iz;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uz = fz * fz * (3 - 2 * fz);
+    const a = hash2(ix, iz);
+    const b = hash2(ix + 1, iz);
+    const c = hash2(ix, iz + 1);
+    const d = hash2(ix + 1, iz + 1);
+    return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
+  }
+
+  function fbm2D(x, z) {
+    return 0.55 * noise2D(x, z) + 0.30 * noise2D(x * 2.07 + 13.1, z * 2.07 - 7.4) + 0.15 * noise2D(x * 4.13 - 5.2, z * 4.13 + 19.3);
+  }
+
+  // Quaternion helpers (qx, qy, qz, qw)
+  function quatFromAxisAngle(ax, ay, az, angle, out) {
+    const len = Math.hypot(ax, ay, az);
+    if (len < 1e-7) {
+      out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 1;
+      return out;
+    }
+    const half = angle * 0.5;
+    const s = Math.sin(half) / len;
+    out[0] = ax * s;
+    out[1] = ay * s;
+    out[2] = az * s;
+    out[3] = Math.cos(half);
+    return out;
+  }
+
+  function quatMul(a0, a1, a2, a3, b0, b1, b2, b3, out) {
+    out[0] = a3 * b0 + a0 * b3 + a1 * b2 - a2 * b1;
+    out[1] = a3 * b1 - a0 * b2 + a1 * b3 + a2 * b0;
+    out[2] = a3 * b2 + a0 * b1 - a1 * b0 + a2 * b3;
+    out[3] = a3 * b3 - a0 * b0 - a1 * b1 - a2 * b2;
+    return out;
+  }
+
+  // Align local +Y axis (0,1,0) to unit direction (dx,dy,dz)
+  function quatAlignY(dx, dy, dz, out) {
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1e-7) {
+      out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 1;
+      return out;
+    }
+    const nx = dx / len, ny = dy / len, nz = dz / len;
+    if (ny > 0.9995) {
+      out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 1;
+      return out;
+    }
+    if (ny < -0.9995) {
+      out[0] = 1; out[1] = 0; out[2] = 0; out[3] = 0;
+      return out;
+    }
+    // cross((0,1,0), (nx,ny,nz)) = (nz, 0, -nx)
+    const cx = nz, cz = -nx;
+    const w = 1 + ny;
+    const inv = 1 / Math.hypot(cx, cz, w);
+    out[0] = cx * inv;
+    out[1] = 0;
+    out[2] = cz * inv;
+    out[3] = w * inv;
+    return out;
+  }
+
+  // Quaternion from orthonormal right/up/forward basis (columns of rotation matrix)
+  function quatFromBasis(rx, ry, rz, ux, uy, uz, fx, fy, fz, out) {
+    const trace = rx + uy + fz;
+    let s;
+    if (trace > 0) {
+      s = Math.sqrt(trace + 1.0) * 2;
+      out[3] = 0.25 * s;
+      out[0] = (uz - fy) / s;
+      out[1] = (fx - rz) / s;
+      out[2] = (ry - ux) / s;
+    } else if (rx > uy && rx > fz) {
+      s = Math.sqrt(1.0 + rx - uy - fz) * 2;
+      out[3] = (uz - fy) / s;
+      out[0] = 0.25 * s;
+      out[1] = (ux + ry) / s;
+      out[2] = (fx + rz) / s;
+    } else if (uy > fz) {
+      s = Math.sqrt(1.0 + uy - rx - fz) * 2;
+      out[3] = (fx - rz) / s;
+      out[0] = (ux + ry) / s;
+      out[1] = 0.25 * s;
+      out[2] = (fy + uz) / s;
+    } else {
+      s = Math.sqrt(1.0 + fz - rx - uy) * 2;
+      out[3] = (ry - ux) / s;
+      out[0] = (fx + rz) / s;
+      out[1] = (fy + uz) / s;
+      out[2] = 0.25 * s;
+    }
+    const inv = 1 / Math.hypot(out[0], out[1], out[2], out[3]);
+    out[0] *= inv; out[1] *= inv; out[2] *= inv; out[3] *= inv;
+    return out;
+  }
+
+  // Align local +Z forward and approximate up vector
+  function quatFromForwardUp(fx, fy, fz, upX, upY, upZ, out) {
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    let rx = upY * fz - upZ * fy;
+    let ry = upZ * fx - upX * fz;
+    let rz = upX * fy - upY * fx;
+    let rl = Math.hypot(rx, ry, rz);
+    if (rl < 1e-5) {
+      rx = 1; ry = 0; rz = 0; rl = 1;
+    }
+    rx /= rl; ry /= rl; rz /= rl;
+    const ux = fy * rz - fz * ry;
+    const uy = fz * rx - fx * rz;
+    const uz = fx * ry - fy * rx;
+    return quatFromBasis(rx, ry, rz, ux, uy, uz, fx, fy, fz, out);
+  }
+
+  // Matrix helpers (column-major Float32Array(16))
+  function mat4Perspective(fovY, aspect, near, far, out) {
+    const f = 1.0 / Math.tan(fovY * 0.5);
+    const nf = 1.0 / (near - far);
+    out.fill(0);
+    out[0] = f / aspect;
+    out[5] = f;
+    out[10] = (far + near) * nf;
+    out[11] = -1;
+    out[14] = 2 * far * near * nf;
+    return out;
+  }
+
+  function mat4LookAt(ex, ey, ez, tx, ty, tz, ux, uy, uz, out) {
+    let zx = ex - tx, zy = ey - ty, zz = ez - tz;
+    let zl = Math.hypot(zx, zy, zz) || 1;
+    zx /= zl; zy /= zl; zz /= zl;
+
+    let xx = uy * zz - uz * zy;
+    let xy = uz * zx - ux * zz;
+    let xz = ux * zy - uy * zx;
+    let xl = Math.hypot(xx, xy, xz) || 1;
+    xx /= xl; xy /= xl; xz /= xl;
+
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+
+    out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+    out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+    out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+    out[12] = -(xx * ex + xy * ey + xz * ez);
+    out[13] = -(yx * ex + yy * ey + yz * ez);
+    out[14] = -(zx * ex + zy * ey + zz * ez);
+    out[15] = 1;
+    return out;
+  }
+
+  // =========================================================================
+  // 3. GLSL ES 3.00 Shaders (Backdrop, 3D Gaussian Splatting, Pixel Upscaler)
+  // =========================================================================
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw new Error('Shader compile failed: ' + log);
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(prog);
+      gl.deleteProgram(prog);
+      throw new Error('Program link failed: ' + log);
+    }
+    return prog;
+  }
+
+  // Fullscreen triangle vertex shader (shared by backdrop & pixel upscaler)
+  const FULLSCREEN_VS = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+    vUv = pos * 0.5 + 0.5;
+    gl_Position = vec4(pos, 0.0, 1.0);
+  }`;
+
+  // Pass 1A: Dark floating void background drawn into the low-res FBO
+  const BACKDROP_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec3 uBgCenter;
+  uniform vec3 uBgEdge;
+  uniform vec2 uLowRes;
+  uniform float uTime;
+  uniform float uSceneMode; // 0 = sea, 1 = forest
+  out vec4 fragColor;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  void main() {
+    vec2 px = floor(vUv * uLowRes);
+    vec2 uv = (px + 0.5) / uLowRes;
+    vec2 centered = uv - vec2(0.5, 0.48);
+    centered.x *= uLowRes.x / max(1.0, uLowRes.y);
+    float dist = length(centered);
+    float radial = clamp(1.0 - dist * 1.15, 0.0, 1.0);
+    radial = radial * radial;
+    vec3 col = mix(uBgEdge, uBgCenter, radial);
+
+    // Subtle deep-space / abyssal distant single-pixel specks
+    float h = hash12(px + vec2(uSceneMode * 91.0, 17.0));
+    if (h > 0.9968 && dist > 0.24) {
+      float tw = 0.55 + 0.45 * sin(uTime * (1.2 + fract(h * 73.1) * 2.1) + h * 62.8);
+      vec3 speck = (uSceneMode < 0.5)
+        ? vec3(0.18, 0.48, 0.62)
+        : vec3(0.68, 0.72, 0.95);
+      col += speck * (0.28 * tw * smoothstep(0.24, 0.65, dist));
+    }
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  // Pass 1B: True 3D Anisotropic Gaussian Splatting (EWA covariance projection)
+  const SPLAT_VS = `#version 300 es
+  precision highp float;
+  precision highp int;
+
+  layout(location = 0) in vec2 aCorner;      // [-1, 1] quad corners
+  layout(location = 1) in int aSplatIndex;   // depth-sorted splat ID
+
+  uniform sampler2D uTexPosAlpha; // (x, y, z, alpha)
+  uniform sampler2D uTexRot;      // (qx, qy, qz, qw)
+  uniform sampler2D uTexScale;    // (sx, sy, sz, emissive)
+  uniform sampler2D uTexColor;    // (r, g, b, pad)
+
+  uniform mat4 uView;
+  uniform mat4 uProj;
+  uniform vec2 uViewport;         // low-res FBO width, height
+  uniform vec2 uFocal;            // fx, fy in low-res pixels
+  uniform vec2 uTanHalfFov;       // tan(fovX/2), tan(fovY/2)
+  uniform vec3 uFogColor;
+  uniform float uFogStart;
+  uniform float uFogEnd;
+
+  out vec2 vLocal;
+  out vec4 vColor;
+  out float vEmissive;
+
+  mat3 quatToMat3(vec4 q) {
+    float x = q.x, y = q.y, z = q.z, w = q.w;
+    float x2 = x + x, y2 = y + y, z2 = z + z;
+    float xx = x * x2, xy = x * y2, xz = x * z2;
+    float yy = y * y2, yz = y * z2, zz = z * z2;
+    float wx = w * x2, wy = w * y2, wz = w * z2;
+    return mat3(
+      1.0 - (yy + zz), xy + wz,         xz - wy,
+      xy - wz,         1.0 - (xx + zz), yz + wx,
+      xz + wy,         yz - wx,         1.0 - (xx + yy)
+    );
+  }
+
+  void main() {
+    ivec2 coord = ivec2(aSplatIndex & 255, aSplatIndex >> 8);
+    vec4 posAlpha = texelFetch(uTexPosAlpha, coord, 0);
+    float opacity = posAlpha.w;
+    if (opacity <= 0.005) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    vec4 viewPos = uView * vec4(posAlpha.xyz, 1.0);
+    float z = -viewPos.z;
+    if (z < 0.12) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    vec4 clipCenter = uProj * viewPos;
+    vec2 ndcCenter = clipCenter.xy / clipCenter.w;
+    if (abs(ndcCenter.x) > 1.38 || abs(ndcCenter.y) > 1.38) {
+      gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+      return;
+    }
+
+    vec4 rotQ = texelFetch(uTexRot, coord, 0);
+    vec4 scaleEm = texelFetch(uTexScale, coord, 0);
+    vec4 colData = texelFetch(uTexColor, coord, 0);
+
+    // 3D basis M = R * diag(scale)
+    mat3 R = quatToMat3(rotQ);
+    mat3 M = mat3(
+      R[0] * scaleEm.x,
+      R[1] * scaleEm.y,
+      R[2] * scaleEm.z
+    );
+
+    // Frustum-clamped EWA perspective Jacobian
+    float limX = 1.3 * uTanHalfFov.x;
+    float limY = 1.3 * uTanHalfFov.y;
+    float tx = clamp(viewPos.x, -limX * z, limX * z);
+    float ty = clamp(viewPos.y, -limY * z, limY * z);
+    float invZ = 1.0 / z;
+    float invZ2 = invZ * invZ;
+
+    mat3 J = mat3(
+      uFocal.x * invZ,      0.0,                   0.0,
+      0.0,                  uFocal.y * invZ,       0.0,
+      uFocal.x * tx * invZ2, uFocal.y * ty * invZ2, 0.0
+    );
+
+    // Project 3D ellipsoid directly into 2D low-res pixel covariance: Sigma2D = T * T^T + eps * I
+    mat3 T = J * mat3(uView) * M;
+    vec3 r0 = vec3(T[0][0], T[1][0], T[2][0]);
+    vec3 r1 = vec3(T[0][1], T[1][1], T[2][1]);
+
+    // Low-pass filter variance keeps sub-pixel splats clean and flicker-free in low-res pixel buffer
+    float a = dot(r0, r0) + 0.24;
+    float b = dot(r0, r1);
+    float c = dot(r1, r1) + 0.24;
+
+    float mid = 0.5 * (a + c);
+    float halfDiff = 0.5 * (a - c);
+    float disc = sqrt(max(0.0, halfDiff * halfDiff + b * b));
+    float lambda1 = max(0.08, mid + disc);
+    float lambda2 = max(0.08, mid - disc);
+
+    vec2 eigVec = (a >= c) ? vec2(lambda1 - c, b) : vec2(b, lambda1 - a);
+    float eigLen = length(eigVec);
+    vec2 dir1 = (eigLen > 1e-6) ? (eigVec / eigLen) : vec2(1.0, 0.0);
+    vec2 dir2 = vec2(-dir1.y, dir1.x);
+
+    const float SIGMA = 2.65;
+    float maxPx = min(uViewport.x, uViewport.y) * 0.42;
+    float rMaj = min(SIGMA * sqrt(lambda1), maxPx);
+    float rMin = min(SIGMA * sqrt(lambda2), maxPx);
+
+    vec2 pxOffset = dir1 * (aCorner.x * rMaj) + dir2 * (aCorner.y * rMin);
+    vec2 ndcPos = ndcCenter + (pxOffset * 2.0) / uViewport;
+
+    // Gentle distance atmospheric depth tint (preserves glowing emissives)
+    float fogT = clamp((z - uFogStart) / max(0.01, uFogEnd - uFogStart), 0.0, 0.55) * (1.0 - scaleEm.w * 0.85);
+    vec3 finalRgb = mix(colData.rgb, uFogColor, fogT);
+
+    vLocal = aCorner * SIGMA;
+    vColor = vec4(finalRgb, opacity);
+    vEmissive = scaleEm.w;
+    gl_Position = vec4(ndcPos, 0.0, 1.0);
+  }`;
+
+  const SPLAT_FS = `#version 300 es
+  precision highp float;
+  in vec2 vLocal;
+  in vec4 vColor;
+  in float vEmissive;
+  out vec4 fragColor;
+
+  void main() {
+    float r2 = dot(vLocal, vLocal);
+    if (r2 > 7.0225) discard; // 2.65^2
+    float gauss = exp(-0.5 * r2);
+    float a = clamp(vColor.a * gauss, 0.0, 0.99);
+    if (a < 0.015) discard;
+    // Dual premultiplied blend: emissive=0 => normal alpha over, emissive=1 => pure additive light glow
+    fragColor = vec4(vColor.rgb * a, a * (1.0 - vEmissive));
+  }`;
+
+  // Pass 2: Nearest-neighbor Pixel-Art Upscaler with per-lowres-texel Bayer dithering
+  const UPSCALE_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uLowTex;
+  uniform vec2 uLowRes;
+  out vec4 fragColor;
+
+  float bayer4(ivec2 p) {
+    int idx = (p.x & 3) + ((p.y & 3) << 2);
+    const float M[16] = float[16](
+       0.0,  8.0,  2.0, 10.0,
+      12.0,  4.0, 14.0,  6.0,
+       3.0, 11.0,  1.0,  9.0,
+      15.0,  7.0, 13.0,  5.0
+    );
+    return (M[idx] + 0.5) / 16.0 - 0.5;
+  }
+
+  void main() {
+    vec2 lowCoord = floor(vUv * uLowRes);
+    vec2 snappedUv = (lowCoord + 0.5) / uLowRes;
+    vec3 col = texture(uLowTex, snappedUv).rgb;
+
+    // Gentle highlight compression so glowing moon/fireflies/corals feel lush
+    col = col / (1.0 + col * 0.16);
+    col = pow(max(col, 0.0), vec3(0.96));
+
+    // Subtle vibrancy lift
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(vec3(lum), col, 1.09);
+
+    // Authentic pixel-art ordered Bayer dithering quantized strictly per low-res pixel block
+    float dither = bayer4(ivec2(lowCoord));
+    const float LEVELS = 26.0;
+    col = clamp(floor(clamp(col, 0.0, 1.0) * LEVELS + dither * 0.72 + 0.5) / LEVELS, 0.0, 1.0);
+
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  let progBackdrop, progSplat, progUpscale;
+  try {
+    progBackdrop = createProgram(FULLSCREEN_VS, BACKDROP_FS);
+    progSplat = createProgram(SPLAT_VS, SPLAT_FS);
+    progUpscale = createProgram(FULLSCREEN_VS, UPSCALE_FS);
+  } catch (err) {
+    showError(err.message);
+    return;
+  }
+
+  // Uniform locations
+  const uBg = {
+    center: gl.getUniformLocation(progBackdrop, 'uBgCenter'),
+    edge: gl.getUniformLocation(progBackdrop, 'uBgEdge'),
+    lowRes: gl.getUniformLocation(progBackdrop, 'uLowRes'),
+    time: gl.getUniformLocation(progBackdrop, 'uTime'),
+    sceneMode: gl.getUniformLocation(progBackdrop, 'uSceneMode')
+  };
+
+  const uSplat = {
+    texPosAlpha: gl.getUniformLocation(progSplat, 'uTexPosAlpha'),
+    texRot: gl.getUniformLocation(progSplat, 'uTexRot'),
+    texScale: gl.getUniformLocation(progSplat, 'uTexScale'),
+    texColor: gl.getUniformLocation(progSplat, 'uTexColor'),
+    view: gl.getUniformLocation(progSplat, 'uView'),
+    proj: gl.getUniformLocation(progSplat, 'uProj'),
+    viewport: gl.getUniformLocation(progSplat, 'uViewport'),
+    focal: gl.getUniformLocation(progSplat, 'uFocal'),
+    tanHalfFov: gl.getUniformLocation(progSplat, 'uTanHalfFov'),
+    fogColor: gl.getUniformLocation(progSplat, 'uFogColor'),
+    fogStart: gl.getUniformLocation(progSplat, 'uFogStart'),
+    fogEnd: gl.getUniformLocation(progSplat, 'uFogEnd')
+  };
+
+  const uUp = {
+    lowTex: gl.getUniformLocation(progUpscale, 'uLowTex'),
+    lowRes: gl.getUniformLocation(progUpscale, 'uLowRes')
+  };
+
+  // =========================================================================
+  // 4. GPU Buffers, Splat Data Textures & Low-Res Offscreen FBO
+  // =========================================================================
+  const emptyVao = gl.createVertexArray();
+
+  // Instanced quad VAO for splats
+  const splatVao = gl.createVertexArray();
+  gl.bindVertexArray(splatVao);
+
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1,
+     1, -1,
+    -1,  1,
+     1,  1
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const indexBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, indexBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, MAX_SPLATS * 4, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribIPointer(1, 1, gl.INT, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+
+  gl.bindVertexArray(null);
+
+  function createDataTexture() {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEX_W, TEX_H, 0, gl.RGBA, gl.FLOAT, null);
+    return tex;
+  }
+
+  const texPosAlpha = createDataTexture();
+  const texRot = createDataTexture();
+  const texScale = createDataTexture();
+  const texColor = createDataTexture();
+
+  // Low-resolution FBO for pixel-art pass
+  const lowFbo = gl.createFramebuffer();
+  const lowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, lowTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const PIXEL_PRESETS = [
+    { label: '粗め', targetShort: 148 },
+    { label: '標準', targetShort: 204 },
+    { label: '細かめ', targetShort: 284 }
+  ];
+  let pixelPresetIdx = 1;
+  let lowW = 320, lowH = 180;
+  let fullW = 1280, fullH = 720;
+
+  function resizeBuffers() {
+    const cssW = Math.max(1, window.innerWidth);
+    const cssH = Math.max(1, window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fullW = Math.max(1, Math.floor(cssW * dpr));
+    fullH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== fullW || canvas.height !== fullH) {
+      canvas.width = fullW;
+      canvas.height = fullH;
+    }
+
+    const minDim = Math.min(cssW, cssH);
+    const targetShort = PIXEL_PRESETS[pixelPresetIdx].targetShort;
+    const pixelScale = Math.max(1, Math.round(minDim / targetShort));
+    const newLowW = clamp(Math.floor(cssW / pixelScale), 96, 640);
+    const newLowH = clamp(Math.floor(cssH / pixelScale), 96, 640);
+
+    if (newLowW !== lowW || newLowH !== lowH) {
+      lowW = newLowW;
+      lowH = newLowH;
+      gl.bindTexture(gl.TEXTURE_2D, lowTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, lowW, lowH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, lowFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lowTex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    updateStatusLabel();
+  }
+
+  // =========================================================================
+  // 5. Scene Storage & Procedural Splat Builder Helpers
+  // =========================================================================
+  class SplatScene {
+    constructor(id, config) {
+      this.id = id;
+      this.config = config;
+      this.count = 0;
+      this.staticCount = 0;
+      this.posAlpha = new Float32Array(MAX_SPLATS * 4);
+      this.rot = new Float32Array(MAX_SPLATS * 4);
+      this.scale = new Float32Array(MAX_SPLATS * 4);
+      this.color = new Float32Array(MAX_SPLATS * 4);
+      this.animators = [];
+    }
+
+    add(x, y, z, sx, sy, sz, qx, qy, qz, qw, r, g, b, a, emissive = 0) {
+      const i = this.count;
+      if (i >= MAX_SPLATS) return -1;
+      const o = i * 4;
+      this.posAlpha[o] = x;
+      this.posAlpha[o + 1] = y;
+      this.posAlpha[o + 2] = z;
+      this.posAlpha[o + 3] = a;
+      this.rot[o] = qx;
+      this.rot[o + 1] = qy;
+      this.rot[o + 2] = qz;
+      this.rot[o + 3] = qw;
+      this.scale[o] = sx;
+      this.scale[o + 1] = sy;
+      this.scale[o + 2] = sz;
+      this.scale[o + 3] = emissive;
+      this.color[o] = r;
+      this.color[o + 1] = g;
+      this.color[o + 2] = b;
+      this.color[o + 3] = 1;
+      this.count = i + 1;
+      return i;
+    }
+
+    markDynamicStart() {
+      this.staticCount = this.count;
+    }
+
+    animate(t) {
+      const anims = this.animators;
+      for (let i = 0; i < anims.length; i++) {
+        anims[i](t, this);
+      }
+    }
+  }
+
+  // Shared temporary buffers for sculpting
+  const tmpQ = new Float32Array(4);
+  const tmpQ2 = new Float32Array(4);
+  const tmpQ3 = new Float32Array(4);
+
+  function shadeRGB(base, nx, ny, nz, lightDir, skyCol, bounceCol, ao, rimCol, rimPow) {
+    const lLen = Math.hypot(nx, ny, nz) || 1;
+    nx /= lLen; ny /= lLen; nz /= lLen;
+    const ndl = nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2];
+    const diff = smoothstep(-0.35, 1.0, ndl);
+    const upMix = ny * 0.5 + 0.5;
+    const ambR = lerp(bounceCol[0], skyCol[0], upMix);
+    const ambG = lerp(bounceCol[1], skyCol[1], upMix);
+    const ambB = lerp(bounceCol[2], skyCol[2], upMix);
+    const shade = (0.34 + 0.88 * diff) * ao;
+    let r = base[0] * shade + ambR * base[0] * 0.42 * ao;
+    let g = base[1] * shade + ambG * base[1] * 0.42 * ao;
+    let b = base[2] * shade + ambB * base[2] * 0.42 * ao;
+    if (rimCol && rimPow > 0) {
+      const rim = Math.pow(clamp(ndl * 0.65 + 0.35, 0, 1), 2.5) * rimPow;
+      r += rimCol[0] * rim;
+      g += rimCol[1] * rim;
+      b += rimCol[2] * rim;
+    }
+    return [clamp(r, 0, 1.35), clamp(g, 0, 1.35), clamp(b, 0, 1.35)];
+  }
+
+  function jitterCol(c, rng, amt = 0.05) {
+    const j = (rng() - 0.5) * 2 * amt;
+    return [clamp(c[0] + j, 0, 1.3), clamp(c[1] + j * 0.9, 0, 1.3), clamp(c[2] + j * 0.8, 0, 1.3)];
+  }
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  // Organic rounded-island silhouette radius as a function of azimuth angle
+  function islandRadius(angle, seedOffset) {
+    return 3.62
+      + 0.28 * Math.sin(angle * 3 + seedOffset)
+      + 0.18 * Math.cos(angle * 5 - seedOffset * 1.4)
+      + 0.11 * Math.sin(angle * 2 + 0.7);
+  }
+
+  // =========================================================================
+  // 6. Scene 1 Builder: 「うみ」 (Coral, Kelp, Small Fish, Manta Ray)
+  // =========================================================================
+  function buildSeaScene() {
+    const rng = createRng(20260801);
+    const scene = new SplatScene('sea', {
+      bgCenter: [0.032, 0.085, 0.165],
+      bgEdge: [0.014, 0.024, 0.052],
+      fogColor: [0.025, 0.075, 0.145],
+      fogStart: 12.0,
+      fogEnd: 26.0,
+      sceneMode: 0.0,
+      accentColor: '#3ce6d4',
+      defaultCam: { tx: 0.0, ty: 1.05, tz: 0.0, yaw: 0.62, pitch: 0.34, dist: 10.6 }
+    });
+
+    const lightDir = [0.42, 0.85, 0.32];
+    const lNorm = Math.hypot(lightDir[0], lightDir[1], lightDir[2]);
+    lightDir[0] /= lNorm; lightDir[1] /= lNorm; lightDir[2] /= lNorm;
+    const skyCol = [0.35, 0.88, 0.96];
+    const bounceCol = [0.08, 0.25, 0.38];
+    const rimCol = [0.35, 0.92, 1.0];
+
+    function seaFloorY(x, z) {
+      const r = Math.hypot(x, z);
+      const ridge = 0.06 * Math.sin(x * 3.1 + z * 1.7);
+      const moundLeft = 0.72 * Math.exp(-((x + 1.55) * (x + 1.55) + (z + 0.55) * (z + 0.55)) * 0.45);
+      const moundRight = 0.66 * Math.exp(-((x - 1.75) * (x - 1.75) + (z + 1.15) * (z + 1.15)) * 0.42);
+      const moundFront = 0.34 * Math.exp(-((x - 1.25) * (x - 1.25) + (z - 1.35) * (z - 1.35)) * 0.65);
+      const basin = -0.14 * Math.exp(-((x - 0.1) * (x - 0.1) + (z - 0.55) * (z - 0.55)) * 0.55);
+      const edgeDrop = -0.22 * smoothstep(2.6, 3.85, r);
+      const n = (fbm2D(x * 0.65 + 4.2, z * 0.65 - 2.1) - 0.5) * 0.34;
+      return -0.15 + ridge + moundLeft + moundRight + moundFront + basin + edgeDrop + n;
+    }
+
+    // --- 1. Floating Ocean Floor & Basalt Bedrock Cross-Section (~8,200 static splats) ---
+    const sandLight = hexToRgb('#ecdba6');
+    const sandMid = hexToRgb('#c2b68a');
+    const sandCyan = hexToRgb('#59b8b4');
+    const rockDark = hexToRgb('#1a2842');
+    const rockMid = hexToRgb('#2a4160');
+    const rockMoss = hexToRgb('#285d63');
+
+    // Top rippled ocean sand surface (5,200 flat elliptical splats)
+    for (let i = 0; i < 5200; i++) {
+      const ang = rng() * Math.PI * 2;
+      const maxR = islandRadius(ang, 0.5);
+      const rad = Math.sqrt(rng()) * maxR * 0.99;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      const y = seaFloorY(x, z);
+      const eps = 0.08;
+      const nx = seaFloorY(x - eps, z) - seaFloorY(x + eps, z);
+      const nz = seaFloorY(x, z - eps) - seaFloorY(x, z + eps);
+      const ny = eps * 2.0;
+      quatAlignY(nx, ny, nz, tmpQ);
+
+      const caustic = Math.pow(0.5 + 0.5 * Math.sin(x * 2.9 + Math.sin(z * 2.3) * 1.4) * Math.cos(z * 2.6 - x * 1.2), 3.0);
+      const edgeMix = smoothstep(maxR * 0.72, maxR, rad);
+      let col = [
+        lerp(sandLight[0], sandMid[0], edgeMix * 0.7 + rng() * 0.25),
+        lerp(sandLight[1], sandMid[1], edgeMix * 0.7 + rng() * 0.25),
+        lerp(sandLight[2], sandMid[2], edgeMix * 0.7 + rng() * 0.25)
+      ];
+      col = [
+        lerp(col[0], sandCyan[0], caustic * 0.42 + edgeMix * 0.25),
+        lerp(col[1], sandCyan[1], caustic * 0.55 + edgeMix * 0.25),
+        lerp(col[2], sandCyan[2], caustic * 0.65 + edgeMix * 0.35)
+      ];
+      const sh = shadeRGB(jitterCol(col, rng, 0.04), nx, ny, nz, lightDir, skyCol, bounceCol, 0.95 - edgeMix * 0.15, rimCol, caustic * 0.32);
+      const sx = 0.11 + rng() * 0.09;
+      const sz = 0.09 + rng() * 0.08;
+      const sy = 0.032 + rng() * 0.025;
+      scene.add(x, y, z, sx, sy, sz, tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.92, 0);
+    }
+
+    // Layered basalt floating plinth underside & rocky side cliffs (2,400 splats)
+    for (let i = 0; i < 2400; i++) {
+      const ang = rng() * Math.PI * 2;
+      const maxR = islandRadius(ang, 0.5);
+      const depthT = Math.pow(rng(), 0.78); // 0 near rim, 1 at bottom peak
+      const yTop = seaFloorY(Math.cos(ang) * maxR * 0.95, Math.sin(ang) * maxR * 0.95);
+      const taper = 1.0 - depthT * 0.72 + 0.1 * Math.sin(ang * 4 + depthT * 5);
+      const isSide = rng() < 0.72;
+      const rad = isSide ? maxR * taper * (0.86 + rng() * 0.15) : Math.sqrt(rng()) * maxR * taper * 0.88;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      const yBot = -1.55 - 0.45 * fbm2D(x * 0.8, z * 0.8) + 0.45 * (rad / maxR);
+      const y = isSide ? lerp(yTop - 0.08, yBot, depthT) : yBot + (rng() - 0.5) * 0.14;
+
+      const nx = Math.cos(ang) * (isSide ? 0.85 : 0.2);
+      const ny = isSide ? -0.35 - depthT * 0.4 : -0.95;
+      const nz = Math.sin(ang) * (isSide ? 0.85 : 0.2);
+      quatAlignY(nx, ny, nz, tmpQ);
+
+      const strata = Math.sin(y * 7.5 + ang * 2.0) * 0.5 + 0.5;
+      const base = [
+        lerp(rockDark[0], rockMid[0], strata * (1 - depthT * 0.6)),
+        lerp(rockDark[1], rockMid[1], strata * (1 - depthT * 0.5)),
+        lerp(rockDark[2], rockMid[2], strata * (1 - depthT * 0.4))
+      ];
+      const sh = shadeRGB(jitterCol(base, rng, 0.03), nx, ny, nz, lightDir, skyCol, bounceCol, 0.72 - depthT * 0.25, null, 0);
+      scene.add(
+        x, y, z,
+        0.13 + rng() * 0.11,
+        0.07 + rng() * 0.06,
+        0.13 + rng() * 0.11,
+        tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3],
+        sh[0], sh[1], sh[2], 0.94, 0
+      );
+    }
+
+    // Reef boulders & tiny floating rock fragments below the island (1,200 splats)
+    const boulders = [
+      { x: -1.75, z: -0.75, rx: 0.85, ry: 0.55, rz: 0.72, n: 220 },
+      { x: -2.25, z: 0.45, rx: 0.62, ry: 0.42, rz: 0.58, n: 150 },
+      { x: 1.85, z: -1.25, rx: 0.92, ry: 0.62, rz: 0.78, n: 230 },
+      { x: 2.35, z: -0.15, rx: 0.64, ry: 0.44, rz: 0.66, n: 150 },
+      { x: 1.25, z: 1.45, rx: 0.58, ry: 0.34, rz: 0.52, n: 130 },
+      { x: -0.65, z: -1.85, rx: 0.72, ry: 0.48, rz: 0.56, n: 160 }
+    ];
+    for (const b of boulders) {
+      const by = seaFloorY(b.x, b.z) + b.ry * 0.32;
+      for (let i = 0; i < b.n; i++) {
+        const u = rng() * 2 - 1;
+        const th = rng() * Math.PI * 2;
+        const sr = Math.sqrt(1 - u * u);
+        const dirX = sr * Math.cos(th), dirY = u, dirZ = sr * Math.sin(th);
+        const bump = 0.82 + 0.28 * fbm2D(dirX * 2.1 + b.x, dirZ * 2.1 + b.z);
+        const px = b.x + dirX * b.rx * bump;
+        const py = by + dirY * b.ry * bump;
+        const pz = b.z + dirZ * b.rz * bump;
+        quatAlignY(dirX, dirY, dirZ, tmpQ);
+        const mossT = smoothstep(0.15, 0.85, dirY);
+        const col = [
+          lerp(rockMid[0], rockMoss[0], mossT),
+          lerp(rockMid[1], rockMoss[1], mossT),
+          lerp(rockMid[2], rockMoss[2], mossT)
+        ];
+        const sh = shadeRGB(jitterCol(col, rng, 0.04), dirX, dirY, dirZ, lightDir, skyCol, bounceCol, 0.88, rimCol, 0.14);
+        scene.add(px, py, pz, 0.11 + rng() * 0.06, 0.055 + rng() * 0.03, 0.10 + rng() * 0.06,
+          tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, 0);
+      }
+    }
+    // Detached tiny floating rocks beneath plinth
+    const floaters = [[-1.6, -1.85, 0.9, 0.22], [1.4, -2.05, -0.7, 0.26], [0.2, -2.25, 1.1, 0.18]];
+    for (const [fx, fy, fz, fr] of floaters) {
+      for (let i = 0; i < 48; i++) {
+        const u = rng() * 2 - 1, th = rng() * Math.PI * 2, sr = Math.sqrt(1 - u * u);
+        const dx = sr * Math.cos(th), dy = u, dz = sr * Math.sin(th);
+        quatAlignY(dx, dy, dz, tmpQ);
+        const sh = shadeRGB(jitterCol(rockDark, rng, 0.03), dx, dy, dz, lightDir, skyCol, bounceCol, 0.72, null, 0);
+        scene.add(fx + dx * fr, fy + dy * fr * 0.7, fz + dz * fr, 0.07, 0.05, 0.07,
+          tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.92, 0);
+      }
+    }
+
+    // --- 2. サンゴ — Branching Staghorn, Table Corals, Brain Domes & Tube Sponges (~8,600 static splats) ---
+    function addStaghornBranch(ox, oy, oz, dx, dy, dz, len, rad, depth, baseCol, tipCol) {
+      const steps = Math.max(8, Math.floor(len * 20));
+      let cx = ox, cy = oy, cz = oz;
+      let vx = dx, vy = dy, vz = dz;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const rHere = lerp(rad, rad * 0.56, t);
+        // Gentle organic curve
+        vx += (rng() - 0.5) * 0.14;
+        vy += 0.06;
+        vz += (rng() - 0.5) * 0.14;
+        const vl = Math.hypot(vx, vy, vz) || 1;
+        vx /= vl; vy /= vl; vz /= vl;
+
+        quatAlignY(vx, vy, vz, tmpQ);
+        const c = [
+          lerp(baseCol[0], tipCol[0], Math.pow(t, 1.35)),
+          lerp(baseCol[1], tipCol[1], Math.pow(t, 1.35)),
+          lerp(baseCol[2], tipCol[2], Math.pow(t, 1.35))
+        ];
+        // Ring of 3-4 splats around branch cross-section for chunky sculptural pixel volume
+        const ringN = depth === 0 ? 4 : 3;
+        for (let k = 0; k < ringN; k++) {
+          const ka = (k / ringN) * Math.PI * 2 + s * 0.7;
+          const offR = rHere * 0.42;
+          const ox2 = Math.cos(ka) * offR;
+          const oz2 = Math.sin(ka) * offR;
+          const sh = shadeRGB(jitterCol(c, rng, 0.05), ox2 + vx * 0.2, vy + 0.35, oz2 + vz * 0.2, lightDir, skyCol, bounceCol, 0.92 + t * 0.12, rimCol, 0.16);
+          scene.add(cx + ox2, cy, cz + oz2, rHere * 0.85, rHere * 1.25, rHere * 0.85,
+            tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, 0);
+        }
+
+        if (depth < 2 && s > Math.floor(steps * 0.36) && s < steps - 2 && rng() < 0.26) {
+          const ba = rng() * Math.PI * 2;
+          const bx = vx * 0.55 + Math.cos(ba) * 0.65;
+          const by = Math.max(0.28, vy * 0.8 + 0.22);
+          const bz = vz * 0.55 + Math.sin(ba) * 0.65;
+          addStaghornBranch(cx, cy, cz, bx, by, bz, len * (0.56 + rng() * 0.22), rHere * 0.82, depth + 1, baseCol, tipCol);
+        }
+        cx += vx * (len / steps);
+        cy += vy * (len / steps);
+        cz += vz * (len / steps);
+      }
+      // Bright rounded coral tip cap
+      const shTip = shadeRGB(tipCol, vx, vy + 0.5, vz, lightDir, skyCol, bounceCol, 1.05, rimCol, 0.25);
+      scene.add(cx, cy, cz, rad * 0.72, rad * 0.72, rad * 0.72, 0, 0, 0, 1, shTip[0], shTip[1], shTip[2], 0.96, 0.06);
+    }
+
+    // 4 rich branching staghorn coral colonies
+    const stagColonies = [
+      { x: -1.45, z: -0.35, arms: 7, len: 1.05, rad: 0.095, base: hexToRgb('#e83b68'), tip: hexToRgb('#ffadbe') },
+      { x: -2.05, z: 0.75, arms: 6, len: 0.92, rad: 0.088, base: hexToRgb('#ff6b35'), tip: hexToRgb('#ffe085') },
+      { x: 1.05, z: 1.25, arms: 6, len: 0.84, rad: 0.082, base: hexToRgb('#d94ce6'), tip: hexToRgb('#ffc2ff') },
+      { x: -0.35, z: -1.45, arms: 6, len: 0.96, rad: 0.088, base: hexToRgb('#ff4f5e'), tip: hexToRgb('#ffcf9e') }
+    ];
+    for (const sc of stagColonies) {
+      const baseY = seaFloorY(sc.x, sc.z) + 0.14;
+      for (let a = 0; a < sc.arms; a++) {
+        const ang = (a / sc.arms) * Math.PI * 2 + rng() * 0.45;
+        const tilt = 0.28 + rng() * 0.42;
+        addStaghornBranch(
+          sc.x + Math.cos(ang) * 0.12, baseY, sc.z + Math.sin(ang) * 0.12,
+          Math.cos(ang) * tilt, 0.85, Math.sin(ang) * tilt,
+          sc.len * (0.78 + rng() * 0.38), sc.rad, 0, sc.base, sc.tip
+        );
+      }
+    }
+
+    // Terraced Table / Plate Corals (flat scalloped floating discs)
+    const tableCorals = [
+      { x: -1.15, z: 1.15, tiers: 4, maxR: 0.76, base: hexToRgb('#e63274'), rim: hexToRgb('#ff9cc2') },
+      { x: 0.65, z: -0.95, tiers: 4, maxR: 0.82, base: hexToRgb('#f59a23'), rim: hexToRgb('#fff08c') },
+      { x: -2.35, z: -0.35, tiers: 3, maxR: 0.64, base: hexToRgb('#24bfa8'), rim: hexToRgb('#a6fff0') }
+    ];
+    for (const tc of tableCorals) {
+      const baseY = seaFloorY(tc.x, tc.z) + 0.08;
+      // Short pedestal stem
+      for (let s = 0; s < 26; s++) {
+        const t = s / 25;
+        scene.add(tc.x + (rng() - 0.5) * 0.08, baseY + t * 0.55, tc.z + (rng() - 0.5) * 0.08,
+          0.11, 0.08, 0.11, 0, 0, 0, 1, tc.base[0] * 0.55, tc.base[1] * 0.55, tc.base[2] * 0.55, 0.94, 0);
+      }
+      for (let tier = 0; tier < tc.tiers; tier++) {
+        const ty = baseY + 0.28 + tier * 0.24;
+        const tr = tc.maxR * (1.0 - tier * 0.18) * (0.92 + rng() * 0.16);
+        const ox = tc.x + (rng() - 0.5) * 0.24;
+        const oz = tc.z + (rng() - 0.5) * 0.24;
+        const nSplats = Math.floor(170 * (1 - tier * 0.12));
+        for (let i = 0; i < nSplats; i++) {
+          const ang = rng() * Math.PI * 2;
+          const scallop = 1.0 + 0.14 * Math.sin(ang * 7 + tier * 2.1);
+          const rr = Math.pow(rng(), 0.55) * tr * scallop;
+          const px = ox + Math.cos(ang) * rr;
+          const pz = oz + Math.sin(ang) * rr;
+          const edgeT = clamp(rr / (tr * scallop), 0, 1);
+          const py = ty + edgeT * edgeT * 0.09 + (rng() - 0.5) * 0.025;
+          quatAlignY(Math.cos(ang) * 0.15, 1, Math.sin(ang) * 0.15, tmpQ);
+          const c = [
+            lerp(tc.base[0], tc.rim[0], Math.pow(edgeT, 1.7)),
+            lerp(tc.base[1], tc.rim[1], Math.pow(edgeT, 1.7)),
+            lerp(tc.base[2], tc.rim[2], Math.pow(edgeT, 1.7))
+          ];
+          const sh = shadeRGB(jitterCol(c, rng, 0.04), 0.1, 1.0, 0.1, lightDir, skyCol, bounceCol, 0.84 + edgeT * 0.24, rimCol, edgeT * 0.25);
+          scene.add(px, py, pz, 0.095, 0.026, 0.085, tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, edgeT * 0.06);
+        }
+      }
+    }
+
+    // Sculpted Brain / Dome Corals (ridgy turquoise, chartreuse, warm coral hemispheres)
+    const brainCorals = [
+      { x: -0.35, z: 0.72, r: 0.48, c1: hexToRgb('#1ec9b2'), c2: hexToRgb('#8bffec') },
+      { x: 0.45, z: 1.55, r: 0.40, c1: hexToRgb('#8bd638'), c2: hexToRgb('#e5ff8a') },
+      { x: -1.55, z: -1.35, r: 0.52, c1: hexToRgb('#ff8a3d'), c2: hexToRgb('#ffe29c') },
+      { x: 1.85, z: 0.65, r: 0.44, c1: hexToRgb('#a855f7'), c2: hexToRgb('#f0c4ff') }
+    ];
+    for (const bc of brainCorals) {
+      const by = seaFloorY(bc.x, bc.z) + bc.r * 0.25;
+      for (let i = 0; i < 290; i++) {
+        const u = rng() * 0.95; // upper dome
+        const th = rng() * Math.PI * 2;
+        const sr = Math.sqrt(1 - u * u);
+        const dx = sr * Math.cos(th), dy = u, dz = sr * Math.sin(th);
+        const groove = 0.5 + 0.5 * Math.sin(dx * 16 + Math.sin(dz * 14) * 1.8 + dy * 9);
+        const rr = bc.r * (0.92 + groove * 0.12);
+        quatAlignY(dx, dy, dz, tmpQ);
+        const c = [
+          lerp(bc.c1[0], bc.c2[0], groove),
+          lerp(bc.c1[1], bc.c2[1], groove),
+          lerp(bc.c1[2], bc.c2[2], groove)
+        ];
+        const sh = shadeRGB(jitterCol(c, rng, 0.04), dx, dy, dz, lightDir, skyCol, bounceCol, 0.72 + groove * 0.34, rimCol, 0.15);
+        scene.add(bc.x + dx * rr, by + dy * rr * 0.85, bc.z + dz * rr, 0.068, 0.042, 0.068,
+          tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.95, 0);
+      }
+    }
+
+    // Tube Sponges & Sea Anemones (clustered upright flutes + glowing tips)
+    const tubeGroups = [
+      { x: -0.92, z: -0.52, n: 9, c1: hexToRgb('#9d4edd'), c2: hexToRgb('#ff99f5') },
+      { x: 1.55, z: -0.25, n: 8, c1: hexToRgb('#ff4769'), c2: hexToRgb('#ffd166') },
+      { x: -1.85, z: 1.48, n: 7, c1: hexToRgb('#10c8e8'), c2: hexToRgb('#b8ffff') }
+    ];
+    for (const tg of tubeGroups) {
+      const baseY = seaFloorY(tg.x, tg.z) + 0.05;
+      for (let tIdx = 0; tIdx < tg.n; tIdx++) {
+        const ang = (tIdx / tg.n) * Math.PI * 2 + rng() * 0.5;
+        const dist = 0.06 + rng() * 0.32;
+        const tx = tg.x + Math.cos(ang) * dist;
+        const tz = tg.z + Math.sin(ang) * dist;
+        const h = 0.45 + rng() * 0.65;
+        const rTube = 0.065 + rng() * 0.035;
+        const leanX = Math.cos(ang) * (0.14 + rng() * 0.16);
+        const leanZ = Math.sin(ang) * (0.14 + rng() * 0.16);
+        const segs = 12;
+        for (let s = 0; s <= segs; s++) {
+          const st = s / segs;
+          const cx = tx + leanX * st;
+          const cy = baseY + h * st;
+          const cz = tz + leanZ * st;
+          const c = [lerp(tg.c1[0], tg.c2[0], st), lerp(tg.c1[1], tg.c2[1], st), lerp(tg.c1[2], tg.c2[2], st)];
+          for (let k = 0; k < 4; k++) {
+            const ka = (k / 4) * Math.PI * 2 + s * 0.4;
+            const nx = Math.cos(ka), nz = Math.sin(ka);
+            quatAlignY(leanX, 1, leanZ, tmpQ);
+            const sh = shadeRGB(jitterCol(c, rng, 0.04), nx, 0.3, nz, lightDir, skyCol, bounceCol, 0.88 + st * 0.2, rimCol, st * 0.25);
+            scene.add(cx + nx * rTube, cy, cz + nz * rTube, 0.042, 0.068, 0.042,
+              tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, st > 0.85 ? 0.15 : 0);
+          }
+        }
+      }
+    }
+
+    // Soft static volumetric underwater light shafts (sunbeams slanting down)
+    const beamCol = hexToRgb('#4ee3e8');
+    for (let b = 0; b < 5; b++) {
+      const bx = -1.2 + b * 0.9 + (rng() - 0.5) * 0.5;
+      const bz = -1.0 + (b % 3) * 0.9 + (rng() - 0.5) * 0.4;
+      const dx = -0.35, dy = -0.90, dz = -0.24;
+      quatAlignY(dx, dy, dz, tmpQ);
+      for (let s = 0; s < 36; s++) {
+        const t = s / 35;
+        const px = bx - dx * (3.6 - t * 3.8) + (rng() - 0.5) * 0.22;
+        const py = 0.4 + (1 - t) * 3.6;
+        const pz = bz - dz * (3.6 - t * 3.8) + (rng() - 0.5) * 0.22;
+        const fade = Math.sin(t * Math.PI) * 0.055;
+        scene.add(px, py, pz, 0.26 + t * 0.18, 0.52, 0.22 + t * 0.12,
+          tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3],
+          beamCol[0], beamCol[1], beamCol[2], fade, 0.92);
+      }
+    }
+
+    // === MARK START OF DYNAMIC ANIMATED SPLATS ===
+    scene.markDynamicStart();
+
+    // --- 3. こんぶ — Tall Undulating Kelp Forest (~4,500 dynamic splats) ---
+    const kelpStalks = [];
+    const kelpAnchors = [
+      { x: 2.05, z: -1.45, h: 4.15 },
+      { x: 2.48, z: -0.82, h: 3.75 },
+      { x: 1.52, z: -1.82, h: 3.95 },
+      { x: 2.38, z: 0.18,  h: 3.25 },
+      { x: 1.85, z: -0.78, h: 3.55 },
+      { x: 1.15, z: -2.15, h: 3.45 },
+      { x: 2.75, z: -0.35, h: 2.95 },
+      { x: -2.42, z: -1.15, h: 3.65 },
+      { x: -2.68, z: -0.45, h: 3.20 },
+      { x: -1.95, z: -1.85, h: 3.85 },
+      { x: -2.55, z: 0.45,  h: 2.75 },
+      { x: 2.15, z: 1.05,   h: 2.65 }
+    ];
+    const kelpDark = hexToRgb('#104d3a');
+    const kelpMid = hexToRgb('#20945d');
+    const kelpTip = hexToRgb('#7ee066');
+
+    for (let k = 0; k < kelpAnchors.length; k++) {
+      const ka = kelpAnchors[k];
+      const baseY = seaFloorY(ka.x, ka.z) + 0.05;
+      const stalk = {
+        bx: ka.x, by: baseY, bz: ka.z,
+        h: ka.h,
+        phase: rng() * Math.PI * 2,
+        speed: 1.15 + rng() * 0.45,
+        swayAmp: 0.24 + rng() * 0.14,
+        swayDir: rng() * Math.PI * 2,
+        nodes: []
+      };
+
+      const stipeSegs = 28;
+      for (let s = 0; s <= stipeSegs; s++) {
+        const t = s / stipeSegs;
+        const col = [
+          lerp(kelpDark[0], kelpMid[0], t),
+          lerp(kelpDark[1], kelpMid[1], t),
+          lerp(kelpDark[2], kelpMid[2], t)
+        ];
+        const idx = scene.add(ka.x, baseY + t * ka.h, ka.z, 0.042, 0.11, 0.042, 0, 0, 0, 1, col[0], col[1], col[2], 0.94, 0);
+        stalk.nodes.push({ idx, t, isBlade: false, sideAng: 0, bladeOff: 0, bladePitch: 0, bladePhase: 0 });
+      }
+
+      // Lush ribbon-like kelp fronds fanning off the stipe
+      const bladeCount = Math.floor(ka.h * 5.2);
+      for (let b = 0; b < bladeCount; b++) {
+        const bt = 0.12 + (b / bladeCount) * 0.86;
+        const sideAng = b * 2.39996 + stalk.phase; // golden-angle spiral
+        const bladeLen = (0.42 + 0.35 * Math.sin(bt * Math.PI)) * (0.82 + rng() * 0.36);
+        const bladeSegs = 12;
+        for (let j = 0; j < bladeSegs; j++) {
+          const jt = (j + 0.5) / bladeSegs;
+          const width = Math.sin(jt * Math.PI) * 0.125 + 0.032;
+          const c = [
+            lerp(kelpDark[0], kelpTip[0], clamp(bt * 0.65 + jt * 0.45, 0, 1)),
+            lerp(kelpDark[1], kelpTip[1], clamp(bt * 0.65 + jt * 0.45, 0, 1)),
+            lerp(kelpDark[2], kelpTip[2], clamp(bt * 0.65 + jt * 0.45, 0, 1))
+          ];
+          const sh = shadeRGB(jitterCol(c, rng, 0.04), Math.cos(sideAng) * 0.4, 0.85, Math.sin(sideAng) * 0.4, lightDir, skyCol, bounceCol, 0.82 + bt * 0.26, rimCol, bt * 0.2);
+          const idx = scene.add(
+            ka.x, baseY + bt * ka.h, ka.z,
+            width, bladeLen / bladeSegs * 1.55, 0.024,
+            0, 0, 0, 1,
+            sh[0], sh[1], sh[2], 0.88, 0
+          );
+          stalk.nodes.push({
+            idx, t: bt, isBlade: true,
+            sideAng,
+            bladeOff: jt * bladeLen,
+            jt,
+            bladePitch: 0.42 + jt * 0.62,
+            bladePhase: b * 0.9 + jt * 2.2
+          });
+        }
+      }
+      kelpStalks.push(stalk);
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      const rot = sc.rot;
+      for (let k = 0; k < kelpStalks.length; k++) {
+        const st = kelpStalks[k];
+        const cd = Math.cos(st.swayDir), sd = Math.sin(st.swayDir);
+        const nodes = st.nodes;
+        for (let i = 0; i < nodes.length; i++) {
+          const nd = nodes[i];
+          const t = nd.t;
+          const wave = Math.sin(time * st.speed - t * 3.1 + st.phase) * st.swayAmp * (t * t);
+          const wave2 = Math.cos(time * st.speed * 0.72 - t * 2.2 + st.phase) * st.swayAmp * 0.42 * (t * t);
+          const sx = st.bx + wave * cd - wave2 * sd;
+          const sy = st.by + t * st.h;
+          const sz = st.bz + wave * sd + wave2 * cd;
+          const o = nd.idx * 4;
+          if (!nd.isBlade) {
+            posA[o] = sx;
+            posA[o + 1] = sy;
+            posA[o + 2] = sz;
+            const dWave = -Math.cos(time * st.speed - t * 3.1 + st.phase) * st.swayAmp * 2.2 * t;
+            quatAlignY(dWave * cd, 1.0, dWave * sd, tmpQ);
+            rot[o] = tmpQ[0]; rot[o + 1] = tmpQ[1]; rot[o + 2] = tmpQ[2]; rot[o + 3] = tmpQ[3];
+          } else {
+            const flutter = Math.sin(time * (st.speed * 1.35) - nd.bladePhase) * 0.16 * nd.jt;
+            const ang = nd.sideAng + flutter * 0.8;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const dx = ca * Math.sin(nd.bladePitch) + wave * 0.35 * cd;
+            const dy = Math.cos(nd.bladePitch) + flutter * 0.45;
+            const dz = sa * Math.sin(nd.bladePitch) + wave * 0.35 * sd;
+            posA[o] = sx + dx * nd.bladeOff;
+            posA[o + 1] = sy + dy * nd.bladeOff;
+            posA[o + 2] = sz + dz * nd.bladeOff;
+            quatAlignY(dx, dy, dz, tmpQ);
+            rot[o] = tmpQ[0]; rot[o + 1] = tmpQ[1]; rot[o + 2] = tmpQ[2]; rot[o + 3] = tmpQ[3];
+          }
+        }
+      }
+    });
+
+    // --- 4. マンタ — Majestic Gliding Manta Ray (~2,200 dynamic splats) ---
+    const mantaParts = [];
+    const mantaDark = hexToRgb('#1b2e52');
+    const mantaMid = hexToRgb('#2a4878');
+    const mantaChev = hexToRgb('#d7edff');
+    const mantaBelly = hexToRgb('#f0f8ff');
+    const mantaRim = hexToRgb('#64b5f6');
+
+    function mantaWingHalfZ(ax) {
+      // Iconic diamond-swept pectoral wings: span ax in [0, 1.55]
+      const u = clamp(ax / 1.55, 0, 1);
+      const leadZ = 0.56 - u * 0.62 - Math.pow(u, 2.2) * 0.18;
+      const trailZ = -0.64 + Math.pow(u, 0.82) * 0.44;
+      return [trailZ, leadZ];
+    }
+
+    // Main manta body & swept pectoral wings (1,850 splats: top + underside!)
+    for (let i = 0; i < 1850; i++) {
+      const side = (i & 1) ? 1 : -1;
+      const u = Math.pow(rng(), 0.72); // slightly denser near body & mid-wing
+      const lx = side * u * 1.55;
+      const ax = Math.abs(lx);
+      const [zMin, zMax] = mantaWingHalfZ(ax);
+      const v = rng();
+      const lz = lerp(zMin, zMax, v);
+      const chord = Math.max(0.05, zMax - zMin);
+      const profile = Math.sin(v * Math.PI);
+      const thick = (0.145 * Math.exp(-ax * ax * 2.2) + 0.048 * (1 - u)) * (0.4 + 0.6 * profile);
+      const isTop = (i % 5) < 3; // rich top & clean white underside
+      const ly = isTop ? thick : -thick * 0.72;
+
+      // Iconic white shoulder chevron markings on dorsal back
+      const chevMask = isTop
+        && ax > 0.16 && ax < 0.76
+        && lz > (0.04 - ax * 0.36) && lz < (0.34 - ax * 0.32);
+      const edgeMask = isTop && (v > 0.86 || u > 0.82);
+
+      let col;
+      if (!isTop) {
+        // Creamy ivory belly with subtle gray gill marks
+        const gill = (ax > 0.14 && ax < 0.34 && lz > -0.15 && lz < 0.28 && Math.sin(lz * 55) > 0.65);
+        col = gill ? [0.68, 0.76, 0.86] : mantaBelly;
+      } else if (chevMask) {
+        col = mantaChev;
+      } else if (edgeMask) {
+        col = [lerp(mantaMid[0], mantaRim[0], 0.45), lerp(mantaMid[1], mantaRim[1], 0.45), lerp(mantaMid[2], mantaRim[2], 0.45)];
+      } else {
+        col = [lerp(mantaDark[0], mantaMid[0], profile), lerp(mantaDark[1], mantaMid[1], profile), lerp(mantaDark[2], mantaMid[2], profile)];
+      }
+      const sh = shadeRGB(jitterCol(col, rng, 0.03), side * 0.15, isTop ? 0.95 : -0.75, 0.12, lightDir, skyCol, bounceCol, isTop ? 0.98 : 0.90, rimCol, isTop ? 0.22 : 0.05);
+
+      const sSpan = lerp(0.085, 0.055, u);
+      const sChord = Math.min(0.095, chord * 0.28 + 0.035);
+      const sThick = lerp(0.045, 0.022, u);
+      const idx = scene.add(0, 2.5, 0, sSpan, sThick, sChord, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.96, 0);
+      mantaParts.push({ idx, lx, ly, lz, kind: 0 });
+    }
+
+    // Twin iconic cephalic head fins ("horns") at the front of the manta
+    for (const side of [-1, 1]) {
+      for (let s = 0; s < 55; s++) {
+        const t = s / 54;
+        const lx = side * (0.24 - t * 0.06 + Math.sin(t * Math.PI) * 0.04);
+        const lz = 0.48 + t * 0.42;
+        const ly = -0.02 - t * 0.03 + (rng() - 0.5) * 0.035;
+        const col = t > 0.5 ? mantaMid : mantaDark;
+        const sh = shadeRGB(col, side * 0.3, 0.7, 0.5, lightDir, skyCol, bounceCol, 0.96, rimCol, 0.22);
+        const idx = scene.add(0, 2.5, 0, 0.042 * (1 - t * 0.4), 0.036, 0.075, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.96, 0);
+        mantaParts.push({ idx, lx, ly, lz, kind: 0 });
+      }
+    }
+
+    // Dorsal ridge fin + long slender trailing whip tail (240 splats)
+    for (let s = 0; s < 220; s++) {
+      const t = s / 219;
+      const lz = -0.58 - t * 1.55;
+      const lx = (rng() - 0.5) * 0.025 * (1 - t);
+      const ly = 0.03 * (1 - t) + (t < 0.12 ? Math.sin((t / 0.12) * Math.PI) * 0.11 : 0);
+      const rTail = lerp(0.052, 0.016, Math.pow(t, 0.65));
+      const idx = scene.add(0, 2.5, 0, rTail, rTail, 0.062, 0, 0, 0, 1, mantaDark[0] * 0.95, mantaDark[1] * 1.05, mantaDark[2] * 1.15, 0.95, 0);
+      mantaParts.push({ idx, lx, ly, lz, kind: 1, tailT: t });
+    }
+
+    scene.animators.push((time, sc) => {
+      // Graceful wide figure-8 / orbital glide above the reef
+      const w = time * 0.36;
+      const cx = Math.sin(w) * 1.75;
+      const cz = Math.sin(w * 2.0) * 0.92 - 0.18;
+      const cy = 2.48 + Math.sin(w * 2.0 + 0.8) * 0.28 + Math.sin(time * 2.15) * 0.06;
+
+      // Analytical velocity tangent for smooth heading & natural bank into turns
+      const vx = Math.cos(w) * 1.75 * 0.36;
+      const vz = Math.cos(w * 2.0) * 0.92 * 0.72;
+      const vy = Math.cos(w * 2.0 + 0.8) * 0.28 * 0.72;
+      const vl = Math.hypot(vx, vy, vz) || 1;
+      const fx = vx / vl, fy = vy / vl, fz = vz / vl;
+
+      // Lateral acceleration determines roll bank angle
+      const axAcc = -Math.sin(w) * 1.75 * 0.13;
+      const azAcc = -Math.sin(w * 2.0) * 0.92 * 0.52;
+      const crossY = fx * azAcc - fz * axAcc;
+      const bank = clamp(crossY * 0.52, -0.34, 0.34);
+
+      // Local manta basis (right, up, forward) with roll bank
+      let rx = -fz, ry = 0, rz = fx;
+      const rl = Math.hypot(rx, rz) || 1;
+      rx /= rl; rz /= rl;
+      const ux0 = fy * rz - fz * ry;
+      const uy0 = fz * rx - fx * rz;
+      const uz0 = fx * ry - fy * rx;
+      const cb = Math.cos(bank), sb = Math.sin(bank);
+      const bx = rx * cb + ux0 * sb, by = ry * cb + uy0 * sb, bz = rz * cb + uz0 * sb;
+      const ux = ux0 * cb - rx * sb, uy = uy0 * cb - ry * sb, uz = uz0 * cb - rz * sb;
+
+      quatFromBasis(bx, by, bz, ux, uy, uz, fx, fy, fz, tmpQ);
+
+      const posA = sc.posAlpha;
+      const rot = sc.rot;
+      for (let i = 0; i < mantaParts.length; i++) {
+        const mp = mantaParts[i];
+        let lx = mp.lx, ly = mp.ly, lz = mp.lz;
+        let localRoll = 0;
+
+        if (mp.kind === 0) {
+          const ax = Math.abs(lx);
+          const u = ax / 1.55;
+          const phase = time * 2.35 - u * 2.05 + lz * 0.55;
+          const amp = 0.44 * Math.pow(u, 1.38);
+          ly += Math.sin(phase) * amp;
+          // Derivative of flap w.r.t. x gives wing dihedral tilt
+          const dFlap = Math.cos(phase) * (-2.05 / 1.55) * amp + Math.sin(phase) * (0.44 * 1.38 / 1.55) * Math.pow(u + 0.01, 0.38);
+          localRoll = Math.atan(dFlap) * (lx >= 0 ? 1 : -1) * 0.85;
+        } else {
+          // Whip tail undulates behind
+          const t = mp.tailT;
+          ly += Math.sin(time * 2.35 - 1.2 - t * 3.8) * 0.14 * t;
+          lx += Math.sin(time * 1.7 - t * 2.8) * 0.12 * t;
+        }
+
+        const wx = cx + bx * lx + ux * ly + fx * lz;
+        const wy = cy + by * lx + uy * ly + fy * lz;
+        const wz = cz + bz * lx + uz * ly + fz * lz;
+
+        const o = mp.idx * 4;
+        posA[o] = wx;
+        posA[o + 1] = wy;
+        posA[o + 2] = wz;
+
+        if (Math.abs(localRoll) > 0.01) {
+          quatFromAxisAngle(0, 0, 1, localRoll, tmpQ2);
+          quatMul(tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], tmpQ2[0], tmpQ2[1], tmpQ2[2], tmpQ2[3], tmpQ3);
+          rot[o] = tmpQ3[0]; rot[o + 1] = tmpQ3[1]; rot[o + 2] = tmpQ3[2]; rot[o + 3] = tmpQ3[3];
+        } else {
+          rot[o] = tmpQ[0]; rot[o + 1] = tmpQ[1]; rot[o + 2] = tmpQ[2]; rot[o + 3] = tmpQ[3];
+        }
+      }
+    });
+
+    // --- 5. 小魚 — Three Lively Schools of Colorful Reef Fish (~3,200 dynamic splats) ---
+    const fishList = [];
+    const fishTypes = [
+      // School A: Bright Golden Yellow Tangs
+      { count: 14, body: hexToRgb('#ffd626'), accent: hexToRgb('#fff5b8'), fin: hexToRgb('#ff951c'), scale: 1.05, rMin: 1.2, rMax: 2.3, yBase: 1.28, speed: 0.55, mode: 0 },
+      // School B: Electric Sky-Cyan & Cobalt Damselfish
+      { count: 13, body: hexToRgb('#24e5ff'), accent: hexToRgb('#2474ff'), fin: hexToRgb('#a8ffff'), scale: 0.92, rMin: 1.4, rMax: 2.6, yBase: 1.78, speed: -0.62, mode: 1 },
+      // School C: Iconic Orange & White Striped Clownfish near corals
+      { count: 7, body: hexToRgb('#ff621a'), accent: hexToRgb('#ffffff'), fin: hexToRgb('#1b161c'), scale: 0.98, rMin: 0.45, rMax: 1.35, yBase: 0.72, speed: 0.74, mode: 2 }
+    ];
+
+    for (const ft of fishTypes) {
+      for (let f = 0; f < ft.count; f++) {
+        const fish = {
+          parts: [],
+          orbitR: lerp(ft.rMin, ft.rMax, rng()),
+          centerX: ft.mode === 2 ? -1.15 + (rng() - 0.5) * 0.7 : (rng() - 0.5) * 0.65,
+          centerZ: ft.mode === 2 ? 0.25 + (rng() - 0.5) * 0.7 : (rng() - 0.5) * 0.65,
+          yBase: ft.yBase + (rng() - 0.5) * 0.58,
+          yAmp: 0.14 + rng() * 0.18,
+          phase: (f / ft.count) * Math.PI * 2 + rng() * 0.55,
+          speed: ft.speed * (0.86 + rng() * 0.28),
+          wagSpeed: 7.5 + rng() * 3.5,
+          ecc: 0.72 + rng() * 0.42
+        };
+
+        const scF = ft.scale * (0.86 + rng() * 0.28);
+        // Sculpt plump pixel-readable teardrop fish body (~68 splats) + tail fin (~22 splats) + eye (~4 splats)
+        for (let p = 0; p < 68; p++) {
+          const t = (p / 67) * 2 - 1; // -1 tail base to +1 nose
+          const hProf = Math.sin(clamp((t + 1) * 0.5, 0.02, 0.98) * Math.PI);
+          const lz = t * 0.18 * scF;
+          const ly = (rng() - 0.5) * 0.14 * hProf * scF;
+          const lx = (rng() - 0.5) * 0.055 * hProf * scF;
+
+          let col = ft.body;
+          if (ft.mode === 2) {
+            // Crisp clownfish white stripes!
+            if (Math.abs(t - 0.28) < 0.14 || Math.abs(t + 0.35) < 0.13) col = ft.accent;
+            else if (Math.abs(t - 0.12) < 0.04 || Math.abs(t + 0.20) < 0.04) col = ft.fin;
+          } else if (ly > 0.02 * scF) {
+            col = ft.accent;
+          } else if (t < -0.55) {
+            col = ft.fin;
+          }
+          const sh = shadeRGB(jitterCol(col, rng, 0.04), lx * 8, ly * 6 + 0.5, t * 0.3, lightDir, skyCol, bounceCol, 0.98, rimCol, 0.24);
+          const idx = scene.add(0, 1, 0, 0.026 * scF, 0.042 * scF, 0.052 * scF, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.96, 0.04);
+          fish.parts.push({ idx, lx, ly, lz, isTail: false });
+        }
+        // Forked fanning tail fin
+        for (let p = 0; p < 22; p++) {
+          const u = rng();
+          const v = rng() * 2 - 1;
+          const lz = (-0.16 - u * 0.11) * scF;
+          const ly = v * (0.03 + u * 0.075) * scF;
+          const lx = 0;
+          const sh = shadeRGB(ft.fin, 0, 0.6, -0.4, lightDir, skyCol, bounceCol, 1.0, rimCol, 0.2);
+          const idx = scene.add(0, 1, 0, 0.018 * scF, 0.032 * scF, 0.036 * scF, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.92, 0.05);
+          fish.parts.push({ idx, lx, ly, lz, isTail: true, u });
+        }
+        // Dark crisp eyes on both sides
+        for (const side of [-1, 1]) {
+          const idx = scene.add(0, 1, 0, 0.017 * scF, 0.017 * scF, 0.017 * scF, 0, 0, 0, 1, 0.05, 0.06, 0.09, 0.98, 0);
+          fish.parts.push({ idx, lx: side * 0.028 * scF, ly: 0.018 * scF, lz: 0.115 * scF, isTail: false });
+        }
+        fishList.push(fish);
+      }
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      const rot = sc.rot;
+      for (let f = 0; f < fishList.length; f++) {
+        const fish = fishList[f];
+        const a = time * fish.speed + fish.phase;
+        const cx = fish.centerX + Math.cos(a) * fish.orbitR + Math.sin(a * 2.0) * 0.22;
+        const cz = fish.centerZ + Math.sin(a) * fish.orbitR * fish.ecc;
+        const cy = fish.yBase + Math.sin(a * 1.7 + fish.phase) * fish.yAmp;
+
+        const vx = (-Math.sin(a) * fish.orbitR + Math.cos(a * 2.0) * 0.44) * fish.speed;
+        const vz = (Math.cos(a) * fish.orbitR * fish.ecc) * fish.speed;
+        const vy = Math.cos(a * 1.7 + fish.phase) * fish.yAmp * 1.7 * fish.speed;
+        const vl = Math.hypot(vx, vy, vz) || 1;
+        const fx = vx / vl, fy = vy / vl, fz = vz / vl;
+
+        let rx = -fz, rz = fx;
+        const rl = Math.hypot(rx, rz) || 1;
+        rx /= rl; rz /= rl;
+        const ux = fy * rz, uy = fz * rx - fx * rz, uz = -fy * rx;
+        quatFromBasis(rx, 0, rz, ux, uy, uz, fx, fy, fz, tmpQ);
+
+        const wag = Math.sin(time * fish.wagSpeed + fish.phase * 3.0);
+        const parts = fish.parts;
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          const lx = p.lx + (p.isTail ? wag * (0.025 + p.u * 0.042) : wag * 0.008 * Math.max(0, -p.lz * 4));
+          const o = p.idx * 4;
+          posA[o] = cx + rx * lx + ux * p.ly + fx * p.lz;
+          posA[o + 1] = cy + uy * p.ly + fy * p.lz;
+          posA[o + 2] = cz + rz * lx + uz * p.ly + fz * p.lz;
+          rot[o] = tmpQ[0]; rot[o + 1] = tmpQ[1]; rot[o + 2] = tmpQ[2]; rot[o + 3] = tmpQ[3];
+        }
+      }
+    });
+
+    // --- 6. Rising Bubbles, Shimmering Water Ripples & Drifting Plankton (top off to ~30,000!) ---
+    const bubbles = [];
+    const remaining = Math.max(600, TARGET_SPLATS - scene.count);
+    const waterCapN = Math.floor(remaining * 0.48);
+    const bubbleN = remaining - waterCapN;
+
+    // Gentle shimmering translucent aqua water-surface meniscus above the diorama
+    const waterShimmers = [];
+    for (let i = 0; i < waterCapN; i++) {
+      const ang = rng() * Math.PI * 2;
+      const maxR = islandRadius(ang, 0.5) * 0.96;
+      const rad = Math.sqrt(rng()) * maxR;
+      const bx = Math.cos(ang) * rad;
+      const bz = Math.sin(ang) * rad;
+      const by = 4.05 + (rng() - 0.5) * 0.08;
+      const isHighlight = rng() < 0.25;
+      const col = isHighlight ? [0.68, 0.98, 1.0] : [0.16, 0.72, 0.85];
+      const alpha = isHighlight ? 0.22 : 0.11;
+      const idx = scene.add(bx, by, bz, 0.22 + rng() * 0.16, 0.018, 0.18 + rng() * 0.14, 0, 0, 0, 1,
+        col[0], col[1], col[2], alpha, isHighlight ? 0.85 : 0.5);
+      waterShimmers.push({ idx, bx, by, bz, ph: rng() * Math.PI * 2, baseA: alpha });
+    }
+
+    // Rising glistening air bubbles & glowing sea plankton motes
+    for (let i = 0; i < bubbleN; i++) {
+      const isBubble = i < Math.floor(bubbleN * 0.52);
+      const ang = rng() * Math.PI * 2;
+      const rad = Math.sqrt(rng()) * 3.1;
+      const bx = Math.cos(ang) * rad;
+      const bz = Math.sin(ang) * rad;
+      const yMin = seaFloorY(bx, bz) + 0.22;
+      const yMax = 3.95;
+      const s = isBubble ? (0.028 + rng() * 0.036) : (0.02 + rng() * 0.025);
+      const col = isBubble ? [0.76, 0.98, 1.0] : [0.35, 0.95, 0.88];
+      const baseA = isBubble ? (0.48 + rng() * 0.32) : (0.28 + rng() * 0.24);
+      const idx = scene.add(bx, lerp(yMin, yMax, rng()), bz, s, s * (isBubble ? 0.92 : 1.15), s, 0, 0, 0, 1,
+        col[0], col[1], col[2], baseA, isBubble ? 0.65 : 0.9);
+      bubbles.push({
+        idx, bx, bz, yMin, yMax,
+        speed: isBubble ? (0.34 + rng() * 0.42) : (0.08 + rng() * 0.12),
+        ph: rng() * 10,
+        wobble: isBubble ? (0.06 + rng() * 0.08) : (0.22 + rng() * 0.18),
+        baseA
+      });
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      for (let i = 0; i < waterShimmers.length; i++) {
+        const w = waterShimmers[i];
+        const o = w.idx * 4;
+        const ripple = Math.sin(time * 1.85 + w.bx * 1.4 + w.bz * 1.1 + w.ph);
+        posA[o + 1] = w.by + ripple * 0.065;
+        posA[o + 3] = w.baseA * (0.72 + 0.45 * (0.5 + 0.5 * ripple));
+      }
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        const span = Math.max(0.5, b.yMax - b.yMin);
+        const prog = ((time * b.speed + b.ph) % span) / span;
+        const o = b.idx * 4;
+        posA[o] = b.bx + Math.sin(time * 1.9 + b.ph * 2.1) * b.wobble;
+        posA[o + 1] = b.yMin + prog * span;
+        posA[o + 2] = b.bz + Math.cos(time * 1.6 + b.ph * 1.7) * b.wobble;
+        posA[o + 3] = b.baseA * smoothstep(0.0, 0.12, prog) * smoothstep(1.0, 0.82, prog);
+      }
+    });
+
+    scene.animate(0);
+    return scene;
+  }
+
+  // =========================================================================
+  // 7. Scene 2 Builder: 「よるの森」 (Moon, Autumn Trees, Fox, Fireflies)
+  // =========================================================================
+  function buildForestScene() {
+    const rng = createRng(20261119);
+    const scene = new SplatScene('forest', {
+      bgCenter: [0.055, 0.052, 0.115],
+      bgEdge: [0.015, 0.014, 0.032],
+      fogColor: [0.045, 0.042, 0.095],
+      fogStart: 12.5,
+      fogEnd: 27.0,
+      sceneMode: 1.0,
+      accentColor: '#ff9c47',
+      defaultCam: { tx: 0.0, ty: 1.18, tz: 0.0, yaw: 0.56, pitch: 0.30, dist: 10.8 }
+    });
+
+    // Moon position hovering artistically in upper-rear-left of the diorama
+    const MOON_X = -1.95, MOON_Y = 3.42, MOON_Z = -1.85, MOON_R = 0.86;
+    const lightDir = [MOON_X, MOON_Y, MOON_Z];
+    const lNorm = Math.hypot(lightDir[0], lightDir[1], lightDir[2]);
+    lightDir[0] /= lNorm; lightDir[1] /= lNorm; lightDir[2] /= lNorm;
+    const skyCol = [0.46, 0.54, 0.84];
+    const bounceCol = [0.22, 0.14, 0.18];
+    const moonRim = [0.95, 0.92, 0.72];
+
+    function pondDepth(x, z) {
+      // Curved woodland moonlit pond in front-right clearing
+      const px = (x - 1.12) / 1.15;
+      const pz = (z - 0.92) / 0.88;
+      const d = Math.hypot(px, pz) + 0.14 * Math.sin(x * 2.5 - z * 2.1);
+      return smoothstep(1.05, 0.45, d);
+    }
+
+    function forestFloorY(x, z) {
+      const r = Math.hypot(x, z);
+      const backHill = 0.55 * Math.exp(-((x - 1.35) * (x - 1.35) + (z + 0.95) * (z + 0.95)) * 0.42);
+      const leftHill = 0.48 * Math.exp(-((x + 1.85) * (x + 1.85) + (z - 0.15) * (z - 0.15)) * 0.45);
+      const foxKnoll = 0.24 * Math.exp(-((x + 0.15) * (x + 0.15) + (z - 0.78) * (z - 0.78)) * 1.1);
+      const pond = -0.32 * pondDepth(x, z);
+      const edgeDrop = -0.22 * smoothstep(2.65, 3.85, r);
+      const n = (fbm2D(x * 0.7 + 9.1, z * 0.7 + 3.4) - 0.5) * 0.26;
+      return -0.05 + backHill + leftHill + foxKnoll + pond + edgeDrop + n;
+    }
+
+    // --- 1. Floating Forest Island, Moss Floor, Fallen Leaves, Moonlit Pond & Roots (~8,700 static splats) ---
+    const mossDeep = hexToRgb('#122e28');
+    const mossMid = hexToRgb('#1f4f40');
+    const mossMoon = hexToRgb('#3d7a6c');
+    const earthDark = hexToRgb('#1d1720');
+    const earthMid = hexToRgb('#35262e');
+    const fallenCols = [hexToRgb('#d93829'), hexToRgb('#f06d1d'), hexToRgb('#f2b629'), hexToRgb('#9e1f2d')];
+
+    // Mossy forest floor + scattered autumn fallen leaves (4,700 splats)
+    for (let i = 0; i < 4700; i++) {
+      const ang = rng() * Math.PI * 2;
+      const maxR = islandRadius(ang, 1.9);
+      const rad = Math.sqrt(rng()) * maxR * 0.99;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      const pd = pondDepth(x, z);
+      if (pd > 0.52) continue;
+
+      const y = forestFloorY(x, z);
+      const eps = 0.08;
+      const nx = forestFloorY(x - eps, z) - forestFloorY(x + eps, z);
+      const nz = forestFloorY(x, z - eps) - forestFloorY(x, z + eps);
+      const ny = eps * 2.0;
+      quatAlignY(nx, ny, nz, tmpQ);
+
+      const isFallenLeaf = rng() < 0.21;
+      let col;
+      if (isFallenLeaf) {
+        col = fallenCols[Math.floor(rng() * fallenCols.length)];
+      } else {
+        const m = fbm2D(x * 1.4, z * 1.4);
+        col = [
+          lerp(mossDeep[0], mossMoon[0], m * 0.85),
+          lerp(mossDeep[1], mossMoon[1], m * 0.85),
+          lerp(mossDeep[2], mossMoon[2], m * 0.85)
+        ];
+      }
+      const sh = shadeRGB(jitterCol(col, rng, 0.04), nx, ny, nz, lightDir, skyCol, bounceCol, isFallenLeaf ? 0.92 : 0.88, moonRim, isFallenLeaf ? 0.14 : 0.16);
+      scene.add(
+        x, y + (isFallenLeaf ? 0.025 : 0), z,
+        isFallenLeaf ? (0.068 + rng() * 0.04) : (0.115 + rng() * 0.085),
+        isFallenLeaf ? 0.018 : 0.036,
+        isFallenLeaf ? (0.055 + rng() * 0.035) : (0.105 + rng() * 0.08),
+        tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3],
+        sh[0], sh[1], sh[2], 0.94, 0
+      );
+    }
+
+    // Moonlit Woodland Pond Surface (680 glossy sapphire-indigo splats + golden moon reflection!)
+    const pondDeep = hexToRgb('#091730');
+    const pondGlow = hexToRgb('#1a3966');
+    const pondMoonRefl = hexToRgb('#ffe89e');
+    for (let i = 0; i < 680; i++) {
+      const a = rng() * Math.PI * 2;
+      const rr = Math.sqrt(rng());
+      const x = 1.12 + Math.cos(a) * rr * 1.02;
+      const z = 0.92 + Math.sin(a) * rr * 0.78;
+      if (pondDepth(x, z) < 0.36) continue;
+      const moonRefl = Math.exp(-((x - 0.92) * (x - 0.92) * 3.8 + (z - 0.82) * (z - 0.82) * 2.2));
+      const c = [
+        lerp(lerp(pondDeep[0], pondGlow[0], 1 - rr), pondMoonRefl[0], moonRefl * 0.78),
+        lerp(lerp(pondDeep[1], pondGlow[1], 1 - rr), pondMoonRefl[1], moonRefl * 0.76),
+        lerp(lerp(pondDeep[2], pondGlow[2], 1 - rr), pondMoonRefl[2], moonRefl * 0.65)
+      ];
+      scene.add(x, -0.15, z, 0.11 + rng() * 0.07, 0.016, 0.09 + rng() * 0.06, 0, 0, 0, 1,
+        c[0], c[1], c[2], 0.90, moonRefl * 0.35);
+    }
+
+    // Dark earthen/slate floating island underside + gnarled dangling roots (2,400 splats)
+    for (let i = 0; i < 2100; i++) {
+      const ang = rng() * Math.PI * 2;
+      const maxR = islandRadius(ang, 1.9);
+      const depthT = Math.pow(rng(), 0.76);
+      const yTop = forestFloorY(Math.cos(ang) * maxR * 0.94, Math.sin(ang) * maxR * 0.94);
+      const taper = 1.0 - depthT * 0.76 + 0.08 * Math.cos(ang * 5 - depthT * 4);
+      const isSide = rng() < 0.72;
+      const rad = isSide ? maxR * taper * (0.86 + rng() * 0.15) : Math.sqrt(rng()) * maxR * taper * 0.88;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      const yBot = -1.65 - 0.42 * fbm2D(x * 0.85, z * 0.85) + 0.48 * (rad / maxR);
+      const y = isSide ? lerp(yTop - 0.08, yBot, depthT) : yBot + (rng() - 0.5) * 0.15;
+      const nx = Math.cos(ang) * (isSide ? 0.85 : 0.2);
+      const ny = isSide ? -0.35 - depthT * 0.45 : -0.95;
+      const nz = Math.sin(ang) * (isSide ? 0.85 : 0.2);
+      quatAlignY(nx, ny, nz, tmpQ);
+      const strata = Math.sin(y * 6.5 + ang * 2.5) * 0.5 + 0.5;
+      const base = [
+        lerp(earthDark[0], earthMid[0], strata * (1 - depthT * 0.55)),
+        lerp(earthDark[1], earthMid[1], strata * (1 - depthT * 0.55)),
+        lerp(earthDark[2], earthMid[2], strata * (1 - depthT * 0.45))
+      ];
+      const sh = shadeRGB(jitterCol(base, rng, 0.03), nx, ny, nz, lightDir, skyCol, bounceCol, 0.72 - depthT * 0.25, null, 0);
+      scene.add(x, y, z, 0.13 + rng() * 0.10, 0.07 + rng() * 0.06, 0.13 + rng() * 0.10,
+        tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, 0);
+    }
+
+    // Dangling gnarled roots under the floating forest slab (360 splats)
+    const rootCol = hexToRgb('#472d29');
+    for (let rIdx = 0; rIdx < 12; rIdx++) {
+      const ang = (rIdx / 12) * Math.PI * 2 + rng() * 0.4;
+      const rr = 0.7 + rng() * 1.9;
+      let rx = Math.cos(ang) * rr, ry = -1.15 - rng() * 0.35, rz = Math.sin(ang) * rr;
+      let dx = Math.cos(ang) * 0.15, dy = -0.92, dz = Math.sin(ang) * 0.15;
+      for (let s = 0; s < 26; s++) {
+        const t = s / 25;
+        dx += (rng() - 0.5) * 0.26;
+        dz += (rng() - 0.5) * 0.26;
+        const l = Math.hypot(dx, dy, dz) || 1;
+        dx /= l; dy /= l; dz /= l;
+        quatAlignY(dx, dy, dz, tmpQ);
+        const rad = lerp(0.068, 0.018, t);
+        const sh = shadeRGB(rootCol, dx, -0.3, dz, lightDir, skyCol, bounceCol, 0.65 - t * 0.2, null, 0);
+        scene.add(rx, ry, rz, rad, 0.075, rad, tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.92, 0);
+        rx += dx * 0.075; ry += dy * 0.075; rz += dz * 0.075;
+      }
+    }
+
+    // Forest boulders (including the mossy fox rock!) & tiny glowing woodland mushrooms (780 splats)
+    const forestRocks = [
+      { x: -0.15, z: 0.78, rx: 0.62, ry: 0.26, rz: 0.56, n: 180 }, // fox perch stone!
+      { x: -1.15, z: -0.92, rx: 0.68, ry: 0.44, rz: 0.55, n: 160 },
+      { x: 2.15, z: 0.52, rx: 0.58, ry: 0.38, rz: 0.48, n: 140 },
+      { x: 0.42, z: 1.85, rx: 0.48, ry: 0.26, rz: 0.42, n: 110 },
+      { x: -1.72, z: 1.52, rx: 0.52, ry: 0.32, rz: 0.45, n: 110 }
+    ];
+    const stoneCol = hexToRgb('#3a4359');
+    for (const rk of forestRocks) {
+      const ry = forestFloorY(rk.x, rk.z) + rk.ry * 0.22;
+      for (let i = 0; i < rk.n; i++) {
+        const u = rng() * 1.45 - 0.45;
+        const th = rng() * Math.PI * 2;
+        const sr = Math.sqrt(Math.max(0, 1 - u * u));
+        const dx = sr * Math.cos(th), dy = u, dz = sr * Math.sin(th);
+        quatAlignY(dx, dy, dz, tmpQ);
+        const mossT = smoothstep(0.32, 0.88, dy);
+        const c = [lerp(stoneCol[0], mossMid[0], mossT * 0.72), lerp(stoneCol[1], mossMid[1], mossT * 0.72), lerp(stoneCol[2], mossMid[2], mossT * 0.72)];
+        const sh = shadeRGB(jitterCol(c, rng, 0.03), dx, dy, dz, lightDir, skyCol, bounceCol, 0.85, moonRim, 0.22);
+        scene.add(rk.x + dx * rk.rx, ry + dy * rk.ry, rk.z + dz * rk.rz, 0.085, 0.048, 0.082,
+          tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, 0);
+      }
+    }
+
+    // Tiny luminous forest mushrooms near tree bases
+    const mushSpots = [[-1.35, 0.55], [-1.22, 0.72], [0.88, -0.32], [1.05, -0.18], [-0.88, 1.38]];
+    for (const [mx, mz] of mushSpots) {
+      const my = forestFloorY(mx, mz) + 0.02;
+      for (let s = 0; s < 5; s++) {
+        scene.add(mx, my + s * 0.032, mz, 0.022, 0.028, 0.022, 0, 0, 0, 1, 0.85, 0.82, 0.72, 0.94, 0.1);
+      }
+      for (let c = 0; c < 10; c++) {
+        const a = (c / 10) * Math.PI * 2;
+        scene.add(mx + Math.cos(a) * 0.04, my + 0.16, mz + Math.sin(a) * 0.04, 0.055, 0.028, 0.055, 0, 0, 0, 1, 1.0, 0.68, 0.28, 0.95, 0.35);
+      }
+    }
+
+    // --- 2. 月 — Luminous 3D Harvest Moon with Crater Texture & Lunar Corona (~2,700 static splats) ---
+    const moonBright = hexToRgb('#fff5cc');
+    const moonGold = hexToRgb('#ffd87a');
+    const moonMaria = hexToRgb('#bfa684');
+    const moonHaloCol = hexToRgb('#ffe6a3');
+    const moonMistCol = hexToRgb('#8ea8ff');
+
+    // Dense 3D spherical moon body (1,900 tangential splats so it reads crisp from all 360°)
+    for (let i = 0; i < 1900; i++) {
+      const u = rng() * 2 - 1;
+      const th = rng() * Math.PI * 2;
+      const sr = Math.sqrt(1 - u * u);
+      const dx = sr * Math.cos(th), dy = u, dz = sr * Math.sin(th);
+      quatAlignY(dx, dy, dz, tmpQ);
+
+      // Subtle lunar maria / crater patches
+      const crater = fbm2D(dx * 2.4 + dy * 1.3 + 4.0, dz * 2.4 - dy * 1.1 + 2.0);
+      const maria = smoothstep(0.50, 0.72, crater);
+      const rim = smoothstep(0.1, 0.9, dy * 0.3 + 0.6);
+      const col = [
+        lerp(lerp(moonGold[0], moonBright[0], rim), moonMaria[0], maria * 0.45),
+        lerp(lerp(moonGold[1], moonBright[1], rim), moonMaria[1], maria * 0.48),
+        lerp(lerp(moonGold[2], moonBright[2], rim), moonMaria[2], maria * 0.42)
+      ];
+      const jc = jitterCol(col, rng, 0.025);
+      scene.add(
+        MOON_X + dx * MOON_R, MOON_Y + dy * MOON_R, MOON_Z + dz * MOON_R,
+        0.095, 0.042, 0.095,
+        tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3],
+        jc[0] * 1.15, jc[1] * 1.12, jc[2] * 1.05, 0.98, 0.28
+      );
+    }
+
+    // Soft glowing lunar corona & atmospheric moonlight halo (750 additive splats)
+    for (let i = 0; i < 750; i++) {
+      const u = rng() * 2 - 1;
+      const th = rng() * Math.PI * 2;
+      const sr = Math.sqrt(1 - u * u);
+      const rad = MOON_R * (1.02 + Math.pow(rng(), 1.45) * 1.25);
+      const t = (rad - MOON_R) / (MOON_R * 1.25);
+      const c = [
+        lerp(moonHaloCol[0], moonMistCol[0], t * 0.65),
+        lerp(moonHaloCol[1], moonMistCol[1], t * 0.55),
+        lerp(moonHaloCol[2], moonMistCol[2], t * 0.55)
+      ];
+      const sz = lerp(0.18, 0.46, t);
+      const alpha = (1.0 - t) * (1.0 - t) * 0.14;
+      scene.add(
+        MOON_X + sr * Math.cos(th) * rad,
+        MOON_Y + u * rad,
+        MOON_Z + sr * Math.sin(th) * rad,
+        sz, sz, sz, 0, 0, 0, 1,
+        c[0], c[1], c[2], alpha, 0.95
+      );
+    }
+
+    // --- 3. 紅葉の木 — Sculptural Autumn Maple Trees (~12,500 splats: static trunks + layered canopies) ---
+    const barkDark = hexToRgb('#2d1c1e');
+    const barkMid = hexToRgb('#4f3130');
+    const canopySplats = []; // outer clusters that gently rustle in the night breeze
+
+    const autumnPalettes = [
+      // Vivid Scarlet & Crimson Maple (Hero Tree)
+      [hexToRgb('#8a1426'), hexToRgb('#d92430'), hexToRgb('#ff4b24'), hexToRgb('#ff8a1f'), hexToRgb('#ffd038')],
+      // Warm Golden-Amber & Tangerine Maple
+      [hexToRgb('#8a2b16'), hexToRgb('#e65c19'), hexToRgb('#ff941a'), hexToRgb('#ffc82e'), hexToRgb('#fff085')],
+      // Deep Ruby & Vermilion Sapling
+      [hexToRgb('#73122c'), hexToRgb('#c91e3e'), hexToRgb('#f53b3b'), hexToRgb('#ff7633'), hexToRgb('#ffbc42')]
+    ];
+
+    function addLeafCloud(cx, cy, cz, rx, ry, rz, count, pal, dynamicFrac) {
+      for (let i = 0; i < count; i++) {
+        // Layered cloud-like maple tier distribution
+        const ang = rng() * Math.PI * 2;
+        const rad = Math.pow(rng(), 0.58);
+        const h = (rng() - 0.42) * 2.0;
+        const shell = Math.sqrt(Math.max(0.05, 1.0 - h * h * 0.65));
+        const ox = Math.cos(ang) * rad * shell * rx;
+        const oy = h * ry;
+        const oz = Math.sin(ang) * rad * shell * rz;
+
+        const px = cx + ox, py = cy + oy, pz = cz + oz;
+        // Color gradient from deep wine-shadow bottom to glowing crimson/orange/gold sunlit crown
+        const heightT = clamp((h + 1.0) * 0.5, 0, 1);
+        const moonSide = clamp(((px - cx) * lightDir[0] + (py - cy) * lightDir[1] + (pz - cz) * lightDir[2]) * 0.7 + 0.5, 0, 1);
+        const palPos = clamp(heightT * 0.62 + moonSide * 0.25 + (rng() - 0.4) * 0.28, 0, 0.999) * (pal.length - 1);
+        const pi = Math.floor(palPos);
+        const pf = palPos - pi;
+        const baseC = [
+          lerp(pal[pi][0], pal[pi + 1][0], pf),
+          lerp(pal[pi][1], pal[pi + 1][1], pf),
+          lerp(pal[pi][2], pal[pi + 1][2], pf)
+        ];
+
+        // Tilted leaf-cluster flat ellipsoid
+        const nx = ox / (rx || 1) + (rng() - 0.5) * 0.4;
+        const ny = oy / (ry || 1) + 0.65;
+        const nz = oz / (rz || 1) + (rng() - 0.5) * 0.4;
+        quatAlignY(nx, ny, nz, tmpQ);
+
+        const sh = shadeRGB(jitterCol(baseC, rng, 0.05), nx, ny, nz, lightDir, skyCol, bounceCol, 0.72 + heightT * 0.36, moonRim, 0.20 * heightT);
+        const sx = 0.115 + rng() * 0.085;
+        const sy = 0.042 + rng() * 0.032;
+        const sz = 0.105 + rng() * 0.075;
+        const isDyn = dynamicFrac > 0 && rng() < dynamicFrac;
+        if (isDyn) {
+          canopySplats.push({ bx: px, by: py, bz: pz, sx, sy, sz, q: [tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3]], col: sh, ph: rng() * Math.PI * 2, amp: 0.035 + rng() * 0.04 });
+        } else {
+          scene.add(px, py, pz, sx, sy, sz, tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.94, 0);
+        }
+      }
+    }
+
+    function addTreeBranch(ox, oy, oz, dx, dy, dz, len, rad, depth, pal, leafCloudsOut) {
+      const steps = Math.max(9, Math.floor(len * 18));
+      let cx = ox, cy = oy, cz = oz;
+      let vx = dx, vy = dy, vz = dz;
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const rHere = lerp(rad, rad * (depth === 0 ? 0.54 : 0.42), t);
+        vx += (rng() - 0.5) * 0.12;
+        vy += depth === 0 ? 0.02 : -0.025;
+        vz += (rng() - 0.5) * 0.12;
+        const vl = Math.hypot(vx, vy, vz) || 1;
+        vx /= vl; vy /= vl; vz /= vl;
+        quatAlignY(vx, vy, vz, tmpQ);
+
+        const ringN = depth === 0 ? 5 : 3;
+        for (let k = 0; k < ringN; k++) {
+          const ka = (k / ringN) * Math.PI * 2 + s * 0.5;
+          const off = rHere * 0.45;
+          const bx = Math.cos(ka) * off, bz = Math.sin(ka) * off;
+          const c = [lerp(barkDark[0], barkMid[0], rng() * 0.6), lerp(barkDark[1], barkMid[1], rng() * 0.6), lerp(barkDark[2], barkMid[2], rng() * 0.6)];
+          const sh = shadeRGB(c, bx * 4, 0.2, bz * 4, lightDir, skyCol, bounceCol, 0.85, moonRim, 0.24);
+          scene.add(cx + bx, cy, cz + bz, rHere * 0.88, rHere * 1.35 + 0.04, rHere * 0.88,
+            tmpQ[0], tmpQ[1], tmpQ[2], tmpQ[3], sh[0], sh[1], sh[2], 0.96, 0);
+        }
+
+        if (depth === 0 && s > Math.floor(steps * 0.5) && s < steps - 1 && s % 4 === 0) {
+          const ba = s * 2.1 + rng() * 0.8;
+          addTreeBranch(cx, cy, cz, Math.cos(ba) * 0.78, 0.42 + rng() * 0.25, Math.sin(ba) * 0.78,
+            len * (0.52 + rng() * 0.22), rHere * 0.72, 1, pal, leafCloudsOut);
+        } else if (depth === 1 && s === Math.floor(steps * 0.62)) {
+          const ba = rng() * Math.PI * 2;
+          addTreeBranch(cx, cy, cz, vx * 0.5 + Math.cos(ba) * 0.6, 0.28, vz * 0.5 + Math.sin(ba) * 0.6,
+            len * 0.6, rHere * 0.7, 2, pal, leafCloudsOut);
+        }
+        cx += vx * (len / steps);
+        cy += vy * (len / steps);
+        cz += vz * (len / steps);
+      }
+      if (depth === 0) {
+        // Crown bifurcation
+        for (let b = 0; b < 3; b++) {
+          const ba = (b / 3) * Math.PI * 2 + rng() * 0.6;
+          addTreeBranch(cx, cy, cz, Math.cos(ba) * 0.72, 0.52, Math.sin(ba) * 0.72, len * 0.56, rad * 0.44, 1, pal, leafCloudsOut);
+        }
+      } else {
+        leafCloudsOut.push({ x: cx, y: cy + 0.14, z: cz, r: depth === 1 ? 0.82 : 0.62, pal });
+      }
+    }
+
+    const leafClouds = [];
+    // Tree 1: Grand Hero Gnarled Crimson Maple (back-right, arcing gracefully over clearing)
+    const t1y = forestFloorY(1.48, -0.78);
+    addTreeBranch(1.48, t1y, -0.78, -0.26, 0.93, 0.22, 1.95, 0.21, 0, autumnPalettes[0], leafClouds);
+    leafClouds.push({ x: 0.95, y: t1y + 2.65, z: -0.32, r: 1.18, pal: autumnPalettes[0], hero: true });
+    leafClouds.push({ x: 1.88, y: t1y + 2.48, z: -0.95, r: 1.02, pal: autumnPalettes[0], hero: true });
+    leafClouds.push({ x: 0.35, y: t1y + 2.25, z: 0.18, r: 0.88, pal: autumnPalettes[0], hero: true });
+
+    // Tree 2: Companion Golden-Amber Maple (left side, glowing with moonlight!)
+    const t2y = forestFloorY(-1.95, 0.42);
+    addTreeBranch(-1.95, t2y, 0.42, 0.18, 0.95, -0.12, 1.55, 0.16, 0, autumnPalettes[1], leafClouds);
+    leafClouds.push({ x: -1.72, y: t2y + 2.08, z: 0.28, r: 0.98, pal: autumnPalettes[1], hero: true });
+    leafClouds.push({ x: -2.35, y: t2y + 1.72, z: 0.75, r: 0.76, pal: autumnPalettes[1] });
+
+    // Tree 3: Ruby-Crimson Sapling (back-center framing below the moon)
+    const t3y = forestFloorY(-0.22, -1.92);
+    addTreeBranch(-0.22, t3y, -1.92, 0.08, 0.96, 0.14, 1.32, 0.13, 0, autumnPalettes[2], leafClouds);
+    leafClouds.push({ x: -0.12, y: t3y + 1.78, z: -1.68, r: 0.85, pal: autumnPalettes[2] });
+
+    // Tree 4: Small Autumn Maple Bush (right-back edge)
+    const t4y = forestFloorY(2.35, -0.05);
+    leafClouds.push({ x: 2.35, y: t4y + 0.55, z: -0.05, r: 0.62, pal: autumnPalettes[1] });
+    leafClouds.push({ x: -1.62, y: forestFloorY(-1.62, 1.78) + 0.42, z: 1.78, r: 0.52, pal: autumnPalettes[0] });
+
+    // Populate lush static canopy foliage (and queue ~1,100 outer splats for gentle breeze rustle!)
+    for (const lc of leafClouds) {
+      const n = lc.hero ? 760 : 340;
+      addLeafCloud(lc.x, lc.y, lc.z, lc.r, lc.r * 0.44, lc.r * 0.92, n, lc.pal, 0.14);
+    }
+
+    // === MARK START OF DYNAMIC ANIMATED SPLATS ===
+    scene.markDynamicStart();
+
+    // Add the queued rustling canopy splats now in the dynamic range!
+    const rustleNodes = [];
+    for (let i = 0; i < canopySplats.length; i++) {
+      const cs = canopySplats[i];
+      const idx = scene.add(cs.bx, cs.by, cs.bz, cs.sx, cs.sy, cs.sz,
+        cs.q[0], cs.q[1], cs.q[2], cs.q[3], cs.col[0], cs.col[1], cs.col[2], 0.92, 0);
+      rustleNodes.push({ idx, bx: cs.bx, by: cs.by, bz: cs.bz, ph: cs.ph, amp: cs.amp });
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      for (let i = 0; i < rustleNodes.length; i++) {
+        const rn = rustleNodes[i];
+        const o = rn.idx * 4;
+        const w = Math.sin(time * 1.65 + rn.ph + rn.bx * 0.8);
+        posA[o] = rn.bx + w * rn.amp;
+        posA[o + 1] = rn.by + Math.cos(time * 1.25 + rn.ph) * rn.amp * 0.55;
+        posA[o + 2] = rn.bz + Math.sin(time * 1.35 + rn.ph * 1.3) * rn.amp * 0.7;
+      }
+    });
+
+    // --- 4. きつね — Sculpted Seated Woodland Fox (~2,450 dynamic splats with breathing/tail/ear anim!) ---
+    const foxX = -0.14;
+    const foxZ = 0.76;
+    const foxY = forestFloorY(foxX, foxZ) + 0.25; // perched cleanly atop the mossy clearing stone!
+    const foxYaw = 0.42; // facing nicely toward front-right/viewer & glancing up toward fireflies/moon
+    const fCos = Math.cos(foxYaw), fSin = Math.sin(foxYaw);
+    const foxParts = [];
+
+    const foxOrange = hexToRgb('#ee6824');
+    const foxBright = hexToRgb('#ff8a38');
+    const foxDark = hexToRgb('#a63712');
+    const foxWhite = hexToRgb('#fff5e6');
+    const foxBlack = hexToRgb('#1a1620');
+    const foxEarIn = hexToRgb('#ffc8a8');
+    const foxEye = hexToRgb('#ffd859');
+
+    function addFoxEllipsoid(cx, cy, cz, rx, ry, rz, n, colFn, group, sMul = 1.0) {
+      for (let i = 0; i < n; i++) {
+        const u = rng() * 2 - 1;
+        const th = rng() * Math.PI * 2;
+        const sr = Math.sqrt(1 - u * u);
+        const fill = Math.pow(rng(), 0.36);
+        const dx = sr * Math.cos(th), dy = u, dz = sr * Math.sin(th);
+        const lx = cx + dx * rx * fill;
+        const ly = cy + dy * ry * fill;
+        const lz = cz + dz * rz * fill;
+        const c = colFn(dx, dy, dz, lx, ly, lz);
+        const sh = shadeRGB(jitterCol(c, rng, 0.03), dx, dy, dz, lightDir, skyCol, bounceCol, 0.96, moonRim, 0.22);
+        const sp = 0.044 * sMul;
+        const idx = scene.add(0, 0, 0, sp, sp * 1.05, sp, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.97, 0);
+        foxParts.push({ idx, lx, ly, lz, group, tailT: 0 });
+      }
+    }
+
+    // Seated slender torso & haunches
+    addFoxEllipsoid(0, 0.36, -0.05, 0.24, 0.34, 0.26, 560, (dx, dy, dz) => {
+      // Crisp snowy-white chest bib down front!
+      if (dz > 0.38 && Math.abs(dx) < 0.68 && dy > -0.45) return foxWhite;
+      if (dy > 0.25) return foxBright;
+      return dz < -0.2 ? foxDark : foxOrange;
+    }, 1, 1.12);
+
+    // Lower haunches resting on rock
+    addFoxEllipsoid(0, 0.14, -0.14, 0.28, 0.17, 0.27, 320, (dx, dy, dz) => dy > 0.2 ? foxOrange : foxDark, 0, 1.08);
+
+    // Pair of slender front legs + iconic charcoal-black fox paws/stockings!
+    for (const side of [-1, 1]) {
+      for (let s = 0; s < 75; s++) {
+        const t = s / 74;
+        const lx = side * (0.115 + (rng() - 0.5) * 0.045);
+        const ly = lerp(0.03, 0.42, t);
+        const lz = 0.17 + (1 - t) * 0.04 + (rng() - 0.5) * 0.045;
+        const col = t < 0.42 ? foxBlack : (dz => t > 0.72 ? foxOrange : foxDark)();
+        const sh = shadeRGB(col, side * 0.4, 0.2, 0.8, lightDir, skyCol, bounceCol, 0.96, moonRim, 0.16);
+        const idx = scene.add(0, 0, 0, 0.044, 0.052, 0.044, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.97, 0);
+        foxParts.push({ idx, lx, ly, lz, group: 0, tailT: 0 });
+      }
+      // Cute dark paw pad out front
+      addFoxEllipsoid(side * 0.12, 0.04, 0.24, 0.055, 0.04, 0.075, 42, () => foxBlack, 0, 0.85);
+    }
+
+    // Neck + alert tilted fox head with crisp white cheeks & slender muzzle!
+    addFoxEllipsoid(0, 0.74, 0.08, 0.19, 0.17, 0.19, 390, (dx, dy, dz) => {
+      if (dy < -0.1 && dz > -0.1 && Math.abs(dx) > 0.25) return foxWhite; // white cheek ruff!
+      if (dy < -0.25 && dz > 0.2) return foxWhite;
+      return dy > 0.2 ? foxBright : foxOrange;
+    }, 2, 0.96);
+
+    // Slender pointed snout tapering forward + dark nose button
+    for (let i = 0; i < 165; i++) {
+      const t = rng();
+      const rad = lerp(0.105, 0.036, t);
+      const a = rng() * Math.PI * 2;
+      const fill = Math.pow(rng(), 0.4);
+      const lx = Math.cos(a) * rad * fill;
+      const ly = 0.72 - t * 0.03 + Math.sin(a) * rad * 0.78 * fill;
+      const lz = 0.21 + t * 0.21;
+      const col = (t > 0.84) ? foxBlack : (Math.sin(a) < -0.15 ? foxWhite : foxBright);
+      const sh = shadeRGB(col, Math.cos(a), Math.sin(a) + 0.3, 0.6, lightDir, skyCol, bounceCol, 0.98, moonRim, 0.22);
+      const idx = scene.add(0, 0, 0, 0.036, 0.034, 0.044, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.97, 0);
+      foxParts.push({ idx, lx, ly, lz, group: 2, tailT: 0 });
+    }
+
+    // Gleaming golden-amber fox eyes (readable even at 320x180!)
+    for (const side of [-1, 1]) {
+      // Dark eye liner surround
+      const idxBg = scene.add(0, 0, 0, 0.034, 0.032, 0.028, 0, 0, 0, 1, 0.07, 0.05, 0.08, 0.99, 0);
+      foxParts.push({ idx: idxBg, lx: side * 0.105, ly: 0.78, lz: 0.23, group: 2, tailT: 0 });
+      // Warm bright glint
+      const idxGl = scene.add(0, 0, 0, 0.022, 0.022, 0.020, 0, 0, 0, 1, foxEye[0], foxEye[1], foxEye[2], 0.99, 0.45);
+      foxParts.push({ idx: idxGl, lx: side * 0.108, ly: 0.788, lz: 0.248, group: 2, tailT: 0 });
+    }
+
+    // Tall iconic pointed triangular fox ears (russet back, pale peach interior, black-tipped points!)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 120; i++) {
+        const h = rng(); // 0 base to 1 sharp tip
+        const w = (1 - h) * 0.085;
+        const u = (rng() - 0.5) * 2;
+        const depth = (rng() - 0.5) * 0.045 * (1 - h * 0.6);
+        const lx = side * (0.125 + h * 0.065) + u * w;
+        const ly = 0.87 + h * 0.24;
+        const lz = 0.05 + depth - h * 0.02;
+        let col;
+        if (h > 0.64) col = foxBlack; // black ear tip!
+        else if (depth > 0.004 && Math.abs(u) < 0.65) col = foxEarIn;
+        else col = foxOrange;
+        const sh = shadeRGB(col, side * 0.4, 0.5, 0.5, lightDir, skyCol, bounceCol, 0.96, moonRim, 0.18);
+        const idx = scene.add(0, 0, 0, 0.032 * (1 - h * 0.35), 0.044, 0.028, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.97, 0);
+        foxParts.push({ idx, lx, ly, lz, group: side < 0 ? 3 : 4, tailT: h });
+      }
+    }
+
+    // Lush big curved fluffy fox tail sweeping gracefully around right side with snow-white tip! (~580 splats)
+    for (let i = 0; i < 580; i++) {
+      const t = rng(); // 0 root to 1 fluffy white tip
+      const curveAng = -0.35 + t * 2.25;
+      const curveR = 0.34 + Math.sin(t * Math.PI) * 0.16;
+      const cx = 0.12 + Math.sin(curveAng) * curveR;
+      const cz = -0.18 - Math.cos(curveAng) * curveR * 0.72 + t * 0.35;
+      const cy = 0.13 + Math.sin(t * Math.PI * 0.9) * 0.10;
+      const fluffR = 0.065 + Math.sin(t * Math.PI) * 0.115;
+
+      const u = rng() * 2 - 1, th = rng() * Math.PI * 2, sr = Math.sqrt(1 - u * u);
+      const fill = Math.pow(rng(), 0.45);
+      const lx = cx + sr * Math.cos(th) * fluffR * fill;
+      const ly = cy + u * fluffR * 0.92 * fill;
+      const lz = cz + sr * Math.sin(th) * fluffR * fill;
+
+      const isTip = t > 0.68 + (rng() - 0.5) * 0.08;
+      const col = isTip ? foxWhite : (u > 0.1 ? foxBright : foxOrange);
+      const sh = shadeRGB(jitterCol(col, rng, 0.03), sr * Math.cos(th), u + 0.35, sr * Math.sin(th), lightDir, skyCol, bounceCol, 0.98, moonRim, isTip ? 0.25 : 0.18);
+      const idx = scene.add(0, 0, 0, 0.056, 0.052, 0.056, 0, 0, 0, 1, sh[0], sh[1], sh[2], 0.96, isTip ? 0.04 : 0);
+      foxParts.push({ idx, lx, ly, lz, group: 5, tailT: t });
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      const breath = Math.sin(time * 2.0) * 0.014;
+      const headBob = Math.sin(time * 1.15) * 0.022;
+      const headTurn = Math.sin(time * 0.68) * 0.09;
+      const ch = Math.cos(headTurn), sh = Math.sin(headTurn);
+      const tailWag = Math.sin(time * 1.85) * 0.07;
+      // Occasional subtle alert ear twitch
+      const twitchCycle = (time * 0.42) % 1.0;
+      const earTwitch = (twitchCycle > 0.88) ? Math.sin((twitchCycle - 0.88) / 0.12 * Math.PI * 2) * 0.04 : 0;
+
+      for (let i = 0; i < foxParts.length; i++) {
+        const fp = foxParts[i];
+        let lx = fp.lx, ly = fp.ly, lz = fp.lz;
+
+        if (fp.group === 1) {
+          ly += breath;
+        } else if (fp.group === 2 || fp.group === 3 || fp.group === 4) {
+          // Gentle head look-around & breathing
+          const px = lx, pz = lz - 0.08;
+          lx = px * ch + pz * sh;
+          lz = -px * sh + pz * ch + 0.08;
+          ly += breath + headBob;
+          if (fp.group === 4) {
+            lx += earTwitch * fp.tailT;
+          }
+        } else if (fp.group === 5) {
+          // Gentle fluffy tail tip sway
+          const w = fp.tailT * fp.tailT;
+          lx += tailWag * w;
+          ly += Math.abs(tailWag) * 0.45 * w;
+        }
+
+        const o = fp.idx * 4;
+        posA[o] = foxX + lx * fCos + lz * fSin;
+        posA[o + 1] = foxY + ly;
+        posA[o + 2] = foxZ - lx * fSin + lz * fCos;
+      }
+    });
+
+    // --- 5. ほたる — Magical Pulsing Drifting Fireflies (~2,000 dynamic splats) ---
+    const fireflies = [];
+    const fireflyCore = hexToRgb('#fcff94');
+    const fireflyLime = hexToRgb('#baff47');
+    const fireflyAmber = hexToRgb('#ffcb3d');
+
+    const FIREFLY_COUNT = 52;
+    for (let f = 0; f < FIREFLY_COUNT; f++) {
+      const ang = rng() * Math.PI * 2;
+      const rad = 0.35 + Math.sqrt(rng()) * 3.1;
+      const bx = Math.cos(ang) * rad;
+      const bz = Math.sin(ang) * rad;
+      const minY = Math.max(0.25, forestFloorY(bx, bz) + 0.32);
+      const by = minY + rng() * 2.45;
+      const ff = {
+        bx, by, bz,
+        ax: 0.25 + rng() * 0.55,
+        ay: 0.14 + rng() * 0.32,
+        az: 0.25 + rng() * 0.55,
+        fx: 0.35 + rng() * 0.45,
+        fy: 0.48 + rng() * 0.52,
+        fz: 0.32 + rng() * 0.48,
+        ph: rng() * Math.PI * 2,
+        pulseFreq: 1.1 + rng() * 1.4,
+        pulsePh: rng() * Math.PI * 2,
+        coreIdx: -1,
+        innerIdx: -1,
+        outerIdx: -1,
+        trail: []
+      };
+
+      // Crisp luminous core
+      ff.coreIdx = scene.add(bx, by, bz, 0.048, 0.048, 0.048, 0, 0, 0, 1,
+        fireflyCore[0] * 1.35, fireflyCore[1] * 1.35, fireflyCore[2] * 1.2, 0.98, 0.55);
+      // Warm chartreuse inner aura
+      ff.innerIdx = scene.add(bx, by, bz, 0.14, 0.14, 0.14, 0, 0, 0, 1,
+        fireflyLime[0], fireflyLime[1], fireflyLime[2], 0.52, 0.95);
+      // Soft golden-amber outer glow
+      ff.outerIdx = scene.add(bx, by, bz, 0.34, 0.28, 0.34, 0, 0, 0, 1,
+        fireflyAmber[0], fireflyAmber[1], fireflyAmber[2], 0.22, 0.98);
+      // Delicate trailing sparkle dust (4 tiny motes following behind)
+      for (let tr = 0; tr < 4; tr++) {
+        const tidx = scene.add(bx, by, bz, 0.032 - tr * 0.005, 0.032 - tr * 0.005, 0.032 - tr * 0.005, 0, 0, 0, 1,
+          fireflyLime[0], fireflyLime[1], fireflyAmber[2], 0.36 - tr * 0.07, 0.92);
+        ff.trail.push({ idx: tidx, lag: (tr + 1) * 0.22, baseA: 0.34 - tr * 0.065 });
+      }
+      fireflies.push(ff);
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      for (let i = 0; i < fireflies.length; i++) {
+        const ff = fireflies[i];
+        const x = ff.bx + Math.sin(time * ff.fx + ff.ph) * ff.ax + Math.cos(time * ff.fx * 0.5 + ff.ph) * ff.ax * 0.35;
+        const y = ff.by + Math.sin(time * ff.fy + ff.ph * 1.3) * ff.ay;
+        const z = ff.bz + Math.cos(time * ff.fz + ff.ph * 0.8) * ff.az;
+
+        const rawPulse = 0.5 + 0.5 * Math.sin(time * ff.pulseFreq + ff.pulsePh);
+        const pulse = 0.18 + 0.82 * Math.pow(rawPulse, 2.0);
+
+        const oc = ff.coreIdx * 4;
+        posA[oc] = x; posA[oc + 1] = y; posA[oc + 2] = z; posA[oc + 3] = 0.28 + 0.70 * pulse;
+
+        const oi = ff.innerIdx * 4;
+        posA[oi] = x; posA[oi + 1] = y; posA[oi + 2] = z; posA[oi + 3] = 0.56 * pulse;
+
+        const oo = ff.outerIdx * 4;
+        posA[oo] = x; posA[oo + 1] = y; posA[oo + 2] = z; posA[oo + 3] = 0.24 * pulse;
+
+        for (let tr = 0; tr < ff.trail.length; tr++) {
+          const td = ff.trail[tr];
+          const tt = time - td.lag;
+          const ot = td.idx * 4;
+          posA[ot] = ff.bx + Math.sin(tt * ff.fx + ff.ph) * ff.ax + Math.cos(tt * ff.fx * 0.5 + ff.ph) * ff.ax * 0.35;
+          posA[ot + 1] = ff.by + Math.sin(tt * ff.fy + ff.ph * 1.3) * ff.ay;
+          posA[ot + 2] = ff.bz + Math.cos(tt * ff.fz + ff.ph * 0.8) * ff.az;
+          posA[ot + 3] = td.baseA * pulse;
+        }
+      }
+    });
+
+    // --- 6. Drifting Falling Autumn Leaves, Ground Mist & Moonlight Sparkles (top off to ~30,000!) ---
+    const fallingLeaves = [];
+    const mistMotes = [];
+    const remain = Math.max(400, TARGET_SPLATS - scene.count);
+    const fallingLeafCount = Math.min(240, Math.floor(remain * 0.22));
+    const mistCount = remain - fallingLeafCount;
+
+    for (let i = 0; i < fallingLeafCount; i++) {
+      const src = leafClouds[Math.floor(rng() * leafClouds.length)];
+      const col = fallenCols[Math.floor(rng() * fallenCols.length)];
+      const bx = src.x + (rng() - 0.5) * src.r * 1.8;
+      const bz = src.z + (rng() - 0.5) * src.r * 1.8;
+      const yTop = src.y;
+      const yBot = forestFloorY(bx, bz) + 0.06;
+      const idx = scene.add(bx, lerp(yBot, yTop, rng()), bz, 0.065, 0.018, 0.052, 0, 0, 0, 1,
+        col[0] * 1.05, col[1] * 1.02, col[2], 0.94, 0.05);
+      fallingLeaves.push({
+        idx, bx, bz, yTop, yBot,
+        speed: 0.24 + rng() * 0.24,
+        ph: rng() * 12,
+        spiral: 0.18 + rng() * 0.24,
+        spin: 1.5 + rng() * 2.2
+      });
+    }
+
+    // Soft silver-indigo woodland night mist, pond shimmer & high twinkling stars near the moon
+    for (let i = 0; i < mistCount; i++) {
+      const mode = rng();
+      let bx, by, bz, sx, sy, sz, col, alpha, em;
+      if (mode < 0.55) {
+        // Low woodland mist ribbon hugging pond & mossy ground
+        const ang = rng() * Math.PI * 2;
+        const rad = Math.sqrt(rng()) * 3.2;
+        bx = Math.cos(ang) * rad;
+        bz = Math.sin(ang) * rad;
+        by = forestFloorY(bx, bz) + 0.14 + rng() * 0.28;
+        sx = 0.26 + rng() * 0.22; sy = 0.055; sz = 0.22 + rng() * 0.18;
+        col = [0.28, 0.38, 0.66];
+        alpha = 0.08 + rng() * 0.07;
+        em = 0.88;
+      } else if (mode < 0.80) {
+        // Subtle moonlight dust motes drifting across the night trees
+        const ang = rng() * Math.PI * 2;
+        const rad = Math.sqrt(rng()) * 3.4;
+        bx = Math.cos(ang) * rad;
+        bz = Math.sin(ang) * rad;
+        by = 0.6 + rng() * 3.5;
+        sx = 0.024; sy = 0.024; sz = 0.024;
+        col = [0.78, 0.85, 1.0];
+        alpha = 0.34 + rng() * 0.25;
+        em = 0.92;
+      } else {
+        // Twinkling 3D stars floating gracefully in the upper night sky around the moon
+        const ang = rng() * Math.PI * 2;
+        const rad = 1.6 + rng() * 2.7;
+        bx = Math.cos(ang) * rad;
+        bz = Math.sin(ang) * rad;
+        by = 2.6 + rng() * 2.1;
+        sx = 0.028 + rng() * 0.018; sy = sx; sz = sx;
+        col = rng() < 0.5 ? [1.0, 0.96, 0.78] : [0.78, 0.88, 1.0];
+        alpha = 0.55 + rng() * 0.35;
+        em = 0.95;
+      }
+      const idx = scene.add(bx, by, bz, sx, sy, sz, 0, 0, 0, 1, col[0], col[1], col[2], alpha, em);
+      mistMotes.push({
+        idx, bx, by, bz, baseA: alpha,
+        ph: rng() * Math.PI * 2,
+        drift: mode < 0.55 ? 0.14 : (mode < 0.80 ? 0.09 : 0.015),
+        twinkle: mode >= 0.80
+      });
+    }
+
+    scene.animators.push((time, sc) => {
+      const posA = sc.posAlpha;
+      const rot = sc.rot;
+      for (let i = 0; i < fallingLeaves.length; i++) {
+        const lf = fallingLeaves[i];
+        const span = Math.max(0.5, lf.yTop - lf.yBot);
+        const prog = ((time * lf.speed + lf.ph) % span) / span;
+        const o = lf.idx * 4;
+        posA[o] = lf.bx + Math.sin(time * 1.3 + lf.ph) * lf.spiral + prog * 0.25;
+        posA[o + 1] = lf.yTop - prog * span;
+        posA[o + 2] = lf.bz + Math.cos(time * 1.1 + lf.ph * 1.4) * lf.spiral;
+        posA[o + 3] = 0.94 * smoothstep(0.0, 0.1, prog) * smoothstep(1.0, 0.86, prog);
+        quatFromAxisAngle(0.7, 0.5, 0.4, time * lf.spin + lf.ph, tmpQ);
+        rot[o] = tmpQ[0]; rot[o + 1] = tmpQ[1]; rot[o + 2] = tmpQ[2]; rot[o + 3] = tmpQ[3];
+      }
+      for (let i = 0; i < mistMotes.length; i++) {
+        const m = mistMotes[i];
+        const o = m.idx * 4;
+        posA[o] = m.bx + Math.sin(time * 0.45 + m.ph) * m.drift;
+        posA[o + 1] = m.by + Math.cos(time * 0.35 + m.ph * 1.2) * m.drift * 0.45;
+        posA[o + 2] = m.bz + Math.cos(time * 0.42 + m.ph) * m.drift;
+        if (m.twinkle) {
+          posA[o + 3] = m.baseA * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(time * 2.6 + m.ph * 3.0), 2.0));
+        }
+      }
+    });
+
+    scene.animate(0);
+    return scene;
+  }
+
+  // =========================================================================
+  // 8. Build Both Scenes & GPU Upload Helpers
+  // =========================================================================
+  const scenes = {
+    sea: buildSeaScene(),
+    forest: buildForestScene()
+  };
+
+  let activeSceneKey = 'sea';
+  let activeScene = scenes.sea;
+
+  function uploadEntireSceneToGPU(scene) {
+    gl.bindTexture(gl.TEXTURE_2D, texPosAlpha);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEX_W, TEX_H, gl.RGBA, gl.FLOAT, scene.posAlpha);
+
+    gl.bindTexture(gl.TEXTURE_2D, texRot);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEX_W, TEX_H, gl.RGBA, gl.FLOAT, scene.rot);
+
+    gl.bindTexture(gl.TEXTURE_2D, texScale);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEX_W, TEX_H, gl.RGBA, gl.FLOAT, scene.scale);
+
+    gl.bindTexture(gl.TEXTURE_2D, texColor);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TEX_W, TEX_H, gl.RGBA, gl.FLOAT, scene.color);
+  }
+
+  function uploadDynamicSliceToGPU(scene) {
+    const startRow = Math.floor(scene.staticCount / TEX_W);
+    const endRow = Math.min(TEX_H, Math.ceil(scene.count / TEX_W));
+    const numRows = endRow - startRow;
+    if (numRows <= 0) return;
+
+    const startOffset = startRow * TEX_W * 4;
+    const endOffset = endRow * TEX_W * 4;
+
+    gl.bindTexture(gl.TEXTURE_2D, texPosAlpha);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, startRow, TEX_W, numRows, gl.RGBA, gl.FLOAT,
+      scene.posAlpha.subarray(startOffset, endOffset));
+
+    gl.bindTexture(gl.TEXTURE_2D, texRot);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, startRow, TEX_W, numRows, gl.RGBA, gl.FLOAT,
+      scene.rot.subarray(startOffset, endOffset));
+  }
+
+  // =========================================================================
+  // 9. Fast 2-Pass 8-Bit Radix Sort for Back-to-Front Splat Blending
+  // =========================================================================
+  const visIndices = new Int32Array(MAX_SPLATS);
+  const visDepths = new Float32Array(MAX_SPLATS);
+  const sortKeys = new Uint16Array(MAX_SPLATS);
+  const tmpIndices = new Int32Array(MAX_SPLATS);
+  const tmpKeys = new Uint16Array(MAX_SPLATS);
+  const sortedIndices = new Int32Array(MAX_SPLATS);
+  const histLow = new Uint32Array(256);
+  const histHigh = new Uint32Array(256);
+
+  function sortSplatsBackToFront(scene, viewMat) {
+    const posA = scene.posAlpha;
+    const count = scene.count;
+    const m2 = viewMat[2], m6 = viewMat[6], m10 = viewMat[10], m14 = viewMat[14];
+
+    let nVis = 0;
+    let minZ = 1e9;
+    let maxZ = -1e9;
+
+    for (let i = 0; i < count; i++) {
+      const o = i * 4;
+      if (posA[o + 3] <= 0.005) continue;
+      const zv = m2 * posA[o] + m6 * posA[o + 1] + m10 * posA[o + 2] + m14;
+      if (zv >= -0.12) continue; // behind camera
+      visIndices[nVis] = i;
+      visDepths[nVis] = zv;
+      if (zv < minZ) minZ = zv;
+      if (zv > maxZ) maxZ = zv;
+      nVis++;
+    }
+
+    if (nVis <= 1) {
+      if (nVis === 1) sortedIndices[0] = visIndices[0];
+      return nVis;
+    }
+
+    const invRange = 65535.0 / Math.max(1e-4, maxZ - minZ);
+    histLow.fill(0);
+    histHigh.fill(0);
+
+    for (let i = 0; i < nVis; i++) {
+      const k = ((visDepths[i] - minZ) * invRange) | 0;
+      const key = k < 0 ? 0 : (k > 65535 ? 65535 : k);
+      sortKeys[i] = key;
+      histLow[key & 255]++;
+      histHigh[key >>> 8]++;
+    }
+
+    // Prefix sums
+    let sumL = 0, sumH = 0;
+    for (let b = 0; b < 256; b++) {
+      const cL = histLow[b];
+      histLow[b] = sumL;
+      sumL += cL;
+      const cH = histHigh[b];
+      histHigh[b] = sumH;
+      sumH += cH;
+    }
+
+    // Pass 1: low byte
+    for (let i = 0; i < nVis; i++) {
+      const key = sortKeys[i];
+      const dst = histLow[key & 255]++;
+      tmpIndices[dst] = visIndices[i];
+      tmpKeys[dst] = key;
+    }
+
+    // Pass 2: high byte (ascending z_view => farthest most-negative drawn first!)
+    for (let i = 0; i < nVis; i++) {
+      const key = tmpKeys[i];
+      const dst = histHigh[key >>> 8]++;
+      sortedIndices[dst] = tmpIndices[i];
+    }
+
+    return nVis;
+  }
+
+  // =========================================================================
+  // 10. Orbit / Pan / Zoom Camera (Mouse, Touch, WASD & Arrow Keys)
+  // =========================================================================
+  const camTarget = { tx: 0, ty: 1.05, tz: 0, yaw: 0.62, pitch: 0.34, dist: 10.6 };
+  const camCurr = { tx: 0, ty: 1.05, tz: 0, yaw: 0.62, pitch: 0.34, dist: 10.6 };
+  const viewMat = new Float32Array(16);
+  const projMat = new Float32Array(16);
+  const FOV_Y = 44 * Math.PI / 180;
+
+  function applyCameraPreset(preset, instant = false) {
+    camTarget.tx = preset.tx;
+    camTarget.ty = preset.ty;
+    camTarget.tz = preset.tz;
+    camTarget.yaw = preset.yaw;
+    camTarget.pitch = preset.pitch;
+    camTarget.dist = preset.dist;
+    if (instant) {
+      Object.assign(camCurr, camTarget);
+    }
+  }
+
+  function clampCameraTargets() {
+    camTarget.pitch = clamp(camTarget.pitch, -1.42, 1.42);
+    camTarget.dist = clamp(camTarget.dist, 2.4, 21.0);
+    camTarget.tx = clamp(camTarget.tx, -6.5, 6.5);
+    camTarget.ty = clamp(camTarget.ty, -3.2, 5.8);
+    camTarget.tz = clamp(camTarget.tz, -6.5, 6.5);
+  }
+
+  // Compute screen-aligned right, up, and horizontal forward vectors from current yaw/pitch
+  function getCameraBasis(yaw, pitch) {
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const sy = Math.sin(yaw), cy = Math.cos(yaw);
+    // Eye offset direction from target = (sy*cp, sp, cy*cp)
+    // Right = normalize(cross(up, eyeDir)) = (cy, 0, -sy)
+    const rx = cy, ry = 0, rz = -sy;
+    // Screen Up = cross(eyeDir, right) = (-sy*sp, cp, -cy*sp)
+    const ux = -sy * sp, uy = cp, uz = -cy * sp;
+    // Horizontal forward into scene = (-sy, 0, -cy)
+    const fx = -sy, fz = -cy;
+    return { rx, ry, rz, ux, uy, uz, fx, fz };
+  }
+
+  function panByScreenPixels(dxPx, dyPx) {
+    const scale = camTarget.dist * Math.tan(FOV_Y * 0.5) * 2.0 / Math.max(200, window.innerHeight);
+    const b = getCameraBasis(camCurr.yaw, camCurr.pitch);
+    camTarget.tx += (-dxPx * b.rx + dyPx * b.ux) * scale;
+    camTarget.ty += (-dxPx * b.ry + dyPx * b.uy) * scale;
+    camTarget.tz += (-dxPx * b.rz + dyPx * b.uz) * scale;
+    clampCameraTargets();
+  }
+
+  function rotateByPixels(dxPx, dyPx) {
+    const sens = 0.0068;
+    camTarget.yaw -= dxPx * sens;
+    camTarget.pitch += dyPx * sens;
+    clampCameraTargets();
+  }
+
+  function zoomByFactor(factor) {
+    camTarget.dist *= factor;
+    clampCameraTargets();
+  }
+
+  // --- Mouse & Pointer Input (PC + Mobile Touch cleanly unified) ---
+  const activePointers = new Map();
+  let pointerMode = 'none'; // 'rotate' | 'pan' | 'pinch'
+  let lastSingleX = 0, lastSingleY = 0;
+  let lastPinchDist = 0, lastMidX = 0, lastMidY = 0;
+
+  function syncPointerGestureState() {
+    const pts = Array.from(activePointers.values());
+    if (pts.length === 0) {
+      pointerMode = 'none';
+      canvas.classList.remove('dragging', 'panning');
+    } else if (pts.length === 1) {
+      const p = pts[0];
+      lastSingleX = p.x;
+      lastSingleY = p.y;
+      if (p.isPan) {
+        pointerMode = 'pan';
+        canvas.classList.remove('dragging');
+        canvas.classList.add('panning');
+      } else {
+        pointerMode = 'rotate';
+        canvas.classList.remove('panning');
+        canvas.classList.add('dragging');
+      }
+    } else {
+      const a = pts[0], b = pts[1];
+      lastMidX = (a.x + b.x) * 0.5;
+      lastMidY = (a.y + b.y) * 0.5;
+      lastPinchDist = Math.max(10, Math.hypot(b.x - a.x, b.y - a.y));
+      pointerMode = 'pinch';
+      canvas.classList.remove('dragging');
+      canvas.classList.add('panning');
+    }
+  }
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1 && e.button !== 2) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    const isPan = (e.pointerType === 'mouse') && (e.button === 2 || e.button === 1 || e.shiftKey);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, isPan });
+    syncPointerGestureState();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const entry = activePointers.get(e.pointerId);
+    if (!entry) return;
+    e.preventDefault();
+    entry.x = e.clientX;
+    entry.y = e.clientY;
+
+    if (activePointers.size === 1) {
+      const dx = entry.x - lastSingleX;
+      const dy = entry.y - lastSingleY;
+      lastSingleX = entry.x;
+      lastSingleY = entry.y;
+      if (pointerMode === 'pan') {
+        panByScreenPixels(dx, dy);
+      } else if (pointerMode === 'rotate') {
+        rotateByPixels(dx, dy);
+      }
+    } else if (activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const a = pts[0], b = pts[1];
+      const midX = (a.x + b.x) * 0.5;
+      const midY = (a.y + b.y) * 0.5;
+      const dist = Math.max(10, Math.hypot(b.x - a.x, b.y - a.y));
+
+      // Simultaneous 2-finger pan + pinch zoom!
+      panByScreenPixels(midX - lastMidX, midY - lastMidY);
+      const ratio = lastPinchDist / dist;
+      if (Number.isFinite(ratio) && ratio > 0.5 && ratio < 2.0) {
+        zoomByFactor(ratio);
+      }
+      lastMidX = midX;
+      lastMidY = midY;
+      lastPinchDist = dist;
+    }
+  });
+
+  function endPointer(e) {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    syncPointerGestureState();
+  }
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('lostpointercapture', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 18;
+    else if (e.deltaMode === 2) dy *= 240;
+    const factor = Math.exp(clamp(dy, -220, 220) * 0.0014);
+    zoomByFactor(factor);
+  }, { passive: false });
+
+  canvas.addEventListener('dblclick', () => {
+    applyCameraPreset(activeScene.config.defaultCam, false);
+  });
+
+  // --- Keyboard Input (WASD + Q/E Pan, Arrow Keys Rotate, +/- Zoom, R Reset, 1/2 Scene) ---
+  const keysDown = new Set();
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.altKey) return;
+    const code = e.code;
+    if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') {
+      e.preventDefault();
+    }
+    if (code === 'KeyR') {
+      applyCameraPreset(activeScene.config.defaultCam, false);
+      return;
+    }
+    if (code === 'Digit1') {
+      switchScene('sea');
+      return;
+    }
+    if (code === 'Digit2') {
+      switchScene('forest');
+      return;
+    }
+    keysDown.add(code);
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keysDown.delete(e.code);
+  });
+
+  window.addEventListener('blur', () => {
+    keysDown.clear();
+    activePointers.clear();
+    syncPointerGestureState();
+  });
+
+  function updateKeyboardCamera(dt) {
+    if (keysDown.size === 0) return;
+    const rotSpeed = 1.65 * dt;
+    const panSpeed = (0.38 * camCurr.dist) * dt;
+    const zoomRate = 1.45 * dt;
+
+    const shiftPan = keysDown.has('ShiftLeft') || keysDown.has('ShiftRight');
+
+    // Arrow keys: Rotate camera orbit (Shift + Arrows also pans for extra convenience)
+    const arLeft = keysDown.has('ArrowLeft') ? 1 : 0;
+    const arRight = keysDown.has('ArrowRight') ? 1 : 0;
+    const arUp = keysDown.has('ArrowUp') ? 1 : 0;
+    const arDown = keysDown.has('ArrowDown') ? 1 : 0;
+
+    const b = getCameraBasis(camCurr.yaw, camCurr.pitch);
+
+    if (!shiftPan) {
+      camTarget.yaw += (arLeft - arRight) * rotSpeed;
+      camTarget.pitch += (arUp - arDown) * rotSpeed;
+    } else {
+      const px = (arRight - arLeft) * panSpeed;
+      const py = (arUp - arDown) * panSpeed;
+      camTarget.tx += b.rx * px + b.ux * py;
+      camTarget.ty += b.ry * px + b.uy * py;
+      camTarget.tz += b.rz * px + b.uz * py;
+    }
+
+    // WASD + Q/E: Parallel translation (Pan across diorama)
+    const moveRight = (keysDown.has('KeyD') ? 1 : 0) - (keysDown.has('KeyA') ? 1 : 0);
+    const moveFwd = (keysDown.has('KeyW') ? 1 : 0) - (keysDown.has('KeyS') ? 1 : 0);
+    const moveUp = (keysDown.has('KeyE') ? 1 : 0) - (keysDown.has('KeyQ') ? 1 : 0);
+
+    if (moveRight !== 0 || moveFwd !== 0 || moveUp !== 0) {
+      camTarget.tx += (b.rx * moveRight + b.fx * moveFwd) * panSpeed;
+      camTarget.tz += (b.rz * moveRight + b.fz * moveFwd) * panSpeed;
+      camTarget.ty += moveUp * panSpeed;
+    }
+
+    // Zoom via +/= and - (or Z/X, PageUp/PageDown)
+    const zoomIn = keysDown.has('Equal') || keysDown.has('NumpadAdd') || keysDown.has('KeyZ') || keysDown.has('PageUp');
+    const zoomOut = keysDown.has('Minus') || keysDown.has('NumpadSubtract') || keysDown.has('KeyX') || keysDown.has('PageDown');
+    if (zoomIn) camTarget.dist *= Math.exp(-zoomRate);
+    if (zoomOut) camTarget.dist *= Math.exp(zoomRate);
+
+    clampCameraTargets();
+  }
+
+  // =========================================================================
+  // 11. UI Wiring & Scene Switching
+  // =========================================================================
+  function updateStatusLabel() {
+    if (!activeScene) return;
+    statusText.textContent = `${activeScene.count.toLocaleString()} splats · ${lowW}×${lowH}`;
+  }
+
+  function switchScene(key) {
+    if (!scenes[key]) return;
+    activeSceneKey = key;
+    activeScene = scenes[key];
+
+    btnSea.classList.toggle('active', key === 'sea');
+    btnSea.setAttribute('aria-selected', String(key === 'sea'));
+    btnForest.classList.toggle('active', key === 'forest');
+    btnForest.setAttribute('aria-selected', String(key === 'forest'));
+
+    const accent = activeScene.config.accentColor;
+    document.documentElement.style.setProperty('--accent', accent);
+    statusDot.style.background = accent;
+    statusDot.style.boxShadow = `0 0 8px ${accent}`;
+
+    activeScene.animate(elapsedTime);
+    uploadEntireSceneToGPU(activeScene);
+    applyCameraPreset(activeScene.config.defaultCam, false);
+    updateStatusLabel();
+  }
+
+  btnSea.addEventListener('click', () => switchScene('sea'));
+  btnForest.addEventListener('click', () => switchScene('forest'));
+
+  btnPixel.addEventListener('click', () => {
+    pixelPresetIdx = (pixelPresetIdx + 1) % PIXEL_PRESETS.length;
+    btnPixel.textContent = `ドット: ${PIXEL_PRESETS[pixelPresetIdx].label}`;
+    resizeBuffers();
+  });
+
+  btnReset.addEventListener('click', () => {
+    applyCameraPreset(activeScene.config.defaultCam, false);
+  });
+
+  let helpVisible = true;
+  btnHelp.addEventListener('click', () => {
+    helpVisible = !helpVisible;
+    helpPanel.classList.toggle('hidden', !helpVisible);
+    btnHelp.setAttribute('aria-expanded', String(helpVisible));
+  });
+
+  window.addEventListener('resize', resizeBuffers);
+
+  // =========================================================================
+  // 12. Render Loop (Low-Res 3DGS Pass -> Nearest-Neighbor Pixel Upscale Pass)
+  // =========================================================================
+  let elapsedTime = 0;
+  let lastFrameMs = performance.now();
+
+  // Initialize first scene & viewport
+  applyCameraPreset(activeScene.config.defaultCam, true);
+  uploadEntireSceneToGPU(activeScene);
+  resizeBuffers();
+
+  // Expose lightweight read-only inspection hooks on window for verification/debugging
+  window.__dioramaDebug = {
+    getState: () => ({
+      scene: activeSceneKey,
+      splatCount: activeScene.count,
+      staticCount: activeScene.staticCount,
+      lowRes: [lowW, lowH],
+      fullRes: [fullW, fullH],
+      camera: { ...camCurr },
+      cameraTarget: { ...camTarget },
+      seaCount: scenes.sea.count,
+      forestCount: scenes.forest.count
+    }),
+    switchScene,
+    setCameraInstant: (c) => {
+      Object.assign(camTarget, c);
+      clampCameraTargets();
+      Object.assign(camCurr, camTarget);
+    }
+  };
+
+  function renderFrame(nowMs) {
+    requestAnimationFrame(renderFrame);
+
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) * 0.001));
+    lastFrameMs = nowMs;
+    elapsedTime += dt;
+
+    // 1. Update keyboard navigation & smooth exponential camera damping
+    updateKeyboardCamera(dt);
+    const damp = 1.0 - Math.exp(-11.0 * dt);
+    camCurr.tx = lerp(camCurr.tx, camTarget.tx, damp);
+    camCurr.ty = lerp(camCurr.ty, camTarget.ty, damp);
+    camCurr.tz = lerp(camCurr.tz, camTarget.tz, damp);
+    camCurr.yaw = lerp(camCurr.yaw, camTarget.yaw, damp);
+    camCurr.pitch = lerp(camCurr.pitch, camTarget.pitch, damp);
+    camCurr.dist = lerp(camCurr.dist, camTarget.dist, damp);
+
+    // 2. Compute camera matrices
+    const cp = Math.cos(camCurr.pitch), sp = Math.sin(camCurr.pitch);
+    const sy = Math.sin(camCurr.yaw), cy = Math.cos(camCurr.yaw);
+    const eyeX = camCurr.tx + camCurr.dist * sy * cp;
+    const eyeY = camCurr.ty + camCurr.dist * sp;
+    const eyeZ = camCurr.tz + camCurr.dist * cy * cp;
+
+    mat4LookAt(eyeX, eyeY, eyeZ, camCurr.tx, camCurr.ty, camCurr.tz, 0, 1, 0, viewMat);
+    const aspect = lowW / Math.max(1, lowH);
+    mat4Perspective(FOV_Y, aspect, 0.1, 65.0, projMat);
+
+    // 3. Animate dynamic splats & upload only dynamic texture rows
+    activeScene.animate(elapsedTime);
+    uploadDynamicSliceToGPU(activeScene);
+
+    // 4. Depth-sort visible splats back-to-front & upload instanced index buffer
+    const drawCount = sortSplatsBackToFront(activeScene, viewMat);
+    gl.bindBuffer(gl.ARRAY_BUFFER, indexBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, sortedIndices.subarray(0, drawCount));
+
+    // === PASS 1: Render dark backdrop + 30k Gaussian Splats into small low-res FBO ===
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lowFbo);
+    gl.viewport(0, 0, lowW, lowH);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    // 1A: Floating dark void backdrop
+    gl.useProgram(progBackdrop);
+    gl.bindVertexArray(emptyVao);
+    const cfg = activeScene.config;
+    gl.uniform3f(uBg.center, cfg.bgCenter[0], cfg.bgCenter[1], cfg.bgCenter[2]);
+    gl.uniform3f(uBg.edge, cfg.bgEdge[0], cfg.bgEdge[1], cfg.bgEdge[2]);
+    gl.uniform2f(uBg.lowRes, lowW, lowH);
+    gl.uniform1f(uBg.time, elapsedTime);
+    gl.uniform1f(uBg.sceneMode, cfg.sceneMode);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 1B: 3D Gaussian Splats (premultiplied dual-blend back-to-front)
+    if (drawCount > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      gl.useProgram(progSplat);
+      gl.bindVertexArray(splatVao);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texPosAlpha);
+      gl.uniform1i(uSplat.texPosAlpha, 0);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, texRot);
+      gl.uniform1i(uSplat.texRot, 1);
+
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, texScale);
+      gl.uniform1i(uSplat.texScale, 2);
+
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, texColor);
+      gl.uniform1i(uSplat.texColor, 3);
+
+      const tanHalfY = Math.tan(FOV_Y * 0.5);
+      const tanHalfX = tanHalfY * aspect;
+      const fx = 0.5 * lowW * projMat[0];
+      const fy = 0.5 * lowH * projMat[5];
+
+      gl.uniformMatrix4fv(uSplat.view, false, viewMat);
+      gl.uniformMatrix4fv(uSplat.proj, false, projMat);
+      gl.uniform2f(uSplat.viewport, lowW, lowH);
+      gl.uniform2f(uSplat.focal, fx, fy);
+      gl.uniform2f(uSplat.tanHalfFov, tanHalfX, tanHalfY);
+      gl.uniform3f(uSplat.fogColor, cfg.fogColor[0], cfg.fogColor[1], cfg.fogColor[2]);
+      gl.uniform1f(uSplat.fogStart, cfg.fogStart);
+      gl.uniform1f(uSplat.fogEnd, cfg.fogEnd);
+
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, drawCount);
+    }
+
+    // === PASS 2: Upscale low-res FBO to full-resolution screen with crisp nearest pixel blocks ===
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, fullW, fullH);
+    gl.disable(gl.BLEND);
+
+    gl.useProgram(progUpscale);
+    gl.bindVertexArray(emptyVao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, lowTex);
+    gl.uniform1i(uUp.lowTex, 0);
+    gl.uniform2f(uUp.lowRes, lowW, lowH);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

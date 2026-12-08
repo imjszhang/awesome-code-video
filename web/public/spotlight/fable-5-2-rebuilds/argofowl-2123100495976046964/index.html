@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Night Shift — A Cat on a Desk</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #060914;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #scene {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: default;
+  }
+  .hud {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    opacity: 0.32;
+    transition: opacity 0.35s ease;
+  }
+  .hud:hover {
+    opacity: 0.92;
+  }
+  .hud-btn {
+    appearance: none;
+    border: 1px solid rgba(210, 226, 255, 0.22);
+    background: rgba(10, 15, 32, 0.65);
+    color: rgba(226, 236, 255, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+  .hud-btn:hover {
+    background: rgba(24, 34, 66, 0.85);
+    border-color: rgba(240, 212, 140, 0.45);
+  }
+  .hud-btn:active {
+    transform: scale(0.96);
+  }
+  .hud-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hud-hint {
+    color: rgba(210, 224, 255, 0.65);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    padding-left: 4px;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .hud-hint.faded {
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Animated night scene of a tuxedo cat on a desk knocking objects off the edge"></canvas>
+
+<div class="hud" aria-label="Scene controls">
+  <button class="hud-btn" id="btn-sound" type="button" title="Toggle procedural sound effects">
+    <svg id="icon-sound" viewBox="0 0 24 24">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="22" y1="9" x2="16" y2="15"></line>
+      <line x1="16" y1="9" x2="22" y2="15"></line>
+    </svg>
+    <span id="label-sound">Sound Off</span>
+  </button>
+  <button class="hud-btn" id="btn-lamp" type="button" title="Toggle desk lamp">
+    <svg viewBox="0 0 24 24">
+      <path d="M9 18h6"></path>
+      <path d="M10 22h4"></path>
+      <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+    </svg>
+    <span>Lamp</span>
+  </button>
+  <span class="hud-hint" id="hud-hint">Click desk to place an item · Click an item to target it</span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const btnSound = document.getElementById('btn-sound');
+  const btnLamp = document.getElementById('btn-lamp');
+  const iconSound = document.getElementById('icon-sound');
+  const labelSound = document.getElementById('label-sound');
+  const hudHint = document.getElementById('hud-hint');
+
+  setTimeout(() => {
+    hudHint.classList.add('faded');
+  }, 9000);
+
+  // =========================================================================
+  // Logical Stage Constants (1280 x 720 seamlessly extended to any viewport)
+  // =========================================================================
+  const STAGE_W = 1280;
+  const STAGE_H = 720;
+
+  const DESK_BACK_Y = 412;
+  const DESK_SURFACE_Y = 456;
+  const DESK_FRONT_Y = 480;
+  const DESK_SLAB_BOTTOM_Y = 502;
+  const DESK_RIGHT_X = 924;
+  const WALL_BOTTOM_Y = 592;
+  const FLOOR_Y = 656;
+  const GRAVITY = 980;
+
+  const LAMP_BASE_X = 754;
+  const LAMP_BASE_Y = 424;
+
+  // =========================================================================
+  // Math & Utility Helpers
+  // =========================================================================
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
+  const smoothstep = (t) => {
+    const c = clamp(t, 0, 1);
+    return c * c * (3 - 2 * c);
+  };
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function solveTwoBoneIK(sx, sy, tx, ty, l1, l2, bendDir) {
+    const dx = tx - sx;
+    const dy = ty - sy;
+    const rawDist = Math.hypot(dx, dy);
+    const minDist = Math.abs(l1 - l2) + 0.5;
+    const maxDist = l1 + l2 - 0.5;
+    const d = clamp(rawDist, minDist, maxDist);
+    const baseAngle = Math.atan2(dy, dx);
+    const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    const angleA = Math.acos(cosA);
+    const shoulderAngle = baseAngle + bendDir * angleA;
+    const ex = sx + Math.cos(shoulderAngle) * l1;
+    const ey = sy + Math.sin(shoulderAngle) * l1;
+    const px = sx + (dx / Math.max(0.001, rawDist)) * d;
+    const py = sy + (dy / Math.max(0.001, rawDist)) * d;
+    return { ex, ey, px, py };
+  }
+
+  // =========================================================================
+  // Procedural Film Grain Tile (generated once for lush painterly warmth)
+  // =========================================================================
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 128;
+  grainCanvas.height = 128;
+  const grainCtx = grainCanvas.getContext('2d');
+  {
+    const img = grainCtx.createImageData(128, 128);
+    const data = img.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const n = Math.floor(Math.random() * 255);
+      data[i] = n;
+      data[i + 1] = n;
+      data[i + 2] = n;
+      data[i + 3] = 255;
+    }
+    grainCtx.putImageData(img, 0, 0);
+  }
+  const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+  // =========================================================================
+  // Procedural Web Audio Foley Synthesizer (zero external assets, opt-in)
+  // =========================================================================
+  class FoleyAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = false;
+      this.noiseBuffer = null;
+      this.cricketTimer = 2.5;
+    }
+
+    toggle() {
+      if (!this.enabled) {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            this.ctx = new AC();
+            this._buildNoise();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.enabled = true;
+          this.playSwitch(true);
+        } catch (_) {
+          this.enabled = false;
+        }
+      } else {
+        this.enabled = false;
+      }
+      return this.enabled;
+    }
+
+    _buildNoise() {
+      const len = this.ctx.sampleRate * 1.5;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.08 * w) / 1.08;
+        d[i] = w * 0.55 + last * 1.8;
+      }
+      this.noiseBuffer = buf;
+    }
+
+    _ready() {
+      return this.enabled && this.ctx && this.ctx.state === 'running';
+    }
+
+    playSlide(intensity = 0.5) {
+      if (!this._ready() || !this.noiseBuffer) return;
+      try {
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(620 + intensity * 380, now);
+        filter.Q.value = 2.4;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.06 * intensity, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        src.connect(filter).connect(g).connect(this.ctx.destination);
+        src.start(now, Math.random() * 0.4, 0.18);
+      } catch (_) {}
+    }
+
+    playTap() {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (_) {}
+    }
+
+    playImpact(type, speed = 1) {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const vol = clamp(speed * 0.12, 0.02, 0.18);
+
+        if (type === 'pencil') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920 + Math.random() * 240, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+          g.gain.setValueAtTime(vol * 0.85, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'mug' || type === 'plant') {
+          const baseF = type === 'mug' ? 320 : 210;
+          [1, 2.32].forEach((mult, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = idx === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(baseF * mult, now);
+            osc.frequency.exponentialRampToValueAtTime(baseF * mult * 0.72, now + 0.14);
+            g.gain.setValueAtTime(vol * (idx === 0 ? 1.0 : 0.35), now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + (idx === 0 ? 0.16 : 0.09));
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          });
+          if (type === 'mug' && this.noiseBuffer) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+            const filt = this.ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.setValueAtTime(1400, now);
+            filt.Q.value = 1.6;
+            const ng = this.ctx.createGain();
+            ng.gain.setValueAtTime(vol * 0.5, now);
+            ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            src.connect(filt).connect(ng).connect(this.ctx.destination);
+            src.start(now, Math.random() * 0.4, 0.2);
+          }
+        } else if (type === 'glasses') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1750, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.07);
+          g.gain.setValueAtTime(vol * 0.65, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'clock') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(68, now + 0.12);
+          g.gain.setValueAtTime(vol * 1.1, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else {
+          // notes / soft thud
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.1);
+          g.gain.setValueAtTime(vol * 0.9, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+      } catch (_) {}
+    }
+
+    playAlarmRing(duration = 1.9) {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const strikes = Math.floor(duration * 20);
+        for (let i = 0; i < strikes; i++) {
+          const t = now + i * 0.048;
+          const fade = 1 - i / strikes;
+          [2420, 3680].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq + (i % 2 === 0 ? 45 : -35), t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime((idx === 0 ? 0.032 : 0.018) * fade, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.046);
+          });
+        }
+      } catch (_) {}
+    }
+
+    playLampClunk() {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(118, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } catch (_) {}
+    }
+
+    playSwitch(on) {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(on ? 1200 : 840, now);
+        g.gain.setValueAtTime(0.035, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.025);
+      } catch (_) {}
+    }
+
+    playPurrBurst() {
+      if (!this._ready()) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = 54;
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = 145;
+        lfo.frequency.value = 24;
+        lfoGain.gain.value = 0.025;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.035, now + 0.25);
+        g.gain.linearRampToValueAtTime(0.0001, now + 1.1);
+        lfo.connect(lfoGain).connect(g.gain);
+        osc.connect(filt).connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 1.15);
+        lfo.stop(now + 1.15);
+      } catch (_) {}
+    }
+
+    updateAmbient(dt) {
+      if (!this._ready()) return;
+      this.cricketTimer -= dt;
+      if (this.cricketTimer <= 0) {
+        this.cricketTimer = rand(3.5, 8.5);
+        try {
+          const now = this.ctx.currentTime;
+          const chirps = 2 + Math.floor(Math.random() * 2);
+          for (let i = 0; i < chirps; i++) {
+            const t = now + i * 0.095;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(4280 + Math.random() * 140, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.008, t + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.068);
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.072);
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
+  const audio = new FoleyAudio();
+
+  // =========================================================================
+  // Night Sky, Stars, Clouds, Skyline, Dust Motes & Wood Grain Data
+  // =========================================================================
+  const stars = Array.from({ length: 62 }, () => ({
+    x: rand(108, 518),
+    y: rand(38, 305),
+    r: rand(0.6, 1.85),
+    phase: rand(0, Math.PI * 2),
+    speed: rand(0.9, 2.8),
+    warm: Math.random() < 0.25,
+  }));
+
+  const clouds = [
+    { x: 185, y: 120, w: 170, h: 30, speed: 4.5, alpha: 0.18 },
+    { x: 390, y: 168, w: 205, h: 36, speed: 3.1, alpha: 0.14 },
+    { x: 95, y: 222, w: 145, h: 24, speed: 5.4, alpha: 0.13 },
+  ];
+
+  const shootingStar = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 0, timer: 8.5 };
+
+  const skylineBuildings = [
+    { x: 102, w: 46, h: 98, roof: 'flat', windows: [[12, 18], [26, 18], [12, 42]] },
+    { x: 146, w: 58, h: 122, roof: 'pitch', windows: [[14, 28], [34, 28], [14, 52], [34, 52]] },
+    { x: 202, w: 44, h: 78, roof: 'flat', windows: [[16, 20]] },
+    { x: 244, w: 68, h: 138, roof: 'flat', windows: [[14, 20], [32, 20], [48, 20], [14, 48], [48, 48], [32, 74]] },
+    { x: 310, w: 52, h: 92, roof: 'pitch', windows: [[18, 24], [30, 48]] },
+    { x: 360, w: 64, h: 118, roof: 'flat', windows: [[14, 22], [38, 22], [14, 54], [38, 54]] },
+    { x: 422, w: 48, h: 86, roof: 'flat', windows: [[18, 24]] },
+    { x: 468, w: 56, h: 108, roof: 'pitch', windows: [[16, 28], [32, 50]] },
+  ].map((b) => ({
+    ...b,
+    lit: b.windows.map(() => Math.random() < 0.58),
+  }));
+  let windowFlickerTimer = 6.0;
+
+  const dustMotes = Array.from({ length: 62 }, () => ({
+    x: rand(60, 1220),
+    y: rand(60, 620),
+    r: rand(0.9, 2.3),
+    vx: rand(-4.5, 5.5),
+    vy: rand(-3.5, 2.5),
+    phase: rand(0, Math.PI * 2),
+    amp: rand(6, 18),
+  }));
+
+  const woodGrains = Array.from({ length: 22 }, (_, i) => ({
+    y: DESK_BACK_Y + 4 + (i / 21) * (DESK_FRONT_Y - DESK_BACK_Y - 8),
+    wave: rand(1.5, 4.2),
+    freq: rand(0.004, 0.009),
+    phase: rand(0, Math.PI * 2),
+    alpha: rand(0.06, 0.16),
+  }));
+
+  // =========================================================================
+  // Particles, Puddles, Sound Rings, Fluttering Papers & Click Ripples
+  // =========================================================================
+  const particles = [];
+  const fallingPapers = [];
+  const floorPuddles = [];
+  const impactRings = [];
+  const purrWaves = [];
+
+  function spawnDustPuff(x, y, count = 8, tint = 'rgba(215, 222, 242,') {
+    for (let i = 0; i < count; i++) {
+      const a = rand(-Math.PI, 0);
+      const spd = rand(18, 78);
+      particles.push({
+        kind: 'dust',
+        x: x + rand(-10, 10),
+        y: y + rand(-4, 2),
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd * 0.65 - rand(8, 24),
+        r: rand(2.5, 6.5),
+        life: 0,
+        maxLife: rand(0.45, 0.9),
+        tint,
+      });
+    }
+  }
+
+  function spawnCoffeeSplash(x, y, baseVx) {
+    for (let i = 0; i < 11; i++) {
+      particles.push({
+        kind: 'coffee',
+        x: x + rand(-6, 6),
+        y: y + rand(-6, 4),
+        vx: baseVx * 0.7 + rand(15, 95),
+        vy: rand(-90, -15),
+        r: rand(2.0, 4.4),
+        life: 0,
+        maxLife: rand(0.8, 1.3),
+        landed: false,
+      });
+    }
+  }
+
+  function spawnSoilScatter(x, y, baseVx) {
+    for (let i = 0; i < 16; i++) {
+      particles.push({
+        kind: i < 2 ? 'leaf' : 'soil',
+        x: x + rand(-10, 10),
+        y: y + rand(-8, 4),
+        vx: baseVx * 0.65 + rand(-35, 85),
+        vy: rand(-110, 15),
+        r: i < 2 ? rand(4.5, 6.5) : rand(1.6, 3.6),
+        rot: rand(0, Math.PI * 2),
+        omega: rand(-7, 7),
+        life: 0,
+        maxLife: rand(4.0, 7.0),
+        landed: false,
+        floorOffset: rand(-10, 14),
+      });
+    }
+  }
+
+  function spawnLoosePapers(x, y, baseVx) {
+    const colors = ['#f7f3e6', '#fae078', '#f5f0e1', '#f9c79b', '#f2eedf'];
+    for (let i = 0; i < 5; i++) {
+      fallingPapers.push({
+        x: x + rand(-8, 10),
+        y: y + rand(-12, 4),
+        vx: baseVx * 0.4 + rand(20, 70),
+        vy: rand(-55, -5),
+        w: rand(22, 30),
+        h: rand(16, 22),
+        phase: rand(0, Math.PI * 2),
+        freq: rand(2.8, 4.4),
+        driftAmp: rand(36, 68),
+        color: colors[i % colors.length],
+        floorY: FLOOR_Y + rand(-8, 16),
+        settled: false,
+        angle: rand(-0.4, 0.4),
+        alpha: 1,
+      });
+    }
+  }
+
+  function spawnImpactRing(x, y, color = 'rgba(220, 232, 255,', maxR = 46) {
+    impactRings.push({ x, y, r: 5, maxR, life: 0, maxLife: 0.45, color });
+  }
+
+  function spawnPurrWave(x, y) {
+    purrWaves.push({ x, y, life: 0, maxLife: 1.15, offset: rand(-8, 8) });
+  }
+
+  // =========================================================================
+  // Desk Lamp Dynamics
+  // =========================================================================
+  const lamp = {
+    on: true,
+    intensity: 1,
+    angle: 0,
+    angleVel: 0,
+    flicker: 0,
+    shove(strength = 1) {
+      this.angleVel += 1.65 * strength;
+      this.flicker = 0.28;
+      audio.playLampClunk();
+    },
+    update(dt) {
+      const target = this.on ? 1 : 0;
+      this.intensity = damp(this.intensity, target, 9, dt);
+      // Damped harmonic spring for realistic heavy lamp wobble
+      const k = 34;
+      const d = 4.6;
+      const acc = -k * this.angle - d * this.angleVel;
+      this.angleVel += acc * dt;
+      this.angle += this.angleVel * dt;
+      if (this.flicker > 0) this.flicker = Math.max(0, this.flicker - dt);
+    },
+    getShadeTip() {
+      const baseAngle = this.angle;
+      const cos = Math.cos(baseAngle);
+      const sin = Math.sin(baseAngle);
+      const rx = 28;
+      const ry = -168;
+      return {
+        x: LAMP_BASE_X + rx * cos - ry * sin,
+        y: LAMP_BASE_Y + rx * sin + ry * cos,
+      };
+    },
+  };
+
+  // =========================================================================
+  // Knockable Desk Objects (Center-of-Mass Rigid Body + Cliff Teeter Physics)
+  // =========================================================================
+  const ITEM_SPECS = {
+    pencil: {
+      w: 76, h: 11, mass: 0.55, friction: 2.1, restitution: 0.36,
+      dramatic: false, restSide: 0,
+    },
+    mug: {
+      w: 44, h: 48, mass: 1.45, friction: 5.2, restitution: 0.22,
+      dramatic: true, restSide: Math.PI * 0.5,
+    },
+    plant: {
+      w: 46, h: 58, mass: 1.35, friction: 5.6, restitution: 0.18,
+      dramatic: true, restSide: Math.PI * 0.44,
+    },
+    clock: {
+      w: 50, h: 56, mass: 1.4, friction: 4.9, restitution: 0.3,
+      dramatic: true, restSide: Math.PI * 0.32,
+    },
+    glasses: {
+      w: 62, h: 24, mass: 0.72, friction: 3.4, restitution: 0.26,
+      dramatic: false, restSide: 0.12,
+    },
+    notes: {
+      w: 54, h: 26, mass: 1.0, friction: 4.5, restitution: 0.16,
+      dramatic: true, restSide: 0.06,
+    },
+  };
+
+  let nextItemId = 1;
+
+  class DeskItem {
+    constructor(type, x, dropHeight = 0) {
+      const spec = ITEM_SPECS[type] || ITEM_SPECS.mug;
+      this.id = nextItemId++;
+      this.type = type;
+      this.w = spec.w;
+      this.h = spec.h;
+      this.halfW = spec.w * 0.5;
+      this.halfH = spec.h * 0.5;
+      this.mass = spec.mass;
+      this.friction = spec.friction;
+      this.restitution = spec.restitution;
+      this.dramatic = spec.dramatic;
+      this.restSide = spec.restSide;
+
+      this.cx = x;
+      this.cy = DESK_SURFACE_Y - this.halfH - dropHeight;
+      this.vx = 0;
+      this.vy = 0;
+      this.angle = 0;
+      this.omega = 0;
+      this.rollPhase = rand(0, Math.PI * 2);
+
+      this.state = dropHeight > 0 ? 'dropping_in' : 'on_desk';
+      this.floorY = FLOOR_Y + rand(-10, 14);
+      this.pushCount = 0;
+      this.staredAt = false;
+      this.spilled = false;
+      this.ringTimer = 0;
+      this.hasRung = false;
+      this.alpha = 1;
+      this.removing = false;
+      this.highlightTimer = 0;
+      this.teeterPhase = 0;
+    }
+
+    get leftEdge() { return this.cx - this.halfW; }
+    get rightEdge() { return this.cx + this.halfW; }
+
+    isNearCliff() {
+      return this.cx >= DESK_RIGHT_X - this.halfW * 0.95 - 14;
+    }
+
+    applyShove(impulseVx, tipBoost = 0) {
+      this.pushCount++;
+      this.vx = impulseVx / Math.pow(this.mass, 0.55);
+      if (tipBoost > 0) {
+        this.omega += tipBoost;
+      }
+      audio.playSlide(clamp(Math.abs(impulseVx) / 180, 0.25, 1));
+    }
+
+    update(dt, time) {
+      if (this.highlightTimer > 0) this.highlightTimer = Math.max(0, this.highlightTimer - dt);
+      if (this.ringTimer > 0) this.ringTimer = Math.max(0, this.ringTimer - dt);
+
+      if (this.removing) {
+        this.alpha = Math.max(0, this.alpha - dt * 1.4);
+        return;
+      }
+
+      if (this.state === 'dropping_in') {
+        this.vy += GRAVITY * dt;
+        this.cy += this.vy * dt;
+        const restY = DESK_SURFACE_Y - this.halfH;
+        if (this.cy >= restY) {
+          this.cy = restY;
+          if (Math.abs(this.vy) > 90) {
+            this.vy = -this.vy * 0.22;
+            audio.playTap();
+          } else {
+            this.vy = 0;
+            this.state = 'on_desk';
+          }
+        }
+        return;
+      }
+
+      if (this.state === 'on_desk') {
+        this.cx += this.vx * dt;
+        if (this.type === 'pencil') {
+          this.rollPhase += this.vx * dt * 0.16;
+        }
+        // Dry friction deceleration
+        const decel = this.friction * 78 * dt;
+        if (Math.abs(this.vx) <= decel) {
+          this.vx = 0;
+        } else {
+          this.vx -= Math.sign(this.vx) * decel;
+        }
+
+        // Check cliff precipice & realistic center-of-mass teeter
+        const overhang = this.cx - DESK_RIGHT_X;
+        const startTeeter = -this.halfW * 0.42;
+
+        if (overhang > startTeeter) {
+          if (overhang < 3.5) {
+            // Perched right on the edge: teeter dramatically!
+            const ratio = clamp((overhang - startTeeter) / (3.5 - startTeeter), 0, 1);
+            const targetAngle = ratio * ratio * 0.22;
+            const spring = (targetAngle - this.angle) * 48 - this.omega * 5.2;
+            this.omega += spring * dt;
+            this.angle += this.omega * dt;
+            // Subtle precarious wobble while poised right on the edge
+            if (Math.abs(this.vx) < 8 && ratio > 0.55) {
+              this.teeterPhase += dt * 7.5;
+              this.angle += Math.sin(this.teeterPhase) * 0.008 * ratio;
+            }
+          } else {
+            // Center of mass cleared the wooden edge -> tip over!
+            this.state = 'falling';
+            this.vx = Math.max(this.vx, rand(52, 86));
+            this.vy = 18;
+            this.omega = Math.max(this.omega, rand(2.6, 4.8) / Math.sqrt(this.mass));
+          }
+        } else {
+          this.angle = damp(this.angle, 0, 14, dt);
+          this.omega = damp(this.omega, 0, 14, dt);
+        }
+
+        this.cy = DESK_SURFACE_Y - this.halfH + Math.max(0, Math.sin(this.angle) * this.halfW * 0.32);
+        return;
+      }
+
+      if (this.state === 'falling') {
+        this.vy += GRAVITY * dt;
+        this.cx += this.vx * dt;
+        this.cy += this.vy * dt;
+        this.angle += this.omega * dt;
+
+        // Keep clear of the desk front-right vertical side while dropping
+        const minClearX = DESK_RIGHT_X + this.halfW * 0.45 + 6;
+        if (this.cy < DESK_SLAB_BOTTOM_Y + 25 && this.cx < minClearX) {
+          this.cx = minClearX;
+          this.vx = Math.max(this.vx, 45);
+        }
+
+        // Keep gently inside the visible right floor wall
+        if (this.cx > STAGE_W - 42) {
+          this.cx = STAGE_W - 42;
+          this.vx = -Math.abs(this.vx) * 0.45;
+          this.omega *= -0.6;
+        }
+
+        // Trigger special mid-air visual gags once tilted past 22 deg
+        if (!this.spilled && Math.abs(this.angle) > 0.38) {
+          this.spilled = true;
+          if (this.type === 'mug') {
+            spawnCoffeeSplash(this.cx + 12, this.cy - 10, this.vx);
+          } else if (this.type === 'plant') {
+            spawnSoilScatter(this.cx + 6, this.cy - 12, this.vx);
+          } else if (this.type === 'notes') {
+            spawnLoosePapers(this.cx, this.cy - 8, this.vx);
+          }
+        }
+
+        // Exact oriented bounding box lowest Y for flush floor contact
+        const rBottom =
+          Math.abs(Math.cos(this.angle)) * this.halfH +
+          Math.abs(Math.sin(this.angle)) * this.halfW;
+
+        if (this.cy + rBottom >= this.floorY) {
+          this.cy = this.floorY - rBottom;
+          const impactSpeed = Math.abs(this.vy);
+
+          if (impactSpeed > 65) {
+            audio.playImpact(this.type, clamp(impactSpeed / 540, 0.25, 1.3));
+            spawnDustPuff(this.cx, this.floorY, impactSpeed > 260 ? 9 : 4);
+            spawnImpactRing(this.cx, this.floorY, 'rgba(218, 228, 255,', impactSpeed > 260 ? 52 : 28);
+
+            if (this.type === 'mug' && impactSpeed > 220) {
+              floorPuddles.push({
+                x: this.cx + rand(6, 22),
+                y: this.floorY + 3,
+                rx: 4,
+                ry: 1.8,
+                targetRx: rand(26, 38),
+                targetRy: rand(6.5, 9),
+                alpha: 0.72,
+              });
+            }
+
+            if (this.type === 'clock' && !this.hasRung) {
+              this.hasRung = true;
+              this.ringTimer = 2.4;
+              audio.playAlarmRing(2.1);
+              cat.onAlarmRing(this);
+            }
+          }
+
+          this.vy = -this.vy * this.restitution;
+          this.vx *= 0.62;
+          this.omega *= 0.45;
+
+          // Gently settle toward a realistic resting angle
+          const nearestRest =
+            this.restSide === 0
+              ? Math.round(this.angle / Math.PI) * Math.PI
+              : Math.sign(this.angle || 1) * this.restSide;
+          this.angle = lerp(this.angle, nearestRest, 0.34);
+
+          if (Math.abs(this.vy) < 34 && Math.abs(this.vx) < 16) {
+            this.vy = 0;
+            this.vx = 0;
+            this.omega = 0;
+            this.angle = nearestRest;
+            const settledR =
+              Math.abs(Math.cos(this.angle)) * this.halfH +
+              Math.abs(Math.sin(this.angle)) * this.halfW;
+            this.cy = this.floorY - settledR;
+            this.state = 'settled_floor';
+          }
+        }
+      } else if (this.state === 'settled_floor' && this.ringTimer > 0) {
+        // Periodic sound-wave rings while vintage alarm clock jingles!
+        if (Math.floor((time + dt) * 6.5) !== Math.floor(time * 6.5)) {
+          spawnImpactRing(this.cx, this.cy - 10, 'rgba(255, 222, 130,', 58);
+        }
+      }
+    }
+
+    containsPoint(px, py) {
+      return (
+        Math.abs(px - this.cx) <= this.halfW + 14 &&
+        Math.abs(py - this.cy) <= this.halfH + 14
+      );
+    }
+
+    drawShadow(c, lampLit) {
+      if (this.alpha <= 0.01) return;
+      c.save();
+      c.globalAlpha = this.alpha;
+      if (this.state === 'on_desk' || this.state === 'dropping_in') {
+        const lift = Math.max(0, DESK_SURFACE_Y - this.halfH - this.cy);
+        const s = clamp(1 - lift / 120, 0.35, 1);
+        // Contact shadow shifted subtly away from lamp on the right-center
+        const lightDx = (this.cx - LAMP_BASE_X) * 0.08 * lampLit;
+        c.fillStyle = 'rgba(7, 8, 18, 0.46)';
+        c.beginPath();
+        c.ellipse(
+          clamp(this.cx + lightDx, 0, DESK_RIGHT_X - 4),
+          DESK_SURFACE_Y + 2,
+          this.halfW * 0.96 * s,
+          5.5 * s,
+          0,
+          0,
+          Math.PI * 2
+        );
+        c.fill();
+      } else {
+        const hAboveFloor = Math.max(0, this.floorY - (this.cy + this.halfH));
+        const s = clamp(1 - hAboveFloor / 260, 0.25, 1);
+        c.fillStyle = `rgba(4, 6, 15, ${0.46 * s})`;
+        c.beginPath();
+        c.ellipse(
+          this.cx + 3,
+          this.floorY + 2,
+          Math.max(this.halfW, this.halfH) * 0.9 * s,
+          6.5 * s,
+          0,
+          0,
+          Math.PI * 2
+        );
+        c.fill();
+      }
+      c.restore();
+    }
+
+    draw(c, time, lampLit) {
+      if (this.alpha <= 0.01) return;
+      c.save();
+      c.globalAlpha = this.alpha;
+
+      let jx = 0;
+      let jy = 0;
+      let jrot = 0;
+      if (this.type === 'clock' && this.ringTimer > 0) {
+        const amp = Math.min(1, this.ringTimer * 1.4);
+        jx = Math.sin(time * 92) * 3.2 * amp;
+        jy = -Math.abs(Math.sin(time * 46)) * 5.2 * amp;
+        jrot = Math.sin(time * 88) * 0.11 * amp;
+      }
+
+      c.translate(this.cx + jx, this.cy + jy);
+      c.rotate(this.angle + jrot);
+
+      if (this.highlightTimer > 0) {
+        c.save();
+        c.strokeStyle = `rgba(255, 224, 130, ${this.highlightTimer * 1.8})`;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(0, 0, Math.max(this.halfW, this.halfH) + 10, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+
+      switch (this.type) {
+        case 'pencil':
+          this._drawPencil(c, lampLit);
+          break;
+        case 'mug':
+          this._drawMug(c, lampLit);
+          break;
+        case 'plant':
+          this._drawPlant(c, lampLit);
+          break;
+        case 'clock':
+          this._drawClock(c, time, lampLit);
+          break;
+        case 'glasses':
+          this._drawGlasses(c, lampLit);
+          break;
+        case 'notes':
+          this._drawNotes(c, lampLit);
+          break;
+      }
+      c.restore();
+    }
+
+    _drawPencil(c, lampLit) {
+      const w = this.w;
+      const h = this.h;
+      const x0 = -w * 0.5;
+      const y0 = -h * 0.5;
+      // Pink eraser
+      roundRectPath(c, x0, y0 + 0.5, 11, h - 1, 3);
+      c.fillStyle = '#e5888e';
+      c.fill();
+      // Brass ferrule
+      c.fillStyle = '#c8c4b8';
+      c.fillRect(x0 + 9, y0 + 0.3, 8, h - 0.6);
+      c.fillStyle = 'rgba(40, 44, 58, 0.32)';
+      c.fillRect(x0 + 11.5, y0 + 0.3, 1.3, h - 0.6);
+      c.fillRect(x0 + 14.5, y0 + 0.3, 1.3, h - 0.6);
+
+      // Yellow hexagonal barrel with subtle rolling sheen
+      const barrelGrad = c.createLinearGradient(0, y0, 0, y0 + h);
+      const sheen = 0.5 + 0.5 * Math.sin(this.rollPhase);
+      barrelGrad.addColorStop(0, lampLit > 0.3 ? '#ffd966' : '#d6c278');
+      barrelGrad.addColorStop(0.35 + sheen * 0.15, '#e8b334');
+      barrelGrad.addColorStop(1, '#9c6c19');
+      c.fillStyle = barrelGrad;
+      c.fillRect(x0 + 17, y0, 44, h);
+      // Facet line
+      c.fillStyle = 'rgba(255, 248, 210, 0.32)';
+      c.fillRect(x0 + 17, y0 + 2 + sheen * 2.5, 44, 1.8);
+
+      // Sharpened cedar tip
+      c.beginPath();
+      c.moveTo(x0 + 61, y0);
+      c.lineTo(x0 + w, 0);
+      c.lineTo(x0 + 61, y0 + h);
+      c.closePath();
+      c.fillStyle = '#dfbd90';
+      c.fill();
+
+      // Graphite tip
+      c.beginPath();
+      c.moveTo(x0 + w - 5.5, -2);
+      c.lineTo(x0 + w, 0);
+      c.lineTo(x0 + w - 5.5, 2);
+      c.closePath();
+      c.fillStyle = '#252734';
+      c.fill();
+    }
+
+    _drawMug(c, lampLit) {
+      const w = 36;
+      const h = this.h;
+      const x0 = -w * 0.5 - 3;
+      const y0 = -h * 0.5;
+
+      // Curved ceramic handle on right
+      c.strokeStyle = '#d8d0be';
+      c.lineWidth = 5.2;
+      c.beginPath();
+      c.arc(x0 + w - 1, y0 + h * 0.52, 10.5, -Math.PI * 0.48, Math.PI * 0.48);
+      c.stroke();
+      c.strokeStyle = 'rgba(30, 32, 48, 0.25)';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(x0 + w - 1, y0 + h * 0.52, 8.2, -Math.PI * 0.42, Math.PI * 0.42);
+      c.stroke();
+
+      // Main cylindrical body
+      const bodyGrad = c.createLinearGradient(x0, 0, x0 + w, 0);
+      bodyGrad.addColorStop(0, '#c6cfe0');
+      bodyGrad.addColorStop(0.28, '#f0e9d9');
+      bodyGrad.addColorStop(0.75, lampLit > 0.3 ? '#f8edd2' : '#d5d6df');
+      bodyGrad.addColorStop(1, '#a99e8d');
+      roundRectPath(c, x0, y0 + 3, w, h - 3, 6);
+      c.fillStyle = bodyGrad;
+      c.fill();
+
+      // Rim ellipse + coffee interior
+      c.beginPath();
+      c.ellipse(x0 + w * 0.5, y0 + 4.5, w * 0.49, 4.8, 0, 0, Math.PI * 2);
+      c.fillStyle = '#f5f0e2';
+      c.fill();
+      c.beginPath();
+      c.ellipse(x0 + w * 0.5, y0 + 5.2, w * 0.4, 3.2, 0, 0, Math.PI * 2);
+      c.fillStyle = this.spilled ? '#7b6c5c' : '#3a2216';
+      c.fill();
+
+      // Hand-painted midnight crescent moon decal on mug face
+      c.save();
+      c.translate(x0 + w * 0.5, y0 + h * 0.57);
+      c.fillStyle = '#263864';
+      c.beginPath();
+      c.arc(0, 0, 7.2, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#efe7d5';
+      c.beginPath();
+      c.arc(3.1, -1.6, 6.2, 0, Math.PI * 2);
+      c.fill();
+      // Tiny star beside crescent
+      c.fillStyle = '#263864';
+      c.beginPath();
+      c.arc(4.8, -1.8, 1.3, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // Glossy ceramic rim specular
+      c.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      roundRectPath(c, x0 + 5, y0 + 11, 3.2, h - 19, 1.6);
+      c.fill();
+    }
+
+    _drawPlant(c, lampLit) {
+      const potH = 32;
+      const potTopY = this.halfH - potH;
+
+      // Succulent rosette leaves behind & above pot
+      c.save();
+      c.translate(0, potTopY + 3);
+      const leaves = [
+        { ang: -0.95, len: 21, w: 9, col: '#4a7c58' },
+        { ang: 0.95, len: 21, w: 9, col: '#487856' },
+        { ang: -0.52, len: 25, w: 10.5, col: '#5f9a6b' },
+        { ang: 0.52, len: 25, w: 10.5, col: '#639e6e' },
+        { ang: -0.18, len: 26, w: 10, col: '#77b67f' },
+        { ang: 0.18, len: 26, w: 10, col: '#7cb982' },
+        { ang: 0, len: 21, w: 9, col: '#95ce97' },
+      ];
+      leaves.forEach((lf) => {
+        c.save();
+        c.rotate(lf.ang);
+        c.beginPath();
+        c.moveTo(0, 2);
+        c.quadraticCurveTo(-lf.w * 0.75, -lf.len * 0.55, 0, -lf.len);
+        c.quadraticCurveTo(lf.w * 0.75, -lf.len * 0.55, 0, 2);
+        c.closePath();
+        c.fillStyle = lf.col;
+        c.fill();
+        // Cute rosy succulent tip
+        c.fillStyle = 'rgba(220, 120, 128, 0.55)';
+        c.beginPath();
+        c.arc(0, -lf.len + 2.5, 2.2, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      });
+      c.restore();
+
+      // Dark soil rim
+      c.beginPath();
+      c.ellipse(0, potTopY + 2, 18, 4.5, 0, 0, Math.PI * 2);
+      c.fillStyle = '#33221a';
+      c.fill();
+
+      // Tapered terracotta pot body
+      const potGrad = c.createLinearGradient(-20, 0, 20, 0);
+      potGrad.addColorStop(0, '#964c33');
+      potGrad.addColorStop(0.35, '#cf704a');
+      potGrad.addColorStop(0.75, lampLit > 0.3 ? '#df8359' : '#b26142');
+      potGrad.addColorStop(1, '#7c3a25');
+
+      c.beginPath();
+      c.moveTo(-18, potTopY + 7);
+      c.lineTo(18, potTopY + 7);
+      c.lineTo(13.5, this.halfH);
+      c.lineTo(-13.5, this.halfH);
+      c.closePath();
+      c.fillStyle = potGrad;
+      c.fill();
+
+      // Pot top collar lip
+      roundRectPath(c, -21, potTopY + 1, 42, 8.5, 3);
+      c.fillStyle = potGrad;
+      c.fill();
+      c.fillStyle = 'rgba(255, 226, 196, 0.25)';
+      c.fillRect(-17, potTopY + 2.2, 26, 2);
+    }
+
+    _drawClock(c, time, lampLit) {
+      const cyOff = 4;
+      const r = 20;
+
+      // Tiny brass feet
+      c.strokeStyle = '#d4ab55';
+      c.lineWidth = 4;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-11, cyOff + r - 3);
+      c.lineTo(-15, this.halfH - 1);
+      c.moveTo(11, cyOff + r - 3);
+      c.lineTo(15, this.halfH - 1);
+      c.stroke();
+
+      // Twin brass bells on top
+      const bellAngles = [-0.62, 0.62];
+      bellAngles.forEach((ba) => {
+        c.save();
+        c.translate(Math.sin(ba) * 19, cyOff - Math.cos(ba) * 19);
+        c.rotate(ba);
+        c.beginPath();
+        c.arc(0, 0, 8.5, Math.PI, 0);
+        c.closePath();
+        const bg = c.createLinearGradient(-8, -8, 8, 2);
+        bg.addColorStop(0, '#f3d786');
+        bg.addColorStop(0.6, '#c9993f');
+        bg.addColorStop(1, '#7c581c');
+        c.fillStyle = bg;
+        c.fill();
+        c.restore();
+      });
+
+      // Center bell hammer (blurs wildly when ringing!)
+      const hammerSwing = this.ringTimer > 0 ? Math.sin(time * 105) * 0.42 : 0;
+      c.save();
+      c.translate(0, cyOff - 16);
+      c.rotate(hammerSwing);
+      c.strokeStyle = '#d8b058';
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(0, -10);
+      c.stroke();
+      c.fillStyle = '#f2d37e';
+      c.beginPath();
+      c.arc(0, -10.5, 2.8, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // Mint enamel casing
+      const caseGrad = c.createRadialGradient(-6, cyOff - 6, 3, 0, cyOff, r + 2);
+      caseGrad.addColorStop(0, lampLit > 0.3 ? '#a6e3cf' : '#85c4b4');
+      caseGrad.addColorStop(0.7, '#5ea892');
+      caseGrad.addColorStop(1, '#316457');
+      c.beginPath();
+      c.arc(0, cyOff, r, 0, Math.PI * 2);
+      c.fillStyle = caseGrad;
+      c.fill();
+
+      // Cream dial face
+      c.beginPath();
+      c.arc(0, cyOff, r - 4.2, 0, Math.PI * 2);
+      c.fillStyle = '#f4efe0';
+      c.fill();
+
+      // Subtle hour ticks
+      c.strokeStyle = '#2d3748';
+      c.lineWidth = 1.2;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const inner = i % 3 === 0 ? 11.2 : 12.8;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * inner, cyOff + Math.sin(a) * inner);
+        c.lineTo(Math.cos(a) * 14.3, cyOff + Math.sin(a) * 14.3);
+        c.stroke();
+      }
+
+      // Hands (2:17 AM)
+      c.strokeStyle = '#1f2535';
+      c.lineCap = 'round';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(0, cyOff);
+      c.lineTo(7.2, cyOff - 3.6);
+      c.stroke();
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(0, cyOff);
+      c.lineTo(10.5, cyOff + 3.2);
+      c.stroke();
+      c.fillStyle = '#d44c44';
+      c.beginPath();
+      c.arc(0, cyOff, 1.8, 0, Math.PI * 2);
+      c.fill();
+
+      // Vibration motion arcs when ringing
+      if (this.ringTimer > 0) {
+        c.strokeStyle = `rgba(255, 224, 130, ${clamp(this.ringTimer, 0, 0.9)})`;
+        c.lineWidth = 1.8;
+        [-1, 1].forEach((side) => {
+          for (let k = 0; k < 2; k++) {
+            const rr = 14 + k * 6 + ((time * 24) % 4);
+            c.beginPath();
+            c.arc(
+              side * 16,
+              cyOff - 16,
+              rr,
+              side < 0 ? Math.PI * 0.95 : -Math.PI * 0.45,
+              side < 0 ? Math.PI * 1.45 : Math.PI * 0.05
+            );
+            c.stroke();
+          }
+        });
+      }
+    }
+
+    _drawGlasses(c, lampLit) {
+      // Back temple arm
+      c.strokeStyle = '#734424';
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-22, -2);
+      c.lineTo(-10, -10);
+      c.lineTo(16, -9);
+      c.stroke();
+
+      // Lenses with soft reflective tint
+      [-15, 15].forEach((lx) => {
+        c.beginPath();
+        c.arc(lx, 2, 10.5, 0, Math.PI * 2);
+        c.fillStyle = lampLit > 0.3
+          ? 'rgba(180, 215, 255, 0.22)'
+          : 'rgba(170, 208, 255, 0.3)';
+        c.fill();
+
+        // Specular diagonal glint on lens
+        c.strokeStyle = 'rgba(235, 246, 255, 0.65)';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(lx - 5.5, -1.5);
+        c.lineTo(lx - 1, -5.5);
+        c.stroke();
+
+        // Amber tortoiseshell frame rim
+        c.strokeStyle = '#b96e33';
+        c.lineWidth = 2.8;
+        c.beginPath();
+        c.arc(lx, 2, 10.5, 0, Math.PI * 2);
+        c.stroke();
+      });
+
+      // Nose bridge
+      c.strokeStyle = '#c88042';
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.arc(0, 1, 5.2, Math.PI * 1.12, Math.PI * 1.88);
+      c.stroke();
+    }
+
+    _drawNotes(c, lampLit) {
+      const w = this.w;
+      const h = this.h;
+      const x0 = -w * 0.5;
+      const y0 = -h * 0.5;
+
+      // Stacked sticky note cube layers
+      const layers = [
+        { y: y0 + 11, col: '#cfa948', h: 15 },
+        { y: y0 + 6, col: '#e8c45a', h: 7 },
+        { y: y0 + 2, col: lampLit > 0.3 ? '#fbe17d' : '#d6c87c', h: 6 },
+      ];
+      layers.forEach((ly) => {
+        roundRectPath(c, x0 + 2, ly.y, w - 4, ly.h, 2);
+        c.fillStyle = ly.col;
+        c.fill();
+      });
+      // Subtle paper sheet horizontal striations
+      c.strokeStyle = 'rgba(120, 86, 28, 0.35)';
+      c.lineWidth = 0.8;
+      for (let py = y0 + 10; py < y0 + h - 2; py += 3.5) {
+        c.beginPath();
+        c.moveTo(x0 + 3, py);
+        c.lineTo(x0 + w - 3, py);
+        c.stroke();
+      }
+      // Top slightly askew white note sheet (vanishes when detached mid-air)
+      if (!this.spilled) {
+        c.save();
+        c.translate(2, y0 + 1);
+        c.rotate(-0.06);
+        roundRectPath(c, -22, -3, 44, 7, 1.5);
+        c.fillStyle = '#f6f2e6';
+        c.fill();
+        c.restore();
+      }
+      // Tiny brass binder clip detail on side
+      c.fillStyle = '#2d3345';
+      roundRectPath(c, x0 + 6, y0 - 2, 11, 7, 1.5);
+      c.fill();
+      c.strokeStyle = '#d9dee8';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(x0 + 11.5, y0 - 4, 4, Math.PI, 0);
+      c.stroke();
+    }
+  }
+
+  let items = [];
+
+  function spawnInitialItems(dropIn = false) {
+    const lineup = [
+      { type: 'pencil', x: 874 },
+      { type: 'mug', x: 774 },
+      { type: 'plant', x: 678 },
+      { type: 'clock', x: 582 },
+      { type: 'glasses', x: 492 },
+      { type: 'notes', x: 404 },
+    ];
+    lineup.forEach((entry, idx) => {
+      const jitter = dropIn ? rand(-10, 10) : 0;
+      const dropH = dropIn ? 28 + idx * 14 : 0;
+      items.push(new DeskItem(entry.type, entry.x + jitter, dropH));
+    });
+  }
+
+  // =========================================================================
+  // Sleepy Pajama Human Arm (Seamless Comedy Reset Sequence)
+  // =========================================================================
+  const humanReset = {
+    active: false,
+    t: 0,
+    placedWave: false,
+    purrPlayed: false,
+    start() {
+      this.active = true;
+      this.t = 0;
+      this.placedWave = false;
+      this.purrPlayed = false;
+    },
+    update(dt) {
+      if (!this.active) return;
+      this.t += dt;
+
+      // Clear settled floor mess gently & place fresh desk objects
+      if (!this.placedWave && this.t >= 1.1) {
+        this.placedWave = true;
+        items.forEach((it) => {
+          if (it.state !== 'on_desk') it.removing = true;
+        });
+        fallingPapers.forEach((p) => { p.fading = true; });
+        floorPuddles.forEach((p) => { p.fading = true; });
+        spawnInitialItems(true);
+        audio.playTap();
+      }
+
+      // Trigger cozy cat purr while petting
+      if (this.t >= 2.05 && this.t <= 3.55) {
+        cat.isBeingPetted = true;
+        if (!this.purrPlayed) {
+          this.purrPlayed = true;
+          audio.playPurrBurst();
+        }
+        if (Math.random() < dt * 3.8) {
+          const hp = cat.getHeadPos();
+          spawnPurrWave(hp.x + rand(-14, 14), hp.y - 26);
+        }
+      } else {
+        cat.isBeingPetted = false;
+      }
+
+      if (this.t >= 4.7) {
+        this.active = false;
+        cat.isBeingPetted = false;
+        cat.onResetComplete();
+      }
+    },
+    draw(c) {
+      if (!this.active) return;
+      const hp = cat.getHeadPos();
+      let handX = -180;
+      let handY = 290;
+
+      if (this.t < 1.1) {
+        const u = smoothstep(this.t / 1.1);
+        handX = lerp(-180, 560, u);
+        handY = lerp(290, 355, u) - Math.sin(u * Math.PI) * 30;
+      } else if (this.t < 1.95) {
+        const u = smoothstep((this.t - 1.1) / 0.85);
+        handX = lerp(560, hp.x - 10, u);
+        handY = lerp(355, hp.y - 24, u) - Math.sin(u * Math.PI) * 26;
+      } else if (this.t < 3.6) {
+        // Two gentle affectionate head scritches!
+        const u = (this.t - 1.95) / 1.65;
+        const stroke = Math.sin(u * Math.PI * 4);
+        handX = hp.x - 10 + stroke * 15;
+        handY = hp.y - 23 + Math.abs(stroke) * 3.5;
+      } else {
+        const u = smoothstep((this.t - 3.6) / 1.1);
+        handX = lerp(hp.x - 10, -210, u);
+        handY = lerp(hp.y - 23, 270, u) - Math.sin(u * Math.PI) * 24;
+      }
+
+      c.save();
+      const shoulderX = handX - 380;
+      const shoulderY = handY - 95;
+      const ctrlX = handX - 180;
+      const ctrlY = handY - 12;
+
+      // Cozy striped pajama sleeve
+      c.lineCap = 'round';
+      c.strokeStyle = '#2d3b5c';
+      c.lineWidth = 56;
+      c.beginPath();
+      c.moveTo(shoulderX, shoulderY);
+      c.quadraticCurveTo(ctrlX, ctrlY, handX - 42, handY - 4);
+      c.stroke();
+
+      // Subtle moonlit pajama stripes
+      c.strokeStyle = 'rgba(170, 194, 238, 0.22)';
+      c.lineWidth = 48;
+      c.setLineDash([10, 18]);
+      c.beginPath();
+      c.moveTo(shoulderX, shoulderY);
+      c.quadraticCurveTo(ctrlX, ctrlY, handX - 48, handY - 5);
+      c.stroke();
+      c.setLineDash([]);
+
+      // Soft sleeve cuff
+      c.strokeStyle = '#dce4f4';
+      c.lineWidth = 58;
+      c.beginPath();
+      c.moveTo(handX - 54, handY - 6);
+      c.lineTo(handX - 40, handY - 3);
+      c.stroke();
+
+      // Gentle stylized silhouette hand
+      c.translate(handX, handY);
+      c.rotate(0.14);
+      const skinGrad = c.createLinearGradient(-34, -14, 24, 16);
+      skinGrad.addColorStop(0, '#c89b82');
+      skinGrad.addColorStop(0.6, '#deb49a');
+      skinGrad.addColorStop(1, '#b5876e');
+      c.fillStyle = skinGrad;
+      // Palm
+      c.beginPath();
+      c.ellipse(-12, 0, 22, 13, 0, 0, Math.PI * 2);
+      c.fill();
+      // Gently curved fingers petting downwards
+      c.lineCap = 'round';
+      c.strokeStyle = '#d8ae95';
+      c.lineWidth = 8.5;
+      for (let i = 0; i < 3; i++) {
+        c.beginPath();
+        c.moveTo(4, -5 + i * 5);
+        c.quadraticCurveTo(18, -3 + i * 5.5, 25 - i * 2, 6 + i * 4);
+        c.stroke();
+      }
+      c.restore();
+    },
+  };
+
+  // =========================================================================
+  // Articulated Tuxedo Cat (Walk Cycle, 2-Bone IK Paw, Continuous Head Yaw,
+  // Dynamic Pupils, Multi-Segment Tail, Deadpan Eye-Contact Comedy!)
+  // =========================================================================
+  class TuxedoCat {
+    constructor() {
+      this.x = 804;
+      this.y = DESK_SURFACE_Y;
+      this.dir = 1; // +1 right, -1 left
+      this.walkPhase = 0;
+
+      // Expressive posture blends
+      this.sitBlend = 1; // 1 = seated, 0 = walking/standing
+      this.crouchBlend = 0;
+      this.peerBlend = 0;
+      this.startleBlend = 0;
+      this.groomBlend = 0;
+      this.hopY = 0;
+      this.hopVel = 0;
+
+      // Head kinematics (yaw: -1 left, 0 straight at viewer, +1 right)
+      this.headYaw = 0.85;
+      this.targetHeadYaw = 0.85;
+      this.headPitch = 0.08;
+      this.targetHeadPitch = 0.08;
+      this.lookTarget = { x: 874, y: DESK_SURFACE_Y - 6 };
+
+      // Facial expressions
+      this.blink = 0;
+      this.blinkTimer = 2.6;
+      this.pupilDilation = 0.48; // 0.25 narrow slit -> 0.82 huge mischievous orb
+      this.targetPupil = 0.48;
+      this.earFlatten = 0;
+      this.earTwitchL = 0;
+      this.earTwitchR = 0;
+      this.earTwitchTimer = 2.1;
+      this.isBeingPetted = false;
+      this.happyEyes = 0;
+
+      // Active batting paw (2-bone IK target)
+      this.pawBlend = 0; // 0 = planted on desk, 1 = actively reaching/batting
+      this.pawX = this.x + 28;
+      this.pawY = this.y - 4;
+      this.strikeDelivered = false;
+
+      // Tail energy & multi-segment curve state
+      this.tailSpeed = 1.8;
+      this.tailCurl = 0.25; // + = upright question mark, 0 = relaxed sweep
+      this.tailPhase = 0.7;
+      this.tailFluff = 0;
+
+      // Director state machine
+      this.state = 'idle_observe';
+      this.stateTime = 0;
+      this.targetItem = null;
+      this.priorityItem = null;
+      this.watchingItem = null;
+      this.lampPushes = 0;
+      this.strikeMode = 'nudge'; // 'nudge' | 'shove' | 'lamp'
+      this.nextStalkDelay = 0.55; // Start first action quickly!
+    }
+
+    getHeadPos() {
+      const shX = this.x + this.dir * lerp(22, 10, this.sitBlend) + this.dir * this.peerBlend * 18;
+      const shY = this.y - lerp(49, 68, this.sitBlend) + this.crouchBlend * 11 + this.peerBlend * 12 + this.hopY;
+      return {
+        x: shX + this.dir * lerp(18, 9, this.sitBlend) + this.dir * this.peerBlend * 16,
+        y: shY - lerp(14, 27, this.sitBlend) + this.headPitch * 14,
+      };
+    }
+
+    prioritizeItem(item) {
+      if (item && item.state === 'on_desk' && !humanReset.active) {
+        this.priorityItem = item;
+        item.highlightTimer = 0.45;
+        if (this.state === 'idle_observe' || this.state === 'groom' || this.state === 'try_lamp') {
+          this.targetItem = item;
+          this.setState('stalk_approach');
+        }
+      }
+    }
+
+    onAlarmRing(clockItem) {
+      this.watchingItem = clockItem;
+      this.hopVel = -185;
+      this.setState('startled');
+    }
+
+    onResetComplete() {
+      this.lampPushes = 0;
+      this.targetItem = null;
+      this.watchingItem = null;
+      this.nextStalkDelay = 0.5;
+      this.setState('idle_observe');
+    }
+
+    petReaction() {
+      this.earTwitchL = 0.4;
+      this.earTwitchR = -0.3;
+      this.blink = 1;
+      audio.playPurrBurst();
+      const hp = this.getHeadPos();
+      spawnPurrWave(hp.x, hp.y - 24);
+    }
+
+    setState(next) {
+      this.state = next;
+      this.stateTime = 0;
+      this.strikeDelivered = false;
+    }
+
+    _pickNextItem() {
+      if (this.priorityItem && this.priorityItem.state === 'on_desk') {
+        const p = this.priorityItem;
+        this.priorityItem = null;
+        return p;
+      }
+      const onDesk = items.filter((it) => it.state === 'on_desk' && !it.removing);
+      if (onDesk.length === 0) return null;
+      // Pick the rightmost item closest to the tempting abyss!
+      onDesk.sort((a, b) => b.cx - a.cx);
+      return onDesk[0];
+    }
+
+    update(dt, time) {
+      this.stateTime += dt;
+
+      // Hop micro-physics
+      if (this.hopY < 0 || this.hopVel !== 0) {
+        this.hopVel += 1100 * dt;
+        this.hopY += this.hopVel * dt;
+        if (this.hopY >= 0) {
+          this.hopY = 0;
+          this.hopVel = 0;
+        }
+      }
+
+      // Natural blinking
+      this.blinkTimer -= dt;
+      if (this.blinkTimer <= 0) {
+        this.blinkTimer = rand(2.6, 5.4);
+        this.blink = 1;
+      }
+      if (this.blink > 0) {
+        this.blink = Math.max(0, this.blink - dt * 5.8);
+      }
+
+      // Independent ear micro-twitches
+      this.earTwitchTimer -= dt;
+      if (this.earTwitchTimer <= 0) {
+        this.earTwitchTimer = rand(1.8, 4.8);
+        if (Math.random() < 0.5) this.earTwitchL = 0.45;
+        else this.earTwitchR = 0.45;
+      }
+      this.earTwitchL = damp(this.earTwitchL, 0, 12, dt);
+      this.earTwitchR = damp(this.earTwitchR, 0, 12, dt);
+
+      this.happyEyes = damp(this.happyEyes, this.isBeingPetted ? 1 : 0, 8, dt);
+
+      // Default posture targets
+      let wantSit = 1;
+      let wantCrouch = 0;
+      let wantPeer = 0;
+      let wantStartle = 0;
+      let wantGroom = 0;
+      let wantPawBlend = 0;
+      let wantEarFlatten = this.isBeingPetted ? 0.35 : 0;
+      let wantTailSpeed = 1.8;
+      let wantTailCurl = 0.2;
+      let wantTailFluff = 0;
+
+      // If human reset is happening, sit patiently & enjoy scritches!
+      if (humanReset.active) {
+        wantSit = 1;
+        this.targetHeadYaw = this.isBeingPetted ? 0.25 : -0.55;
+        this.targetHeadPitch = this.isBeingPetted ? -0.18 : -0.12;
+        this.targetPupil = 0.55;
+        wantTailSpeed = this.isBeingPetted ? 2.6 : 1.4;
+        wantTailCurl = 0.5;
+      } else {
+        // Main Comedy State Machine
+        switch (this.state) {
+          case 'idle_observe': {
+            wantSit = 1;
+            this.targetPupil = 0.45;
+            this.targetHeadYaw = this.dir * 0.72;
+            this.targetHeadPitch = 0.08;
+            if (this.stateTime >= this.nextStalkDelay) {
+              this.nextStalkDelay = rand(0.45, 0.85);
+              const next = this._pickNextItem();
+              if (next) {
+                this.targetItem = next;
+                this.setState('stalk_approach');
+              } else if (this.lampPushes < 2) {
+                this.setState('try_lamp');
+              } else {
+                this.setState('groom');
+              }
+            }
+            break;
+          }
+
+          case 'stalk_approach': {
+            const it = this.targetItem;
+            if (!it || it.state !== 'on_desk' || it.removing) {
+              this.targetItem = null;
+              this.setState('idle_observe');
+              break;
+            }
+            const goalX = clamp(it.leftEdge - 34, 345, DESK_RIGHT_X - 66);
+            const dx = goalX - this.x;
+            this.lookTarget.x = it.cx;
+            this.lookTarget.y = it.cy;
+            this.targetPupil = 0.62;
+
+            if (Math.abs(dx) > 5) {
+              wantSit = 0;
+              wantCrouch = 0.35;
+              const moveDir = Math.sign(dx);
+              this.dir = moveDir;
+              const speed = 132;
+              const step = Math.min(Math.abs(dx), speed * dt);
+              this.x += moveDir * step;
+              this.walkPhase += dt * 7.8;
+              this.targetHeadYaw = moveDir * 0.86;
+              this.targetHeadPitch = 0.14;
+              wantTailSpeed = 2.4;
+            } else {
+              this.dir = 1;
+              wantSit = 1;
+              this.targetHeadYaw = 0.82;
+              this.targetHeadPitch = 0.18;
+              if (it.pushCount === 0) {
+                this.setState('inspect');
+              } else {
+                this.setState('prep_tap');
+              }
+            }
+            break;
+          }
+
+          case 'inspect': {
+            const it = this.targetItem;
+            if (!it || it.state !== 'on_desk') {
+              this.setState('idle_observe');
+              break;
+            }
+            wantSit = 1;
+            this.dir = 1;
+            this.targetHeadYaw = 0.88;
+            this.targetHeadPitch = 0.24 + Math.sin(this.stateTime * 7) * 0.04;
+            this.lookTarget.x = it.cx;
+            this.lookTarget.y = it.cy;
+            this.targetPupil = 0.68;
+            wantTailSpeed = 3.2;
+            if (this.stateTime >= (it.type === 'pencil' ? 0.32 : 0.56)) {
+              this.setState('prep_tap');
+            }
+            break;
+          }
+
+          case 'prep_tap': {
+            const it = this.targetItem;
+            if (!it || it.state !== 'on_desk') {
+              this.setState('idle_observe');
+              break;
+            }
+            wantSit = 1;
+            wantPawBlend = 1;
+            wantTailSpeed = 4.2;
+            this.dir = 1;
+            this.lookTarget.x = it.cx;
+            this.lookTarget.y = it.cy;
+            this.targetPupil = 0.74;
+            this.targetHeadYaw = 0.78;
+            this.targetHeadPitch = 0.2;
+
+            // Lift white paw gracefully in classic feline anticipation!
+            const liftU = smoothstep(this.stateTime / 0.32);
+            const hoverX = Math.min(it.leftEdge - 10, this.x + 48);
+            const hoverY = it.cy - 10;
+            this.pawX = lerp(this.x + 18, hoverX, liftU);
+            this.pawY = lerp(this.y - 4, hoverY, liftU) - Math.sin(liftU * Math.PI) * 14;
+
+            if (this.stateTime >= 0.36) {
+              // If dramatic item is poised right at the cliff, do the iconic viewer eye-contact gag!
+              if (it.dramatic && !it.staredAt && it.isNearCliff()) {
+                it.staredAt = true;
+                this.setState('dramatic_stare');
+              } else {
+                this.strikeMode = it.isNearCliff() || it.pushCount >= 3 ? 'shove' : 'nudge';
+                this.setState('paw_strike');
+              }
+            }
+            break;
+          }
+
+          case 'dramatic_stare': {
+            const it = this.targetItem;
+            if (!it || it.state !== 'on_desk') {
+              this.setState('idle_observe');
+              break;
+            }
+            wantSit = 1;
+            wantPawBlend = 1;
+            wantTailSpeed = 4.8;
+            this.dir = 1;
+
+            // DEADPAN EYE CONTACT STRAIGHT AT THE VIEWER!
+            this.targetHeadYaw = 0.0;
+            this.targetHeadPitch = -0.02;
+            this.targetPupil = 0.80;
+
+            // Paw hovers motionless millimeters from the mug!
+            this.pawX = Math.min(it.leftEdge - 5, this.x + 54);
+            this.pawY = it.cy + Math.sin(this.stateTime * 3.5) * 1.5;
+
+            if (this.stateTime >= 1.18) {
+              this.strikeMode = 'shove';
+              this.setState('paw_strike');
+            }
+            break;
+          }
+
+          case 'paw_strike': {
+            const it = this.targetItem;
+            wantSit = 1;
+            wantPawBlend = 1;
+            wantTailSpeed = 5.0;
+            this.dir = 1;
+            this.targetPupil = 0.82;
+
+            // Keep staring straight at the viewer if pushing right out of dramatic_stare!
+            const keepDeadpan = it && it.staredAt && this.strikeMode === 'shove';
+            this.targetHeadYaw = keepDeadpan ? 0.05 : 0.86;
+            this.targetHeadPitch = keepDeadpan ? 0.0 : 0.22;
+
+            const strikeDur = 0.24;
+            const u = clamp(this.stateTime / strikeDur, 0, 1);
+            const reach = Math.sin(u * Math.PI);
+
+            if (this.strikeMode === 'lamp') {
+              const targetX = LAMP_BASE_X - 24;
+              this.pawX = lerp(this.x + 34, targetX + 12, reach);
+              this.pawY = lerp(this.y - 26, LAMP_BASE_Y - 6, reach);
+              if (!this.strikeDelivered && u >= 0.45) {
+                this.strikeDelivered = true;
+                lamp.shove(this.lampPushes === 0 ? 0.9 : 1.35);
+                spawnImpactRing(LAMP_BASE_X - 18, LAMP_BASE_Y - 6, 'rgba(255, 224, 150,', 32);
+                this.lampPushes++;
+              }
+            } else if (it && it.state === 'on_desk') {
+              const contactX = Math.min(it.leftEdge + 12, this.x + 76);
+              this.pawX = lerp(this.x + 36, contactX, reach);
+              this.pawY = lerp(it.cy - 8, it.cy + 2, reach);
+
+              if (!this.strikeDelivered && u >= 0.42) {
+                this.strikeDelivered = true;
+                const distToCliff = DESK_RIGHT_X - it.cx;
+                if (this.strikeMode === 'shove' || distToCliff < 54 || it.pushCount >= 3) {
+                  // Decisive shove right over the cliff edge!
+                  const neededV = clamp(150 + Math.max(0, distToCliff) * 2.1, 165, 310);
+                  it.applyShove(neededV, 2.4);
+                } else if (it.dramatic && distToCliff < 135) {
+                  // Deliberately nudge right to the precarious teetering edge!
+                  const stopDist = Math.max(18, distToCliff + 2);
+                  const decel = it.friction * 78;
+                  const exactV = Math.sqrt(Math.max(100, 2 * decel * stopDist)) * Math.pow(it.mass, 0.55);
+                  it.applyShove(clamp(exactV * 0.94, 125, 290), 0.7);
+                } else {
+                  // Playful scoot closer to the cliff
+                  it.applyShove(rand(185, 245), 0.35);
+                }
+                spawnImpactRing(it.leftEdge + 2, it.cy, 'rgba(240, 244, 255,', 22);
+              }
+            }
+
+            if (this.stateTime >= strikeDur + 0.16) {
+              if (this.strikeMode === 'lamp') {
+                if (this.lampPushes < 2) {
+                  this.setState('try_lamp');
+                } else {
+                  this.setState('groom');
+                }
+              } else if (it && (it.state === 'falling' || it.state === 'settled_floor' || it.cx > DESK_RIGHT_X - 4)) {
+                this.watchingItem = it;
+                this.targetItem = null;
+                this.setState('watch_fall');
+              } else {
+                // Keep stalking the item until it goes over!
+                this.setState('stalk_approach');
+              }
+            }
+            break;
+          }
+
+          case 'watch_fall': {
+            const wi = this.watchingItem;
+            // Step neatly right up to the cliff edge to admire the chaos!
+            const peerX = DESK_RIGHT_X - 50;
+            if (this.x < peerX - 4) {
+              this.x = damp(this.x, peerX, 5.5, dt);
+              this.walkPhase += dt * 5.2;
+            }
+            wantSit = 0.65;
+            wantPeer = 1;
+            wantTailCurl = 0.95; // Classic happy question-mark tail!
+            wantTailSpeed = 2.4;
+            this.dir = 1;
+            this.targetPupil = 0.76;
+
+            if (wi) {
+              this.lookTarget.x = wi.cx;
+              this.lookTarget.y = wi.cy;
+              const hp = this.getHeadPos();
+              const ang = Math.atan2(wi.cy - hp.y, Math.max(25, wi.cx - hp.x));
+              this.targetHeadYaw = 0.88;
+              this.targetHeadPitch = clamp(ang * 0.62, 0.12, 0.66);
+            } else {
+              this.targetHeadYaw = 0.88;
+              this.targetHeadPitch = 0.56;
+            }
+
+            const settled = !wi || wi.state === 'settled_floor';
+            if ((settled && this.stateTime > 1.15) || this.stateTime > 2.8) {
+              this.watchingItem = null;
+              this.setState('idle_observe');
+            }
+            break;
+          }
+
+          case 'startled': {
+            wantSit = 0.25;
+            wantStartle = 1;
+            wantEarFlatten = 0.65;
+            wantTailFluff = 1;
+            wantTailSpeed = 6.5;
+            wantTailCurl = 0.75;
+            this.targetHeadYaw = 0.65;
+            this.targetHeadPitch = 0.36;
+            this.targetPupil = 0.86;
+            if (this.watchingItem) {
+              this.lookTarget.x = this.watchingItem.cx;
+              this.lookTarget.y = this.watchingItem.cy;
+            }
+            if (this.stateTime >= 1.15) {
+              this.watchingItem = null;
+              this.setState('idle_observe');
+            }
+            break;
+          }
+
+          case 'try_lamp': {
+            const goalX = LAMP_BASE_X - 66;
+            const dx = goalX - this.x;
+            this.lookTarget.x = LAMP_BASE_X;
+            this.lookTarget.y = LAMP_BASE_Y - 12;
+            this.targetPupil = 0.65;
+
+            if (Math.abs(dx) > 6) {
+              wantSit = 0;
+              const md = Math.sign(dx);
+              this.dir = md;
+              this.x += md * Math.min(Math.abs(dx), 125 * dt);
+              this.walkPhase += dt * 7.2;
+              this.targetHeadYaw = md * 0.85;
+              this.targetHeadPitch = 0.05;
+            } else {
+              this.dir = 1;
+              wantSit = 1;
+              wantPawBlend = 1;
+              this.targetHeadYaw = 0.85;
+              this.targetHeadPitch = -0.06;
+              const u = smoothstep(this.stateTime / 0.45);
+              this.pawX = lerp(this.x + 20, LAMP_BASE_X - 30, u);
+              this.pawY = lerp(this.y - 4, LAMP_BASE_Y - 14, u);
+              if (this.stateTime >= 0.55) {
+                this.strikeMode = 'lamp';
+                this.setState('paw_strike');
+              }
+            }
+            break;
+          }
+
+          case 'groom': {
+            wantSit = 1;
+            wantGroom = 1;
+            wantPawBlend = 1;
+            this.targetHeadYaw = 0.32;
+            this.targetHeadPitch = 0.25 + Math.sin(this.stateTime * 7.5) * 0.1;
+            this.targetPupil = 0.42;
+            const hp = this.getHeadPos();
+            this.pawX = hp.x + this.dir * 8;
+            this.pawY = hp.y + 12 + Math.sin(this.stateTime * 7.5) * 6;
+            wantTailSpeed = 1.6;
+
+            // If user dropped a new item on the desk, notice it immediately!
+            const fresh = this._pickNextItem();
+            if (fresh) {
+              this.targetItem = fresh;
+              this.setState('stalk_approach');
+              break;
+            }
+
+            if (this.stateTime >= 2.15) {
+              humanReset.start();
+              this.setState('idle_observe');
+            }
+            break;
+          }
+        }
+      }
+
+      // Smoothly interpolate all kinematic blends
+      this.sitBlend = damp(this.sitBlend, wantSit, 7.5, dt);
+      this.crouchBlend = damp(this.crouchBlend, wantCrouch, 8, dt);
+      this.peerBlend = damp(this.peerBlend, wantPeer, 6.5, dt);
+      this.startleBlend = damp(this.startleBlend, wantStartle, 12, dt);
+      this.groomBlend = damp(this.groomBlend, wantGroom, 8, dt);
+      this.pawBlend = damp(this.pawBlend, wantPawBlend, 11, dt);
+      this.headYaw = damp(this.headYaw, this.targetHeadYaw, 7.5, dt);
+      this.headPitch = damp(this.headPitch, this.targetHeadPitch, 8, dt);
+      this.pupilDilation = damp(this.pupilDilation, this.targetPupil, 7, dt);
+      this.earFlatten = damp(this.earFlatten, wantEarFlatten, 10, dt);
+      this.tailSpeed = damp(this.tailSpeed, wantTailSpeed, 4, dt);
+      this.tailCurl = damp(this.tailCurl, wantTailCurl, 4.5, dt);
+      this.tailFluff = damp(this.tailFluff, wantTailFluff, 8, dt);
+      this.tailPhase += dt * this.tailSpeed;
+    }
+
+    draw(c, time, lampLit) {
+      const d = this.dir;
+      const sit = this.sitBlend;
+      const stand = 1 - sit;
+      const breathe = Math.sin(time * 2.4) * 1.4;
+      const walkBob = Math.abs(Math.sin(this.walkPhase)) * 3.2 * stand;
+      const yBase = this.y + this.hopY;
+
+      // Key anatomical anchor points
+      const hipX = this.x - d * lerp(24, 17, sit) - d * this.peerBlend * 4;
+      const hipY = yBase - lerp(46, 26, sit) - walkBob * 0.6 - this.startleBlend * 14;
+      const shX = this.x + d * lerp(22, 10, sit) + d * this.peerBlend * 18;
+      const shY =
+        yBase -
+        lerp(48, 67, sit) +
+        this.crouchBlend * 11 +
+        this.peerBlend * 13 -
+        walkBob +
+        breathe -
+        this.startleBlend * 6;
+
+      const neckX = shX + d * lerp(10, 5, sit) + d * this.peerBlend * 10;
+      const neckY = shY - lerp(8, 15, sit) + this.peerBlend * 6;
+      const headX = neckX + d * lerp(11, 5, sit) + d * this.peerBlend * 10;
+      const headY = neckY - lerp(8, 15, sit) + this.headPitch * 11;
+
+      const furDark = '#171a26';
+      const furMid = '#222638';
+      const furWhite = '#efece2';
+      const moonRim = 'rgba(178, 208, 255, 0.52)';
+      const lampRim = `rgba(255, 202, 122, ${0.58 * lampLit})`;
+
+      c.save();
+
+      // 1. Soft Ground Contact Shadow on Desk
+      c.save();
+      const shadowScale = clamp(1 + this.hopY / 110, 0.45, 1);
+      c.fillStyle = 'rgba(5, 7, 16, 0.5)';
+      c.beginPath();
+      c.ellipse(
+        clamp(this.x + d * 4, 0, DESK_RIGHT_X - 18),
+        this.y + 3,
+        lerp(46, 36, sit) * shadowScale,
+        7.2 * shadowScale,
+        0,
+        0,
+        Math.PI * 2
+      );
+      c.fill();
+      c.restore();
+
+      // 2. Multi-Segment Articulated Tail (Smooth Quadratic Spine)
+      this._drawTail(c, hipX - d * 10, hipY - 2, d, moonRim, lampRim);
+
+      // 3. Far Legs (Back-far & Front-far)
+      this._drawHindLeg(c, hipX + d * 4, hipY + 4, yBase, d, sit, this.walkPhase + Math.PI, '#121520', '#d5d2c9');
+      this._drawRestFrontLeg(c, shX + d * 7, shY + 6, yBase, d, sit, this.walkPhase + Math.PI * 0.5, '#131622', '#dbd8ce');
+
+      // 4. Sleek Organic Torso & Arched Back
+      c.save();
+      const bodyGrad = c.createLinearGradient(hipX - d * 24, shY - 12, shX + d * 26, yBase);
+      bodyGrad.addColorStop(0, '#1e2438');
+      bodyGrad.addColorStop(0.5, furDark);
+      bodyGrad.addColorStop(1, '#11131d');
+
+      const archOffset = this.startleBlend * 22 + sit * 10;
+      const midBackX = (hipX + shX) * 0.5 - d * sit * 12;
+      const midBackY = Math.min(hipY, shY) - 18 - archOffset;
+
+      c.beginPath();
+      c.moveTo(shX + d * 16, shY - 6);
+      // Spine curve from shoulders to haunch
+      c.quadraticCurveTo(midBackX, midBackY, hipX - d * 16, hipY + 2);
+      // Plump rounded haunch sitting flush on desk
+      c.bezierCurveTo(
+        hipX - d * 26,
+        lerp(hipY + 24, yBase + 2, sit),
+        hipX + d * 12,
+        lerp(hipY + 22, yBase + 3, sit),
+        hipX + d * 18,
+        lerp(hipY + 14, yBase - 4, sit)
+      );
+      // Belly sweep up to chest
+      c.quadraticCurveTo(
+        (hipX + shX) * 0.5 + d * 12,
+        lerp(yBase - 24, yBase - 14, sit) - this.startleBlend * 10,
+        shX + d * 18,
+        shY + 16
+      );
+      c.quadraticCurveTo(shX + d * 22, shY + 4, shX + d * 16, shY - 6);
+      c.closePath();
+      c.fillStyle = bodyGrad;
+      c.fill();
+
+      // Cool moonlight rim along top of back
+      c.strokeStyle = moonRim;
+      c.lineWidth = 2.1;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(shX + d * 8, shY - 9);
+      c.quadraticCurveTo(midBackX, midBackY + 1, hipX - d * 15, hipY);
+      c.stroke();
+
+      // Crisp Tuxedo White Chest Bib
+      c.beginPath();
+      c.moveTo(shX + d * 10, shY - 12);
+      c.quadraticCurveTo(shX + d * 22, shY + 4, shX + d * 14, shY + 22);
+      c.quadraticCurveTo(shX + d * 5, shY + 25, shX + d * 1, shY + 12);
+      c.quadraticCurveTo(shX + d * 1, shY - 4, shX + d * 10, shY - 12);
+      c.closePath();
+      const bibGrad = c.createLinearGradient(shX, shY - 10, shX + d * 20, shY + 20);
+      bibGrad.addColorStop(0, furWhite);
+      bibGrad.addColorStop(1, lampLit > 0.3 ? '#f4e4c4' : '#cfd6e6');
+      c.fillStyle = bibGrad;
+      c.fill();
+      c.restore();
+
+      // 5. Near Hind Leg (tucked smoothly when seated, stepping cleanly when walking)
+      this._drawHindLeg(c, hipX - d * 2, hipY + 5, yBase, d, sit, this.walkPhase, furMid, furWhite);
+
+      // 6. Active Front Paw (2-Bone Analytical IK for reaching, hovering & shoving!)
+      if (this.pawBlend > 0.04) {
+        const restX = shX + d * 10;
+        const restY = yBase - 3;
+        const curPawX = lerp(restX, this.pawX, this.pawBlend);
+        const curPawY = lerp(restY, this.pawY, this.pawBlend);
+        this._drawIKPaw(c, shX + d * 8, shY + 4, curPawX, curPawY, d, furDark, furWhite, lampRim);
+      } else {
+        this._drawRestFrontLeg(c, shX + d * 4, shY + 6, yBase, d, sit, this.walkPhase + Math.PI * 1.5, furMid, furWhite);
+      }
+
+      // 7. Expressive Neck & Continuous-Yaw Head
+      this._drawHead(c, headX, headY, time, lampLit, furDark, furWhite, moonRim, lampRim);
+
+      c.restore();
+    }
+
+    _drawTail(c, baseX, baseY, d, moonRim, lampRim) {
+      const segs = 10;
+      const pts = [];
+      let cx = baseX;
+      let cy = baseY;
+      pts.push({ x: cx, y: cy });
+
+      const baseDir = -d;
+      const curlUp = this.tailCurl;
+
+      for (let i = 1; i <= segs; i++) {
+        const t = i / segs;
+        const segLen = 9.8;
+        // Traveling feline S-wave
+        const wave = Math.sin(this.tailPhase - t * 3.4) * (0.28 + t * 0.42);
+        const targetAngle = lerp(
+          Math.PI * (baseDir < 0 ? 1.12 : -0.12) - baseDir * t * 0.75,
+          -Math.PI * 0.5 + baseDir * (0.35 - t * 0.95),
+          curlUp
+        );
+        const ang = targetAngle + wave * (1 - curlUp * 0.35);
+        cx += Math.cos(ang) * segLen;
+        cy += Math.sin(ang) * segLen;
+        // Keep tail cleanly above desktop surface
+        cy = Math.min(cy, this.y - 5);
+        pts.push({ x: cx, y: cy });
+      }
+
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      const fluff = 1 + this.tailFluff * 0.48;
+
+      // Dark fur tapered tail strokes
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        c.strokeStyle = i >= segs - 2 ? '#e9e5db' : '#181b28';
+        c.lineWidth = lerp(13.5, 7.2, t) * fluff;
+        c.beginPath();
+        c.moveTo(p0.x, p0.y);
+        c.lineTo(p1.x, p1.y);
+        c.stroke();
+      }
+
+      // Subtle moonlight highlight along tail upper ridge
+      c.strokeStyle = moonRim;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(pts[0].x, pts[0].y - 4);
+      for (let i = 1; i <= segs - 2; i++) {
+        c.lineTo(pts[i].x, pts[i].y - 3.2);
+      }
+      c.stroke();
+      c.restore();
+    }
+
+    _drawHindLeg(c, hx, hy, groundY, d, sit, phase, legCol, pawCol) {
+      c.save();
+      c.lineCap = 'round';
+      if (sit > 0.72) {
+        // Neatly folded seated haunch & tucked white back paw
+        c.fillStyle = legCol;
+        c.beginPath();
+        c.ellipse(hx - d * 4, groundY - 15, 19, 15, d * 0.25, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = pawCol;
+        c.beginPath();
+        c.ellipse(hx + d * 8, groundY - 4, 9.5, 4.8, 0, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        const stride = Math.sin(phase) * 16 * (1 - sit);
+        const lift = Math.max(0, Math.cos(phase)) * 10 * (1 - sit);
+        const footX = hx + stride;
+        const footY = groundY - 3 - lift;
+        const kneeX = hx + d * 5 + stride * 0.35;
+        const kneeY = (hy + footY) * 0.5 - 2;
+
+        c.strokeStyle = legCol;
+        c.lineWidth = 12.5;
+        c.beginPath();
+        c.moveTo(hx, hy);
+        c.quadraticCurveTo(kneeX - d * 9, kneeY, footX - d * 2, footY - 8);
+        c.stroke();
+
+        // White sock & paw
+        c.strokeStyle = pawCol;
+        c.lineWidth = 9.5;
+        c.beginPath();
+        c.moveTo(footX - d * 2, footY - 9);
+        c.lineTo(footX + d * 3, footY);
+        c.stroke();
+        c.fillStyle = pawCol;
+        c.beginPath();
+        c.ellipse(footX + d * 4, footY + 0.5, 7.5, 4.2, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    }
+
+    _drawRestFrontLeg(c, sx, sy, groundY, d, sit, phase, legCol, pawCol) {
+      c.save();
+      c.lineCap = 'round';
+      const stride = Math.sin(phase) * 15 * (1 - sit);
+      const lift = Math.max(0, Math.cos(phase)) * 11 * (1 - sit);
+      const footX = sx + d * lerp(4, 9, sit) + stride;
+      const footY = groundY - 3 - lift;
+      const elbowX = sx - d * 4 + stride * 0.25;
+      const elbowY = (sy + footY) * 0.5 + 3;
+
+      c.strokeStyle = legCol;
+      c.lineWidth = 10.5;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.quadraticCurveTo(elbowX, elbowY, footX, footY - 10);
+      c.stroke();
+
+      // White mitten
+      c.strokeStyle = pawCol;
+      c.lineWidth = 9.2;
+      c.beginPath();
+      c.moveTo(footX, footY - 11);
+      c.lineTo(footX + d * 2, footY);
+      c.stroke();
+      c.fillStyle = pawCol;
+      c.beginPath();
+      c.ellipse(footX + d * 4.5, footY + 0.5, 7.2, 4.2, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    _drawIKPaw(c, sx, sy, tx, ty, d, furDark, furWhite, lampRim) {
+      const ik = solveTwoBoneIK(sx, sy, tx, ty, 38, 38, d > 0 ? 1 : -1);
+      c.save();
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      // Dark fur upper arm + upper forearm
+      const midX = lerp(ik.ex, ik.px, 0.55);
+      const midY = lerp(ik.ey, ik.py, 0.55);
+      c.strokeStyle = furDark;
+      c.lineWidth = 11.5;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(ik.ex, ik.ey);
+      c.lineTo(midX, midY);
+      c.stroke();
+
+      // Crisp snow-white feline mitten!
+      c.strokeStyle = furWhite;
+      c.lineWidth = 9.8;
+      c.beginPath();
+      c.moveTo(midX, midY);
+      c.lineTo(ik.px, ik.py);
+      c.stroke();
+
+      // Plump rounded paw pad with warm rim catchlight
+      const pawAng = Math.atan2(ik.py - ik.ey, ik.px - ik.ex);
+      c.translate(ik.px, ik.py);
+      c.rotate(pawAng);
+      c.fillStyle = furWhite;
+      c.beginPath();
+      c.ellipse(3, 0, 8.2, 5.8, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Subtle cute pink toe-pad peek when paw is lifted high
+      if (ty < this.y - 16) {
+        c.fillStyle = 'rgba(228, 152, 162, 0.72)';
+        c.beginPath();
+        c.ellipse(2, 3.2, 3.2, 2.0, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Warm golden lamp edge catch on active paw
+      c.strokeStyle = lampRim;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(3, 0, 7.4, -0.9, 0.9);
+      c.stroke();
+
+      c.restore();
+    }
+
+    _drawHead(c, hx, hy, time, lampLit, furDark, furWhite, moonRim, lampRim) {
+      const yaw = clamp(this.headYaw, -1, 1);
+      const pitch = clamp(this.headPitch, -0.5, 0.75);
+      const absYaw = Math.abs(yaw);
+
+      c.save();
+      c.translate(hx, hy);
+      // Slight subtle head tilt when looking at viewer or peering
+      const tilt = yaw * pitch * 0.42 + (absYaw < 0.25 ? Math.sin(time * 1.4) * 0.03 : 0);
+      c.rotate(tilt);
+
+      // 1. Ears (back ear first, then head, then front ear for clean 3D depth)
+      const leftEar = {
+        x: -14 - yaw * 6,
+        y: -17 + pitch * 3,
+        ang: -0.34 - this.earFlatten * 0.55 - this.earTwitchL,
+        depth: -yaw,
+      };
+      const rightEar = {
+        x: 14 - yaw * 6,
+        y: -17 + pitch * 3,
+        ang: 0.34 + this.earFlatten * 0.55 + this.earTwitchR,
+        depth: yaw,
+      };
+
+      const drawEar = (ear, isFront) => {
+        c.save();
+        c.translate(ear.x, ear.y);
+        c.rotate(ear.ang);
+        const s = isFront ? 1 : 0.92;
+        c.scale(s, s);
+        // Outer ear triangle with softly curved edges
+        c.beginPath();
+        c.moveTo(-11, 8);
+        c.quadraticCurveTo(-8, -12, 0, -21);
+        c.quadraticCurveTo(9, -11, 11, 8);
+        c.closePath();
+        c.fillStyle = isFront ? '#191d2b' : '#121520';
+        c.fill();
+
+        // Moonlight rim along left ear edge / warm lamp rim on right ear
+        c.strokeStyle = ear.x < 0 ? moonRim : lampRim;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(ear.x < 0 ? -9 : 9, 4);
+        c.quadraticCurveTo(ear.x < 0 ? -6 : 6, -11, 0, -20);
+        c.stroke();
+
+        // Warm dusty-pink inner ear hollow
+        const innerW = lerp(5.4, 2.2, absYaw * (isFront ? 0.4 : 0.8));
+        c.beginPath();
+        c.moveTo(-innerW, 4);
+        c.quadraticCurveTo(-innerW * 0.5, -8, 0, -14);
+        c.quadraticCurveTo(innerW * 0.5, -8, innerW, 4);
+        c.closePath();
+        c.fillStyle = '#7e5363';
+        c.fill();
+        c.restore();
+      };
+
+      if (yaw >= 0) drawEar(rightEar, false);
+      else drawEar(leftEar, false);
+
+      // 2. Cranium + Soft Feline Cheeks
+      const headGrad = c.createRadialGradient(-8, -10, 4, 0, 2, 32);
+      headGrad.addColorStop(0, '#272c40');
+      headGrad.addColorStop(0.55, furDark);
+      headGrad.addColorStop(1, '#10121b');
+
+      c.beginPath();
+      c.ellipse(0, 0, 26 - absYaw * 1.5, 22.5, 0, 0, Math.PI * 2);
+      c.fillStyle = headGrad;
+      c.fill();
+
+      // Subtle cheek fluff puffs
+      c.beginPath();
+      c.ellipse(-13 + yaw * 4, 7, 13, 10, -0.15, 0, Math.PI * 2);
+      c.ellipse(13 + yaw * 4, 7, 13, 10, 0.15, 0, Math.PI * 2);
+      c.fillStyle = furDark;
+      c.fill();
+
+      // Draw front ear over cranium edge
+      if (yaw >= 0) drawEar(leftEar, true);
+      else drawEar(rightEar, true);
+
+      // Top cranium cool moonlight rim + warm side rim
+      c.strokeStyle = moonRim;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(0, 0, 24.2, Math.PI * 1.12, Math.PI * 1.55);
+      c.stroke();
+      c.strokeStyle = lampRim;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(0, 0, 24.2, -Math.PI * 0.35, Math.PI * 0.2);
+      c.stroke();
+
+      // 3. Tuxedo White Muzzle Blaze & Chin
+      const faceX = yaw * 11.5;
+      const faceY = 6 + pitch * 7;
+
+      c.save();
+      c.translate(faceX, faceY);
+      const muzzleScaleX = lerp(1.0, 0.72, absYaw);
+      c.scale(muzzleScaleX, 1);
+      c.fillStyle = furWhite;
+      // Inverted-V classic tuxedo white muzzle mask
+      c.beginPath();
+      c.moveTo(0, -10);
+      c.quadraticCurveTo(14, -2, 16, 8);
+      c.quadraticCurveTo(8, 15, 0, 14);
+      c.quadraticCurveTo(-8, 15, -16, 8);
+      c.quadraticCurveTo(-14, -2, 0, -10);
+      c.closePath();
+      c.fill();
+
+      // Cute pink feline nose
+      c.fillStyle = '#e89ba8';
+      c.beginPath();
+      c.moveTo(-4, -1.5);
+      c.lineTo(4, -1.5);
+      c.lineTo(0, 3.2);
+      c.closePath();
+      c.fill();
+
+      // Subtle ":3" feline mouth
+      c.strokeStyle = '#332d3b';
+      c.lineWidth = 1.5;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(0, 3.2);
+      c.lineTo(0, 6.0);
+      c.moveTo(0, 6.0);
+      c.quadraticCurveTo(-3.5, 9.2, -6.5, 6.2);
+      c.moveTo(0, 6.0);
+      c.quadraticCurveTo(3.5, 9.2, 6.5, 6.2);
+      c.stroke();
+      c.restore();
+
+      // 4. Luminous Nocturnal Chartreuse-Gold Eyes!
+      const eyeY = -3.5 + pitch * 7.5;
+      const eyeConfigs = [
+        { side: -1, x: faceX - 10.5 * lerp(1, 0.65, absYaw), vis: clamp(1 - Math.max(0, yaw - 0.55) * 1.4, 0.25, 1) },
+        { side: 1, x: faceX + 10.5 * lerp(1, 0.65, absYaw), vis: clamp(1 - Math.max(0, -yaw - 0.55) * 1.4, 0.25, 1) },
+      ];
+
+      // Subtle gaze tracking offset inside each iris
+      let gazeX = 0;
+      let gazeY = 0;
+      if (absYaw > 0.2) {
+        const dx = this.lookTarget.x - hx;
+        const dy = this.lookTarget.y - hy;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        gazeX = clamp((dx / dist) * 2.2, -2.2, 2.2);
+        gazeY = clamp((dy / dist) * 1.8, -1.5, 2.2);
+      }
+
+      eyeConfigs.forEach((ec) => {
+        c.save();
+        c.translate(ec.x, eyeY);
+        const sx = lerp(1, 0.52, absYaw * (ec.side * yaw > 0 ? 0.75 : 0.15));
+        c.scale(sx, 1);
+
+        if (this.happyEyes > 0.55) {
+          // Happy crescent eyes during head scritches!
+          c.strokeStyle = '#d7e888';
+          c.lineWidth = 2.4;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.arc(0, 2, 5.8, Math.PI * 1.15, Math.PI * 1.85);
+          c.stroke();
+          c.restore();
+          return;
+        }
+
+        const openH = Math.max(0.08, 1 - this.blink * 0.95);
+
+        // Soft nocturnal eye luminescence halo (brighter when lamp is off!)
+        const glowAlpha = lerp(0.32, 0.16, lampLit) * openH;
+        const halo = c.createRadialGradient(0, 0, 2, 0, 0, 14);
+        halo.addColorStop(0, `rgba(218, 244, 96, ${glowAlpha})`);
+        halo.addColorStop(1, 'rgba(218, 244, 96, 0)');
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(0, 0, 14, 0, Math.PI * 2);
+        c.fill();
+
+        // Eye socket clipping
+        c.save();
+        c.beginPath();
+        c.ellipse(0, 0, 6.8, 6.4 * openH, ec.side * -0.08, 0, Math.PI * 2);
+        c.clip();
+
+        // Radiant chartreuse-gold iris
+        const irisGrad = c.createRadialGradient(-1, -1.5, 1, 0, 0, 7.2);
+        irisGrad.addColorStop(0, '#f3ff9e');
+        irisGrad.addColorStop(0.55, '#c9e648');
+        irisGrad.addColorStop(1, '#6c8d1e');
+        c.fillStyle = irisGrad;
+        c.fillRect(-9, -9, 18, 18);
+
+        // Dynamic feline pupil (narrow slit -> giant mischievous orb!)
+        const pW = lerp(1.9, 5.2, this.pupilDilation);
+        const pH = lerp(5.4, 5.8, this.pupilDilation);
+        c.fillStyle = '#090a12';
+        c.beginPath();
+        c.ellipse(gazeX, gazeY, pW, pH, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Crisp double catchlights (cool moon top-left + tiny warm lamp bottom-right)
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(gazeX - 2.1, gazeY - 2.3, 1.9, 0, Math.PI * 2);
+        c.fill();
+        if (lampLit > 0.25) {
+          c.fillStyle = `rgba(255, 224, 150, ${0.85 * lampLit})`;
+          c.beginPath();
+          c.arc(gazeX + 2.0, gazeY + 1.9, 0.95, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+
+        // Dark eyeliner rim
+        c.strokeStyle = '#0c0e17';
+        c.lineWidth = 1.3;
+        c.beginPath();
+        c.ellipse(0, 0, 6.8, 6.4 * openH, ec.side * -0.08, 0, Math.PI * 2);
+        c.stroke();
+
+        c.restore();
+      });
+
+      // 5. Delicate Swaying Whiskers
+      c.save();
+      c.strokeStyle = 'rgba(235, 238, 248, 0.56)';
+      c.lineWidth = 1.05;
+      c.lineCap = 'round';
+      const wWave = Math.sin(time * 2.6) * 1.4;
+      [-1, 1].forEach((side) => {
+        const wx = faceX + side * 9 * lerp(1, 0.55, absYaw);
+        const wy = faceY + 2;
+        const lenScale = side * yaw < 0 ? 0.65 : 1.0;
+        for (let i = -1; i <= 1; i++) {
+          const tipX = wx + side * (22 + Math.abs(i) * -2) * lenScale;
+          const tipY = wy + i * 5.2 + wWave * (i === 0 ? 0.5 : 1);
+          c.beginPath();
+          c.moveTo(wx, wy + i * 1.8);
+          c.quadraticCurveTo((wx + tipX) * 0.5, wy + i * 2.5 - 1.5, tipX, tipY);
+          c.stroke();
+        }
+      });
+      c.restore();
+
+      c.restore();
+    }
+  }
+
+  const cat = new TuxedoCat();
+  spawnInitialItems(false);
+
+  // =========================================================================
+  // Scene Rendering Layers (Painterly Midnight Room, Window, Desk, Lighting)
+  // =========================================================================
+  let viewTransform = { scale: 1, offsetX: 0, offsetY: 0, visLeft: 0, visRight: STAGE_W, visTop: 0, visBottom: STAGE_H };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    canvas.style.width = `${vw}px`;
+    canvas.style.height = `${vh}px`;
+
+    const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
+    const offsetX = (vw - STAGE_W * scale) * 0.5;
+    const offsetY = (vh - STAGE_H * scale) * 0.58;
+
+    viewTransform = {
+      dpr,
+      vw,
+      vh,
+      scale,
+      offsetX,
+      offsetY,
+      visLeft: -offsetX / scale,
+      visRight: (vw - offsetX) / scale,
+      visTop: -offsetY / scale,
+      visBottom: (vh - offsetY) / scale,
+    };
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function screenToStage(clientX, clientY) {
+    return {
+      x: (clientX - viewTransform.offsetX) / viewTransform.scale,
+      y: (clientY - viewTransform.offsetY) / viewTransform.scale,
+    };
+  }
+
+  function drawRoomBackground(c, time, moonDim, lampLit) {
+    const { visLeft, visRight, visTop, visBottom } = viewTransform;
+
+    // 1. Deep Nocturnal Bedroom Wall
+    const wallGrad = c.createLinearGradient(0, visTop, 0, WALL_BOTTOM_Y);
+    wallGrad.addColorStop(0, '#0e1324');
+    wallGrad.addColorStop(0.55, '#161c32');
+    wallGrad.addColorStop(1, '#1a2036');
+    c.fillStyle = wallGrad;
+    c.fillRect(visLeft - 10, visTop - 10, visRight - visLeft + 20, WALL_BOTTOM_Y - visTop + 14);
+
+    // Subtle matte wallpaper vertical stripes
+    c.fillStyle = 'rgba(255, 255, 255, 0.015)';
+    const stripeStart = Math.floor(visLeft / 38) * 38;
+    for (let sx = stripeStart; sx < visRight + 38; sx += 38) {
+      c.fillRect(sx, visTop, 16, WALL_BOTTOM_Y - visTop);
+    }
+
+    // Warm wall glow behind desk lamp
+    if (lampLit > 0.02) {
+      const tip = lamp.getShadeTip();
+      const wallWarm = c.createRadialGradient(tip.x + 25, tip.y + 85, 20, tip.x + 25, tip.y + 110, 390);
+      wallWarm.addColorStop(0, `rgba(255, 184, 92, ${0.22 * lampLit})`);
+      wallWarm.addColorStop(0.5, `rgba(232, 134, 58, ${0.09 * lampLit})`);
+      wallWarm.addColorStop(1, 'rgba(232, 134, 58, 0)');
+      c.fillStyle = wallWarm;
+      c.fillRect(visLeft, visTop, visRight - visLeft, WALL_BOTTOM_Y - visTop);
+    }
+
+    // Projected diagonal silver moonlight patch on the wall beside the window
+    c.save();
+    c.fillStyle = `rgba(148, 188, 255, ${0.055 * moonDim})`;
+    c.beginPath();
+    c.moveTo(518, 92);
+    c.lineTo(758, 188);
+    c.lineTo(758, 446);
+    c.lineTo(518, 368);
+    c.closePath();
+    c.fill();
+    c.restore();
+
+    // Baseboard trim
+    c.fillStyle = '#111524';
+    c.fillRect(visLeft - 10, WALL_BOTTOM_Y - 14, visRight - visLeft + 20, 16);
+    c.fillStyle = 'rgba(180, 204, 245, 0.08)';
+    c.fillRect(visLeft - 10, WALL_BOTTOM_Y - 14, visRight - visLeft + 20, 2);
+
+    // 2. Dark Moonlit Hardwood Floor
+    const floorGrad = c.createLinearGradient(0, WALL_BOTTOM_Y, 0, Math.max(STAGE_H, visBottom));
+    floorGrad.addColorStop(0, '#12131f');
+    floorGrad.addColorStop(0.45, '#191a28');
+    floorGrad.addColorStop(1, '#0e0f18');
+    c.fillStyle = floorGrad;
+    c.fillRect(visLeft - 10, WALL_BOTTOM_Y, visRight - visLeft + 20, visBottom - WALL_BOTTOM_Y + 20);
+
+    // Subtle floorboard horizontal lines
+    c.strokeStyle = 'rgba(6, 7, 14, 0.52)';
+    c.lineWidth = 1.2;
+    for (let fy = WALL_BOTTOM_Y + 18; fy < visBottom + 10; fy += 24) {
+      c.beginPath();
+      c.moveTo(visLeft, fy);
+      c.lineTo(visRight, fy);
+      c.stroke();
+    }
+
+    // Subtle moonlight sheen across right-side floor
+    const floorMoon = c.createRadialGradient(1045, 650, 20, 1045, 650, 240);
+    floorMoon.addColorStop(0, `rgba(142, 182, 248, ${0.11 * moonDim})`);
+    floorMoon.addColorStop(1, 'rgba(142, 182, 248, 0)');
+    c.fillStyle = floorMoon;
+    c.fillRect(720, WALL_BOTTOM_Y, visRight - 700, visBottom - WALL_BOTTOM_Y + 20);
+
+    // 3. Cozy Woven Oval Rug in the Drop Zone
+    c.save();
+    c.translate(1062, FLOOR_Y + 6);
+    c.fillStyle = '#2b2030';
+    c.beginPath();
+    c.ellipse(0, 0, 168, 34, 0, 0, Math.PI * 2);
+    c.fill();
+    // Concentric braided rug rings
+    const rings = [
+      { rx: 152, ry: 30, col: '#3c2a3f' },
+      { rx: 126, ry: 24.5, col: '#262d47' },
+      { rx: 98, ry: 19, col: '#4a303f' },
+      { rx: 66, ry: 12.5, col: '#2e3854' },
+    ];
+    rings.forEach((rg) => {
+      c.strokeStyle = rg.col;
+      c.lineWidth = 5;
+      c.beginPath();
+      c.ellipse(0, 0, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+      c.stroke();
+    });
+    c.restore();
+
+    // 4. Wall Decor (Framed Moon Phases Print + Ticking Night Wall Clock + Pinned Notes)
+    drawWallDecor(c, time, lampLit);
+
+    // 5. Tall Night Window (Stars, Moon, Clouds, Distant City Skyline & Swaying Curtains)
+    drawWindow(c, time, moonDim);
+  }
+
+  function drawWallDecor(c, time, lampLit) {
+    // Framed minimalist moon-phases poster
+    c.save();
+    const fx = 612;
+    const fy = 112;
+    const fw = 152;
+    const fh = 96;
+    c.fillStyle = 'rgba(4, 6, 14, 0.35)';
+    roundRectPath(c, fx + 4, fy + 6, fw, fh, 3);
+    c.fill();
+    c.fillStyle = '#3d2c22';
+    roundRectPath(c, fx, fy, fw, fh, 3);
+    c.fill();
+    c.fillStyle = '#181e33';
+    c.fillRect(fx + 7, fy + 7, fw - 14, fh - 14);
+    // Five moon phases inside frame
+    const phases = [-2, -1, 0, 1, 2];
+    phases.forEach((p, idx) => {
+      const mx = fx + 28 + idx * 24;
+      const my = fy + fh * 0.5;
+      c.fillStyle = '#d8c99b';
+      c.beginPath();
+      c.arc(mx, my, 7.2, 0, Math.PI * 2);
+      c.fill();
+      if (p !== 0) {
+        c.fillStyle = '#181e33';
+        c.beginPath();
+        c.arc(mx + p * 3.1, my, 6.7, 0, Math.PI * 2);
+        c.fill();
+      }
+    });
+    c.restore();
+
+    // Small analog wall clock (showing ~2:18 AM with gently sweeping second hand)
+    c.save();
+    const cx = 868;
+    const cy = 156;
+    const r = 38;
+    c.fillStyle = 'rgba(4, 6, 14, 0.32)';
+    c.beginPath();
+    c.arc(cx + 4, cy + 5, r + 2, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#4c3828';
+    c.beginPath();
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = lampLit > 0.3 ? '#ddd5c2' : '#9ea8be';
+    c.beginPath();
+    c.arc(cx, cy, r - 5, 0, Math.PI * 2);
+    c.fill();
+
+    // Ticks
+    c.strokeStyle = '#293044';
+    c.lineWidth = 1.4;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const inn = i % 3 === 0 ? r - 13 : r - 10;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * inn, cy + Math.sin(a) * inn);
+      c.lineTo(cx + Math.cos(a) * (r - 7), cy + Math.sin(a) * (r - 7));
+      c.stroke();
+    }
+    // Hour (2:18) & minute hands + smoothly sweeping second hand
+    const minAng = (18 / 60) * Math.PI * 2 - Math.PI * 0.5 + time * 0.0017;
+    const hrAng = ((2 + 18 / 60) / 12) * Math.PI * 2 - Math.PI * 0.5;
+    const secAng = ((time % 60) / 60) * Math.PI * 2 - Math.PI * 0.5;
+
+    c.strokeStyle = '#1b2030';
+    c.lineCap = 'round';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx + Math.cos(hrAng) * 16, cy + Math.sin(hrAng) * 16);
+    c.stroke();
+    c.lineWidth = 1.9;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx + Math.cos(minAng) * 23, cy + Math.sin(minAng) * 23);
+    c.stroke();
+    c.strokeStyle = '#b94842';
+    c.lineWidth = 1.1;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.lineTo(cx + Math.cos(secAng) * 25, cy + Math.sin(secAng) * 25);
+    c.stroke();
+    c.fillStyle = '#1b2030';
+    c.beginPath();
+    c.arc(cx, cy, 2.5, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Small pinned sticky notes on wall
+    const pinned = [
+      { x: 626, y: 244, rot: -0.07, col: '#b8a66a' },
+      { x: 672, y: 254, rot: 0.08, col: '#849fb8' },
+      { x: 716, y: 240, rot: -0.04, col: '#ba8480' },
+    ];
+    pinned.forEach((n) => {
+      c.save();
+      c.translate(n.x, n.y);
+      c.rotate(n.rot);
+      c.fillStyle = 'rgba(5, 7, 16, 0.25)';
+      c.fillRect(2, 3, 32, 32);
+      c.fillStyle = n.col;
+      c.globalAlpha = lampLit > 0.3 ? 0.72 : 0.45;
+      c.fillRect(0, 0, 32, 32);
+      c.fillStyle = '#e2d8c5';
+      c.beginPath();
+      c.arc(16, 4, 2, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    });
+  }
+
+  function drawWindow(c, time, moonDim) {
+    const wx = 104;
+    const wy = 32;
+    const ww = 414;
+    const wh = 342;
+
+    c.save();
+    // Clip to window pane opening
+    roundRectPath(c, wx, wy, ww, wh, 4);
+    c.save();
+    c.clip();
+
+    // Midnight Sky Gradient
+    const skyGrad = c.createLinearGradient(0, wy, 0, wy + wh);
+    skyGrad.addColorStop(0, '#050918');
+    skyGrad.addColorStop(0.5, '#0e193a');
+    skyGrad.addColorStop(1, '#1d2d57');
+    c.fillStyle = skyGrad;
+    c.fillRect(wx, wy, ww, wh);
+
+    // Twinkling Stars
+    stars.forEach((st) => {
+      const tw = 0.45 + 0.55 * Math.sin(time * st.speed + st.phase);
+      c.fillStyle = st.warm
+        ? `rgba(255, 236, 198, ${0.85 * tw})`
+        : `rgba(216, 232, 255, ${0.9 * tw})`;
+      c.beginPath();
+      c.arc(st.x, st.y, st.r * (0.85 + 0.25 * tw), 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Occasional Subtle Shooting Star
+    if (shootingStar.active) {
+      const alpha = Math.sin((shootingStar.life / shootingStar.maxLife) * Math.PI);
+      const grad = c.createLinearGradient(
+        shootingStar.x,
+        shootingStar.y,
+        shootingStar.x - shootingStar.vx * 0.16,
+        shootingStar.y - shootingStar.vy * 0.16
+      );
+      grad.addColorStop(0, `rgba(240, 248, 255, ${0.9 * alpha})`);
+      grad.addColorStop(1, 'rgba(200, 224, 255, 0)');
+      c.strokeStyle = grad;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.moveTo(shootingStar.x, shootingStar.y);
+      c.lineTo(shootingStar.x - shootingStar.vx * 0.16, shootingStar.y - shootingStar.vy * 0.16);
+      c.stroke();
+    }
+
+    // Luminous Moon + Soft Layered Halos
+    const mx = 228;
+    const my = 122;
+    const mr = 31;
+    const halo = c.createRadialGradient(mx, my, mr * 0.7, mx, my, mr * 4.8);
+    halo.addColorStop(0, `rgba(214, 234, 255, ${0.34 * moonDim})`);
+    halo.addColorStop(0.45, `rgba(148, 186, 255, ${0.12 * moonDim})`);
+    halo.addColorStop(1, 'rgba(120, 160, 240, 0)');
+    c.fillStyle = halo;
+    c.beginPath();
+    c.arc(mx, my, mr * 4.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Moon Disc + Subtle Lunar Maria Craters
+    c.save();
+    c.beginPath();
+    c.arc(mx, my, mr, 0, Math.PI * 2);
+    c.fillStyle = '#eef4ff';
+    c.fill();
+    c.clip();
+    c.fillStyle = 'rgba(162, 182, 214, 0.34)';
+    c.beginPath();
+    c.arc(mx - 8, my - 5, 11, 0, Math.PI * 2);
+    c.arc(mx + 10, my + 7, 13, 0, Math.PI * 2);
+    c.arc(mx - 2, my + 12, 7, 0, Math.PI * 2);
+    c.fill();
+    // Gentle gibbous shadow along far-right limb
+    c.fillStyle = 'rgba(14, 25, 58, 0.28)';
+    c.beginPath();
+    c.arc(mx + 26, my - 2, mr * 1.05, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Wispy Drifting Night Clouds
+    clouds.forEach((cl) => {
+      c.save();
+      c.fillStyle = `rgba(142, 174, 224, ${cl.alpha})`;
+      c.beginPath();
+      c.ellipse(cl.x, cl.y, cl.w * 0.5, cl.h * 0.45, 0, 0, Math.PI * 2);
+      c.ellipse(cl.x - cl.w * 0.24, cl.y + 4, cl.w * 0.32, cl.h * 0.34, 0, 0, Math.PI * 2);
+      c.ellipse(cl.x + cl.w * 0.26, cl.y + 5, cl.w * 0.28, cl.h * 0.3, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    });
+
+    // Distant Hazy Mountain / Rooftop Horizon Layer
+    c.fillStyle = '#111a36';
+    c.beginPath();
+    c.moveTo(wx, wy + wh);
+    c.lineTo(wx, wy + wh - 75);
+    c.quadraticCurveTo(wx + 110, wy + wh - 115, wx + 225, wy + wh - 82);
+    c.quadraticCurveTo(wx + 325, wy + wh - 122, wx + ww, wy + wh - 84);
+    c.lineTo(wx + ww, wy + wh);
+    c.closePath();
+    c.fill();
+
+    // Closer City Rooftop Silhouettes + Warm Tiny Lit Windows
+    skylineBuildings.forEach((b) => {
+      const by = wy + wh - b.h;
+      c.fillStyle = '#090e1e';
+      c.fillRect(b.x, by, b.w, b.h);
+      if (b.roof === 'pitch') {
+        c.beginPath();
+        c.moveTo(b.x - 2, by);
+        c.lineTo(b.x + b.w * 0.5, by - 20);
+        c.lineTo(b.x + b.w + 2, by);
+        c.closePath();
+        c.fill();
+      }
+      b.windows.forEach((win, i) => {
+        if (!b.lit[i]) return;
+        c.fillStyle = 'rgba(255, 212, 128, 0.72)';
+        c.fillRect(b.x + win[0], by + win[1], 7, 10);
+      });
+    });
+
+    c.restore(); // End sky clip
+
+    // Wooden Window Frame & Muntins
+    c.strokeStyle = '#252334';
+    c.lineWidth = 14;
+    c.strokeRect(wx - 4, wy - 4, ww + 8, wh + 8);
+    // Inner moonlit bevel
+    c.strokeStyle = 'rgba(176, 206, 255, 0.16)';
+    c.lineWidth = 2;
+    c.strokeRect(wx + 2, wy + 2, ww - 4, wh - 4);
+
+    // Cross muntin bars
+    c.fillStyle = '#242233';
+    c.fillRect(wx + ww * 0.5 - 5, wy, 10, wh);
+    c.fillRect(wx, wy + wh * 0.52 - 5, ww, 10);
+    // Subtle moonlit highlight edge on muntins
+    c.fillStyle = 'rgba(180, 210, 255, 0.14)';
+    c.fillRect(wx + ww * 0.5 + 4, wy, 1.6, wh);
+    c.fillRect(wx, wy + wh * 0.52 - 5, ww, 1.6);
+
+    // Deep Window Sill catching silver moonlight
+    roundRectPath(c, wx - 22, wy + wh + 2, ww + 44, 16, 4);
+    c.fillStyle = '#2d2838';
+    c.fill();
+    c.fillStyle = `rgba(182, 212, 255, ${0.26 * moonDim})`;
+    c.fillRect(wx - 18, wy + wh + 3, ww + 36, 3.2);
+
+    // Gently Swaying Sheer Curtains on Both Sides
+    drawCurtain(c, wx - 26, wy - 20, 96, wh + 42, -1, time, moonDim);
+    drawCurtain(c, wx + ww + 26, wy - 20, 96, wh + 42, 1, time, moonDim);
+
+    c.restore();
+  }
+
+  function drawCurtain(c, anchorX, topY, width, height, side, time, moonDim) {
+    const sway = Math.sin(time * 0.72 + (side > 0 ? 1.4 : 0)) * 7;
+    const sway2 = Math.cos(time * 0.52 + (side > 0 ? 0.5 : 2.1)) * 4;
+    const dir = -side; // inward toward window center
+
+    c.save();
+    const grad = c.createLinearGradient(anchorX, topY, anchorX + dir * width, topY);
+    grad.addColorStop(0, 'rgba(38, 46, 76, 0.88)');
+    grad.addColorStop(0.65, `rgba(116, 144, 202, ${0.34 * moonDim})`);
+    grad.addColorStop(1, `rgba(176, 208, 255, ${0.14 * moonDim})`);
+
+    c.fillStyle = grad;
+    c.beginPath();
+    c.moveTo(anchorX, topY);
+    c.lineTo(anchorX + dir * (width * 0.84), topY);
+    c.bezierCurveTo(
+      anchorX + dir * (width * 0.52) + sway * 0.5,
+      topY + height * 0.36,
+      anchorX + dir * (width * 0.76) + sway,
+      topY + height * 0.72,
+      anchorX + dir * (width * 0.62) + sway + sway2,
+      topY + height
+    );
+    c.lineTo(anchorX, topY + height + 6);
+    c.closePath();
+    c.fill();
+
+    // Soft vertical drape fold highlight
+    c.strokeStyle = `rgba(196, 222, 255, ${0.18 * moonDim})`;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(anchorX + dir * (width * 0.58), topY);
+    c.bezierCurveTo(
+      anchorX + dir * (width * 0.38) + sway * 0.4,
+      topY + height * 0.38,
+      anchorX + dir * (width * 0.56) + sway * 0.85,
+      topY + height * 0.72,
+      anchorX + dir * (width * 0.46) + sway,
+      topY + height
+    );
+    c.stroke();
+    c.restore();
+  }
+
+  function drawDesk(c, time, moonDim, lampLit) {
+    const leftX = Math.min(-40, viewTransform.visLeft - 20);
+    const rightBackX = DESK_RIGHT_X - 16;
+    const rightFrontX = DESK_RIGHT_X + 8;
+
+    c.save();
+
+    // Under-desk deep ambient shadow on the floor
+    c.fillStyle = 'rgba(4, 5, 12, 0.62)';
+    c.beginPath();
+    c.moveTo(leftX, WALL_BOTTOM_Y + 6);
+    c.lineTo(rightFrontX - 24, WALL_BOTTOM_Y + 6);
+    c.lineTo(rightFrontX + 18, FLOOR_Y + 14);
+    c.lineTo(leftX, FLOOR_Y + 24);
+    c.closePath();
+    c.fill();
+
+    // Back-right recessed wooden leg
+    c.fillStyle = '#241510';
+    c.beginPath();
+    c.moveTo(rightBackX - 42, DESK_SLAB_BOTTOM_Y);
+    c.lineTo(rightBackX - 22, DESK_SLAB_BOTTOM_Y);
+    c.lineTo(rightBackX - 26, FLOOR_Y - 12);
+    c.lineTo(rightBackX - 40, FLOOR_Y - 12);
+    c.closePath();
+    c.fill();
+
+    // Desk Apron & Recessed Drawer beneath desktop
+    const apronGrad = c.createLinearGradient(0, DESK_SLAB_BOTTOM_Y, 0, DESK_SLAB_BOTTOM_Y + 58);
+    apronGrad.addColorStop(0, '#2a1811');
+    apronGrad.addColorStop(1, '#3d2419');
+    c.fillStyle = apronGrad;
+    c.fillRect(leftX, DESK_SLAB_BOTTOM_Y, rightFrontX - 18 - leftX, 56);
+
+    // Drawer panel + antique brass knob
+    c.strokeStyle = 'rgba(15, 8, 5, 0.65)';
+    c.lineWidth = 2;
+    c.strokeRect(520, DESK_SLAB_BOTTOM_Y + 10, 326, 36);
+    c.fillStyle = '#b99046';
+    c.beginPath();
+    c.arc(683, DESK_SLAB_BOTTOM_Y + 28, 5.5, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#f2d88d';
+    c.beginPath();
+    c.arc(681.5, DESK_SLAB_BOTTOM_Y + 26.5, 1.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Front-right sturdy tapered wooden desk leg
+    const legGrad = c.createLinearGradient(rightFrontX - 44, 0, rightFrontX - 18, 0);
+    legGrad.addColorStop(0, '#331e15');
+    legGrad.addColorStop(0.65, '#4b2d1f');
+    legGrad.addColorStop(1, '#291710');
+    c.fillStyle = legGrad;
+    c.beginPath();
+    c.moveTo(rightFrontX - 42, DESK_SLAB_BOTTOM_Y);
+    c.lineTo(rightFrontX - 16, DESK_SLAB_BOTTOM_Y);
+    c.lineTo(rightFrontX - 22, FLOOR_Y + 14);
+    c.lineTo(rightFrontX - 38, FLOOR_Y + 14);
+    c.closePath();
+    c.fill();
+
+    // Desktop Top Perspective Plane (Warm Walnut)
+    c.save();
+    c.beginPath();
+    c.moveTo(leftX, DESK_BACK_Y);
+    c.lineTo(rightBackX, DESK_BACK_Y);
+    c.lineTo(rightFrontX, DESK_FRONT_Y);
+    c.lineTo(leftX, DESK_FRONT_Y);
+    c.closePath();
+
+    const topGrad = c.createLinearGradient(0, DESK_BACK_Y, 0, DESK_FRONT_Y);
+    topGrad.addColorStop(0, '#3a241b');
+    topGrad.addColorStop(0.55, '#4f3122');
+    topGrad.addColorStop(1, '#5d3927');
+    c.fillStyle = topGrad;
+    c.fill();
+
+    // Clip to tabletop for wood grain & light pools
+    c.clip();
+
+    // Procedural organic wood grain curves
+    woodGrains.forEach((g) => {
+      c.strokeStyle = `rgba(28, 14, 8, ${g.alpha})`;
+      c.lineWidth = 1.4;
+      c.beginPath();
+      for (let x = leftX; x <= rightFrontX + 20; x += 40) {
+        const yy = g.y + Math.sin(x * g.freq + g.phase) * g.wave;
+        if (x === leftX) c.moveTo(x, yy);
+        else c.lineTo(x, yy);
+      }
+      c.stroke();
+    });
+
+    // Cool silver-blue moonlight sheen on left-center desktop
+    const moonPool = c.createRadialGradient(420, 448, 20, 440, 448, 290);
+    moonPool.addColorStop(0, `rgba(156, 198, 255, ${0.22 * moonDim})`);
+    moonPool.addColorStop(0.6, `rgba(120, 162, 232, ${0.08 * moonDim})`);
+    moonPool.addColorStop(1, 'rgba(120, 162, 232, 0)');
+    c.fillStyle = moonPool;
+    c.fillRect(leftX, DESK_BACK_Y, rightFrontX - leftX, DESK_FRONT_Y - DESK_BACK_Y);
+
+    // Warm golden pool cast by the articulated desk lamp (shifts dynamically with lamp wobble!)
+    if (lampLit > 0.02) {
+      const poolX = 795 - Math.sin(lamp.angle) * 145;
+      const warmPool = c.createRadialGradient(poolX, 456, 18, poolX, 456, 265);
+      warmPool.addColorStop(0, `rgba(255, 204, 118, ${0.44 * lampLit})`);
+      warmPool.addColorStop(0.45, `rgba(246, 162, 74, ${0.22 * lampLit})`);
+      warmPool.addColorStop(1, 'rgba(246, 162, 74, 0)');
+      c.fillStyle = warmPool;
+      c.fillRect(leftX, DESK_BACK_Y, rightFrontX - leftX, DESK_FRONT_Y - DESK_BACK_Y);
+    }
+
+    // Subtle cool screen glow from the far-left half-open laptop
+    const laptopGlow = c.createRadialGradient(170, 444, 10, 170, 444, 150);
+    laptopGlow.addColorStop(0, 'rgba(116, 204, 255, 0.22)');
+    laptopGlow.addColorStop(1, 'rgba(116, 204, 255, 0)');
+    c.fillStyle = laptopGlow;
+    c.fillRect(leftX, DESK_BACK_Y, 360, DESK_FRONT_Y - DESK_BACK_Y);
+
+    c.restore(); // End desktop top clip
+
+    // Front thick beveled walnut slab edge
+    const frontGrad = c.createLinearGradient(0, DESK_FRONT_Y, 0, DESK_SLAB_BOTTOM_Y);
+    frontGrad.addColorStop(0, '#492b1d');
+    frontGrad.addColorStop(0.25, '#3b2217');
+    frontGrad.addColorStop(1, '#26150e');
+    c.fillStyle = frontGrad;
+    c.fillRect(leftX, DESK_FRONT_Y, rightFrontX - leftX, DESK_SLAB_BOTTOM_Y - DESK_FRONT_Y);
+
+    // Subtle specular bevel along front edge & right cliff edge
+    c.strokeStyle = lampLit > 0.3 ? 'rgba(255, 212, 152, 0.34)' : 'rgba(182, 212, 255, 0.24)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(leftX, DESK_FRONT_Y + 0.8);
+    c.lineTo(rightFrontX, DESK_FRONT_Y + 0.8);
+    c.lineTo(rightBackX, DESK_BACK_Y + 0.8);
+    c.stroke();
+
+    // Right vertical bevel thickness of the cliff edge
+    c.fillStyle = '#2d1a12';
+    c.beginPath();
+    c.moveTo(rightBackX, DESK_BACK_Y);
+    c.lineTo(rightFrontX, DESK_FRONT_Y);
+    c.lineTo(rightFrontX, DESK_SLAB_BOTTOM_Y);
+    c.lineTo(rightBackX, DESK_BACK_Y + (DESK_SLAB_BOTTOM_Y - DESK_FRONT_Y));
+    c.closePath();
+    c.fill();
+
+    // 6. Fixed Left-Side Cozy Desk Props (Half-open Laptop + Stacked Books)
+    drawFixedDeskProps(c, time);
+
+    c.restore();
+  }
+
+  function drawFixedDeskProps(c, time) {
+    // Sleek dimly glowing laptop on far left (gives extra lived-in midnight atmosphere)
+    c.save();
+    // Base keyboard deck
+    c.fillStyle = '#2a3042';
+    c.beginPath();
+    c.moveTo(92, 448);
+    c.lineTo(222, 448);
+    c.lineTo(234, 462);
+    c.lineTo(84, 462);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#1b1f2e';
+    c.fillRect(84, 462, 150, 4);
+
+    // Slightly tilted glowing screen lid
+    c.fillStyle = '#222838';
+    c.beginPath();
+    c.moveTo(92, 448);
+    c.lineTo(222, 448);
+    c.lineTo(208, 368);
+    c.lineTo(78, 368);
+    c.closePath();
+    c.fill();
+
+    // Soft cyan-blue screen content
+    const scrGrad = c.createLinearGradient(84, 372, 212, 444);
+    scrGrad.addColorStop(0, '#14243d');
+    scrGrad.addColorStop(1, '#1d395c');
+    c.fillStyle = scrGrad;
+    c.beginPath();
+    c.moveTo(96, 444);
+    c.lineTo(215, 444);
+    c.lineTo(203, 374);
+    c.lineTo(84, 374);
+    c.closePath();
+    c.fill();
+
+    // Faint code/text lines + gently blinking cursor
+    c.fillStyle = 'rgba(148, 212, 255, 0.35)';
+    [388, 398, 408, 420, 430].forEach((ly, idx) => {
+      const lw = [54, 78, 42, 68, 32][idx];
+      const lx = 94 + (444 - ly) * 0.16;
+      c.fillRect(lx, ly, lw, 3);
+    });
+    if (Math.sin(time * 3.8) > 0) {
+      c.fillStyle = 'rgba(176, 232, 255, 0.85)';
+      c.fillRect(130, 429, 4, 5);
+    }
+    c.restore();
+
+    // Small stack of 3 vintage clothbound hardcover books on back-left
+    const books = [
+      { x: 248, y: 422, w: 96, h: 16, col: '#5a2d36', trim: '#c7a45c' },
+      { x: 254, y: 407, w: 86, h: 15, col: '#2c4858', trim: '#d9d3c4' },
+      { x: 260, y: 394, w: 74, h: 13, col: '#695532', trim: '#e6d39c' },
+    ];
+    books.forEach((bk) => {
+      c.save();
+      roundRectPath(c, bk.x, bk.y, bk.w, bk.h, 2.5);
+      c.fillStyle = bk.col;
+      c.fill();
+      c.fillStyle = bk.trim;
+      c.fillRect(bk.x + 10, bk.y + 3, 3, bk.h - 6);
+      c.fillRect(bk.x + bk.w - 15, bk.y + 3, 3, bk.h - 6);
+      c.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      c.fillRect(bk.x + 2, bk.y + 1, bk.w - 4, 2);
+      c.restore();
+    });
+  }
+
+  function drawDeskLampBody(c, lampLit) {
+    c.save();
+    c.translate(LAMP_BASE_X, LAMP_BASE_Y);
+
+    // Base shadow on desk back
+    c.fillStyle = 'rgba(6, 7, 15, 0.48)';
+    c.beginPath();
+    c.ellipse(0, 4, 34, 8.5, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Rotate entire articulated upper assembly smoothly on wobble
+    c.rotate(lamp.angle);
+
+    // Weighted Vintage Brass Base
+    const baseGrad = c.createLinearGradient(-28, 0, 28, 0);
+    baseGrad.addColorStop(0, '#785722');
+    baseGrad.addColorStop(0.35, '#dfba68');
+    baseGrad.addColorStop(0.75, '#b6893a');
+    baseGrad.addColorStop(1, '#5c4116');
+    c.beginPath();
+    c.ellipse(0, 1, 29, 7.5, 0, 0, Math.PI * 2);
+    c.fillStyle = baseGrad;
+    c.fill();
+    c.beginPath();
+    c.ellipse(0, -4, 24, 6.2, 0, 0, Math.PI * 2);
+    c.fillStyle = baseGrad;
+    c.fill();
+    c.beginPath();
+    c.arc(0, -8, 12, Math.PI, 0);
+    c.fillStyle = '#c9a04e';
+    c.fill();
+
+    // Articulated Architect Swing Arm (Lower + Elbow Joint + Upper Arm)
+    const elbowX = -62;
+    const elbowY = -104;
+    const headX = 18;
+    const headY = -178;
+
+    c.strokeStyle = '#c49b4a';
+    c.lineWidth = 5.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-4, -10);
+    c.lineTo(elbowX, elbowY);
+    c.lineTo(headX, headY);
+    c.stroke();
+
+    // Parallel tension rod detail
+    c.strokeStyle = '#7e6029';
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.moveTo(4, -10);
+    c.lineTo(elbowX + 8, elbowY + 2);
+    c.lineTo(headX + 4, headY + 6);
+    c.stroke();
+
+    // Brass elbow knob
+    c.fillStyle = '#e7c572';
+    c.beginPath();
+    c.arc(elbowX, elbowY, 7, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#6c4f1d';
+    c.beginPath();
+    c.arc(elbowX, elbowY, 3, 0, Math.PI * 2);
+    c.fill();
+
+    // Classic Vintage Green-Enamel Banker/Architect Dome Shade
+    c.save();
+    c.translate(headX + 10, headY + 8);
+    c.rotate(0.24);
+
+    // Warm inner glow bulb peeking under rim
+    if (lampLit > 0.02) {
+      const bulbGlow = c.createRadialGradient(0, 16, 2, 0, 18, 28);
+      bulbGlow.addColorStop(0, `rgba(255, 250, 224, ${0.95 * lampLit})`);
+      bulbGlow.addColorStop(0.5, `rgba(255, 206, 118, ${0.65 * lampLit})`);
+      bulbGlow.addColorStop(1, 'rgba(255, 180, 82, 0)');
+      c.fillStyle = bulbGlow;
+      c.beginPath();
+      c.arc(0, 18, 28, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Inner shade reflection rim
+    c.beginPath();
+    c.ellipse(0, 16, 36, 9, 0, 0, Math.PI * 2);
+    c.fillStyle = lampLit > 0.2 ? '#ffe9b2' : '#58615d';
+    c.fill();
+
+    // Outer emerald-enamel bell dome
+    const domeGrad = c.createLinearGradient(-34, -22, 34, 16);
+    domeGrad.addColorStop(0, '#173d2f');
+    domeGrad.addColorStop(0.35, '#2b6f54');
+    domeGrad.addColorStop(0.65, '#3b8c6b');
+    domeGrad.addColorStop(1, '#153629');
+    c.beginPath();
+    c.moveTo(-36, 16);
+    c.bezierCurveTo(-34, -12, -16, -24, 0, -24);
+    c.bezierCurveTo(16, -24, 34, -12, 36, 16);
+    c.closePath();
+    c.fillStyle = domeGrad;
+    c.fill();
+
+    // Brass finial cap & pull chain
+    c.fillStyle = '#d9b15c';
+    roundRectPath(c, -8, -31, 16, 10, 4);
+    c.fill();
+    c.strokeStyle = 'rgba(255, 245, 205, 0.32)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(-8, -4, 16, Math.PI * 1.15, Math.PI * 1.55);
+    c.stroke();
+
+    // Tiny brass pull chain
+    c.strokeStyle = '#c8a04c';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-12, 18);
+    c.lineTo(-14 - Math.sin(lamp.angle) * 14, 42);
+    c.stroke();
+    c.fillStyle = '#e8c775';
+    c.beginPath();
+    c.arc(-14 - Math.sin(lamp.angle) * 14, 43, 2.6, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+    c.restore();
+  }
+
+  function drawVolumetricLights(c, moonDim, lampLit) {
+    c.save();
+    c.globalCompositeOperation = 'screen';
+
+    // 1. Diagonal Cool Silver-Blue Moonlight Shaft from Window
+    const moonBeam = c.createLinearGradient(210, 75, 760, 540);
+    moonBeam.addColorStop(0, `rgba(166, 206, 255, ${0.14 * moonDim})`);
+    moonBeam.addColorStop(0.55, `rgba(132, 174, 246, ${0.065 * moonDim})`);
+    moonBeam.addColorStop(1, 'rgba(120, 160, 235, 0)');
+    c.fillStyle = moonBeam;
+    c.beginPath();
+    c.moveTo(118, 44);
+    c.lineTo(506, 44);
+    c.lineTo(845, 520);
+    c.lineTo(315, 520);
+    c.closePath();
+    c.fill();
+
+    // 2. Warm Golden Desk-Lamp Volumetric Cone (rotates dynamically with lamp wobble!)
+    if (lampLit > 0.02) {
+      const tip = lamp.getShadeTip();
+      const beamAng = 0.22 + lamp.angle;
+      const spread = 0.56;
+      const len = 365;
+      const lx1 = tip.x + Math.sin(beamAng - spread) * len;
+      const ly1 = tip.y + Math.cos(beamAng - spread) * len;
+      const lx2 = tip.x + Math.sin(beamAng + spread) * len;
+      const ly2 = tip.y + Math.cos(beamAng + spread) * len;
+
+      const coneGrad = c.createRadialGradient(tip.x, tip.y + 8, 8, tip.x + Math.sin(beamAng) * 180, tip.y + 190, 340);
+      coneGrad.addColorStop(0, `rgba(255, 226, 152, ${0.28 * lampLit})`);
+      coneGrad.addColorStop(0.45, `rgba(255, 184, 92, ${0.12 * lampLit})`);
+      coneGrad.addColorStop(1, 'rgba(255, 162, 68, 0)');
+
+      c.fillStyle = coneGrad;
+      c.beginPath();
+      c.moveTo(tip.x - 28, tip.y + 12);
+      c.lineTo(tip.x + 28, tip.y + 2);
+      c.lineTo(lx2, ly2);
+      c.lineTo(lx1, ly1);
+      c.closePath();
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  function drawDustMotes(c, time, moonDim, lampLit) {
+    const tip = lamp.getShadeTip();
+    c.save();
+    dustMotes.forEach((m) => {
+      const x = m.x + Math.sin(time * 0.45 + m.phase) * m.amp;
+      const y = m.y + Math.cos(time * 0.35 + m.phase * 1.3) * (m.amp * 0.6);
+
+      // Compute illumination from desk lamp cone and window moonlight
+      const dLamp = Math.hypot(x - (tip.x + 15), y - (tip.y + 135));
+      const inLamp = clamp(1 - dLamp / 230, 0, 1) * lampLit;
+      const inMoon = clamp(1 - Math.abs(x - (240 + (y - 60) * 0.65)) / 210, 0, 1) * moonDim;
+      const vis = Math.max(inLamp * 0.85, inMoon * 0.55, 0.06);
+      if (vis < 0.08) return;
+
+      const twinkle = 0.65 + 0.35 * Math.sin(time * 2.1 + m.phase);
+      const r = Math.round(lerp(186, 255, inLamp));
+      const g = Math.round(lerp(214, 224, inLamp));
+      const b = Math.round(lerp(255, 158, inLamp));
+
+      c.fillStyle = `rgba(${r}, ${g}, ${b}, ${vis * twinkle * 0.72})`;
+      c.beginPath();
+      c.arc(x, y, m.r, 0, Math.PI * 2);
+      c.fill();
+    });
+    c.restore();
+  }
+
+  function drawFX(c, time) {
+    // 1. Floor coffee puddles
+    floorPuddles.forEach((p) => {
+      c.save();
+      c.globalAlpha = p.alpha;
+      c.fillStyle = '#1b110d';
+      c.beginPath();
+      c.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = 'rgba(176, 204, 245, 0.16)';
+      c.beginPath();
+      c.ellipse(p.x - p.rx * 0.25, p.y - p.ry * 0.22, p.rx * 0.38, p.ry * 0.25, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    });
+
+    // 2. Fluttering loose papers
+    fallingPapers.forEach((p) => {
+      c.save();
+      c.globalAlpha = p.alpha;
+      c.translate(p.x, p.y);
+      c.rotate(p.angle);
+      const flipScale = p.settled ? 0.32 : 0.45 + 0.55 * Math.abs(Math.cos(time * p.freq + p.phase));
+      c.scale(1, flipScale);
+      c.fillStyle = p.color;
+      c.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      c.strokeStyle = 'rgba(100, 115, 145, 0.28)';
+      c.lineWidth = 0.9;
+      c.beginPath();
+      c.moveTo(-p.w * 0.35, -3);
+      c.lineTo(p.w * 0.35, -3);
+      c.moveTo(-p.w * 0.35, 2);
+      c.lineTo(p.w * 0.22, 2);
+      c.stroke();
+      c.restore();
+    });
+
+    // 3. Dust puffs, coffee droplets, soil crumbs & loose leaves
+    particles.forEach((pt) => {
+      c.save();
+      const t = clamp(pt.life / pt.maxLife, 0, 1);
+      if (pt.kind === 'dust') {
+        c.fillStyle = `${pt.tint} ${(1 - t) * 0.35})`;
+        c.beginPath();
+        c.arc(pt.x, pt.y, pt.r * (1 + t * 1.4), 0, Math.PI * 2);
+        c.fill();
+      } else if (pt.kind === 'coffee') {
+        c.fillStyle = `rgba(56, 31, 18, ${(1 - t) * 0.9})`;
+        c.beginPath();
+        c.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        c.fill();
+      } else if (pt.kind === 'soil') {
+        const fade = t > 0.75 ? (1 - t) / 0.25 : 1;
+        c.fillStyle = `rgba(68, 44, 30, ${0.88 * fade})`;
+        c.beginPath();
+        c.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        c.fill();
+      } else if (pt.kind === 'leaf') {
+        const fade = t > 0.75 ? (1 - t) / 0.25 : 1;
+        c.globalAlpha = fade;
+        c.translate(pt.x, pt.y);
+        c.rotate(pt.rot);
+        c.fillStyle = '#6da978';
+        c.beginPath();
+        c.ellipse(0, 0, pt.r, pt.r * 0.55, 0, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+    });
+
+    // 4. Subtle visual acoustic impact ripples
+    impactRings.forEach((rg) => {
+      const t = rg.life / rg.maxLife;
+      const rad = lerp(rg.r, rg.maxR, smoothstep(t));
+      c.save();
+      c.strokeStyle = `${rg.color} ${(1 - t) * 0.55})`;
+      c.lineWidth = 2.0 * (1 - t * 0.6);
+      c.beginPath();
+      c.ellipse(rg.x, rg.y, rad, rad * 0.36, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    });
+
+    // 5. Gentle floating purr ripples during head scritches
+    purrWaves.forEach((pw) => {
+      const t = pw.life / pw.maxLife;
+      c.save();
+      c.strokeStyle = `rgba(255, 224, 166, ${Math.sin(t * Math.PI) * 0.65})`;
+      c.lineWidth = 1.6;
+      c.lineCap = 'round';
+      const y = pw.y - t * 28;
+      const x = pw.x + Math.sin(t * 7 + pw.offset) * 5;
+      c.beginPath();
+      c.arc(x, y, 6 + t * 7, Math.PI * 1.15, Math.PI * 1.85);
+      c.stroke();
+      c.restore();
+    });
+  }
+
+  function drawPostOverlay(c) {
+    const { vw, vh } = viewTransform;
+    c.save();
+    // Subtle organic grain tile across viewport
+    if (grainPattern) {
+      c.globalAlpha = 0.026;
+      c.fillStyle = grainPattern;
+      c.fillRect(0, 0, vw, vh);
+    }
+    // Soft cinematic edge vignette
+    c.globalAlpha = 1;
+    const vig = c.createRadialGradient(vw * 0.5, vh * 0.48, Math.min(vw, vh) * 0.34, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.78);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(3, 5, 14, 0.56)');
+    c.fillStyle = vig;
+    c.fillRect(0, 0, vw, vh);
+    c.restore();
+  }
+
+  // =========================================================================
+  // Environment & FX Update Loop
+  // =========================================================================
+  function updateEnvironment(dt, time) {
+    // Drifting clouds across window
+    clouds.forEach((cl) => {
+      cl.x += cl.speed * dt;
+      if (cl.x - cl.w * 0.6 > 530) {
+        cl.x = 90 - cl.w * 0.6;
+      }
+    });
+
+    // Occasional distant shooting star
+    if (!shootingStar.active) {
+      shootingStar.timer -= dt;
+      if (shootingStar.timer <= 0) {
+        shootingStar.active = true;
+        shootingStar.x = rand(150, 380);
+        shootingStar.y = rand(48, 130);
+        shootingStar.vx = rand(210, 310);
+        shootingStar.vy = rand(75, 145);
+        shootingStar.life = 0;
+        shootingStar.maxLife = rand(0.55, 0.85);
+        shootingStar.timer = rand(14, 26);
+      }
+    } else {
+      shootingStar.life += dt;
+      shootingStar.x += shootingStar.vx * dt;
+      shootingStar.y += shootingStar.vy * dt;
+      if (shootingStar.life >= shootingStar.maxLife) {
+        shootingStar.active = false;
+      }
+    }
+
+    // Occasional late-night apartment light turning off/on
+    windowFlickerTimer -= dt;
+    if (windowFlickerTimer <= 0) {
+      windowFlickerTimer = rand(5, 11);
+      const b = pick(skylineBuildings);
+      if (b.lit.length > 0) {
+        const idx = Math.floor(Math.random() * b.lit.length);
+        b.lit[idx] = !b.lit[idx];
+      }
+    }
+
+    // Drifting ambient dust motes
+    dustMotes.forEach((m) => {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      if (m.x < 40) m.x = 1240;
+      if (m.x > 1240) m.x = 40;
+      if (m.y < 40) m.y = 630;
+      if (m.y > 630) m.y = 40;
+    });
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.life += dt;
+      if (pt.life >= pt.maxLife) {
+        particles.splice(i, 1);
+        continue;
+      }
+      if (pt.kind === 'dust') {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= Math.pow(0.25, dt);
+        pt.vy *= Math.pow(0.35, dt);
+      } else {
+        if (!pt.landed) {
+          pt.vy += GRAVITY * 0.9 * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.rot !== undefined) pt.rot += pt.omega * dt;
+          const fy = FLOOR_Y + (pt.floorOffset || 0);
+          if (pt.y >= fy) {
+            pt.y = fy;
+            if (pt.kind === 'coffee') {
+              pt.landed = true;
+              pt.life = Math.max(pt.life, pt.maxLife - 0.15);
+            } else if (Math.abs(pt.vy) > 95) {
+              pt.vy = -pt.vy * 0.25;
+              pt.vx *= 0.55;
+            } else {
+              pt.landed = true;
+              pt.vx = 0;
+              pt.vy = 0;
+              pt.omega = 0;
+            }
+          }
+        }
+      }
+    }
+
+    // Update fluttering detached paper sheets
+    for (let i = fallingPapers.length - 1; i >= 0; i--) {
+      const p = fallingPapers[i];
+      if (p.fading) {
+        p.alpha -= dt * 1.1;
+        if (p.alpha <= 0) {
+          fallingPapers.splice(i, 1);
+          continue;
+        }
+      }
+      if (!p.settled) {
+        p.vy = damp(p.vy, 68, 3.2, dt);
+        const flutterVx = Math.sin(time * p.freq + p.phase) * p.driftAmp;
+        p.vx = damp(p.vx, flutterVx, 2.8, dt);
+        p.x = clamp(p.x + p.vx * dt, DESK_RIGHT_X + 18, STAGE_W - 26);
+        p.y += p.vy * dt;
+        p.angle = Math.cos(time * p.freq + p.phase) * 0.52;
+        if (p.y >= p.floorY) {
+          p.y = p.floorY;
+          p.settled = true;
+          p.angle = rand(-0.22, 0.22);
+        }
+      }
+    }
+
+    // Update floor puddles
+    for (let i = floorPuddles.length - 1; i >= 0; i--) {
+      const pd = floorPuddles[i];
+      pd.rx = damp(pd.rx, pd.targetRx, 3.2, dt);
+      pd.ry = damp(pd.ry, pd.targetRy, 3.2, dt);
+      if (pd.fading) {
+        pd.alpha -= dt * 0.9;
+        if (pd.alpha <= 0) floorPuddles.splice(i, 1);
+      }
+    }
+
+    // Update impact rings & purr waves
+    for (let i = impactRings.length - 1; i >= 0; i--) {
+      impactRings[i].life += dt;
+      if (impactRings[i].life >= impactRings[i].maxLife) impactRings.splice(i, 1);
+    }
+    for (let i = purrWaves.length - 1; i >= 0; i--) {
+      purrWaves[i].life += dt;
+      if (purrWaves[i].life >= purrWaves[i].maxLife) purrWaves.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
+  // Interactive Controls (Click Lamp, Click Items, Click Desk to Place Item)
+  // =========================================================================
+  function toggleLamp() {
+    lamp.on = !lamp.on;
+    lamp.shove(0.28);
+    audio.playSwitch(lamp.on);
+  }
+
+  btnLamp.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleLamp();
+  });
+
+  btnSound.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const on = audio.toggle();
+    labelSound.textContent = on ? 'Sound On' : 'Sound Off';
+    iconSound.innerHTML = on
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
+  });
+
+  const spawnPool = ['mug', 'pencil', 'plant', 'clock', 'glasses', 'notes'];
+  let spawnPoolIdx = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = screenToStage(e.clientX, e.clientY);
+
+    // 1. Click desk lamp shade or base -> toggle warm lamp
+    const tip = lamp.getShadeTip();
+    if (
+      Math.hypot(pt.x - tip.x, pt.y - tip.y) < 52 ||
+      Math.hypot(pt.x - LAMP_BASE_X, pt.y - LAMP_BASE_Y) < 40
+    ) {
+      toggleLamp();
+      return;
+    }
+
+    // 2. Click on an existing desk item -> make the cat immediately target it!
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.state === 'on_desk' && it.containsPoint(pt.x, pt.y)) {
+        cat.prioritizeItem(it);
+        return;
+      }
+    }
+
+    // 3. Click on the cat -> affectionate ear twitch & purr!
+    const hp = cat.getHeadPos();
+    if (Math.hypot(pt.x - cat.x, pt.y - (cat.y - 50)) < 48 || Math.hypot(pt.x - hp.x, pt.y - hp.y) < 34) {
+      cat.petReaction();
+      return;
+    }
+
+    // 4. Click open desk surface -> drop a fresh item onto the desk for the cat!
+    if (pt.x >= 355 && pt.x <= DESK_RIGHT_X - 28 && pt.y >= 340 && pt.y <= DESK_SLAB_BOTTOM_Y) {
+      const onDeskCount = items.filter((it) => it.state === 'on_desk' || it.state === 'dropping_in').length;
+      if (onDeskCount < 9) {
+        const type = spawnPool[spawnPoolIdx % spawnPool.length];
+        spawnPoolIdx++;
+        const fresh = new DeskItem(type, clamp(pt.x, 380, DESK_RIGHT_X - 42), 54);
+        items.push(fresh);
+        cat.prioritizeItem(fresh);
+      }
+    }
+  });
+
+  // =========================================================================
+  // Master Animation Loop (HiDPI, Fixed-Clamp Delta Time, Layered Painter)
+  // =========================================================================
+  let lastTime = performance.now();
+  let elapsed = 0;
+
+  function frame(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    elapsed += dt;
+
+    // Cloud occlusion modulates moonlight gently
+    let moonDim = 1.0;
+    clouds.forEach((cl) => {
+      const d = Math.abs(cl.x - 228);
+      if (d < cl.w * 0.55) {
+        moonDim -= (1 - d / (cl.w * 0.55)) * 0.22;
+      }
+    });
+    moonDim = clamp(moonDim, 0.68, 1.05);
+
+    lamp.update(dt);
+    const flickerMod = lamp.flicker > 0 ? 1 - Math.abs(Math.sin(elapsed * 42)) * 0.14 : 1;
+    const lampLit = lamp.intensity * flickerMod;
+
+    updateEnvironment(dt, elapsed);
+    humanReset.update(dt);
+    cat.update(dt, elapsed);
+    audio.updateAmbient(dt);
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      items[i].update(dt, elapsed);
+      if (items[i].removing && items[i].alpha <= 0) {
+        items.splice(i, 1);
+      }
+    }
+
+    // Begin Render
+    const { dpr, scale, offsetX, offsetY, vw, vh } = viewTransform;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // Layer 1: Midnight Room, Night Window, Stars, Moon, Floor & Braided Rug
+    drawRoomBackground(ctx, elapsed, moonDim, lampLit);
+
+    // Layer 2: Desk, Wood Grain, Light Pools & Fixed Left Props
+    drawDesk(ctx, elapsed, moonDim, lampLit);
+
+    // Layer 3: Articulated Brass & Emerald Desk Lamp (positioned on back plane behind cat)
+    drawDeskLampBody(ctx, lampLit);
+
+    // Layer 4: Shadows of Knockable Objects + Puddles
+    items.forEach((it) => it.drawShadow(ctx, lampLit));
+
+    // Layer 5: Settled & Falling Objects behind/beside desk + Desk Objects
+    items.forEach((it) => {
+      if (it.state !== 'on_desk' && it.state !== 'dropping_in') {
+        it.draw(ctx, elapsed, lampLit);
+      }
+    });
+
+    // Layer 6: Hero Tuxedo Cat!
+    cat.draw(ctx, elapsed, lampLit);
+
+    // Layer 7: Active Objects on the Desk (drawn nicely alongside/in front of cat reach)
+    items.forEach((it) => {
+      if (it.state === 'on_desk' || it.state === 'dropping_in') {
+        it.draw(ctx, elapsed, lampLit);
+      }
+    });
+
+    // Layer 8: Sleepy Pajama Human Arm during tidy-up & scritches
+    humanReset.draw(ctx);
+
+    // Layer 9: Splashes, Soil Crumbs, Fluttering Papers, Impact Rings & Purr Waves
+    drawFX(ctx, elapsed);
+
+    // Layer 10: Volumetric Moonlight Shaft & Dynamic Rotating Lamp Cone
+    drawVolumetricLights(ctx, moonDim, lampLit);
+
+    // Layer 11: Illuminated Floating Midnight Dust Motes
+    drawDustMotes(ctx, elapsed, moonDim, lampLit);
+
+    ctx.restore();
+
+    // Layer 12: Subtle Procedural Film Grain & Cinematic Vignette
+    drawPostOverlay(ctx);
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

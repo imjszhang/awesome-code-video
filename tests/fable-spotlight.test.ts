@@ -61,10 +61,13 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
   }
   assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-gallery.json'), true);
   assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-research-repos.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-prompt-rebuilds.json'), true);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-gallery'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/check-readme.mjs').includes('fable-52-prompt-rebuilds'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-gallery'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-repos'), false);
+  assert.equal(read('scripts/traceability.mjs').includes('fable-52-prompt-rebuilds'), false);
   const posters = readdirSync(new URL('../web/public/previews', import.meta.url));
   for (const item of items) assert.equal(posters.some(name => name.includes(item.id)), false, item.id);
   const stills = new Map(fableSpotlightPosters.map(record => [record.id, record]));

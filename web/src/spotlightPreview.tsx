@@ -101,6 +101,11 @@ function aborted(error: unknown) {
   return error instanceof Error && error.name === 'AbortError';
 }
 
+/** True when the media lives on a third-party origin that needs a no-referrer fetch. */
+function isExternalPreviewUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+
 /** Fetch the original file without a Referer and return a local object URL. */
 async function fetchSpotlightObjectUrl(url: string, signal: AbortSignal) {
   const response = await fetch(url, {referrerPolicy: 'no-referrer', signal});
@@ -115,9 +120,15 @@ export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {o
   const {ref, bind} = usePreviewElement();
   const fail = useRef(onFail);
   fail.current = onFail;
-  const [objectUrl, setObjectUrl] = useState<string | undefined>();
+  const external = isExternalPreviewUrl(url);
+  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (external ? undefined : url));
   const [shown, setShown] = useState(false);
   useEffect(() => {
+    if (!external) {
+      setObjectUrl(url);
+      return;
+    }
+    setObjectUrl(undefined);
     const controller = new AbortController();
     let cancelled = false;
     let created = '';
@@ -134,7 +145,7 @@ export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {o
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [url]);
+  }, [url, external]);
   useEffect(() => {
     const node = ref.current;
     if (!node || !objectUrl) return;
@@ -169,10 +180,16 @@ export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {o
  */
 export function SpotlightModalVideo({url, poster}: PreviewVideoProps) {
   const {ref, bind} = usePreviewElement();
-  const [objectUrl, setObjectUrl] = useState<string | undefined>();
+  const external = isExternalPreviewUrl(url);
+  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (external ? undefined : url));
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(false);
   useEffect(() => {
+    if (!external) {
+      setObjectUrl(url);
+      return;
+    }
+    setObjectUrl(undefined);
     const controller = new AbortController();
     let cancelled = false;
     let created = '';
@@ -189,7 +206,7 @@ export function SpotlightModalVideo({url, poster}: PreviewVideoProps) {
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [url]);
+  }, [url, external]);
   useEffect(() => {
     const node = ref.current;
     if (!node || !objectUrl) return;

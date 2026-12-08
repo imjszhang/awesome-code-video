@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UP OVER LAVA — Balloon House Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Up Over Lava arcade game canvas"></canvas>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-cluster">
+          <div id="balloon-badge" class="pill balloon-pill" title="Balloons keeping your house aloft">
+            <span class="balloon-dot"></span>
+            <span id="balloon-count" class="stat-value">15</span>
+            <span class="stat-label">Balloons</span>
+          </div>
+          <div id="shield-pill" class="pill shield-pill hidden" title="Frost Shield charges">
+            <span>❄️</span>
+            <span id="shield-count" class="stat-value">2</span>
+          </div>
+          <div id="mult-badge" class="pill mult-pill hidden">
+            <span id="mult-val" class="stat-value">x2</span>
+            <span id="mult-label" class="stat-label">LAVA SKIM</span>
+          </div>
+          <div id="wind-pill" class="pill wind-pill hidden">
+            <span id="wind-arrow">➜</span>
+            <span id="wind-text">WIND</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="pill score-bar">
+            <div class="score-item">
+              <span class="stat-label">Score</span>
+              <span id="score-val" class="stat-value">0</span>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-item">
+              <span class="stat-label">Distance</span>
+              <span id="dist-val" class="stat-value">0m</span>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-item">
+              <span class="stat-label">Best</span>
+              <span id="best-val" class="stat-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-cluster">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute audio" title="Mute / Unmute (M)">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">⏸</button>
+        </div>
+      </div>
+
+      <div id="zone-banner" aria-live="polite">
+        <div id="zone-title">ZONE 1 — CALDERA DAWN</div>
+        <div id="zone-sub">Ride the updrafts • Stay aloft!</div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="btn-pump-action" class="gauge-card" role="button" tabindex="0" title="Click or press Space to inflate a balloon">
+          <div class="gauge-header">
+            <span>🎈 Helium Pump</span>
+            <span><span id="helium-text">100%</span> <span class="kbd">SPACE</span></span>
+          </div>
+          <div class="bar-track">
+            <div id="helium-fill" class="ready"></div>
+          </div>
+        </div>
+
+        <div class="controls-whisper">
+          Move: <strong>A / D</strong> or <strong>← / →</strong> • Skim lava for <strong>x5 Bonus</strong> • Drop furniture to <strong>Cap Geysers!</strong>
+        </div>
+
+        <div id="btn-drop-action" class="gauge-card" role="button" tabindex="0" title="Click or press S / Down to drop furniture">
+          <div class="gauge-header">
+            <span>🪑 Ballast Drop</span>
+            <span class="kbd">S / ↓</span>
+          </div>
+          <div id="furniture-slots"></div>
+          <div class="bar-track slim">
+            <div id="furniture-reload-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TITLE OVERLAY -->
+    <div id="overlay-title" class="overlay">
+      <div class="card">
+        <div class="title-eyebrow">Volcanic Balloon Arcade</div>
+        <h1 class="game-title">UP OVER LAVA</h1>
+        <p class="game-tagline">
+          Keep your painted-lady house soaring above a raging volcanic caldera!
+          Inflate balloons, catch stray floats, and chuck heavy furniture out the door to smash magma bombs &amp; cap geysers!
+        </p>
+
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <div class="ctrl-icon">💨</div>
+            <div class="ctrl-keys">A / D • ← / →</div>
+            <div class="ctrl-desc">Steer across crosswinds &amp; catch balloons</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-icon">🎈</div>
+            <div class="ctrl-keys">SPACE • W • Click</div>
+            <div class="ctrl-desc">Pump Helium &amp; inflate fresh balloons</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-icon">🪑</div>
+            <div class="ctrl-keys">S • ↓ • Right-Click</div>
+            <div class="ctrl-desc">Drop furniture for lift &amp; smash lava hazards</div>
+          </div>
+        </div>
+
+        <div id="title-best" class="best-line">HOLD ONTO YOUR ROOF!</div>
+        <button id="btn-play" class="primary-btn" type="button">Lift Off!</button>
+        <div class="hint-foot">Press <strong>SPACE</strong> or <strong>ENTER</strong> to fly • <strong>M</strong> to toggle sound</div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="card">
+        <div class="title-eyebrow">Mid-Air Pause</div>
+        <h2 class="game-title">PAUSED</h2>
+        <p class="game-tagline">Catch your breath before the next eruption.</p>
+        <div style="height: 18px"></div>
+        <button id="btn-resume" class="primary-btn" type="button">Resume Flight</button>
+        <button id="btn-restart-pause" class="secondary-btn" type="button">Restart Run</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="overlay-gameover" class="overlay hidden">
+      <div class="card">
+        <div class="title-eyebrow">House Lost To The Caldera</div>
+        <h2 class="game-title">MAGMA SPLASH!</h2>
+        <div id="go-new-best" class="new-best-badge hidden">★ NEW HIGH SCORE! ★</div>
+
+        <div class="go-hero-stats">
+          <div class="go-stat-big">
+            <div id="go-score" class="val">0</div>
+            <div class="lbl">Final Score</div>
+          </div>
+          <div class="go-stat-big">
+            <div id="go-dist" class="val">0m</div>
+            <div class="lbl">Distance Flown</div>
+          </div>
+        </div>
+
+        <div class="go-mini-stats">
+          <div class="go-mini">
+            <strong id="go-caught">0</strong>
+            <span>Caught</span>
+          </div>
+          <div class="go-mini">
+            <strong id="go-smashes">0</strong>
+            <span>Smashes</span>
+          </div>
+          <div class="go-mini">
+            <strong id="go-popped">0</strong>
+            <span>Popped</span>
+          </div>
+        </div>
+
+        <div id="go-zone" class="go-zone-line">Zone 1: CALDERA DAWN</div>
+        <button id="btn-retry" class="primary-btn" type="button">Fly Again!</button>
+        <div class="hint-foot">Press <strong>SPACE</strong> or <strong>ENTER</strong> for instant restart</div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>

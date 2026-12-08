@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How a Manual Car Works — Build &amp; Drive One</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Build Progress Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M7 6v16M14 6v16M21 6v8M7 14h14" />
+          <circle cx="7" cy="6" r="2" fill="currentColor" />
+          <circle cx="14" cy="6" r="2" fill="currentColor" />
+          <circle cx="21" cy="6" r="2" fill="currentColor" />
+          <circle cx="7" cy="22" r="2" fill="currentColor" />
+          <circle cx="14" cy="22" r="2" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Manual Transmission Workshop</h1>
+        <span class="brand-sub">Build a 5-speed car part by part &mdash; then drive it</span>
+      </div>
+    </div>
+
+    <nav class="stepper" id="stageStepper" aria-label="Build stages"></nav>
+
+    <div class="topbar-actions">
+      <button id="btnAudio" class="btn-chip" type="button" title="Toggle procedural engine &amp; gearbox sound (M)">
+        <span class="dot" id="audioDot"></span>
+        <span id="audioLabel">Sound Off</span>
+      </button>
+      <button id="btnBuildAll" class="btn-chip btn-chip-accent" type="button" title="Bolt on all remaining parts and jump to Free Drive">
+        Assemble All
+      </button>
+      <button id="btnResetBuild" class="btn-chip" type="button" title="Strip back to bare chassis">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Live Cutaway Canvas + Driver Controls -->
+    <section class="stage-column">
+      <!-- Viewport Toolbar -->
+      <div class="viewport-bar">
+        <div class="view-tabs" role="tablist" aria-label="Cutaway camera view">
+          <button class="view-tab active" data-view="full" role="tab" aria-selected="true" type="button">
+            Full Car Cutaway
+          </button>
+          <button class="view-tab" data-view="closeup" role="tab" aria-selected="false" type="button">
+            <span id="closeupTabLabel">Part Close-Up</span>
+          </button>
+          <button class="view-tab" data-view="charts" role="tab" aria-selected="false" type="button">
+            Torque &amp; Gear Curves
+          </button>
+        </div>
+
+        <div class="viewport-toggles">
+          <label class="mini-toggle" title="Highlight active torque flow arrows through the drivetrain">
+            <input type="checkbox" id="chkPowerFlow" checked />
+            <span>Torque Flow</span>
+          </label>
+          <label class="mini-toggle" id="synchroToggleWrap" title="Toggle brass synchronizer rings to experience an unsynchronized gearbox">
+            <input type="checkbox" id="chkSynchros" checked />
+            <span>Synchros</span>
+          </label>
+          <div class="grade-control" id="gradeControlWrap" title="Adjust road hill slope for hill-start practice">
+            <span class="grade-label">Hill <strong id="gradeVal">0%</strong></span>
+            <input type="range" id="rngGrade" min="-8" max="12" step="1" value="0" aria-label="Road grade percentage" />
+          </div>
+          <div class="grade-control hidden" id="steerControlWrap" title="Turn front wheels to watch the open differential split wheel speeds">
+            <span class="grade-label">Steer <strong id="steerVal">0&deg;</strong></span>
+            <input type="range" id="rngSteer" min="-35" max="35" step="1" value="0" aria-label="Steering angle degrees" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Live Cutaway Canvas Container -->
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="mainCanvas" aria-label="Interactive mechanical cutaway of manual transmission car"></canvas>
+
+        <!-- Dynamic Status Banner (Stall / Grind / Over-rev / Bite Point Hint) -->
+        <div class="status-toast hidden" id="statusToast" role="status" aria-live="polite"></div>
+
+        <!-- Floating Quick-Inspect Tooltip when user clicks a part on the cutaway -->
+        <div class="inspect-card hidden" id="inspectCard">
+          <div class="inspect-head">
+            <span class="inspect-title" id="inspectTitle">Component</span>
+            <button class="inspect-close" id="inspectClose" type="button" aria-label="Close inspector">&times;</button>
+          </div>
+          <p class="inspect-desc" id="inspectDesc"></p>
+          <div class="inspect-metrics" id="inspectMetrics"></div>
+        </div>
+
+        <!-- Quick Telemetry Strip along bottom of viewport -->
+        <div class="hud-strip" id="hudStrip">
+          <div class="hud-cell">
+            <span class="hud-k">ENGINE</span>
+            <span class="hud-v" id="hudEngRpm">0 RPM</span>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-k">CLUTCH SLIP</span>
+            <span class="hud-v" id="hudSlip">&mdash;</span>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-k">TOTAL RATIO</span>
+            <span class="hud-v" id="hudRatio">&mdash;</span>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-k">WHEEL TORQUE</span>
+            <span class="hud-v" id="hudWheelTq">0 Nm</span>
+          </div>
+          <div class="hud-cell">
+            <span class="hud-k">SPEED</span>
+            <span class="hud-v" id="hudSpeed">0 km/h</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cockpit Control Deck (Unlocks progressively as parts are bolted on) -->
+      <section class="cockpit" id="cockpitDeck" aria-label="Driver controls">
+        <!-- Left Module: Instrument Cluster + Ignition -->
+        <div class="cockpit-module module-gauges">
+          <div class="module-head">
+            <span class="module-title">Instruments</span>
+            <button id="btnIgnition" class="btn-ignition" type="button" title="Start or stop engine (K)">
+              <span class="ign-led" id="ignLed"></span>
+              <span id="ignText">Start Engine</span>
+            </button>
+          </div>
+          <div class="gauges-row">
+            <canvas id="tachCanvas" width="170" height="170" aria-label="Tachometer RPM gauge"></canvas>
+            <div class="center-readout">
+              <div class="gear-display" id="gearDisplay" title="Selected gear">N</div>
+              <div class="gear-sub" id="gearSubLabel">NEUTRAL</div>
+              <div class="speed-digital">
+                <span id="speedNum">0</span>
+                <small>km/h</small>
+              </div>
+              <div class="clutch-bar-mini" title="Clutch engagement">
+                <span>CLUTCH</span>
+                <div class="bar-track"><div class="bar-fill" id="clutchMiniFill"></div></div>
+              </div>
+            </div>
+            <canvas id="speedCanvas" width="170" height="170" aria-label="Speedometer gauge"></canvas>
+          </div>
+        </div>
+
+        <!-- Middle Module: 3-Pedal Box -->
+        <div class="cockpit-module module-pedals">
+          <div class="module-head">
+            <span class="module-title">Pedals</span>
+            <span class="key-hint"><kbd>C</kbd> Clutch &middot; <kbd>S</kbd> Brake &middot; <kbd>W</kbd> Gas</span>
+          </div>
+          <div class="pedals-grid">
+            <!-- Clutch Pedal -->
+            <div class="pedal-slot" id="pedalClutchSlot">
+              <div class="pedal-top-row">
+                <span class="pedal-name">Clutch</span>
+                <span class="pedal-pct" id="clutchPct">0%</span>
+              </div>
+              <div class="pedal-track" id="trackClutch" data-pedal="clutch" role="slider" aria-label="Clutch pedal depth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="bite-zone-band" title="Friction Bite Zone (22% - 75% pedal)">
+                  <span>BITE ZONE</span>
+                </div>
+                <div class="pedal-fill pedal-fill-clutch" id="fillClutch"></div>
+                <div class="pedal-pad" id="padClutch">
+                  <div class="pedal-grip"></div>
+                  <div class="pedal-grip"></div>
+                  <div class="pedal-grip"></div>
+                </div>
+              </div>
+              <div class="pedal-foot">
+                <button class="pedal-quick" id="btnClutchFloor" type="button" title="Floor clutch (hold C / Shift)">Floor</button>
+                <button class="pedal-quick" id="btnClutchBite" type="button" title="Hold at bite point (F)">Bite</button>
+                <button class="pedal-quick" id="btnClutchUp" type="button" title="Release clutch">Up</button>
+              </div>
+              <div class="pedal-lock-mask" id="maskClutch">Install Clutch (Stage 2)</div>
+            </div>
+
+            <!-- Brake Pedal -->
+            <div class="pedal-slot" id="pedalBrakeSlot">
+              <div class="pedal-top-row">
+                <span class="pedal-name">Brake</span>
+                <span class="pedal-pct" id="brakePct">0%</span>
+              </div>
+              <div class="pedal-track" id="trackBrake" data-pedal="brake" role="slider" aria-label="Brake pedal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="pedal-fill pedal-fill-brake" id="fillBrake"></div>
+                <div class="pedal-pad pedal-pad-brake" id="padBrake">
+                  <div class="pedal-grip"></div>
+                  <div class="pedal-grip"></div>
+                </div>
+              </div>
+              <div class="pedal-foot">
+                <button class="pedal-quick" id="btnHandbrake" type="button" title="Toggle parking brake (H)">P-Brake: Off</button>
+              </div>
+              <div class="pedal-lock-mask" id="maskBrake">Install Drivetrain (Stage 5)</div>
+            </div>
+
+            <!-- Accelerator / Gas Pedal -->
+            <div class="pedal-slot" id="pedalGasSlot">
+              <div class="pedal-top-row">
+                <span class="pedal-name">Gas</span>
+                <span class="pedal-pct" id="gasPct">0%</span>
+              </div>
+              <div class="pedal-track" id="trackGas" data-pedal="gas" role="slider" aria-label="Accelerator gas pedal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="pedal-fill pedal-fill-gas" id="fillGas"></div>
+                <div class="pedal-pad pedal-pad-gas" id="padGas">
+                  <div class="pedal-grip"></div>
+                  <div class="pedal-grip"></div>
+                  <div class="pedal-grip"></div>
+                </div>
+              </div>
+              <div class="pedal-foot">
+                <button class="pedal-quick" id="btnGasHold" type="button" title="Cruise-hold throttle for hands-free testing">Hold Gas</button>
+                <button class="pedal-quick" id="btnBlip" type="button" title="Quick throttle blip for rev-matching (B)">Blip</button>
+              </div>
+              <div class="pedal-lock-mask" id="maskGas">Install Engine (Stage 1)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Module: Interactive H-Pattern Shifter -->
+        <div class="cockpit-module module-shifter">
+          <div class="module-head">
+            <span class="module-title">H-Pattern Shifter</span>
+            <span class="key-hint"><kbd>1</kbd>-<kbd>5</kbd> <kbd>R</kbd> <kbd>N</kbd> or drag</span>
+          </div>
+          <div class="shifter-body" id="shifterBody">
+            <canvas id="shifterCanvas" width="196" height="170" aria-label="Interactive H-pattern gear shifter"></canvas>
+            <div class="shifter-quick-row">
+              <button class="gear-btn" data-gear="1" type="button">1</button>
+              <button class="gear-btn" data-gear="2" type="button">2</button>
+              <button class="gear-btn" data-gear="3" type="button">3</button>
+              <button class="gear-btn" data-gear="4" type="button">4</button>
+              <button class="gear-btn" data-gear="5" type="button">5</button>
+              <button class="gear-btn gear-btn-n" data-gear="N" type="button">N</button>
+              <button class="gear-btn gear-btn-r" data-gear="R" type="button">R</button>
+            </div>
+            <div class="pedal-lock-mask" id="maskShifter">Install Gearbox (Stage 3)</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Right Column: Progressive Build Guide & Live Experiments -->
+    <aside class="guide-column" id="guideColumn" aria-label="Build guide and mechanical explanation">
+      <div class="guide-scroll">
+        <div class="stage-meta">
+          <span class="stage-badge" id="stageBadge">STAGE 01 / 07</span>
+          <span class="stage-status" id="stageStatusPill">Not Installed</span>
+        </div>
+
+        <h2 class="stage-title" id="stageTitle">The Engine &amp; Flywheel</h2>
+        <p class="stage-subtitle" id="stageSubtitle"></p>
+
+        <!-- Primary Build / Bolt-On Action Card -->
+        <div class="build-action-card" id="buildActionCard">
+          <div class="build-action-info">
+            <div class="build-part-name" id="buildPartName">Bolt on the 4-Cylinder Engine</div>
+            <div class="build-part-spec" id="buildPartSpec"></div>
+          </div>
+          <button class="btn-bolt" id="btnBoltPart" type="button">
+            <span class="bolt-icon" aria-hidden="true">&#9881;</span>
+            <span id="btnBoltText">Install Part</span>
+          </button>
+        </div>
+
+        <!-- Secondary Part Action (e.g. Flywheel in Stage 1) -->
+        <div class="build-action-card build-action-sub hidden" id="subBuildCard">
+          <div class="build-action-info">
+            <div class="build-part-name" id="subPartName"></div>
+            <div class="build-part-spec" id="subPartSpec"></div>
+          </div>
+          <button class="btn-bolt btn-bolt-secondary" id="btnBoltSubPart" type="button">
+            <span class="bolt-icon" aria-hidden="true">&#9881;</span>
+            <span id="btnBoltSubText">Bolt On</span>
+          </button>
+        </div>
+
+        <!-- The Engineering Problem -->
+        <div class="guide-section">
+          <h3 class="section-label">Why You Need It</h3>
+          <p class="guide-prose" id="stageProblem"></p>
+        </div>
+
+        <!-- Live Reactive Mechanical Breakdown -->
+        <div class="guide-section">
+          <h3 class="section-label">How It Works &mdash; Live</h3>
+          <div class="live-readout-box" id="liveProseBox"></div>
+          <div class="guide-prose" id="stageMechanism"></div>
+        </div>
+
+        <!-- Interactive Experiments / Checklists -->
+        <div class="guide-section">
+          <div class="section-head-row">
+            <h3 class="section-label">Try It Hands-On</h3>
+            <span class="exp-counter" id="expCounter">0 / 2</span>
+          </div>
+          <ul class="experiment-list" id="experimentList"></ul>
+        </div>
+
+        <!-- Key Takeaway Callout -->
+        <div class="takeaway-box" id="takeawayBox">
+          <span class="takeaway-tag">MECHANICAL TAKEAWAY</span>
+          <p id="stageTakeaway"></p>
+        </div>
+
+        <!-- Keyboard Cheatsheet Collapsible -->
+        <details class="shortcuts-details">
+          <summary>Keyboard &amp; Driving Controls</summary>
+          <div class="shortcuts-grid">
+            <div><kbd>W</kbd> / <kbd>&uarr;</kbd> Gas pedal</div>
+            <div><kbd>S</kbd> / <kbd>&darr;</kbd> Brake pedal</div>
+            <div><kbd>C</kbd> / <kbd>Shift</kbd> Hold clutch down</div>
+            <div><kbd>F</kbd> Hold clutch at Bite Point</div>
+            <div><kbd>1</kbd>&ndash;<kbd>5</kbd> <kbd>R</kbd> <kbd>N</kbd> Select gear</div>
+            <div><kbd>E</kbd> / <kbd>Q</kbd> Upshift / Downshift</div>
+            <div><kbd>B</kbd> Throttle blip (rev-match)</div>
+            <div><kbd>K</kbd> Ignition / Crank starter</div>
+            <div><kbd>H</kbd> Toggle parking brake</div>
+            <div><kbd>M</kbd> Toggle engine audio</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Footer Prev / Next Navigation -->
+      <footer class="guide-footer">
+        <button id="btnPrevStage" class="btn-nav" type="button">&larr; Previous</button>
+        <div class="progress-dots" id="progressDots" aria-hidden="true"></div>
+        <button id="btnNextStage" class="btn-nav btn-nav-primary" type="button">Next Stage &rarr;</button>
+      </footer>
+    </aside>
+  </main>
+
+  <!-- Scripts (classic deferred order works identically on file:// and http://) -->
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/stages.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/widgets.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

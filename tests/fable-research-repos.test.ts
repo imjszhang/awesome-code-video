@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync, statSync} from 'node:fs';
 import React, {act} from 'react';
 import {JSDOM} from 'jsdom';
 import {renderToString} from 'react-dom/server';
 import {App} from '../web/src/App';
 import {FABLE_SPOTLIGHT_PATH, fableSpotlightItems, spotlightFrame, spotlightStill} from '../web/src/fableSpotlight';
 import {FABLE_RESEARCH_METRICS_NOTE, FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH, curatedProjectFor, fableResearch, fableResearchClassification, fableResearchRepos, formatResearchCount, researchAttribution, researchAttributionCounts, researchCardMetrics, researchCategoryCounts, researchClassification, researchDisplayRepos, researchExampleItem, researchLicense, researchMatchesFilters, researchPostLinks, researchReposByMetrics, researchRepositoryLink, researchSubtreeLinks, researchTagCounts} from '../web/src/fableResearchRepos';
+import {fablePromptRebuilds, fableRebuilds, rebuildByPostId, rebuildKindCounts} from '../web/src/fablePromptRebuilds';
 import {allPaths, kindCount, pageMeta, projects, resources, routeForPath} from '../web/src/model';
 import {pageSeoHead} from '../web/src/seo';
 import {SPOTLIGHT_PREVIEW_CAP, rectIntersectsViewport, selectSpotlightPreviews, viewportCenterDistance, type SpotlightPreviewCandidate} from '../web/src/spotlightPreview';
@@ -29,7 +30,7 @@ test('research repos stay isolated from the curated catalog files', () => {
   assert.equal(researchDisplayRepos().length, 122);
   assert.equal(fableResearchClassification.vocabulary_version, 'pm-v1-locked-2026-12-03');
   assert.equal(fableResearch.citing_post_count, 160);
-  assert.equal(fableResearch.source_gallery_posts, 3207);
+  assert.equal(fableResearch.source_gallery_posts, 2812);
   assert.equal(fableResearch.ledger_updated_at_shanghai, '2026-12-03 02:06');
   assert.equal(fableResearch.exported_at_shanghai, '2026-12-03 16:21');
   assert.deepEqual(researchAttributionCounts(), {author_shared: 113, mixed: 5, mentioned_only: 5});
@@ -142,22 +143,30 @@ test('research page lists every repository without prompt text or curated-index 
     assert.equal(researchClassification(repo).category, locked.category);
     assert.deepEqual([...researchClassification(repo).tags], [...locked.tags]);
   }
+  let withExample = 0;
+  let withoutExample = 0;
   let portraits = 0;
   let squares = 0;
   for (const repo of researchDisplayRepos()) {
     const example = researchExampleItem(repo);
-    assert.ok(example, repo.repo);
-    const frame = spotlightFrame(example);
-    if (frame === 'portrait') portraits += 1;
-    if (frame === 'square') squares += 1;
     const piece = card(html, repo.repo);
-    assert.equal([...piece.matchAll(/data-spotlight-id="/g)].length, 1, repo.repo);
-    assert.match(piece, new RegExp(`data-spotlight-id="${example.id}"`));
-    assert.match(piece, new RegExp(`data-frame="${frame}"`));
     const images = [...piece.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
-    assert.equal(images.length, 1, repo.repo);
-    assert.match(images[0], new RegExp(`src="${spotlightStill(example, path => `/${path}`)}"`));
-    assert.match(images[0], new RegExp(`src="/spotlight/fable-5-2/${example.id}\\.webp"`));
+    if (example) {
+      withExample += 1;
+      const frame = spotlightFrame(example);
+      if (frame === 'portrait') portraits += 1;
+      if (frame === 'square') squares += 1;
+      assert.equal([...piece.matchAll(/data-spotlight-id="/g)].length, 1, repo.repo);
+      assert.match(piece, new RegExp(`data-spotlight-id="${example.id}"`));
+      assert.match(piece, new RegExp(`data-frame="${frame}"`));
+      assert.equal(images.length, 1, repo.repo);
+      assert.match(images[0], new RegExp(`src="${spotlightStill(example, path => `/${path}`)}"`));
+      assert.match(images[0], new RegExp(`src="/spotlight/fable-5-2/${example.id}\\.webp"`));
+    } else {
+      withoutExample += 1;
+      assert.equal(images.length, 0, repo.repo);
+      assert.match(piece, /disabled=""/);
+    }
     assert.doesNotMatch(piece, /<video\b/);
     const link = researchRepositoryLink(repo);
     assert.match(piece, new RegExp(`href="${link.href}"`));
@@ -221,7 +230,9 @@ test('research page lists every repository without prompt text or curated-index 
   assert.match(subtree, /href="https:\/\/github\.com\/BubbleBrainBB\/awesome-fable-5\.2\/tree\/main\/cat-garden"/);
   assert.match(card(html, 'Leonxlnx/cinetic'), /href="\/projects\/cinetic\/"/);
   assert.match(card(html, 'nexu-io/openmotion'), /href="\/projects\/openmotion\/"/);
-  assert.equal(portraits, 13);
+  assert.equal(withExample, 111);
+  assert.equal(withoutExample, 11);
+  assert.equal(portraits, 11);
   assert.equal(squares, 6);
   assert.equal(researchAttribution(fableResearchRepos.find(repo => repo.author_shared === 'mentioned_only')!).kicker, 'Mentioned only');
   const garden = card(html, 'Noniv/abyssal-garden');
@@ -247,7 +258,6 @@ test('research page lists every repository without prompt text or curated-index 
   const replaced = {
     '2122118751797887406': ['ea6f6e38cdeb51ebe8e352f9b4805674d23bffc6a1295bda3c7427dead6afe10', 23856, 'https://pbs.twimg.com/amplify_video_thumb/2122118131581943808/img/arxzKvKEaPrtEyPY.jpg'],
     '2123134630366785818': ['09a976aa1d95334e69f4b1d720b23a5dcfe00f1b69d5ed6d9bc72e85f3680e5c', 8882, 'https://pbs.twimg.com/amplify_video_thumb/2123133064754634752/img/o2X1UYfV_5eFNsNL.jpg'],
-    '2121752688048377902': ['768177674b2fae7c0fec4e9808b87c1794b04fa25a46e97ff9d243a9697d1397', 48998, 'https://pbs.twimg.com/amplify_video_thumb/2121751825212997632/img/xK3gzfSZ8TYgXezJ.jpg'],
   } as const;
   for (const [id, [hash, size, source]] of Object.entries(replaced)) {
     const record = posters.find(item => item.id === id);
@@ -294,8 +304,8 @@ test('spotlight and homepage keep the film list and the curated counts', () => {
   const nav = home.slice(home.indexOf('id="site-navigation"'), home.indexOf('</nav>', home.indexOf('id="site-navigation"')));
   assert.doesNotMatch(nav, /spotlight\/fable-5-2/);
   const films = renderToString(React.createElement(App, {path: `/${FABLE_SPOTLIGHT_PATH}`}));
-  assert.equal([...films.matchAll(/data-spotlight-id="/g)].length, 3207);
-  assert.match(films, /3207 public posts, newest first/);
+  assert.equal([...films.matchAll(/data-spotlight-id="/g)].length, 2812);
+  assert.match(films, /2812 public posts, newest first/);
   assert.match(films, new RegExp(`href="/${FABLE_RESEARCH_PROJECTS_PATH}"`));
   assert.match(films, /122 projects found in these posts/);
   assert.doesNotMatch(films, /data-research-repo=/);
@@ -371,8 +381,8 @@ test('research covers stay still until a capped muted preview enters the viewpor
       proto.pause = function pause() {};
       proto.load = function load() {};
       assert.equal(dom.window.document.querySelector('.research-repo video'), null);
-      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 122);
-      const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.research-repo')];
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 111);
+      const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.research-repo[data-spotlight-id]')];
       const visible = cards.slice(0, 8).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 20 + index * 70}] as const);
       const candidates = placeResearchCards(dom, new Map(visible));
       await settleResearchViewport(dom);
@@ -412,7 +422,7 @@ test('research covers stay still until a capped muted preview enters the viewpor
       assert.equal(modalVideo.hasAttribute('loop'), false);
       assert.equal(modalVideo.muted, true);
       assert.equal(dom.window.document.querySelectorAll('.research-repo video').length, 0, 'opening the viewer releases card previews');
-      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 122);
+      assert.equal(dom.window.document.querySelectorAll('.research-repo img').length, 111);
     });
   } finally {
     globalThis.fetch = previousFetch;
@@ -421,4 +431,70 @@ test('research covers stay still until a capped muted preview enters the viewpor
     if (previousRevoke) Object.defineProperty(URL, 'revokeObjectURL', previousRevoke);
     else delete (URL as {revokeObjectURL?: unknown}).revokeObjectURL;
   }
+});
+
+test('prompt rebuilds stay isolated, ship complete local assets, and support dual-tab filtering and comparison', async () => {
+  assert.equal(fablePromptRebuilds.rebuild_count, 84);
+  assert.equal(fableRebuilds.length, 84);
+  assert.equal(fablePromptRebuilds.source_gallery_posts, 2812);
+  assert.deepEqual(
+    rebuildKindCounts().map(entry => [entry.kind, entry.count]),
+    [['html', 46], ['mp4', 34], ['svg', 2], ['lilypond', 2]],
+  );
+  const catalogFiles = ['data/resources.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
+  const catalogText = catalogFiles.map(file => read(file)).join('\n');
+  assert.equal(catalogText.includes('fable-52-prompt-rebuilds'), false);
+  const galleryIds = new Set(fableSpotlightItems().map(item => item.id));
+  let matchedGallery = 0;
+  for (const item of fableRebuilds) {
+    if (galleryIds.has(item.post_id)) matchedGallery += 1;
+    assert.ok(existsSync(new URL(`../web/public${item.entry_url}`, import.meta.url)), item.entry_url);
+    assert.ok(existsSync(new URL(`../web/public${item.poster}`, import.meta.url)), item.poster);
+    if (item.source_url) assert.ok(existsSync(new URL(`../web/public${item.source_url}`, import.meta.url)), item.source_url);
+    const entryBytes = statSync(new URL(`../web/public${item.entry_url}`, import.meta.url)).size;
+    assert.ok(entryBytes <= 25 * 1024 * 1024, `${item.slug} exceeds 25 MB (${entryBytes})`);
+    assert.equal(rebuildByPostId(item.post_id)?.slug, item.slug);
+  }
+  assert.equal(matchedGallery, 74);
+
+  await withResearchPage(async dom => {
+    const proto = dom.window.HTMLMediaElement.prototype;
+    proto.play = function play() { return Promise.resolve(); };
+    proto.pause = function pause() {};
+    proto.load = function load() {};
+
+    const reposTab = dom.window.document.getElementById('research-tab-repos')!;
+    const rebuildsTab = dom.window.document.getElementById('research-tab-rebuilds')!;
+    assert.equal(reposTab.getAttribute('aria-selected'), 'true');
+    assert.equal(rebuildsTab.getAttribute('aria-selected'), 'false');
+    assert.equal(dom.window.document.querySelectorAll('[data-research-repo]').length, 122);
+
+    await act(async () => {
+      rebuildsTab.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
+    });
+    assert.equal(rebuildsTab.getAttribute('aria-selected'), 'true');
+    assert.equal(dom.window.location.hash, '#rebuilds');
+    assert.equal(dom.window.document.querySelectorAll('[data-rebuild-slug]').length, 84);
+
+    const mp4Filter = dom.window.document.querySelector<HTMLButtonElement>('[data-rebuild-kind-filter="mp4"]')!;
+    await act(async () => {
+      mp4Filter.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
+    });
+    assert.equal(dom.window.document.querySelectorAll('[data-rebuild-slug]').length, 34);
+
+    const playButton = dom.window.document.querySelector<HTMLButtonElement>('.rebuild-action-primary')!;
+    await act(async () => {
+      playButton.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
+    });
+    const rebuildDialog = dom.window.document.querySelector('[role="dialog"]')!;
+    const modalVideo = rebuildDialog.querySelector('video')!;
+    assert.match(modalVideo.getAttribute('src') || '', /^\/spotlight\/fable-5-2-rebuilds\//);
+
+    const compareButton = rebuildDialog.querySelector<HTMLButtonElement>('.rebuild-action-button')!;
+    await act(async () => {
+      compareButton.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
+    });
+    const originalDialog = dom.window.document.querySelector('[role="dialog"]')!;
+    assert.match(originalDialog.innerHTML, /#rebuild-\d+/);
+  });
 });

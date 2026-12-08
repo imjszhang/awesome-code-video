@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PRISMA — An interactive atelier of refracted light, real-time raymarched crystal optics, Cauchy dispersion physics, generative light weaving, and crystalline Web Audio resonance." />
+  <meta name="theme-color" content="#04050a" />
+  <title>PRISMA — Atelier of Refracted Light</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ff7eb3'/%3E%3Cstop offset='35%25' stop-color='%23ffe399'/%3E%3Cstop offset='68%25' stop-color='%2363f2e8'/%3E%3Cstop offset='100%25' stop-color='%239b8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2305060c'/%3E%3Cpolygon points='32,8 54,32 32,56 10,32' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpolygon points='32,16 45,32 32,48 19,32' fill='url(%23g)' fill-opacity='0.24' stroke='%23ffffff' stroke-opacity='0.7' stroke-width='1.2'/%3E%3Cline x1='32' y1='8' x2='32' y2='56' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='1'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-quality="ultra">
+  <a class="skip-link" href="#optics">Skip to Interactive Optics</a>
+
+  <!-- Ambient Custom Optical Reticle (fine pointer only) -->
+  <div class="optical-cursor" id="optical-cursor" aria-hidden="true">
+    <div class="optical-cursor__ring"></div>
+    <div class="optical-cursor__core"></div>
+  </div>
+
+  <!-- Top Obsidian Glass Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a href="#hero" class="brand" aria-label="PRISMA Home">
+        <span class="brand__emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <defs>
+              <linearGradient id="prismaBrandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff85b3" />
+                <stop offset="32%" stop-color="#f7dfb0" />
+                <stop offset="68%" stop-color="#6ef2e6" />
+                <stop offset="100%" stop-color="#9e8cff" />
+              </linearGradient>
+            </defs>
+            <polygon points="18,2 33,18 18,34 3,18" stroke="url(#prismaBrandGrad)" stroke-width="1.6" />
+            <polygon points="18,8 27,18 18,28 9,18" fill="url(#prismaBrandGrad)" fill-opacity="0.18" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" />
+            <line x1="18" y1="2" x2="18" y2="34" stroke="rgba(255,255,255,0.28)" stroke-width="0.8" />
+            <line x1="3" y1="18" x2="33" y2="18" stroke="rgba(255,255,255,0.22)" stroke-width="0.8" />
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">PRISMA</span>
+          <span class="brand__sub">ATELIER OF LIGHT</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Primary Navigation">
+        <a class="nav__link is-active" href="#hero" data-section="hero">Crystal</a>
+        <a class="nav__link" href="#optics" data-section="optics">Optics Lab</a>
+        <a class="nav__link" href="#vault" data-section="vault">Vault</a>
+        <a class="nav__link" href="#loom" data-section="loom">Light Loom</a>
+        <a class="nav__link" href="#harp" data-section="harp">Crystal Harp</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="pill-btn pill-btn--audio" id="btn-audio-toggle" aria-pressed="false" title="Toggle Crystalline Soundscape (M)">
+          <span class="audio-bars" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="pill-btn__label" id="audio-toggle-label">Sound Off</span>
+        </button>
+        <button type="button" class="pill-btn pill-btn--ghost" id="btn-quality-toggle" title="Switch Visual Fidelity">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="pill-btn__label" id="quality-label">Ultra</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-beam" aria-hidden="true">
+      <div class="scroll-beam__fill" id="scroll-beam-fill"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================
+         HERO: REAL-TIME RAYMARCHED SPECTRAL CRYSTAL STUDIO
+         ================================================================= -->
+    <section class="hero" id="hero" aria-label="Interactive Raymarched Optical Crystal">
+      <canvas class="hero__canvas" id="hero-canvas" aria-label="Interactive 3D dispersive crystal — drag to rotate"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="hero__content container">
+        <div class="hero__editorial">
+          <div class="eyebrow">
+            <span class="eyebrow__spark" aria-hidden="true"></span>
+            <span>LIVE RAYMARCHED OPTICS &middot; &lambda; 380&ndash;700 NM</span>
+          </div>
+
+          <h1 class="hero__title">
+            The Architecture<br />
+            of <em class="prism-italic">Refracted</em> Light
+          </h1>
+
+          <p class="hero__lead">
+            An interactive atelier of chromatic dispersion, faceted crystalline physics, and luminous sound. Drag the diamond in space, bend live spectral beams, or weave constellations of light.
+          </p>
+
+          <div class="hero__cta">
+            <a href="#optics" class="btn btn--luminous">
+              <span>Enter the Optics Lab</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn--glass" id="btn-hero-audio">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.5L4.5 5.5H2v5h2.5L8 13.5V2.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                <path d="M10.8 5.4a3.6 3.6 0 010 5.2M12.9 3.6a6.2 6.2 0 010 8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              </svg>
+              <span id="hero-audio-label">Awaken Resonance</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero__telemetry" aria-label="Crystal Optical Telemetry">
+          <div class="telemetry-card">
+            <div class="telemetry-card__row">
+              <span class="telemetry-key">SPECIMEN</span>
+              <span class="telemetry-val" id="tele-cut">BRILLIANT CUT</span>
+            </div>
+            <div class="telemetry-card__row">
+              <span class="telemetry-key">MEDIUM</span>
+              <span class="telemetry-val" id="tele-medium">DIAMOND &middot; n = 2.417</span>
+            </div>
+            <div class="telemetry-card__row">
+              <span class="telemetry-key">DISPERSION</span>
+              <span class="telemetry-val" id="tele-disp">0.044 &Delta;n</span>
+            </div>
+            <div class="telemetry-card__row">
+              <span class="telemetry-key">RENDER</span>
+              <span class="telemetry-val" id="tele-fps">60 FPS &middot; GLSL</span>
+            </div>
+            <div class="telemetry-card__hint">
+              <span class="hint-icon" aria-hidden="true">&#10022;</span>
+              Drag anywhere on stage to orbit crystal
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Floating Hero Crystal Control Dock -->
+      <div class="hero__dock-wrap container">
+        <div class="crystal-dock" role="region" aria-label="Crystal Geometry and Material Controls">
+          <div class="dock-group">
+            <span class="dock-group__label">GEOMETRY</span>
+            <div class="segmented" id="cut-controls" role="group" aria-label="Crystal Cut">
+              <button type="button" class="seg-btn is-active" data-cut="0">Brilliant</button>
+              <button type="button" class="seg-btn" data-cut="1">Prism</button>
+              <button type="button" class="seg-btn" data-cut="2">Torus Lens</button>
+              <button type="button" class="seg-btn" data-cut="3">Star Facet</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group">
+            <span class="dock-group__label">MINERAL MEDIUM</span>
+            <div class="segmented" id="medium-controls" role="group" aria-label="Optical Medium">
+              <button type="button" class="seg-btn is-active" data-medium="diamond">Diamond</button>
+              <button type="button" class="seg-btn" data-medium="sapphire">Sapphire</button>
+              <button type="button" class="seg-btn" data-medium="emerald">Emerald</button>
+              <button type="button" class="seg-btn" data-medium="opal">Opal Aura</button>
+            </div>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group dock-group--slider">
+            <label class="dock-group__label" for="dispersion-slider">
+              SPECTRAL FIRE <span id="dispersion-readout">1.25&times;</span>
+            </label>
+            <input class="prism-slider" id="dispersion-slider" type="range" min="0.2" max="2.2" step="0.05" value="1.25" />
+          </div>
+        </div>
+      </div>
+
+      <a href="#optics" class="scroll-cue" aria-label="Scroll to Optics Lab">
+        <span class="scroll-cue__text">SCROLL</span>
+        <span class="scroll-cue__line"></span>
+      </a>
+    </section>
+
+    <div class="prism-rule" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         SECTION 01: THE OPTICAL BENCH (2D REAL-TIME PHYSICS SIMULATOR)
+         ================================================================= -->
+    <section class="section" id="optics" aria-labelledby="optics-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-header__meta">
+            <span class="index-tag">01 // CAUCHY DISPERSION &amp; SNELL'S LAW</span>
+            <span class="formula-pill">n(&lambda;) = A + B / &lambda;&sup2;</span>
+          </div>
+          <h2 class="section-title" id="optics-heading">The Optical Bench</h2>
+          <p class="section-desc">
+            A real-time polychromatic ray-tracing table. Drag the incandescent light source, reposition or rotate cut prisms, mirrors, and diamond wedges, and observe live refraction, Fresnel splitting, and total internal reflection across the visible spectrum.
+          </p>
+        </header>
+
+        <div class="instrument-shell reveal">
+          <div class="instrument-bar">
+            <div class="toolbar-cluster">
+              <span class="toolbar-label">PRESETS</span>
+              <div class="segmented" id="optics-presets" role="group" aria-label="Optical Bench Presets">
+                <button type="button" class="seg-btn is-active" data-preset="newton">Newton's Prism</button>
+                <button type="button" class="seg-btn" data-preset="diamond">Diamond Fire</button>
+                <button type="button" class="seg-btn" data-preset="kaleidoscope">Kaleidoscope</button>
+                <button type="button" class="seg-btn" data-preset="choir">Dual Prism</button>
+              </div>
+            </div>
+
+            <div class="toolbar-cluster">
+              <span class="toolbar-label">ADD ELEMENT</span>
+              <div class="btn-row">
+                <button type="button" class="micro-btn" data-add-element="prism">+ Prism</button>
+                <button type="button" class="micro-btn" data-add-element="diamond">+ Diamond</button>
+                <button type="button" class="micro-btn" data-add-element="mirror">+ Mirror</button>
+                <button type="button" class="micro-btn" data-add-element="lens">+ Lens</button>
+                <button type="button" class="micro-btn micro-btn--warn" id="optics-delete-btn" title="Remove selected element">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-stage canvas-stage--optics">
+            <canvas id="optics-canvas" aria-label="Interactive 2D optical prism simulator"></canvas>
+            <div class="stage-overlay-hint" id="optics-hint">
+              Drag source or optics &middot; Drag outer ring or use angle dial to rotate
+            </div>
+          </div>
+
+          <div class="instrument-footer">
+            <div class="optics-controls-inline">
+              <div class="inline-control">
+                <label for="optics-angle-slider">ROTATION <span id="optics-angle-val">0&deg;</span></label>
+                <input class="prism-slider" id="optics-angle-slider" type="range" min="-180" max="180" step="1" value="0" />
+              </div>
+              <div class="inline-control">
+                <label for="optics-ior-slider">GLASS IOR <span id="optics-ior-val">1.68</span></label>
+                <input class="prism-slider" id="optics-ior-slider" type="range" min="1.32" max="2.45" step="0.01" value="1.68" />
+              </div>
+              <div class="inline-control">
+                <label for="optics-spread-slider">SPECTRAL BANDS <span id="optics-bands-val">13 &lambda;</span></label>
+                <input class="prism-slider" id="optics-spread-slider" type="range" min="7" max="21" step="2" value="13" />
+              </div>
+            </div>
+
+            <div class="optics-readout" aria-live="polite">
+              <span>SEGMENTS <strong id="stat-rays">0</strong></span>
+              <span>TIR BOUNCES <strong id="stat-tir">0</strong></span>
+              <span>SELECTED <strong id="stat-selected">PRISM</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="prism-rule" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         SECTION 02: THE VAULT OF FACETS (HOLOGRAPHIC SPECIMEN GALLERY)
+         ================================================================= -->
+    <section class="section" id="vault" aria-labelledby="vault-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-header__meta">
+            <span class="index-tag">02 // SIX PHENOMENA OF PHOTONIC BEAUTY</span>
+            <span class="formula-pill">INTERACTIVE PLATES</span>
+          </div>
+          <h2 class="section-title" id="vault-heading">The Vault of Facets</h2>
+          <p class="section-desc">
+            Six live procedural studies in optical physics, housed in holographic obsidian-glass specimen plates. Tilt any plate to catch its spectral sheen, or open an exhibition specimen to manipulate its parameters and export a high-resolution print.
+          </p>
+        </header>
+
+        <div class="vault-grid" id="vault-grid">
+          <!-- Cards populated and hydrated cleanly in HTML + JS -->
+          <article class="facet-card reveal" data-specimen="dispersion" tabindex="0" role="button" aria-label="Inspect Dispersion specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="dispersion"></canvas>
+              <span class="facet-badge">NO. 01</span>
+              <span class="facet-formula">n(&lambda;) = A + B/&lambda;&sup2;</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Adamant Dispersion</h3>
+              <p class="facet-card__desc">Chromatic fire unleashed as short violet wavelengths bend sharply past crimson across razor crown facets.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+
+          <article class="facet-card reveal" data-specimen="caustics" tabindex="0" role="button" aria-label="Inspect Optical Caustics specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="caustics"></canvas>
+              <span class="facet-badge">NO. 02</span>
+              <span class="facet-formula">&nabla; &middot; I = &kappa;(&theta;)</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Liquid Caustics</h3>
+              <p class="facet-card__desc">Luminous envelopes formed where undulating refractive boundaries focus countless rays into molten silk webs.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+
+          <article class="facet-card reveal" data-specimen="interference" tabindex="0" role="button" aria-label="Inspect Thin-Film Interference specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="interference"></canvas>
+              <span class="facet-badge">NO. 03</span>
+              <span class="facet-formula">2nd cos&theta; = m&lambda;</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Thin-Film Iridescence</h3>
+              <p class="facet-card__desc">Nanometer-thin oxide terraces and soap membranes sculpting constructive interference into shifting opalescence.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+
+          <article class="facet-card reveal" data-specimen="birefringence" tabindex="0" role="button" aria-label="Inspect Birefringence specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="birefringence"></canvas>
+              <span class="facet-badge">NO. 04</span>
+              <span class="facet-formula">&Delta;n = |n&#8338; &minus; n&#8337;|</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Iceland Spar Split</h3>
+              <p class="facet-card__desc">Anisotropic calcite crystals cleaving unpolarized light into twin orthogonal ordinary and extraordinary realities.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+
+          <article class="facet-card reveal" data-specimen="diffraction" tabindex="0" role="button" aria-label="Inspect Optical Diffraction specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="diffraction"></canvas>
+              <span class="facet-badge">NO. 05</span>
+              <span class="facet-formula">d sin&theta; = m&lambda;</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Aperture Harmonics</h3>
+              <p class="facet-card__desc">Microscopic precision gratings weaving Airy rings and six-point celestial diffraction stars from a single beam.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+
+          <article class="facet-card reveal" data-specimen="luminescence" tabindex="0" role="button" aria-label="Inspect Bioluminescent Radiance specimen">
+            <div class="facet-card__foil" aria-hidden="true"></div>
+            <div class="facet-card__media">
+              <canvas class="facet-canvas" data-fx="luminescence"></canvas>
+              <span class="facet-badge">NO. 06</span>
+              <span class="facet-formula">E = hc / &lambda;</span>
+            </div>
+            <div class="facet-card__body">
+              <h3 class="facet-card__title">Cherenkov Silk</h3>
+              <p class="facet-card__desc">Radiant photon wakes and excited orbital filaments blooming across dark matter currents in serene blue-gold plasma.</p>
+              <span class="facet-card__cta">Inspect Specimen <em>&rarr;</em></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="prism-rule" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         SECTION 03: THE LIGHT LOOM (GENERATIVE STARLIGHT SILK STUDIO)
+         ================================================================= -->
+    <section class="section" id="loom" aria-labelledby="loom-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-header__meta">
+            <span class="index-tag">03 // GENERATIVE PHOTON ATELIER</span>
+            <span class="formula-pill">REAL-TIME SYMMETRY ENGINE</span>
+          </div>
+          <h2 class="section-title" id="loom-heading">The Light Loom</h2>
+          <p class="section-desc">
+            Draw directly across obsidian velvet to weave glowing spectral ribbons and magnetic starlight constellations. Switch between freeform brush strokes and twelve-fold kaleidoscope mandalas, then export your creation as a crisp PNG print.
+          </p>
+        </header>
+
+        <div class="instrument-shell reveal">
+          <div class="instrument-bar">
+            <div class="toolbar-cluster">
+              <span class="toolbar-label">SYMMETRY</span>
+              <div class="segmented" id="loom-symmetry" role="group" aria-label="Symmetry Mode">
+                <button type="button" class="seg-btn" data-sym="1">Free</button>
+                <button type="button" class="seg-btn" data-sym="2">Mirror</button>
+                <button type="button" class="seg-btn is-active" data-sym="6">6-Fold</button>
+                <button type="button" class="seg-btn" data-sym="12">12-Fold</button>
+              </div>
+            </div>
+
+            <div class="toolbar-cluster">
+              <span class="toolbar-label">PALETTE</span>
+              <div class="segmented" id="loom-palette" role="group" aria-label="Color Palette">
+                <button type="button" class="seg-btn is-active" data-pal="prism">Prismatic</button>
+                <button type="button" class="seg-btn" data-pal="gold">Champagne</button>
+                <button type="button" class="seg-btn" data-pal="aurora">Aurora</button>
+                <button type="button" class="seg-btn" data-pal="rose">Rose Quartz</button>
+              </div>
+            </div>
+
+            <div class="toolbar-cluster">
+              <div class="btn-row">
+                <button type="button" class="micro-btn is-active" id="loom-auto-btn" aria-pressed="true">Choreograph</button>
+                <button type="button" class="micro-btn" id="loom-constellation-btn" aria-pressed="true">Star Threads</button>
+                <button type="button" class="micro-btn" id="loom-clear-btn">Clear</button>
+                <button type="button" class="micro-btn micro-btn--gold" id="loom-export-btn">Export PNG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-stage canvas-stage--loom">
+            <canvas id="loom-canvas" aria-label="Interactive generative starlight weaving canvas"></canvas>
+            <div class="stage-overlay-hint" id="loom-hint">
+              Glide or drag to weave light &middot; Autonomous choreography yields to your hand
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="prism-rule" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         SECTION 04: THE CRYSTAL HARP (SYNESTHETIC WEB AUDIO ORGAN)
+         ================================================================= -->
+    <section class="section" id="harp" aria-labelledby="harp-heading">
+      <div class="container">
+        <header class="section-header reveal">
+          <div class="section-header__meta">
+            <span class="index-tag">04 // CLAVIER &Agrave; LUMI&Egrave;RES &middot; WEB AUDIO</span>
+            <span class="formula-pill">ADDITIVE CRYSTAL SYNTHESIS</span>
+          </div>
+          <h2 class="section-title" id="harp-heading">The Crystal Harp</h2>
+          <p class="section-desc">
+            Inspired by Alexander Scriabin's color organ and resonant quartz armonicas. Glide your pointer across the twelve beveled crystal bars, press keys <code>A</code>&ndash;<code>;</code>, or let the autonomous nocturne compose luminous standing waves and cathedral harmonies.
+          </p>
+        </header>
+
+        <div class="instrument-shell instrument-shell--harp reveal">
+          <div class="instrument-bar">
+            <div class="toolbar-cluster">
+              <span class="toolbar-label">TUNING SCALE</span>
+              <div class="segmented" id="harp-scale" role="group" aria-label="Musical Scale">
+                <button type="button" class="seg-btn is-active" data-scale="lydian">Celestial Lydian</button>
+                <button type="button" class="seg-btn" data-scale="pentatonic">Quartz Pentatonic</button>
+                <button type="button" class="seg-btn" data-scale="nocturne">Sapphire Minor</button>
+              </div>
+            </div>
+
+            <div class="toolbar-cluster">
+              <div class="btn-row">
+                <button type="button" class="micro-btn micro-btn--gold" id="harp-compose-btn" aria-pressed="false">
+                  &#9654; Play Nocturne
+                </button>
+                <button type="button" class="micro-btn" id="harp-chord-btn">Shimmer Chord</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="harp-visualizer-wrap">
+            <canvas id="harp-canvas" aria-label="Chromatic acoustic standing wave visualizer"></canvas>
+            <div class="harp-note-readout" id="harp-note-readout" aria-live="polite">
+              <span class="harp-note-readout__pitch">C4</span>
+              <span class="harp-note-readout__meta">261.6 Hz &middot; &lambda; 650 nm</span>
+            </div>
+          </div>
+
+          <div class="harp-bars" id="harp-bars" role="group" aria-label="Twelve resonant crystal bars">
+            <!-- Populated cleanly by harp.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="prism-rule" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         SECTION 05: MANIFESTO & COLOPHON
+         ================================================================= -->
+    <section class="section section--colophon" id="colophon" aria-label="Atelier Colophon">
+      <div class="container">
+        <div class="colophon-grid reveal">
+          <div class="colophon-manifesto">
+            <span class="index-tag">05 // CRAFTSMANSHIP &amp; ZERO-DEPENDENCY ARCHITECTURE</span>
+            <h2 class="colophon-title">Pure Mathematics,<br /><em>Sculpted into Light.</em></h2>
+            <p class="colophon-copy">
+              Every caustic wave, facet reflection, dispersion ray, holographic highlight, and crystalline harmonic on this page is synthesized live inside your browser &mdash; engineered from raw GLSL shaders, analytical optics, HTML5 Canvas, and the Web Audio API with zero external frameworks or asset CDNs.
+            </p>
+          </div>
+
+          <div class="colophon-specs">
+            <div class="spec-card">
+              <h3>Keyboard Instruments</h3>
+              <ul class="shortcut-list">
+                <li><kbd>1</kbd>&ndash;<kbd>4</kbd><span>Morph Hero Crystal Cut</span></li>
+                <li><kbd>M</kbd><span>Toggle Soundscape Audio</span></li>
+                <li><kbd>A</kbd>&ndash;<kbd>'</kbd><span>Play the 12 Crystal Harp Bars</span></li>
+                <li><kbd>Esc</kbd><span>Close Specimen Inspector</span></li>
+              </ul>
+            </div>
+
+            <div class="spec-card">
+              <h3>Optical Telemetry</h3>
+              <dl class="engine-facts">
+                <div><dt>Shader Engine</dt><dd>Raymarched Faceted SDF + 6-Band Dispersion</dd></div>
+                <div><dt>Bench Solver</dt><dd>Cauchy / Snell / Fresnel / TIR Ray Tracer</dd></div>
+                <div><dt>Acoustic Synth</dt><dd>Additive Crystal Harmonics + Algorithmic Reverb</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          <div class="site-footer__left">
+            <span class="brand__name">PRISMA</span>
+            <span class="footer-sep">&middot;</span>
+            <span>Interactive Atelier of Refracted Light</span>
+          </div>
+          <a href="#hero" class="ascend-btn">
+            <span>Ascend to Zenith</span>
+            <span aria-hidden="true">&uarr;</span>
+          </a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================
+       FULLSCREEN SPECIMEN INSPECTOR MODAL
+       ================================================================= -->
+  <div class="modal-backdrop" id="specimen-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="index-tag" id="modal-index">NO. 01 // DISPERSION</span>
+          <h3 class="modal-title" id="modal-title">Adamant Dispersion</h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close inspector">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-stage">
+          <canvas id="modal-canvas"></canvas>
+          <span class="modal-formula-chip" id="modal-formula">n(&lambda;) = A + B/&lambda;&sup2;</span>
+        </div>
+
+        <div class="modal-sidebar">
+          <p class="modal-desc" id="modal-desc"></p>
+
+          <div class="modal-controls">
+            <div class="modal-control">
+              <label for="modal-param-a"><span id="modal-label-a">Facet Complexity</span> <strong id="modal-val-a">1.0</strong></label>
+              <input class="prism-slider" id="modal-param-a" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+            </div>
+            <div class="modal-control">
+              <label for="modal-param-b"><span id="modal-label-b">Chromatic Shift</span> <strong id="modal-val-b">1.0</strong></label>
+              <input class="prism-slider" id="modal-param-b" type="range" min="0.0" max="2.0" step="0.05" value="1.0" />
+            </div>
+            <div class="modal-control">
+              <label for="modal-param-c"><span id="modal-label-c">Kinetic Tempo</span> <strong id="modal-val-c">1.0</strong></label>
+              <input class="prism-slider" id="modal-param-c" type="range" min="0.0" max="2.2" step="0.05" value="1.0" />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn--luminous btn--full" id="modal-export-btn">Export Specimen Print (PNG)</button>
+            <button type="button" class="btn btn--glass btn--full" id="modal-reset-btn">Reset Constants</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered Classic Scripts (works over both file:// and http:// with zero CORS or CDN issues) -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/hero-webgl.js"></script>
+  <script defer src="js/optics-lab.js"></script>
+  <script defer src="js/vault.js"></script>
+  <script defer src="js/loom.js"></script>
+  <script defer src="js/harp.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

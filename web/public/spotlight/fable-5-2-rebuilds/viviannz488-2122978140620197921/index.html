@@ -1,0 +1,4639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VERA Dental AI — Architectural 3D Showroom</title>
+<style>
+  :root {
+    --bg-glass: rgba(250, 248, 243, 0.74);
+    --bg-glass-strong: rgba(252, 250, 246, 0.88);
+    --border-hairline: rgba(28, 32, 38, 0.10);
+    --border-active: rgba(11, 132, 152, 0.45);
+    --text-primary: #1a1d21;
+    --text-secondary: #5a6169;
+    --text-muted: #848b94;
+    --accent: #0b8498;
+    --accent-soft: rgba(11, 132, 152, 0.11);
+    --accent-glow: rgba(11, 132, 152, 0.22);
+    --pill-hover: rgba(28, 32, 38, 0.055);
+    --shadow-soft: 0 12px 36px rgba(24, 22, 18, 0.08), 0 1px 2px rgba(24, 22, 18, 0.05);
+    --warn: #d94854;
+    --amber: #c97a16;
+    --ok: #1b8a6b;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  body.mode-xray {
+    --bg-glass: rgba(10, 19, 30, 0.74);
+    --bg-glass-strong: rgba(11, 22, 35, 0.88);
+    --border-hairline: rgba(96, 214, 255, 0.16);
+    --border-active: rgba(56, 232, 255, 0.65);
+    --text-primary: #eaf7ff;
+    --text-secondary: #98b9cf;
+    --text-muted: #62839b;
+    --accent: #38e8ff;
+    --accent-soft: rgba(56, 232, 255, 0.14);
+    --accent-glow: rgba(56, 232, 255, 0.28);
+    --pill-hover: rgba(120, 220, 255, 0.08);
+    --shadow-soft: 0 14px 44px rgba(0, 6, 14, 0.48), 0 0 0 1px rgba(56, 232, 255, 0.08);
+    --warn: #ff5b73;
+    --amber: #ffb547;
+    --ok: #3ce5b6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ede8df;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    transition: background 0.55s ease, color 0.35s ease;
+  }
+
+  body.mode-xray { background: #0a121c; }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  .curtain {
+    position: fixed;
+    inset: 0;
+    background: #efeae1;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+    pointer-events: none;
+  }
+  .curtain.hidden { opacity: 0; visibility: hidden; }
+  .curtain-mark {
+    font-size: 13px;
+    letter-spacing: 0.34em;
+    font-weight: 600;
+    color: #24272c;
+  }
+  .curtain-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: #7c828a;
+  }
+  .curtain-bar {
+    width: 120px;
+    height: 1.5px;
+    background: rgba(28, 32, 38, 0.12);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .curtain-bar::after {
+    content: "";
+    display: block;
+    width: 48%;
+    height: 100%;
+    background: #0b8498;
+    animation: slideBar 1.1s ease-in-out infinite;
+  }
+  @keyframes slideBar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+  }
+
+  /* Header */
+  .topbar {
+    position: fixed;
+    top: 20px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .brand {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-soft);
+    cursor: pointer;
+    transition: background 0.35s ease, border-color 0.35s ease, transform 0.2s ease;
+  }
+  .brand:hover { transform: translateY(-1px); border-color: var(--border-active); }
+
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-text { display: flex; flex-direction: column; gap: 1px; }
+  .brand-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.1;
+  }
+  .brand-name span { font-weight: 400; color: var(--text-secondary); letter-spacing: 0.12em; }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.11em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .top-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.22s ease;
+  }
+  .icon-btn:hover { color: var(--text-primary); border-color: var(--border-active); }
+  .icon-btn.active {
+    color: var(--accent);
+    border-color: var(--border-active);
+    background: var(--bg-glass-strong);
+  }
+  .icon-btn kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--pill-hover);
+    color: var(--text-muted);
+  }
+
+  /* Bottom Control Dock */
+  .dock-wrap {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    max-width: calc(100vw - 24px);
+    pointer-events: none;
+  }
+
+  .dock {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-soft);
+    overflow-x: auto;
+    scrollbar-width: none;
+    transition: background 0.35s ease, border-color 0.35s ease;
+  }
+  .dock::-webkit-scrollbar { display: none; }
+
+  .dock-group { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+
+  .dock-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border-hairline);
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .dock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .dock-btn:hover { background: var(--pill-hover); color: var(--text-primary); }
+  .dock-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--border-active);
+    box-shadow: 0 0 16px -6px var(--accent-glow);
+  }
+  .dock-btn .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.65;
+  }
+  .dock-btn .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .dock-btn.active .dot { opacity: 1; transform: scale(1.15); }
+
+  /* Subtle Helper Caption */
+  .hint-bar {
+    position: fixed;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg-glass);
+    border: 1px solid var(--border-hairline);
+    padding: 5px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    pointer-events: none;
+    z-index: 15;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .hint-bar.hidden { opacity: 0; transform: translate(-50%, 6px); }
+
+  /* Floating Hover Tooltip */
+  .tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -130%);
+    transition: opacity 0.18s ease;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-soft);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .tooltip-title { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .tooltip-cta { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+
+  /* Right Clinical AI Telemetry Side Card */
+  .telemetry-card {
+    position: fixed;
+    top: 76px;
+    right: 24px;
+    width: 324px;
+    max-height: calc(100vh - 168px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    z-index: 22;
+    border-radius: 18px;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-soft);
+    padding: 18px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateX(calc(100% + 40px));
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+  }
+  .telemetry-card.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--ok);
+  }
+  .status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+  }
+
+  .close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.2s ease;
+  }
+  .close-btn:hover { background: var(--pill-hover); color: var(--text-primary); }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .card-modality {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+  .card-desc {
+    font-size: 12.2px;
+    line-height: 1.52;
+    color: var(--text-secondary);
+  }
+
+  .conf-block {
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--pill-hover);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .conf-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .conf-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .conf-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .conf-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(128, 138, 150, 0.2);
+    overflow: hidden;
+  }
+  .conf-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--ok));
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metric-box {
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--border-hairline);
+    background: transparent;
+  }
+  .metric-k {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .metric-v {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .metric-u {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-left: 2px;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .layer-list { display: flex; flex-direction: column; gap: 6px; }
+  .layer-item {
+    display: grid;
+    grid-template-columns: 9px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .layer-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .layer-score {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-primary);
+  }
+
+  .finding-box {
+    padding: 10px 12px;
+    border-radius: 11px;
+    border-left: 2.5px solid var(--accent);
+    background: var(--accent-soft);
+    font-size: 11.4px;
+    line-height: 1.46;
+    color: var(--text-primary);
+  }
+  .finding-box strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .finding-box.warn {
+    border-left-color: var(--warn);
+    background: rgba(217, 72, 84, 0.10);
+  }
+  .finding-box.warn strong { color: var(--warn); }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-hairline);
+    gap: 8px;
+  }
+  .step-btn {
+    flex: 1;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--border-hairline);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .step-btn:hover { background: var(--pill-hover); color: var(--text-primary); border-color: var(--border-active); }
+
+  @media (max-width: 820px) {
+    .topbar { top: 12px; left: 12px; right: 12px; }
+    .brand-sub, .icon-btn kbd { display: none; }
+    .telemetry-card {
+      top: auto;
+      bottom: 72px;
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-height: 44vh;
+      transform: translateY(calc(100% + 90px));
+    }
+    .telemetry-card.open { transform: translateY(0); }
+    .hint-bar { display: none; }
+    .dock-wrap { bottom: 12px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="curtain" class="curtain">
+    <div class="curtain-mark">VERA &nbsp; DENTAL AI</div>
+    <div class="curtain-bar"></div>
+    <div class="curtain-sub">INITIALIZING ARCHITECTURAL SHOWROOM</div>
+  </div>
+
+  <div id="viewport"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="Return to Gallery Overview (Esc)">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 4c-2.2 0-4 2-4 4.6 0 2.5 1.1 4.6 1.8 6.8.6 1.9 1.1 4.6 2.5 4.6 1.1 0 1.7-2 2.4-4 .5-1.4 1.1-2 2.3-2s1.8.6 2.3 2c.7 2 1.3 4 2.4 4 1.4 0 1.9-2.7 2.5-4.6.7-2.2 1.8-4.3 1.8-6.8C21 6 19.2 4 17 4c-1.8 0-3.1 1-5 1S8.8 4 7 4z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">VERA <span>DENTAL AI</span></div>
+        <div class="brand-sub">Clinical Diagnostics Gallery · Series IV</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn active" id="btnTurntable" title="Toggle exhibit rotation (T)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        Rotate
+      </button>
+      <button class="icon-btn" id="btnOverview" title="Reset camera to gallery overview (Esc)">
+        Overview <kbd>ESC</kbd>
+      </button>
+    </div>
+  </header>
+
+  <aside class="telemetry-card" id="telemetryCard" aria-live="polite">
+    <div class="card-head">
+      <div class="card-badge-row">
+        <span class="card-badge" id="cardBadge">EXHIBIT 01 / 04</span>
+        <span class="status-pill" id="cardStatus">VERIFIED</span>
+      </div>
+      <button class="close-btn" id="btnCloseCard" title="Close & return to overview">&times;</button>
+    </div>
+    <div>
+      <h2 class="card-title" id="cardTitle">Crown &amp; Root Molar Cutaway</h2>
+      <div class="card-modality" id="cardModality">MICRO-CT · VOLUMETRIC MESH</div>
+    </div>
+    <p class="card-desc" id="cardDesc"></p>
+
+    <div class="conf-block">
+      <div class="conf-row">
+        <span class="conf-label" id="cardConfLabel">AI Segmentation Confidence</span>
+        <span class="conf-val" id="cardConfVal">98.6%</span>
+      </div>
+      <div class="conf-track"><div class="conf-fill" id="cardConfFill"></div></div>
+    </div>
+
+    <div class="metrics-grid" id="cardMetrics"></div>
+
+    <div>
+      <div class="section-label">Segmented Tissue &amp; Structure Layers</div>
+      <div class="layer-list" id="cardLayers"></div>
+    </div>
+
+    <div class="finding-box" id="cardFinding"></div>
+
+    <div class="card-foot">
+      <button class="step-btn" id="btnPrev">&larr; Previous</button>
+      <button class="step-btn" id="btnNext">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <div class="hint-bar" id="hintBar">Click any pedestal to inspect &nbsp;·&nbsp; Drag to orbit &nbsp;·&nbsp; Keys 1–4 / E / X / A</div>
+
+  <div class="tooltip" id="tooltip">
+    <span class="tooltip-idx" id="tipIdx">01</span>
+    <span class="tooltip-title" id="tipTitle">Molar Cutaway</span>
+    <span class="tooltip-cta">Inspect &rarr;</span>
+  </div>
+
+  <div class="dock-wrap">
+    <nav class="dock" aria-label="Showroom Controls">
+      <div class="dock-group">
+        <button class="dock-btn active" data-select="-1">All</button>
+        <button class="dock-btn" data-select="0"><span class="num">01</span> Anatomy</button>
+        <button class="dock-btn" data-select="1"><span class="num">02</span> Aligner</button>
+        <button class="dock-btn" data-select="2"><span class="num">03</span> Caries AI</button>
+        <button class="dock-btn" data-select="3"><span class="num">04</span> Implant</button>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-group">
+        <button class="dock-btn" id="toggleExploded" title="Exploded assembly view (E)">
+          <span class="dot"></span> Exploded
+        </button>
+        <button class="dock-btn" id="toggleXray" title="Radiographic X-Ray shader mode (X)">
+          <span class="dot"></span> X-Ray
+        </button>
+        <button class="dock-btn" id="toggleAI" title="Clinical AI diagnostic overlay (A)">
+          <span class="dot"></span> AI-Overlay
+        </button>
+      </div>
+    </nav>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================================
+ * 1. CLINICAL TELEMETRY METADATA
+ * ==========================================================================*/
+const EXHIBIT_DATA = [
+  {
+    id: '01',
+    short: 'Molar Cutaway',
+    plateTitle: 'ANATOMY CUTAWAY',
+    plateSub: 'FDI #46 · MICRO-CT 45µm',
+    title: 'Crown & Root Molar Cutaway',
+    modality: 'CBCT + Micro-CT · Tooth FDI #46',
+    status: 'VERIFIED',
+    desc: 'Sagittal cross-section isolating translucent enamel cusps, tubular dentin core, furcated mesial/distal roots, and living neurovascular pulp canals.',
+    confLabel: 'Multi-Tissue Segmentation Dice',
+    confidence: 98.6,
+    metrics: [
+      { k: 'Enamel Max', v: '2.42', u: 'mm' },
+      { k: 'Pulp Volume', v: '21.8', u: 'mm³' },
+      { k: 'Root Canals', v: '3', u: 'MB/ML/D' },
+      { k: 'Apex Curvature', v: '14.2', u: 'deg' }
+    ],
+    layers: [
+      { name: 'Outer Enamel Shell', color: '#f3eee4', score: '0.992' },
+      { name: 'Primary Dentin Matrix', color: '#e4cf9f', score: '0.987' },
+      { name: 'Pulp & Vascular Canals', color: '#d84a58', score: '0.974' },
+      { name: 'Gingival Cervical Cuff', color: '#d89a9c', score: '0.981' }
+    ],
+    findingType: 'ok',
+    findingTitle: 'Endodontic Clearance',
+    findingText: 'No periapical radiolucency detected. Minimum residual dentin thickness above mesiobuccal pulp horn measures 1.84 mm.'
+  },
+  {
+    id: '02',
+    short: 'Arch & Clear Aligner',
+    plateTitle: 'MANDIBULAR ARCH',
+    plateSub: 'IOS MESH · 14-UNIT ALIGNER',
+    title: 'Mandibular Arch & Clear Aligner',
+    modality: 'Optical Intraoral Scan · Stage 07 / 18',
+    status: 'TRACKING',
+    desc: 'Full 14-unit lower catenary arch paired with a thermoformed 0.75 mm clear aligner mesh and AI-computed force/torque staging trajectories.',
+    confLabel: 'Arch Fit & Staging Accuracy',
+    confidence: 97.4,
+    metrics: [
+      { k: 'Arch Width', v: '54.6', u: 'mm' },
+      { k: 'Max Rotation', v: '6.8', u: 'deg' },
+      { k: 'Tray Offset', v: '0.75', u: 'mm' },
+      { k: 'Est. Completion', v: '22', u: 'wks' }
+    ],
+    layers: [
+      { name: 'Thermoformed Aligner', color: '#b9e8f5', score: '0.985' },
+      { name: '14 Segmented Crowns', color: '#f5f1e8', score: '0.991' },
+      { name: 'Alveolar Gingival Base', color: '#dfbdbc', score: '0.968' },
+      { name: 'Composite Attachments', color: '#38c7e0', score: '0.972' }
+    ],
+    findingType: 'ok',
+    findingTitle: 'Biomechanics Prediction',
+    findingText: 'Anterior crowding reduced by 3.1 mm across stages 01–07. Optimized bevel attachments maintain 94% rotational tracking on #34 and #44.'
+  },
+  {
+    id: '03',
+    short: 'AI Caries Heatmap',
+    plateTitle: 'CARIES HEATMAP',
+    plateSub: 'ICDAS STAGE · CONFIDENCE MAP',
+    title: 'AI Caries & Segmentation Heatmap',
+    modality: 'Deep Spectral Inference · #46 / #45 Pair',
+    status: 'ALERT · D2',
+    desc: 'Continuous voxel-to-surface confidence heatmap pinpointing occlusal pit-and-fissure demineralization and incipient interproximal contact caries.',
+    confLabel: 'Primary Lesion Probability',
+    confidence: 94.2,
+    metrics: [
+      { k: 'Occlusal Peak', v: '0.94', u: 'P(D2)' },
+      { k: 'Interproximal', v: '0.78', u: 'P(E2)' },
+      { k: 'Lesion Depth', v: '1.68', u: 'mm' },
+      { k: 'Inference Latency', v: '18.4', u: 'ms' }
+    ],
+    layers: [
+      { name: 'High Risk Core (D2)', color: '#ff385c', score: '0.942' },
+      { name: 'Sub-Surface Halo (E2)', color: '#ff9f1c', score: '0.784' },
+      { name: 'Demineralized Rim', color: '#c4e84d', score: '0.520' },
+      { name: 'Sound Enamel Class', color: '#2ea8b8', score: '0.989' }
+    ],
+    findingType: 'warn',
+    findingTitle: 'Diagnostic Recommendation',
+    findingText: 'Primary occlusal fissure lesion breaches DEJ by 0.34 mm (ICDAS 4). Secondary distal contact on #45 eligible for conservative resin infiltration.'
+  },
+  {
+    id: '04',
+    short: 'Titanium Implant',
+    plateTitle: 'ENDOSTEAL IMPLANT',
+    plateSub: 'Ti-6Al-4V · Ø4.3 × 11.5 mm',
+    title: 'Titanium Endosteal Implant Assembly',
+    modality: 'Prosthetic CAD/CAM · FEA Load Model',
+    status: 'OPTIMAL',
+    desc: 'Coaxial 5-part reconstruction: Grade-5 helical titanium fixture, anodized abutment, retention micro-screw, zirconia crown, and alveolar bone section.',
+    confLabel: 'Osseointegration & Axis Score',
+    confidence: 99.1,
+    metrics: [
+      { k: 'Bone Density', v: '842', u: 'HU (D2)' },
+      { k: 'IAN Clearance', v: '2.45', u: 'mm' },
+      { k: 'Axis Deviation', v: '0.4', u: 'deg' },
+      { k: 'Peak Torque', v: '38', u: 'N·cm' }
+    ],
+    layers: [
+      { name: 'Monolithic Zirconia Crown', color: '#f6f2ea', score: '0.995' },
+      { name: 'Retention Micro-Screw', color: '#5d9cec', score: '0.991' },
+      { name: 'Gold-Ti Custom Abutment', color: '#d8b878', score: '0.993' },
+      { name: 'Ti-6Al-4V Helical Fixture', color: '#b4bcc4', score: '0.994' }
+    ],
+    findingType: 'ok',
+    findingTitle: 'Surgical Safety Margin',
+    findingText: 'Bicortical engagement verified in D2 mandible. Safe 2.45 mm buffer maintained superior to the inferior alveolar nerve canal; crestal stress < 42 MPa.'
+  }
+];
+
+/* ============================================================================
+ * 2. DETERMINISTIC PRNG & PROCEDURAL CANVAS TEXTURES
+ * ==========================================================================*/
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+function createTravertineTextures(seed, tilesX, tilesY, baseHex, repeatX, repeatY) {
+  const size = 512;
+  const [cCol, gCol] = makeCanvas(size, size);
+  const [cRgh, gRgh] = makeCanvas(size, size);
+  const rand = mulberry32(seed);
+
+  gCol.fillStyle = baseHex;
+  gCol.fillRect(0, 0, size, size);
+  gRgh.fillStyle = '#cfcfcf';
+  gRgh.fillRect(0, 0, size, size);
+
+  // Sedimentary horizontal mineral veining
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin(y * 0.045) * 0.5 + Math.sin(y * 0.17 + 1.4) * 0.3 + (rand() - 0.5) * 0.4;
+    const alpha = Math.abs(wave) * 0.045;
+    gCol.fillStyle = wave > 0 ? `rgba(255,252,246,${alpha})` : `rgba(176,163,144,${alpha * 1.25})`;
+    gCol.fillRect(0, y, size, 2 + rand() * 2.5);
+
+    const rv = Math.round(196 + wave * 24);
+    gRgh.fillStyle = `rgba(${rv},${rv},${rv},0.22)`;
+    gRgh.fillRect(0, y, size, 2);
+  }
+
+  // Subtle elongated travertine micro-pores
+  for (let i = 0; i < 650; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const w = 3 + rand() * 20;
+    const h = 0.8 + rand() * 1.8;
+    const a = 0.025 + rand() * 0.045;
+    gCol.fillStyle = `rgba(155,142,124,${a})`;
+    gCol.fillRect(x, y, w, h);
+    gRgh.fillStyle = `rgba(242,242,242,${a * 2.8})`;
+    gRgh.fillRect(x, y, w, h);
+  }
+
+  // Tile variation & architectural hairline grout lines
+  if (tilesX > 0 && tilesY > 0) {
+    const tw = size / tilesX;
+    const th = size / tilesY;
+    for (let iy = 0; iy < tilesY; iy++) {
+      for (let ix = 0; ix < tilesX; ix++) {
+        const shift = (rand() - 0.5) * 0.032;
+        gCol.fillStyle = shift > 0 ? `rgba(255,252,245,${shift})` : `rgba(140,128,110,${-shift})`;
+        gCol.fillRect(ix * tw, iy * th, tw, th);
+      }
+    }
+    gCol.strokeStyle = 'rgba(148,136,120,0.22)';
+    gCol.lineWidth = 1.4;
+    gRgh.strokeStyle = 'rgba(248,248,248,0.65)';
+    gRgh.lineWidth = 1.6;
+    for (let ix = 0; ix <= tilesX; ix++) {
+      const px = ix * tw;
+      gCol.beginPath(); gCol.moveTo(px, 0); gCol.lineTo(px, size); gCol.stroke();
+      gRgh.beginPath(); gRgh.moveTo(px, 0); gRgh.lineTo(px, size); gRgh.stroke();
+    }
+    for (let iy = 0; iy <= tilesY; iy++) {
+      const py = iy * th;
+      gCol.beginPath(); gCol.moveTo(0, py); gCol.lineTo(size, py); gCol.stroke();
+      gRgh.beginPath(); gRgh.moveTo(0, py); gRgh.lineTo(size, py); gRgh.stroke();
+    }
+  }
+
+  const map = new THREE.CanvasTexture(cCol);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(repeatX, repeatY);
+  map.anisotropy = 4;
+
+  const roughMap = new THREE.CanvasTexture(cRgh);
+  roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping;
+  roughMap.repeat.set(repeatX, repeatY);
+  roughMap.anisotropy = 4;
+
+  return { map, roughMap };
+}
+
+function createOakFloorTextures() {
+  const size = 512;
+  const [cCol, gCol] = makeCanvas(size, size);
+  const [cRgh, gRgh] = makeCanvas(size, size);
+  const rand = mulberry32(409);
+
+  gCol.fillStyle = '#ddd2c1';
+  gCol.fillRect(0, 0, size, size);
+  gRgh.fillStyle = '#bcbcbc';
+  gRgh.fillRect(0, 0, size, size);
+
+  const planks = 8;
+  const ph = size / planks;
+  for (let p = 0; p < planks; p++) {
+    const py = p * ph;
+    const tone = (rand() - 0.5) * 14;
+    const r = Math.round(220 + tone);
+    const g = Math.round(207 + tone * 0.92);
+    const b = Math.round(188 + tone * 0.82);
+    gCol.fillStyle = `rgb(${r},${g},${b})`;
+    gCol.fillRect(0, py, size, ph);
+
+    const rv = Math.round(176 + (rand() - 0.5) * 32);
+    gRgh.fillStyle = `rgb(${rv},${rv},${rv})`;
+    gRgh.fillRect(0, py, size, ph);
+
+    // Fine oak grain lines
+    const freq = 0.014 + rand() * 0.012;
+    const phase = rand() * 20;
+    for (let s = 0; s < 26; s++) {
+      const sy = py + (s / 26) * ph;
+      gCol.strokeStyle = rand() > 0.4
+        ? `rgba(170,152,128,${0.06 + rand() * 0.07})`
+        : `rgba(246,238,224,${0.05 + rand() * 0.06})`;
+      gCol.lineWidth = 0.8 + rand() * 1.1;
+      gCol.beginPath();
+      for (let x = 0; x <= size; x += 16) {
+        const dy = Math.sin(x * freq + phase + s * 0.4) * 1.4;
+        if (x === 0) gCol.moveTo(x, sy + dy);
+        else gCol.lineTo(x, sy + dy);
+      }
+      gCol.stroke();
+    }
+
+    // Staggered butt joint
+    const jx = ((p * 173 + 90) % size);
+    gCol.strokeStyle = 'rgba(138,122,102,0.28)';
+    gCol.lineWidth = 1.2;
+    gCol.beginPath(); gCol.moveTo(jx, py); gCol.lineTo(jx, py + ph); gCol.stroke();
+
+    // Horizontal plank seam
+    gCol.strokeStyle = 'rgba(138,122,102,0.34)';
+    gCol.lineWidth = 1.2;
+    gCol.beginPath(); gCol.moveTo(0, py); gCol.lineTo(size, py); gCol.stroke();
+    gRgh.strokeStyle = 'rgba(245,245,245,0.6)';
+    gRgh.beginPath(); gRgh.moveTo(0, py); gRgh.lineTo(size, py); gRgh.stroke();
+  }
+
+  const map = new THREE.CanvasTexture(cCol);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(5, 5);
+  map.anisotropy = 4;
+
+  const roughMap = new THREE.CanvasTexture(cRgh);
+  roughMap.wrapS = roughMap.wrapT = THREE.RepeatWrapping;
+  roughMap.repeat.set(5, 5);
+  roughMap.anisotropy = 4;
+
+  return { map, roughMap };
+}
+
+function createWallBrandTexture() {
+  const [c, g] = makeCanvas(1600, 560);
+  g.clearRect(0, 0, c.width, c.height);
+
+  // Subtle architectural calibration hairlines
+  g.strokeStyle = 'rgba(92, 86, 76, 0.14)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(140, 120); g.lineTo(1460, 120);
+  g.moveTo(140, 440); g.lineTo(1460, 440);
+  g.stroke();
+
+  // Registration crosses
+  const crosses = [[140, 120], [1460, 120], [140, 440], [1460, 440]];
+  g.strokeStyle = 'rgba(11, 132, 152, 0.38)';
+  for (const [cx, cy] of crosses) {
+    g.beginPath();
+    g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy);
+    g.moveTo(cx, cy - 10); g.lineTo(cx, cy + 10);
+    g.stroke();
+  }
+
+  // Minimal geometric logo line
+  g.font = '500 18px "SF Mono", ui-monospace, Menlo, monospace';
+  g.fillStyle = 'rgba(11, 132, 152, 0.85)';
+  g.textAlign = 'center';
+  g.fillText('CLINICAL DIAGNOSTICS SHOWROOM   ·   SERIES IV', 800, 178);
+
+  // Hero wordmark
+  g.font = '300 96px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  g.fillStyle = 'rgba(42, 40, 36, 0.88)';
+  g.fillText('V E R A   D E N T A L   A I', 800, 294);
+
+  // Subtle rule
+  g.fillStyle = 'rgba(11, 132, 152, 0.55)';
+  g.fillRect(748, 332, 104, 2.5);
+
+  g.font = '400 17px "SF Mono", ui-monospace, Menlo, monospace';
+  g.fillStyle = 'rgba(96, 91, 82, 0.72)';
+  g.fillText('VOLUMETRIC ANATOMY   /   ORTHODONTIC CAD   /   CARIES INFERENCE   /   IMPLANTOLOGY', 800, 384);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createGalleryArtworkTexture(variant) {
+  const [c, g] = makeCanvas(512, 680);
+  // Subtle cream matte archival paper background
+  g.fillStyle = '#f2eee6';
+  g.fillRect(0, 0, 512, 680);
+  g.fillStyle = '#e7e1d6';
+  g.fillRect(42, 42, 428, 596);
+
+  // Fine calibration grid
+  g.strokeStyle = 'rgba(65, 72, 80, 0.08)';
+  g.lineWidth = 1;
+  for (let x = 42; x <= 470; x += 28) {
+    g.beginPath(); g.moveTo(x, 42); g.lineTo(x, 638); g.stroke();
+  }
+  for (let y = 42; y <= 638; y += 28) {
+    g.beginPath(); g.moveTo(42, y); g.lineTo(470, y); g.stroke();
+  }
+
+  g.save();
+  g.translate(256, 315);
+  if (variant === 0) {
+    // Abstract concentric occlusal contour map
+    for (let i = 1; i <= 11; i++) {
+      g.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.08) {
+        const r = i * 13 + Math.sin(a * 4) * (i * 0.9) + Math.cos(a * 2) * (i * 1.4);
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r * 0.88;
+        if (a === 0) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      }
+      g.strokeStyle = i === 7 ? 'rgba(11,132,152,0.55)' : `rgba(42,48,54,${0.08 + i * 0.025})`;
+      g.lineWidth = i === 7 ? 2.2 : 1.1;
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(11,132,152,0.65)';
+    [[-46, -32], [44, -28], [-38, 36], [42, 30], [0, 0]].forEach(([px, py]) => {
+      g.beginPath(); g.arc(px, py, 3.8, 0, Math.PI * 2); g.fill();
+    });
+  } else {
+    // Abstract orthodontic catenary arch diagram
+    for (let k = 0; k < 5; k++) {
+      g.beginPath();
+      const s = 0.72 + k * 0.14;
+      for (let u = -1; u <= 1.01; u += 0.04) {
+        const px = Math.sin(u * 1.48) * 128 * s;
+        const py = (-Math.cos(u * 1.5) * 140 + u * u * 75) * s + 18;
+        if (u === -1) g.moveTo(px, py);
+        else g.lineTo(px, py);
+      }
+      g.strokeStyle = k === 2 ? 'rgba(11,132,152,0.6)' : 'rgba(42,48,54,0.22)';
+      g.lineWidth = k === 2 ? 2.2 : 1.1;
+      g.stroke();
+    }
+    for (let t = 0; t < 14; t++) {
+      const u = -0.92 + (t / 13) * 1.84;
+      const px = Math.sin(u * 1.48) * 128;
+      const py = (-Math.cos(u * 1.5) * 140 + u * u * 75) + 18;
+      g.strokeStyle = 'rgba(42,48,54,0.45)';
+      g.lineWidth = 1.3;
+      g.strokeRect(px - 8, py - 8, 16, 16);
+    }
+  }
+  g.restore();
+
+  g.fillStyle = 'rgba(54, 58, 64, 0.72)';
+  g.font = '500 13px "SF Mono", ui-monospace, Menlo, monospace';
+  g.textAlign = 'left';
+  g.fillText(variant === 0 ? 'FIG. 01 — OCCLUSAL TOPOGRAPHY' : 'FIG. 02 — CATENARY ARCH VECTOR', 66, 588);
+  g.fillStyle = 'rgba(11, 132, 152, 0.78)';
+  g.font = '400 11px "SF Mono", ui-monospace, Menlo, monospace';
+  g.fillText(variant === 0 ? 'RES 0.045 mm · DICE 0.986' : 'STAGE 07/18 · Δ 0.25 mm', 66, 608);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createNameplateTexture(data) {
+  const [c, g] = makeCanvas(512, 148);
+  g.fillStyle = '#25282d';
+  g.fillRect(0, 0, 512, 148);
+
+  g.strokeStyle = 'rgba(196, 179, 151, 0.45)';
+  g.lineWidth = 3;
+  g.strokeRect(8, 8, 496, 132);
+
+  g.fillStyle = '#38c7e0';
+  g.font = '600 40px "SF Mono", ui-monospace, Menlo, monospace';
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillText(data.id, 34, 76);
+
+  g.fillStyle = 'rgba(255,255,255,0.18)';
+  g.fillRect(104, 38, 2, 72);
+
+  g.fillStyle = '#f2eee7';
+  g.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  g.fillText(data.plateTitle, 128, 60);
+
+  g.fillStyle = 'rgba(210, 216, 222, 0.68)';
+  g.font = '400 16px "SF Mono", ui-monospace, Menlo, monospace';
+  g.fillText(data.plateSub, 128, 96);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createSoftGlowTexture(innerRGBA, outerRGBA) {
+  const [c, g] = makeCanvas(256, 256);
+  const grad = g.createRadialGradient(128, 128, 4, 128, 128, 126);
+  grad.addColorStop(0.0, innerRGBA);
+  grad.addColorStop(0.5, innerRGBA.replace(/[\d.]+\)$/, '0.32)'));
+  grad.addColorStop(1.0, outerRGBA);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createTrabecularBoneTexture() {
+  const [c, g] = makeCanvas(256, 256);
+  const rand = mulberry32(912);
+  g.fillStyle = '#dfd0b8';
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * 256;
+    const y = rand() * 256;
+    const r = 1.5 + rand() * 6.5;
+    g.fillStyle = rand() > 0.35
+      ? `rgba(148, 118, 92, ${0.14 + rand() * 0.22})`
+      : `rgba(250, 244, 232, ${0.22 + rand() * 0.22})`;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function createBrushedMetalBump() {
+  const [c, g] = makeCanvas(256, 256);
+  const rand = mulberry32(77);
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) {
+    const v = Math.round(112 + rand() * 34);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(0, y, 256, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 4);
+  return tex;
+}
+
+function createTagTexture(line1, line2, accentHex) {
+  const [c, g] = makeCanvas(320, 96);
+  g.fillStyle = 'rgba(14, 22, 32, 0.84)';
+  g.beginPath();
+  g.roundRect(4, 4, 312, 88, 14);
+  g.fill();
+  g.strokeStyle = accentHex;
+  g.lineWidth = 3;
+  g.stroke();
+
+  g.fillStyle = accentHex;
+  g.beginPath();
+  g.arc(28, 34, 7, 0, Math.PI * 2);
+  g.fill();
+
+  g.fillStyle = '#f4f8fc';
+  g.font = '600 26px "SF Mono", ui-monospace, Menlo, monospace';
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillText(line1, 48, 35);
+
+  g.fillStyle = '#b4c9d8';
+  g.font = '400 18px "SF Mono", ui-monospace, Menlo, monospace';
+  g.fillText(line2, 24, 68);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/* ============================================================================
+ * 3. PROCEDURAL ANATOMICAL & ENGINEERING GEOMETRY BUILDERS
+ * ==========================================================================*/
+function buildTaperedTube(points, radiusFn, tubularSegs, radialSegs, capEnds = true) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  const tangents = [];
+  const normals = [];
+  const binormals = [];
+  const samplePts = [];
+
+  for (let i = 0; i <= tubularSegs; i++) {
+    const t = i / tubularSegs;
+    samplePts.push(curve.getPoint(t));
+    tangents.push(curve.getTangent(t).normalize());
+  }
+
+  // Twist-free parallel transport frame
+  const t0 = tangents[0];
+  const ref = Math.abs(t0.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const n0 = new THREE.Vector3().crossVectors(t0, ref).normalize();
+  normals.push(n0);
+  binormals.push(new THREE.Vector3().crossVectors(t0, n0).normalize());
+
+  for (let i = 1; i <= tubularSegs; i++) {
+    const ti = tangents[i];
+    const prevN = normals[i - 1].clone();
+    prevN.addScaledVector(ti, -prevN.dot(ti));
+    if (prevN.lengthSq() < 1e-6) {
+      const r2 = Math.abs(ti.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+      prevN.crossVectors(ti, r2);
+    }
+    prevN.normalize();
+    normals.push(prevN);
+    binormals.push(new THREE.Vector3().crossVectors(ti, prevN).normalize());
+  }
+
+  const stride = radialSegs + 1;
+  for (let i = 0; i <= tubularSegs; i++) {
+    const t = i / tubularSegs;
+    const r = Math.max(0.001, radiusFn(t));
+    const pt = samplePts[i];
+    const nv = normals[i];
+    const bv = binormals[i];
+    for (let j = 0; j <= radialSegs; j++) {
+      const u = j / radialSegs;
+      const a = u * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const px = pt.x + (nv.x * ca + bv.x * sa) * r;
+      const py = pt.y + (nv.y * ca + bv.y * sa) * r;
+      const pz = pt.z + (nv.z * ca + bv.z * sa) * r;
+      positions.push(px, py, pz);
+      uvs.push(u, t);
+    }
+  }
+
+  for (let i = 0; i < tubularSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const v00 = i * stride + j;
+      const v10 = (i + 1) * stride + j;
+      const v11 = (i + 1) * stride + j + 1;
+      const v01 = i * stride + j + 1;
+      indices.push(v00, v01, v10);
+      indices.push(v01, v11, v10);
+    }
+  }
+
+  if (capEnds) {
+    // Start cap (normal -T0)
+    const startCenterIdx = positions.length / 3;
+    const pStart = samplePts[0];
+    positions.push(pStart.x, pStart.y, pStart.z);
+    uvs.push(0.5, 0);
+    for (let j = 0; j < radialSegs; j++) {
+      indices.push(startCenterIdx, j + 1, j);
+    }
+    // End cap (normal +TN)
+    const endCenterIdx = positions.length / 3;
+    const pEnd = samplePts[tubularSegs];
+    positions.push(pEnd.x, pEnd.y, pEnd.z);
+    uvs.push(0.5, 1);
+    const base = tubularSegs * stride;
+    for (let j = 0; j < radialSegs; j++) {
+      indices.push(endCenterIdx, base + j, base + j + 1);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Evaluate sculpted mandibular first molar crown surface
+function evalMolarPoint(nx, ny, nz, rx, rz, heightScale, cuspScale, grooveDepth) {
+  const horizLen = Math.hypot(nx, nz);
+  let sx = nx;
+  let sz = nz;
+  if (horizLen > 1e-5) {
+    const ux = nx / horizLen;
+    const uz = nz / horizLen;
+    // Rounded rectangular-pentagonal anatomical contour (squircle blend)
+    const p = 3.1;
+    const superR = Math.pow(Math.pow(Math.abs(ux), p) + Math.pow(Math.abs(uz), p), -1.0 / p);
+    const blendR = 0.35 + 0.65 * superR;
+    sx = nx * blendR;
+    sz = nz * blendR;
+  }
+
+  // Slight cervical constriction at base, subtle convex height of contour mid-crown
+  let bulge = 1.0;
+  let py = 0.0;
+  const ang = Math.atan2(nz, nx);
+  const scallop = 0.024 * Math.cos(ang * 2.0);
+
+  if (ny >= 0) {
+    const s = Math.sin(ny * Math.PI * 0.85);
+    bulge = 0.90 + 0.16 * s - 0.09 * Math.pow(ny, 2.2);
+    // Flatten top into an occlusal table
+    py = Math.pow(ny, 0.58) * 0.25 * heightScale;
+  } else {
+    const k = -ny;
+    bulge = 0.90 - 0.18 * Math.pow(k, 0.85);
+    py = -Math.pow(k, 0.78) * 0.12 * heightScale + scallop * Math.min(1.0, k * 1.4);
+  }
+
+  const px = sx * rx * bulge;
+  const pz = sz * rz * bulge;
+
+  // 5 mandibular first molar cusps (MB, DB, D, ML, DL) + developmental fissures
+  if (ny > 0.08) {
+    const topMask = Math.min(1.0, Math.pow((ny - 0.08) / 0.62, 1.35));
+    const ax = px / rx;
+    const az = pz / rz;
+    const cusps = [
+      [-0.44,  0.42, 0.105, 0.17],
+      [ 0.10,  0.45, 0.096, 0.16],
+      [ 0.58,  0.22, 0.068, 0.13],
+      [-0.40, -0.43, 0.114, 0.18],
+      [ 0.38, -0.39, 0.102, 0.17]
+    ];
+    let cuspH = 0.0;
+    for (let i = 0; i < cusps.length; i++) {
+      const dx = ax - cusps[i][0];
+      const dz = az - cusps[i][1];
+      cuspH += cusps[i][2] * Math.exp(-(dx * dx + dz * dz) / cusps[i][3]);
+    }
+    // Central mesiodistal groove & cross fissures
+    const centralG = Math.exp(-Math.pow(az - 0.02 * Math.sin(ax * 4.0), 2) / 0.032) * Math.exp(-Math.pow(ax * 1.05, 4));
+    const buccalG = Math.exp(-Math.pow(ax + 0.14, 2) / 0.025) * Math.max(0, az + 0.15) * 0.75;
+    const lingualG = Math.exp(-Math.pow(ax - 0.02, 2) / 0.028) * Math.max(0, -az + 0.12) * 0.68;
+    const fossa = Math.exp(-(ax * ax * 2.8 + az * az * 3.8)) * 0.45;
+    py += topMask * (cuspH * cuspScale - (centralG * 0.78 + buccalG * 0.42 + lingualG * 0.40 + fossa) * grooveDepth);
+  }
+
+  return [px, py, pz];
+}
+
+function buildFullMolarGeo(rx = 0.34, rz = 0.29, heightScale = 1.0, cuspScale = 1.0, grooveDepth = 0.065, phiSegs = 40, thetaSegs = 64) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  const stride = thetaSegs + 1;
+
+  for (let i = 0; i <= phiSegs; i++) {
+    const v = i / phiSegs;
+    const phi = 0.002 + v * (Math.PI * 0.92);
+    const sp = Math.sin(phi);
+    const cp = Math.cos(phi);
+    for (let j = 0; j <= thetaSegs; j++) {
+      const u = j / thetaSegs;
+      const theta = u * Math.PI * 2;
+      const nx = Math.cos(theta) * sp;
+      const nz = Math.sin(theta) * sp;
+      const [px, py, pz] = evalMolarPoint(nx, cp, nz, rx, rz, heightScale, cuspScale, grooveDepth);
+      positions.push(px, py, pz);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let i = 0; i < phiSegs; i++) {
+    for (let j = 0; j < thetaSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + j + 1;
+      const d = i * stride + j + 1;
+      indices.push(a, d, b);
+      indices.push(d, c, b);
+    }
+  }
+
+  // Close cervical base
+  const centerIdx = positions.length / 3;
+  positions.push(0, -0.115 * heightScale, 0);
+  uvs.push(0.5, 1);
+  const lastRow = phiSegs * stride;
+  for (let j = 0; j < thetaSegs; j++) {
+    indices.push(centerIdx, lastRow + j, lastRow + j + 1);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildHalfMolarShellGeo(isBackHalf, rx, rz, heightScale, cuspScale, grooveDepth, phiSegs = 34, thetaSegs = 36) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  const stride = thetaSegs + 1;
+  const tStart = isBackHalf ? Math.PI : 0;
+  const tEnd = isBackHalf ? Math.PI * 2 : Math.PI;
+
+  for (let i = 0; i <= phiSegs; i++) {
+    const v = i / phiSegs;
+    const phi = 0.002 + v * (Math.PI * 0.86);
+    const sp = Math.sin(phi);
+    const cp = Math.cos(phi);
+    for (let j = 0; j <= thetaSegs; j++) {
+      const u = j / thetaSegs;
+      const theta = tStart + u * (tEnd - tStart);
+      const nx = Math.cos(theta) * sp;
+      const nz = Math.sin(theta) * sp;
+      const [px, py, pz] = evalMolarPoint(nx, cp, nz, rx, rz, heightScale, cuspScale, grooveDepth);
+      // Snap seam exactly to z = 0
+      const sz = (j === 0 || j === thetaSegs) ? 0.0 : pz;
+      positions.push(px, py, sz);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let i = 0; i < phiSegs; i++) {
+    for (let j = 0; j < thetaSegs; j++) {
+      const a = i * stride + j;
+      const b = (i + 1) * stride + j;
+      const c = (i + 1) * stride + j + 1;
+      const d = i * stride + j + 1;
+      indices.push(a, d, b);
+      indices.push(d, c, b);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Flat cutaway cross-section ribbon between outer enamel contour and inner dentin contour at z = 0
+function buildCutawayRimGeo(outerParams, innerParams, steps = 34, faceForward = true) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  // Build ordered contour from bottom-left -> top-center -> bottom-right at z = 0
+  const samples = [];
+  for (let i = steps; i >= 0; i--) {
+    const phi = 0.002 + (i / steps) * (Math.PI * 0.86);
+    samples.push([-Math.sin(phi), Math.cos(phi)]);
+  }
+  for (let i = 1; i <= steps; i++) {
+    const phi = 0.002 + (i / steps) * (Math.PI * 0.86);
+    samples.push([Math.sin(phi), Math.cos(phi)]);
+  }
+
+  const n = samples.length;
+  for (let k = 0; k < n; k++) {
+    const [nx, ny] = samples[k];
+    const [ox, oy] = evalMolarPoint(nx, ny, 0, outerParams.rx, outerParams.rz, outerParams.h, outerParams.c, outerParams.g);
+    const [ix, iy] = evalMolarPoint(nx, ny, 0, innerParams.rx, innerParams.rz, innerParams.h, innerParams.c, innerParams.g);
+    const u = k / (n - 1);
+    positions.push(ox, oy, 0);
+    uvs.push(u, 1);
+    positions.push(ix, iy, 0);
+    uvs.push(u, 0);
+  }
+
+  for (let k = 0; k < n - 1; k++) {
+    const o0 = k * 2;
+    const i0 = k * 2 + 1;
+    const o1 = (k + 1) * 2;
+    const i1 = (k + 1) * 2 + 1;
+    if (faceForward) {
+      indices.push(o0, i0, o1);
+      indices.push(i0, i1, o1);
+    } else {
+      indices.push(o0, o1, i0);
+      indices.push(i0, o1, i1);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Solid flat cap for dentin cutaway face at z = 0
+function buildDentinCapGeo(params, steps = 34) {
+  const positions = [0, 0.01, 0];
+  const uvs = [0.5, 0.5];
+  const indices = [];
+
+  const samples = [];
+  for (let i = steps; i >= 0; i--) {
+    const phi = 0.002 + (i / steps) * (Math.PI * 0.86);
+    samples.push([-Math.sin(phi), Math.cos(phi)]);
+  }
+  for (let i = 1; i <= steps; i++) {
+    const phi = 0.002 + (i / steps) * (Math.PI * 0.86);
+    samples.push([Math.sin(phi), Math.cos(phi)]);
+  }
+
+  for (let k = 0; k < samples.length; k++) {
+    const [nx, ny] = samples[k];
+    const [px, py] = evalMolarPoint(nx, ny, 0, params.rx, params.rz, params.h, params.c, params.g);
+    positions.push(px, py, 0);
+    uvs.push(px * 1.4 + 0.5, py * 1.4 + 0.5);
+  }
+
+  for (let k = 0; k < samples.length - 1; k++) {
+    indices.push(0, k + 2, k + 1);
+  }
+  // Close bottom chord
+  indices.push(0, 1, samples.length);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Differentiated tooth builder for mandibular arch (incisor, canine, premolar, molar)
+function buildArchToothGeo(kind, w, d, h) {
+  if (kind === 'molar') {
+    return buildFullMolarGeo(w * 0.52, d * 0.52, h * 2.55, 0.82, 0.048, 18, 28);
+  }
+  const geo = new THREE.SphereGeometry(0.5, 22, 18);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i) * 2.0; // -1..1 mesiodistal
+    let y = pos.getY(i) * 2.0; // -1..1 occluso-cervical
+    let z = pos.getZ(i) * 2.0; // -1..1 buccolingual (+z buccal)
+
+    const p = kind === 'premolar' ? 2.6 : 2.3;
+    const hl = Math.hypot(x, z);
+    if (hl > 1e-4) {
+      const sr = Math.pow(Math.pow(Math.abs(x / hl), p) + Math.pow(Math.abs(z / hl), p), -1.0 / p);
+      const b = 0.45 + 0.55 * sr;
+      x *= b;
+      z *= b;
+    }
+
+    let px = x * w * 0.5;
+    let py = y * h * 0.5;
+    let pz = z * d * 0.5;
+
+    if (kind === 'incisor') {
+      // Chisel thin incisal edge, fuller cervical cingulum
+      const taperZ = y > -0.2 ? Math.max(0.28, 1.0 - (y + 0.2) * 0.62) : 0.92;
+      pz *= taperZ;
+      if (y > 0.25) {
+        py = (0.25 + Math.pow((y - 0.25) / 0.75, 0.55) * 0.68) * h * 0.5;
+        px *= 1.0 + (y - 0.25) * 0.14;
+      }
+      // Subtle lingual concavity
+      if (z < 0 && y > -0.1) pz += Math.max(0, y + 0.1) * d * 0.12;
+      // Gentle labial tilt
+      pz += y * d * 0.08;
+    } else if (kind === 'canine') {
+      // Pointed single cusp ridge
+      const taperZ = y > -0.1 ? Math.max(0.36, 1.0 - (y + 0.1) * 0.54) : 0.96;
+      pz *= taperZ;
+      if (y > 0) {
+        const ridge = Math.exp(-x * x * 4.2) * 0.28 * y;
+        py += ridge * h * 0.5;
+        px *= 1.0 - Math.pow(y, 1.8) * 0.26;
+      }
+      if (z > 0) pz += (1.0 - x * x) * d * 0.08;
+    } else if (kind === 'premolar') {
+      // Bicuspid oval crown
+      const bulge = 0.86 + 0.18 * Math.sin((y * 0.5 + 0.5) * Math.PI);
+      px *= bulge;
+      pz *= bulge;
+      if (y > 0.1) {
+        const m = Math.pow((y - 0.1) / 0.9, 1.2);
+        const bc = Math.exp(-(x * x * 2.5 + Math.pow(z - 0.45, 2) * 5.2)) * 0.28;
+        const lc = Math.exp(-(x * x * 2.6 + Math.pow(z + 0.44, 2) * 5.6)) * 0.22;
+        const gr = Math.exp(-z * z * 18.0) * 0.14;
+        py = (0.1 + Math.pow((y - 0.1) / 0.9, 0.62) * 0.62 + m * (bc + lc - gr)) * h * 0.5;
+      }
+    }
+
+    pos.setXYZ(i, px, py, pz);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Precision continuous helical titanium screw thread geometry
+function buildHelicalThreadGeo(yTop, yBot, rTop, rBot, turns, threadDepth, steps = 220) {
+  const pitch = (yTop - yBot) / turns;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const profCount = 4;
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const ang = s * turns * Math.PI * 2;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    const yc = yTop - s * (yTop - yBot);
+    const rCore = rTop + (rBot - rTop) * Math.pow(s, 1.18);
+    const fade = smoothstep(0.0, 0.055, s) * (1.0 - smoothstep(0.89, 1.0, s));
+    const h = threadDepth * fade;
+
+    const prof = [
+      [rCore - 0.005, yc + pitch * 0.34],
+      [rCore + h,     yc + pitch * 0.085],
+      [rCore + h,     yc - pitch * 0.085],
+      [rCore - 0.005, yc - pitch * 0.34]
+    ];
+
+    for (let k = 0; k < profCount; k++) {
+      const r = prof[k][0];
+      const py = prof[k][1];
+      positions.push(r * ca, py, r * sa);
+      uvs.push(s * turns, k / (profCount - 1));
+    }
+  }
+
+  for (let i = 0; i < steps; i++) {
+    for (let k = 0; k < profCount - 1; k++) {
+      const a = i * profCount + k;
+      const b = (i + 1) * profCount + k;
+      const c = (i + 1) * profCount + k + 1;
+      const d = i * profCount + k + 1;
+      indices.push(a, b, d);
+      indices.push(b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* ============================================================================
+ * 4. CUSTOM GLSL SHADER MATERIALS (STRICT WebGL2, NO .z ON vec2)
+ * ==========================================================================*/
+const animatedShaders = [];
+
+function createXrayMaterial(colorHex, coreHex, power, fill, opacity, pulse = 0.0) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(colorHex) },
+      uCoreColor: { value: new THREE.Color(coreHex) },
+      uPower: { value: power },
+      uFill: { value: fill },
+      uOpacity: { value: opacity },
+      uTime: { value: 0.0 },
+      uPulse: { value: pulse },
+      uMix: { value: 1.0 }
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform vec3 uCoreColor;
+      uniform float uPower;
+      uniform float uFill;
+      uniform float uOpacity;
+      uniform float uTime;
+      uniform float uPulse;
+      uniform float uMix;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 n = normalize(vNormalW);
+        vec3 v = normalize(vViewDirW);
+        float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
+        float fres = pow(1.0 - ndv, uPower);
+        float scan = 0.90 + 0.10 * sin(vWorldPos.y * 56.0 - uTime * 2.6);
+        float beat = 1.0 + uPulse * (0.20 * sin(uTime * 3.4));
+        vec3 col = mix(uCoreColor, uColor, fres) * scan * beat;
+        float rimBoost = smoothstep(0.68, 1.0, fres) * 0.45;
+        col += vec3(0.75, 0.96, 1.0) * rimBoost;
+        float alpha = clamp((uFill + fres * 0.88) * uOpacity * uMix, 0.0, 0.96);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+function createCariesHeatmapMaterial(isXrayVersion) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0.0 },
+      uAiMix: { value: 0.0 },
+      uLesion1: { value: new THREE.Vector3(-0.02, 0.23, 0.01) },
+      uLesion2: { value: new THREE.Vector3(-0.30, 0.08, 0.02) },
+      uLesion3: { value: new THREE.Vector3(0.22, -0.02, 0.19) },
+      uLightDir1: { value: new THREE.Vector3(0.48, 0.78, 0.40).normalize() },
+      uLightDir2: { value: new THREE.Vector3(-0.55, 0.66, -0.42).normalize() },
+      uIsXray: { value: isXrayVersion ? 1.0 : 0.0 }
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+      void main() {
+        vLocalPos = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAiMix;
+      uniform vec3 uLesion1;
+      uniform vec3 uLesion2;
+      uniform vec3 uLesion3;
+      uniform vec3 uLightDir1;
+      uniform vec3 uLightDir2;
+      uniform float uIsXray;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+
+      vec3 heatRamp(float t) {
+        vec3 c0 = vec3(0.11, 0.56, 0.68);
+        vec3 c1 = vec3(0.22, 0.78, 0.68);
+        vec3 c2 = vec3(0.76, 0.90, 0.28);
+        vec3 c3 = vec3(1.00, 0.62, 0.12);
+        vec3 c4 = vec3(0.98, 0.18, 0.34);
+        if (t < 0.25) return mix(c0, c1, t / 0.25);
+        if (t < 0.52) return mix(c1, c2, (t - 0.25) / 0.27);
+        if (t < 0.76) return mix(c2, c3, (t - 0.52) / 0.24);
+        return mix(c3, c4, clamp((t - 0.76) / 0.24, 0.0, 1.0));
+      }
+
+      void main() {
+        vec3 n = normalize(vNormalW);
+        vec3 v = normalize(vViewDirW);
+
+        // Multi-focal clinical probability field
+        vec3 d1 = (vLocalPos - uLesion1) * vec3(1.05, 1.45, 1.28);
+        float p1 = 0.96 * exp(-dot(d1, d1) / 0.036);
+
+        vec3 d2 = (vLocalPos - uLesion2) * vec3(1.6, 1.3, 1.3);
+        float p2 = 0.80 * exp(-dot(d2, d2) / 0.026);
+
+        vec3 d3 = (vLocalPos - uLesion3) * vec3(1.3, 1.8, 1.3);
+        float p3 = 0.54 * exp(-dot(d3, d3) / 0.022);
+
+        float ripple = 0.025 * sin(vLocalPos.x * 26.0 + vLocalPos.z * 22.0);
+        float prob = clamp(max(max(p1, p2), p3) + ripple * smoothstep(0.18, 0.45, max(p1, p2)), 0.0, 1.0);
+
+        // Anti-aliased topographic confidence isolines
+        float fw = max(fwidth(prob), 0.002);
+        float isoPhase = fract(prob * 7.0);
+        float isoLine = (1.0 - smoothstep(0.0, fw * 11.0, min(isoPhase, 1.0 - isoPhase))) * smoothstep(0.16, 0.28, prob);
+
+        // Subtle animated vertical inference scan wave
+        float scanY = -0.14 + 0.48 * fract(uTime * 0.22);
+        float scanBand = exp(-pow((vLocalPos.y - scanY) * 28.0, 2.0));
+
+        vec3 hCol = heatRamp(prob);
+        float pulse = 0.92 + 0.08 * sin(uTime * 3.8);
+
+        if (uIsXray > 0.5) {
+          float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
+          float fres = pow(1.0 - ndv, 2.0);
+          vec3 xBase = mix(vec3(0.06, 0.26, 0.42), vec3(0.32, 0.92, 1.0), fres);
+          float lesionMask = smoothstep(0.30, 0.78, prob);
+          vec3 xCol = mix(xBase, hCol * 1.25 * pulse, lesionMask * (0.72 + 0.24 * uAiMix));
+          xCol += vec3(1.0, 0.92, 0.80) * isoLine * 0.45;
+          xCol += vec3(0.35, 0.95, 1.0) * scanBand * 0.35;
+          float alpha = clamp(0.18 + fres * 0.65 + lesionMask * 0.45, 0.0, 0.94);
+          gl_FragColor = vec4(xCol, alpha);
+          return;
+        }
+
+        // Studio pearlescent enamel lighting
+        float diff1 = max(dot(n, uLightDir1), 0.0);
+        float diff2 = max(dot(n, uLightDir2), 0.0);
+        float hemi = 0.5 + 0.5 * n.y;
+        vec3 enamelBase = vec3(0.95, 0.93, 0.89);
+        vec3 litEnamel = enamelBase * (0.46 + 0.26 * hemi + 0.52 * diff1 + 0.18 * diff2);
+
+        // Subtle cool-teal confidence tint when AI-Overlay intensifies
+        float heatMask = smoothstep(0.14, 0.56, prob);
+        float totalMix = clamp(heatMask * (0.86 + 0.14 * uAiMix) + uAiMix * 0.26, 0.0, 0.96);
+        vec3 shadedHeat = hCol * (0.62 + 0.48 * diff1 + 0.18 * hemi) * mix(1.0, pulse, smoothstep(0.6, 0.95, prob));
+        vec3 col = mix(litEnamel, shadedHeat, totalMix);
+
+        // Fine segmentation wireframe contour glow during scan or AI mode
+        float gridX = 1.0 - smoothstep(0.0, 0.06, abs(fract(vLocalPos.x * 16.0) - 0.5) * 2.0);
+        float gridZ = 1.0 - smoothstep(0.0, 0.06, abs(fract(vLocalPos.z * 16.0) - 0.5) * 2.0);
+        float microGrid = max(gridX, gridZ);
+        col += vec3(0.18, 0.88, 0.96) * microGrid * (scanBand * 0.32 + uAiMix * 0.09);
+
+        // Topographic isolines
+        col = mix(col, vec3(1.0, 0.99, 0.95), isoLine * (0.42 + 0.28 * uAiMix));
+
+        // Dual clearcoat skylight specular
+        vec3 h1 = normalize(uLightDir1 + v);
+        vec3 h2 = normalize(uLightDir2 + v);
+        float spec1 = pow(max(dot(n, h1), 0.0), 72.0);
+        float spec2 = pow(max(dot(n, h2), 0.0), 42.0);
+        float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.4);
+        col += vec3(1.0, 0.98, 0.94) * (spec1 * 0.58 + spec2 * 0.22);
+        col += vec3(0.86, 0.95, 0.99) * fres * 0.22;
+        col += vec3(0.22, 0.90, 1.0) * scanBand * (0.14 + 0.24 * uAiMix);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    transparent: isXrayVersion,
+    depthWrite: !isXrayVersion,
+    blending: isXrayVersion ? THREE.AdditiveBlending : THREE.NormalBlending,
+    side: isXrayVersion ? THREE.DoubleSide : THREE.FrontSide
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+function createAlignerGlassMaterial() {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0.0 },
+      uAiMix: { value: 0.0 },
+      uTint: { value: new THREE.Color('#c8eefb') },
+      uLight1: { value: new THREE.Vector3(0.45, 0.82, 0.36).normalize() },
+      uLight2: { value: new THREE.Vector3(-0.52, 0.65, 0.45).normalize() }
+    },
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vLocalPos = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAiMix;
+      uniform vec3 uTint;
+      uniform vec3 uLight1;
+      uniform vec3 uLight2;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
+      varying vec2 vUv;
+      void main() {
+        vec3 n = normalize(vNormalW);
+        vec3 v = normalize(vViewDirW);
+        float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
+        float fres = pow(1.0 - ndv, 2.2);
+
+        // Edge highlight along scalloped buccal/lingual trim margins (vUv.y near 0 or 1)
+        float edgeTrim = smoothstep(0.11, 0.0, vUv.y) + smoothstep(0.89, 1.0, vUv.y);
+
+        // Subtle polycarbonate iridescence
+        vec3 irid = mix(vec3(0.76, 0.95, 1.0), vec3(0.95, 0.99, 1.0), 0.5 + 0.5 * sin(fres * 5.0 + vUv.x * 12.0));
+
+        vec3 h1 = normalize(uLight1 + v);
+        vec3 h2 = normalize(uLight2 + v);
+        float s1 = pow(max(abs(dot(n, h1)), 0.0), 64.0);
+        float s2 = pow(max(abs(dot(n, h2)), 0.0), 36.0);
+
+        // Moving optical scan ribbon
+        float scanZ = -0.35 + 0.80 * (0.5 + 0.5 * sin(uTime * 1.15));
+        float scan = exp(-pow((vLocalPos.z - scanZ) * 20.0, 2.0)) * (0.18 + 0.65 * uAiMix);
+
+        vec3 col = mix(uTint, irid, fres) * 0.96;
+        col += vec3(1.0) * (s1 * 0.92 + s2 * 0.42);
+        col += vec3(0.56, 0.92, 1.0) * edgeTrim * 0.48;
+        col += vec3(0.18, 0.92, 1.0) * scan;
+
+        float alpha = clamp(0.14 + fres * 0.52 + s1 * 0.45 + edgeTrim * 0.28 + scan * 0.35 + uAiMix * 0.08, 0.0, 0.90);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+function createPedestalRingShader() {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0.0 },
+      uColor: { value: new THREE.Color('#0ea5be') },
+      uBoost: { value: 0.32 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uColor;
+      uniform float uBoost;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float r = length(p);
+        float a = atan(p.y, p.x);
+
+        float outerRing = smoothstep(0.018, 0.0, abs(r - 0.90));
+        float innerRing = smoothstep(0.012, 0.0, abs(r - 0.68));
+        float ticks = step(0.84, cos(a * 48.0)) * smoothstep(0.75, 0.77, r) * smoothstep(0.86, 0.84, r);
+        float sweep = 0.55 + 0.45 * smoothstep(-0.2, 1.0, cos(a - uTime * 1.15));
+        float softGlow = exp(-pow((r - 0.42) * 2.1, 2.0)) * 0.24;
+
+        float intensity = (outerRing * sweep + innerRing * 0.65 + ticks * 0.55) * (0.45 + uBoost * 1.1) + softGlow * (0.4 + uBoost);
+        float mask = smoothstep(0.99, 0.94, r);
+        gl_FragColor = vec4(uColor * (1.0 + uBoost * 0.5), clamp(intensity * mask, 0.0, 0.92));
+      }
+    `,
+    transparent: true,
+    depthWrite: false
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+function createSunbeamMaterial() {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color('#fff9ec') },
+      uOpacity: { value: 0.075 },
+      uTime: { value: 0.0 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float hFade = sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265);
+        hFade = pow(max(hFade, 0.0), 1.7);
+        float vFade = smoothstep(0.0, 0.52, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+        float shaft = 0.84 + 0.16 * sin(vUv.x * 15.0 + uTime * 0.22);
+        gl_FragColor = vec4(uColor, uOpacity * hFade * vFade * shaft);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+function createScanDiscMaterial() {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color('#22d3ee') },
+      uOpacity: { value: 0.0 },
+      uTime: { value: 0.0 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float r = length(p);
+        float rim = smoothstep(0.04, 0.0, abs(r - 0.92));
+        float gx = 1.0 - smoothstep(0.0, 0.06, abs(fract(p.x * 6.0) - 0.5) * 2.0);
+        float gy = 1.0 - smoothstep(0.0, 0.06, abs(fract(p.y * 6.0) - 0.5) * 2.0);
+        float grid = max(gx, gy) * 0.35;
+        float fill = (1.0 - smoothstep(0.0, 0.95, r)) * 0.14;
+        float pulse = 0.85 + 0.15 * sin(uTime * 4.0);
+        float mask = smoothstep(0.98, 0.93, r);
+        gl_FragColor = vec4(uColor * 1.15, (rim + grid + fill) * mask * uOpacity * pulse);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide
+  });
+  animatedShaders.push(mat);
+  return mat;
+}
+
+/* ============================================================================
+ * 5. SCENE, RENDERER, STUDIO PMREM ENVIRONMENT & LIGHTING
+ * ==========================================================================*/
+const container = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const DAY_BG = new THREE.Color('#ede8df');
+const XRAY_BG = new THREE.Color('#09131e');
+scene.background = DAY_BG.clone();
+scene.fog = new THREE.FogExp2('#ede8df', 0.020);
+
+const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.08, 60);
+camera.position.set(0.0, 2.75, 7.65);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.45;
+controls.maxDistance = 11.2;
+controls.minPolarAngle = 0.14;
+controls.maxPolarAngle = Math.PI * 0.482;
+controls.panSpeed = 0.55;
+controls.rotateSpeed = 0.68;
+controls.zoomSpeed = 0.85;
+controls.target.set(0.0, 1.38, -0.25);
+controls.update();
+
+// Build synthetic sunlit architectural softbox environment map (zero external HDRs)
+function buildStudioEnvironment() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  const disposables = [];
+
+  const addPanel = (w, h, d, x, y, z, rx, ry, rz, r, g, b, side = THREE.FrontSide) => {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const col = new THREE.Color().setRGB(r, g, b);
+    const mat = new THREE.MeshBasicMaterial({ color: col, side });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, rz);
+    envScene.add(m);
+    disposables.push(geo, mat);
+  };
+
+  // Warm alabaster enclosure
+  addPanel(24, 12, 24, 0, 3, 0, 0, 0, 0, 0.72, 0.69, 0.63, THREE.BackSide);
+  // Warm oak floor bounce card
+  addPanel(22, 0.2, 22, 0, -2.5, 0, 0, 0, 0, 0.58, 0.52, 0.44);
+  // 3 luminous skylight softboxes
+  addPanel(4.2, 0.2, 7.5, -5.2, 8.6, 0, 0, 0, 0, 3.6, 3.45, 3.15);
+  addPanel(4.4, 0.2, 7.5,  0.0, 8.6, 0, 0, 0, 0, 3.8, 3.65, 3.35);
+  addPanel(4.2, 0.2, 7.5,  5.2, 8.6, 0, 0, 0, 0, 3.5, 3.40, 3.15);
+  // Tall cool-daylight side window reflection
+  addPanel(0.2, 6.5, 11.0, -11.4, 3.4, 1.0, 0, 0, 0, 2.2, 2.38, 2.65);
+  // Subtle warm bronze opposite fill strip
+  addPanel(0.2, 4.5, 10.0, 11.4, 2.5, -1.0, 0, 0, 0, 1.35, 1.24, 1.08);
+  // Cool clinical pedestal backlight bounce strip
+  addPanel(14.0, 0.2, 2.6, 0, -1.6, 0, 0, 0, 0, 1.15, 1.75, 2.05);
+  // Crisp dark studio contrast ribs for realistic titanium metallic definition
+  addPanel(1.2, 0.2, 18.0, -2.6, 8.4, 0, 0, 0, 0, 0.14, 0.15, 0.17);
+  addPanel(1.2, 0.2, 18.0,  2.6, 8.4, 0, 0, 0, 0, 0.14, 0.15, 0.17);
+
+  const rt = pmrem.fromScene(envScene, 0.035);
+  pmrem.dispose();
+  disposables.forEach((d) => d.dispose());
+  return rt.texture;
+}
+scene.environment = buildStudioEnvironment();
+
+// Gallery lights
+const hemiLight = new THREE.HemisphereLight('#fffdf8', '#d4c6b2', 1.25);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight('#fff6e4', 2.35);
+sunLight.position.set(-5.8, 11.2, 4.8);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 2.0;
+sunLight.shadow.camera.far = 26.0;
+sunLight.shadow.camera.left = -9.5;
+sunLight.shadow.camera.right = 9.5;
+sunLight.shadow.camera.top = 7.5;
+sunLight.shadow.camera.bottom = -7.5;
+sunLight.shadow.bias = -0.0004;
+sunLight.shadow.normalBias = 0.025;
+scene.add(sunLight);
+
+const fillLight = new THREE.DirectionalLight('#e6f2fc', 0.72);
+fillLight.position.set(6.5, 7.5, -3.5);
+scene.add(fillLight);
+
+const frontBounce = new THREE.DirectionalLight('#f9f4eb', 0.42);
+frontBounce.position.set(0.0, 3.0, 9.0);
+scene.add(frontBounce);
+
+/* ============================================================================
+ * 6. SHARED STATE & VIEW-MODE REGISTRIES
+ * ==========================================================================*/
+const state = {
+  selected: -1,
+  hovered: -1,
+  exploded: false,
+  xray: false,
+  aiOverlay: false,
+  turntable: true,
+  explodeMix: 0,
+  xrayMix: 0,
+  aiMix: 0,
+  xrayActiveSwapped: false
+};
+
+const explodeEntries = [];
+const explodeGuideMats = [];
+const aiOverlayItems = [];
+const xrayEntries = [];
+const scanDiscs = [];
+const skylightMats = [];
+const sunbeamMats = [];
+const pedestalLights = [];
+const pedestalRingMats = [];
+const pedestalDeckMats = [];
+const floorRings = [];
+const hitTargets = [];
+const exhibitGroups = [];
+const exhibitSpinGroups = [];
+const exhibitMetaTransforms = [];
+
+const xrayMaterials = {
+  enamel:   createXrayMaterial('#63f0ff', '#0b2d47', 1.85, 0.14, 0.82),
+  dentin:   createXrayMaterial('#32c4eb', '#092338', 1.65, 0.18, 0.72),
+  pulp:     createXrayMaterial('#ff7086', '#5e1424', 1.35, 0.36, 0.92, 1.0),
+  nerve:    createXrayMaterial('#4ff4d2', '#0e423a', 1.4,  0.30, 0.88, 0.6),
+  tissue:   createXrayMaterial('#3d8cb8', '#061524', 2.45, 0.05, 0.42),
+  titanium: createXrayMaterial('#e8fbff', '#62b8db', 1.15, 0.55, 0.95),
+  gold:     createXrayMaterial('#c8f6ff', '#489dc4', 1.25, 0.48, 0.92),
+  screw:    createXrayMaterial('#ffffff', '#80d8ff', 1.05, 0.62, 0.98),
+  aligner:  createXrayMaterial('#8ef8ff', '#10445e', 2.25, 0.08, 0.68),
+  lesion:   createXrayMaterial('#ff4868', '#99122b', 1.2,  0.42, 0.92, 1.2),
+  caries:   createCariesHeatmapMaterial(true)
+};
+
+function registerExplode(obj, dx, dy, dz, rx = 0, ry = 0, rz = 0) {
+  explodeEntries.push({
+    obj,
+    bx: obj.position.x, by: obj.position.y, bz: obj.position.z,
+    brx: obj.rotation.x, bry: obj.rotation.y, brz: obj.rotation.z,
+    dx, dy, dz, rx, ry, rz
+  });
+}
+
+function registerExplodeGuide(mesh, maxOp = 0.55) {
+  mesh.visible = false;
+  explodeGuideMats.push({ mesh, mat: mesh.material, maxOp });
+}
+
+function registerAI(obj, maxOp = 0.85, isGroup = false) {
+  obj.visible = false;
+  aiOverlayItems.push({ obj, maxOp, isGroup });
+}
+
+function registerXray(mesh, tier) {
+  xrayEntries.push({
+    mesh,
+    origMat: mesh.material,
+    xrayMat: xrayMaterials[tier]
+  });
+}
+
+/* ============================================================================
+ * 7. MINIMALIST ARCHITECTURAL SUNLIT GALLERY ROOM
+ * ==========================================================================*/
+function buildGalleryRoom() {
+  const room = new THREE.Group();
+  const W = 20.0;
+  const H = 5.8;
+  const zBack = -6.2;
+  const zFront = 11.4;
+  const D = zFront - zBack;
+  const zCenter = (zBack + zFront) * 0.5;
+
+  const oakTex = createOakFloorTextures();
+  const travFloorTex = createTravertineTextures(101, 4, 3, '#e9e2d6', 3.5, 2.2);
+  const travWallTex = createTravertineTextures(205, 3, 2, '#eee8de', 3.0, 1.5);
+  const plasterTex = createTravertineTextures(309, 0, 0, '#f2ede5', 2.0, 1.0);
+
+  const oakMat = new THREE.MeshStandardMaterial({
+    map: oakTex.map,
+    roughnessMap: oakTex.roughMap,
+    roughness: 0.62,
+    metalness: 0.02,
+    envMapIntensity: 0.45
+  });
+  const travFloorMat = new THREE.MeshStandardMaterial({
+    map: travFloorTex.map,
+    roughnessMap: travFloorTex.roughMap,
+    roughness: 0.50,
+    metalness: 0.03,
+    envMapIntensity: 0.55
+  });
+  const travWallMat = new THREE.MeshStandardMaterial({
+    map: travWallTex.map,
+    roughnessMap: travWallTex.roughMap,
+    roughness: 0.78,
+    metalness: 0.01,
+    envMapIntensity: 0.35
+  });
+  const plasterMat = new THREE.MeshStandardMaterial({
+    map: plasterTex.map,
+    roughness: 0.88,
+    metalness: 0.0,
+    envMapIntensity: 0.25
+  });
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: '#c2b092',
+    metalness: 0.82,
+    roughness: 0.28,
+    envMapIntensity: 1.0
+  });
+  const darkRevealMat = new THREE.MeshStandardMaterial({
+    color: '#2d3035',
+    roughness: 0.6,
+    metalness: 0.25
+  });
+  const slatOakMat = new THREE.MeshStandardMaterial({
+    color: '#d2c0a5',
+    roughness: 0.58,
+    metalness: 0.02,
+    envMapIntensity: 0.4
+  });
+
+  // Main pale oak gallery floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), oakMat);
+  floor.rotation.set(-Math.PI / 2, 0, 0);
+  floor.position.set(0, 0, zCenter);
+  floor.receiveShadow = true;
+  room.add(floor);
+
+  // Inset monolithic pale travertine gallery stone pad under the 4 exhibits
+  const padW = 12.6;
+  const padD = 4.6;
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(padW, 0.024, padD), travFloorMat);
+  pad.position.set(0, 0.008, -0.08);
+  pad.receiveShadow = true;
+  room.add(pad);
+
+  // Brushed champagne-brass inlay border framing the travertine pad
+  const borderT = 0.038;
+  const borderH = 0.026;
+  const bTop = new THREE.Mesh(new THREE.BoxGeometry(padW + borderT * 2, borderH, borderT), brassMat);
+  bTop.position.set(0, 0.008, -0.08 - padD / 2 - borderT / 2);
+  const bBot = new THREE.Mesh(new THREE.BoxGeometry(padW + borderT * 2, borderH, borderT), brassMat);
+  bBot.position.set(0, 0.008, -0.08 + padD / 2 + borderT / 2);
+  const bLeft = new THREE.Mesh(new THREE.BoxGeometry(borderT, borderH, padD), brassMat);
+  bLeft.position.set(-padW / 2 - borderT / 2, 0.008, -0.08);
+  const bRight = new THREE.Mesh(new THREE.BoxGeometry(borderT, borderH, padD), brassMat);
+  bRight.position.set(padW / 2 + borderT / 2, 0.008, -0.08);
+  room.add(bTop, bBot, bLeft, bRight);
+
+  // Perimeter gallery walls
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), plasterMat);
+  backWall.position.set(0, H / 2, zBack);
+  backWall.receiveShadow = true;
+  room.add(backWall);
+
+  const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), plasterMat);
+  frontWall.position.set(0, H / 2, zFront);
+  frontWall.rotation.set(0, Math.PI, 0);
+  room.add(frontWall);
+
+  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), plasterMat);
+  leftWall.position.set(-W / 2, H / 2, zCenter);
+  leftWall.rotation.set(0, Math.PI / 2, 0);
+  leftWall.receiveShadow = true;
+  room.add(leftWall);
+
+  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(D, H), plasterMat);
+  rightWall.position.set(W / 2, H / 2, zCenter);
+  rightWall.rotation.set(0, -Math.PI / 2, 0);
+  rightWall.receiveShadow = true;
+  room.add(rightWall);
+
+  // Recessed shadow-gap baseboard around room
+  const baseH = 0.07;
+  const bbBack = new THREE.Mesh(new THREE.BoxGeometry(W, baseH, 0.03), darkRevealMat);
+  bbBack.position.set(0, baseH / 2, zBack + 0.015);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, baseH, D), darkRevealMat);
+  bbLeft.position.set(-W / 2 + 0.015, baseH / 2, zCenter);
+  const bbRight = new THREE.Mesh(new THREE.BoxGeometry(0.03, baseH, D), darkRevealMat);
+  bbRight.position.set(W / 2 - 0.015, baseH / 2, zCenter);
+  room.add(bbBack, bbLeft, bbRight);
+
+  // Back feature wall: monolithic floating travertine slab + brass trim + brand typography
+  const featW = 10.6;
+  const featH = 4.15;
+  const featBacking = new THREE.Mesh(new THREE.BoxGeometry(featW - 0.2, featH - 0.1, 0.14), darkRevealMat);
+  featBacking.position.set(0, 2.75, zBack + 0.07);
+  room.add(featBacking);
+
+  const featSlab = new THREE.Mesh(new THREE.BoxGeometry(featW, featH, 0.16), travWallMat);
+  featSlab.position.set(0, 2.75, zBack + 0.22);
+  featSlab.receiveShadow = true;
+  featSlab.castShadow = true;
+  room.add(featSlab);
+
+  const featTrimTop = new THREE.Mesh(new THREE.BoxGeometry(featW, 0.025, 0.175), brassMat);
+  featTrimTop.position.set(0, 2.75 + featH / 2, zBack + 0.22);
+  const featTrimBot = new THREE.Mesh(new THREE.BoxGeometry(featW, 0.025, 0.175), brassMat);
+  featTrimBot.position.set(0, 2.75 - featH / 2, zBack + 0.22);
+  room.add(featTrimTop, featTrimBot);
+
+  // Concealed warm cove glow bar above & below feature slab
+  const coveMat = new THREE.MeshBasicMaterial({ color: '#fff4dc' });
+  skylightMats.push(coveMat);
+  const coveTop = new THREE.Mesh(new THREE.PlaneGeometry(featW - 0.1, 0.055), coveMat);
+  coveTop.position.set(0, 2.75 + featH / 2 + 0.04, zBack + 0.09);
+  const coveBot = new THREE.Mesh(new THREE.PlaneGeometry(featW - 0.1, 0.05), coveMat);
+  coveBot.position.set(0, 2.75 - featH / 2 - 0.04, zBack + 0.09);
+  room.add(coveTop, coveBot);
+
+  // Crisp gallery wordmark on travertine feature wall
+  const brandTex = createWallBrandTexture();
+  const brandMat = new THREE.MeshBasicMaterial({
+    map: brandTex,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false
+  });
+  const brandPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.86), brandMat);
+  brandPlane.position.set(0, 3.02, zBack + 0.305);
+  room.add(brandPlane);
+
+  // Fluted pale-oak acoustic slat screens flanking feature slab
+  const slatGeo = new THREE.BoxGeometry(0.065, 4.75, 0.10);
+  for (const side of [-1, 1]) {
+    const startX = side * 5.75;
+    for (let i = 0; i < 18; i++) {
+      const slat = new THREE.Mesh(slatGeo, slatOakMat);
+      slat.position.set(startX + side * (i * 0.145), 2.82, zBack + 0.06);
+      slat.receiveShadow = true;
+      room.add(slat);
+    }
+  }
+
+  // Tall frosted architectural daylight window bays on the left wall
+  const winGlowMat = new THREE.MeshBasicMaterial({ color: '#fffbf2' });
+  skylightMats.push(winGlowMat);
+  const winZs = [-2.2, 1.5, 5.2];
+  for (const wz of winZs) {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.15, 2.15), plasterMat);
+    frame.position.set(-W / 2 + 0.07, 2.82, wz);
+    room.add(frame);
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 3.86), winGlowMat);
+    pane.position.set(-W / 2 + 0.148, 2.82, wz);
+    pane.rotation.set(0, Math.PI / 2, 0);
+    room.add(pane);
+    // Crisp minimalist bronze mullions
+    for (const my of [1.85, 3.78]) {
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 1.9), darkRevealMat);
+      mul.position.set(-W / 2 + 0.155, my, wz);
+      room.add(mul);
+    }
+  }
+
+  // Architectural pilasters & framed archival Dental AI prints on the right wall
+  const pilZs = [-3.2, 0.5, 4.2];
+  for (const pz of pilZs) {
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.24, H, 0.52), travWallMat);
+    pil.position.set(W / 2 - 0.12, H / 2, pz);
+    pil.receiveShadow = true;
+    room.add(pil);
+  }
+  const artZs = [-1.35, 2.35];
+  artZs.forEach((az, idx) => {
+    const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.88, 1.44), slatOakMat);
+    frameOuter.position.set(W / 2 - 0.04, 2.55, az);
+    frameOuter.castShadow = true;
+    room.add(frameOuter);
+
+    const artTex = createGalleryArtworkTexture(idx);
+    const artMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.34, 1.78),
+      new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.72, metalness: 0.0 })
+    );
+    artMesh.position.set(W / 2 - 0.074, 2.55, az);
+    artMesh.rotation.set(0, -Math.PI / 2, 0);
+    room.add(artMesh);
+  });
+
+  // Recessed Architectural Coffered Skylight Ceiling (3 deep light wells with louvers)
+  const ceilY = H;
+  const wellCentersX = [-4.6, 0.0, 4.6];
+  const wellW = 3.1;
+  const wellD = 5.6;
+  const wellZ = -0.15;
+  const wellDepth = 0.65;
+
+  // Build ceiling deck segments cleanly around the 3 rectangular skylight openings
+  const addCeilSlab = (w, d, x, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, d), plasterMat);
+    m.position.set(x, ceilY + 0.09, z);
+    room.add(m);
+  };
+  // Back & front continuous ceiling strips
+  const backStripD = (wellZ - wellD / 2) - zBack;
+  addCeilSlab(W, backStripD, 0, zBack + backStripD / 2);
+  const frontStripD = zFront - (wellZ + wellD / 2);
+  addCeilSlab(W, frontStripD, 0, wellZ + wellD / 2 + frontStripD / 2);
+  // Left, right, and intermediate beams between skylight wells
+  addCeilSlab(3.85, wellD, -8.075, wellZ);
+  addCeilSlab(1.50, wellD, -2.3, wellZ);
+  addCeilSlab(1.50, wellD,  2.3, wellZ);
+  addCeilSlab(3.85, wellD,  8.075, wellZ);
+
+  const skyGlowMat = new THREE.MeshBasicMaterial({ color: '#fffcf5' });
+  skylightMats.push(skyGlowMat);
+
+  for (const wx of wellCentersX) {
+    // 4 vertical coffer walls extending up to ceilY + wellDepth
+    const sBack = new THREE.Mesh(new THREE.PlaneGeometry(wellW, wellDepth), plasterMat);
+    sBack.position.set(wx, ceilY + wellDepth / 2, wellZ - wellD / 2);
+    const sFront = new THREE.Mesh(new THREE.PlaneGeometry(wellW, wellDepth), plasterMat);
+    sFront.position.set(wx, ceilY + wellDepth / 2, wellZ + wellD / 2);
+    sFront.rotation.set(0, Math.PI, 0);
+    const sLeft = new THREE.Mesh(new THREE.PlaneGeometry(wellD, wellDepth), plasterMat);
+    sLeft.position.set(wx - wellW / 2, ceilY + wellDepth / 2, wellZ);
+    sLeft.rotation.set(0, Math.PI / 2, 0);
+    const sRight = new THREE.Mesh(new THREE.PlaneGeometry(wellD, wellDepth), plasterMat);
+    sRight.position.set(wx + wellW / 2, ceilY + wellDepth / 2, wellZ);
+    sRight.rotation.set(0, -Math.PI / 2, 0);
+    room.add(sBack, sFront, sLeft, sRight);
+
+    // Luminous sky diffuser glass at top of recess
+    const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(wellW, wellD), skyGlowMat);
+    skyPane.position.set(wx, ceilY + wellDepth, wellZ);
+    skyPane.rotation.set(Math.PI / 2, 0, 0);
+    room.add(skyPane);
+
+    // Architectural daylight louver baffles inside well
+    for (let l = -2; l <= 2; l++) {
+      const louver = new THREE.Mesh(new THREE.BoxGeometry(wellW - 0.04, 0.24, 0.04), plasterMat);
+      louver.position.set(wx, ceilY + wellDepth - 0.22, wellZ + l * 0.96);
+      louver.rotation.set(0.18, 0, 0);
+      room.add(louver);
+    }
+
+    // Thin brass reveal collar along ceiling opening
+    const trimB = new THREE.Mesh(new THREE.BoxGeometry(wellW + 0.06, 0.03, 0.03), brassMat);
+    trimB.position.set(wx, ceilY, wellZ - wellD / 2);
+    const trimF = new THREE.Mesh(new THREE.BoxGeometry(wellW + 0.06, 0.03, 0.03), brassMat);
+    trimF.position.set(wx, ceilY, wellZ + wellD / 2);
+    room.add(trimB, trimF);
+
+    // Delicate diagonal volumetric skylight shaft
+    const beamMat = createSunbeamMaterial();
+    sunbeamMats.push(beamMat);
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(wellW * 1.02, 5.4), beamMat);
+    beam.position.set(wx + 0.95, 3.1, wellZ - 0.35);
+    beam.rotation.set(0.06, 0.14, -0.34);
+    room.add(beam);
+  }
+
+  // Minimalist cantilevered pale-oak + travertine gallery bench (subtle side placement)
+  const buildBench = (x, z, ry) => {
+    const g = new THREE.Group();
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.09, 0.56), slatOakMat);
+    seat.position.set(0, 0.44, 0);
+    seat.castShadow = true;
+    seat.receiveShadow = true;
+    const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 0.44), travWallMat);
+    leg1.position.set(-0.78, 0.20, 0);
+    leg1.castShadow = true;
+    leg1.receiveShadow = true;
+    const leg2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 0.44), travWallMat);
+    leg2.position.set(0.78, 0.20, 0);
+    leg2.castShadow = true;
+    leg2.receiveShadow = true;
+    g.add(seat, leg1, leg2);
+    g.position.set(x, 0, z);
+    g.rotation.set(0, ry, 0);
+    room.add(g);
+  };
+  buildBench(-7.5, 1.4, Math.PI / 2);
+  buildBench( 7.5, 1.4, Math.PI / 2);
+
+  // Two sculptural architectural stoneware planters with slender olive branches in far corners
+  const buildPlanter = (x, z, seed) => {
+    const rand = mulberry32(seed);
+    const pg = new THREE.Group();
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.38, 0.31, 0.62, 32),
+      travWallMat
+    );
+    pot.position.set(0, 0.31, 0);
+    pot.castShadow = true;
+    pot.receiveShadow = true;
+    pg.add(pot);
+
+    const soil = new THREE.Mesh(
+      new THREE.CircleGeometry(0.35, 24),
+      new THREE.MeshStandardMaterial({ color: '#c9bfb0', roughness: 0.95 })
+    );
+    soil.rotation.set(-Math.PI / 2, 0, 0);
+    soil.position.set(0, 0.622, 0);
+    pg.add(soil);
+
+    const barkMat = new THREE.MeshStandardMaterial({ color: '#6b6257', roughness: 0.88 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: '#86947c', roughness: 0.72, side: THREE.DoubleSide });
+    const leafGeo = new THREE.PlaneGeometry(0.055, 0.14);
+    // Taper plane into graceful olive leaf
+    const lp = leafGeo.attributes.position;
+    for (let i = 0; i < lp.count; i++) {
+      const ly = lp.getY(i);
+      if (Math.abs(ly) > 0.05) lp.setX(i, lp.getX(i) * 0.18);
+    }
+    leafGeo.computeVertexNormals();
+
+    const branches = [
+      [[0, 0.58, 0], [0.06, 1.25, 0.04], [-0.08, 1.92, 0.12], [-0.22, 2.48, 0.18]],
+      [[0.02, 0.95, 0.02], [0.24, 1.52, -0.08], [0.38, 2.08, -0.14]],
+      [[-0.02, 1.18, 0.04], [-0.28, 1.65, -0.16], [-0.40, 2.15, -0.22]],
+      [[0.01, 1.48, 0.05], [0.16, 2.02, 0.24], [0.25, 2.42, 0.32]]
+    ];
+    branches.forEach((pts, bi) => {
+      const vPts = pts.map(([a, b, c]) => new THREE.Vector3(a, b, c));
+      const bGeo = buildTaperedTube(vPts, (t) => (bi === 0 ? 0.028 : 0.016) * (1.0 - t * 0.72), 16, 8, true);
+      const bMesh = new THREE.Mesh(bGeo, barkMat);
+      bMesh.castShadow = true;
+      pg.add(bMesh);
+
+      const curve = new THREE.CatmullRomCurve3(vPts);
+      const count = bi === 0 ? 22 : 16;
+      for (let k = 0; k < count; k++) {
+        const t = 0.28 + (k / count) * 0.72;
+        const pt = curve.getPoint(t);
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.position.set(
+          pt.x + (rand() - 0.5) * 0.12,
+          pt.y + (rand() - 0.5) * 0.08,
+          pt.z + (rand() - 0.5) * 0.12
+        );
+        leaf.rotation.set(
+          (rand() - 0.5) * 1.4,
+          rand() * Math.PI * 2,
+          (rand() - 0.5) * 1.2
+        );
+        const sc = 0.75 + rand() * 0.65;
+        leaf.scale.set(sc, sc, sc);
+        pg.add(leaf);
+      }
+    });
+
+    pg.position.set(x, 0, z);
+    room.add(pg);
+  };
+  buildPlanter(-7.85, -4.65, 51);
+  buildPlanter( 7.85, -4.65, 89);
+
+  // Subtle floor sun patch glow from skylights
+  const sunPatchTex = createSoftGlowTexture('rgba(255,248,230,0.42)', 'rgba(255,248,230,0.0)');
+  const sunPatchMat = new THREE.MeshBasicMaterial({
+    map: sunPatchTex,
+    transparent: true,
+    opacity: 0.46,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  sunbeamMats.push(sunPatchMat);
+  for (const wx of wellCentersX) {
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 5.2), sunPatchMat);
+    patch.rotation.set(-Math.PI / 2, 0, 0.12);
+    patch.position.set(wx + 1.5, 0.025, -0.4);
+    room.add(patch);
+  }
+
+  scene.add(room);
+}
+
+/* ============================================================================
+ * 8. SLEEK BACKLIT DISPLAY PEDESTAL BUILDER
+ * ==========================================================================*/
+const pedestalTravTex = createTravertineTextures(614, 0, 0, '#f3efe8', 2.0, 1.0);
+const pedBodyMat = new THREE.MeshStandardMaterial({
+  map: pedestalTravTex.map,
+  roughnessMap: pedestalTravTex.roughMap,
+  roughness: 0.48,
+  metalness: 0.04,
+  envMapIntensity: 0.55
+});
+const pedDarkMat = new THREE.MeshStandardMaterial({
+  color: '#25282d',
+  roughness: 0.36,
+  metalness: 0.65,
+  envMapIntensity: 0.85
+});
+const pedBrassMat = new THREE.MeshStandardMaterial({
+  color: '#c7b596',
+  roughness: 0.24,
+  metalness: 0.88,
+  envMapIntensity: 1.15
+});
+const aoGlowTex = createSoftGlowTexture('rgba(16,18,22,0.55)', 'rgba(16,18,22,0.0)');
+
+function buildPedestal(index, x, z, rotY, data) {
+  const group = new THREE.Group();
+  group.position.set(x, 0.02, z);
+  group.rotation.set(0, rotY, 0);
+
+  // Soft contact AO shadow on travertine pad
+  const ao = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 1.75),
+    new THREE.MeshBasicMaterial({ map: aoGlowTex, transparent: true, opacity: 0.42, depthWrite: false })
+  );
+  ao.rotation.set(-Math.PI / 2, 0, 0);
+  ao.position.set(0, 0.002, 0);
+  group.add(ao);
+
+  // Active / hover selection ring on the floor
+  const selRingMat = new THREE.MeshBasicMaterial({
+    color: '#0ea5be',
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false
+  });
+  const selRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.655, 64), selRingMat);
+  selRing.rotation.set(-Math.PI / 2, 0, 0);
+  selRing.position.set(0, 0.005, 0);
+  group.add(selRing);
+  floorRings.push(selRingMat);
+
+  // Recessed shadow-gap plinth foot
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.09, 48), pedDarkMat);
+  foot.position.set(0, 0.045, 0);
+  foot.castShadow = true;
+  foot.receiveShadow = true;
+  group.add(foot);
+
+  // Subtle under-glow ring
+  const underGlowMat = new THREE.MeshBasicMaterial({ color: '#c8f1fc', transparent: true, opacity: 0.45 });
+  const underRing = new THREE.Mesh(new THREE.TorusGeometry(0.475, 0.006, 8, 48), underGlowMat);
+  underRing.rotation.set(Math.PI / 2, 0, 0);
+  underRing.position.set(0, 0.088, 0);
+  group.add(underRing);
+
+  // Monolithic travertine cylindrical column
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.52, 0.84, 56), pedBodyMat);
+  col.position.set(0, 0.51, 0);
+  col.castShadow = true;
+  col.receiveShadow = true;
+  group.add(col);
+
+  // Precision lower vertical architectural flutes (lower collar accent)
+  const fluteGeo = new THREE.CylinderGeometry(0.011, 0.010, 0.24, 6);
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const f = new THREE.Mesh(fluteGeo, pedBodyMat);
+    f.position.set(Math.cos(a) * 0.525, 0.22, Math.sin(a) * 0.525);
+    group.add(f);
+  }
+
+  // Champagne brass horizontal reveal bands
+  const bandBot = new THREE.Mesh(new THREE.CylinderGeometry(0.533, 0.533, 0.014, 56), pedBrassMat);
+  bandBot.position.set(0, 0.345, 0);
+  const bandTop = new THREE.Mesh(new THREE.CylinderGeometry(0.556, 0.556, 0.014, 56), pedBrassMat);
+  bandTop.position.set(0, 0.928, 0);
+  group.add(bandBot, bandTop);
+
+  // Recessed anodized dark collar under backlit top deck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.515, 0.515, 0.042, 56), pedDarkMat);
+  neck.position.set(0, 0.955, 0);
+  group.add(neck);
+
+  // Precision outer top bezel
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.545, 0.028, 16, 64), pedDarkMat);
+  bezel.rotation.set(Math.PI / 2, 0, 0);
+  bezel.position.set(0, 0.995, 0);
+  bezel.castShadow = true;
+  group.add(bezel);
+
+  const innerTrim = new THREE.Mesh(new THREE.TorusGeometry(0.516, 0.008, 10, 64), pedBrassMat);
+  innerTrim.rotation.set(Math.PI / 2, 0, 0);
+  innerTrim.position.set(0, 1.012, 0);
+  group.add(innerTrim);
+
+  // Luminous backlit opal-glass diffuser deck
+  const deckMat = new THREE.MeshBasicMaterial({ color: '#e6f7fd' });
+  pedestalDeckMats.push(deckMat);
+  const deck = new THREE.Mesh(new THREE.CircleGeometry(0.515, 56), deckMat);
+  deck.rotation.set(-Math.PI / 2, 0, 0);
+  deck.position.set(0, 1.008, 0);
+  group.add(deck);
+
+  // Animated holographic calibration reticle directly above diffuser
+  const ringMat = createPedestalRingShader();
+  pedestalRingMats.push(ringMat);
+  const holoRing = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), ringMat);
+  holoRing.rotation.set(-Math.PI / 2, 0, 0);
+  holoRing.position.set(0, 1.015, 0);
+  group.add(holoRing);
+
+  // Cool clinical under-light reflecting onto floating exhibit underside
+  const pLight = new THREE.PointLight('#d2f4ff', 1.5, 3.2, 1.8);
+  pLight.position.set(0, 1.14, 0);
+  group.add(pLight);
+  pedestalLights.push(pLight);
+
+  // Etched front specification plaque
+  const plateHolder = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.138, 0.022), pedDarkMat);
+  plateHolder.position.set(0, 0.66, 0.548);
+  plateHolder.rotation.set(-0.08, 0, 0);
+  group.add(plateHolder);
+
+  const plateTex = createNameplateTexture(data);
+  const plateFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.44, 0.126),
+    new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.35, metalness: 0.2 })
+  );
+  plateFace.position.set(0, 0.661, 0.560);
+  plateFace.rotation.set(-0.08, 0, 0);
+  group.add(plateFace);
+
+  // Invisible raycast hit cylinder covering both pedestal top and exhibit volume
+  const hitMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.62, 1.95, 20),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  hitMesh.position.set(0, 1.48, 0);
+  hitMesh.userData.exhibitIndex = index;
+  group.add(hitMesh);
+  hitTargets.push(hitMesh);
+
+  // Container for the floating animated exhibit
+  const spinGroup = new THREE.Group();
+  spinGroup.position.set(0, 1.66, 0);
+  group.add(spinGroup);
+
+  scene.add(group);
+  exhibitGroups.push(group);
+  exhibitSpinGroups.push(spinGroup);
+  exhibitMetaTransforms.push({ x, y: 1.66, z, rotY });
+  return spinGroup;
+}
+
+/* ============================================================================
+ * 9. HELPER FOR AI LANDMARK NODES & GUIDE LINES
+ * ==========================================================================*/
+const aiNodeGeo = new THREE.SphereGeometry(0.017, 12, 12);
+const aiRingGeo = new THREE.RingGeometry(0.025, 0.032, 20);
+
+function createAILandmark(parent, x, y, z, colorHex = '#14c8e0') {
+  const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0 });
+  const node = new THREE.Mesh(aiNodeGeo, mat);
+  node.position.set(x, y, z);
+  parent.add(node);
+  registerAI(node, 0.95);
+
+  const rMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(aiRingGeo, rMat);
+  ring.position.set(x, y, z);
+  parent.add(ring);
+  registerAI(ring, 0.72);
+  return { node, ring };
+}
+
+function createGuideLine(parent, p1, p2, colorHex = '#0ea5be', maxOp = 0.45) {
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(p1[0], p1[1], p1[2]),
+    new THREE.Vector3(p2[0], p2[1], p2[2])
+  ]);
+  const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0 });
+  const line = new THREE.Line(geo, mat);
+  parent.add(line);
+  registerExplodeGuide(line, maxOp);
+  return line;
+}
+
+function createBracketBox(w, h, d, colorHex = '#22d3ee') {
+  const hw = w / 2, hh = h / 2, hd = d / 2;
+  const len = Math.min(w, h, d) * 0.26;
+  const pts = [];
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const cx = sx * hw, cy = sy * hh, cz = sz * hd;
+        pts.push(new THREE.Vector3(cx, cy, cz), new THREE.Vector3(cx - sx * len, cy, cz));
+        pts.push(new THREE.Vector3(cx, cy, cz), new THREE.Vector3(cx, cy - sy * len, cz));
+        pts.push(new THREE.Vector3(cx, cy, cz), new THREE.Vector3(cx, cy, cz - sz * len));
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.75 });
+  return new THREE.LineSegments(geo, mat);
+}
+
+/* ============================================================================
+ * 10. BUILD THE 4 DISTINCT PROCEDURAL 3D DENTAL AI EXHIBITS
+ * ==========================================================================*/
+
+// --- EXHIBIT 01: Translucent Crown & Root Molar Cutaway Anatomy ---
+function buildExhibit01(parent) {
+  const root = new THREE.Group();
+  root.position.set(0, 0.08, 0);
+  root.scale.set(1.06, 1.06, 1.06);
+  parent.add(root);
+
+  const enamelSolidMat = new THREE.MeshPhysicalMaterial({
+    color: '#f6f2e9',
+    roughness: 0.13,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    sheen: 0.25,
+    sheenColor: new THREE.Color('#fffaf0'),
+    envMapIntensity: 0.95
+  });
+
+  const enamelRimMat = new THREE.MeshPhysicalMaterial({
+    color: '#f9f6ef',
+    roughness: 0.18,
+    metalness: 0.0,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.1,
+    side: THREE.DoubleSide
+  });
+
+  const enamelGlassMat = new THREE.MeshPhysicalMaterial({
+    color: '#eef8fc',
+    roughness: 0.08,
+    metalness: 0.02,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    envMapIntensity: 1.35,
+    side: THREE.DoubleSide
+  });
+
+  const dentinMat = new THREE.MeshPhysicalMaterial({
+    color: '#e5d0a1',
+    roughness: 0.34,
+    metalness: 0.0,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 0.65,
+    side: THREE.DoubleSide
+  });
+
+  const dentinFaceMat = new THREE.MeshStandardMaterial({
+    color: '#edd9ae',
+    roughness: 0.38,
+    metalness: 0.02,
+    envMapIntensity: 0.55
+  });
+
+  const pulpMat = new THREE.MeshPhysicalMaterial({
+    color: '#d94555',
+    emissive: new THREE.Color('#8f1a28'),
+    emissiveIntensity: 0.28,
+    roughness: 0.22,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.14
+  });
+
+  const veinMat = new THREE.MeshPhysicalMaterial({
+    color: '#4888e0',
+    emissive: new THREE.Color('#18407a'),
+    emissiveIntensity: 0.24,
+    roughness: 0.24,
+    clearcoat: 0.7
+  });
+
+  const gingivaMat = new THREE.MeshPhysicalMaterial({
+    color: '#db9c9f',
+    roughness: 0.22,
+    clearcoat: 0.65,
+    transparent: true,
+    opacity: 0.56,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+
+  const outerP = { rx: 0.34, rz: 0.285, h: 1.06, c: 1.04, g: 0.068 };
+  const innerP = { rx: 0.268, rz: 0.222, h: 0.80, c: 0.76, g: 0.042 };
+
+  // 1. Posterior solid enamel crown shell + crisp thick cutaway rim wall
+  const backEnamelGroup = new THREE.Group();
+  const backEnamel = new THREE.Mesh(
+    buildHalfMolarShellGeo(true, outerP.rx, outerP.rz, outerP.h, outerP.c, outerP.g),
+    enamelSolidMat
+  );
+  backEnamel.castShadow = true;
+  registerXray(backEnamel, 'enamel');
+  backEnamelGroup.add(backEnamel);
+
+  const enamelRim = new THREE.Mesh(buildCutawayRimGeo(outerP, innerP, 34, true), enamelRimMat);
+  registerXray(enamelRim, 'enamel');
+  backEnamelGroup.add(enamelRim);
+  root.add(backEnamelGroup);
+  registerExplode(backEnamelGroup, 0, 0.20, -0.14);
+
+  // 2. Anterior translucent crystal enamel half-shell (slides forward when exploded)
+  const frontEnamelGroup = new THREE.Group();
+  const frontEnamel = new THREE.Mesh(
+    buildHalfMolarShellGeo(false, outerP.rx, outerP.rz, outerP.h, outerP.c, outerP.g),
+    enamelGlassMat
+  );
+  registerXray(frontEnamel, 'enamel');
+  frontEnamelGroup.add(frontEnamel);
+
+  // Delicate white glass seam outline tracing the cutaway front profile
+  const seamPts = [];
+  for (let i = 32; i >= 0; i--) {
+    const phi = 0.002 + (i / 32) * (Math.PI * 0.86);
+    const [ox, oy] = evalMolarPoint(-Math.sin(phi), Math.cos(phi), 0, outerP.rx, outerP.rz, outerP.h, outerP.c, outerP.g);
+    seamPts.push(new THREE.Vector3(ox, oy, 0.004));
+  }
+  for (let i = 1; i <= 32; i++) {
+    const phi = 0.002 + (i / 32) * (Math.PI * 0.86);
+    const [ox, oy] = evalMolarPoint(Math.sin(phi), Math.cos(phi), 0, outerP.rx, outerP.rz, outerP.h, outerP.c, outerP.g);
+    seamPts.push(new THREE.Vector3(ox, oy, 0.004));
+  }
+  const seamLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(seamPts),
+    new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.65 })
+  );
+  frontEnamelGroup.add(seamLine);
+  frontEnamelGroup.position.set(0, 0, 0.018);
+  root.add(frontEnamelGroup);
+  registerExplode(frontEnamelGroup, 0, 0.14, 0.30, 0.08, 0, 0);
+
+  // 3. Dentin crown core + bifurcated mesial & distal roots
+  const dentinGroup = new THREE.Group();
+  const dentinBack = new THREE.Mesh(
+    buildHalfMolarShellGeo(true, innerP.rx, innerP.rz, innerP.h, innerP.c, innerP.g, 28, 28),
+    dentinMat
+  );
+  dentinBack.castShadow = true;
+  registerXray(dentinBack, 'dentin');
+  dentinGroup.add(dentinBack);
+
+  const dentinCap = new THREE.Mesh(buildDentinCapGeo(innerP, 28), dentinFaceMat);
+  dentinCap.position.set(0, 0, -0.001);
+  registerXray(dentinCap, 'dentin');
+  dentinGroup.add(dentinCap);
+
+  // Furcation root trunk block bridging crown neck into bifurcated roots
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.18, 0.14, 24, 1, false, Math.PI, Math.PI),
+    dentinMat
+  );
+  trunk.position.set(0, -0.11, -0.01);
+  trunk.scale.set(1.06, 1.0, 0.82);
+  registerXray(trunk, 'dentin');
+  dentinGroup.add(trunk);
+
+  // Mesial & distal root trunks pushed slightly behind z=0 so pulp canals sit visibly nested
+  const mesialPts = [
+    new THREE.Vector3(-0.115, -0.05, -0.045),
+    new THREE.Vector3(-0.145, -0.22, -0.048),
+    new THREE.Vector3(-0.125, -0.40, -0.042),
+    new THREE.Vector3(-0.075, -0.56, -0.032)
+  ];
+  const mesialRoot = new THREE.Mesh(
+    buildTaperedTube(mesialPts, (t) => 0.112 * (1.0 - t * 0.72) + 0.012 * Math.sin(t * Math.PI), 24, 18),
+    dentinMat
+  );
+  mesialRoot.scale.set(1.0, 1.0, 1.15);
+  mesialRoot.castShadow = true;
+  registerXray(mesialRoot, 'dentin');
+  dentinGroup.add(mesialRoot);
+
+  const distalPts = [
+    new THREE.Vector3(0.115, -0.05, -0.045),
+    new THREE.Vector3(0.145, -0.22, -0.048),
+    new THREE.Vector3(0.165, -0.40, -0.040),
+    new THREE.Vector3(0.195, -0.545, -0.028)
+  ];
+  const distalRoot = new THREE.Mesh(
+    buildTaperedTube(distalPts, (t) => 0.105 * (1.0 - t * 0.72), 24, 18),
+    dentinMat
+  );
+  distalRoot.scale.set(1.0, 1.0, 1.08);
+  distalRoot.castShadow = true;
+  registerXray(distalRoot, 'dentin');
+  dentinGroup.add(distalRoot);
+
+  // Subtle recessed dark pulp-chamber alcove shadow carved visually onto dentin face
+  const alcoveShape = new THREE.Shape();
+  alcoveShape.moveTo(-0.13, 0.01);
+  alcoveShape.quadraticCurveTo(-0.14, 0.16, -0.085, 0.175);
+  alcoveShape.quadraticCurveTo(0.0, 0.09, 0.09, 0.165);
+  alcoveShape.quadraticCurveTo(0.14, 0.14, 0.125, 0.0);
+  alcoveShape.quadraticCurveTo(0.0, -0.06, -0.13, 0.01);
+  const alcove = new THREE.Mesh(
+    new THREE.ShapeGeometry(alcoveShape, 16),
+    new THREE.MeshStandardMaterial({ color: '#b89b6e', roughness: 0.75 })
+  );
+  alcove.position.set(0, -0.005, 0.004);
+  registerXray(alcove, 'dentin');
+  dentinGroup.add(alcove);
+
+  root.add(dentinGroup);
+  registerExplode(dentinGroup, 0, -0.03, -0.04);
+
+  // 4. Living Pulp Chamber, Pulp Horns & 3 Neurovascular Root Canals
+  const pulpGroup = new THREE.Group();
+  const chamber = new THREE.Mesh(new THREE.SphereGeometry(0.105, 22, 16), pulpMat);
+  chamber.scale.set(1.18, 0.72, 0.56);
+  chamber.position.set(0, 0.045, 0.028);
+  registerXray(chamber, 'pulp');
+  pulpGroup.add(chamber);
+
+  // Upward-reaching mesial & distal pulp horns beneath cusps
+  const hornSpecs = [
+    [[-0.08, 0.05, 0.03], [-0.115, 0.115, 0.03], [-0.095, 0.168, 0.025]],
+    [[ 0.08, 0.05, 0.03], [ 0.11,  0.11,  0.03], [ 0.095, 0.158, 0.025]],
+    [[-0.01, 0.06, 0.02], [-0.015, 0.105, -0.01], [-0.01, 0.135, -0.02]]
+  ];
+  for (const hPts of hornSpecs) {
+    const vPts = hPts.map(([a, b, c]) => new THREE.Vector3(a, b, c));
+    const hMesh = new THREE.Mesh(buildTaperedTube(vPts, (t) => 0.036 * (1.0 - t * 0.78), 14, 10), pulpMat);
+    registerXray(hMesh, 'pulp');
+    pulpGroup.add(hMesh);
+  }
+
+  // 3 root canals: MB (arterial ruby), ML (venous cobalt), D (arterial ruby + venous filament)
+  const mbCanal = [
+    new THREE.Vector3(-0.085, 0.02, 0.032),
+    new THREE.Vector3(-0.138, -0.18, 0.036),
+    new THREE.Vector3(-0.122, -0.39, 0.024),
+    new THREE.Vector3(-0.072, -0.568, 0.002)
+  ];
+  const mlCanal = [
+    new THREE.Vector3(-0.058, 0.015, 0.022),
+    new THREE.Vector3(-0.098, -0.20, 0.015),
+    new THREE.Vector3(-0.095, -0.40, 0.010),
+    new THREE.Vector3(-0.068, -0.565, -0.004)
+  ];
+  const dCanal = [
+    new THREE.Vector3(0.082, 0.02, 0.032),
+    new THREE.Vector3(0.132, -0.19, 0.035),
+    new THREE.Vector3(0.158, -0.39, 0.022),
+    new THREE.Vector3(0.196, -0.552, 0.002)
+  ];
+  const dVein = [
+    new THREE.Vector3(0.065, 0.018, 0.028),
+    new THREE.Vector3(0.112, -0.19, 0.028),
+    new THREE.Vector3(0.142, -0.39, 0.016),
+    new THREE.Vector3(0.190, -0.550, -0.002)
+  ];
+
+  const c1 = new THREE.Mesh(buildTaperedTube(mbCanal, (t) => 0.022 * (1.0 - t * 0.62), 24, 10), pulpMat);
+  const c2 = new THREE.Mesh(buildTaperedTube(mlCanal, (t) => 0.014 * (1.0 - t * 0.58), 24, 8), veinMat);
+  const c3 = new THREE.Mesh(buildTaperedTube(dCanal,  (t) => 0.024 * (1.0 - t * 0.62), 24, 10), pulpMat);
+  const c4 = new THREE.Mesh(buildTaperedTube(dVein,   (t) => 0.012 * (1.0 - t * 0.58), 24, 8), veinMat);
+  [c1, c3].forEach((m) => registerXray(m, 'pulp'));
+  [c2, c4].forEach((m) => registerXray(m, 'nerve'));
+  pulpGroup.add(c1, c2, c3, c4);
+
+  root.add(pulpGroup);
+  registerExplode(pulpGroup, 0, -0.02, 0.14);
+
+  // 5. Translucent scalloped gingival surgical collar + posterior bone halo
+  const gingivaPts = [];
+  for (let i = 0; i <= 48; i++) {
+    const a = Math.PI * 0.85 + (i / 48) * (Math.PI * 1.30);
+    const gx = Math.cos(a) * 0.305;
+    const gz = Math.sin(a) * 0.255;
+    const gy = -0.125 + 0.026 * Math.cos(a * 2.0);
+    gingivaPts.push(new THREE.Vector3(gx, gy, gz));
+  }
+  const gingivaCollar = new THREE.Mesh(
+    buildTaperedTube(gingivaPts, () => 0.044, 42, 12, true),
+    gingivaMat
+  );
+  registerXray(gingivaCollar, 'tissue');
+  root.add(gingivaCollar);
+  registerExplode(gingivaCollar, 0, -0.18, -0.10);
+
+  // Translucent apical anterior root ghost sleeves (visual polish in normal + exploded)
+  const ghostM = new THREE.Mesh(
+    buildTaperedTube(mesialPts, (t) => 0.118 * (1.0 - t * 0.72), 18, 12),
+    enamelGlassMat
+  );
+  ghostM.position.set(0, 0, 0.085);
+  ghostM.scale.set(0.88, 0.98, 0.42);
+  registerXray(ghostM, 'tissue');
+  root.add(ghostM);
+  registerExplode(ghostM, -0.12, -0.10, 0.24);
+
+  const ghostD = new THREE.Mesh(
+    buildTaperedTube(distalPts, (t) => 0.112 * (1.0 - t * 0.72), 18, 12),
+    enamelGlassMat
+  );
+  ghostD.position.set(0, 0, 0.085);
+  ghostD.scale.set(0.88, 0.98, 0.42);
+  registerXray(ghostD, 'tissue');
+  root.add(ghostD);
+  registerExplode(ghostD, 0.12, -0.10, 0.24);
+
+  // Exploded mode precision alignment axis hairlines
+  createGuideLine(root, [0, 0.46, -0.14], [0, 0.46, 0.32], '#0ea5be', 0.45);
+  createGuideLine(root, [-0.14, 0.16, -0.14], [-0.14, 0.16, 0.32], '#0ea5be', 0.32);
+  createGuideLine(root, [ 0.14, 0.16, -0.14], [ 0.14, 0.16, 0.32], '#0ea5be', 0.32);
+  createGuideLine(root, [0, -0.62, 0], [0, 0.56, 0], '#0ea5be', 0.35);
+
+  // AI-Overlay elements: 3D landmark keypoints + bounding brackets + sweeping micro-CT disc
+  const aiCage = createBracketBox(0.82, 1.06, 0.68, '#14c8e0');
+  aiCage.position.set(0, -0.10, 0);
+  root.add(aiCage);
+  registerAI(aiCage, 0.72);
+
+  createAILandmark(root, -0.16, 0.31, -0.11, '#14c8e0'); // ML cusp
+  createAILandmark(root,  0.14, 0.30, -0.10, '#14c8e0'); // DL cusp
+  createAILandmark(root, -0.10, 0.17,  0.04, '#ff5b73'); // MB pulp horn
+  createAILandmark(root,  0.10, 0.16,  0.04, '#ff5b73'); // D pulp horn
+  createAILandmark(root,  0.00, -0.17, 0.02, '#fbbf24'); // Furcation
+  createAILandmark(root, -0.07, -0.57, 0.00, '#34d399'); // Mesial apex
+  createAILandmark(root,  0.20, -0.55, 0.00, '#34d399'); // Distal apex
+
+  const discMat = createScanDiscMaterial();
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), discMat);
+  disc.rotation.set(-Math.PI / 2, 0, 0);
+  root.add(disc);
+  scanDiscs.push({ mesh: disc, mat: discMat, yMin: -0.55, yMax: 0.36, speed: 0.85, phase: 0.0 });
+}
+
+// --- EXHIBIT 02: Full Mandibular Arch & Orthodontic Clear Aligner Mesh ---
+function buildExhibit02(parent) {
+  const root = new THREE.Group();
+  root.position.set(0, -0.05, 0);
+  root.rotation.set(0.30, 0, 0);
+  root.scale.set(0.98, 0.98, 0.98);
+  parent.add(root);
+
+  const archPoint = (u) => {
+    const x = 0.44 * Math.sin(u * 1.48);
+    const z = 0.42 * Math.cos(u * 1.50) - 0.25 * u * u - 0.07;
+    return new THREE.Vector3(x, 0, z);
+  };
+  const archTangent = (u) => {
+    const eps = 0.005;
+    return archPoint(u + eps).sub(archPoint(u - eps)).normalize();
+  };
+
+  // 14 mandibular teeth specs (left 2nd molar -> right 2nd molar)
+  const halfSpecs = [
+    { u: 0.056, kind: 'incisor',  w: 0.056, d: 0.062, h: 0.132, tilt: 0.04 },
+    { u: 0.162, kind: 'incisor',  w: 0.062, d: 0.066, h: 0.138, tilt: -0.05 },
+    { u: 0.278, kind: 'canine',   w: 0.074, d: 0.082, h: 0.156, tilt: 0.07 },
+    { u: 0.412, kind: 'premolar', w: 0.082, d: 0.090, h: 0.140, tilt: 0.0 },
+    { u: 0.556, kind: 'premolar', w: 0.086, d: 0.096, h: 0.136, tilt: -0.04 },
+    { u: 0.724, kind: 'molar',    w: 0.118, d: 0.114, h: 0.132, tilt: 0.0 },
+    { u: 0.908, kind: 'molar',    w: 0.110, d: 0.108, h: 0.125, tilt: 0.0 }
+  ];
+  const teethSpecs = [];
+  for (let i = halfSpecs.length - 1; i >= 0; i--) {
+    const s = halfSpecs[i];
+    teethSpecs.push({ u: -s.u, kind: s.kind, w: s.w, d: s.d, h: s.h, tilt: -s.tilt });
+  }
+  for (let i = 0; i < halfSpecs.length; i++) {
+    teethSpecs.push(halfSpecs[i]);
+  }
+
+  const toothMat = new THREE.MeshPhysicalMaterial({
+    color: '#f5f1e7',
+    roughness: 0.14,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.07,
+    sheen: 0.2,
+    sheenColor: new THREE.Color('#fffdf7'),
+    envMapIntensity: 0.95
+  });
+  const rootMat = new THREE.MeshStandardMaterial({
+    color: '#e0cfa7',
+    roughness: 0.42,
+    metalness: 0.02
+  });
+  const gingivaBaseMat = new THREE.MeshPhysicalMaterial({
+    color: '#e0bebe',
+    roughness: 0.28,
+    clearcoat: 0.52,
+    clearcoatRoughness: 0.18,
+    sheen: 0.25,
+    sheenColor: new THREE.Color('#f7e3e3'),
+    envMapIntensity: 0.65
+  });
+  const attachMat = new THREE.MeshPhysicalMaterial({
+    color: '#22c7df',
+    emissive: new THREE.Color('#0c6f82'),
+    emissiveIntensity: 0.35,
+    roughness: 0.2,
+    clearcoat: 0.8
+  });
+
+  // 1. Sculpted horseshoe gingival & alveolar ridge manifold
+  const gingivaGroup = new THREE.Group();
+  const uSegs = 80;
+  const vSegs = 18;
+  const gPos = [];
+  const gUvs = [];
+  const gIdx = [];
+  for (let i = 0; i <= uSegs; i++) {
+    const u = -1.03 + (i / uSegs) * 2.06;
+    const pt = archPoint(u);
+    const tang = archTangent(u);
+    // Outward buccal normal
+    const out = new THREE.Vector3(-tang.z, 0, tang.x).normalize();
+    const halfW = 0.056 + Math.abs(u) * 0.036;
+    // Scalloped interdental papilla wave along top margin
+    let scallop = 0.0;
+    for (let t = 0; t < teethSpecs.length; t++) {
+      const du = u - teethSpecs[t].u;
+      scallop -= 0.015 * Math.exp(-(du * du) / 0.0022);
+    }
+
+    for (let j = 0; j <= vSegs; j++) {
+      const a = (j / vSegs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const radOut = ca * halfW * (sa < 0 ? 1.18 : 0.96);
+      const yOff = sa >= 0
+        ? sa * 0.068 + scallop * sa
+        : -Math.pow(-sa, 0.72) * 0.145;
+      gPos.push(pt.x + out.x * radOut, -0.055 + yOff, pt.z + out.z * radOut);
+      gUvs.push(i / uSegs, j / vSegs);
+    }
+  }
+  const gStride = vSegs + 1;
+  for (let i = 0; i < uSegs; i++) {
+    for (let j = 0; j < vSegs; j++) {
+      const a = i * gStride + j;
+      const b = (i + 1) * gStride + j;
+      const c = (i + 1) * gStride + j + 1;
+      const d = i * gStride + j + 1;
+      gIdx.push(a, b, d);
+      gIdx.push(b, c, d);
+    }
+  }
+  // Cap both distal ends of the horseshoe
+  const capEnd = (rowIdx, flip) => {
+    const u = rowIdx === 0 ? -1.03 : 1.03;
+    const pt = archPoint(u);
+    const cIdx = gPos.length / 3;
+    gPos.push(pt.x, -0.09, pt.z);
+    gUvs.push(0.5, 0.5);
+    const base = rowIdx * gStride;
+    for (let j = 0; j < vSegs; j++) {
+      if (flip) gIdx.push(cIdx, base + j, base + j + 1);
+      else gIdx.push(cIdx, base + j + 1, base + j);
+    }
+  };
+  capEnd(0, false);
+  capEnd(uSegs, true);
+
+  const gGeo = new THREE.BufferGeometry();
+  gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
+  gGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gUvs, 2));
+  gGeo.setIndex(gIdx);
+  gGeo.computeVertexNormals();
+
+  const gingivaMesh = new THREE.Mesh(gGeo, gingivaBaseMat);
+  gingivaMesh.castShadow = true;
+  gingivaMesh.receiveShadow = true;
+  registerXray(gingivaMesh, 'tissue');
+  gingivaGroup.add(gingivaMesh);
+  root.add(gingivaGroup);
+  registerExplode(gingivaGroup, 0, -0.20, 0);
+
+  // 2. 14 Individual sculpted teeth + concealed conical roots + orthodontic attachment buttons
+  const teethGroup = new THREE.Group();
+  const aiWirePts = [];
+  teethSpecs.forEach((sp, idx) => {
+    const pt = archPoint(sp.u);
+    const tang = archTangent(sp.u);
+    const out = new THREE.Vector3(-tang.z, 0, tang.x).normalize();
+    const angle = Math.atan2(out.x, out.z);
+
+    const tg = new THREE.Group();
+    tg.position.set(pt.x, 0.048, pt.z);
+    tg.rotation.set(0.05, angle, sp.tilt);
+
+    const crownGeo = buildArchToothGeo(sp.kind, sp.w, sp.d, sp.h);
+    const crown = new THREE.Mesh(crownGeo, toothMat);
+    if (sp.kind === 'molar') {
+      crown.position.set(0, -0.022, 0);
+    }
+    crown.castShadow = true;
+    crown.receiveShadow = true;
+    registerXray(crown, 'enamel');
+    tg.add(crown);
+
+    // Subtle root revealed in Exploded / X-Ray mode
+    const rootH = sp.kind === 'canine' ? 0.145 : 0.115;
+    if (sp.kind === 'molar') {
+      for (const rx of [-0.024, 0.024]) {
+        const rm = new THREE.Mesh(new THREE.ConeGeometry(sp.w * 0.21, rootH, 10), rootMat);
+        rm.rotation.set(Math.PI, 0, 0);
+        rm.position.set(rx, -0.082, 0);
+        registerXray(rm, 'dentin');
+        tg.add(rm);
+      }
+    } else {
+      const rm = new THREE.Mesh(new THREE.ConeGeometry(sp.w * 0.34, rootH, 10), rootMat);
+      rm.rotation.set(Math.PI, 0, 0);
+      rm.position.set(0, -0.088, 0);
+      registerXray(rm, 'dentin');
+      tg.add(rm);
+    }
+
+    // Precision bevel composite attachment buttons on canines & premolars
+    if (sp.kind === 'canine' || sp.kind === 'premolar') {
+      const btn = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.016, 0.014), attachMat);
+      btn.position.set(0, 0.01, sp.d * 0.49);
+      btn.rotation.set(0.18, 0, sp.u > 0 ? -0.22 : 0.22);
+      registerXray(btn, 'nerve');
+      tg.add(btn);
+    }
+
+    teethGroup.add(tg);
+    // Subtle outward radial fan on exploded view
+    registerExplode(tg, out.x * 0.05, 0.03 + (idx % 2 === 0 ? 0.02 : 0.0), out.z * 0.05);
+
+    // Facial archwire centroid point
+    aiWirePts.push(new THREE.Vector3(pt.x + out.x * (sp.d * 0.62), 0.065, pt.z + out.z * (sp.d * 0.62)));
+
+    // AI-Overlay orthodontic movement vector arrow on key teeth
+    if (idx % 2 === 1 && idx >= 2 && idx <= 11) {
+      const arrowGroup = new THREE.Group();
+      arrowGroup.position.set(pt.x + out.x * 0.04, 0.16, pt.z + out.z * 0.04);
+      const dir = new THREE.Vector3(out.x * (idx < 7 ? 0.4 : -0.3), 0.85, out.z * 0.5).normalize();
+      arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+
+      const aMat = new THREE.MeshBasicMaterial({
+        color: (idx === 5 || idx === 7) ? '#f59e0b' : '#14c8e0',
+        transparent: true,
+        opacity: 0
+      });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.09, 8), aMat);
+      shaft.position.set(0, 0.045, 0);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.036, 10), aMat);
+      head.position.set(0, 0.105, 0);
+      arrowGroup.add(shaft, head);
+      root.add(arrowGroup);
+      registerAI(shaft, 0.92);
+      registerAI(head, 0.92);
+    }
+  });
+  root.add(teethGroup);
+
+  // 3. Conformal thermoformed Clear Aligner shell hugging each tooth contour
+  const alignerGroup = new THREE.Group();
+  alignerGroup.position.set(0, 0.115, 0); // Gracefully hovering so both arch & tray read clearly
+
+  const aUSegs = 96;
+  const aVSegs = 20;
+  const aPos = [];
+  const aUvs = [];
+  const aIdx = [];
+  const buccalTrimPts = [];
+  const lingualTrimPts = [];
+
+  for (let i = 0; i <= aUSegs; i++) {
+    const u = -0.99 + (i / aUSegs) * 1.98;
+    const pt = archPoint(u);
+    const tang = archTangent(u);
+    const out = new THREE.Vector3(-tang.z, 0, tang.x).normalize();
+
+    // Conformal tooth socket pillow modulation
+    let toothBump = 0.0;
+    let localD = 0.072;
+    let localH = 0.128;
+    for (let t = 0; t < teethSpecs.length; t++) {
+      const ts = teethSpecs[t];
+      const du = (u - ts.u) / (ts.kind === 'molar' ? 0.078 : 0.052);
+      const wgt = Math.exp(-du * du * 1.45);
+      toothBump = Math.max(toothBump, wgt);
+      localD += wgt * (ts.d - 0.068) * 0.72;
+      localH += wgt * (ts.h - 0.128) * 0.75;
+    }
+    const halfD = localD * 0.62 + toothBump * 0.012;
+    const trimScallop = -0.012 * toothBump;
+
+    for (let j = 0; j <= aVSegs; j++) {
+      const v = j / aVSegs; // 0 = buccal edge, 0.5 = occlusal roof, 1 = lingual edge
+      const ang = v * Math.PI;
+      const ca = Math.cos(ang); // +1 buccal, -1 lingual
+      const sa = Math.sin(ang); // 0 edges, +1 top
+      const roof = Math.pow(sa, 0.52);
+      const lateral = Math.sign(ca) * Math.pow(Math.abs(ca), 0.68) * halfD;
+      const py = trimScallop * (1.0 - roof) + roof * (localH * 0.90 + 0.012 * toothBump);
+      const px = pt.x + out.x * lateral;
+      const pz = pt.z + out.z * lateral;
+      aPos.push(px, py, pz);
+      aUvs.push(i / aUSegs, v);
+
+      if (j === 0) buccalTrimPts.push(new THREE.Vector3(px, py, pz));
+      if (j === aVSegs) lingualTrimPts.push(new THREE.Vector3(px, py, pz));
+    }
+  }
+  const aStride = aVSegs + 1;
+  for (let i = 0; i < aUSegs; i++) {
+    for (let j = 0; j < aVSegs; j++) {
+      const a = i * aStride + j;
+      const b = (i + 1) * aStride + j;
+      const c = (i + 1) * aStride + j + 1;
+      const d = i * aStride + j + 1;
+      aIdx.push(a, d, b);
+      aIdx.push(d, c, b);
+    }
+  }
+
+  const alignerGeo = new THREE.BufferGeometry();
+  alignerGeo.setAttribute('position', new THREE.Float32BufferAttribute(aPos, 3));
+  alignerGeo.setAttribute('uv', new THREE.Float32BufferAttribute(aUvs, 2));
+  alignerGeo.setIndex(aIdx);
+  alignerGeo.computeVertexNormals();
+
+  const alignerMat = createAlignerGlassMaterial();
+  const alignerMesh = new THREE.Mesh(alignerGeo, alignerMat);
+  registerXray(alignerMesh, 'aligner');
+  alignerGroup.add(alignerMesh);
+
+  // Laser-cut glossy edge rim along buccal & lingual scalloped margin
+  const rimMat = new THREE.MeshBasicMaterial({ color: '#ddf7ff', transparent: true, opacity: 0.55 });
+  const rimB = new THREE.Mesh(buildTaperedTube(buccalTrimPts, () => 0.0038, 72, 6, false), rimMat);
+  const rimL = new THREE.Mesh(buildTaperedTube(lingualTrimPts, () => 0.0038, 72, 6, false), rimMat);
+  alignerGroup.add(rimB, rimL);
+
+  // Subtle CAD intraoral-scanner triangulated wireframe overlay on aligner
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: '#19bdd6',
+    wireframe: true,
+    transparent: true,
+    opacity: 0.11,
+    depthWrite: false
+  });
+  const alignerWire = new THREE.Mesh(alignerGeo, wireMat);
+  alignerGroup.add(alignerWire);
+  // Boost wireframe opacity in AI-Overlay mode via a second sharper mesh
+  const aiWireMesh = new THREE.Mesh(
+    alignerGeo,
+    new THREE.MeshBasicMaterial({
+      color: '#22d3ee',
+      wireframe: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
+    })
+  );
+  alignerGroup.add(aiWireMesh);
+  registerAI(aiWireMesh, 0.36);
+
+  root.add(alignerGroup);
+  registerExplode(alignerGroup, 0, 0.24, 0, -0.06, 0, 0);
+
+  // Guide lines connecting aligner to arch during Exploded view
+  for (const gu of [-0.90, -0.35, 0.0, 0.35, 0.90]) {
+    const gp = archPoint(gu);
+    createGuideLine(root, [gp.x, -0.22, gp.z], [gp.x, 0.38, gp.z], '#0ea5be', 0.38);
+  }
+
+  // AI-Overlay ideal orthodontic archwire trajectory curve
+  const splineCurve = new THREE.CatmullRomCurve3(aiWirePts);
+  const splineGeo = new THREE.BufferGeometry().setFromPoints(splineCurve.getPoints(64));
+  const splineLine = new THREE.Line(
+    splineGeo,
+    new THREE.LineBasicMaterial({ color: '#38e8ff', transparent: true, opacity: 0 })
+  );
+  root.add(splineLine);
+  registerAI(splineLine, 0.92);
+
+  // Sweeping optical scanner bar across arch
+  const scanMat = createScanDiscMaterial();
+  const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.42), scanMat);
+  root.add(scanPlane);
+  scanDiscs.push({ mesh: scanPlane, mat: scanMat, axis: 'z', yMin: -0.32, yMax: 0.42, speed: 0.72, phase: 1.4 });
+}
+
+// --- EXHIBIT 03: AI Caries & Segmentation Confidence Heatmap Overlay ---
+function buildExhibit03(parent) {
+  const root = new THREE.Group();
+  root.position.set(0, -0.02, 0);
+  root.scale.set(1.02, 1.02, 1.02);
+  parent.add(root);
+
+  // Beveled translucent clinical CAD jaw-block base prism
+  const baseGroup = new THREE.Group();
+  const blockMat = new THREE.MeshPhysicalMaterial({
+    color: '#e6dfd4',
+    roughness: 0.36,
+    metalness: 0.04,
+    clearcoat: 0.45,
+    transparent: true,
+    opacity: 0.72
+  });
+  const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.20, 0.56), blockMat);
+  baseBlock.position.set(-0.04, -0.30, 0);
+  baseBlock.castShadow = true;
+  baseBlock.receiveShadow = true;
+  registerXray(baseBlock, 'tissue');
+  baseGroup.add(baseBlock);
+
+  const edgeLines = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(0.925, 0.205, 0.565)),
+    new THREE.LineBasicMaterial({ color: '#0ea5be', transparent: true, opacity: 0.42 })
+  );
+  edgeLines.position.set(-0.04, -0.30, 0);
+  baseGroup.add(edgeLines);
+
+  // Sculpted matte gingival ridge cushion atop the scan block
+  const ridge = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.28, 0.86, 24),
+    new THREE.MeshPhysicalMaterial({ color: '#dec0bf', roughness: 0.32, clearcoat: 0.4 })
+  );
+  ridge.rotation.set(0, 0, Math.PI / 2);
+  ridge.scale.set(0.65, 1.0, 1.05);
+  ridge.position.set(-0.04, -0.18, 0);
+  registerXray(ridge, 'tissue');
+  baseGroup.add(ridge);
+
+  root.add(baseGroup);
+  registerExplode(baseGroup, 0, -0.18, 0);
+
+  // 1. Hero Mandibular First Molar (#46) with continuous GLSL Caries Confidence Heatmap
+  const molarGroup = new THREE.Group();
+  molarGroup.position.set(0.14, 0.04, 0);
+
+  const cariesMat = createCariesHeatmapMaterial(false);
+  const molarGeo = buildFullMolarGeo(0.32, 0.275, 1.04, 1.05, 0.072, 44, 68);
+  const molarMesh = new THREE.Mesh(molarGeo, cariesMat);
+  molarMesh.castShadow = true;
+  registerXray(molarMesh, 'caries');
+  molarGroup.add(molarMesh);
+
+  // Subtle internal dentin substrate core revealed when exploded
+  const innerDentin = new THREE.Mesh(
+    buildFullMolarGeo(0.23, 0.195, 0.72, 0.7, 0.03, 24, 32),
+    new THREE.MeshStandardMaterial({ color: '#e5cf9e', roughness: 0.38 })
+  );
+  innerDentin.position.set(0, -0.02, 0);
+  registerXray(innerDentin, 'dentin');
+  root.add(innerDentin);
+  innerDentin.position.set(0.14, -0.02, 0);
+  registerExplode(innerDentin, 0.06, -0.05, 0);
+
+  // Volumetric 3D nested lesion probability core (glowing crimson/amber pockets exposed in Exploded & X-Ray)
+  const lesionCoreGroup = new THREE.Group();
+  lesionCoreGroup.position.set(0.14, 0.04, 0);
+
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: '#ff2d55',
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false
+  });
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: '#ff9f1c',
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false
+  });
+  const occCore = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 16), coreMat);
+  occCore.scale.set(1.25, 0.78, 1.05);
+  occCore.position.set(-0.02, 0.175, 0.01);
+  registerXray(occCore, 'lesion');
+
+  const occHalo = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), haloMat);
+  occHalo.scale.set(1.28, 0.75, 1.12);
+  occHalo.position.set(-0.02, 0.17, 0.01);
+  registerXray(occHalo, 'lesion');
+
+  const proxCore = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 14), haloMat);
+  proxCore.position.set(-0.275, 0.08, 0.02);
+  registerXray(proxCore, 'lesion');
+
+  lesionCoreGroup.add(occCore, occHalo, proxCore);
+  root.add(lesionCoreGroup);
+  registerExplode(lesionCoreGroup, 0.06, 0.12, 0.0);
+
+  // Subtle molar roots below gumline
+  const mRootMat = new THREE.MeshStandardMaterial({ color: '#dfd0a8', roughness: 0.45 });
+  for (const rx of [-0.11, 0.11]) {
+    const rMesh = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.24, 16), mRootMat);
+    rMesh.rotation.set(Math.PI, 0, rx > 0 ? -0.1 : 0.08);
+    rMesh.position.set(0.14 + rx, -0.21, 0);
+    registerXray(rMesh, 'dentin');
+    root.add(rMesh);
+    registerExplode(rMesh, 0.06, -0.14, 0);
+  }
+
+  // Lift heatmap molar cap up cleanly in Exploded mode to reveal dentin + glowing 3D lesion volume!
+  root.add(molarGroup);
+  registerExplode(molarGroup, 0.06, 0.26, 0);
+
+  // 2. Adjacent Second Premolar (#45) showing subtle interproximal incipient lesion reflection
+  const premolarGroup = new THREE.Group();
+  premolarGroup.position.set(-0.29, 0.02, 0.01);
+
+  const premolarGeo = buildArchToothGeo('premolar', 0.34, 0.36, 0.44);
+  const premolarMat = createCariesHeatmapMaterial(false);
+  // Shift lesion focus onto distal contact face touching the molar
+  premolarMat.uniforms.uLesion1.value.set(0.17, 0.06, 0.01);
+  premolarMat.uniforms.uLesion2.value.set(0.55, 0.55, 0.55); // far away
+  premolarMat.uniforms.uLesion3.value.set(0.55, 0.55, 0.55);
+
+  const premolarMesh = new THREE.Mesh(premolarGeo, premolarMat);
+  premolarMesh.castShadow = true;
+  registerXray(premolarMesh, 'enamel');
+  premolarGroup.add(premolarMesh);
+
+  const pRoot = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 16), mRootMat);
+  pRoot.rotation.set(Math.PI, 0, 0);
+  pRoot.position.set(0, -0.24, 0);
+  registerXray(pRoot, 'dentin');
+  premolarGroup.add(pRoot);
+
+  root.add(premolarGroup);
+  // Slide premolar sideways to expose the interproximal contact caries pocket!
+  registerExplode(premolarGroup, -0.20, 0.02, 0);
+
+  // 3. Permanent subtle floating diagnostic corner-bracket box & concentric target reticle
+  const occBracket = createBracketBox(0.30, 0.20, 0.26, '#ff385c');
+  occBracket.position.set(0.12, 0.28, 0.01);
+  root.add(occBracket);
+  registerExplode(occBracket, 0.06, 0.34, 0);
+
+  const reticleRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.115, 0.126, 40),
+    new THREE.MeshBasicMaterial({ color: '#ff385c', transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+  );
+  reticleRing.rotation.set(-Math.PI / 2, 0, 0);
+  reticleRing.position.set(0.12, 0.40, 0.01);
+  root.add(reticleRing);
+  registerExplode(reticleRing, 0.06, 0.34, 0);
+
+  // Crisp floating sprite/billboard confidence readout badges (visible subtly, boosted in AI-Overlay)
+  const tag1 = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: createTagTexture('P = 0.94', 'OCCLUSAL · D2', '#ff385c'), transparent: true, opacity: 0.92, depthWrite: false })
+  );
+  tag1.scale.set(0.34, 0.102, 1);
+  tag1.position.set(0.28, 0.50, 0.06);
+  root.add(tag1);
+  registerExplode(tag1, 0.08, 0.34, 0);
+
+  const leader1 = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.12, 0.36, 0.01),
+      new THREE.Vector3(0.22, 0.45, 0.04)
+    ]),
+    new THREE.LineBasicMaterial({ color: '#ff385c', transparent: true, opacity: 0.65 })
+  );
+  root.add(leader1);
+  registerExplode(leader1, 0.06, 0.34, 0);
+
+  const tag2 = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: createTagTexture('P = 0.78', 'INTERPROX · E2', '#ff9f1c'), transparent: true, opacity: 0, depthWrite: false })
+  );
+  tag2.scale.set(0.32, 0.096, 1);
+  tag2.position.set(-0.24, 0.44, 0.10);
+  root.add(tag2);
+  registerAI(tag2, 0.94);
+
+  const proxBracket = createBracketBox(0.16, 0.18, 0.20, '#ff9f1c');
+  proxBracket.position.set(-0.14, 0.11, 0.02);
+  root.add(proxBracket);
+  registerAI(proxBracket, 0.88);
+
+  // AI-Overlay full high-res instance segmentation mesh wireframe
+  const segWire = new THREE.Mesh(
+    molarGeo,
+    new THREE.MeshBasicMaterial({ color: '#38e8ff', wireframe: true, transparent: true, opacity: 0, depthWrite: false })
+  );
+  segWire.scale.set(1.012, 1.012, 1.012);
+  molarGroup.add(segWire);
+  registerAI(segWire, 0.24);
+
+  createGuideLine(root, [0.20, -0.32, 0], [0.20, 0.56, 0], '#ff385c', 0.4);
+  createGuideLine(root, [-0.48, 0.08, 0], [-0.08, 0.08, 0], '#ff9f1c', 0.45);
+
+  const discMat = createScanDiscMaterial();
+  discMat.uniforms.uColor.value.set('#ff6b4a');
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.72), discMat);
+  disc.rotation.set(-Math.PI / 2, 0, 0);
+  root.add(disc);
+  scanDiscs.push({ mesh: disc, mat: discMat, yMin: -0.24, yMax: 0.34, speed: 0.95, phase: 2.6 });
+}
+
+// --- EXHIBIT 04: Titanium Endosteal Implant & Ceramic Crown Assembly ---
+function buildExhibit04(parent) {
+  const root = new THREE.Group();
+  root.position.set(0, -0.02, 0);
+  root.scale.set(1.0, 1.0, 1.0);
+  parent.add(root);
+
+  const brushedBump = createBrushedMetalBump();
+  const boneTex = createTrabecularBoneTexture();
+
+  const titaniumMat = new THREE.MeshPhysicalMaterial({
+    color: '#bfc7cf',
+    metalness: 0.94,
+    roughness: 0.22,
+    bumpMap: brushedBump,
+    bumpScale: 0.004,
+    clearcoat: 0.15,
+    envMapIntensity: 1.35
+  });
+
+  const goldTiMat = new THREE.MeshPhysicalMaterial({
+    color: '#d8b979',
+    metalness: 0.92,
+    roughness: 0.18,
+    bumpMap: brushedBump,
+    bumpScale: 0.0025,
+    clearcoat: 0.2,
+    envMapIntensity: 1.35
+  });
+
+  const blueScrewMat = new THREE.MeshPhysicalMaterial({
+    color: '#5a9be8',
+    metalness: 0.94,
+    roughness: 0.17,
+    envMapIntensity: 1.4
+  });
+
+  const zirconiaMat = new THREE.MeshPhysicalMaterial({
+    color: '#f6f3eb',
+    roughness: 0.11,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    sheen: 0.24,
+    sheenColor: new THREE.Color('#fffaf2'),
+    envMapIntensity: 1.05
+  });
+
+  const corticalMat = new THREE.MeshPhysicalMaterial({
+    color: '#ebe4d8',
+    roughness: 0.22,
+    clearcoat: 0.55,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+
+  const trabecularMat = new THREE.MeshStandardMaterial({
+    map: boneTex,
+    color: '#e5d4ba',
+    roughness: 0.65,
+    transparent: true,
+    opacity: 0.30,
+    depthWrite: false
+  });
+
+  // 1. Translucent Cross-Sectioned Alveolar Bone Block with Osteotomy Socket & IAN Nerve Canal
+  const boneGroup = new THREE.Group();
+  boneGroup.position.set(0, -0.34, 0);
+
+  // Outer cortical hollow rounded slab (extruded rounded rectangle with central hole for osteotomy!)
+  const bw = 0.58, bd = 0.44, cr = 0.09;
+  const boneShape = new THREE.Shape();
+  boneShape.moveTo(-bw / 2 + cr, -bd / 2);
+  boneShape.lineTo( bw / 2 - cr, -bd / 2);
+  boneShape.quadraticCurveTo(bw / 2, -bd / 2, bw / 2, -bd / 2 + cr);
+  boneShape.lineTo( bw / 2,  bd / 2 - cr);
+  boneShape.quadraticCurveTo(bw / 2,  bd / 2, bw / 2 - cr,  bd / 2);
+  boneShape.lineTo(-bw / 2 + cr,  bd / 2);
+  boneShape.quadraticCurveTo(-bw / 2,  bd / 2, -bw / 2,  bd / 2 - cr);
+  boneShape.lineTo(-bw / 2, -bd / 2 + cr);
+  boneShape.quadraticCurveTo(-bw / 2, -bd / 2, -bw / 2 + cr, -bd / 2);
+
+  const socketHole = new THREE.Path();
+  socketHole.absarc(0, 0, 0.145, 0, Math.PI * 2, true);
+  boneShape.holes.push(socketHole);
+
+  const boneExtGeo = new THREE.ExtrudeGeometry(boneShape, {
+    depth: 0.44,
+    bevelEnabled: true,
+    bevelThickness: 0.018,
+    bevelSize: 0.014,
+    bevelSegments: 3
+  });
+  boneExtGeo.rotateX(Math.PI / 2);
+  boneExtGeo.translate(0, 0.22, 0);
+
+  const corticalMesh = new THREE.Mesh(boneExtGeo, corticalMat);
+  registerXray(corticalMesh, 'tissue');
+  boneGroup.add(corticalMesh);
+
+  // Crisp edge outline framing the translucent surgical bone cutaway block
+  const boneOutline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(bw + 0.01, 0.46, bd + 0.01)),
+    new THREE.LineBasicMaterial({ color: '#c2b092', transparent: true, opacity: 0.35 })
+  );
+  boneGroup.add(boneOutline);
+
+  // Inner trabecular sponge ring sleeve surrounding osteotomy
+  const trabRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.20, 0.17, 0.36, 28, 1, true),
+    trabecularMat
+  );
+  trabRing.position.set(0, 0.01, 0);
+  registerXray(trabRing, 'tissue');
+  boneGroup.add(trabRing);
+
+  // Subtle cortical crestal plate collar
+  const crestPlate = new THREE.Mesh(
+    new THREE.RingGeometry(0.145, 0.23, 36),
+    new THREE.MeshStandardMaterial({ color: '#f0e9dd', roughness: 0.4, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+  );
+  crestPlate.rotation.set(-Math.PI / 2, 0, 0);
+  crestPlate.position.set(0, 0.24, 0);
+  boneGroup.add(crestPlate);
+
+  // Inferior Alveolar Nerve (IAN) canal passing safely beneath the fixture apex (2.45 mm clearance!)
+  const ianPts = [
+    new THREE.Vector3(-0.30, -0.175, -0.02),
+    new THREE.Vector3(-0.08, -0.188,  0.02),
+    new THREE.Vector3( 0.12, -0.185,  0.01),
+    new THREE.Vector3( 0.30, -0.168, -0.02)
+  ];
+  const ianMat = new THREE.MeshPhysicalMaterial({
+    color: '#f2b84b',
+    emissive: new THREE.Color('#a86b08'),
+    emissiveIntensity: 0.35,
+    roughness: 0.25,
+    clearcoat: 0.6
+  });
+  const ianCanal = new THREE.Mesh(buildTaperedTube(ianPts, () => 0.024, 24, 12, true), ianMat);
+  registerXray(ianCanal, 'nerve');
+  boneGroup.add(ianCanal);
+
+  root.add(boneGroup);
+  registerExplode(boneGroup, 0, -0.22, 0);
+
+  // 2. Machined Grade-5 Titanium Endosteal Fixture Screw (Ti-6Al-4V)
+  const fixtureGroup = new THREE.Group();
+  fixtureGroup.position.set(0, -0.22, 0);
+
+  // Tapered core lathe profile with beveled apical dome & micro-beveled platform
+  const corePts = [
+    new THREE.Vector2(0.001, -0.265),
+    new THREE.Vector2(0.062, -0.258),
+    new THREE.Vector2(0.082, -0.225),
+    new THREE.Vector2(0.118,  0.125),
+    new THREE.Vector2(0.126,  0.165),
+    new THREE.Vector2(0.128,  0.205),
+    new THREE.Vector2(0.116,  0.220),
+    new THREE.Vector2(0.072,  0.220),
+    new THREE.Vector2(0.065,  0.140),
+    new THREE.Vector2(0.001,  0.140)
+  ];
+  const coreMesh = new THREE.Mesh(new THREE.LatheGeometry(corePts, 48), titaniumMat);
+  coreMesh.castShadow = true;
+  registerXray(coreMesh, 'titanium');
+  fixtureGroup.add(coreMesh);
+
+  // True continuous helical macro-threads spiraling down the titanium body
+  const threadGeo = buildHelicalThreadGeo(0.135, -0.225, 0.116, 0.078, 8.5, 0.029, 230);
+  const threadMesh = new THREE.Mesh(threadGeo, titaniumMat);
+  threadMesh.castShadow = true;
+  registerXray(threadMesh, 'titanium');
+  fixtureGroup.add(threadMesh);
+
+  // Micro-threaded machined cervical collar bands (anodized gold transition neck)
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.130, 0.126, 0.045, 48), goldTiMat);
+  collar.position.set(0, 0.188, 0);
+  registerXray(collar, 'gold');
+  fixtureGroup.add(collar);
+  for (let m = 0; m < 3; m++) {
+    const mRing = new THREE.Mesh(new THREE.TorusGeometry(0.130, 0.0042, 8, 48), goldTiMat);
+    mRing.rotation.set(Math.PI / 2, 0, 0);
+    mRing.position.set(0, 0.172 + m * 0.015, 0);
+    fixtureGroup.add(mRing);
+  }
+
+  // Self-tapping apical cutting flutes (subtle anodized dark machined channels)
+  const fluteMat = new THREE.MeshStandardMaterial({ color: '#6b727a', metalness: 0.9, roughness: 0.35 });
+  for (let f = 0; f < 3; f++) {
+    const a = (f / 3) * Math.PI * 2;
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.13, 0.026), fluteMat);
+    fl.position.set(Math.cos(a) * 0.095, -0.17, Math.sin(a) * 0.095);
+    fl.rotation.set(0, -a, 0.16);
+    fixtureGroup.add(fl);
+  }
+
+  // Internal hexagonal anti-rotation interface ring at top platform
+  const hexRim = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.076, 0.02, 6, 1, true), fluteMat);
+  hexRim.position.set(0, 0.214, 0);
+  fixtureGroup.add(hexRim);
+
+  root.add(fixtureGroup);
+  registerExplode(fixtureGroup, 0, -0.04, 0);
+
+  // 3. Anodized Gold-Titanium Custom CAD/CAM Abutment
+  const abutGroup = new THREE.Group();
+  abutGroup.position.set(0, 0.045, 0);
+
+  // Lower engaging hex stem
+  const hexPost = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.062, 0.09, 6), goldTiMat);
+  hexPost.position.set(0, -0.055, 0);
+  registerXray(hexPost, 'gold');
+  abutGroup.add(hexPost);
+
+  // Graceful concave emergence-profile cuff + tapered coronal preparation cone
+  const abutPts = [
+    new THREE.Vector2(0.065, -0.015),
+    new THREE.Vector2(0.118,  0.000),
+    new THREE.Vector2(0.110,  0.032),
+    new THREE.Vector2(0.134,  0.072),
+    new THREE.Vector2(0.156,  0.105), // chamfer margin shoulder
+    new THREE.Vector2(0.134,  0.120),
+    new THREE.Vector2(0.106,  0.240),
+    new THREE.Vector2(0.092,  0.255),
+    new THREE.Vector2(0.046,  0.255),
+    new THREE.Vector2(0.042,  0.100),
+    new THREE.Vector2(0.001,  0.100)
+  ];
+  const abutMesh = new THREE.Mesh(new THREE.LatheGeometry(abutPts, 48), goldTiMat);
+  abutMesh.castShadow = true;
+  registerXray(abutMesh, 'gold');
+  abutGroup.add(abutMesh);
+
+  // Subtle horizontal retention micro-grooves on coronal cone
+  for (const gy of [0.16, 0.20]) {
+    const gr = new THREE.Mesh(new THREE.TorusGeometry(0.122 - (gy - 0.14) * 0.22, 0.0035, 8, 40), fluteMat);
+    gr.rotation.set(Math.PI / 2, 0, 0);
+    gr.position.set(0, gy, 0);
+    abutGroup.add(gr);
+  }
+
+  root.add(abutGroup);
+  registerExplode(abutGroup, 0, 0.16, 0);
+
+  // 4. Coaxial Blue-Anodized Internal Titanium Retention Micro-Screw
+  const screwGroup = new THREE.Group();
+  screwGroup.position.set(0, 0.14, 0);
+
+  const sShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.024, 0.15, 20), blueScrewMat);
+  sShaft.position.set(0, -0.03, 0);
+  registerXray(sShaft, 'screw');
+  const sThreads = new THREE.Mesh(
+    buildHelicalThreadGeo(-0.02, -0.10, 0.025, 0.023, 5.5, 0.008, 90),
+    blueScrewMat
+  );
+  registerXray(sThreads, 'screw');
+  const sHead = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.052, 24), blueScrewMat);
+  sHead.position.set(0, 0.068, 0);
+  registerXray(sHead, 'screw');
+  const sSocket = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.015, 6), pedDarkMat);
+  sSocket.position.set(0, 0.090, 0);
+  screwGroup.add(sShaft, sThreads, sHead, sSocket);
+
+  root.add(screwGroup);
+  registerExplode(screwGroup, 0, 0.36, 0);
+
+  // 5. Monolithic Sculpted Zirconia Ceramic Crown
+  const crownGroup = new THREE.Group();
+  crownGroup.position.set(0, 0.295, 0);
+
+  const crownMesh = new THREE.Mesh(
+    buildFullMolarGeo(0.245, 0.215, 0.88, 0.92, 0.054, 34, 52),
+    zirconiaMat
+  );
+  crownMesh.castShadow = true;
+  registerXray(crownMesh, 'enamel');
+  crownGroup.add(crownMesh);
+
+  // Delicate champagne titanium base interface collar underneath crown
+  const tiBase = new THREE.Mesh(new THREE.CylinderGeometry(0.154, 0.148, 0.024, 40), goldTiMat);
+  tiBase.position.set(0, -0.098, 0);
+  registerXray(tiBase, 'gold');
+  crownGroup.add(tiBase);
+
+  root.add(crownGroup);
+  registerExplode(crownGroup, 0, 0.50, 0);
+
+  // Exploded precision coaxial centerline & alignment tolerance rings
+  createGuideLine(root, [0, -0.68, 0], [0, 0.96, 0], '#0ea5be', 0.62);
+  for (const ry of [-0.28, 0.06, 0.34, 0.58]) {
+    const tRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.175, 0.183, 48),
+      new THREE.MeshBasicMaterial({ color: '#14c8e0', transparent: true, opacity: 0, side: THREE.DoubleSide })
+    );
+    tRing.rotation.set(-Math.PI / 2, 0, 0);
+    tRing.position.set(0, ry, 0);
+    root.add(tRing);
+    registerExplodeGuide(tRing, 0.48);
+  }
+
+  // AI-Overlay: FEA crestal micro-strain rings + occlusal downward load vectors + insertion axis
+  const feaColors = ['#22d3ee', '#34d399', '#fbbf24', '#f97316'];
+  feaColors.forEach((col, i) => {
+    const r = 0.155 + i * 0.042;
+    const fRing = new THREE.Mesh(
+      new THREE.RingGeometry(r, r + 0.026, 48),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, side: THREE.DoubleSide })
+    );
+    fRing.rotation.set(-Math.PI / 2, 0, 0);
+    fRing.position.set(0, -0.09 + i * 0.002, 0);
+    root.add(fRing);
+    registerAI(fRing, 0.68 - i * 0.10);
+  });
+
+  // Safety margin clearance cylinder wrapping fixture inside bone
+  const safeCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.165, 0.125, 0.44, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: '#34d399', wireframe: true, transparent: true, opacity: 0, depthWrite: false })
+  );
+  safeCyl.position.set(0, -0.26, 0);
+  root.add(safeCyl);
+  registerAI(safeCyl, 0.35);
+
+  // Occlusal bite force vectors pointing downward onto cusps
+  const loadCoords = [[-0.09, 0.05], [0.09, 0.05], [0, -0.07]];
+  for (const [lx, lz] of loadCoords) {
+    const lMat = new THREE.MeshBasicMaterial({ color: '#38e8ff', transparent: true, opacity: 0 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.12, 8), lMat);
+    shaft.position.set(lx, 0.65, lz);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.036, 10), lMat);
+    tip.rotation.set(Math.PI, 0, 0);
+    tip.position.set(lx, 0.575, lz);
+    root.add(shaft, tip);
+    registerAI(shaft, 0.9);
+    registerAI(tip, 0.9);
+  }
+
+  // Coaxial surgical axis readout badge
+  const axisTag = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: createTagTexture('Δ 0.4°', 'IAN +2.45 mm', '#34d399'), transparent: true, opacity: 0, depthWrite: false })
+  );
+  axisTag.scale.set(0.32, 0.096, 1);
+  axisTag.position.set(0.34, -0.44, 0.12);
+  root.add(axisTag);
+  registerAI(axisTag, 0.92);
+
+  const discMat = createScanDiscMaterial();
+  discMat.uniforms.uColor.value.set('#34d399');
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), discMat);
+  disc.rotation.set(-Math.PI / 2, 0, 0);
+  root.add(disc);
+  scanDiscs.push({ mesh: disc, mat: discMat, yMin: -0.52, yMax: 0.46, speed: 0.80, phase: 3.9 });
+}
+
+// Assemble the entire gallery room & 4 exhibits in a graceful architectural arc
+buildGalleryRoom();
+
+const layout = [
+  { x: -4.45, z:  0.42, rotY:  0.24, build: buildExhibit01 },
+  { x: -1.50, z: -0.52, rotY:  0.08, build: buildExhibit02 },
+  { x:  1.50, z: -0.52, rotY: -0.08, build: buildExhibit03 },
+  { x:  4.45, z:  0.42, rotY: -0.24, build: buildExhibit04 }
+];
+
+layout.forEach((item, idx) => {
+  const spinGroup = buildPedestal(idx, item.x, item.z, item.rotY, EXHIBIT_DATA[idx]);
+  item.build(spinGroup);
+});
+
+/* ============================================================================
+ * 11. CAMERA FLY-TO TRANSITIONS & INTERACTION
+ * ==========================================================================*/
+const OVERVIEW_CAM = new THREE.Vector3(0.0, 2.75, 7.65);
+const OVERVIEW_TGT = new THREE.Vector3(0.0, 1.38, -0.25);
+
+const camAnim = {
+  active: false,
+  elapsed: 0,
+  duration: 0.92,
+  fromPos: new THREE.Vector3(),
+  toPos: new THREE.Vector3(),
+  fromTgt: new THREE.Vector3(),
+  toTgt: new THREE.Vector3()
+};
+
+function startCameraTransition(toPos, toTgt, duration = 0.92) {
+  camAnim.active = true;
+  camAnim.elapsed = 0;
+  camAnim.duration = duration;
+  camAnim.fromPos.copy(camera.position);
+  camAnim.toPos.copy(toPos);
+  camAnim.fromTgt.copy(controls.target);
+  camAnim.toTgt.copy(toTgt);
+}
+
+// Cancel programmatic flight cleanly whenever user manually orbits/zooms
+controls.addEventListener('start', () => {
+  camAnim.active = false;
+});
+
+function getExhibitInspectPose(index) {
+  const m = exhibitMetaTransforms[index];
+  const fwd = new THREE.Vector3(Math.sin(m.rotY), 0, Math.cos(m.rotY)).normalize();
+  const right = new THREE.Vector3(fwd.z, 0, -fwd.x).normalize();
+
+  const dist = index === 1 ? 2.38 : 2.28;
+  const isWide = window.innerWidth > 820;
+  // Offset target slightly right so the exhibit frames harmoniously beside the right telemetry card
+  const sideShift = isWide ? 0.30 : 0.0;
+
+  const tgt = new THREE.Vector3(m.x, m.y + 0.02, m.z).addScaledVector(right, sideShift);
+  const pos = new THREE.Vector3(m.x, m.y + 0.34, m.z)
+    .addScaledVector(fwd, dist)
+    .addScaledVector(right, sideShift * 0.85);
+  return { pos, tgt };
+}
+
+/* ============================================================================
+ * 12. CLINICAL AI TELEMETRY SIDE CARD & UI BINDINGS
+ * ==========================================================================*/
+const elCard = document.getElementById('telemetryCard');
+const elBadge = document.getElementById('cardBadge');
+const elStatus = document.getElementById('cardStatus');
+const elTitle = document.getElementById('cardTitle');
+const elModality = document.getElementById('cardModality');
+const elDesc = document.getElementById('cardDesc');
+const elConfLabel = document.getElementById('cardConfLabel');
+const elConfVal = document.getElementById('cardConfVal');
+const elConfFill = document.getElementById('cardConfFill');
+const elMetrics = document.getElementById('cardMetrics');
+const elLayers = document.getElementById('cardLayers');
+const elFinding = document.getElementById('cardFinding');
+const elHint = document.getElementById('hintBar');
+const elTooltip = document.getElementById('tooltip');
+const elTipIdx = document.getElementById('tipIdx');
+const elTipTitle = document.getElementById('tipTitle');
+const btnExploded = document.getElementById('toggleExploded');
+const btnXray = document.getElementById('toggleXray');
+const btnAI = document.getElementById('toggleAI');
+const btnTurntable = document.getElementById('btnTurntable');
+const btnOverview = document.getElementById('btnOverview');
+const dockSelectBtns = Array.from(document.querySelectorAll('[data-select]'));
+
+function populateTelemetryCard(index) {
+  const d = EXHIBIT_DATA[index];
+  elBadge.textContent = `EXHIBIT ${d.id} / 04`;
+  elStatus.textContent = d.status;
+  elStatus.style.color = d.findingType === 'warn' ? 'var(--warn)' : 'var(--ok)';
+  elTitle.textContent = d.title;
+  elModality.textContent = d.modality;
+  elDesc.textContent = d.desc;
+  elConfLabel.textContent = d.confLabel;
+  elConfVal.textContent = `${d.confidence.toFixed(1)}%`;
+
+  elConfFill.style.width = '0%';
+  requestAnimationFrame(() => {
+    elConfFill.style.width = `${d.confidence}%`;
+  });
+
+  elMetrics.innerHTML = d.metrics
+    .map((m) => `<div class="metric-box"><div class="metric-k">${m.k}</div><div class="metric-v">${m.v}<span class="metric-u">${m.u}</span></div></div>`)
+    .join('');
+
+  elLayers.innerHTML = d.layers
+    .map((l) => `<div class="layer-item"><span class="layer-swatch" style="background:${l.color}"></span><span>${l.name}</span><span class="layer-score">${l.score}</span></div>`)
+    .join('');
+
+  elFinding.className = `finding-box${d.findingType === 'warn' ? ' warn' : ''}`;
+  elFinding.innerHTML = `<strong>${d.findingTitle}</strong>${d.findingText}`;
+}
+
+function selectExhibit(index) {
+  state.selected = index;
+  dockSelectBtns.forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.select) === index);
+  });
+
+  if (index >= 0 && index < EXHIBIT_DATA.length) {
+    populateTelemetryCard(index);
+    elCard.classList.add('open');
+    elHint.classList.add('hidden');
+    btnOverview.classList.add('active');
+    const { pos, tgt } = getExhibitInspectPose(index);
+    startCameraTransition(pos, tgt, 0.90);
+  } else {
+    elCard.classList.remove('open');
+    btnOverview.classList.remove('active');
+    startCameraTransition(OVERVIEW_CAM, OVERVIEW_TGT, 0.95);
+  }
+}
+
+function setExploded(val) {
+  state.exploded = val;
+  btnExploded.classList.toggle('active', val);
+}
+
+function setXray(val) {
+  state.xray = val;
+  btnXray.classList.toggle('active', val);
+  document.body.classList.toggle('mode-xray', val);
+  // Swap registered exhibit meshes to custom radiographic Fresnel shaders immediately for crisp responsiveness
+  if (state.xrayActiveSwapped !== val) {
+    state.xrayActiveSwapped = val;
+    for (let i = 0; i < xrayEntries.length; i++) {
+      const e = xrayEntries[i];
+      e.mesh.material = val ? e.xrayMat : e.origMat;
+    }
+  }
+}
+
+function setAIOverlay(val) {
+  state.aiOverlay = val;
+  btnAI.classList.toggle('active', val);
+}
+
+function setTurntable(val) {
+  state.turntable = val;
+  btnTurntable.classList.toggle('active', val);
+}
+
+// Button listeners
+dockSelectBtns.forEach((btn) => {
+  btn.addEventListener('click', () => selectExhibit(Number(btn.dataset.select)));
+});
+btnExploded.addEventListener('click', () => setExploded(!state.exploded));
+btnXray.addEventListener('click', () => setXray(!state.xray));
+btnAI.addEventListener('click', () => setAIOverlay(!state.aiOverlay));
+btnTurntable.addEventListener('click', () => setTurntable(!state.turntable));
+btnOverview.addEventListener('click', () => selectExhibit(-1));
+document.getElementById('brandHome').addEventListener('click', () => selectExhibit(-1));
+document.getElementById('btnCloseCard').addEventListener('click', () => selectExhibit(-1));
+document.getElementById('btnPrev').addEventListener('click', () => {
+  const next = state.selected <= 0 ? EXHIBIT_DATA.length - 1 : state.selected - 1;
+  selectExhibit(next);
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  const next = (state.selected + 1) % EXHIBIT_DATA.length;
+  selectExhibit(next);
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'escape' || k === '0') selectExhibit(-1);
+  else if (k === '1') selectExhibit(0);
+  else if (k === '2') selectExhibit(1);
+  else if (k === '3') selectExhibit(2);
+  else if (k === '4') selectExhibit(3);
+  else if (k === 'e') setExploded(!state.exploded);
+  else if (k === 'x') setXray(!state.xray);
+  else if (k === 'a') setAIOverlay(!state.aiOverlay);
+  else if (k === 't') setTurntable(!state.turntable);
+  else if (k === 'arrowright' && state.selected >= 0) selectExhibit((state.selected + 1) % 4);
+  else if (k === 'arrowleft' && state.selected >= 0) selectExhibit((state.selected + 3) % 4);
+});
+
+// Pointer raycasting (hover tooltip + click-to-inspect distinguishing click from drag)
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let downX = 0;
+let downY = 0;
+let pointerIsDown = false;
+
+function raycastExhibits(clientX, clientY) {
+  pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(hitTargets, false);
+  return hits.length > 0 ? hits[0].object.userData.exhibitIndex : -1;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointerIsDown = true;
+  downX = e.clientX;
+  downY = e.clientY;
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (pointerIsDown) {
+    elTooltip.classList.remove('visible');
+    return;
+  }
+  const idx = raycastExhibits(e.clientX, e.clientY);
+  state.hovered = idx;
+  if (idx >= 0 && idx !== state.selected) {
+    renderer.domElement.style.cursor = 'pointer';
+    elTipIdx.textContent = EXHIBIT_DATA[idx].id;
+    elTipTitle.textContent = EXHIBIT_DATA[idx].short;
+    elTooltip.style.left = `${e.clientX}px`;
+    elTooltip.style.top = `${e.clientY}px`;
+    elTooltip.classList.add('visible');
+  } else {
+    renderer.domElement.style.cursor = 'grab';
+    elTooltip.classList.remove('visible');
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave', () => {
+  state.hovered = -1;
+  elTooltip.classList.remove('visible');
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!pointerIsDown) return;
+  pointerIsDown = false;
+  const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+  if (moved < 6) {
+    const idx = raycastExhibits(e.clientX, e.clientY);
+    if (idx >= 0) {
+      elTooltip.classList.remove('visible');
+      selectExhibit(idx);
+    }
+  }
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+/* ============================================================================
+ * 13. MAIN RENDER & ANIMATION LOOP
+ * ==========================================================================*/
+const DAY_HEMI_SKY = new THREE.Color('#fffdf8');
+const DAY_HEMI_GND = new THREE.Color('#d4c6b2');
+const XR_HEMI_SKY = new THREE.Color('#1a3954');
+const XR_HEMI_GND = new THREE.Color('#07101a');
+const DAY_SUN = new THREE.Color('#fff6e4');
+const XR_SUN = new THREE.Color('#4ca4d8');
+const DAY_SKYLIGHT = new THREE.Color('#fffcf5');
+const XR_SKYLIGHT = new THREE.Color('#13283d');
+const DAY_BEAM = new THREE.Color('#fff9ec');
+const XR_BEAM = new THREE.Color('#1f6e99');
+const DAY_DECK = new THREE.Color('#e6f7fd');
+const XR_DECK = new THREE.Color('#164b66');
+const DAY_RING = new THREE.Color('#0b8ea4');
+const XR_RING = new THREE.Color('#38e8ff');
+const DAY_PLIGHT = new THREE.Color('#d2f4ff');
+const XR_PLIGHT = new THREE.Color('#38e0ff');
+const tmpColor = new THREE.Color();
+
+const clock = new THREE.Clock();
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+  const smooth = 1.0 - Math.exp(-dt * 6.2);
+
+  // Smoothly interpolate global view-mode weights
+  state.explodeMix += ((state.exploded ? 1 : 0) - state.explodeMix) * smooth;
+  state.xrayMix += ((state.xray ? 1 : 0) - state.xrayMix) * (1.0 - Math.exp(-dt * 4.8));
+  state.aiMix += ((state.aiOverlay ? 1 : 0) - state.aiMix) * smooth;
+
+  const em = state.explodeMix;
+  const xm = state.xrayMix;
+  const am = state.aiMix;
+
+  // Update all shader uniforms strictly via .value / .value.copy
+  for (let i = 0; i < animatedShaders.length; i++) {
+    const u = animatedShaders[i].uniforms;
+    if (u.uTime) u.uTime.value = elapsed;
+    if (u.uAiMix) u.uAiMix.value = am;
+  }
+
+  // Smoothly lerp gallery ambiance between Sunlit Daylight & Clinical X-Ray Twilight
+  tmpColor.copy(DAY_BG).lerp(XRAY_BG, xm);
+  scene.background.copy(tmpColor);
+  scene.fog.color.copy(tmpColor);
+
+  hemiLight.color.copy(DAY_HEMI_SKY).lerp(XR_HEMI_SKY, xm);
+  hemiLight.groundColor.copy(DAY_HEMI_GND).lerp(XR_HEMI_GND, xm);
+  hemiLight.intensity = 1.25 + (0.20 - 1.25) * xm;
+
+  sunLight.color.copy(DAY_SUN).lerp(XR_SUN, xm);
+  sunLight.intensity = 2.35 + (0.18 - 2.35) * xm;
+  fillLight.intensity = 0.72 + (0.12 - 0.72) * xm;
+  frontBounce.intensity = 0.42 + (0.06 - 0.42) * xm;
+  renderer.toneMappingExposure = 1.06 + (1.16 - 1.06) * xm;
+
+  tmpColor.copy(DAY_SKYLIGHT).lerp(XR_SKYLIGHT, xm);
+  for (let i = 0; i < skylightMats.length; i++) {
+    skylightMats[i].color.copy(tmpColor);
+  }
+  for (let i = 0; i < sunbeamMats.length; i++) {
+    const bm = sunbeamMats[i];
+    if (bm.uniforms) {
+      bm.uniforms.uColor.value.copy(DAY_BEAM).lerp(XR_BEAM, xm);
+      bm.uniforms.uOpacity.value = 0.072 + (0.025 - 0.072) * xm;
+    } else {
+      bm.opacity = 0.46 * (1.0 - xm);
+    }
+  }
+
+  // Apply Exploded translations & rotations
+  for (let i = 0; i < explodeEntries.length; i++) {
+    const e = explodeEntries[i];
+    e.obj.position.set(e.bx + e.dx * em, e.by + e.dy * em, e.bz + e.dz * em);
+    if (e.rx !== 0 || e.ry !== 0 || e.rz !== 0) {
+      e.obj.rotation.set(e.brx + e.rx * em, e.bry + e.ry * em, e.brz + e.rz * em);
+    }
+  }
+  for (let i = 0; i < explodeGuideMats.length; i++) {
+    const g = explodeGuideMats[i];
+    g.mesh.visible = em > 0.015;
+    g.mat.opacity = em * g.maxOp;
+  }
+
+  // Apply AI-Overlay visibility & billboard ring orientation
+  for (let i = 0; i < aiOverlayItems.length; i++) {
+    const it = aiOverlayItems[i];
+    it.obj.visible = am > 0.015;
+    if (it.obj.material && 'opacity' in it.obj.material) {
+      it.obj.material.opacity = am * it.maxOp;
+    }
+  }
+
+  // Animate sweeping AI scanning planes
+  for (let i = 0; i < scanDiscs.length; i++) {
+    const sd = scanDiscs[i];
+    sd.mesh.visible = am > 0.02;
+    sd.mat.uniforms.uOpacity.value = am * 0.72;
+    const wave = 0.5 + 0.5 * Math.sin(elapsed * sd.speed + sd.phase);
+    const val = sd.yMin + (sd.yMax - sd.yMin) * wave;
+    if (sd.axis === 'z') {
+      sd.mesh.position.set(0, 0.08, val);
+    } else {
+      sd.mesh.position.set(0, val, 0);
+    }
+  }
+
+  // Exhibit gentle floating levitation, turntable spin & pedestal highlight response
+  for (let i = 0; i < exhibitSpinGroups.length; i++) {
+    const sg = exhibitSpinGroups[i];
+    const isSel = state.selected === i;
+    const isHov = state.hovered === i;
+    const bob = Math.sin(elapsed * 1.25 + i * 1.45) * 0.024;
+    sg.position.set(0, 1.66 + bob + (isSel ? 0.03 : 0), 0);
+
+    if (state.turntable) {
+      // Gentle showroom rotation (slower while actively inspected for detail readability)
+      const rate = isSel ? 0.14 : 0.28;
+      sg.rotation.y += dt * rate;
+    }
+
+    // Backlit pedestal deck, calibration ring & point light pulse
+    const targetBoost = isSel ? 1.0 : (isHov ? 0.68 : 0.25);
+    const rMat = pedestalRingMats[i];
+    rMat.uniforms.uBoost.value += (targetBoost + am * 0.35 - rMat.uniforms.uBoost.value) * smooth;
+    rMat.uniforms.uColor.value.copy(DAY_RING).lerp(XR_RING, xm);
+
+    pedestalDeckMats[i].color.copy(DAY_DECK).lerp(XR_DECK, xm);
+    pedestalLights[i].color.copy(DAY_PLIGHT).lerp(XR_PLIGHT, xm);
+    const pInt = (1.45 + targetBoost * 0.7) * (1.0 - xm) + (2.6 + targetBoost * 1.2) * xm;
+    pedestalLights[i].intensity = pInt;
+
+    const targetRingOp = isSel ? 0.78 : (isHov ? 0.42 : 0.0);
+    floorRings[i].opacity += (targetRingOp - floorRings[i].opacity) * smooth;
+    floorRings[i].color.copy(DAY_RING).lerp(XR_RING, xm);
+  }
+
+  // Smooth camera transition interpolation
+  if (camAnim.active) {
+    camAnim.elapsed += dt;
+    const raw = Math.min(1.0, camAnim.elapsed / camAnim.duration);
+    const e = easeInOutCubic(raw);
+    camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
+    controls.target.lerpVectors(camAnim.fromTgt, camAnim.toTgt, e);
+    if (raw >= 1.0) camAnim.active = false;
+  }
+
+  // Keep orbit target comfortably inside gallery bounds
+  controls.target.x = Math.max(-7.5, Math.min(7.5, controls.target.x));
+  controls.target.y = Math.max(0.45, Math.min(3.8, controls.target.y));
+  controls.target.z = Math.max(-4.5, Math.min(7.0, controls.target.z));
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// Dissolve minimalist reveal curtain after first rendered frame
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    const curtain = document.getElementById('curtain');
+    if (curtain) curtain.classList.add('hidden');
+  });
+});
+
+// Gently auto-fade helper hint once visitor settles in
+setTimeout(() => {
+  if (state.selected === -1) elHint.classList.add('hidden');
+}, 11000);
+</script>
+</body>
+</html>

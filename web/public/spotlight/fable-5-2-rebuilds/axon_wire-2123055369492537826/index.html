@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MONOLITH 75 — 3D Mechanical Keyboard Configurator</title>
+<style>
+  :root {
+    --bg: #e7e0d4;
+    --bg-edge: #d8cfc0;
+    --card: rgba(248, 244, 237, 0.84);
+    --card-solid: #f6f1e9;
+    --line: rgba(38, 33, 27, 0.11);
+    --line-strong: rgba(38, 33, 27, 0.22);
+    --ink: #221e19;
+    --muted: #6c6459;
+    --pill-bg: rgba(34, 30, 25, 0.06);
+    --shadow: 0 12px 34px rgba(54, 44, 32, 0.10), 0 2px 6px rgba(54, 44, 32, 0.05);
+    --radius: 16px;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(ellipse 90% 80% at 48% 45%, #eee8de 0%, var(--bg) 52%, var(--bg-edge) 100%);
+    color: var(--ink); font-family: var(--sans); user-select: none;
+  }
+  #gl {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    cursor: grab; touch-action: none;
+  }
+  #gl.dragging { cursor: grabbing; }
+  #gl.hover-key { cursor: pointer; }
+
+  #leaderSvg, #labelsLayer {
+    position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;
+  }
+  .exp-label {
+    position: absolute; display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(250, 246, 240, 0.90);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(34, 30, 25, 0.14);
+    box-shadow: 0 4px 14px rgba(50, 40, 28, 0.09);
+    font-size: 11px; line-height: 1.2; white-space: nowrap;
+    transform: translate3d(0, -50%, 0); opacity: 0;
+    transition: opacity 0.12s linear;
+  }
+  .exp-label .el-idx {
+    font-family: var(--mono); font-size: 9px; font-weight: 700;
+    color: var(--muted); opacity: 0.8;
+  }
+  .exp-label .el-name { font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .exp-label .el-sub { font-size: 10px; color: var(--muted); }
+  .exp-label.align-right { transform: translate3d(-100%, -50%, 0); }
+
+  .hud-header {
+    position: fixed; top: 20px; left: 22px; z-index: 10;
+    display: flex; flex-direction: column; gap: 9px; pointer-events: none;
+  }
+  .brand-row { display: flex; align-items: baseline; gap: 10px; }
+  .brand-title {
+    font-size: 19px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink);
+  }
+  .brand-tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 6px;
+    background: rgba(34, 30, 25, 0.08); color: var(--muted);
+  }
+  .spec-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 440px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-family: var(--mono); font-size: 10px; font-weight: 500; color: #433d35;
+    box-shadow: 0 2px 8px rgba(54, 44, 32, 0.05);
+  }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .toolbar {
+    position: fixed; top: 20px; right: 22px; z-index: 12;
+    display: flex; align-items: center; gap: 6px; padding: 5px;
+    border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+  }
+  .tb-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 11px; border: none; border-radius: 9px;
+    background: transparent; color: var(--ink); cursor: pointer;
+    font-family: var(--sans); font-size: 12px; font-weight: 550;
+    transition: background 0.16s, color 0.16s, transform 0.1s;
+  }
+  .tb-btn:hover { background: var(--pill-bg); }
+  .tb-btn:active { transform: scale(0.96); }
+  .tb-btn.active { background: var(--ink); color: #f7f3ec; }
+  .tb-btn.icon-only { padding: 0; width: 32px; justify-content: center; }
+  .tb-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tb-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+  .cam-seg {
+    display: flex; align-items: center; gap: 1px; padding: 2px;
+    border-radius: 9px; background: var(--pill-bg);
+  }
+  .cam-seg button {
+    height: 28px; padding: 0 9px; border: none; border-radius: 7px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    transition: background 0.16s, color 0.16s;
+  }
+  .cam-seg button:hover { color: var(--ink); }
+  .cam-seg button.active {
+    background: var(--card-solid); color: var(--ink);
+    box-shadow: 0 1px 3px rgba(34, 30, 25, 0.12);
+  }
+
+  .panel {
+    position: fixed; top: 76px; right: 22px; width: 266px; z-index: 11;
+    display: flex; flex-direction: column; gap: 15px; padding: 16px;
+    border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+    max-height: calc(100vh - 172px); overflow-y: auto;
+    transition: transform 0.25s cubic-bezier(.22,1,.36,1), opacity 0.22s;
+  }
+  .panel.collapsed { transform: translateX(calc(100% + 28px)); opacity: 0; pointer-events: none; }
+  .sec { display: flex; flex-direction: column; gap: 8px; }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .sec-val {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    text-transform: none; letter-spacing: 0; color: var(--ink);
+  }
+  .divider { height: 1px; background: var(--line); margin: -3px 0; }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .swatch {
+    position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid rgba(34, 30, 25, 0.16);
+    cursor: pointer; overflow: hidden; padding: 0; background: none;
+    transition: transform 0.16s cubic-bezier(.22,1,.36,1), box-shadow 0.16s;
+  }
+  .swatch:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(34, 30, 25, 0.14); }
+  .swatch.active {
+    box-shadow: 0 0 0 2px var(--card-solid), 0 0 0 3.7px var(--ink);
+    transform: scale(1.03);
+  }
+  .swatch .sw-tri { width: 100%; height: 100%; display: block; }
+
+  .seg {
+    display: grid; gap: 2px; padding: 3px; border-radius: 10px;
+    background: var(--pill-bg); border: 1px solid rgba(34, 30, 25, 0.05);
+  }
+  .seg-4 { grid-template-columns: repeat(4, 1fr); }
+  .seg-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 2px; border: none; border-radius: 7px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-family: var(--sans); font-size: 10.5px; font-weight: 600;
+    transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+  }
+  .seg.seg-3 button { flex-direction: row; padding: 6px 4px; font-size: 11px; }
+  .seg button:hover { color: var(--ink); }
+  .seg button.active {
+    background: var(--card-solid); color: var(--ink);
+    box-shadow: 0 1px 4px rgba(34, 30, 25, 0.12);
+  }
+  .sw-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.12); }
+  .sw-meta {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 9.5px; color: var(--muted);
+    padding: 0 2px;
+  }
+
+  .toggle {
+    position: relative; width: 34px; height: 19px; border-radius: 999px;
+    border: none; cursor: pointer; background: rgba(34, 30, 25, 0.18);
+    transition: background 0.2s; padding: 0;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    transition: transform 0.2s cubic-bezier(.22,1,.36,1);
+  }
+  .toggle.on { background: var(--ink); }
+  .toggle.on::after { transform: translateX(15px); }
+  .seg.disabled { opacity: 0.42; pointer-events: none; }
+
+  .typing-dock {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 11; width: min(650px, calc(100vw - 36px));
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .typing-box {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px 8px 14px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  .typing-box:focus-within {
+    border-color: rgba(34, 30, 25, 0.34);
+    box-shadow: 0 14px 36px rgba(54, 44, 32, 0.14), 0 0 0 3px rgba(34, 30, 25, 0.06);
+  }
+  .type-stage {
+    position: relative; flex: 1; height: 26px; overflow: hidden;
+    display: flex; align-items: center; cursor: text;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em;
+  }
+  .type-ghost {
+    white-space: pre; pointer-events: none; transition: transform 0.1s ease-out;
+  }
+  .type-ghost .ok { color: var(--ink); font-weight: 500; }
+  .type-ghost .bad { color: #c4473a; background: rgba(196, 71, 58, 0.13); border-radius: 2px; }
+  .type-ghost .cur {
+    color: #8c8274; position: relative;
+  }
+  .type-ghost .cur::before {
+    content: ""; position: absolute; left: -1px; top: 1px; bottom: 1px; width: 1.8px;
+    background: var(--ink); border-radius: 1px; opacity: 0.85;
+    animation: caret 1s steps(1) infinite;
+  }
+  .typing-box:not(:focus-within) .type-ghost .cur::before { opacity: 0.28; animation: none; }
+  .type-ghost .rem { color: #9a9082; }
+  @keyframes caret { 0%, 55% { opacity: 0.9; } 56%, 100% { opacity: 0; } }
+  #typeInput {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; border: none; outline: none; background: transparent;
+    font-family: var(--mono); font-size: 13px; cursor: text;
+  }
+  .type-metrics { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .stat-pill {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    padding: 3px 7px; border-radius: 7px;
+    background: var(--pill-bg); color: var(--muted); white-space: nowrap;
+  }
+  .stat-pill strong { color: var(--ink); }
+  .key-pill {
+    min-width: 44px; text-align: center;
+    background: rgba(34, 30, 25, 0.1); color: var(--ink);
+  }
+  .hint {
+    font-size: 10.5px; color: rgba(65, 57, 47, 0.62); letter-spacing: 0.01em;
+    pointer-events: none; text-align: center;
+  }
+
+  .toast {
+    position: fixed; top: 22px; left: 50%; z-index: 30;
+    transform: translate3d(-50%, -18px, 0); opacity: 0; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 15px; border-radius: 999px;
+    background: #221e19; color: #f6f1e9;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.005em;
+    box-shadow: 0 12px 28px rgba(34, 30, 25, 0.25);
+    transition: transform 0.26s cubic-bezier(.22,1,.36,1), opacity 0.22s;
+  }
+  .toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; }
+  .toast svg { width: 14px; height: 14px; stroke: #8fd19e; fill: none; stroke-width: 2.2; }
+
+  .fallback {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; background: var(--bg); color: var(--ink); z-index: 50;
+  }
+
+  #panelToggle { display: none; }
+  @media (max-width: 900px) {
+    .hud-header { top: 14px; left: 14px; }
+    .spec-chips { display: none; }
+    .toolbar { top: 14px; right: 14px; }
+    .cam-seg { display: none; }
+    #panelToggle { display: inline-flex; }
+    .panel { top: 64px; right: 14px; width: 252px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="leaderSvg"></svg>
+<div id="labelsLayer"></div>
+
+<header class="hud-header">
+  <div class="brand-row">
+    <span class="brand-title">MONOLITH 75</span>
+    <span class="brand-tag">REV 2.4</span>
+  </div>
+  <div class="spec-chips">
+    <span class="chip">75% · 82 Keys + Knob</span>
+    <span class="chip">Gasket Mount · 6°</span>
+    <span class="chip">Brass Plate</span>
+    <span class="chip" id="chipSwitch"><span class="dot" id="chipSwDot"></span><span id="chipSwTxt">Linear · 45g</span></span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="tb-btn" id="btnExplode" title="Toggle Exploded View">
+    <svg viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+    <span>Explode</span>
+  </button>
+  <div class="tb-sep"></div>
+  <div class="cam-seg" id="camSeg">
+    <button data-cam="hero" class="active">3/4</button>
+    <button data-cam="top">Top</button>
+    <button data-cam="back">Cable</button>
+    <button data-cam="under">Weight</button>
+  </div>
+  <div class="tb-sep"></div>
+  <button class="tb-btn icon-only active" id="btnSound" title="Toggle Key Sound">
+    <svg viewBox="0 0 24 24" id="icoSound"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+  </button>
+  <button class="tb-btn icon-only" id="btnReset" title="Reset Camera">
+    <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+  </button>
+  <button class="tb-btn" id="btnShare" title="Copy Build Link">
+    <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+    <span>Share</span>
+  </button>
+  <button class="tb-btn icon-only" id="panelToggle" title="Toggle Controls">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+</div>
+
+<aside class="panel" id="panel">
+  <div class="sec">
+    <div class="sec-head"><span>Colorway</span><span class="sec-val" id="valColorway">Botanical</span></div>
+    <div class="swatches" id="keySwatches"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="sec">
+    <div class="sec-head"><span>Two-Tone Case</span><span class="sec-val" id="valCase">E-Beige / Espresso</span></div>
+    <div class="swatches" id="caseSwatches"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="sec">
+    <div class="sec-head"><span>MX Switch</span><span class="sec-val" id="valSwitch">Coral Linear</span></div>
+    <div class="seg seg-4" id="switchSeg"></div>
+    <div class="sw-meta"><span id="swForce">45g act · 4.0mm</span><span id="swSound">Deep Thock</span></div>
+  </div>
+  <div class="divider"></div>
+  <div class="sec">
+    <div class="sec-head">
+      <span>RGB &amp; Underglow</span>
+      <button class="toggle" id="rgbToggle" aria-label="Toggle RGB"></button>
+    </div>
+    <div class="seg seg-3 disabled" id="rgbSeg">
+      <button data-mode="0" class="active">Wave</button>
+      <button data-mode="1">Breathe</button>
+      <button data-mode="2">Ripple</button>
+    </div>
+  </div>
+</aside>
+
+<div class="typing-dock">
+  <div class="typing-box" id="typingBox">
+    <div class="type-stage" id="typeStage">
+      <div class="type-ghost" id="typeGhost"></div>
+      <input id="typeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing test field">
+    </div>
+    <div class="type-metrics">
+      <span class="stat-pill"><strong id="statWpm">0</strong> WPM</span>
+      <span class="stat-pill"><strong id="statAcc">100</strong>%</span>
+      <span class="stat-pill key-pill" id="statKey">READY</span>
+      <button class="tb-btn icon-only" id="btnNewPrompt" title="Next phrase" style="height:26px;width:26px;">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="hint">Click above or type anywhere · Drag to orbit · Scroll to zoom · Click any key or knob</div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Build link copied</span>
+</div>
+
+<div class="fallback" id="fallback">
+  <div>
+    <h2 style="margin-bottom:8px;">WebGL2 Required</h2>
+    <p style="color:#6c6459;font-size:14px;">Please open this page in a modern browser with WebGL2 enabled.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TILT = 6.0 * Math.PI / 180;
+  const CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const STACK_Y = 0.96;
+  const BX = -8.125, BZ = -3.13;
+  const KNOB_X = BX + 15.75, KNOB_Z = BZ + 0.5;
+  const PORT_X = -5.55;
+
+  const hex = s => {
+    const n = parseInt(s.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  };
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const easeOutBack = t => { const c = 1.35, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+  const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const COLORWAYS = [
+    { id: 'botanical', name: 'Botanical', a: '#ebe5d8', al: '#35483c', m: '#6e8676', ml: '#edf0ea', ac: '#385143', acl: '#ede9df', c1: '#6a8272', c2: '#e2dcd0' },
+    { id: '9009', name: 'Retro 9009', a: '#e6dfd1', al: '#2f2d2a', m: '#bfb8aa', ml: '#2f2d2a', ac: '#c96c5d', acl: '#f5efe6', c1: '#bfb8aa', c2: '#c96c5d' },
+    { id: 'carbon', name: 'Carbon', a: '#ede8dc', al: '#3b3e42', m: '#464a4f', ml: '#e27438', ac: '#e06b2d', acl: '#f8f4ec', c1: '#44484d', c2: '#e06b2d' },
+    { id: 'wob', name: 'Noir Brass', a: '#292c31', al: '#e8e4da', m: '#1f2227', ml: '#d4b26a', ac: '#b99248', acl: '#1d1c19', c1: '#282b30', c2: '#c9a356' },
+    { id: 'bento', name: 'Bento', a: '#eceae4', al: '#35495e', m: '#3c5268', ml: '#e8766a', ac: '#e0685d', acl: '#f7f4ee', c1: '#3c5268', c2: '#e0685d' },
+    { id: 'olivia', name: 'Olivia', a: '#f0eae2', al: '#312d2f', m: '#363235', ml: '#e4aea6', ac: '#dfa39b', acl: '#2d292b', c1: '#363235', c2: '#dfa39b' }
+  ];
+
+  const CASES = [
+    { id: 'beige', name: 'E-Beige / Espresso', top: '#ddd4c4', bot: '#463d35', metalTop: 0.32, roughTop: 0.42 },
+    { id: 'silver', name: 'Silver / Slate', top: '#cfd3d7', bot: '#49525b', metalTop: 0.88, roughTop: 0.27 },
+    { id: 'obsidian', name: 'Obsidian / Gunmetal', top: '#24272c', bot: '#4b5058', metalTop: 0.84, roughTop: 0.28 },
+    { id: 'sage', name: 'Sage / Champagne', top: '#738577', bot: '#cfc3aa', metalTop: 0.78, roughTop: 0.30 },
+    { id: 'navy', name: 'Navy / Silver', top: '#2c3d54', bot: '#c5cbd1', metalTop: 0.85, roughTop: 0.27 },
+    { id: 'burgundy', name: 'Burgundy / Sand', top: '#6b3138', bot: '#d7ccba', metalTop: 0.80, roughTop: 0.29 }
+  ];
+
+  const SWITCHES = [
+    { id: 'linear', short: 'Linear', name: 'Coral Linear', color: '#d8504a', force: '45g act · 4.0mm', chip: 'Linear · 45g', sound: 'Deep Thock', pitch: 185, click: 0.0, bump: 0.0 },
+    { id: 'tactile', short: 'Tactile', name: 'Panda Tactile', color: '#d18e2b', force: '62g act · 3.8mm', chip: 'Tactile · 62g', sound: 'Rounded Pop', pitch: 245, click: 0.0, bump: 0.45 },
+    { id: 'silent', short: 'Silent', name: 'Glacier Silent', color: '#3b9b97', force: '48g act · 3.7mm', chip: 'Silent · 48g', sound: 'Muted Tap', pitch: 140, click: 0.0, bump: 0.0, mute: 0.34 },
+    { id: 'clicky', short: 'Clicky', name: 'Jade Clicky', color: '#397dc9', force: '55g act · 3.6mm', chip: 'Clicky · 55g', sound: 'Crisp Click Bar', pitch: 320, click: 0.9, bump: 0.2 }
+  ];
+
+  const LAYERS = [
+    { id: 'weight', name: 'Brass Weight', sub: 'PVD brushed through-weight', y: 0.00, delay: 0.40, side: -1, anchorY: 0.12 },
+    { id: 'botCase', name: 'Bottom Case', sub: '6° CNC aluminum tray', y: 1.05, delay: 0.36, side: 1, anchorY: 0.62 },
+    { id: 'caseFoam', name: 'Case Foam', sub: '2.0mm die-cut PE', y: 2.02, delay: 0.32, side: -1, anchorY: 0.72 },
+    { id: 'pcb', name: 'Hot-Swap PCB', sub: '1.6mm FR4 · diodes · RGB', y: 2.95, delay: 0.28, side: 1, anchorY: 0.84 },
+    { id: 'plateFoam', name: 'Plate Foam', sub: '3.5mm Poron acoustic', y: 3.82, delay: 0.24, side: -1, anchorY: 0.96 },
+    { id: 'plate', name: 'Brass Plate', sub: '1.5mm sandblasted', y: 4.65, delay: 0.20, side: 1, anchorY: 1.10 },
+    { id: 'gaskets', name: 'Poron Gaskets', sub: '14× isolation strips', y: 5.38, delay: 0.16, side: -1, anchorY: 1.12 },
+    { id: 'stabs', name: 'Stabilizers', sub: 'Screw-in · gold wire', y: 6.02, delay: 0.12, side: 1, anchorY: 1.16 },
+    { id: 'switches', name: 'MX Switches', sub: '82× 5-pin stems', y: 6.72, delay: 0.08, side: -1, anchorY: 1.24 },
+    { id: 'topCase', name: 'Top CNC Frame', sub: 'Two-tone 6063 bezel', y: 7.62, delay: 0.04, side: 1, anchorY: 1.32 },
+    { id: 'keycaps', name: 'Cherry Keycaps', sub: 'Doubleshot PBT · artisan Esc', y: 8.65, delay: 0.00, side: -1, anchorY: 1.56 }
+  ];
+
+  const PROMPTS = [
+    'the quick brown fox jumps over the lazy brass gasket board with crisp tactile thock',
+    'sculpted cherry profile doubleshot keycaps rest smoothly over a brushed brass plate',
+    'monolith 75 pairs cnc aluminum acoustics with poron foam and a coiled aviator cable',
+    'every keystroke sends a clean wave across eighty two switches tuned for effortless flow',
+    'pack my box with five dozen liquor jugs while testing linear silent and clicky stems'
+  ];
+
+  function buildLayout() {
+    const keys = [];
+    const push = (row, rowZ, x, w, code, l1, l2, grp, opts = {}) => {
+      keys.push({
+        id: keys.length, row, rowZ, x, w,
+        cx: BX + x + w * 0.5, cz: BZ + rowZ + 0.5,
+        code, l1, l2: l2 || '', grp,
+        homing: !!opts.homing, stab: !!opts.stab,
+        convex: !!opts.convex, icon: opts.icon || '',
+        chars: opts.chars || ''
+      });
+    };
+    const r0 = 0.0;
+    push(0, r0, 0.00, 1, 'Escape', 'ESC', '', 'artisan');
+    const fSub = ['BRI-','BRI+','TASK','FIND','LED-','LED+','PREV','PLAY','NEXT','MUTE','VOL-','VOL+'];
+    for (let i = 0; i < 4; i++) push(0, r0, 1.25 + i, 1, 'F' + (i + 1), 'F' + (i + 1), fSub[i], 'alpha');
+    for (let i = 0; i < 4; i++) push(0, r0, 5.50 + i, 1, 'F' + (i + 5), 'F' + (i + 5), fSub[i + 4], 'mod');
+    for (let i = 0; i < 4; i++) push(0, r0, 9.75 + i, 1, 'F' + (i + 9), 'F' + (i + 9), fSub[i + 8], 'alpha');
+    push(0, r0, 14.00, 1, 'Delete', 'DEL', 'INS', 'mod');
+
+    const r1 = 1.26;
+    const nums = [
+      ['Backquote','~','`'], ['Digit1','!','1'], ['Digit2','@','2'], ['Digit3','#','3'],
+      ['Digit4','$','4'], ['Digit5','%','5'], ['Digit6','^','6'], ['Digit7','&','7'],
+      ['Digit8','*','8'], ['Digit9','(','9'], ['Digit0',')','0'], ['Minus','_','-'], ['Equal','+','=']
+    ];
+    nums.forEach((n, i) => push(1, r1, i, 1, n[0], n[1], n[2], 'alpha', { chars: n[1] + n[2] }));
+    push(1, r1, 13.0, 2.0, 'Backspace', 'BACK', 'SPACE', 'mod', { stab: true, icon: 'bksp' });
+    push(1, r1, 15.25, 1.0, 'Home', 'HOME', 'POS', 'mod');
+
+    const r2 = 2.26;
+    push(2, r2, 0.0, 1.5, 'Tab', 'TAB', '', 'mod', { icon: 'tab' });
+    'QWERTYUIOP'.split('').forEach((c, i) => push(2, r2, 1.5 + i, 1, 'Key' + c, c, '', 'alpha', { chars: c + c.toLowerCase() }));
+    push(2, r2, 11.5, 1, 'BracketLeft', '{', '[', 'alpha', { chars: '{[' });
+    push(2, r2, 12.5, 1, 'BracketRight', '}', ']', 'alpha', { chars: '}]' });
+    push(2, r2, 13.5, 1.5, 'Backslash', '|', '\\', 'alpha', { chars: '|\\' });
+    push(2, r2, 15.25, 1, 'PageUp', 'PAGE', 'UP', 'mod');
+
+    const r3 = 3.26;
+    push(3, r3, 0.0, 1.75, 'CapsLock', 'CAPS', 'LOCK', 'mod');
+    'ASDFGHJKL'.split('').forEach((c, i) => push(3, r3, 1.75 + i, 1, 'Key' + c, c, '', 'alpha', { homing: c === 'F' || c === 'J', chars: c + c.toLowerCase() }));
+    push(3, r3, 10.75, 1, 'Semicolon', ':', ';', 'alpha', { chars: ':;' });
+    push(3, r3, 11.75, 1, 'Quote', '"', "'", 'alpha', { chars: '"\'' });
+    push(3, r3, 12.75, 2.25, 'Enter', 'ENTER', '', 'accent', { stab: true, icon: 'enter' });
+    push(3, r3, 15.25, 1, 'PageDown', 'PAGE', 'DN', 'mod');
+
+    const r4 = 4.26;
+    push(4, r4, 0.0, 2.25, 'ShiftLeft', 'SHIFT', '', 'mod', { stab: true, icon: 'shift' });
+    'ZXCVBNM'.split('').forEach((c, i) => push(4, r4, 2.25 + i, 1, 'Key' + c, c, '', 'alpha', { chars: c + c.toLowerCase() }));
+    push(4, r4, 9.25, 1, 'Comma', '<', ',', 'alpha', { chars: '<,' });
+    push(4, r4, 10.25, 1, 'Period', '>', '.', 'alpha', { chars: '>.' });
+    push(4, r4, 11.25, 1, 'Slash', '?', '/', 'alpha', { chars: '?/' });
+    push(4, r4, 12.25, 1.75, 'ShiftRight', 'SHIFT', '', 'mod', { icon: 'shift' });
+    push(4, r4, 14.25, 1, 'ArrowUp', '', '', 'accent', { icon: 'up' });
+    push(4, r4, 15.25, 1, 'End', 'END', 'EOL', 'mod');
+
+    const r5 = 5.26;
+    push(5, r5, 0.0, 1.25, 'ControlLeft', 'CTRL', 'SYS', 'mod');
+    push(5, r5, 1.25, 1.25, 'MetaLeft', 'CMD', 'WIN', 'mod');
+    push(5, r5, 2.5, 1.25, 'AltLeft', 'ALT', 'OPT', 'mod');
+    push(5, r5, 3.75, 6.25, 'Space', '', '', 'alpha', { stab: true, convex: true, icon: 'space', chars: ' ' });
+    push(5, r5, 10.0, 1, 'AltRight', 'ALT', 'GR', 'mod');
+    push(5, r5, 11.0, 1, 'ContextMenu', 'FN', 'MO1', 'mod');
+    push(5, r5, 12.0, 1, 'ControlRight', 'CTRL', 'FN2', 'mod');
+    push(5, r5, 13.25, 1, 'ArrowLeft', '', '', 'accent', { icon: 'left' });
+    push(5, r5, 14.25, 1, 'ArrowDown', '', '', 'accent', { icon: 'down' });
+    push(5, r5, 15.25, 1, 'ArrowRight', '', '', 'accent', { icon: 'right' });
+
+    return keys;
+  }
+
+  const KEYS = buildLayout();
+  const CODE_MAP = new Map();
+  const CHAR_MAP = new Map();
+  KEYS.forEach(k => {
+    CODE_MAP.set(k.code, k.id);
+    for (const ch of k.chars) CHAR_MAP.set(ch, k.id);
+  });
+
+  // Compact column-major mat4 & vec3
+  const v3norm = v => {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  };
+  const v3cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const v3sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const v3dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+  function m4mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+      o[c * 4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+      o[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+      o[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+      o[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+    }
+    return o;
+  }
+  function m4persp(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov * 0.5), nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+  function m4ortho(l, r, b, t, n, f) {
+    const lr = 1 / (l - r), bt = 1 / (b - t), nf = 1 / (n - f);
+    return new Float32Array([
+      -2 * lr, 0, 0, 0,
+      0, -2 * bt, 0, 0,
+      0, 0, 2 * nf, 0,
+      (l + r) * lr, (t + b) * bt, (f + n) * nf, 1
+    ]);
+  }
+  function m4lookAt(eye, tgt, up) {
+    const z = v3norm(v3sub(eye, tgt));
+    const x = v3norm(v3cross(up, z));
+    const y = v3cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -v3dot(x, eye), -v3dot(y, eye), -v3dot(z, eye), 1
+    ]);
+  }
+  function projectPoint(m, p, w, h) {
+    const x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
+    const y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
+    const cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+    if (cw <= 0.001) return null;
+    return [(x / cw * 0.5 + 0.5) * w, (0.5 - y / cw * 0.5) * h, cw];
+  }
+
+  // Synthesized switch audio
+  let audioCtx = null, noiseBuf = null;
+  function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); return audioCtx; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.06, audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
+      return audioCtx;
+    } catch { return null; }
+  }
+  function playKeySound(sw, isSpace) {
+    if (!state.sound) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const vol = (sw.mute || 1) * (isSpace ? 0.22 : 0.16);
+      const jitter = 0.93 + Math.random() * 0.14;
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'triangle';
+      const base = sw.pitch * (isSpace ? 0.72 : 1) * jitter;
+      osc.frequency.setValueAtTime(base * 1.45, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.42, now + 0.048);
+      og.gain.setValueAtTime(vol, now);
+      og.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.06);
+
+      if (noiseBuf) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = (sw.click > 0 ? 3400 : sw.bump > 0 ? 1500 : 920) * jitter;
+        flt.Q.value = sw.click > 0 ? 2.4 : 1.1;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(vol * (sw.click > 0 ? 1.5 : 0.85), now);
+        ng.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+        src.connect(flt).connect(ng).connect(ctx.destination);
+        src.start(now);
+      }
+      if (sw.click > 0) {
+        const co = ctx.createOscillator();
+        const cg = ctx.createGain();
+        co.type = 'square';
+        co.frequency.setValueAtTime(2400 * jitter, now + 0.004);
+        co.frequency.exponentialRampToValueAtTime(980, now + 0.015);
+        cg.gain.setValueAtTime(vol * 0.35, now + 0.004);
+        cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.017);
+        co.connect(cg).connect(ctx.destination);
+        co.start(now + 0.004); co.stop(now + 0.02);
+      }
+    } catch {}
+  }
+  function playKnobTick() {
+    if (!state.sound) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(1180, now);
+      o.frequency.exponentialRampToValueAtTime(420, now + 0.018);
+      g.gain.setValueAtTime(0.09, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+      o.connect(g).connect(ctx.destination);
+      o.start(now); o.stop(now + 0.024);
+    } catch {}
+  }
+
+  // Procedural 2D Legend Atlas (R = crisp legend, G = soft bloom halo, B = secondary flag)
+  function buildLegendAtlas(keys) {
+    const S = 2048;
+    const sharp = document.createElement('canvas');
+    sharp.width = sharp.height = S;
+    const ctx = sharp.getContext('2d');
+    ctx.clearRect(0, 0, S, S);
+
+    const glow = document.createElement('canvas');
+    glow.width = glow.height = S;
+    const gctx = glow.getContext('2d');
+
+    const pad = 10, rowH = 176, unitW = 166;
+    let cx = pad, cy = pad;
+    const rects = [];
+
+    const drawVectorIcon = (c, icon, x, y, w, h, color) => {
+      c.save();
+      c.strokeStyle = color; c.fillStyle = color;
+      c.lineWidth = 6.2; c.lineCap = 'round'; c.lineJoin = 'round';
+      const mx = x + w * 0.5, my = y + h * 0.5;
+      if (icon === 'up' || icon === 'down' || icon === 'left' || icon === 'right') {
+        const s = 20;
+        c.translate(mx, my);
+        if (icon === 'down') c.rotate(Math.PI);
+        else if (icon === 'left') c.rotate(-Math.PI / 2);
+        else if (icon === 'right') c.rotate(Math.PI / 2);
+        c.beginPath(); c.moveTo(0, -s * 0.72); c.lineTo(s * 0.85, s * 0.55); c.lineTo(-s * 0.85, s * 0.55); c.closePath(); c.fill();
+      } else if (icon === 'enter') {
+        const lx = x + 36, by = y + h * 0.68;
+        c.beginPath(); c.moveTo(lx + 54, by - 20); c.lineTo(lx + 54, by); c.lineTo(lx, by); c.stroke();
+        c.beginPath(); c.moveTo(lx + 15, by - 12); c.lineTo(lx - 1, by); c.lineTo(lx + 15, by + 12); c.stroke();
+      } else if (icon === 'bksp') {
+        const lx = x + 34, by = y + h * 0.68;
+        c.beginPath(); c.moveTo(lx + 48, by); c.lineTo(lx, by); c.stroke();
+        c.beginPath(); c.moveTo(lx + 15, by - 12); c.lineTo(lx - 1, by); c.lineTo(lx + 15, by + 12); c.stroke();
+      } else if (icon === 'tab') {
+        const lx = x + 30, by = y + h * 0.68;
+        c.beginPath(); c.moveTo(lx, by); c.lineTo(lx + 42, by); c.stroke();
+        c.beginPath(); c.moveTo(lx + 28, by - 11); c.lineTo(lx + 42, by); c.lineTo(lx + 28, by + 11); c.stroke();
+        c.beginPath(); c.moveTo(lx + 50, by - 13); c.lineTo(lx + 50, by + 13); c.stroke();
+      } else if (icon === 'shift') {
+        const lx = x + 32, by = y + h * 0.72;
+        c.lineWidth = 5.4;
+        c.beginPath();
+        c.moveTo(lx + 14, by - 26); c.lineTo(lx + 29, by - 10); c.lineTo(lx + 21, by - 10);
+        c.lineTo(lx + 21, by + 2); c.lineTo(lx + 7, by + 2); c.lineTo(lx + 7, by - 10);
+        c.lineTo(lx - 1, by - 10); c.closePath(); c.stroke();
+      } else if (icon === 'space') {
+        c.globalAlpha = 0.42;
+        c.lineWidth = 7;
+        c.beginPath(); c.moveTo(mx - 120, y + h * 0.56); c.lineTo(mx + 120, y + h * 0.56); c.stroke();
+      }
+      c.restore();
+    };
+
+    const fontSans = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif';
+    keys.forEach(k => {
+      const cw = Math.round(unitW * Math.min(k.w, 3.6));
+      if (cx + cw + pad > S) { cx = pad; cy += rowH + pad; }
+      const x = cx, y = cy;
+      rects.push([
+        (x + 2) / S, (y + 2) / S,
+        (x + cw - 2) / S, (y + rowH - 2) / S
+      ]);
+      cx += cw + pad;
+      if (k.grp === 'artisan') return;
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+      if (k.row === 0) {
+        // F-row two-line: F1 + subtle function label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 48px ${fontSans}`;
+        ctx.fillText(k.l1, x + 24, y + 22);
+        if (k.l2) {
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.font = `600 24px ${fontSans}`;
+          ctx.fillText(k.l2, x + 26, y + 106);
+        }
+      } else if (k.l1 && k.l2 && k.grp === 'alpha') {
+        // Two-line shifted symbols + numbers/punctuation
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `650 42px ${fontSans}`;
+        ctx.fillText(k.l1, x + 26, y + 19);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = `700 50px ${fontSans}`;
+        ctx.fillText(k.l2, x + 28, y + 84);
+      } else if (k.l1 && k.grp === 'alpha') {
+        // Classic Cherry top-left bold alpha legend
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 62px ${fontSans}`;
+        ctx.fillText(k.l1, x + 25, y + 21);
+      } else if (k.l1 && k.icon) {
+        // Modifier with two-line text + vector symbol
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 32px ${fontSans}`;
+        ctx.fillText(k.l1, x + 28, y + 30);
+        drawVectorIcon(ctx, k.icon, x, y, cw, rowH, 'rgba(255,255,255,0.88)');
+      } else if (k.l1 && k.l2) {
+        // Crisp two-line modifier legend
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${k.w > 1.2 ? 32 : 28}px ${fontSans}`;
+        ctx.fillText(k.l1, x + 22, y + 32);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = `650 ${k.w > 1.2 ? 25 : 23}px ${fontSans}`;
+        ctx.fillText(k.l2, x + 22, y + 90);
+      } else if (k.icon) {
+        drawVectorIcon(ctx, k.icon, x, y, cw, rowH, '#ffffff');
+      }
+    });
+
+    // Soft halo pass in G channel
+    gctx.filter = 'blur(9px)';
+    gctx.drawImage(sharp, 0, 0);
+    gctx.filter = 'none';
+
+    const out = document.createElement('canvas');
+    out.width = out.height = S;
+    const octx = out.getContext('2d');
+    const sd = ctx.getImageData(0, 0, S, S).data;
+    const gd = gctx.getImageData(0, 0, S, S).data;
+    const od = octx.createImageData(S, S);
+    const dst = od.data;
+    for (let i = 0; i < sd.length; i += 4) {
+      dst[i] = sd[i + 3];
+      dst[i + 1] = Math.min(255, gd[i + 3] * 1.45);
+      dst[i + 2] = 0;
+      dst[i + 3] = 255;
+    }
+    octx.putImageData(od, 0, 0);
+    return { canvas: out, rects };
+  }
+
+  // Procedural Hot-Swap PCB Silkscreen & Copper Traces
+  function buildPcbTexture(keys) {
+    const W = 1024, H = 512;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#151b19';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle matte FR4 weave grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 8) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    const mapX = lx => ((lx + 8.35) / 16.7) * W;
+    const mapY = lz => ((lz + 3.35) / 6.7) * H;
+
+    // Gold/copper trace buses between rows & columns
+    ctx.strokeStyle = 'rgba(186, 152, 84, 0.30)';
+    ctx.lineWidth = 2;
+    for (let r = 0; r < 6; r++) {
+      const y = mapY(BZ + (r === 0 ? 0 : 0.26 + r) + 0.68);
+      ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(W - 26, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(34, y + 6); ctx.lineTo(W - 44, y + 6); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(84, 154, 118, 0.28)';
+    ctx.lineWidth = 1.6;
+    keys.forEach((k, i) => {
+      const px = mapX(k.cx), py = mapY(k.cz);
+      ctx.beginPath();
+      ctx.moveTo(px - 14, py + 12);
+      ctx.lineTo(px - 22, py + 22);
+      ctx.lineTo(px - 22, H * 0.52);
+      ctx.lineTo(W * 0.5, H * 0.52);
+      ctx.stroke();
+
+      // Switch outline silkscreen
+      ctx.strokeStyle = 'rgba(232, 224, 206, 0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(px - 18, py - 18, 36, 36);
+      // Center stem hole & fixing pins
+      ctx.fillStyle = '#090b0a';
+      ctx.beginPath(); ctx.arc(px, py, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c8a354';
+      ctx.beginPath(); ctx.arc(px - 10, py - 8, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + 9, py - 11, 3.2, 0, Math.PI * 2); ctx.fill();
+      // Diode silkscreen label
+      ctx.fillStyle = 'rgba(232, 224, 206, 0.45)';
+      ctx.font = '600 7.5px monospace';
+      ctx.fillText('D' + (i + 1), px + 10, py + 16);
+      ctx.strokeStyle = 'rgba(84, 154, 118, 0.24)';
+    });
+
+    // Gold perimeter mounting pads & branding
+    ctx.fillStyle = '#cca658';
+    for (let i = 0; i < 10; i++) {
+      const x = 55 + i * ((W - 110) / 9);
+      ctx.beginPath(); ctx.arc(x, 14, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, H - 14, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(232, 214, 174, 0.72)';
+    ctx.font = '700 16px monospace';
+    ctx.fillText('MONOLITH-75  HOT-SWAP  REV 2.4', 44, 112);
+    ctx.font = '500 10px monospace';
+    ctx.fillText('GASKET ISOLATED  //  QMK + VIA  //  82-KEY SMD RGB', 44, 128);
+    return c;
+  }
+
+  // Interleaved MeshBuilder: pos(3) norm(3) uv(2) col(3) mat(4) = 15 floats/vert
+  class MeshBuilder {
+    constructor() { this.v = []; this.i = []; this.n = 0; }
+    vert(px, py, pz, nx, ny, nz, u, v, r, g, b, rough, metal, mtype, kid = -1) {
+      this.v.push(px, py, pz, nx, ny, nz, u, v, r, g, b, rough, metal, mtype, kid);
+      return this.n++;
+    }
+    tri(a, b, c) { this.i.push(a, b, c); }
+    quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+    addBox(x0, y0, z0, x1, y1, z1, col, rough, metal, mtype, kid = -1, uvBox = false) {
+      const [r, g, b] = col;
+      const face = (p0, p1, p2, p3, nx, ny, nz, uv) => {
+        const a = this.vert(p0[0], p0[1], p0[2], nx, ny, nz, uv[0], uv[1], r, g, b, rough, metal, mtype, kid);
+        const c1 = this.vert(p1[0], p1[1], p1[2], nx, ny, nz, uv[2], uv[3], r, g, b, rough, metal, mtype, kid);
+        const c2 = this.vert(p2[0], p2[1], p2[2], nx, ny, nz, uv[4], uv[5], r, g, b, rough, metal, mtype, kid);
+        const d = this.vert(p3[0], p3[1], p3[2], nx, ny, nz, uv[6], uv[7], r, g, b, rough, metal, mtype, kid);
+        this.quad(a, c1, c2, d);
+      };
+      const uvT = uvBox ? [0, 0, 0, 1, 1, 1, 1, 0] : [0, 0, 0, 0, 0, 0, 0, 0];
+      face([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], 0, 1, 0, uvT);
+      face([x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], 0, -1, 0, uvT);
+      face([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], 0, 0, 1, [0,0,0,0,0,0,0,0]);
+      face([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], 0, 0, -1, [0,0,0,0,0,0,0,0]);
+      face([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], 1, 0, 0, [0,0,0,0,0,0,0,0]);
+      face([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], -1, 0, 0, [0,0,0,0,0,0,0,0]);
+    }
+    addCylinder(cx, y0, y1, cz, r0, r1, segs, col, rough, metal, mtype, kid = -1, fluteAmp = 0, fluteN = 0, axis = 'y') {
+      const [cr, cg, cb] = col;
+      const xf = (x, y, z) => axis === 'x' ? [y, x, z] : axis === 'z' ? [x, z, y] : [x, y, z];
+      const base = this.n;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * Math.PI * 2;
+        const fl = fluteN ? fluteAmp * Math.cos(a * fluteN) : 0;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const rr0 = r0 + fl, rr1 = r1 + fl;
+        const slope = (r0 - r1) / Math.max(0.001, Math.abs(y1 - y0));
+        const flSlope = fluteN ? fluteAmp * fluteN * Math.sin(a * fluteN) / Math.max(0.05, rr0) : 0;
+        const nn = v3norm(xf(ca + sa * flSlope, slope, sa - ca * flSlope));
+        const p0 = xf(cx + ca * rr0, y0, cz + sa * rr0);
+        const p1 = xf(cx + ca * rr1, y1, cz + sa * rr1);
+        this.vert(p0[0], p0[1], p0[2], nn[0], nn[1], nn[2], s / segs, 0, cr, cg, cb, rough, metal, mtype, kid);
+        this.vert(p1[0], p1[1], p1[2], nn[0], nn[1], nn[2], s / segs, 1, cr, cg, cb, rough, metal, mtype, kid);
+      }
+      const flip = (axis === 'x' || axis === 'z') ? (y1 > y0) : (y1 < y0);
+      for (let s = 0; s < segs; s++) {
+        const a = base + s * 2, b = a + 1, c = a + 2, d = a + 3;
+        if (!flip) this.quad(a, b, d, c); else this.quad(a, c, d, b);
+      }
+      // Caps
+      const cap = (yy, rr, nySign) => {
+        if (rr <= 0.0001) return;
+        const nn = xf(0, nySign, 0);
+        const cp = xf(cx, yy, cz);
+        const ci = this.vert(cp[0], cp[1], cp[2], nn[0], nn[1], nn[2], 0.5, 0.5, cr, cg, cb, rough, metal, mtype, kid);
+        const ring = this.n;
+        for (let s = 0; s <= segs; s++) {
+          const a = (s / segs) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const fl = fluteN ? fluteAmp * Math.cos(a * fluteN) : 0;
+          const p = xf(cx + ca * (rr + fl), yy, cz + sa * (rr + fl));
+          this.vert(p[0], p[1], p[2], nn[0], nn[1], nn[2], 0.5 + ca * 0.5, 0.5 + sa * 0.5, cr, cg, cb, rough, metal, mtype, kid);
+        }
+        const cw = (nySign > 0) !== (axis === 'x' || axis === 'z');
+        for (let s = 0; s < segs; s++) {
+          if (cw) this.tri(ci, ring + s + 1, ring + s); else this.tri(ci, ring + s, ring + s + 1);
+        }
+      };
+      cap(y1, r1, y1 >= y0 ? 1 : -1);
+      cap(y0, r0, y1 >= y0 ? -1 : 1);
+    }
+    addTube(pts, rad, radialSegs, col, rough, metal, mtype, uScale = 1, kid = -1) {
+      const [cr, cg, cb] = col;
+      const m = pts.length;
+      if (m < 2) return;
+      let t0 = v3norm(v3sub(pts[1], pts[0]));
+      let ref = Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      let n = v3norm(v3cross(ref, t0));
+      let b = v3cross(t0, n);
+      let acc = 0;
+      const base = this.n;
+      for (let i = 0; i < m; i++) {
+        const p = pts[i];
+        if (i > 0) acc += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]);
+        const t = i === 0 ? t0 : i === m - 1 ? v3norm(v3sub(pts[i], pts[i - 1])) : v3norm(v3sub(pts[i + 1], pts[i - 1]));
+        // Parallel transport frame update
+        const proj = v3dot(n, t);
+        n = v3norm([n[0] - t[0] * proj, n[1] - t[1] * proj, n[2] - t[2] * proj]);
+        b = v3cross(t, n);
+        const rr = typeof rad === 'function' ? rad(i / (m - 1)) : rad;
+        for (let s = 0; s <= radialSegs; s++) {
+          const a = (s / radialSegs) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const nx = n[0] * ca + b[0] * sa;
+          const ny = n[1] * ca + b[1] * sa;
+          const nz = n[2] * ca + b[2] * sa;
+          this.vert(p[0] + nx * rr, p[1] + ny * rr, p[2] + nz * rr, nx, ny, nz, acc * uScale, s / radialSegs, cr, cg, cb, rough, metal, mtype, kid);
+        }
+      }
+      const stride = radialSegs + 1;
+      for (let i = 0; i < m - 1; i++) {
+        for (let s = 0; s < radialSegs; s++) {
+          const a = base + i * stride + s;
+          this.quad(a, a + stride, a + stride + 1, a + 1);
+        }
+      }
+    }
+    upload(gl) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.v), gl.STATIC_DRAW);
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(this.i), gl.STATIC_DRAW);
+      const S = 15 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, S, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, S, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, S, 24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, S, 32);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, S, 44);
+      gl.bindVertexArray(null);
+      return { vao, count: this.i.length };
+    }
+  }
+
+  // Sculpted Cherry-profile keycap with rounded corners, beveled rim, dished top & homing bars
+  const CHERRY = [
+    { hb: 0.51, hf: 0.41, tz: -0.042, dish: 0.036 }, // R0 F-row (Cherry R1)
+    { hb: 0.49, hf: 0.40, tz: -0.036, dish: 0.036 }, // R1 Num (Cherry R1)
+    { hb: 0.42, hf: 0.36, tz: -0.020, dish: 0.034 }, // R2 Tab (Cherry R2)
+    { hb: 0.37, hf: 0.35, tz:  0.000, dish: 0.034 }, // R3 Home (Cherry R3)
+    { hb: 0.38, hf: 0.41, tz:  0.016, dish: 0.032 }, // R4 Shift (Cherry R4)
+    { hb: 0.39, hf: 0.42, tz:  0.016, dish: 0.030 }  // R5 Bottom (Cherry R4)
+  ];
+
+  function roundedRectPt(t, hw, hd, rad) {
+    // Parameterizes rounded rect perimeter CCW when viewed from +Y
+    const r = Math.min(rad, hw * 0.48, hd * 0.48);
+    const ix = hw - r, iz = hd - r;
+    const per = t * 4;
+    const q = Math.floor(per) & 3;
+    const f = per - Math.floor(per);
+    const a = f * Math.PI * 0.5;
+    if (q === 0) return [ ix + Math.cos(a) * r,  iz + Math.sin(a) * r];
+    if (q === 1) return [-ix - Math.sin(a) * r,  iz + Math.cos(a) * r];
+    if (q === 2) return [-ix - Math.cos(a) * r, -iz - Math.sin(a) * r];
+    return [ ix + Math.sin(a) * r, -iz - Math.cos(a) * r];
+  }
+
+  function buildKeycap(mb, k, uvRect) {
+    const p = CHERRY[k.row];
+    const yBase = 0.39;
+    const bw = (k.w - 0.062) * 0.5, bd = 0.469;
+    const tw = (k.w - 0.275) * 0.5, td = 0.345;
+    const tz = p.tz;
+    const topYAt = (lx, lz) => {
+      const sz = clamp((lz - tz) / td, -1, 1);
+      const sx = clamp(lx / tw, -1, 1);
+      const base = lerp(p.hb, p.hf, sz * 0.5 + 0.5);
+      if (k.convex) {
+        return yBase + base + 0.044 * (1 - sz * sz) - 0.008 * sx * sx;
+      }
+      const cylX = 1 - sx * sx;
+      const sphZ = 1 - sz * sz * 0.65;
+      return yBase + base - p.dish * (cylX * 0.78 + sphZ * 0.22);
+    };
+
+    // Skirt rings: bottom chamfer, mid-skirt, upper-bevel outer, top-dish rim
+    const rings = [
+      { f: 0.00, hw: bw * 0.985, hd: bd * 0.985, rad: 0.062, zc: 0, hMul: 0.00, dip: 0 },
+      { f: 0.05, hw: bw,         hd: bd,         rad: 0.066, zc: 0, hMul: 0.05, dip: 0 },
+      { f: 0.89, hw: tw + 0.042, hd: td + 0.042, rad: 0.088, zc: tz * 0.92, hMul: 0.935, dip: 0 },
+      { f: 0.97, hw: tw + 0.016, hd: td + 0.016, rad: 0.084, zc: tz * 0.98, hMul: 0.995, dip: 0.4 },
+      { f: 1.00, hw: tw,         hd: td,         rad: 0.078, zc: tz,        hMul: 1.00, dip: 1.0 }
+    ];
+    const perim = 24;
+    const ringStart = [];
+    for (let ri = 0; ri < rings.length; ri++) {
+      const rg = rings[ri];
+      ringStart.push(mb.n);
+      for (let s = 0; s <= perim; s++) {
+        const [rx, rz0] = roundedRectPt((s % perim) / perim, rg.hw, rg.hd, rg.rad);
+        const rz = rz0 + rg.zc;
+        const sz = clamp(rz0 / Math.max(0.01, rg.hd), -1, 1);
+        const hEdge = lerp(p.hb, p.hf, sz * 0.5 + 0.5);
+        const yLin = yBase + hEdge * rg.hMul;
+        const y = rg.dip > 0 ? lerp(yLin, topYAt(rx, rz), rg.dip) : yLin;
+        // Smooth approximate outward normal blended toward +Y on the top bevel
+        const out = v3norm([rx / (rg.hw * rg.hw + 0.02), 0, rz0 / (rg.hd * rg.hd + 0.02)]);
+        const upBlend = ri === 0 ? -0.35 : ri === 1 ? 0.16 : ri === 2 ? 0.30 : ri === 3 ? 0.78 : 0.96;
+        const nn = v3norm([out[0] * (1 - Math.abs(upBlend) * 0.65), upBlend, out[2] * (1 - Math.abs(upBlend) * 0.65)]);
+        mb.vert(k.cx + rx, y, k.cz + rz, nn[0], nn[1], nn[2], -1, -1, 1, 1, 1, 0.58, 0.02, 1, k.id);
+      }
+    }
+    for (let ri = 0; ri < rings.length - 1; ri++) {
+      const a0 = ringStart[ri], b0 = ringStart[ri + 1];
+      for (let s = 0; s < perim; s++) {
+        mb.quad(a0 + s, a0 + s + 1, b0 + s + 1, b0 + s);
+      }
+    }
+
+    // Subdivided dished top surface mapped to legend atlas UV
+    const nx = k.w > 3 ? 10 : k.w > 1.6 ? 7 : 6;
+    const nz = 6;
+    const [u0, v0, u1, v1] = uvRect;
+    const gBase = mb.n;
+    const eps = 0.015;
+    for (let iz = 0; iz <= nz; iz++) {
+      const fz = iz / nz;
+      const sz = fz * 2 - 1;
+      for (let ix = 0; ix <= nx; ix++) {
+        const fx = ix / nx;
+        const sx = fx * 2 - 1;
+        // Squircle corner pull so grid fits snugly inside the rounded top rim
+        const ax = Math.abs(sx), az = Math.abs(sz);
+        const corner = Math.max(0, ax + az - 1.56) * 0.22;
+        const lx = sx * tw * (1 - corner * 0.32 / Math.max(1, k.w * 0.7));
+        const lz = tz + sz * td * (1 - corner * 0.34);
+        const y = topYAt(lx, lz);
+        const dydx = (topYAt(lx + eps, lz) - topYAt(lx - eps, lz)) / (2 * eps);
+        const dydz = (topYAt(lx, lz + eps) - topYAt(lx, lz - eps)) / (2 * eps);
+        const nn = v3norm([-dydx, 1, -dydz]);
+        const u = lerp(u0, u1, (lx / tw) * 0.5 + 0.5);
+        const v = lerp(v0, v1, ((lz - tz) / td) * 0.5 + 0.5);
+        mb.vert(k.cx + lx, y, k.cz + lz, nn[0], nn[1], nn[2], u, v, 1, 1, 1, 0.56, 0.02, 1, k.id);
+      }
+    }
+    const rs = nx + 1;
+    for (let iz = 0; iz < nz; iz++) {
+      for (let ix = 0; ix < nx; ix++) {
+        const a = gBase + iz * rs + ix;
+        mb.quad(a, a + rs, a + rs + 1, a + 1);
+      }
+    }
+
+    // Subtle rim cap bridge to guarantee zero pinhole at rounded corners
+    const yRim = topYAt(0, tz) - 0.004;
+    const tc = mb.vert(k.cx, yRim, k.cz + tz, 0, 1, 0, -1, -1, 1, 1, 1, 0.56, 0.02, 1, k.id);
+    const lastR = ringStart[rings.length - 1];
+    for (let s = 0; s < perim; s++) mb.tri(tc, lastR + s, lastR + s + 1);
+
+    // Homing bump bars on F and J
+    if (k.homing) {
+      const hz = tz + td * 0.54;
+      const hy = topYAt(0, hz);
+      mb.addCylinder(k.cz + hz, k.cx - 0.115, k.cx + 0.115, hy + 0.004, 0.017, 0.017, 8, [1, 1, 1], 0.42, 0.03, 1, k.id, 0, 0, 'x');
+    }
+  }
+
+  // Artisan Esc: anodized collar, stepped obsidian valley, golden brass mountain peaks, luminous orb, clear glossy resin dome
+  function buildArtisanEsc(mbOp, mbGl, k) {
+    const x = k.cx, z = k.cz, y0 = 0.39;
+    // Lower dark anodized skirt collar
+    mbOp.addBox(x - 0.46, y0, z - 0.46, x + 0.46, y0 + 0.17, z + 0.46, hex('#23252a'), 0.28, 0.85, 0, k.id);
+    mbOp.addBox(x - 0.43, y0 + 0.17, z - 0.43, x + 0.43, y0 + 0.22, z + 0.43, hex('#b9934c'), 0.20, 0.94, 4, k.id);
+    // Dark midnight floor inside resin
+    mbOp.addBox(x - 0.39, y0 + 0.22, z - 0.39, x + 0.39, y0 + 0.25, z + 0.39, hex('#121a24'), 0.35, 0.2, 0, k.id);
+
+    // Sculpted faceted golden brass mountain peaks inside
+    const addPeak = (px, pz, r, h, col) => {
+      const [cr, cg, cb] = col;
+      const baseY = y0 + 0.245;
+      const sides = 5;
+      const tip = [x + px, baseY + h, z + pz];
+      for (let s = 0; s < sides; s++) {
+        const a0 = (s / sides) * Math.PI * 2 + 0.2;
+        const a1 = ((s + 1) / sides) * Math.PI * 2 + 0.2;
+        const p0 = [x + px + Math.cos(a0) * r, baseY, z + pz + Math.sin(a0) * r];
+        const p1 = [x + px + Math.cos(a1) * r, baseY, z + pz + Math.sin(a1) * r];
+        const nn = v3norm(v3cross(v3sub(p1, p0), v3sub(tip, p0)));
+        const i0 = mbOp.vert(p0[0], p0[1], p0[2], nn[0], nn[1], nn[2], 0, 0, cr, cg, cb, 0.18, 0.94, 4, k.id);
+        const i1 = mbOp.vert(p1[0], p1[1], p1[2], nn[0], nn[1], nn[2], 0, 0, cr, cg, cb, 0.18, 0.94, 4, k.id);
+        const i2 = mbOp.vert(tip[0], tip[1], tip[2], nn[0], nn[1], nn[2], 0, 0, cr * 1.15, cg * 1.15, cb * 1.15, 0.16, 0.96, 4, k.id);
+        mbOp.tri(i0, i1, i2);
+      }
+    };
+    addPeak(-0.04, -0.04, 0.25, 0.29, hex('#d7b164'));
+    addPeak(0.15, 0.08, 0.18, 0.19, hex('#b98f46'));
+    addPeak(-0.17, 0.13, 0.16, 0.15, hex('#9f7c3c'));
+    // Tiny glowing ivory moon orb floating beside peak
+    const mx = x + 0.16, my = y0 + 0.45, mz = z - 0.14, mr = 0.055;
+    mbOp.addCylinder(mx, my - mr * 0.7, my + mr * 0.7, mz, mr * 0.7, mr * 0.7, 10, hex('#f7f0de'), 0.2, 0.0, 12, k.id);
+
+    // Clear glossy resin outer prism dome (translucent pass)
+    const rings = [
+      { y: y0 + 0.21, hw: 0.415, rad: 0.075 },
+      { y: y0 + 0.49, hw: 0.355, rad: 0.085 },
+      { y: y0 + 0.56, hw: 0.305, rad: 0.095 },
+      { y: y0 + 0.60, hw: 0.18,  rad: 0.080 }
+    ];
+    const per = 20, rIdx = [];
+    for (let ri = 0; ri < rings.length; ri++) {
+      const rg = rings[ri]; rIdx.push(mbGl.n);
+      for (let s = 0; s <= per; s++) {
+        const [rx, rz] = roundedRectPt((s % per) / per, rg.hw, rg.hw, rg.rad);
+        const up = ri === 0 ? 0.1 : ri === 1 ? 0.22 : ri === 2 ? 0.65 : 0.92;
+        const nn = v3norm([rx * (1 - up * 0.6), up * 0.42, rz * (1 - up * 0.6)]);
+        mbGl.vert(x + rx, rg.y, z + rz, nn[0], nn[1], nn[2], 0, 0, 0.72, 0.84, 0.90, 0.05, 0.05, 10, k.id);
+      }
+    }
+    for (let ri = 0; ri < rings.length - 1; ri++) {
+      for (let s = 0; s < per; s++) mbGl.quad(rIdx[ri] + s, rIdx[ri] + s + 1, rIdx[ri + 1] + s + 1, rIdx[ri + 1] + s);
+    }
+    const apex = mbGl.vert(x, y0 + 0.618, z, 0, 1, 0, 0, 0, 0.78, 0.88, 0.94, 0.04, 0.05, 10, k.id);
+    const lr = rIdx[rings.length - 1];
+    for (let s = 0; s < per; s++) mbGl.tri(apex, lr + s, lr + s + 1);
+  }
+
+  // Knurled Aluminum Rotary Knob (centered at origin so shader spins it cleanly around local Y)
+  function buildKnob(mb) {
+    const alu = hex('#d2d6da');
+    const aluDark = hex('#9ea3a8');
+    const gold = hex('#cfa85c');
+    // Recessed brass accent ring at base
+    mb.addCylinder(0, 0.34, 0.41, 0, 0.34, 0.38, 28, gold, 0.22, 0.94, 4);
+    // Main knurled barrel (36 crisp flutes!)
+    mb.addCylinder(0, 0.41, 0.81, 0, 0.405, 0.405, 72, alu, 0.25, 0.92, 0, -1, 0.015, 36);
+    // Diamond-cut bright chamfered top ring
+    mb.addCylinder(0, 0.81, 0.875, 0, 0.40, 0.345, 36, hex('#eef1f4'), 0.12, 0.98, 0);
+    // Recessed subtle concave brushed top face
+    mb.addCylinder(0, 0.875, 0.885, 0, 0.345, 0.33, 36, aluDark, 0.22, 0.92, 0);
+    // Indicator engraved dot near edge
+    mb.addCylinder(0, 0.882, 0.896, -0.23, 0.036, 0.032, 12, hex('#24201b'), 0.35, 0.3, 0);
+  }
+
+  // MX Switches: nylon bottom, metallic pins, sculpted cross (+) stems, translucent polycarbonate top
+  function buildSwitches(mbOp, mbGl, keys) {
+    const botCol = hex('#252427');
+    const pinCol = hex('#d4b060');
+    const topCol = [0.90, 0.92, 0.95];
+    keys.forEach(k => {
+      const x = k.cx, z = k.cz;
+      // Nylon bottom housing
+      mbOp.addBox(x - 0.34, -0.10, z - 0.34, x + 0.34, 0.17, z + 0.34, botCol, 0.55, 0.04, 0);
+      // Center bottom pole & gold pins
+      mbOp.addCylinder(x, -0.22, -0.10, z, 0.075, 0.085, 8, botCol, 0.55, 0.04, 0);
+      mbOp.addBox(x - 0.17, -0.23, z - 0.15, x - 0.13, -0.10, z - 0.11, pinCol, 0.22, 0.95, 0);
+      mbOp.addBox(x + 0.11, -0.23, z - 0.19, x + 0.15, -0.10, z - 0.15, pinCol, 0.22, 0.95, 0);
+      // Colored MX stem (slides with press only, NOT keycap waveLift!)
+      // Dustproof collar + crisp cross (+) stem
+      mbOp.addBox(x - 0.155, 0.24, z - 0.155, x + 0.155, 0.43, z + 0.155, [1, 1, 1], 0.34, 0.05, 5, k.id);
+      mbOp.addBox(x - 0.125, 0.43, z - 0.036, x + 0.125, 0.61, z + 0.036, [1, 1, 1], 0.30, 0.05, 5, k.id);
+      mbOp.addBox(x - 0.036, 0.43, z - 0.125, x + 0.036, 0.61, z + 0.125, [1, 1, 1], 0.30, 0.05, 5, k.id);
+      // Translucent polycarbonate top housing
+      mbGl.addBox(x - 0.355, 0.17, z - 0.355, x + 0.355, 0.23, z + 0.355, topCol, 0.16, 0.06, 6, k.id);
+      mbGl.addBox(x - 0.295, 0.23, z - 0.295, x + 0.295, 0.38, z + 0.295, topCol, 0.14, 0.06, 6, k.id);
+    });
+  }
+
+  // PCB-mount screw-in stabilizers with gold bent wire bars
+  function buildStabilizers(mb, keys) {
+    const hCol = hex('#24272d');
+    const gold = hex('#e2be68');
+    const screw = hex('#d0d4d8');
+    keys.filter(k => k.stab).forEach(k => {
+      const span = k.w > 4 ? 2.62 : 0.625;
+      const wz = k.convex ? k.cz + 0.30 : k.cz - 0.30;
+      const sgn = k.convex ? 1 : -1;
+      for (const side of [-1, 1]) {
+        const sx = k.cx + side * span;
+        mb.addBox(sx - 0.15, -0.09, k.cz - 0.24, sx + 0.15, 0.32, k.cz + 0.24, hCol, 0.38, 0.08, 0);
+        // Inner mini stem cross
+        mb.addBox(sx - 0.09, 0.32, k.cz - 0.028, sx + 0.09, 0.44, k.cz + 0.028, [1, 1, 1], 0.34, 0.05, 5, k.id);
+        mb.addBox(sx - 0.028, 0.32, k.cz - 0.09, sx + 0.028, 0.44, k.cz + 0.09, [1, 1, 1], 0.34, 0.05, 5, k.id);
+        // Tiny mounting screw head
+        mb.addCylinder(sx, -0.13, -0.09, k.cz - sgn * 0.22, 0.055, 0.055, 8, screw, 0.18, 0.95, 0);
+      }
+      // Gold-plated bent steel stabilizer wire
+      const pts = [
+        [k.cx - span, 0.02, k.cz],
+        [k.cx - span, 0.02, wz - sgn * 0.06],
+        [k.cx - span + 0.07, 0.02, wz],
+        [k.cx + span - 0.07, 0.02, wz],
+        [k.cx + span, 0.02, wz - sgn * 0.06],
+        [k.cx + span, 0.02, k.cz]
+      ];
+      mb.addTube(pts, 0.036, 8, gold, 0.14, 0.97, 4);
+    });
+  }
+
+  // Perforated slab builder: fills exact webs around per-row rectangular cutouts
+  function buildPerforatedSlab(mb, y0, y1, ox0, ox1, oz0, oz1, rowBands, col, rough, metal, mtype) {
+    let curZ = oz0;
+    for (const band of rowBands) {
+      if (band.z0 > curZ + 0.001) mb.addBox(ox0, y0, curZ, ox1, y1, band.z0, col, rough, metal, mtype);
+      const holes = band.holes.slice().sort((a, b) => a[0] - b[0]);
+      // Merge overlapping/tiny gaps
+      const merged = [];
+      for (const h of holes) {
+        if (merged.length && h[0] <= merged[merged.length - 1][1] + 0.004) {
+          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], h[1]);
+        } else merged.push([h[0], h[1]]);
+      }
+      let curX = ox0;
+      for (const h of merged) {
+        if (h[0] > curX + 0.001) mb.addBox(curX, y0, band.z0, h[0], y1, band.z1, col, rough, metal, mtype);
+        curX = Math.max(curX, h[1]);
+      }
+      if (ox1 > curX + 0.001) mb.addBox(curX, y0, band.z0, ox1, y1, band.z1, col, rough, metal, mtype);
+      curZ = band.z1;
+    }
+    if (oz1 > curZ + 0.001) mb.addBox(ox0, y0, curZ, ox1, y1, oz1, col, rough, metal, mtype);
+  }
+
+  function makeSwitchBands(keys, pad, includeKnob) {
+    const byRow = [0, 1, 2, 3, 4, 5].map(() => []);
+    keys.forEach(k => byRow[k.row].push(k));
+    const bands = [];
+    for (let r = 0; r < 6; r++) {
+      const rz = BZ + (r === 0 ? 0.0 : 0.26 + r);
+      const holes = byRow[r].map(k => [k.cx - pad, k.cx + pad]);
+      byRow[r].filter(k => k.stab).forEach(k => {
+        const sp = k.w > 4 ? 2.62 : 0.625;
+        holes.push([k.cx - sp - 0.16, k.cx - sp + 0.16], [k.cx + sp - 0.16, k.cx + sp + 0.16]);
+      });
+      if (r === 0 && includeKnob) holes.push([KNOB_X - 0.42, KNOB_X + 0.42]);
+      bands.push({ z0: rz + 0.5 - pad, z1: rz + 0.5 + pad, holes });
+    }
+    return bands;
+  }
+
+  const GASKET_X = [-6.8, -4.1, -1.4, 1.4, 4.1, 6.8];
+  const GASKET_Z_SIDE = [-1.1, 1.5];
+
+  function buildPlate(mb, keys) {
+    const brass = hex('#cfb068');
+    buildPerforatedSlab(mb, 0.09, 0.175, -8.30, 8.30, -3.30, 3.30, makeSwitchBands(keys, 0.365, true), brass, 0.22, 0.95, 4);
+    // 14 perimeter gasket mounting ears
+    for (const gx of GASKET_X) {
+      mb.addBox(gx - 0.56, 0.09, -3.52, gx + 0.56, 0.175, -3.30, brass, 0.22, 0.95, 4);
+      mb.addBox(gx - 0.56, 0.09,  3.30, gx + 0.56, 0.175,  3.52, brass, 0.22, 0.95, 4);
+    }
+    for (const gz of GASKET_Z_SIDE) {
+      mb.addBox(-8.50, 0.09, gz - 0.48, -8.30, 0.175, gz + 0.48, brass, 0.22, 0.95, 4);
+      mb.addBox( 8.30, 0.09, gz - 0.48,  8.50, 0.175, gz + 0.48, brass, 0.22, 0.95, 4);
+    }
+  }
+
+  function buildPlateFoam(mb, keys) {
+    const foam = hex('#27292c');
+    buildPerforatedSlab(mb, -0.09, 0.08, -8.24, 8.24, -3.24, 3.24, makeSwitchBands(keys, 0.355, true), foam, 0.92, 0.0, 9);
+  }
+
+  function buildGaskets(mb) {
+    const poron = hex('#2d3034');
+    const strip = hex('#3e4349');
+    for (const gx of GASKET_X) {
+      mb.addBox(gx - 0.52, 0.03, -3.54, gx + 0.52, 0.09, -3.31, poron, 0.94, 0.0, 9);
+      mb.addBox(gx - 0.52, 0.175, -3.54, gx + 0.52, 0.235, -3.31, strip, 0.92, 0.0, 9);
+      mb.addBox(gx - 0.52, 0.03, 3.31, gx + 0.52, 0.09, 3.54, poron, 0.94, 0.0, 9);
+      mb.addBox(gx - 0.52, 0.175, 3.31, gx + 0.52, 0.235, 3.54, strip, 0.92, 0.0, 9);
+    }
+    for (const gz of GASKET_Z_SIDE) {
+      mb.addBox(-8.52, 0.04, gz - 0.44, -8.31, 0.225, gz + 0.44, strip, 0.92, 0.0, 9);
+      mb.addBox( 8.31, 0.04, gz - 0.44,  8.52, 0.225, gz + 0.44, strip, 0.92, 0.0, 9);
+    }
+  }
+
+  function buildPcb(mb, keys) {
+    // Textured FR4 PCB core
+    mb.addBox(-8.35, -0.20, -3.35, 8.35, -0.105, 3.35, [1, 1, 1], 0.48, 0.08, 8, -1, true);
+    const diodeBody = hex('#191a1d');
+    const silver = hex('#d5d8dc');
+    const hotswap = hex('#1e2024');
+    const gold = hex('#d4af5a');
+    keys.forEach(k => {
+      const x = k.cx, z = k.cz;
+      // Top-side SMD RGB LED (south-facing)
+      mb.addBox(x - 0.09, -0.105, z + 0.19, x + 0.09, -0.055, z + 0.31, [1, 1, 1], 0.18, 0.05, 11, k.id);
+      // Tiny SOD-123 SMD diode beside switch
+      mb.addBox(x + 0.19, -0.105, z + 0.15, x + 0.30, -0.068, z + 0.22, diodeBody, 0.35, 0.1, 0);
+      mb.addBox(x + 0.165, -0.105, z + 0.16, x + 0.19, -0.072, z + 0.21, silver, 0.18, 0.95, 0);
+      mb.addBox(x + 0.30, -0.105, z + 0.16, x + 0.325, -0.072, z + 0.21, silver, 0.18, 0.95, 0);
+      // Underside Kailh-style hot-swap socket + solder pads
+      mb.addBox(x - 0.22, -0.265, z - 0.21, x + 0.20, -0.20, z - 0.07, hotswap, 0.45, 0.05, 0);
+      mb.addBox(x - 0.27, -0.25, z - 0.18, x - 0.22, -0.20, z - 0.10, gold, 0.2, 0.95, 0);
+      mb.addBox(x + 0.20, -0.25, z - 0.20, x + 0.25, -0.20, z - 0.12, gold, 0.2, 0.95, 0);
+    });
+    // ARM QFN MCU chip on center PCB
+    mb.addBox(-0.45, -0.25, -0.25, 0.45, -0.20, 0.65, hex('#1a1b1f'), 0.32, 0.15, 0);
+    mb.addBox(-0.49, -0.23, -0.20, 0.49, -0.20, 0.60, silver, 0.2, 0.92, 0);
+    // USB-C port shell on top-left rear edge
+    mb.addBox(PORT_X - 0.28, -0.24, -3.60, PORT_X + 0.28, -0.05, -3.15, hex('#c7cbd0'), 0.22, 0.94, 0);
+    mb.addBox(PORT_X - 0.22, -0.19, -3.62, PORT_X + 0.22, -0.10, -3.55, hex('#111214'), 0.7, 0.1, 0);
+    // EC11 Rotary Encoder module at top-right
+    mb.addBox(KNOB_X - 0.30, -0.105, KNOB_Z - 0.30, KNOB_X + 0.30, 0.24, KNOB_Z + 0.30, hex('#c5c9ce'), 0.24, 0.92, 0);
+    mb.addBox(KNOB_X - 0.28, -0.105, KNOB_Z - 0.28, KNOB_X + 0.28, 0.12, KNOB_Z + 0.28, hex('#204a3d'), 0.5, 0.05, 0);
+    mb.addCylinder(KNOB_X, 0.24, 0.36, KNOB_Z, 0.16, 0.16, 16, hex('#b6bcc2'), 0.25, 0.9, 0);
+    mb.addCylinder(KNOB_X, 0.36, 0.68, KNOB_Z, 0.105, 0.10, 16, hex('#d7dce0'), 0.18, 0.95, 0, -1, 0.008, 16);
+  }
+
+  function buildCaseFoam(mb) {
+    const col = hex('#212326');
+    const rib = hex('#2b2e32');
+    mb.addBox(-8.22, -0.34, -3.22, 8.22, -0.26, 3.22, col, 0.95, 0.0, 9);
+    for (let r = 0; r < 5; r++) {
+      const rz = -2.2 + r * 1.1;
+      mb.addBox(-8.0, -0.26, rz - 0.14, 8.0, -0.225, rz + 0.14, rib, 0.93, 0.0, 9);
+    }
+    mb.addBox(-1.1, -0.34, -0.6, 1.1, -0.32, 0.9, hex('#17191b'), 0.96, 0.0, 9);
+  }
+
+  // Two-tone Top CNC Aluminum Frame with exact cluster blockers, chamfered perimeter & circular knob pocket
+  function buildTopCase(mb, keys) {
+    const ox0 = -8.62, ox1 = 8.62, oz0 = -3.66, oz1 = 3.66;
+    const byRow = [0, 1, 2, 3, 4, 5].map(() => []);
+    keys.forEach(k => byRow[k.row].push(k));
+    const bands = [];
+    for (let r = 0; r < 6; r++) {
+      const rz = BZ + (r === 0 ? 0.0 : 0.26 + r);
+      const raw = byRow[r].map(k => [BX + k.x - 0.015, BX + k.x + k.w + 0.015]).sort((a, b) => a[0] - b[0]);
+      if (r === 0) raw.push([KNOB_X - 0.49, KNOB_X + 0.49]);
+      // Merge keys that sit directly adjacent (gap < 0.08u), preserving crisp 0.25u CNC blockers
+      const holes = [];
+      for (const h of raw) {
+        if (holes.length && h[0] <= holes[holes.length - 1][1] + 0.08) {
+          holes[holes.length - 1][1] = Math.max(holes[holes.length - 1][1], h[1]);
+        } else holes.push(h);
+      }
+      bands.push({ z0: rz + 0.012, z1: rz + 0.988, holes });
+    }
+    // Lower skirt slab + slightly inset upper face for crisp CNC top chamfer
+    buildPerforatedSlab(mb, 0.14, 0.51, ox0, ox1, oz0, oz1, bands, [1, 1, 1], 0.3, 0.8, 2);
+    buildPerforatedSlab(mb, 0.51, 0.575, ox0 + 0.075, ox1 - 0.075, oz0 + 0.075, oz1 - 0.075, bands, [1, 1, 1], 0.3, 0.8, 2);
+
+    // Angled outer 45-degree chamfer strips along all 4 sides
+    const addChamferQuad = (p0, p1, p2, p3) => {
+      const nn = v3norm(v3cross(v3sub(p1, p0), v3sub(p2, p0)));
+      const a = mb.vert(p0[0], p0[1], p0[2], nn[0], nn[1], nn[2], 0, 0, 1, 1, 1, 0.22, 0.88, 2);
+      const b = mb.vert(p1[0], p1[1], p1[2], nn[0], nn[1], nn[2], 0, 0, 1, 1, 1, 0.22, 0.88, 2);
+      const c = mb.vert(p2[0], p2[1], p2[2], nn[0], nn[1], nn[2], 0, 0, 1, 1, 1, 0.22, 0.88, 2);
+      const d = mb.vert(p3[0], p3[1], p3[2], nn[0], nn[1], nn[2], 0, 0, 1, 1, 1, 0.22, 0.88, 2);
+      mb.quad(a, b, c, d);
+    };
+    const c = 0.075, yA = 0.51, yB = 0.575;
+    addChamferQuad([ox0, yA, oz1], [ox1, yA, oz1], [ox1 - c, yB, oz1 - c], [ox0 + c, yB, oz1 - c]);
+    addChamferQuad([ox1, yA, oz0], [ox0, yA, oz0], [ox0 + c, yB, oz0 + c], [ox1 - c, yB, oz0 + c]);
+    addChamferQuad([ox1, yA, oz1], [ox1, yA, oz0], [ox1 - c, yB, oz0 + c], [ox1 - c, yB, oz1 - c]);
+    addChamferQuad([ox0, yA, oz0], [ox0, yA, oz1], [ox0 + c, yB, oz1 - c], [ox0 + c, yB, oz0 + c]);
+
+    // Circular CNC corner collar filling inside the square knob cutout
+    const segs = 32, rin = 0.455, hs = 0.495;
+    for (let s = 0; s < segs; s++) {
+      const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
+      const sq = a => {
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const k = hs / Math.max(Math.abs(ca), Math.abs(sa));
+        return [KNOB_X + ca * k, KNOB_Z + sa * k];
+      };
+      const i0 = [KNOB_X + Math.cos(a0) * rin, KNOB_Z + Math.sin(a0) * rin];
+      const i1 = [KNOB_X + Math.cos(a1) * rin, KNOB_Z + Math.sin(a1) * rin];
+      const o0 = sq(a0), o1 = sq(a1);
+      // Top ring fill
+      const t0 = mb.vert(i0[0], yB, i0[1], 0, 1, 0, 0, 0, 1, 1, 1, 0.28, 0.85, 2);
+      const t1 = mb.vert(o0[0], yB, o0[1], 0, 1, 0, 0, 0, 1, 1, 1, 0.28, 0.85, 2);
+      const t2 = mb.vert(o1[0], yB, o1[1], 0, 1, 0, 0, 0, 1, 1, 1, 0.28, 0.85, 2);
+      const t3 = mb.vert(i1[0], yB, i1[1], 0, 1, 0, 0, 0, 1, 1, 1, 0.28, 0.85, 2);
+      mb.quad(t0, t3, t2, t1);
+      // Inner cylindrical wall of knob pocket
+      const n0 = [-Math.cos(a0), 0, -Math.sin(a0)], n1 = [-Math.cos(a1), 0, -Math.sin(a1)];
+      const w0 = mb.vert(i0[0], 0.22, i0[1], n0[0], 0, n0[2], 0, 0, 1, 1, 1, 0.24, 0.88, 2);
+      const w1 = mb.vert(i0[0], yB, i0[1], n0[0], 0, n0[2], 0, 0, 1, 1, 1, 0.24, 0.88, 2);
+      const w2 = mb.vert(i1[0], yB, i1[1], n1[0], 0, n1[2], 0, 0, 1, 1, 1, 0.24, 0.88, 2);
+      const w3 = mb.vert(i1[0], 0.22, i1[1], n1[0], 0, n1[2], 0, 0, 1, 1, 1, 0.24, 0.88, 2);
+      mb.quad(w0, w3, w2, w1);
+    }
+    // Delicate machined brass badge strip between arrow cluster blocker
+    mb.addBox(BX + 14.04, 0.568, BZ + 4.34, BX + 14.21, 0.585, BZ + 5.18, hex('#d4b166'), 0.18, 0.96, 4);
+  }
+
+  // Flat-resting 6-degree wedge Bottom CNC Case + glowing RGB perimeter diffuser seam (built directly in world coords!)
+  function buildBottomCase(mb, mbDiff) {
+    const ox0 = -8.62, ox1 = 8.62, oz0 = -3.66, oz1 = 3.66;
+    const seamY = z => STACK_Y + 0.08 * CT - z * ST;
+    const zTop = z => 0.08 * ST + z * CT;
+    const fz = zTop(oz1), bz = zTop(oz0);
+    const fy = seamY(oz1), by = seamY(oz0);
+    const yBot = 0.055, yCh = 0.18, ins = 0.22;
+
+    const addQ = (target, p0, p1, p2, p3, rough, metal, mtype, col = [1, 1, 1]) => {
+      const nn = v3norm(v3cross(v3sub(p1, p0), v3sub(p2, p0)));
+      const a = target.vert(p0[0], p0[1], p0[2], nn[0], nn[1], nn[2], 0, 0, col[0], col[1], col[2], rough, metal, mtype);
+      const b = target.vert(p1[0], p1[1], p1[2], nn[0], nn[1], nn[2], 0, 0, col[0], col[1], col[2], rough, metal, mtype);
+      const c = target.vert(p2[0], p2[1], p2[2], nn[0], nn[1], nn[2], 0, 0, col[0], col[1], col[2], rough, metal, mtype);
+      const d = target.vert(p3[0], p3[1], p3[2], nn[0], nn[1], nn[2], 0, 0, col[0], col[1], col[2], rough, metal, mtype);
+      target.quad(a, b, c, d);
+    };
+
+    // Upper outer vertical wedge walls (from yCh up to tilted top seam)
+    addQ(mb, [ox0, yCh, fz], [ox1, yCh, fz], [ox1, fy, fz], [ox0, fy, fz], 0.30, 0.85, 3);
+    addQ(mb, [ox1, yCh, bz], [ox0, yCh, bz], [ox0, by, bz], [ox1, by, bz], 0.30, 0.85, 3);
+    addQ(mb, [ox1, yCh, fz], [ox1, yCh, bz], [ox1, by, bz], [ox1, fy, fz], 0.30, 0.85, 3);
+    addQ(mb, [ox0, yCh, bz], [ox0, yCh, fz], [ox0, fy, fz], [ox0, by, bz], 0.30, 0.85, 3);
+
+    // Lower sleek inward chamfer skirt (floating cherry-lip look on the desk!)
+    const bx0 = ox0 + ins, bx1 = ox1 - ins, bfz = fz - ins, bbz = bz + ins;
+    addQ(mb, [bx0, yBot, bfz], [bx1, yBot, bfz], [ox1, yCh, fz], [ox0, yCh, fz], 0.25, 0.88, 3);
+    addQ(mb, [bx1, yBot, bbz], [bx0, yBot, bbz], [ox0, yCh, bz], [ox1, yCh, bz], 0.25, 0.88, 3);
+    addQ(mb, [bx1, yBot, bfz], [bx1, yBot, bbz], [ox1, yCh, bz], [ox1, yCh, fz], 0.25, 0.88, 3);
+    addQ(mb, [bx0, yBot, bbz], [bx0, yBot, bfz], [ox0, yCh, fz], [ox0, yCh, bz], 0.25, 0.88, 3);
+
+    // Underside base rim framing the recessed brass weight pocket ([-5.9, 5.9] x [-1.95, 1.95])
+    const wx0 = -5.9, wx1 = 5.9, wz0 = -1.95, wz1 = 1.95;
+    addQ(mb, [bx0, yBot, bfz], [bx0, yBot, wz1], [bx1, yBot, wz1], [bx1, yBot, bfz], 0.32, 0.84, 3);
+    addQ(mb, [bx0, yBot, wz0], [bx0, yBot, bbz], [bx1, yBot, bbz], [bx1, yBot, wz0], 0.32, 0.84, 3);
+    addQ(mb, [bx0, yBot, wz1], [bx0, yBot, wz0], [wx0, yBot, wz0], [wx0, yBot, wz1], 0.32, 0.84, 3);
+    addQ(mb, [wx1, yBot, wz1], [wx1, yBot, wz0], [bx1, yBot, wz0], [bx1, yBot, wz1], 0.32, 0.84, 3);
+    // Pocket ceiling above brass weight
+    addQ(mb, [wx0, yBot + 0.14, wz1], [wx0, yBot + 0.14, wz0], [wx1, yBot + 0.14, wz0], [wx1, yBot + 0.14, wz1], 0.42, 0.78, 3);
+
+    // Top inner ledge + recessed acoustic cavity floor + machined ribs
+    const ix0 = ox0 + 0.42, ix1 = ox1 - 0.42, ifz = fz - 0.40, ibz = bz + 0.40;
+    const ify = seamY(oz1 - 0.40), iby = seamY(oz0 + 0.40);
+    addQ(mb, [ox0, fy, fz], [ox1, fy, fz], [ix1, ify, ifz], [ix0, ify, ifz], 0.32, 0.82, 3);
+    addQ(mb, [ox1, by, bz], [ox0, by, bz], [ix0, iby, ibz], [ix1, iby, ibz], 0.32, 0.82, 3);
+    addQ(mb, [ox1, fy, fz], [ox1, by, bz], [ix1, iby, ibz], [ix1, ify, ifz], 0.32, 0.82, 3);
+    addQ(mb, [ox0, by, bz], [ox0, fy, fz], [ix0, ify, ifz], [ix0, iby, ibz], 0.32, 0.82, 3);
+
+    const cavY = 0.22;
+    addQ(mb, [ix0, cavY, ibz], [ix0, cavY, ifz], [ix1, cavY, ifz], [ix1, cavY, ibz], 0.40, 0.78, 3);
+    addQ(mb, [ix0, cavY, ifz], [ix0, ify, ifz], [ix1, ify, ifz], [ix1, cavY, ifz], 0.38, 0.80, 3);
+    addQ(mb, [ix1, cavY, ibz], [ix1, iby, ibz], [ix0, iby, ibz], [ix0, cavY, ibz], 0.38, 0.80, 3);
+    addQ(mb, [ix1, cavY, ifz], [ix1, ify, ifz], [ix1, iby, ibz], [ix1, cavY, ibz], 0.38, 0.80, 3);
+    addQ(mb, [ix0, cavY, ibz], [ix0, iby, ibz], [ix0, ify, ifz], [ix0, cavY, ifz], 0.38, 0.80, 3);
+
+    // Internal CNC acoustic stiffening ribs inside bottom tray
+    for (let x = -6; x <= 6; x += 2.4) {
+      mb.addBox(x - 0.08, cavY, ibz + 0.15, x + 0.08, cavY + 0.11, ifz - 0.15, [1, 1, 1], 0.38, 0.80, 3);
+    }
+    // USB-C recessed dark bezel port surround on rear wall
+    const py = STACK_Y - 0.15 * CT - (-3.64) * ST;
+    mb.addBox(PORT_X - 0.40, py - 0.17, bz - 0.025, PORT_X + 0.40, py + 0.17, bz + 0.04, hex('#181a1d'), 0.55, 0.4, 0);
+
+    // 4 silicone bumpon feet resting flush on studio desk y = 0.0
+    const footCol = hex('#272523');
+    for (const fx of [-7.25, 7.25]) {
+      for (const fzz of [-2.65, 2.65]) {
+        mb.addBox(fx - 0.62, 0.0, fzz - 0.24, fx + 0.62, yBot + 0.005, fzz + 0.24, footCol, 0.90, 0.0, 0);
+      }
+    }
+
+    // Recessed RGB diffuser strips along all 4 sides between Top & Bottom two-tone cases
+    const dIns = 0.045;
+    const dUp = 0.068;
+    const dCol = [0.95, 0.95, 0.98];
+    addQ(mbDiff, [ox0 + dIns, fy, fz - dIns], [ox1 - dIns, fy, fz - dIns], [ox1 - dIns, fy + dUp, fz - dIns], [ox0 + dIns, fy + dUp, fz - dIns], 0.2, 0.0, 13, dCol);
+    addQ(mbDiff, [ox1 - dIns, by, bz + dIns], [ox0 + dIns, by, bz + dIns], [ox0 + dIns, by + dUp, bz + dIns], [ox1 - dIns, by + dUp, bz + dIns], 0.2, 0.0, 13, dCol);
+    addQ(mbDiff, [ox1 - dIns, fy, fz - dIns], [ox1 - dIns, by, bz + dIns], [ox1 - dIns, by + dUp, bz + dIns], [ox1 - dIns, fy + dUp, fz - dIns], 0.2, 0.0, 13, dCol);
+    addQ(mbDiff, [ox0 + dIns, by, bz + dIns], [ox0 + dIns, fy, fz - dIns], [ox0 + dIns, fy + dUp, fz - dIns], [ox0 + dIns, by + dUp, bz + dIns], 0.2, 0.0, 13, dCol);
+  }
+
+  // Heavy recessed sandblasted / PVD brushed Brass Through-Weight + rear accent bar (world coords)
+  function buildBrassWeight(mb) {
+    const brass = hex('#d5b468');
+    const brassDeep = hex('#a98945');
+    const screw = hex('#d4d8dc');
+    // Main underside beveled slab nestled flush in pocket
+    mb.addBox(-5.82, 0.052, -1.88, 5.82, 0.19, 1.88, brass, 0.20, 0.96, 4);
+    mb.addBox(-5.55, 0.025, -1.62, 5.55, 0.052, 1.62, hex('#dfc077'), 0.16, 0.97, 4);
+    // Machined linear acoustic accent grooves on underside
+    for (let i = -4; i <= 4; i++) {
+      const gz = i * 0.26;
+      mb.addBox(-4.6, 0.018, gz - 0.045, 4.6, 0.028, gz + 0.045, brassDeep, 0.30, 0.92, 4);
+    }
+    // Center smooth mirror medallion
+    mb.addBox(-1.65, 0.015, -0.58, 1.65, 0.030, 0.58, hex('#e5c882'), 0.11, 0.98, 4);
+    // 4 countersunk stainless hex screws
+    for (const sx of [-5.12, 5.12]) {
+      for (const sz of [-1.24, 1.24]) {
+        mb.addCylinder(sx, 0.016, 0.032, sz, 0.14, 0.14, 6, screw, 0.16, 0.96, 0);
+      }
+    }
+    // Signature rear external brass accent bar (visible from back / elevated angles!)
+    const bz = 0.08 * ST + (-3.66) * CT;
+    mb.addBox(-3.1, 0.28, bz - 0.055, 3.1, 0.82, bz + 0.02, brass, 0.18, 0.96, 4);
+    mb.addBox(-2.92, 0.36, bz - 0.075, 2.92, 0.74, bz - 0.055, hex('#e2c37a'), 0.13, 0.98, 4);
+  }
+
+  // Coiled USB-C Cable with braided Techflex sleeve & machined GX16 Aviator Connector
+  function buildCable(mb) {
+    const bz = 0.08 * ST + (-3.66) * CT;
+    const py = STACK_Y - 0.15 * CT - (-3.64) * ST;
+    const chrome = hex('#d4d8dc');
+    const chromeDk = hex('#8e949a');
+    const rubber = hex('#25272b');
+    const rWire = 0.068;
+    const coilR = 0.31;
+    const coilY = coilR + rWire;
+    const coilZ = bz - 1.55;
+
+    // 1. Machined USB-C connector housing & plug collar entering rear port
+    mb.addBox(PORT_X - 0.18, py - 0.07, bz - 0.10, PORT_X + 0.18, py + 0.07, bz + 0.12, chrome, 0.18, 0.96, 0);
+    mb.addBox(PORT_X - 0.26, py - 0.13, bz - 0.68, PORT_X + 0.26, py + 0.13, bz - 0.08, chrome, 0.22, 0.93, 0);
+    // Color-matched accent band on USB-C housing
+    mb.addBox(PORT_X - 0.27, py - 0.135, bz - 0.56, PORT_X + 0.27, py + 0.135, bz - 0.44, [1, 1, 1], 0.38, 0.3, 7);
+    // Tapered strain relief boot
+    mb.addCylinder(PORT_X, bz - 0.98, bz - 0.68, py, 0.085, 0.12, 14, rubber, 0.72, 0.05, 0, -1, 0, 0, 'z');
+
+    // 2. Smooth lead curving down from port into start of tight helix coil
+    const xStart = -4.55, xEnd = 1.25;
+    const lead = [];
+    for (let i = 0; i <= 22; i++) {
+      const t = i / 22;
+      const u = 1 - t;
+      // Cubic Bezier from boot tip to coil start at angle = PI (outer -Z side)
+      const p0 = [PORT_X, py, bz - 0.95];
+      const p1 = [PORT_X, py * 0.92, coilZ + 0.15];
+      const p2 = [xStart - 0.85, coilY * 0.65, coilZ - coilR * 0.85];
+      const p3 = [xStart, coilY, coilZ - coilR];
+      lead.push([
+        u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+        u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1],
+        u*u*u*p0[2] + 3*u*u*t*p1[2] + 3*u*t*t*p2[2] + t*t*t*p3[2]
+      ]);
+    }
+    mb.addTube(lead, rWire, 10, [1, 1, 1], 0.62, 0.06, 7, 4.5);
+
+    // 3. Tight 26-loop coiled helix sitting flush on the studio floor (yMin = 0.0!)
+    const turns = 26, stepsPerTurn = 18;
+    const total = turns * stepsPerTurn;
+    const coilPts = [];
+    for (let i = 0; i <= total; i++) {
+      const t = i / total;
+      const a = Math.PI + t * turns * Math.PI * 2;
+      coilPts.push([
+        lerp(xStart, xEnd, t),
+        coilY + Math.sin(a) * coilR,
+        coilZ + Math.cos(a) * coilR
+      ]);
+    }
+    mb.addTube(coilPts, rWire, 10, [1, 1, 1], 0.60, 0.06, 7, 5.2);
+
+    // 4. Bridge into GX16 Aviator Connector along +X
+    const avY = 0.275, avZ = coilZ;
+    const bridge = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, u = 1 - t;
+      const p0 = [xEnd, coilY, coilZ - coilR];
+      const p1 = [xEnd + 0.25, coilY - 0.14, coilZ - coilR * 0.4];
+      const p2 = [xEnd + 0.35, avY, avZ];
+      const p3 = [xEnd + 0.56, avY, avZ];
+      bridge.push([
+        u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+        u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1],
+        u*u*u*p0[2] + 3*u*u*t*p1[2] + 3*u*t*t*p2[2] + t*t*t*p3[2]
+      ]);
+    }
+    mb.addTube(bridge, rWire, 10, [1, 1, 1], 0.60, 0.06, 7, 4.5);
+
+    // 5. Machined GX16 Aviator Connector (x from 1.75 to 3.72, horizontal along X)
+    const ax = xEnd + 0.50;
+    const addAxCyl = (x0, x1, r0, r1, segs, col, rough, metal, mt = 0, fa = 0, fn = 0) =>
+      mb.addCylinder(avY, x0, x1, avZ, r0, r1, segs, col, rough, metal, mt, -1, fa, fn, 'x');
+    addAxCyl(ax - 0.10, ax + 0.12, 0.085, 0.14, 16, rubber, 0.72, 0.05);
+    addAxCyl(ax + 0.12, ax + 0.28, 0.175, 0.20, 20, chromeDk, 0.24, 0.94);
+    addAxCyl(ax + 0.28, ax + 0.74, 0.205, 0.205, 24, chrome, 0.17, 0.97);
+    // Color-matched Cerakote ring accent
+    addAxCyl(ax + 0.42, ax + 0.58, 0.214, 0.214, 24, [1, 1, 1], 0.36, 0.25, 7);
+    // Center stepped knurled GX16 locking collar ring (touches desk at avY - 0.275 = 0!)
+    addAxCyl(ax + 0.74, ax + 0.80, 0.22, 0.268, 28, chromeDk, 0.20, 0.96);
+    addAxCyl(ax + 0.80, ax + 1.18, 0.265, 0.265, 48, chrome, 0.20, 0.97, 0, 0.011, 24);
+    addAxCyl(ax + 1.18, ax + 1.24, 0.268, 0.22, 28, chromeDk, 0.20, 0.96);
+    // Dark precision seam groove
+    addAxCyl(ax + 1.24, ax + 1.28, 0.195, 0.195, 20, hex('#2a2d31'), 0.4, 0.8);
+    // Hex mating nut + female barrel + dual clamp screws
+    addAxCyl(ax + 1.28, ax + 1.44, 0.245, 0.245, 6, chrome, 0.16, 0.98);
+    addAxCyl(ax + 1.44, ax + 1.88, 0.205, 0.205, 24, chrome, 0.17, 0.97);
+    addAxCyl(ax + 1.88, ax + 2.02, 0.19, 0.15, 20, chromeDk, 0.24, 0.94);
+    addAxCyl(ax + 2.02, ax + 2.24, 0.13, 0.082, 16, rubber, 0.72, 0.05);
+    // Tiny retention screw bumps on clamp rings
+    mb.addCylinder(ax + 0.20, avY + 0.16, avY + 0.23, avZ, 0.032, 0.032, 8, chrome, 0.14, 0.98, 0);
+    mb.addCylinder(ax + 1.94, avY + 0.15, avY + 0.22, avZ, 0.032, 0.032, 8, chrome, 0.14, 0.98, 0);
+
+    // 6. Graceful trailing host cable sweeping back onto the cyclorama desk
+    const tail = [];
+    const tx0 = ax + 2.20;
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, u = 1 - t;
+      const p0 = [tx0, avY, avZ];
+      const p1 = [tx0 + 2.1, rWire + 0.03, avZ - 0.1];
+      const p2 = [tx0 + 2.8, rWire, avZ - 2.6];
+      const p3 = [tx0 + 5.8, rWire, avZ - 9.8];
+      const x = u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0];
+      const y = Math.max(rWire, u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]);
+      const z = u*u*u*p0[2] + 3*u*u*t*p1[2] + 3*u*t*t*p2[2] + t*t*t*p3[2];
+      tail.push([x, y, z]);
+    }
+    mb.addTube(tail, rWire, 10, [1, 1, 1], 0.62, 0.06, 7, 4.5);
+  }
+
+  function buildFloor(mb) {
+    const s = 68;
+    const a = mb.vert(-s, 0, -s, 0, 1, 0, 0, 0, 1, 1, 1, 0.95, 0, 0);
+    const b = mb.vert(-s, 0,  s, 0, 1, 0, 0, 1, 1, 1, 1, 0.95, 0, 0);
+    const c = mb.vert( s, 0,  s, 0, 1, 0, 1, 1, 1, 1, 1, 0.95, 0, 0);
+    const d = mb.vert( s, 0, -s, 0, 1, 0, 1, 0, 1, 1, 1, 0.95, 0, 0);
+    mb.quad(a, b, c, d);
+  }
+
+  // WebGL2 setup
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) {
+    document.getElementById('fallback').style.display = 'flex';
+    return;
+  }
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw new Error(log || 'Shader compile error');
+    }
+    return sh;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(p) || 'Program link error');
+    }
+    return p;
+  }
+
+  const VERT_TRANSFORM = `
+    vec3 applyTransform(vec3 p, inout vec3 n, vec4 mat, out float vRippleFlash, out float vLocalH) {
+      vRippleFlash = 0.0;
+      vLocalH = p.y;
+      if (uIsKnob > 0.5) {
+        float ck = cos(uKnobAngle), sk = sin(uKnobAngle);
+        p.xz = vec2(p.x * ck - p.z * sk, p.x * sk + p.z * ck);
+        n.xz = vec2(n.x * ck - n.z * sk, n.x * sk + n.z * ck);
+        p.x += uKnobPos.x;
+        p.z += uKnobPos.y;
+      }
+      int kid = int(floor(mat.w + 0.5));
+      float mtype = mat.z;
+      if (kid >= 0 && kid < 84) {
+        vec4 st = texelFetch(uKeyRgbTex, ivec2(kid, 1), 0);
+        float press = st.r * 0.19;
+        float lift = (st.g + st.b / 255.0) * 1.72;
+        vRippleFlash = st.a;
+        if (mtype < 4.5 || mtype > 9.5) {
+          // Keycap, artisan inner parts & artisan dome: depress + waveLift + ripple hop
+          p.y += lift - press + st.a * 0.085;
+        } else if (abs(mtype - 5.0) < 0.5) {
+          // MX stem: depress only (stays planted when caps lift in switch wave!)
+          p.y -= press;
+        }
+      }
+      if (uTilted > 0.5) {
+        float c = uTiltCS.x, s = uTiltCS.y;
+        p = vec3(p.x, uStackY + p.y * c - p.z * s, p.y * s + p.z * c);
+        n = vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c);
+      }
+      p.y += uLayerY;
+      p.z += uOffsetZ;
+      return p;
+    }
+  `;
+
+  const SHADOW_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=4) in vec4 aMat;
+uniform mat4 uLightVP;
+uniform sampler2D uKeyRgbTex;
+uniform float uTilted, uLayerY, uOffsetZ, uStackY, uIsKnob, uKnobAngle;
+uniform vec2 uTiltCS, uKnobPos;
+${VERT_TRANSFORM}
+void main() {
+  vec3 n = aNorm;
+  float rf, lh;
+  vec3 wp = applyTransform(aPos, n, aMat, rf, lh);
+  gl_Position = uLightVP * vec4(wp, 1.0);
+}`;
+
+  const SHADOW_FS = `#version 300 es
+precision highp float;
+void main() {}`;
+
+  const RGB_GLSL = `
+    vec3 hsv2rgb(vec3 c) {
+      vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0/3.0, 1.0/3.0)) * 6.0 - 3.0);
+      return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
+    }
+    vec3 evalPerimeterRgb(vec2 xz, float t, float mode, vec4 rip0, vec4 rip1) {
+      if (mode < 0.5) {
+        float h = fract(xz.x * 0.055 + xz.y * 0.045 - t * 0.24);
+        return hsv2rgb(vec3(h, 0.78, 1.0));
+      } else if (mode < 1.5) {
+        float br = 0.22 + 0.78 * pow(0.5 + 0.5 * sin(t * 1.45), 1.6);
+        float h = fract(t * 0.065 + xz.x * 0.014);
+        return hsv2rgb(vec3(h, 0.72, br));
+      } else {
+        vec3 base = hsv2rgb(vec3(fract(t * 0.04 + 0.58), 0.52, 0.22));
+        float d0 = length(xz - rip0.xy);
+        float r0 = (t - rip0.z) * 14.5;
+        float w0 = exp(-pow(d0 - r0, 2.0) * 0.36) * max(0.0, 1.0 - (t - rip0.z) * 0.65) * step(0.0, t - rip0.z);
+        float d1 = length(xz - rip1.xy);
+        float r1 = (t - rip1.z) * 14.5;
+        float w1 = exp(-pow(d1 - r1, 2.0) * 0.36) * max(0.0, 1.0 - (t - rip1.z) * 0.65) * step(0.0, t - rip1.z);
+        base += hsv2rgb(vec3(rip0.w, 0.82, 1.25)) * w0;
+        base += hsv2rgb(vec3(rip1.w, 0.82, 1.25)) * w1;
+        return clamp(base, 0.0, 1.4);
+      }
+    }
+  `;
+
+  const MAIN_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec2 aUv;
+layout(location=3) in vec3 aCol;
+layout(location=4) in vec4 aMat;
+uniform mat4 uVP, uLightVP;
+uniform sampler2D uKeyRgbTex;
+uniform float uTilted, uLayerY, uOffsetZ, uStackY, uIsKnob, uKnobAngle;
+uniform vec2 uTiltCS, uKnobPos;
+out vec3 vWorld, vNorm, vCol, vLocal;
+out vec2 vUv;
+out vec4 vMat, vLightPos;
+out float vRipFlash, vLocalH;
+${VERT_TRANSFORM}
+void main() {
+  vLocal = aPos;
+  vec3 n = aNorm;
+  vec3 wp = applyTransform(aPos, n, aMat, vRipFlash, vLocalH);
+  vWorld = wp;
+  vNorm = normalize(n);
+  vUv = aUv;
+  vCol = aCol;
+  vMat = aMat;
+  vLightPos = uLightVP * vec4(wp + vNorm * 0.025, 1.0);
+  gl_Position = uVP * vec4(wp, 1.0);
+}`;
+
+  const MAIN_FS = `#version 300 es
+precision highp float;
+precision highp int;
+in vec3 vWorld, vNorm, vCol, vLocal;
+in vec2 vUv;
+in vec4 vMat, vLightPos;
+in float vRipFlash, vLocalH;
+
+uniform sampler2D uShadowMap, uLegendTex, uPcbTex, uKeyColorTex, uKeyRgbTex;
+uniform vec3 uCamPos, uLightDir;
+uniform vec3 uCaseTopA, uCaseTopB, uCaseBotA, uCaseBotB;
+uniform vec2 uCaseMetaA, uCaseMetaB; // (metalTop, roughTop)
+uniform float uCaseRip, uTime, uRgbLevel, uRgbMode, uStemFlash;
+uniform vec3 uStemCol, uCableCol1, uCableCol2;
+uniform vec4 uRip0, uRip1;
+uniform float uBgFade;
+out vec4 fragColor;
+
+${RGB_GLSL}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+
+float calcShadow(vec4 lp, float ndl) {
+  vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
+  if (p.x < 0.01 || p.x > 0.99 || p.y < 0.01 || p.y > 0.99 || p.z > 0.995) return 1.0;
+  float bias = max(0.0009, 0.0024 * (1.0 - ndl));
+  vec2 texel = vec2(1.0 / 2048.0);
+  float s = 0.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      float d = texture(uShadowMap, p.xy + vec2(float(x), float(y)) * texel * 1.5).r;
+      s += (p.z - bias <= d) ? 1.0 : 0.0;
+    }
+  }
+  return s / 9.0;
+}
+
+// Analytic warm studio cyclorama + overhead softboxes IBL
+vec3 sampleStudioEnv(vec3 R, float rough) {
+  float h = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 gnd = vec3(0.62, 0.57, 0.50);
+  vec3 hor = vec3(0.84, 0.80, 0.73);
+  vec3 sky = vec3(0.76, 0.75, 0.72);
+  vec3 col = mix(gnd, hor, smoothstep(0.0, 0.48, h));
+  col = mix(col, sky, smoothstep(0.48, 1.0, h));
+
+  float sharp = mix(22.0, 2.2, rough * rough);
+  // Overhead hero rectangular softbox
+  vec3 sb1 = normalize(vec3(-0.22, 0.95, 0.22));
+  col += vec3(1.18, 1.14, 1.08) * pow(max(dot(R, sb1), 0.0), sharp) * mix(1.05, 0.35, rough);
+  // Cool rear-left rim strip
+  vec3 sb2 = normalize(vec3(-0.78, 0.42, -0.45));
+  col += vec3(0.78, 0.86, 0.96) * pow(max(dot(R, sb2), 0.0), sharp * 0.7) * mix(0.85, 0.25, rough);
+  // Warm right fill card
+  vec3 sb3 = normalize(vec3(0.82, 0.32, 0.48));
+  col += vec3(0.95, 0.84, 0.70) * pow(max(dot(R, sb3), 0.0), sharp * 0.45) * 0.42;
+  // Crisp lower studio bounce strip (catches brass weight when flipped!)
+  vec3 sb4 = normalize(vec3(0.25, -0.92, 0.30));
+  col += vec3(0.85, 0.79, 0.70) * pow(max(dot(R, sb4), 0.0), sharp * 0.4) * 0.45;
+  return col;
+}
+
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCamPos - vWorld);
+  float rough = vMat.x;
+  float metal = vMat.y;
+  float mtype = vMat.z;
+  int kid = int(floor(vMat.w + 0.5));
+  vec3 albedo = vCol;
+  vec3 emissive = vec3(0.0);
+  float alpha = 1.0;
+
+  if (abs(mtype - 1.0) < 0.4) {
+    // Sculpted doubleshot PBT keycap + two-line legend + shine-through RGB
+    vec3 kCol = texelFetch(uKeyColorTex, ivec2(kid, 0), 0).rgb;
+    vec3 lCol = texelFetch(uKeyColorTex, ivec2(kid, 1), 0).rgb;
+    vec3 kRgb = texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb;
+    // Fine matte PBT micro-grain
+    float gr = noise2(vLocal.xz * 48.0 + vLocal.y * 22.0) - 0.5;
+    rough = clamp(rough + gr * 0.07, 0.44, 0.74);
+    albedo = kCol * (1.0 + gr * 0.028);
+    // Subtle satin sheen flash during colorway ripple recolor
+    albedo += vec3(0.14, 0.13, 0.11) * vRipFlash * 0.7;
+
+    if (vUv.x >= 0.0 && vUv.y >= 0.0) {
+      vec2 lm = texture(uLegendTex, vUv).rg;
+      float sharpLeg = lm.r;
+      float haloLeg = lm.g;
+      vec3 legTint = mix(lCol, mix(lCol, kRgb * 1.15 + 0.12, 0.84), uRgbLevel);
+      albedo = mix(albedo, legTint, sharpLeg);
+      rough = mix(rough, 0.42, sharpLeg * 0.6);
+      emissive += kRgb * (sharpLeg * 1.38 + haloLeg * 0.24) * uRgbLevel;
+    } else if (uRgbLevel > 0.01) {
+      // Soft RGB under-cap spill up lower skirt
+      float sk = clamp(1.0 - (vLocalH - 0.39) / 0.28, 0.0, 1.0);
+      emissive += kRgb * sk * sk * 0.20 * uRgbLevel;
+    }
+  } else if (abs(mtype - 2.0) < 0.4 || abs(mtype - 3.0) < 0.4) {
+    // Two-tone CNC aluminum case with live radial ripple swatch transition
+    float isTop = abs(mtype - 2.0) < 0.4 ? 1.0 : 0.0;
+    float dist = length(vWorld.xz - vec2(-8.6, -2.5));
+    float front = uCaseRip * 21.0;
+    float m = 1.0 - smoothstep(front - 1.5, front + 0.1, dist);
+    float ring = exp(-pow(dist - front, 2.0) * 1.2) * step(0.01, uCaseRip) * step(uCaseRip, 0.99);
+    albedo = isTop > 0.5 ? mix(uCaseTopA, uCaseTopB, m) : mix(uCaseBotA, uCaseBotB, m);
+    if (isTop > 0.5) {
+      metal = mix(uCaseMetaA.x, uCaseMetaB.x, m);
+      rough = mix(uCaseMetaA.y, uCaseMetaB.y, m);
+    }
+    // Bead-blasted anodization sparkle
+    float ano = (hash21(floor(vLocal.xz * 75.0 + vLocal.y * 45.0)) - 0.5) * 0.04;
+    rough = clamp(rough + ano, 0.16, 0.55);
+    emissive += vec3(0.32, 0.30, 0.26) * ring * 0.45;
+  } else if (abs(mtype - 4.0) < 0.4) {
+    // Brushed sandblasted solid brass (plate, weight, accents)
+    float brush = (noise2(vec2(vLocal.x * 6.0, vLocal.z * 95.0 + vLocal.y * 40.0)) - 0.5) * 0.09;
+    albedo *= (1.0 + brush * 0.7);
+    rough = clamp(rough + brush * 0.55, 0.10, 0.40);
+    if (uRgbLevel > 0.01 && vLocal.y > 0.05 && vLocal.y < 0.25) {
+      vec3 prgb = evalPerimeterRgb(vWorld.xz, uTime, uRgbMode, uRip0, uRip1);
+      emissive += prgb * 0.11 * uRgbLevel;
+    }
+  } else if (abs(mtype - 5.0) < 0.4) {
+    // POM MX cross switch stem (recolors cleanly during switch wave!)
+    albedo = uStemCol;
+    emissive += uStemCol * uStemFlash * 0.45;
+    if (uRgbLevel > 0.01 && kid >= 0) {
+      vec3 kRgb = texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb;
+      emissive += kRgb * 0.16 * uRgbLevel;
+    }
+  } else if (abs(mtype - 6.0) < 0.4) {
+    // Translucent smoked/clear polycarbonate switch top housing
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+    vec3 kRgb = kid >= 0 ? texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb : vec3(0.0);
+    albedo = vec3(0.92, 0.93, 0.96);
+    emissive += kRgb * (0.35 + fres * 0.45) * uRgbLevel;
+    alpha = clamp(0.28 + fres * 0.44 + uRgbLevel * 0.16, 0.25, 0.85);
+  } else if (abs(mtype - 7.0) < 0.4) {
+    // Color-matched braided Techflex coiled cable weave
+    float u = vUv.x * 4.2, v = vUv.y * 8.0;
+    float d1 = sin((u + v) * 6.28318);
+    float d2 = sin((u - v) * 6.28318);
+    float weave = smoothstep(-0.35, 0.45, d1 * d2);
+    float rib = 0.88 + 0.14 * max(d1, d2);
+    albedo = mix(uCableCol1, uCableCol2, weave * 0.42) * rib;
+    rough = mix(0.68, 0.40, weave);
+  } else if (abs(mtype - 8.0) < 0.4) {
+    // Textured hot-swap FR4 PCB
+    if (abs(N.y) > 0.7) {
+      albedo = texture(uPcbTex, vUv).rgb;
+      float goldMask = smoothstep(0.45, 0.65, albedo.r - albedo.b);
+      metal = mix(0.08, 0.88, goldMask);
+      rough = mix(0.48, 0.24, goldMask);
+    } else {
+      albedo = vec3(0.11, 0.14, 0.12);
+    }
+  } else if (abs(mtype - 9.0) < 0.4) {
+    // Micro-porous Poron / PE acoustic foam
+    float pores = hash21(floor(vLocal.xz * 65.0 + vLocal.y * 30.0));
+    albedo *= 0.84 + 0.30 * pores;
+    rough = 0.95;
+  } else if (abs(mtype - 10.0) < 0.4) {
+    // Glossy clear resin dome for Artisan Esc
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+    vec3 kRgb = kid >= 0 ? texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb : vec3(0.0);
+    albedo = vec3(0.28, 0.42, 0.56);
+    emissive += (vec3(0.10, 0.16, 0.24) * fres + kRgb * (0.28 + fres * 0.5) * uRgbLevel);
+    alpha = clamp(0.16 + fres * 0.62, 0.16, 0.82);
+  } else if (abs(mtype - 11.0) < 0.4) {
+    // PCB SMD RGB LED diode
+    vec3 kRgb = kid >= 0 ? texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb : vec3(1.0);
+    albedo = mix(vec3(0.86, 0.85, 0.80), kRgb, uRgbLevel);
+    emissive = kRgb * 2.2 * uRgbLevel;
+  } else if (abs(mtype - 12.0) < 0.4) {
+    // Artisan glowing pearl moon
+    vec3 kRgb = kid >= 0 ? texelFetch(uKeyRgbTex, ivec2(kid, 0), 0).rgb : vec3(1.0);
+    emissive = mix(vec3(0.65, 0.58, 0.42), kRgb * 1.3 + 0.3, uRgbLevel * 0.65);
+  } else if (abs(mtype - 13.0) < 0.4) {
+    // Perimeter case RGB diffuser strip
+    vec3 prgb = evalPerimeterRgb(vWorld.xz, uTime, uRgbMode, uRip0, uRip1);
+    albedo = mix(vec3(0.82, 0.80, 0.76), prgb, uRgbLevel);
+    emissive = prgb * 1.75 * uRgbLevel;
+    alpha = mix(0.62, 0.96, uRgbLevel);
+  }
+
+  // Linearize albedo
+  vec3 baseLin = pow(max(albedo, vec3(0.0)), vec3(2.2));
+  vec3 F0 = mix(vec3(0.04), baseLin, metal);
+
+  // Cook-Torrance GGX direct key light + soft fill
+  vec3 L = normalize(uLightDir);
+  vec3 H = normalize(V + L);
+  float ndl = max(dot(N, L), 0.0);
+  float ndv = max(dot(N, V), 0.001);
+  float ndh = max(dot(N, H), 0.0);
+  float hdv = max(dot(H, V), 0.0);
+
+  float a = max(0.045, rough * rough);
+  float a2 = a * a;
+  float denom = ndh * ndh * (a2 - 1.0) + 1.0;
+  float D = a2 / (3.14159265 * denom * denom);
+  float k = (rough + 1.0); k = (k * k) * 0.125;
+  float G = (ndv / (ndv * (1.0 - k) + k)) * (ndl / (ndl * (1.0 - k) + k));
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - hdv, 5.0);
+  vec3 spec = (D * G * F) / max(4.0 * ndv * ndl, 0.001);
+  vec3 kD = (1.0 - F) * (1.0 - metal);
+
+  float sh = calcShadow(vLightPos, ndl);
+  vec3 keyCol = vec3(1.55, 1.48, 1.38);
+  vec3 direct = (kD * baseLin / 3.14159265 + spec) * keyCol * ndl * mix(0.28, 1.0, sh);
+
+  // Secondary warm-cool bounce rim light (no shadow)
+  vec3 L2 = normalize(vec3(0.62, 0.55, -0.56));
+  float ndl2 = max(dot(N, L2), 0.0);
+  vec3 H2 = normalize(V + L2);
+  float s2 = pow(max(dot(N, H2), 0.0), mix(64.0, 6.0, rough)) * 0.22;
+  vec3 fill = (kD * baseLin * 0.26 + F0 * s2) * vec3(0.92, 0.95, 1.02) * ndl2;
+
+  // Under-fill bounce so flipped brass weight gleams cleanly
+  float ndDown = max(dot(N, vec3(0.0, -1.0, 0.0)), 0.0);
+  vec3 under = kD * baseLin * vec3(0.50, 0.45, 0.39) * ndDown;
+
+  // Studio IBL specular & diffuse hemisphere
+  vec3 R = reflect(-V, N);
+  vec3 envSpec = sampleStudioEnv(R, rough);
+  vec3 envDiff = sampleStudioEnv(N, 0.92);
+  vec3 Fenv = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - ndv, 4.0);
+  vec3 ambient = (1.0 - Fenv) * (1.0 - metal) * baseLin * envDiff * 0.54 + envSpec * Fenv * mix(0.95, 0.25, rough);
+
+  // Subtle AO near contact edges
+  float ao = 0.88 + 0.12 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 col = (direct + fill + under + ambient) * ao + pow(max(emissive, vec3(0.0)), vec3(1.5));
+
+  // Tone-map & linear-to-sRGB
+  col = pow(aces(col), vec3(1.0 / 2.2));
+
+  // Graceful trailing cable fade into distant beige cyclorama
+  if (uBgFade > 0.5) {
+    float fd = smoothstep(10.5, 16.5, length(vWorld.xz - vec2(1.0, -2.5)));
+    vec3 bg = vec3(0.895, 0.867, 0.818);
+    col = mix(col, bg, fd);
+  }
+  fragColor = vec4(col, alpha);
+}`;
+
+  const FLOOR_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+uniform mat4 uVP, uLightVP;
+out vec3 vWorld;
+out vec4 vLightPos;
+void main() {
+  vWorld = aPos;
+  vLightPos = uLightVP * vec4(aPos + vec3(0.0, 0.015, 0.0), 1.0);
+  gl_Position = uVP * vec4(aPos, 1.0);
+}`;
+
+  const FLOOR_FS = `#version 300 es
+precision highp float;
+in vec3 vWorld;
+in vec4 vLightPos;
+uniform sampler2D uShadowMap;
+uniform float uExplode, uTime, uRgbLevel, uRgbMode, uFloorAlpha, uCableOffZ;
+uniform vec4 uRip0, uRip1;
+out vec4 fragColor;
+
+${RGB_GLSL}
+
+float softShadow(vec4 lp) {
+  vec3 p = lp.xyz / lp.w * 0.5 + 0.5;
+  if (p.x < 0.01 || p.x > 0.99 || p.y < 0.01 || p.y > 0.99 || p.z > 0.995) return 1.0;
+  vec2 texel = vec2(1.0 / 2048.0) * mix(2.2, 4.2, uExplode);
+  float s = 0.0;
+  for (int y = -2; y <= 2; y++) {
+    for (int x = -2; x <= 2; x++) {
+      float d = texture(uShadowMap, p.xy + vec2(float(x), float(y)) * texel).r;
+      s += (p.z - 0.0014 <= d) ? 1.0 : 0.0;
+    }
+  }
+  return s / 25.0;
+}
+
+float sdSegment(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+void main() {
+  float rad = length(vWorld.xz);
+  vec3 cMid = vec3(0.922, 0.896, 0.851);
+  vec3 cOut = vec3(0.863, 0.829, 0.772);
+  vec3 col = mix(cMid, cOut, smoothstep(5.0, 32.0, rad));
+
+  // Analytical soft contact AO beneath keyboard bottom case & brass weight
+  vec2 q = abs(vWorld.xz) - vec2(8.52, 3.55);
+  float dBoard = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  float aoBoard = mix(0.68, 1.0, smoothstep(-0.35, 1.35 + uExplode * 1.4, dBoard));
+  // Soften tightly when bottom case lifts off weight
+  vec2 qw = abs(vWorld.xz) - vec2(5.75, 1.82);
+  float dWt = length(max(qw, 0.0)) + min(max(qw.x, qw.y), 0.0);
+  float aoWt = mix(0.76, 1.0, smoothstep(-0.2, 0.75, dWt));
+  aoBoard = mix(aoBoard, aoWt * mix(0.90, 1.0, smoothstep(0.0, 3.2, dBoard)), uExplode);
+
+  // Contact AO under coiled cable helix & aviator connector
+  float cz = -5.20 + uCableOffZ;
+  float dCoil = sdSegment(vWorld.xz, vec2(-4.55, cz), vec2(1.25, cz));
+  float aoCoil = mix(0.72, 1.0, smoothstep(0.05, 0.62, dCoil));
+  float dAv = sdSegment(vWorld.xz, vec2(1.75, cz), vec2(3.75, cz));
+  float aoAv = mix(0.74, 1.0, smoothstep(0.04, 0.52, dAv));
+
+  float sh = mix(0.78, 1.0, softShadow(vLightPos));
+  col *= aoBoard * aoCoil * aoAv * sh;
+
+  // Dynamic perimeter RGB underglow bounce onto beige studio floor
+  if (uRgbLevel > 0.005) {
+    float dEdge = length(max(q, 0.0));
+    float spill = exp(-dEdge * 0.56) * smoothstep(-1.1, 0.12, dBoard);
+    vec3 ug = evalPerimeterRgb(vWorld.xz, uTime, uRgbMode, uRip0, uRip1);
+    col += ug * spill * 0.34 * uRgbLevel * (1.0 - 0.58 * uExplode);
+  }
+
+  float edgeFade = 1.0 - smoothstep(26.0, 54.0, rad);
+  fragColor = vec4(col, uFloorAlpha * edgeFade);
+}`;
+
+  const progShadow = createProgram(SHADOW_VS, SHADOW_FS);
+  const progMain = createProgram(MAIN_VS, MAIN_FS);
+  const progFloor = createProgram(FLOOR_VS, FLOOR_FS);
+
+  const getLocs = (p, names) => {
+    const o = {};
+    for (const n of names) o[n] = gl.getUniformLocation(p, n);
+    return o;
+  };
+  const shLoc = getLocs(progShadow, ['uLightVP','uKeyRgbTex','uTilted','uLayerY','uOffsetZ','uStackY','uIsKnob','uKnobAngle','uTiltCS','uKnobPos']);
+  const mnLoc = getLocs(progMain, [
+    'uVP','uLightVP','uShadowMap','uLegendTex','uPcbTex','uKeyColorTex','uKeyRgbTex',
+    'uCamPos','uLightDir','uTilted','uLayerY','uOffsetZ','uStackY','uIsKnob','uKnobAngle','uTiltCS','uKnobPos',
+    'uCaseTopA','uCaseTopB','uCaseBotA','uCaseBotB','uCaseMetaA','uCaseMetaB','uCaseRip',
+    'uTime','uRgbLevel','uRgbMode','uStemCol','uStemFlash','uCableCol1','uCableCol2','uRip0','uRip1','uBgFade'
+  ]);
+  const flLoc = getLocs(progFloor, ['uVP','uLightVP','uShadowMap','uExplode','uTime','uRgbLevel','uRgbMode','uFloorAlpha','uCableOffZ','uRip0','uRip1']);
+
+  // Textures: Shadow Map (2048x2048 DEPTH_COMPONENT24)
+  const SH_SIZE = 2048;
+  const shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SH_SIZE, SH_SIZE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const shadowFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  function uploadCanvasTex(cnv) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (aniso) {
+      const mx = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+      gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, mx || 1));
+    }
+    return tex;
+  }
+
+  const atlas = buildLegendAtlas(KEYS);
+  const legendTex = uploadCanvasTex(atlas.canvas);
+  const pcbTex = uploadCanvasTex(buildPcbTexture(KEYS));
+
+  // Dynamic 128x2 RGBA8 textures for per-key colors & RGB/animation state
+  const keyColorData = new Uint8Array(128 * 2 * 4);
+  const keyRgbData = new Uint8Array(128 * 2 * 4);
+  const makeDataTex = data => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 128, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  const keyColorTex = makeDataTex(keyColorData);
+  const keyRgbTex = makeDataTex(keyRgbData);
+
+  // Build all procedural meshes
+  const mbKeyOp = new MeshBuilder(), mbArtGl = new MeshBuilder();
+  KEYS.forEach((k, i) => {
+    if (k.grp === 'artisan') buildArtisanEsc(mbKeyOp, mbArtGl, k);
+    else buildKeycap(mbKeyOp, k, atlas.rects[i]);
+  });
+  const mbKnob = new MeshBuilder(); buildKnob(mbKnob);
+  const mbSwOp = new MeshBuilder(), mbSwGl = new MeshBuilder(); buildSwitches(mbSwOp, mbSwGl, KEYS);
+  const mbStab = new MeshBuilder(); buildStabilizers(mbStab, KEYS);
+  const mbGask = new MeshBuilder(); buildGaskets(mbGask);
+  const mbPlate = new MeshBuilder(); buildPlate(mbPlate, KEYS);
+  const mbPFoam = new MeshBuilder(); buildPlateFoam(mbPFoam, KEYS);
+  const mbPcb = new MeshBuilder(); buildPcb(mbPcb, KEYS);
+  const mbCFoam = new MeshBuilder(); buildCaseFoam(mbCFoam);
+  const mbTop = new MeshBuilder(); buildTopCase(mbTop, KEYS);
+  const mbBot = new MeshBuilder(), mbDiff = new MeshBuilder(); buildBottomCase(mbBot, mbDiff);
+  const mbWt = new MeshBuilder(); buildBrassWeight(mbWt);
+  const mbCable = new MeshBuilder(); buildCable(mbCable);
+  const mbFloor = new MeshBuilder(); buildFloor(mbFloor);
+
+  const M = {
+    weight: mbWt.upload(gl),
+    botCase: mbBot.upload(gl),
+    diffuser: mbDiff.upload(gl),
+    caseFoam: mbCFoam.upload(gl),
+    pcb: mbPcb.upload(gl),
+    plateFoam: mbPFoam.upload(gl),
+    plate: mbPlate.upload(gl),
+    gaskets: mbGask.upload(gl),
+    stabs: mbStab.upload(gl),
+    swOp: mbSwOp.upload(gl),
+    swGl: mbSwGl.upload(gl),
+    topCase: mbTop.upload(gl),
+    keyOp: mbKeyOp.upload(gl),
+    artGl: mbArtGl.upload(gl),
+    knob: mbKnob.upload(gl),
+    cable: mbCable.upload(gl),
+    floor: mbFloor.upload(gl)
+  };
+
+  // Application state
+  const state = {
+    cwIdx: 0,
+    caseIdx: 0,
+    swIdx: 0,
+    rgbOn: false,
+    rgbMode: 0, // 0 Wave, 1 Breathe, 2 Ripple
+    rgbLevel: 0,
+    exploded: false,
+    explodeClock: 0,
+    explodeDir: -1,
+    sound: true,
+    knobAngle: 0,
+    knobTarget: 0,
+    stemCol: hex(SWITCHES[0].color),
+    stemFrom: hex(SWITCHES[0].color),
+    stemTo: hex(SWITCHES[0].color),
+    stemFlash: 0,
+    swWaveActive: false,
+    swWaveTime: 0,
+    swChangedMid: false,
+    caseFrom: CASES[0],
+    caseTo: CASES[0],
+    caseRip: 1,
+    cableC1: hex(COLORWAYS[0].c1),
+    cableC2: hex(COLORWAYS[0].c2),
+    cableC1To: hex(COLORWAYS[0].c1),
+    cableC2To: hex(COLORWAYS[0].c2),
+    ripples: [
+      { x: -2.0, z: 0.2, t: -10, h: 0.08 },
+      { x:  3.0, z: -0.5, t: -10, h: 0.55 }
+    ],
+    lastIdleRip: 0
+  };
+
+  // Per-key animation buffers
+  const keyDown = new Uint8Array(82);
+  const keyPulse = new Float32Array(82);
+  const keyPress = new Float32Array(82);
+  const keyFromC = KEYS.map(() => [0, 0, 0]);
+  const keyToC   = KEYS.map(() => [0, 0, 0]);
+  const keyFromL = KEYS.map(() => [0, 0, 0]);
+  const keyToL   = KEYS.map(() => [0, 0, 0]);
+  const keyRipStart = new Float32Array(82);
+  let cwRipActive = false, cwRipTime = 10;
+
+  function keyColorsFor(k, cw) {
+    if (k.grp === 'accent') return [hex(cw.ac), hex(cw.acl)];
+    if (k.grp === 'mod') return [hex(cw.m), hex(cw.ml)];
+    return [hex(cw.a), hex(cw.al)];
+  }
+  function snapColorway(idx) {
+    const cw = COLORWAYS[idx];
+    KEYS.forEach((k, i) => {
+      const [c, l] = keyColorsFor(k, cw);
+      keyFromC[i] = c.slice(); keyToC[i] = c.slice();
+      keyFromL[i] = l.slice(); keyToL[i] = l.slice();
+    });
+    state.cableC1 = hex(cw.c1); state.cableC1To = hex(cw.c1);
+    state.cableC2 = hex(cw.c2); state.cableC2To = hex(cw.c2);
+  }
+  function triggerColorwayRipple(idx, originX = -0.5, originZ = 0.0) {
+    const cw = COLORWAYS[idx];
+    KEYS.forEach((k, i) => {
+      const f = cwRipActive ? smoothstep(keyRipStart[i], keyRipStart[i] + 0.28, cwRipTime) : 1;
+      keyFromC[i] = [lerp(keyFromC[i][0], keyToC[i][0], f), lerp(keyFromC[i][1], keyToC[i][1], f), lerp(keyFromC[i][2], keyToC[i][2], f)];
+      keyFromL[i] = [lerp(keyFromL[i][0], keyToL[i][0], f), lerp(keyFromL[i][1], keyToL[i][1], f), lerp(keyFromL[i][2], keyToL[i][2], f)];
+      const [c, l] = keyColorsFor(k, cw);
+      keyToC[i] = c; keyToL[i] = l;
+      const d = Math.hypot(k.cx - originX, (k.cz - originZ) * 1.15);
+      keyRipStart[i] = d * 0.045;
+    });
+    state.cableC1To = hex(cw.c1);
+    state.cableC2To = hex(cw.c2);
+    cwRipActive = true;
+    cwRipTime = 0;
+  }
+
+  // Camera orbit with velocity inertia + smooth presets
+  const CAM_PRESETS = {
+    hero:  { yaw: -0.34, pitch: 0.56, dist: 20.6, tx: 0.6, ty: 0.9, tz: -0.5 },
+    top:   { yaw: 0.0,   pitch: 1.44, dist: 19.8, tx: 0.5, ty: 0.8, tz: -0.8 },
+    back:  { yaw: 2.86,  pitch: 0.48, dist: 18.2, tx: -0.4, ty: 0.9, tz: -2.6 },
+    under: { yaw: 0.28,  pitch: -0.78, dist: 19.2, tx: 0.2, ty: 0.5, tz: -0.2 }
+  };
+  const cam = {
+    yaw: CAM_PRESETS.hero.yaw, pitch: CAM_PRESETS.hero.pitch, dist: CAM_PRESETS.hero.dist,
+    targetDist: CAM_PRESETS.hero.dist,
+    tx: CAM_PRESETS.hero.tx, ty: CAM_PRESETS.hero.ty, tz: CAM_PRESETS.hero.tz,
+    vy: 0, vp: 0,
+    goal: null
+  };
+  function gotoCam(p, clearPresetBtn = false) {
+    cam.goal = { ...p };
+    cam.targetDist = p.dist;
+    cam.vy = cam.vp = 0;
+    if (clearPresetBtn) {
+      document.querySelectorAll('#camSeg button').forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  // Restore hash config if present
+  function parseHash() {
+    try {
+      const raw = (location.hash || '').replace(/^#/, '');
+      if (!raw) return;
+      const params = new URLSearchParams(raw);
+      const cw = COLORWAYS.findIndex(c => c.id === params.get('cw'));
+      if (cw >= 0) state.cwIdx = cw;
+      const cs = CASES.findIndex(c => c.id === params.get('cs'));
+      if (cs >= 0) { state.caseIdx = cs; state.caseFrom = state.caseTo = CASES[cs]; }
+      const sw = SWITCHES.findIndex(s => s.id === params.get('sw'));
+      if (sw >= 0) { state.swIdx = sw; state.stemCol = state.stemFrom = state.stemTo = hex(SWITCHES[sw].color); }
+      if (params.get('rgb') === '1') { state.rgbOn = true; state.rgbLevel = 1; }
+      const rm = parseInt(params.get('rm') || '0', 10);
+      if (rm >= 0 && rm <= 2) state.rgbMode = rm;
+      if (params.get('exp') === '1') {
+        state.exploded = true; state.explodeDir = 1; state.explodeClock = 1;
+        cam.ty = 4.6; cam.dist = cam.targetDist = 27.5; cam.pitch = 0.34;
+      }
+    } catch {}
+  }
+  parseHash();
+  snapColorway(state.cwIdx);
+
+  function buildShareUrl() {
+    const h = `#cw=${COLORWAYS[state.cwIdx].id}&cs=${CASES[state.caseIdx].id}&sw=${SWITCHES[state.swIdx].id}&rgb=${state.rgbOn ? 1 : 0}&rm=${state.rgbMode}&exp=${state.exploded ? 1 : 0}`;
+    try { history.replaceState(null, '', h); } catch {}
+    return location.href.split('#')[0] + h;
+  }
+
+  // Build UI Swatches, Segmented Controls & Explode Labels
+  const elKeySw = document.getElementById('keySwatches');
+  const elCaseSw = document.getElementById('caseSwatches');
+  const elSwSeg = document.getElementById('switchSeg');
+  const elRgbToggle = document.getElementById('rgbToggle');
+  const elRgbSeg = document.getElementById('rgbSeg');
+  const elBtnExplode = document.getElementById('btnExplode');
+  const elBtnSound = document.getElementById('btnSound');
+  const elPanel = document.getElementById('panel');
+
+  COLORWAYS.forEach((cw, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (i === state.cwIdx ? ' active' : '');
+    b.title = cw.name;
+    b.innerHTML = `<svg class="sw-tri" viewBox="0 0 36 36"><rect width="36" height="36" fill="${cw.a}"/><polygon points="0,36 36,12 36,36" fill="${cw.m}"/><polygon points="20,36 36,20 36,36" fill="${cw.ac}"/></svg>`;
+    b.addEventListener('click', () => {
+      if (state.cwIdx === i) return;
+      state.cwIdx = i;
+      triggerColorwayRipple(i, (i - 2.5) * 1.4, -0.2);
+      syncUI();
+      playKnobTick();
+    });
+    elKeySw.appendChild(b);
+  });
+
+  CASES.forEach((cs, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (i === state.caseIdx ? ' active' : '');
+    b.title = cs.name;
+    b.innerHTML = `<svg class="sw-tri" viewBox="0 0 36 36"><rect width="36" height="36" fill="${cs.top}"/><polygon points="0,36 36,0 36,36" fill="${cs.bot}"/></svg>`;
+    b.addEventListener('click', () => {
+      if (state.caseIdx === i) return;
+      state.caseFrom = state.caseTo;
+      state.caseTo = cs;
+      state.caseIdx = i;
+      state.caseRip = 0.0;
+      syncUI();
+      playKnobTick();
+    });
+    elCaseSw.appendChild(b);
+  });
+
+  SWITCHES.forEach((sw, i) => {
+    const b = document.createElement('button');
+    b.className = i === state.swIdx ? 'active' : '';
+    b.innerHTML = `<span class="sw-dot" style="background:${sw.color}"></span><span>${sw.short}</span>`;
+    b.addEventListener('click', () => {
+      const same = state.swIdx === i;
+      state.stemFrom = state.stemCol.slice();
+      state.stemTo = hex(sw.color);
+      state.swIdx = i;
+      state.swWaveActive = true;
+      state.swWaveTime = 0;
+      state.swChangedMid = false;
+      syncUI();
+      if (!same) playKeySound(sw, false);
+    });
+    elSwSeg.appendChild(b);
+  });
+
+  function syncUI() {
+    const cw = COLORWAYS[state.cwIdx], cs = CASES[state.caseIdx], sw = SWITCHES[state.swIdx];
+    document.getElementById('valColorway').textContent = cw.name;
+    document.getElementById('valCase').textContent = cs.name;
+    document.getElementById('valSwitch').textContent = sw.name;
+    document.getElementById('swForce').textContent = sw.force;
+    document.getElementById('swSound').textContent = sw.sound;
+    document.getElementById('chipSwDot').style.background = sw.color;
+    document.getElementById('chipSwTxt').textContent = sw.chip;
+    elKeySw.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('active', i === state.cwIdx));
+    elCaseSw.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('active', i === state.caseIdx));
+    elSwSeg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === state.swIdx));
+    elRgbToggle.classList.toggle('on', state.rgbOn);
+    elRgbSeg.classList.toggle('disabled', !state.rgbOn);
+    elRgbSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', Number(b.dataset.mode) === state.rgbMode));
+    elBtnExplode.classList.toggle('active', state.exploded);
+    elBtnExplode.querySelector('span').textContent = state.exploded ? 'Assemble' : 'Explode';
+    elBtnSound.classList.toggle('active', state.sound);
+    const swLbl = labelNodes.find(n => n.layer.id === 'switches');
+    if (swLbl) swLbl.subEl.textContent = `82× ${sw.name}`;
+  }
+
+  // Exploded non-overlapping floating labels + SVG leader polylines
+  const leaderSvg = document.getElementById('leaderSvg');
+  const labelsLayer = document.getElementById('labelsLayer');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const labelNodes = LAYERS.map((layer, idx) => {
+    const div = document.createElement('div');
+    div.className = 'exp-label';
+    const num = String(LAYERS.length - idx).padStart(2, '0');
+    div.innerHTML = `<span class="el-idx">${num}</span><span class="el-name">${layer.name}</span><span class="el-sub">${layer.sub}</span>`;
+    labelsLayer.appendChild(div);
+    const poly = document.createElementNS(svgNS, 'polyline');
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', 'rgba(34,30,25,0.42)');
+    poly.setAttribute('stroke-width', '1.15');
+    poly.setAttribute('stroke-linecap', 'round');
+    poly.setAttribute('stroke-linejoin', 'round');
+    poly.style.opacity = '0';
+    leaderSvg.appendChild(poly);
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('r', '2.8');
+    dot.setAttribute('fill', '#221e19');
+    dot.setAttribute('stroke', '#f6f1e9');
+    dot.setAttribute('stroke-width', '1.1');
+    dot.style.opacity = '0';
+    leaderSvg.appendChild(dot);
+    return { layer, div, subEl: div.querySelector('.el-sub'), poly, dot, curY: 0, curFade: 0 };
+  });
+
+  syncUI();
+
+  // Controls events
+  elBtnExplode.addEventListener('click', () => {
+    state.exploded = !state.exploded;
+    state.explodeDir = state.exploded ? 1 : -1;
+    syncUI();
+    playKnobTick();
+    if (state.exploded) {
+      gotoCam({ yaw: cam.yaw, pitch: clamp(cam.pitch, 0.22, 0.56), dist: Math.max(cam.dist, 27.8), tx: 0.9, ty: 4.7, tz: -0.2 }, true);
+    } else {
+      gotoCam({ yaw: cam.yaw, pitch: clamp(cam.pitch, 0.30, 0.92), dist: 20.6, tx: 0.6, ty: 0.9, tz: -0.5 }, true);
+    }
+  });
+
+  document.querySelectorAll('#camSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.cam;
+      const p = { ...CAM_PRESETS[id] };
+      if (state.exploded) { p.ty = 4.6; p.dist += 7.5; if (id === 'hero') p.pitch = 0.34; }
+      gotoCam(p);
+      document.querySelectorAll('#camSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    const p = { ...CAM_PRESETS.hero };
+    if (state.exploded) { p.ty = 4.6; p.dist = 27.8; p.pitch = 0.34; }
+    gotoCam(p);
+    document.querySelectorAll('#camSeg button').forEach(b => b.classList.toggle('active', b.dataset.cam === 'hero'));
+  });
+
+  elBtnSound.addEventListener('click', () => {
+    state.sound = !state.sound;
+    syncUI();
+    document.getElementById('icoSound').innerHTML = state.sound
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+    if (state.sound) playKnobTick();
+  });
+
+  elRgbToggle.addEventListener('click', () => {
+    state.rgbOn = !state.rgbOn;
+    if (state.rgbOn && state.rgbMode === 2) spawnRipple(0, 0, simTime);
+    syncUI();
+    playKnobTick();
+  });
+
+  elRgbSeg.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.rgbMode = Number(btn.dataset.mode);
+      if (state.rgbMode === 2) spawnRipple(0, 0, simTime);
+      syncUI();
+      playKnobTick();
+    });
+  });
+
+  document.getElementById('panelToggle').addEventListener('click', () => {
+    elPanel.classList.toggle('collapsed');
+  });
+
+  // Share button + toast
+  let toastTimer = 0;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+  document.getElementById('btnShare').addEventListener('click', () => {
+    const url = buildShareUrl();
+    const label = `${COLORWAYS[state.cwIdx].name} · ${CASES[state.caseIdx].name.split(' / ')[0]} · ${SWITCHES[state.swIdx].short}`;
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {}
+      showToast(`Build link copied — ${label}`);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => showToast(`Build link copied — ${label}`)).catch(fallbackCopy);
+    } else fallbackCopy();
+  });
+
+  // RGB ripple spawner
+  let simTime = 0, ripCursor = 0;
+  function spawnRipple(wx, wz, t) {
+    state.ripples[ripCursor] = { x: wx, z: wz, t, h: (t * 0.37 + Math.abs(wx) * 0.09) % 1 };
+    ripCursor = (ripCursor + 1) % 2;
+  }
+
+  // Trigger a physical keypress on 3D key ID
+  const statKeyEl = document.getElementById('statKey');
+  function triggerKey(id, hold = false) {
+    if (id == null || id < 0 || id >= KEYS.length) return;
+    const k = KEYS[id];
+    if (hold) keyDown[id] = 1;
+    keyPulse[id] = Math.max(keyPulse[id], 0.125);
+    statKeyEl.textContent = (k.l1 || k.icon || k.code).toUpperCase().slice(0, 6);
+    if (state.rgbOn) spawnRipple(k.cx, k.cz, simTime);
+    if (k.code === 'F11') { state.knobTarget -= 0.45; playKnobTick(); }
+    else if (k.code === 'F12') { state.knobTarget += 0.45; playKnobTick(); }
+    else playKeySound(SWITCHES[state.swIdx], k.code === 'Space');
+  }
+
+  // Typing test engine
+  const typeInput = document.getElementById('typeInput');
+  const typeGhost = document.getElementById('typeGhost');
+  const typeStage = document.getElementById('typeStage');
+  const statWpm = document.getElementById('statWpm');
+  const statAcc = document.getElementById('statAcc');
+  let promptIdx = 0, typedStart = 0, totalHits = 0, goodHits = 0;
+
+  function renderTyping() {
+    const target = PROMPTS[promptIdx];
+    const val = typeInput.value;
+    let html = '';
+    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    for (let i = 0; i < target.length; i++) {
+      const ch = esc(target[i]);
+      if (i < val.length) {
+        html += `<span class="${val[i] === target[i] ? 'ok' : 'bad'}">${ch}</span>`;
+      } else if (i === val.length) {
+        html += `<span class="cur">${ch}</span>`;
+      } else {
+        html += `<span class="rem">${ch}</span>`;
+      }
+    }
+    typeGhost.innerHTML = html;
+    // Scroll ghost smoothly so current caret stays comfortably visible
+    const charW = 7.9;
+    const visW = typeStage.clientWidth || 360;
+    const caretX = val.length * charW;
+    const shift = Math.max(0, caretX - visW * 0.56);
+    typeGhost.style.transform = `translate3d(${-shift}px,0,0)`;
+
+    if (typedStart > 0 && val.length > 0) {
+      const mins = Math.max(0.02, (performance.now() - typedStart) / 60000);
+      let ok = 0;
+      for (let i = 0; i < Math.min(val.length, target.length); i++) if (val[i] === target[i]) ok++;
+      statWpm.textContent = Math.min(260, Math.round((ok / 5) / mins));
+      statAcc.textContent = totalHits > 0 ? Math.round((goodHits / totalHits) * 100) : 100;
+    } else {
+      statWpm.textContent = '0';
+      statAcc.textContent = '100';
+    }
+  }
+  function nextPrompt() {
+    promptIdx = (promptIdx + 1) % PROMPTS.length;
+    typeInput.value = '';
+    typedStart = 0; totalHits = 0; goodHits = 0;
+    renderTyping();
+  }
+  renderTyping();
+  typeStage.addEventListener('click', () => typeInput.focus());
+  document.getElementById('btnNewPrompt').addEventListener('click', () => { nextPrompt(); typeInput.focus(); });
+
+  let prevValLen = 0;
+  typeInput.addEventListener('input', () => {
+    const val = typeInput.value;
+    const target = PROMPTS[promptIdx];
+    if (val.length > 0 && typedStart === 0) typedStart = performance.now();
+    if (val.length === 0) { typedStart = 0; totalHits = 0; goodHits = 0; }
+    if (val.length > prevValLen) {
+      const idx = val.length - 1;
+      const ch = val[idx];
+      totalHits++;
+      if (ch === target[idx]) goodHits++;
+      // Fallback animation for IME/mobile inputs where keydown code is 'Unidentified'
+      const kid = CHAR_MAP.get(ch);
+      if (kid !== undefined && keyPulse[kid] <= 0.04) triggerKey(kid, false);
+    }
+    prevValLen = val.length;
+    if (val.length >= target.length) {
+      setTimeout(() => { nextPrompt(); prevValLen = 0; }, 220);
+    }
+    renderTyping();
+  });
+
+  window.addEventListener('keydown', e => {
+    const inInput = document.activeElement === typeInput;
+    if (inInput && e.code === 'Tab') e.preventDefault();
+    if (inInput && e.code === 'Enter') { e.preventDefault(); nextPrompt(); prevValLen = 0; }
+    let kid = CODE_MAP.get(e.code);
+    if (kid === undefined && e.key && e.key.length === 1) kid = CHAR_MAP.get(e.key);
+    if (kid !== undefined) {
+      if (!e.repeat) triggerKey(kid, true);
+      else keyDown[kid] = 1;
+    }
+  });
+  window.addEventListener('keyup', e => {
+    let kid = CODE_MAP.get(e.code);
+    if (kid === undefined && e.key && e.key.length === 1) kid = CHAR_MAP.get(e.key);
+    if (kid !== undefined) keyDown[kid] = 0;
+  });
+  window.addEventListener('blur', () => keyDown.fill(0));
+
+  // Orbit drag + inertia + pinch zoom + 3D click-to-press key/knob raycast
+  let pointers = new Map();
+  let dragStartX = 0, dragStartY = 0, dragDist = 0, lastX = 0, lastY = 0, pinchDist = 0;
+  let lastEye = [0, 10, 18], lastVP = null;
+
+  function pickKeyOrKnob(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const aspect = rect.width / Math.max(1, rect.height);
+    const fov = 36 * Math.PI / 180;
+    const tf = Math.tan(fov * 0.5);
+    const fwd = v3norm(v3sub([cam.tx, cam.ty, cam.tz], lastEye));
+    const right = v3norm(v3cross(fwd, [0, 1, 0]));
+    const up = v3cross(right, fwd);
+    const rd = v3norm([
+      fwd[0] + right[0] * nx * tf * aspect + up[0] * ny * tf,
+      fwd[1] + right[1] * nx * tf * aspect + up[1] * ny * tf,
+      fwd[2] + right[2] * nx * tf * aspect + up[2] * ny * tf
+    ]);
+    // Intersect tilted keycap top plane at current exploded keycaps height
+    const capLift = layerYValues[10] || 0;
+    const planeN = [0, CT, ST];
+    const planeP = [0, STACK_Y + capLift + 0.78 * CT, 0.78 * ST];
+    const denom = v3dot(rd, planeN);
+    if (Math.abs(denom) < 0.001) return null;
+    const t = v3dot(v3sub(planeP, lastEye), planeN) / denom;
+    if (t <= 0) return null;
+    const hit = [lastEye[0] + rd[0] * t, lastEye[1] + rd[1] * t - (STACK_Y + capLift), lastEye[2] + rd[2] * t];
+    // Un-tilt around X by -TILT
+    const lx = hit[0];
+    const lz = -hit[1] * ST + hit[2] * CT;
+    if (Math.hypot(lx - KNOB_X, lz - KNOB_Z) < 0.50) return { knob: true };
+    for (let i = 0; i < KEYS.length; i++) {
+      const k = KEYS[i];
+      if (Math.abs(lx - k.cx) <= k.w * 0.48 && Math.abs(lz - k.cz) <= 0.47) return { keyId: i };
+    }
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragStartX = lastX = e.clientX;
+      dragStartY = lastY = e.clientY;
+      dragDist = 0;
+      cam.goal = null;
+      canvas.classList.add('dragging');
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      cam.goal = null;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) {
+      const h = pickKeyOrKnob(e.clientX, e.clientY);
+      canvas.classList.toggle('hover-key', !!h);
+      return;
+    }
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      dragDist += Math.hypot(dx, dy);
+      cam.vy = -dx * 0.0058;
+      cam.vp = dy * 0.0048;
+      cam.yaw += cam.vy;
+      cam.pitch = clamp(cam.pitch + cam.vp, -1.22, 1.48);
+      if (dragDist > 6) document.querySelectorAll('#camSeg button').forEach(b => b.classList.remove('active'));
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 1) {
+        cam.targetDist = clamp(cam.targetDist * (pinchDist / d), 8.5, 42.0);
+      }
+      pinchDist = d;
+    }
+  });
+  const endPtr = e => {
+    const wasSingle = pointers.size === 1 && dragDist < 6;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) canvas.classList.remove('dragging');
+    if (wasSingle) {
+      const hit = pickKeyOrKnob(e.clientX, e.clientY);
+      if (hit && hit.knob) {
+        state.knobTarget += Math.PI / 6;
+        playKnobTick();
+        statKeyEl.textContent = 'KNOB';
+      } else if (hit && hit.keyId !== undefined) {
+        triggerKey(hit.keyId, false);
+      }
+    }
+  };
+  canvas.addEventListener('pointerup', endPtr);
+  canvas.addEventListener('pointercancel', endPtr);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    cam.goal = null;
+    const factor = Math.pow(1.0014, clamp(e.deltaY, -240, 240));
+    cam.targetDist = clamp(cam.targetDist * factor, 8.5, 42.0);
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => {
+    const p = { ...CAM_PRESETS.hero };
+    if (state.exploded) { p.ty = 4.6; p.dist = 27.8; p.pitch = 0.34; }
+    gotoCam(p);
+  });
+
+  // Resize handler
+  let viewW = 1, viewH = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = window.innerWidth; viewH = window.innerHeight;
+    canvas.width = Math.max(1, Math.round(viewW * dpr));
+    canvas.height = Math.max(1, Math.round(viewH * dpr));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Dynamic HSV->RGB for CPU key RGB texture upload
+  function hsvRgb(h, s, v) {
+    h = ((h % 1) + 1) % 1;
+    const i = Math.floor(h * 6), f = h * 6 - i;
+    const p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+    if (i === 0) return [v, t, p];
+    if (i === 1) return [q, v, p];
+    if (i === 2) return [p, v, t];
+    if (i === 3) return [p, q, v];
+    if (i === 4) return [t, p, v];
+    return [v, p, q];
+  }
+
+  // Per-frame layer Y positions
+  const layerYValues = new Float32Array(LAYERS.length);
+  const layerFades = new Float32Array(LAYERS.length);
+
+  // Guaranteed non-overlapping 2D label solver
+  function updateExplodeLabels(vp) {
+    const showAny = state.explodeClock > 0.04;
+    if (!showAny) {
+      for (const n of labelNodes) {
+        if (n.curFade > 0) {
+          n.curFade = 0;
+          n.div.style.opacity = '0';
+          n.poly.style.opacity = '0';
+          n.dot.style.opacity = '0';
+        }
+      }
+      return;
+    }
+    const rightDirX = Math.cos(cam.yaw);
+    const panelRect = elPanel.classList.contains('collapsed') ? null : elPanel.getBoundingClientRect();
+    const minLeftX = 24;
+    const maxRightX = panelRect ? Math.max(viewW * 0.56, panelRect.left - 18) : viewW - 24;
+    const topBound = 88;
+    const botBound = viewH - 98;
+
+    const leftCol = [], rightCol = [];
+    for (let i = 0; i < LAYERS.length; i++) {
+      const n = labelNodes[i];
+      const ly = layerYValues[i];
+      const fade = layerFades[i];
+      // Anchor on the outer world X edge aligned with screen-left vs screen-right
+      const isRight = n.layer.side > 0;
+      const worldEdgeSign = (isRight ? 1 : -1) * (rightDirX >= 0 ? 1 : -1);
+      const halfX = n.layer.id === 'weight' ? 5.8 : 8.55;
+      const ax = worldEdgeSign * halfX;
+      const ay = n.layer.anchorY + ly;
+      const az = 0.0;
+      const pt = projectPoint(vp, [ax, ay, az], viewW, viewH);
+      if (!pt || fade <= 0.01) {
+        n.div.style.opacity = '0';
+        n.poly.style.opacity = '0';
+        n.dot.style.opacity = '0';
+        continue;
+      }
+      const item = { n, ax: pt[0], ay: pt[1], y: pt[1], fade, isRight };
+      if (isRight) rightCol.push(item); else leftCol.push(item);
+    }
+
+    const solveCol = (col, isRight) => {
+      if (!col.length) return;
+      col.sort((a, b) => a.ay - b.ay);
+      const minGap = clamp((botBound - topBound) / Math.max(col.length + 0.4, 1), 24, 38);
+      for (const it of col) it.y = clamp(it.ay, topBound, botBound);
+      for (let pass = 0; pass < 14; pass++) {
+        for (let i = 0; i < col.length - 1; i++) {
+          const dy = col[i + 1].y - col[i].y;
+          if (dy < minGap) {
+            const push = (minGap - dy) * 0.5;
+            col[i].y -= push;
+            col[i + 1].y += push;
+          }
+        }
+        if (col[0].y < topBound) {
+          const d = topBound - col[0].y;
+          for (const it of col) it.y += d;
+        }
+        const last = col[col.length - 1];
+        if (last.y > botBound) {
+          const d = last.y - botBound;
+          for (const it of col) it.y -= d;
+        }
+        // Final strict forward/backward clamp so overlap is mathematically impossible
+        col[0].y = Math.max(topBound, col[0].y);
+        for (let i = 1; i < col.length; i++) col[i].y = Math.max(col[i].y, col[i - 1].y + minGap);
+        last.y = Math.min(botBound, last.y);
+        for (let i = col.length - 2; i >= 0; i--) col[i].y = Math.min(col[i].y, col[i + 1].y - minGap);
+      }
+
+      // Compute clean vertical rail X outside all anchor points
+      const railX = isRight
+        ? clamp(Math.max(...col.map(c => c.ax)) + 28, viewW * 0.54, maxRightX - 165)
+        : clamp(Math.min(...col.map(c => c.ax)) - 28, minLeftX + 165, viewW * 0.46);
+
+      for (const it of col) {
+        const { n, ax, ay, y, fade } = it;
+        const elbowX = isRight ? Math.min(railX - 10, ax + 18) : Math.max(railX + 10, ax - 18);
+        const lx = isRight ? railX : railX;
+        n.div.classList.toggle('align-right', !isRight);
+        n.div.style.left = `${Math.round(lx)}px`;
+        n.div.style.top = `${Math.round(y)}px`;
+        n.div.style.opacity = fade.toFixed(3);
+        n.curFade = fade;
+        n.poly.setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${y.toFixed(1)} ${lx.toFixed(1)},${y.toFixed(1)}`);
+        n.poly.style.opacity = (fade * 0.85).toFixed(3);
+        n.dot.setAttribute('cx', ax.toFixed(1));
+        n.dot.setAttribute('cy', ay.toFixed(1));
+        n.dot.style.opacity = fade.toFixed(3);
+      }
+    };
+    solveCol(leftCol, false);
+    solveCol(rightCol, true);
+  }
+
+  // Render list definition
+  const opaqueDraws = [
+    { mesh: M.weight,    layer: 0, tilted: 0, knob: 0, bgFade: 0 },
+    { mesh: M.botCase,   layer: 1, tilted: 0, knob: 0, bgFade: 0 },
+    { mesh: M.caseFoam,  layer: 2, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.pcb,       layer: 3, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.plateFoam, layer: 4, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.plate,     layer: 5, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.gaskets,   layer: 6, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.stabs,     layer: 7, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.swOp,      layer: 8, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.topCase,   layer: 9, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.keyOp,     layer: 10, tilted: 1, knob: 0, bgFade: 0 },
+    { mesh: M.knob,      layer: 10, tilted: 1, knob: 1, bgFade: 0 },
+    { mesh: M.cable,     layer: -1, tilted: 0, knob: 0, bgFade: 1 }
+  ];
+  const transDraws = [
+    { mesh: M.diffuser,  layer: 1, tilted: 0, knob: 0 },
+    { mesh: M.swGl,      layer: 8, tilted: 1, knob: 0 },
+    { mesh: M.artGl,     layer: 10, tilted: 1, knob: 0 }
+  ];
+
+  const lightDir = v3norm([-0.44, 0.82, 0.36]);
+  let lastT = performance.now();
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    simTime += dt;
+
+    // 1. Camera inertia / smooth preset glide
+    if (cam.goal) {
+      const k = 1 - Math.pow(0.0012, dt);
+      // Shortest yaw delta
+      let dy = ((cam.goal.yaw - cam.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      cam.yaw += dy * k;
+      cam.pitch = lerp(cam.pitch, cam.goal.pitch, k);
+      cam.tx = lerp(cam.tx, cam.goal.tx, k);
+      cam.ty = lerp(cam.ty, cam.goal.ty, k);
+      cam.tz = lerp(cam.tz, cam.goal.tz, k);
+      if (Math.abs(dy) < 0.001 && Math.abs(cam.goal.pitch - cam.pitch) < 0.001 && Math.abs(cam.goal.ty - cam.ty) < 0.01) {
+        cam.goal = null;
+      }
+    } else if (pointers.size === 0) {
+      cam.yaw += cam.vy;
+      cam.pitch = clamp(cam.pitch + cam.vp, -1.22, 1.48);
+      const damp = Math.pow(0.0035, dt);
+      cam.vy *= damp;
+      cam.vp *= damp;
+    }
+    cam.dist = lerp(cam.dist, cam.targetDist, 1 - Math.pow(0.0004, dt));
+
+    // 2. Staggered explode cascade
+    state.explodeClock = clamp(state.explodeClock + state.explodeDir * dt * 0.92, 0, 1);
+    for (let i = 0; i < LAYERS.length; i++) {
+      const L = LAYERS[i];
+      const u = clamp((state.explodeClock - L.delay) / (1.0 - 0.42), 0, 1);
+      const eased = state.explodeDir > 0 ? easeOutBack(u) : easeInOutCubic(u);
+      layerYValues[i] = L.y * Math.max(0, eased);
+      layerFades[i] = smoothstep(0.55, 0.96, u);
+    }
+    const cableOffZ = -0.78 * easeInOutCubic(smoothstep(0.0, 0.45, state.explodeClock));
+
+    // 3. Knob smooth rotation, RGB blend, case ripple, cable color lerp
+    state.knobAngle = lerp(state.knobAngle, state.knobTarget, 1 - Math.pow(0.0001, dt));
+    state.rgbLevel = lerp(state.rgbLevel, state.rgbOn ? 1 : 0, 1 - Math.pow(0.0006, dt));
+    if (state.caseRip < 1) state.caseRip = Math.min(1, state.caseRip + dt * 1.45);
+    const ckLerp = 1 - Math.pow(0.002, dt);
+    for (let c = 0; c < 3; c++) {
+      state.cableC1[c] = lerp(state.cableC1[c], state.cableC1To[c], ckLerp);
+      state.cableC2[c] = lerp(state.cableC2[c], state.cableC2To[c], ckLerp);
+    }
+
+    // Idle demo ripple pulse when RGB is in Ripple mode
+    if (state.rgbOn && state.rgbMode === 2 && simTime - state.lastIdleRip > 2.35 && simTime - Math.max(state.ripples[0].t, state.ripples[1].t) > 2.0) {
+      state.lastIdleRip = simTime;
+      const rk = KEYS[Math.floor((simTime * 19) % KEYS.length)];
+      spawnRipple(rk.cx, rk.cz, simTime);
+    }
+
+    // 4. Switch-selector diagonal wave reveal
+    if (state.swWaveActive) {
+      state.swWaveTime += dt;
+      const stemBlend = smoothstep(0.28, 0.72, state.swWaveTime);
+      for (let c = 0; c < 3; c++) state.stemCol[c] = lerp(state.stemFrom[c], state.stemTo[c], stemBlend);
+      state.stemFlash = Math.sin(smoothstep(0.25, 0.95, state.swWaveTime) * Math.PI) * 0.95;
+      if (state.swWaveTime > 2.15) {
+        state.swWaveActive = false;
+        state.stemCol = state.stemTo.slice();
+        state.stemFlash = 0;
+      }
+    } else {
+      state.stemFlash = Math.max(0, state.stemFlash - dt * 3);
+    }
+
+    // 5. Colorway ripple recolor + per-key RGB + press physics -> upload 128x2 textures
+    if (cwRipActive) {
+      cwRipTime += dt;
+      if (cwRipTime > 1.35) {
+        cwRipActive = false;
+        KEYS.forEach((_, i) => { keyFromC[i] = keyToC[i].slice(); keyFromL[i] = keyToL[i].slice(); });
+      }
+    }
+
+    const r0 = state.ripples[0], r1 = state.ripples[1];
+    for (let i = 0; i < KEYS.length; i++) {
+      const k = KEYS[i];
+      // Key travel physics
+      if (keyPulse[i] > 0) keyPulse[i] = Math.max(0, keyPulse[i] - dt);
+      const tgt = (keyDown[i] || keyPulse[i] > 0) ? 1 : 0;
+      const spd = tgt > keyPress[i] ? 38 : 19;
+      keyPress[i] += (tgt - keyPress[i]) * (1 - Math.exp(-spd * dt));
+
+      // Switch reveal diagonal wave lift (0..1)
+      let lift = 0;
+      if (state.swWaveActive) {
+        const diag = ((k.cx + 8.2) / 16.4) * 0.42 + ((k.cz + 3.2) / 6.4) * 0.14;
+        const lt = state.swWaveTime - diag;
+        if (lt > 0 && lt < 1.52) {
+          if (lt < 0.34) lift = easeOutBack(lt / 0.34) * 0.92;
+          else if (lt < 1.06) lift = 0.92 + Math.sin((lt - 0.34) * 4.2) * 0.04;
+          else {
+            const d = (lt - 1.06) / 0.46;
+            lift = Math.max(0, (1 - d * d * (3 - 2 * d)) * 0.92);
+          }
+        }
+      }
+      lift = clamp(lift, 0, 1);
+
+      // Colorway ripple interpolation + flash/hop
+      let cR, cG, cB, lR, lG, lB, flash = 0;
+      if (cwRipActive) {
+        const f = smoothstep(keyRipStart[i], keyRipStart[i] + 0.28, cwRipTime);
+        cR = lerp(keyFromC[i][0], keyToC[i][0], f);
+        cG = lerp(keyFromC[i][1], keyToC[i][1], f);
+        cB = lerp(keyFromC[i][2], keyToC[i][2], f);
+        lR = lerp(keyFromL[i][0], keyToL[i][0], f);
+        lG = lerp(keyFromL[i][1], keyToL[i][1], f);
+        lB = lerp(keyFromL[i][2], keyToL[i][2], f);
+        flash = Math.sin(f * Math.PI);
+      } else {
+        cR = keyToC[i][0]; cG = keyToC[i][1]; cB = keyToC[i][2];
+        lR = keyToL[i][0]; lG = keyToL[i][1]; lB = keyToL[i][2];
+      }
+      const o0 = i * 4, o1 = (128 + i) * 4;
+      keyColorData[o0]     = Math.round(clamp(cR, 0, 1) * 255);
+      keyColorData[o0 + 1] = Math.round(clamp(cG, 0, 1) * 255);
+      keyColorData[o0 + 2] = Math.round(clamp(cB, 0, 1) * 255);
+      keyColorData[o0 + 3] = 255;
+      keyColorData[o1]     = Math.round(clamp(lR, 0, 1) * 255);
+      keyColorData[o1 + 1] = Math.round(clamp(lG, 0, 1) * 255);
+      keyColorData[o1 + 2] = Math.round(clamp(lB, 0, 1) * 255);
+      keyColorData[o1 + 3] = 255;
+
+      // Per-key RGB emission
+      let rgb = [0, 0, 0];
+      if (state.rgbLevel > 0.005) {
+        if (state.rgbMode === 0) {
+          rgb = hsvRgb(k.cx * 0.055 + k.cz * 0.045 - simTime * 0.24, 0.78, 1.0);
+        } else if (state.rgbMode === 1) {
+          const br = 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(simTime * 1.45), 1.6);
+          rgb = hsvRgb(simTime * 0.065 + k.cx * 0.014, 0.72, br);
+        } else {
+          rgb = hsvRgb(simTime * 0.04 + 0.58, 0.52, 0.22);
+          for (const rp of state.ripples) {
+            const age = simTime - rp.t;
+            if (age >= 0 && age < 1.6) {
+              const d = Math.hypot(k.cx - rp.x, k.cz - rp.z);
+              const w = Math.exp(-Math.pow(d - age * 14.5, 2) * 0.36) * Math.max(0, 1 - age * 0.65);
+              if (w > 0.005) {
+                const rc = hsvRgb(rp.h, 0.82, 1.0);
+                rgb[0] += rc[0] * w * 1.15;
+                rgb[1] += rc[1] * w * 1.15;
+                rgb[2] += rc[2] * w * 1.15;
+              }
+            }
+          }
+        }
+        // Subtle crisp white/glow pop on pressed key
+        const kp = keyPress[i] * 0.45;
+        rgb[0] = clamp(rgb[0] + kp, 0, 1);
+        rgb[1] = clamp(rgb[1] + kp, 0, 1);
+        rgb[2] = clamp(rgb[2] + kp, 0, 1);
+      }
+      keyRgbData[o0]     = Math.round(rgb[0] * 255);
+      keyRgbData[o0 + 1] = Math.round(rgb[1] * 255);
+      keyRgbData[o0 + 2] = Math.round(rgb[2] * 255);
+      keyRgbData[o0 + 3] = 255;
+
+      // Pack 16-bit wave lift into (G, B) for silky zero-stepping wave animation
+      const lScaled = lift * 255;
+      const lHi = Math.floor(lScaled);
+      const lLo = Math.floor((lScaled - lHi) * 255);
+      keyRgbData[o1]     = Math.round(clamp(keyPress[i], 0, 1) * 255);
+      keyRgbData[o1 + 1] = lHi;
+      keyRgbData[o1 + 2] = lLo;
+      keyRgbData[o1 + 3] = Math.round(clamp(flash, 0, 1) * 255);
+    }
+
+    gl.bindTexture(gl.TEXTURE_2D, keyColorTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 2, gl.RGBA, gl.UNSIGNED_BYTE, keyColorData);
+    gl.bindTexture(gl.TEXTURE_2D, keyRgbTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 2, gl.RGBA, gl.UNSIGNED_BYTE, keyRgbData);
+
+    // 6. Camera & shadow matrices
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const eye = [
+      cam.tx + cam.dist * cp * Math.sin(cam.yaw),
+      cam.ty + cam.dist * sp,
+      cam.tz + cam.dist * cp * Math.cos(cam.yaw)
+    ];
+    lastEye = eye;
+    const view = m4lookAt(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]);
+    const proj = m4persp(36 * Math.PI / 180, canvas.width / Math.max(1, canvas.height), 0.3, 140);
+    const vp = m4mul(proj, view);
+    lastVP = vp;
+
+    const expPad = state.explodeClock * 5.2;
+    const lTarget = [0, 1.0 + state.explodeClock * 3.8, -1.6];
+    const lEye = [lTarget[0] + lightDir[0] * 28, lTarget[1] + lightDir[1] * 28, lTarget[2] + lightDir[2] * 28];
+    const lView = m4lookAt(lEye, lTarget, [0, 1, 0]);
+    const lProj = m4ortho(-13.8 - expPad * 0.5, 13.8 + expPad * 0.5, -10.5 - expPad, 11.2 + expPad, 4, 64);
+    const lightVP = m4mul(lProj, lView);
+
+    // Bind shared dynamic textures
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, legendTex);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, pcbTex);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, keyColorTex);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, keyRgbTex);
+
+    // Pass 1: Soft directional shadow map
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo);
+    gl.viewport(0, 0, SH_SIZE, SH_SIZE);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(2.0, 3.0);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(progShadow);
+    gl.uniformMatrix4fv(shLoc.uLightVP, false, lightVP);
+    gl.uniform1i(shLoc.uKeyRgbTex, 4);
+    gl.uniform1f(shLoc.uStackY, STACK_Y);
+    gl.uniform2f(shLoc.uTiltCS, CT, ST);
+    gl.uniform2f(shLoc.uKnobPos, KNOB_X, KNOB_Z);
+    gl.uniform1f(shLoc.uKnobAngle, state.knobAngle);
+    for (const d of opaqueDraws) {
+      gl.uniform1f(shLoc.uTilted, d.tilted);
+      gl.uniform1f(shLoc.uLayerY, d.layer >= 0 ? layerYValues[d.layer] : 0);
+      gl.uniform1f(shLoc.uOffsetZ, d.layer < 0 ? cableOffZ : 0);
+      gl.uniform1f(shLoc.uIsKnob, d.knob);
+      gl.bindVertexArray(d.mesh.vao);
+      gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // Pass 2: Main studio color pass
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.895, 0.867, 0.818, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+
+    // Studio cyclorama floor (smoothly fades out when orbiting below to inspect the brass weight!)
+    const floorAlpha = smoothstep(-0.18, 0.14, eye[1] / Math.max(4, cam.dist));
+    if (floorAlpha > 0.01) {
+      gl.useProgram(progFloor);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.CULL_FACE);
+      gl.depthMask(floorAlpha > 0.92);
+      gl.uniformMatrix4fv(flLoc.uVP, false, vp);
+      gl.uniformMatrix4fv(flLoc.uLightVP, false, lightVP);
+      gl.uniform1i(flLoc.uShadowMap, 0);
+      gl.uniform1f(flLoc.uExplode, state.explodeClock);
+      gl.uniform1f(flLoc.uTime, simTime);
+      gl.uniform1f(flLoc.uRgbLevel, state.rgbLevel);
+      gl.uniform1f(flLoc.uRgbMode, state.rgbMode);
+      gl.uniform1f(flLoc.uFloorAlpha, floorAlpha);
+      gl.uniform1f(flLoc.uCableOffZ, cableOffZ);
+      gl.uniform4f(flLoc.uRip0, r0.x, r0.z, r0.t, r0.h);
+      gl.uniform4f(flLoc.uRip1, r1.x, r1.z, r1.t, r1.h);
+      gl.bindVertexArray(M.floor.vao);
+      gl.drawElements(gl.TRIANGLES, M.floor.count, gl.UNSIGNED_INT, 0);
+    }
+
+    // Opaque keyboard stack + coiled aviator cable
+    gl.useProgram(progMain);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.uniformMatrix4fv(mnLoc.uVP, false, vp);
+    gl.uniformMatrix4fv(mnLoc.uLightVP, false, lightVP);
+    gl.uniform1i(mnLoc.uShadowMap, 0);
+    gl.uniform1i(mnLoc.uLegendTex, 1);
+    gl.uniform1i(mnLoc.uPcbTex, 2);
+    gl.uniform1i(mnLoc.uKeyColorTex, 3);
+    gl.uniform1i(mnLoc.uKeyRgbTex, 4);
+    gl.uniform3fv(mnLoc.uCamPos, eye);
+    gl.uniform3fv(mnLoc.uLightDir, lightDir);
+    gl.uniform1f(mnLoc.uStackY, STACK_Y);
+    gl.uniform2f(mnLoc.uTiltCS, CT, ST);
+    gl.uniform2f(mnLoc.uKnobPos, KNOB_X, KNOB_Z);
+    gl.uniform1f(mnLoc.uKnobAngle, state.knobAngle);
+    gl.uniform3fv(mnLoc.uCaseTopA, hex(state.caseFrom.top));
+    gl.uniform3fv(mnLoc.uCaseTopB, hex(state.caseTo.top));
+    gl.uniform3fv(mnLoc.uCaseBotA, hex(state.caseFrom.bot));
+    gl.uniform3fv(mnLoc.uCaseBotB, hex(state.caseTo.bot));
+    gl.uniform2f(mnLoc.uCaseMetaA, state.caseFrom.metalTop, state.caseFrom.roughTop);
+    gl.uniform2f(mnLoc.uCaseMetaB, state.caseTo.metalTop, state.caseTo.roughTop);
+    gl.uniform1f(mnLoc.uCaseRip, state.caseRip);
+    gl.uniform1f(mnLoc.uTime, simTime);
+    gl.uniform1f(mnLoc.uRgbLevel, state.rgbLevel);
+    gl.uniform1f(mnLoc.uRgbMode, state.rgbMode);
+    gl.uniform3fv(mnLoc.uStemCol, state.stemCol);
+    gl.uniform1f(mnLoc.uStemFlash, state.stemFlash);
+    gl.uniform3fv(mnLoc.uCableCol1, state.cableC1);
+    gl.uniform3fv(mnLoc.uCableCol2, state.cableC2);
+    gl.uniform4f(mnLoc.uRip0, r0.x, r0.z, r0.t, r0.h);
+    gl.uniform4f(mnLoc.uRip1, r1.x, r1.z, r1.t, r1.h);
+
+    for (const d of opaqueDraws) {
+      gl.uniform1f(mnLoc.uTilted, d.tilted);
+      gl.uniform1f(mnLoc.uLayerY, d.layer >= 0 ? layerYValues[d.layer] : 0);
+      gl.uniform1f(mnLoc.uOffsetZ, d.layer < 0 ? cableOffZ : 0);
+      gl.uniform1f(mnLoc.uIsKnob, d.knob);
+      gl.uniform1f(mnLoc.uBgFade, d.bgFade);
+      gl.bindVertexArray(d.mesh.vao);
+      gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
+    }
+
+    // Pass 3: Translucent polycarbonate switch tops, RGB side diffuser & glossy Artisan Esc dome
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1f(mnLoc.uBgFade, 0);
+    gl.uniform1f(mnLoc.uOffsetZ, 0);
+    gl.uniform1f(mnLoc.uIsKnob, 0);
+    for (const d of transDraws) {
+      gl.uniform1f(mnLoc.uTilted, d.tilted);
+      gl.uniform1f(mnLoc.uLayerY, layerYValues[d.layer]);
+      gl.bindVertexArray(d.mesh.vao);
+      gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_INT, 0);
+    }
+    gl.depthMask(true);
+    gl.bindVertexArray(null);
+
+    // 7. Non-overlapping 2D exploded stack callouts
+    updateExplodeLabels(vp);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

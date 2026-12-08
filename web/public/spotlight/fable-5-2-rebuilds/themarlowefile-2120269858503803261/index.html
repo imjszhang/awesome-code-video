@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lighthouse in a Storm</title>
+<link rel="icon" href="data:,">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    background:#05080d;color:#e6ecf2;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    user-select:none;-webkit-user-select:none;
+  }
+  canvas{
+    position:fixed;inset:0;width:100%;height:100%;display:block;
+    cursor:grab;touch-action:none;
+  }
+  canvas.dragging{cursor:grabbing}
+  .hud{
+    position:fixed;inset:0;pointer-events:none;
+    transition:opacity .45s ease;
+  }
+  .hud.hidden{opacity:0}
+  .hud.hidden .panel,.hud.hidden .reveal-btn{pointer-events:none}
+  .title-badge{
+    position:absolute;top:22px;left:26px;
+    text-shadow:0 2px 18px rgba(0,0,0,.85);
+    opacity:.86;
+  }
+  .title-badge h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:400;font-size:18px;letter-spacing:.22em;
+    text-transform:uppercase;color:#eef2f7;
+  }
+  .title-badge p{
+    margin-top:4px;font-size:10px;letter-spacing:.26em;
+    text-transform:uppercase;color:rgba(216,195,155,.72);
+  }
+  .controls{
+    position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    max-width:calc(100vw - 24px);
+    padding:6px 8px;border-radius:999px;
+    background:rgba(7,12,20,.56);
+    border:1px solid rgba(185,205,230,.14);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 8px 30px rgba(0,0,0,.48);
+    pointer-events:auto;
+    opacity:.84;transition:opacity .25s ease,background .25s ease;
+  }
+  .controls:hover{opacity:1;background:rgba(8,14,24,.74)}
+  .sep{width:1px;height:18px;background:rgba(200,218,240,.16);margin:0 2px}
+  button{
+    appearance:none;border:none;outline:none;cursor:pointer;
+    background:transparent;color:rgba(222,232,244,.78);
+    font:500 11px/1 inherit;letter-spacing:.09em;text-transform:uppercase;
+    padding:7px 11px;border-radius:999px;
+    transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+    white-space:nowrap;
+  }
+  button:hover{background:rgba(255,255,255,.09);color:#fff}
+  button.active{
+    background:rgba(240,186,98,.2);color:#ffdfa3;
+    box-shadow:inset 0 0 0 1px rgba(246,198,116,.42);
+  }
+  button.sound-on{
+    background:rgba(116,184,245,.18);color:#cbe7ff;
+    box-shadow:inset 0 0 0 1px rgba(132,196,255,.38);
+  }
+  .hint{
+    position:absolute;top:24px;right:26px;
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(198,214,232,.46);
+    text-shadow:0 1px 10px rgba(0,0,0,.8);
+    text-align:right;line-height:1.6;
+  }
+  .unhide{
+    position:fixed;right:16px;bottom:16px;z-index:5;
+    opacity:0;pointer-events:none;
+    background:rgba(7,12,20,.55);
+    border:1px solid rgba(185,205,230,.18);
+    transition:opacity .3s ease;
+  }
+  .unhide.visible{opacity:.6;pointer-events:auto}
+  .unhide.visible:hover{opacity:1}
+  .fallback{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    padding:32px;text-align:center;background:#070b12;color:#cfd9e5;
+  }
+  .fallback h2{font-family:Georgia,serif;font-weight:400;margin-bottom:10px;letter-spacing:.12em}
+  @media (max-width:700px){
+    .hint{display:none}
+    .title-badge{top:14px;left:16px}
+    .title-badge h1{font-size:14px}
+    .controls{bottom:12px;border-radius:16px;padding:6px}
+    button{padding:6px 9px;font-size:10px}
+    .sep{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div class="hud" id="hud">
+  <div class="title-badge">
+    <h1>Cape Tempest</h1>
+    <p>North Atlantic Beacon &middot; 58&deg;N</p>
+  </div>
+  <div class="hint">Drag to orbit &middot; Scroll to zoom<br>1&ndash;5 views &middot; L lightning &middot; M sound &middot; H foghorn &middot; U HUD</div>
+  <div class="controls panel" id="controls">
+    <button data-preset="0" class="active">Hero</button>
+    <button data-preset="1">Sea Level</button>
+    <button data-preset="2">Cliff</button>
+    <button data-preset="3">Lantern</button>
+    <button data-preset="4">Aerial</button>
+    <span class="sep"></span>
+    <button id="btnBolt" title="Trigger lightning strike (L)">&#9889; Strike</button>
+    <button id="btnSound" title="Toggle procedural storm audio (M)">Sound: Off</button>
+    <button id="btnHide" title="Hide interface (U)">Hide</button>
+  </div>
+</div>
+<button class="unhide" id="btnShow">Show HUD</button>
+
+<div class="fallback" id="fallback">
+  <div>
+    <h2>WebGL2 Required</h2>
+    <p>Unable to initialize a WebGL2 context on this browser or device.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: true,
+    stencil: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+
+  if (!gl) {
+    document.getElementById('fallback').style.display = 'flex';
+    document.getElementById('hud').style.display = 'none';
+    return;
+  }
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+  });
+
+  // =========================================================================
+  // SHADER SOURCES (Pure GLSL ES 3.00)
+  // =========================================================================
+
+  const VS_WORLD = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+  const FS_WORLD = `#version 300 es
+precision highp float;
+precision highp int;
+
+out vec4 fragColor;
+
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec3  uCamPos;
+uniform vec3  uCamRight;
+uniform vec3  uCamUp;
+uniform vec3  uCamFwd;
+uniform float uTanHalfFov;
+uniform float uAspect;
+uniform float uBeamAngle;
+uniform vec4  uBoltInfo;   // x: azimuth, y: seed, z: intensity, w: afterglow
+uniform vec4  uSheetInfo;  // x: azimuth, y: alt, z: intensity, w: seed
+uniform vec3  uBoltDir;
+
+const float PI       = 3.14159265;
+const float TAU      = 6.28318530;
+const float Z_NEAR   = 0.2;
+const float Z_FAR    = 260.0;
+const float OCEAN_MAX = 5.6;
+
+const vec3  BEACON_POS = vec3(0.0, 30.0, 0.0);
+const vec2  WIND_DIR   = vec2(0.84, 0.54);
+const vec2  COT_POS    = vec2(5.1, 1.5);
+const vec2  COT_FWD    = vec2(-0.52186, 0.85303);
+const vec2  COT_RIGHT  = vec2(0.85303, 0.52186);
+
+const float MAT_CLIFF   = 1.0;
+const float MAT_PLINTH  = 2.0;
+const float MAT_TOWER   = 3.0;
+const float MAT_CORBEL  = 4.0;
+const float MAT_IRON    = 5.0;
+const float MAT_LANTERN = 6.0;
+const float MAT_COPPER  = 7.0;
+const float MAT_WINDOW  = 8.0;
+const float MAT_ROOF    = 9.0;
+
+// ---- Hashes & Noise (polynomial, GPU-portable) ----
+float hash11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float hash13(vec3 p3) {
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float ign(vec2 fc) {
+  return fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));
+}
+
+float noise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash12(i);
+  float b = hash12(i + vec2(1.0, 0.0));
+  float c = hash12(i + vec2(0.0, 1.0));
+  float d = hash12(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float noise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  float n000 = hash13(i);
+  float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+  float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+  float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+  float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+  float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+  float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+  float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+  float nx00 = mix(n000, n100, u.x);
+  float nx10 = mix(n010, n110, u.x);
+  float nx01 = mix(n001, n101, u.x);
+  float nx11 = mix(n011, n111, u.x);
+  return mix(mix(nx00, nx10, u.y), mix(nx01, nx11, u.y), u.z);
+}
+
+const mat2 ROT2 = mat2(0.80, -0.60, 0.60, 0.80);
+
+float fbm2(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise2(p);
+    p = ROT2 * p * 2.04 + vec2(13.1, 7.7);
+    a *= 0.5;
+  }
+  return v;
+}
+
+float fbmCloud(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  for (int i = 0; i < 5; i++) {
+    v += a * noise2(p);
+    p = ROT2 * p * 2.08 + vec2(5.3, 11.9);
+    a *= 0.48;
+  }
+  return v;
+}
+
+// Organically warped hexagonal columnar basalt lattice -> (edgeDist, cellHash, centerDist)
+vec3 hexBasalt(vec2 p) {
+  p += 0.26 * vec2(noise2(p * 0.48 + 3.1) - 0.5, noise2(p * 0.48 + 11.7) - 0.5);
+  const vec2 s = vec2(1.0, 1.7320508);
+  vec2 h1 = floor(p / s);
+  vec2 h2 = floor((p - s * 0.5) / s);
+  vec2 a = p - (h1 + 0.5) * s;
+  vec2 b = p - (h2 + 1.0) * s;
+  vec2 gv;
+  vec2 id;
+  if (dot(a, a) < dot(b, b)) {
+    gv = a;
+    id = h1 * 2.0;
+  } else {
+    gv = b;
+    id = h2 * 2.0 + 1.0;
+  }
+  vec2 ag = abs(gv);
+  float dHex = max(dot(ag, s * 0.5), ag.x);
+  return vec3(0.5 - dHex, hash12(id * 1.13 + vec2(4.7, 9.2)), length(gv));
+}
+
+float wrapPi(float a) {
+  return mod(a + PI, TAU) - PI;
+}
+
+// ---- SDF Primitives ----
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+vec2 opU(vec2 a, vec2 b) {
+  return (a.x < b.x) ? a : b;
+}
+
+float sdBox(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float sdCyl(vec3 p, float r, float h) {
+  vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+float sdTorus(vec3 p, vec2 t) {
+  vec2 q = vec2(length(p.xz) - t.x, p.y);
+  return length(q) - t.y;
+}
+
+float sdCone(vec3 p, float h, float r1, float r2) {
+  vec2 q = vec2(length(p.xz), p.y);
+  vec2 k1 = vec2(r2, h);
+  vec2 k2 = vec2(r2 - r1, 2.0 * h);
+  vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0) ? r1 : r2), abs(q.y) - h);
+  vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
+  return s * sqrt(max(0.0, min(dot(ca, ca), dot(cb, cb))));
+}
+
+vec2 opRepPolar(vec2 p, float n) {
+  float an = TAU / n;
+  float a = atan(p.y, p.x + 1e-7);
+  float sc = floor(a / an + 0.5) * an;
+  float c = cos(sc);
+  float sn = sin(sc);
+  return vec2(c * p.x + sn * p.y, -sn * p.x + c * p.y);
+}
+
+vec2 rot2D(vec2 p, float a) {
+  float c = cos(a);
+  float s = sin(a);
+  return vec2(c * p.x + s * p.y, -s * p.x + c * p.y);
+}
+
+// ---- Smeaton-style Tapered Tower Radius ----
+float towerR(float y) {
+  float t = clamp((y - 11.4) / 14.8, 0.0, 1.0);
+  return mix(2.86, 1.88, pow(max(t, 0.0001), 0.82)) + 0.14 * (1.0 - t) * (1.0 - t);
+}
+
+// ---- Cottage local coordinates ----
+vec3 toCottage(vec3 p) {
+  vec2 rel = p.xz - COT_POS;
+  return vec3(dot(rel, COT_RIGHT), p.y, dot(rel, COT_FWD));
+}
+
+// ---- Rough Rock Distance (used for fast shoaling / foam & SDF culling) ----
+float cliffRough(vec3 p) {
+  float dMain = sdCone(p - vec3(0.0, 1.2, 0.0), 9.2, 12.6, 5.8);
+  float dCot  = sdCone(p - vec3(4.9, 1.0, 1.3), 9.0, 8.8, 4.1);
+  float dSpur = sdCone(p - vec3(-7.6, -1.2, -1.6), 6.4, 7.6, 2.3);
+  float dBack = sdCone(p - vec3(-4.2, 0.2, -5.2), 7.8, 8.0, 2.9);
+  float dFore = sdCone(p - vec3(1.6, -2.4, 6.8), 5.6, 6.8, 2.2);
+  float d = smin(dMain, dCot, 2.2);
+  d = smin(d, dSpur, 2.0);
+  d = smin(d, dBack, 2.2);
+  d = smin(d, dFore, 1.9);
+
+  // Detached basalt sea stack (far left) & foaming skerry (far right)
+  float dStack = sdCone(p - vec3(-14.6, 0.8, -10.4), 7.8, 5.2, 1.15);
+  float dStack2 = sdCone(p - vec3(-17.4, -1.6, -8.8), 5.2, 3.8, 0.9);
+  d = min(d, smin(dStack, dStack2, 1.4));
+  float dSkerry = sdCone(p - vec3(13.6, -2.0, 8.2), 5.4, 5.8, 1.35);
+  d = min(d, dSkerry);
+  return d;
+}
+
+float mapCliff(vec3 p) {
+  float d = cliffRough(p);
+  if (d > 2.8) return d;
+
+  // Flatten slightly on summit pad under lighthouse & cottage
+  float padTower = smoothstep(2.9, 5.4, length(p.xz));
+  float padCot   = smoothstep(2.1, 4.2, length(p.xz - COT_POS));
+  float padMask  = padTower * padCot;
+
+  // Macro craggy volcanic silhouette distortion
+  float n1 = noise2(p.xz * 0.24 + vec2(2.3, -4.1)) - 0.5;
+  float n2 = noise3(p * 0.36 + vec3(7.1, 0.0, 3.2)) - 0.5;
+  d += (n1 * 1.35 + n2 * 0.85) * mix(0.25, 1.0, padMask);
+
+  // Hexagonal stepped basalt columns & vertical cracks
+  vec3 hb = hexBasalt(p.xz * 0.60);
+  float stepY = fract(p.y * 0.42 + hb.y * 1.7);
+  float terrace = smoothstep(0.0, 0.14, stepY) * 0.22;
+  float groove = (1.0 - smoothstep(0.0, 0.085, hb.x)) * 0.24;
+  float colBias = (hb.y - 0.5) * 0.62;
+  float topFade = smoothstep(10.8, 9.4, p.y);
+  d += (colBias * (0.4 + 0.6 * topFade) + groove - terrace * 0.6) * mix(0.18, 1.0, padMask);
+
+  // Sharp angular fine rock chipping
+  float ridge = abs(noise3(p * 1.15) - 0.5);
+  d += (ridge - 0.22) * 0.22 * padMask;
+
+  return d * 0.60;
+}
+
+// ---- Complete Scene SDF -> vec2(distance, matId) ----
+vec2 mapScene(vec3 p) {
+  vec2 res = vec2(mapCliff(p), MAT_CLIFF);
+
+  // Fast skip for structures if far outside horizontal footprint
+  float rXZ = length(p.xz);
+  if (rXZ < 10.5 && p.y > 5.8 && p.y < 36.8) {
+    // 1. Stone Lighthouse Foundation Plinth & Sea Wall
+    if (rXZ < 6.4 && p.y < 14.0) {
+      float dPlinth = sdCone(p - vec3(0.0, 8.95, 0.0), 2.45, 3.65, 3.16);
+      // Curved retaining wall ring on summit side
+      float dRing = max(abs(length(p.xz - vec2(1.4, 0.6)) - 5.1) - 0.28, abs(p.y - 10.35) - 0.72);
+      dRing = max(dRing, -(p.z - 0.2));
+      float dCap = max(abs(length(p.xz - vec2(1.4, 0.6)) - 5.1) - 0.34, abs(p.y - 11.10) - 0.08);
+      dCap = max(dCap, -(p.z - 0.2));
+      res = opU(res, vec2(min(dPlinth, dRing), MAT_PLINTH));
+      res = opU(res, vec2(dCap, MAT_CORBEL));
+    }
+
+    // 2. Tapered Striped Lighthouse Tower (y = 11.4 .. 26.2)
+    if (rXZ < 4.2 && p.y > 10.8 && p.y < 27.0) {
+      float tR = towerR(p.y);
+      float dCyl = length(p.xz) - tR;
+      float dShaft = max(dCyl, abs(p.y - 18.8) - 7.4) * 0.85;
+
+      // Arched entry door (y = 12.15, ang = 1.78 facing front)
+      vec2 dp = rot2D(p.xz, 1.78);
+      vec3 dloc = vec3(dp.x - towerR(12.2), p.y - 12.15, dp.y);
+      float dDoorCut = sdBox(dloc, vec3(0.36, 0.78, 0.42));
+      float dArch = length(vec2(dloc.z, max(0.0, dloc.y - 0.42))) - 0.42;
+      dDoorCut = max(max(dArch, abs(dloc.x) - 0.36), -0.78 - dloc.y);
+      dShaft = max(dShaft, -dDoorCut);
+      float dDoorPanel = max(max(length(vec2(dloc.z, max(0.0, dloc.y - 0.42))) - 0.39, abs(dloc.x + 0.18) - 0.07), -0.76 - dloc.y);
+      res = opU(res, vec2(dDoorPanel, MAT_IRON));
+      // Warm porch sconce lamp above arched door
+      float dSconce = length(dloc - vec3(0.18, 0.98, 0.0)) - 0.12;
+      res = opU(res, vec2(dSconce, MAT_WINDOW));
+
+      // 3 Recessed staircase windows spiraling up tower
+      for (int w = 0; w < 3; w++) {
+        float wy   = (w == 0) ? 14.8 : ((w == 1) ? 19.2 : 23.4);
+        float wang = (w == 0) ? 1.45 : ((w == 1) ? 2.32 : 0.62);
+        vec2 rp = rot2D(p.xz, wang);
+        vec3 wp = vec3(rp.x - towerR(wy), p.y - wy, rp.y);
+        float dCut  = sdBox(wp, vec3(0.34, 0.44, 0.28));
+        dShaft = max(dShaft, -dCut);
+        float dPane = sdBox(wp - vec3(-0.17, 0.0, 0.0), vec3(0.05, 0.41, 0.25));
+        float dSill = sdBox(wp - vec3(0.06, -0.49, 0.0), vec3(0.17, 0.06, 0.37));
+        float dLint = sdBox(wp - vec3(0.05,  0.49, 0.0), vec3(0.15, 0.06, 0.35));
+        res = opU(res, vec2(dPane, MAT_WINDOW));
+        res = opU(res, vec2(min(dSill, dLint), MAT_CORBEL));
+      }
+
+      res = opU(res, vec2(dShaft, MAT_TOWER));
+    }
+
+    // 3. Corbels, Gallery Deck, Iron Railing, Lantern Room & Copper Cupola (y = 25.4 .. 36.2)
+    if (rXZ < 4.0 && p.y > 25.4) {
+      // Stone cornice collar & flaring gallery deck
+      float dCollar = sdCone(p - vec3(0.0, 26.68, 0.0), 0.56, 1.90, 2.52);
+      float dDeck   = sdCyl(p - vec3(0.0, 27.28, 0.0), 2.74, 0.16);
+      float dLip    = sdTorus(p - vec3(0.0, 27.38, 0.0), vec2(2.72, 0.07));
+      // 16 carved stone corbel brackets under gallery deck
+      vec2 qc = opRepPolar(p.xz, 16.0);
+      float corbR = mix(1.94, 2.50, clamp((p.y - 26.0) / 1.15, 0.0, 1.0));
+      float dCorb = sdBox(vec3(qc.x - corbR, p.y - 26.58, qc.y), vec3(0.24, 0.56, 0.095));
+      res = opU(res, vec2(min(min(dCollar, dDeck), min(dLip, dCorb)), MAT_CORBEL));
+
+      // Iron gallery railing (top rail, mid rail, 20 vertical balusters)
+      float dRailTop = sdTorus(p - vec3(0.0, 28.48, 0.0), vec2(2.60, 0.052));
+      float dRailMid = sdTorus(p - vec3(0.0, 27.94, 0.0), vec2(2.60, 0.036));
+      vec2 qb = opRepPolar(p.xz, 20.0);
+      float dBal = sdCyl(vec3(qb.x - 2.60, p.y - 27.94, qb.y), 0.042, 0.55);
+
+      // Watch room lower iron parapet (murette)
+      float dWatch = sdCyl(p - vec3(0.0, 28.00, 0.0), 1.66, 0.62);
+      float dSashBot = sdTorus(p - vec3(0.0, 28.62, 0.0), vec2(1.62, 0.075));
+      float dSashMid1 = sdTorus(p - vec3(0.0, 29.48, 0.0), vec2(1.56, 0.035));
+      float dSashMid2 = sdTorus(p - vec3(0.0, 30.52, 0.0), vec2(1.56, 0.035));
+      float dSashTop = sdTorus(p - vec3(0.0, 31.38, 0.0), vec2(1.65, 0.085));
+
+      // 10 crisp lantern room iron astragal bars
+      vec2 qa = opRepPolar(p.xz, 10.0);
+      float dAst = sdCyl(vec3(qa.x - 1.56, p.y - 30.0, qa.y), 0.056, 1.40);
+
+      float dIron = min(min(dRailTop, dRailMid), dBal);
+      dIron = min(dIron, min(dWatch, min(dSashBot, dSashTop)));
+      dIron = min(dIron, min(min(dSashMid1, dSashMid2), dAst));
+
+      // Lightning rod spire & weathervane
+      float dSpire = sdCyl(p - vec3(0.0, 34.45, 0.0), 0.032, 1.18);
+      vec2 vp = rot2D(p.xz, atan(WIND_DIR.y, WIND_DIR.x));
+      float dVane = sdBox(vec3(vp.x, p.y - 34.85, vp.y), vec3(0.68, 0.045, 0.025));
+      dIron = min(dIron, min(dSpire, dVane));
+      res = opU(res, vec2(dIron, MAT_IRON));
+
+      // Glowing Rotating First-Order Fresnel Lens Drum inside lantern cage
+      float cA = cos(uBeamAngle);
+      float sA = sin(uBeamAngle);
+      vec2 bDir2 = vec2(cA, sA);
+      float bulge = pow(max(abs(dot(normalize(p.xz + vec2(1e-6)), bDir2)), 0.0), 8.0)
+                  * exp(-pow((p.y - 30.0) * 1.4, 2.0)) * 0.16;
+      float prism = sin((p.y - 30.0) * 20.0) * 0.015;
+      float dLens = sdCyl(p - vec3(0.0, 30.0, 0.0), 1.00 + bulge + prism, 1.32) * 0.85;
+      res = opU(res, vec2(dLens, MAT_LANTERN));
+
+      // Ribbed Copper Cupola Dome & Brass Ventilator Ball
+      float domeY = clamp((p.y - 31.38) / 1.85, 0.0, 1.0);
+      float domeR = 1.72 * sqrt(max(0.0, 1.0 - domeY * domeY * 0.94));
+      float rib = abs(cos(atan(p.z, p.x + 1e-7) * 6.0)) * 0.022;
+      float dDome = max(length(p.xz) - (domeR + rib), abs(p.y - 32.30) - 0.94) * 0.72;
+      float dEave = sdCone(p - vec3(0.0, 31.48, 0.0), 0.14, 1.86, 1.70);
+      float dBall = length(p - vec3(0.0, 33.42, 0.0)) - 0.29;
+      res = opU(res, vec2(min(min(dDome, dEave), dBall), MAT_COPPER));
+    }
+
+    // 4. Keeper's Stone Cottage on the eastern cliff shoulder
+    vec3 cp = toCottage(p);
+    if (abs(cp.x) < 3.6 && abs(cp.z) < 3.0 && p.y > 6.8 && p.y < 16.0) {
+      float roofPlane = dot(vec2(abs(cp.z), cp.y - 14.12), vec2(0.70710678, 0.70710678));
+      float dWall = max(sdBox(cp - vec3(0.0, 10.65, 0.0), vec3(2.15, 3.55, 1.52)), roofPlane);
+
+      // Stone chimney stack & cap
+      float dChim = sdBox(cp - vec3(1.58, 13.75, -0.35), vec3(0.32, 1.38, 0.32));
+      float dChimCap = sdBox(cp - vec3(1.58, 15.16, -0.35), vec3(0.39, 0.07, 0.39));
+
+      // Two warm front windows + one gable end window
+      for (int i = 0; i < 2; i++) {
+        float wx = (i == 0) ? -0.90 : 0.88;
+        vec3 wp = cp - vec3(wx, 11.42, 1.52);
+        dWall = max(dWall, -sdBox(wp, vec3(0.42, 0.48, 0.28)));
+        res = opU(res, vec2(sdBox(wp - vec3(0.0, 0.0, -0.14), vec3(0.39, 0.45, 0.05)), MAT_WINDOW));
+        res = opU(res, vec2(sdBox(wp - vec3(0.0, -0.52, 0.05), vec3(0.50, 0.06, 0.14)), MAT_CORBEL));
+      }
+      vec3 gwp = cp - vec3(2.15, 11.45, 0.0);
+      dWall = max(dWall, -sdBox(gwp, vec3(0.28, 0.46, 0.38)));
+      res = opU(res, vec2(sdBox(gwp - vec3(-0.14, 0.0, 0.0), vec3(0.05, 0.43, 0.35)), MAT_WINDOW));
+      res = opU(res, vec2(sdBox(gwp - vec3(0.05, -0.50, 0.0), vec3(0.14, 0.06, 0.46)), MAT_CORBEL));
+
+      // Short connecting stone corridor to lighthouse plinth
+      float dLink = sdBox(cp - vec3(-2.35, 10.55, 0.0), vec3(0.58, 1.85, 0.82));
+
+      res = opU(res, vec2(min(min(dWall, dChim), dLink), MAT_PLINTH));
+      res = opU(res, vec2(dChimCap, MAT_CORBEL));
+
+      // Pitched wet slate gable roof with crisp overhanging eaves
+      float dRoofOuter = dot(vec2(abs(cp.z), cp.y - 14.30), vec2(0.70710678, 0.70710678));
+      float dRoofInner = -dot(vec2(abs(cp.z), cp.y - 14.08), vec2(0.70710678, 0.70710678));
+      float dRoof = max(max(dRoofOuter, dRoofInner), max(abs(cp.x) - 2.40, 12.38 - cp.y));
+      float dRidge = sdBox(cp - vec3(0.0, 14.28, 0.0), vec3(2.42, 0.08, 0.10));
+      res = opU(res, vec2(min(dRoof, dRidge), MAT_ROOF));
+    }
+  }
+
+  return res;
+}
+
+vec3 calcNormal(vec3 p, float eps) {
+  vec2 e = vec2(eps, -eps);
+  return normalize(
+    e.xyy * mapScene(p + e.xyy).x +
+    e.yyx * mapScene(p + e.yyx).x +
+    e.yxy * mapScene(p + e.yxy).x +
+    e.xxx * mapScene(p + e.xxx).x
+  );
+}
+
+float calcAO(vec3 p, vec3 n) {
+  float occ = 0.0;
+  float sca = 1.0;
+  for (int i = 0; i < 4; i++) {
+    float h = 0.16 + 0.34 * float(i) * float(i);
+    float d = mapScene(p + n * h).x;
+    occ += (h - d) * sca;
+    sca *= 0.62;
+  }
+  return clamp(1.0 - 1.15 * occ, 0.18, 1.0);
+}
+
+// ---- Gerstner / Trochoidal + FBM Storm Ocean ----
+// Returns vec2(height, crestSteepness)
+vec2 oceanEval(vec2 p, float t, float detailWeight) {
+  float h = 0.0;
+  float crest = 0.0;
+  vec2 q = p;
+
+  // 6 crossing steep Gerstner-inspired storm wave trains
+  const vec2 d0 = vec2( 0.84,  0.54);
+  const vec2 d1 = vec2( 0.97,  0.24);
+  const vec2 d2 = vec2( 0.58,  0.81);
+  const vec2 d3 = vec2( 0.76, -0.65);
+  const vec2 d4 = vec2( 0.92,  0.39);
+  const vec2 d5 = vec2( 0.42,  0.91);
+
+  float ph0 = dot(q, d0) * 0.072 - t * 1.24;
+  float w0  = pow(sin(ph0 + 0.32 * cos(ph0)) * 0.5 + 0.5, 1.75) * 2.0 - 1.0;
+  h += w0 * 1.46;
+  crest += max(0.0, w0) * 0.42;
+  q -= d0 * (0.48 * cos(ph0));
+
+  float ph1 = dot(q, d1) * 0.118 - t * 1.58 + 1.3;
+  float w1  = pow(sin(ph1 + 0.28 * cos(ph1)) * 0.5 + 0.5, 1.85) * 2.0 - 1.0;
+  h += w1 * 0.90;
+  crest += max(0.0, w1) * 0.38;
+  q -= d1 * (0.32 * cos(ph1));
+
+  float ph2 = dot(q, d2) * 0.152 - t * 1.78 + 2.7;
+  float w2  = pow(sin(ph2 + 0.25 * cos(ph2)) * 0.5 + 0.5, 1.70) * 2.0 - 1.0;
+  h += w2 * 0.66;
+  crest += max(0.0, w2) * 0.30;
+
+  float ph3 = dot(q, d3) * 0.220 - t * 2.15 + 4.1;
+  float w3  = pow(sin(ph3) * 0.5 + 0.5, 1.65) * 2.0 - 1.0;
+  h += w3 * 0.40;
+  crest += max(0.0, w3) * 0.24;
+
+  float ph4 = dot(q, d4) * 0.355 - t * 2.75 + 0.8;
+  float w4  = sin(ph4 + 0.25 * cos(ph4));
+  h += w4 * 0.24;
+  crest += max(0.0, w4) * 0.16;
+
+  float ph5 = dot(q, d5) * 0.510 - t * 3.30 + 3.4;
+  float w5  = sin(ph5);
+  h += w5 * 0.15;
+
+  // Shoaling wave surge slamming into basalt cliff & sea stacks
+  float dRock = min(length(p - vec2(-0.5, 0.2)) - 10.0, length(p - vec2(-7.6, -1.6)) - 6.0);
+  dRock = min(dRock, length(p - vec2(-14.6, -10.4)) - 4.4);
+  dRock = min(dRock, length(p - vec2(13.6, 8.2)) - 4.6);
+  float shoal = exp(-max(dRock, 0.0) * 0.14);
+  float windward = clamp(-dot(normalize(p + vec2(1e-5)), WIND_DIR) * 0.5 + 0.55, 0.2, 1.0);
+  float surge = 0.5 + 0.5 * sin(t * 1.45 - dot(p, WIND_DIR) * 0.16);
+  h += shoal * (0.45 + 1.05 * surge * windward);
+  crest += shoal * (0.55 + 0.55 * surge);
+
+  // Fine wind-driven FBM chop (evaluated strongly near camera, attenuated at horizon)
+  if (detailWeight > 0.01) {
+    vec2 wp = p * 0.52 - WIND_DIR * (t * 1.85);
+    float ch = 0.0;
+    float amp = 0.16;
+    for (int i = 0; i < 4; i++) {
+      float n = noise2(wp * vec2(1.0, 1.35));
+      ch += (1.0 - abs(n * 2.0 - 1.0)) * amp;
+      wp = ROT2 * wp * 2.18 - WIND_DIR * (t * 0.72);
+      amp *= 0.48;
+    }
+    h += (ch - 0.14) * detailWeight;
+    crest += ch * 0.65 * detailWeight;
+  }
+
+  return vec2(h, crest);
+}
+
+vec3 oceanNormal(vec2 p, float t, float dist) {
+  float dw = exp(-dist * 0.0115);
+  float eps = 0.10 + dist * 0.0045;
+  float hC = oceanEval(p, t, dw).x;
+  float hX = oceanEval(p + vec2(eps, 0.0), t, dw).x;
+  float hZ = oceanEval(p + vec2(0.0, eps), t, dw).x;
+  return normalize(vec3(hC - hX, eps, hC - hZ));
+}
+
+float marchOcean(vec3 ro, vec3 rd, float tMax, float jitter) {
+  if (ro.y > OCEAN_MAX && rd.y >= -0.0005) return -1.0;
+
+  float t = 0.2;
+  if (ro.y > OCEAN_MAX) {
+    t = max(0.2, (OCEAN_MAX - ro.y) / min(rd.y, -0.0005));
+  }
+  if (t >= tMax) return -1.0;
+
+  float prevT = t;
+  float prevD = (ro.y + rd.y * t) - oceanEval(ro.xz + rd.xz * t, uTime, 0.0).x;
+  t += jitter * 0.45;
+
+  for (int i = 0; i < 64; i++) {
+    if (t > tMax) break;
+    vec3 p = ro + rd * t;
+    float dw = (t < 38.0) ? (1.0 - t / 38.0) * 0.35 : 0.0;
+    float d = p.y - oceanEval(p.xz, uTime, dw).x;
+    if (d < 0.0) {
+      // 5-step binary refinement for silky smooth intersection
+      float lo = prevT;
+      float hi = t;
+      for (int j = 0; j < 5; j++) {
+        float mid = 0.5 * (lo + hi);
+        vec3 mp = ro + rd * mid;
+        float md = mp.y - oceanEval(mp.xz, uTime, dw).x;
+        if (md < 0.0) hi = mid; else lo = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+    prevT = t;
+    prevD = d;
+    float stepLen = max(0.28, d * 0.46) + t * 0.022;
+    t += stepLen;
+  }
+  return -1.0;
+}
+
+// ---- Branching Jagged Lightning Bolt ----
+float linNoise(float x, float s) {
+  float i = floor(x);
+  float f = fract(x);
+  return mix(hash11(i + s * 19.7), hash11(i + 1.0 + s * 19.7), f) * 2.0 - 1.0;
+}
+
+float boltJitter(float y, float s) {
+  return linNoise(y * 7.5,  s)        * 0.052
+       + linNoise(y * 17.0, s + 3.1)  * 0.025
+       + linNoise(y * 38.0, s + 7.7)  * 0.011
+       + linNoise(y * 86.0, s + 13.3) * 0.004;
+}
+
+float trunkPath(float y, float seed) {
+  float yTop = 0.55;
+  float drift = (hash11(seed * 4.3 + 1.2) - 0.5) * 0.24;
+  return drift * (yTop - y) + boltJitter(y, seed) - boltJitter(yTop, seed);
+}
+
+vec3 evalLightningBolt(vec3 rd) {
+  float inten = uBoltInfo.z;
+  if (inten < 0.004 || rd.y < -0.02 || rd.y > 0.78) return vec3(0.0);
+
+  float az = atan(rd.z, rd.x + 1e-7);
+  float dx = wrapPi(az - uBoltInfo.x);
+  if (abs(dx) > 0.62) return vec3(0.0);
+
+  float seed = uBoltInfo.y;
+  float y = rd.y;
+  float yTop = 0.55;
+
+  // Main jagged trunk
+  float tx = trunkPath(clamp(y, 0.0, yTop), seed);
+  float dyTop = max(0.0, y - yTop);
+  float dMain = length(vec2(dx - tx, dyTop * 1.4));
+  float topFade = smoothstep(0.60, 0.42, y);
+
+  float core = exp(-dMain * 460.0) * 1.55 * topFade;
+  float glow = (0.0020 / (dMain + 0.0016)) * 1.15 * topFade;
+  float halo = (0.016 / (dMain + 0.026)) * 0.55 * topFade;
+
+  // 5 primary fork branches + 3 secondary sub-twigs (pinned continuously to trunk)
+  for (int k = 0; k < 5; k++) {
+    float fk = float(k);
+    float bs = seed + fk * 7.31 + 2.1;
+    float yStart = 0.49 - fk * 0.082 + (hash11(bs) - 0.5) * 0.032;
+    float bLen   = 0.13 + hash11(bs + 1.7) * 0.16;
+    float side   = (mod(fk, 2.0) < 0.5) ? -1.0 : 1.0;
+    if (hash11(bs + 5.1) > 0.80) side = -side;
+    float slope  = side * (0.34 + hash11(bs + 2.9) * 0.42);
+    float xStart = trunkPath(yStart, seed);
+
+    float u = (yStart - y) / bLen;
+    if (u >= -0.04 && u <= 1.08) {
+      float uc = clamp(u, 0.0, 1.0);
+      float jit0 = boltJitter(0.0, bs + 4.0) * 0.65;
+      float bx = xStart + slope * (uc * bLen) + boltJitter(uc * bLen, bs + 4.0) * 0.65 - jit0;
+      float ey = (u < 0.0) ? (y - yStart) : ((u > 1.0) ? (yStart - bLen - y) : 0.0);
+      float db = length(vec2(dx - bx, ey));
+      float taper = (1.0 - uc * 0.82) * (0.68 - fk * 0.06);
+      core += exp(-db * (580.0 + uc * 320.0)) * taper * 0.95;
+      glow += (0.0011 / (db + 0.0016)) * taper * 0.85;
+      halo += (0.0065 / (db + 0.022)) * taper * 0.40;
+
+      // Secondary sub-twig on top 3 forks
+      if (k < 3) {
+        float ts = bs + 15.7;
+        float uSplit = 0.42 + hash11(ts) * 0.18;
+        float yS2 = yStart - uSplit * bLen;
+        float xS2 = xStart + slope * (uSplit * bLen) + boltJitter(uSplit * bLen, bs + 4.0) * 0.65 - jit0;
+        float tLen = bLen * 0.48;
+        float tSlope = slope * 0.35 - side * (0.28 + hash11(ts + 2.1) * 0.25);
+        float u2 = (yS2 - y) / tLen;
+        if (u2 >= -0.03 && u2 <= 1.06) {
+          float u2c = clamp(u2, 0.0, 1.0);
+          float tj0 = boltJitter(0.0, ts + 3.0) * 0.40;
+          float tx2 = xS2 + tSlope * (u2c * tLen) + boltJitter(u2c * tLen, ts + 3.0) * 0.40 - tj0;
+          float ey2 = (u2 < 0.0) ? (y - yS2) : ((u2 > 1.0) ? (yS2 - tLen - y) : 0.0);
+          float dt2 = length(vec2(dx - tx2, ey2));
+          float tp2 = (1.0 - u2c * 0.9) * 0.42;
+          core += exp(-dt2 * 760.0) * tp2;
+          glow += (0.00065 / (dt2 + 0.0016)) * tp2;
+        }
+      }
+    }
+  }
+
+  vec3 col = vec3(0.98, 0.99, 1.0) * core
+           + vec3(0.68, 0.82, 1.0) * glow
+           + vec3(0.36, 0.56, 0.96) * halo;
+  return col * inten;
+}
+
+// ---- Moody Layered Storm Sky & Lightning-Illuminated Clouds ----
+vec3 evalSky(vec3 rd, bool includeBolt) {
+  float elev = max(rd.y, 0.0);
+  float az = atan(rd.z, rd.x + 1e-7);
+
+  // Subtle high-altitude moonlit slate storm glow behind tower for crisp silhouette readability
+  vec3 moonDir = normalize(vec3(0.32, 0.36, -0.87));
+  float moonGlow = pow(max(dot(rd, moonDir), 0.0), 4.0);
+  float moonCore = pow(max(dot(rd, moonDir), 0.0), 22.0);
+
+  vec3 horizCol  = vec3(0.048, 0.072, 0.104);
+  vec3 midSkyCol = vec3(0.022, 0.037, 0.060);
+  vec3 zenithCol = vec3(0.010, 0.017, 0.030);
+  vec3 col = mix(horizCol, midSkyCol, smoothstep(0.0, 0.24, elev));
+  col = mix(col, zenithCol, smoothstep(0.20, 0.78, elev));
+  col += vec3(0.055, 0.082, 0.118) * moonGlow + vec3(0.065, 0.088, 0.120) * moonCore;
+
+  // Lightning angular proximity for internal thunderhead cloud scattering
+  float dBoltAz = wrapPi(az - uBoltInfo.x);
+  vec2 boltOrg = vec2(dBoltAz, elev - 0.46);
+  float boltProx = exp(-dot(boltOrg * vec2(1.8, 2.7), boltOrg * vec2(1.8, 2.7)));
+  float boltWide = exp(-dot(boltOrg * vec2(0.75, 1.15), boltOrg * vec2(0.75, 1.15)));
+  float boltEnergy = uBoltInfo.z + uBoltInfo.w * 0.52;
+
+  float dSheetAz = wrapPi(az - uSheetInfo.x);
+  vec2 sheetOrg = vec2(dSheetAz, elev - uSheetInfo.y);
+  float sheetProx = exp(-dot(sheetOrg * vec2(1.5, 2.4), sheetOrg * vec2(1.5, 2.4))) * uSheetInfo.z;
+
+  // Parallax 2-layer turbulent nimbus cloud deck
+  if (elev > 0.005) {
+    float proj = 1.0 / (elev + 0.13);
+    vec2 uv1 = rd.xz * proj * 0.62 - WIND_DIR * (uTime * 0.048);
+    vec2 uv2 = rd.xz * proj * 1.18 - WIND_DIR * (uTime * 0.082) + vec2(4.2, -2.7);
+
+    float cHigh = fbmCloud(uv1);
+    float cLow  = fbmCloud(uv2 + (cHigh - 0.5) * 0.55);
+    // Directional vertical billow gradient for 3D sculptural anvil depth
+    float cLit  = fbmCloud(uv1 + vec2(0.08, -0.06));
+    float ridge = clamp((cHigh - cLit) * 3.8 + 0.5, 0.0, 1.0);
+    float gap   = smoothstep(0.68, 0.28, cLow);
+
+    float cloudFade = smoothstep(0.005, 0.15, elev);
+
+    // Base brooding storm cloud shading
+    vec3 darkUnder = vec3(0.012, 0.020, 0.034);
+    vec3 coolRim   = vec3(0.070, 0.098, 0.132) * (0.45 + 0.95 * moonGlow + 0.35 * ridge);
+    vec3 cloudCol  = mix(darkUnder, coolRim, smoothstep(0.32, 0.78, cHigh) * (0.55 + 0.45 * gap));
+
+    // Subtle warm low-cloud reflection above the rotating Fresnel beam
+    vec3 b1 = vec3(cos(uBeamAngle), 0.0, sin(uBeamAngle));
+    float beamSky = pow(max(abs(dot(normalize(vec3(rd.x, 0.0, rd.z) + 1e-6), b1)), 0.0), 8.0);
+    cloudCol += vec3(0.11, 0.085, 0.045) * beamSky * exp(-elev * 4.5) * smoothstep(0.25, 0.80, cLow) * 0.45;
+
+    // Dramatic internal thunderhead illumination from branching lightning
+    float cavity = smoothstep(0.24, 0.82, cHigh) * (0.42 + 1.15 * gap) + (1.0 - cLow) * 0.45;
+    vec3 boltCloud = vec3(0.54, 0.72, 1.0) * boltProx * cavity * 2.15
+                   + vec3(0.24, 0.38, 0.66) * boltWide * (0.35 + 0.85 * ridge) * 0.92;
+    vec3 sheetCloud = vec3(0.42, 0.60, 0.94) * sheetProx * cavity * 1.45;
+    cloudCol += boltCloud * boltEnergy + sheetCloud;
+
+    // Distant vertical rain curtain veil hanging beneath low nimbus deck
+    float rainCurtain = noise2(vec2(az * 9.0 + elev * 3.2 - uTime * 0.18, elev * 2.5));
+    cloudCol = mix(cloudCol, horizCol + vec3(0.08, 0.12, 0.20) * boltEnergy * boltWide, (1.0 - smoothstep(0.0, 0.26, elev)) * (0.45 + 0.35 * rainCurtain));
+
+    col = mix(col, cloudCol, cloudFade * 0.92);
+  } else {
+    col += vec3(0.14, 0.22, 0.36) * boltWide * boltEnergy;
+  }
+
+  // Horizon atmospheric glow during lightning
+  col += vec3(0.16, 0.25, 0.42) * boltEnergy * boltWide * exp(-elev * 5.0) * 0.7;
+  col += vec3(0.10, 0.16, 0.28) * sheetProx * exp(-elev * 4.0) * 0.5;
+
+  if (includeBolt) {
+    col += evalLightningBolt(rd);
+  }
+  return col;
+}
+
+// ---- Fresnel Beam Light Contribution at a World Point ----
+vec3 evalBeamSurfaceLight(vec3 p, vec3 n, vec3 v, float rough) {
+  vec3 d1 = normalize(vec3( cos(uBeamAngle), -0.042,  sin(uBeamAngle)));
+  vec3 d2 = normalize(vec3(-cos(uBeamAngle), -0.042, -sin(uBeamAngle)));
+  vec3 fromB = p - BEACON_POS;
+  float dist = length(fromB);
+  if (dist < 1.5) return vec3(0.0);
+  vec3 dir = fromB / dist;
+
+  float c = max(dot(dir, d1), dot(dir, d2));
+  // Lower feather lobe so sweeping beam visibly illuminates surging storm waves & cliff
+  float sin2 = max(0.0, 1.0 - c * c);
+  float cone = exp(-sin2 / (0.14 * 0.14)) + 0.26 * exp(-sin2 / (0.34 * 0.34));
+  if (cone < 0.002) return vec3(0.0);
+
+  float atten = exp(-dist * 0.0085) / (1.0 + dist * dist * 0.00055);
+  vec3 L = -dir;
+  float ndl = max(dot(n, L), 0.0);
+  vec3 H = normalize(L + v);
+  float specPow = mix(110.0, 12.0, rough);
+  float spec = pow(max(dot(n, H), 0.0), specPow) * mix(1.4, 0.18, rough);
+  vec3 beamCol = mix(vec3(1.0, 0.80, 0.44), vec3(0.86, 0.84, 0.72), clamp(dist / 130.0, 0.0, 1.0));
+  return beamCol * cone * atten * (ndl * 1.15 + spec * 2.8);
+}
+
+// ---- Volumetric Rotating Fresnel Beam & Lantern Mist Halo ----
+vec3 evalVolumetricBeam(vec3 ro, vec3 rd, float tLimit, float jitter) {
+  float tMax = min(tLimit, 155.0);
+  if (tMax < 0.6) return vec3(0.0);
+
+  vec3 d1 = normalize(vec3( cos(uBeamAngle), -0.042,  sin(uBeamAngle)));
+  vec3 d2 = normalize(vec3(-cos(uBeamAngle), -0.042, -sin(uBeamAngle)));
+
+  // Henyey-Greenstein phase for both opposing beams
+  float g = 0.50;
+  float g2 = g * g;
+  float ct1 = dot(d1, -rd);
+  float ct2 = dot(d2, -rd);
+  float ph1 = 0.48 + 0.52 * ((1.0 - g2) / pow(max(1.0 + g2 - 2.0 * g * ct1, 0.05), 1.5)) * 0.58;
+  float ph2 = 0.48 + 0.52 * ((1.0 - g2) / pow(max(1.0 + g2 - 2.0 * g * ct2, 0.05), 1.5)) * 0.58;
+
+  vec3 accum = vec3(0.0);
+  const int STEPS = 34;
+  float prevT = 0.35;
+
+  for (int i = 0; i < STEPS; i++) {
+    float fi = (float(i) + jitter) / float(STEPS);
+    // Non-linear distribution: denser near tower/midground, smooth far stretch
+    float t = mix(0.4, tMax, fi * fi * 0.58 + fi * 0.42);
+    float dt = max(0.0, t - prevT);
+    prevT = t;
+
+    vec3 p = ro + rd * t;
+    vec3 v = p - BEACON_POS;
+    float r2 = dot(v, v);
+    float dist = sqrt(max(r2, 1e-4));
+
+    // Warm local mist halo hugging the lantern room
+    if (dist < 26.0) {
+      float haloD = exp(-dist * 0.165) / (1.0 + r2 * 0.055);
+      float belowMask = smoothstep(-5.5, 1.2, v.y);
+      accum += vec3(1.0, 0.71, 0.32) * haloD * (0.28 + 0.72 * belowMask) * dt * 0.145;
+    }
+
+    // Dual collimated Fresnel beam cones
+    if (dist > 1.05) {
+      vec3 vn = v / dist;
+      float c1 = dot(vn, d1);
+      float c2 = dot(vn, d2);
+      float cMax = max(c1, c2);
+      if (cMax > 0.84) {
+        float sin2 = max(0.0, 1.0 - cMax * cMax);
+        float core   = exp(-sin2 / (0.068 * 0.068));
+        float sheath = exp(-sin2 / (0.158 * 0.158)) * 0.36;
+        float outer  = exp(-sin2 / (0.265 * 0.265)) * 0.085;
+
+        // Subtle concentric Fresnel prism bands + astragal mullion dark shafts
+        float sinA = sqrt(sin2);
+        float prism = 0.90 + 0.10 * cos(sinA * 48.0);
+        float az = atan(v.z, v.x + 1e-7);
+        float bars = 0.82 + 0.18 * smoothstep(-0.25, 0.38, cos(az * 10.0));
+
+        // Animated billowing sea fog & diagonal rain sheets slicing through the light
+        vec3 fogP = p * 0.068 - vec3(WIND_DIR.x * 0.52, -0.32, WIND_DIR.y * 0.52) * uTime;
+        float mist = 0.52 + 0.62 * noise3(fogP) + 0.28 * noise3(fogP * 2.25 + 3.7);
+        vec3 rainP = p * vec3(0.42, 0.095, 0.42) - vec3(WIND_DIR.x * 2.2, -5.0, WIND_DIR.y * 2.2) * uTime;
+        float rSheet = 0.82 + 0.36 * noise3(rainP);
+
+        float startFade = smoothstep(1.05, 2.35, dist);
+        float atten = exp(-dist * 0.0112) / (1.0 + dist * 0.020 + r2 * 0.00014);
+        float phase = (c1 > c2) ? ph1 : ph2;
+        float camFade = exp(-t * 0.0055);
+
+        float density = (core + sheath + outer) * prism * bars * mist * rSheet * startFade * atten * phase * camFade;
+        vec3 bCol = mix(vec3(1.0, 0.82, 0.46), vec3(0.76, 0.82, 0.84), smoothstep(6.0, 115.0, dist));
+        accum += bCol * density * dt * 0.088;
+      }
+    }
+  }
+
+  // Analytical optical bullseye lens glare when the lantern is unoccluded
+  vec3 toB = BEACON_POS - ro;
+  float bDist = length(toB);
+  if (tLimit > bDist - 2.2) {
+    vec3 bDir = toB / max(bDist, 0.001);
+    float align = max(dot(rd, bDir), 0.0);
+    // Sweep factor peaks dramatically when either Fresnel bullseye aims right at camera
+    float sweep = max(dot(-bDir, d1), dot(-bDir, d2));
+    float sweepBoost = 0.18 + 2.35 * pow(max(sweep, 0.0), 10.0) + 0.55 * pow(max(sweep, 0.0), 3.0);
+    float distScale = clamp(36.0 / max(bDist, 8.0), 0.35, 1.8);
+
+    float gTight = pow(align, 260.0) * 1.15;
+    float gSoft  = pow(align, 28.0)  * 0.24;
+    float gMist  = pow(align, 6.0)   * 0.065;
+
+    // Subtle horizontal anamorphic streak & diagonal Fresnel prism spikes
+    vec3 delta = rd - bDir * align;
+    float sx = dot(delta, uCamRight);
+    float sy = dot(delta, uCamUp);
+    float anam = exp(-abs(sy) * 165.0) * exp(-abs(sx) * 9.5) * pow(max(sweep, 0.0), 6.0) * 0.85;
+    float s1 = exp(-abs(sx * 0.866 + sy * 0.5) * 210.0) * exp(-length(vec2(sx, sy)) * 18.0);
+    float s2 = exp(-abs(sx * 0.866 - sy * 0.5) * 210.0) * exp(-length(vec2(sx, sy)) * 18.0);
+    float star = (s1 + s2) * pow(max(sweep, 0.0), 8.0) * 0.52;
+
+    vec3 glareCol = mix(vec3(1.0, 0.72, 0.34), vec3(1.0, 0.94, 0.80), clamp(sweepBoost * 0.45, 0.0, 1.0));
+    accum += glareCol * ((gTight + gSoft) * sweepBoost * 0.62 + gMist * sweepBoost * 0.45 + anam + star) * distScale;
+  }
+
+  return accum;
+}
+
+// ---- Atmospheric Storm Height Fog ----
+vec3 applyFog(vec3 col, vec3 ro, vec3 rd, float dist) {
+  float avgY = ro.y + rd.y * min(dist, 90.0) * 0.5;
+  float hFactor = exp(-max(avgY, 0.0) * 0.048);
+  float fogAmt = 1.0 - exp(-dist * (0.0054 + 0.0082 * hFactor));
+  fogAmt = clamp(fogAmt, 0.0, 0.96);
+
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.5;
+  vec3 fogCol = mix(vec3(0.028, 0.044, 0.068), vec3(0.052, 0.076, 0.106), hFactor);
+  float bAlign = pow(max(dot(rd, uBoltDir), 0.0), 2.0);
+  fogCol += vec3(0.18, 0.28, 0.46) * boltE * (0.35 + 0.75 * bAlign);
+  fogCol += vec3(0.08, 0.13, 0.22) * uSheetInfo.z * 0.45;
+
+  // Faint warm mist scatter toward lighthouse in near/mid fog
+  vec3 toL = normalize(BEACON_POS - ro + vec3(1e-5));
+  fogCol += vec3(0.08, 0.056, 0.028) * pow(max(dot(rd, toL), 0.0), 5.0) * 0.55;
+
+  return mix(col, fogCol, fogAmt);
+}
+
+// ---- Solid Surface PBR Shading ----
+vec3 shadeSolid(vec3 p, vec3 n, vec3 v, float matId, float dist) {
+  vec3 albedo = vec3(0.06);
+  float rough = 0.45;
+  float metal = 0.0;
+  vec3 emissive = vec3(0.0);
+
+  vec3 N = n;
+  float waveH = oceanEval(p.xz, uTime, 0.0).x;
+
+  if (matId == MAT_CLIFF) {
+    vec3 hb = hexBasalt(p.xz * 0.60);
+    float micro = fbm2(p.xz * 2.4 + p.y * 1.1);
+    float crack = 1.0 - smoothstep(0.0, 0.09, hb.x);
+    float rainStreak = noise2(vec2(atan(p.z, p.x + 1e-7) * 28.0 + p.x * 1.4, p.y * 0.38 - uTime * 0.12));
+
+    // Dark wet Atlantic basalt with subtle per-column tone & sea lichen
+    albedo = mix(vec3(0.026, 0.032, 0.042), vec3(0.068, 0.076, 0.088), micro * 0.65 + hb.y * 0.35);
+    albedo *= (1.0 - crack * 0.62);
+
+    float kelp = smoothstep(1.5, 4.8, p.y) * smoothstep(8.2, 5.2, p.y) * smoothstep(0.45, 0.78, micro) * smoothstep(0.15, 0.7, n.y);
+    albedo = mix(albedo, vec3(0.042, 0.062, 0.038), kelp * 0.55);
+
+    // Slick wet rock from crashing waves & heavy driving rain
+    float wetZone = smoothstep(waveH + 5.8, waveH + 0.6, p.y);
+    float rainWet = smoothstep(-0.1, 0.65, n.y) * 0.78 + rainStreak * 0.25;
+    float wetness = clamp(max(wetZone, rainWet), 0.35, 1.0);
+    albedo *= mix(1.0, 0.52, wetness);
+    rough = mix(0.58, 0.11, wetness);
+
+    // Whitewater wave runup & draining foam ribbons clinging to cliff base
+    float foamBand = smoothstep(waveH + 1.85, waveH - 0.15, p.y);
+    float foamTex  = fbm2(p.xz * 1.65 + vec2(0.0, p.y * 0.9 + uTime * 0.45));
+    float foamRun  = smoothstep(0.34, 0.68, foamBand * (0.45 + 0.95 * foamTex));
+    // Trickling white foam drainage streams on windward ledges
+    float trickle = smoothstep(waveH + 4.4, waveH + 0.5, p.y) * smoothstep(0.66, 0.84, rainStreak) * smoothstep(0.25, 0.85, 1.0 - abs(n.y));
+    float fAmt = clamp(foamRun + trickle * 0.42, 0.0, 1.0);
+    albedo = mix(albedo, vec3(0.68, 0.74, 0.78), fAmt);
+    rough  = mix(rough, 0.32, fAmt);
+
+    // Fine rock bump normal
+    float bx = noise3(p * 3.8 + vec3(0.08, 0.0, 0.0)) - micro;
+    float by = noise3(p * 3.8 + vec3(0.0, 0.08, 0.0)) - micro;
+    float bz = noise3(p * 3.8 + vec3(0.0, 0.0, 0.08)) - micro;
+    N = normalize(N + vec3(bx, by, bz) * 0.28);
+
+  } else if (matId == MAT_PLINTH) {
+    // Dressed wet granite ashlar blocks (plinth, sea wall, cottage walls)
+    float u = (length(p.xz) < 3.9) ? (atan(p.z, p.x + 1e-7) * 5.2) : (p.x + p.z) * 1.9;
+    float row = floor(p.y * 2.4);
+    float col = floor(u + mod(row, 2.0) * 0.5);
+    vec2 f = vec2(fract(u + mod(row, 2.0) * 0.5), fract(p.y * 2.4));
+    float mortar = smoothstep(0.0, 0.08, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+    float bVar = hash12(vec2(col, row));
+    float grain = noise2(vec2(u, p.y) * 5.0);
+    albedo = mix(vec3(0.09, 0.10, 0.115), vec3(0.22, 0.225, 0.23), bVar * 0.65 + grain * 0.35);
+    albedo *= mix(0.38, 1.0, mortar);
+    // Rain & moss damp darkening near base
+    float damp = smoothstep(11.6, 9.6, p.y);
+    albedo = mix(albedo, vec3(0.055, 0.072, 0.058), damp * 0.45);
+    rough = mix(0.26, 0.52, grain) * (1.0 - damp * 0.3);
+    N = normalize(N + vec3(0.0, (f.y - 0.5) * (1.0 - mortar) * 0.45, 0.0));
+
+  } else if (matId == MAT_TOWER) {
+    // Classic red & white striped weathered stone masonry tower
+    float vH = clamp((p.y - 11.4) / 14.8, 0.0, 1.0);
+    float ang = atan(p.z, p.x + 1e-7);
+    float row = floor(vH * 28.0);
+    float uBlk = (ang / TAU) * 18.0 + mod(row, 2.0) * 0.5;
+    vec2 fb = vec2(fract(uBlk), fract(vH * 28.0));
+    float mortar = smoothstep(0.0, 0.075, min(min(fb.x, 1.0 - fb.x), min(fb.y, 1.0 - fb.y)));
+    float stoneVar = hash12(vec2(floor(uBlk), row));
+    float weath = fbm2(vec2(ang * 4.5, p.y * 0.72));
+    float drips = noise2(vec2(ang * 14.0, p.y * 0.24));
+
+    // 5 crisp horizontal stripes (white, crimson, white, crimson, white)
+    float stripeCoord = vH * 5.0 + (weath - 0.5) * 0.035;
+    float sFrac = fract(stripeCoord);
+    float isRed = mod(floor(stripeCoord), 2.0);
+    // Slight smooth anti-aliased edge
+    float edgeW = 0.025;
+    float nextRed = 1.0 - isRed;
+    float redMask = mix(isRed, nextRed, smoothstep(1.0 - edgeW, 1.0, sFrac));
+
+    vec3 whitePaint = vec3(0.76, 0.74, 0.69);
+    vec3 redPaint   = vec3(0.56, 0.085, 0.068);
+    albedo = mix(whitePaint, redPaint, redMask);
+
+    // Per-block wear, salt streaking, peeling granite flecks & rain grime
+    float chip = smoothstep(0.74, 0.88, weath) * 0.45;
+    albedo = mix(albedo, vec3(0.24, 0.24, 0.25), chip);
+    albedo *= (0.86 + 0.18 * stoneVar);
+    albedo *= mix(0.50, 1.0, mortar);
+    albedo *= mix(0.76, 1.0, smoothstep(0.25, 0.78, drips));
+    // Damp moss/splash weathering near lower shaft & soot under corbels
+    albedo *= mix(0.64, 1.0, smoothstep(11.4, 13.0, p.y));
+    albedo *= mix(0.74, 1.0, smoothstep(26.2, 24.8, p.y));
+
+    rough = mix(0.18, 0.36, weath) * (0.78 + 0.22 * drips);
+    // Subtle ashlar stone normal bump
+    vec3 tang = normalize(vec3(-p.z, 0.0, p.x + 1e-6));
+    float gx = (fb.x - 0.5) * (1.0 - mortar);
+    float gy = (fb.y - 0.5) * (1.0 - mortar);
+    N = normalize(N + tang * gx * 0.38 + vec3(0.0, gy * 0.42, 0.0));
+
+  } else if (matId == MAT_CORBEL) {
+    float g = fbm2(p.xz * 2.5 + p.y * 1.8);
+    albedo = mix(vec3(0.26, 0.27, 0.28), vec3(0.46, 0.45, 0.43), g);
+    rough = mix(0.22, 0.42, g);
+
+  } else if (matId == MAT_IRON) {
+    float g = noise2(p.xz * 6.0 + p.y * 4.0);
+    albedo = mix(vec3(0.025, 0.030, 0.036), vec3(0.055, 0.052, 0.048), g);
+    metal = 0.72;
+    rough = mix(0.14, 0.30, g);
+
+  } else if (matId == MAT_COPPER) {
+    float pat = fbm2(vec2(atan(p.z, p.x + 1e-7) * 5.0, p.y * 3.0));
+    bool isBall = p.y > 33.15;
+    albedo = isBall
+      ? vec3(0.55, 0.42, 0.20)
+      : mix(vec3(0.06, 0.14, 0.12), vec3(0.13, 0.27, 0.22), pat);
+    metal = isBall ? 0.85 : 0.62;
+    rough = isBall ? 0.16 : mix(0.16, 0.34, pat);
+
+  } else if (matId == MAT_ROOF) {
+    vec3 cp = toCottage(p);
+    float slRow = fract(abs(cp.z) * 4.2);
+    float slCol = hash12(vec2(floor(cp.x * 3.4), floor(abs(cp.z) * 4.2)));
+    albedo = mix(vec3(0.038, 0.048, 0.062), vec3(0.085, 0.098, 0.118), slCol) * (0.72 + 0.28 * smoothstep(0.0, 0.14, slRow));
+    rough = 0.14; // Rain-slicked wet slate shines in lantern & lightning light
+
+  } else if (matId == MAT_LANTERN) {
+    // Rotating First-Order Fresnel Glass Prism Drum with dual incandescent bullseyes
+    vec3 b1 = normalize(vec3( cos(uBeamAngle), -0.04,  sin(uBeamAngle)));
+    vec3 b2 = normalize(vec3(-cos(uBeamAngle), -0.04, -sin(uBeamAngle)));
+    vec3 lDir = normalize(vec3(p.x, (p.y - 30.0) * 1.15, p.z) + vec3(1e-6));
+    float bAlign = max(dot(lDir, b1), dot(lDir, b2));
+    float bullAng = acos(clamp(bAlign, -1.0, 1.0));
+    float bullseye = smoothstep(0.76, 0.985, bAlign);
+    float rings = 0.72 + 0.28 * cos(bullAng * 38.0);
+    float horizPrisms = 0.78 + 0.22 * cos((p.y - 30.0) * 22.0);
+    float vertGlow = exp(-pow((p.y - 30.0) * 0.72, 2.0));
+    float viewBoost = 0.65 + 0.85 * pow(max(dot(n, v), 0.0), 1.5);
+    vec3 warmCore = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.82, 0.44), vertGlow * horizPrisms);
+    vec3 hotEye   = vec3(1.0, 0.98, 0.88);
+    emissive = mix(warmCore * 2.8, hotEye * 7.8 * rings, bullseye) * viewBoost;
+    return emissive;
+
+  } else if (matId == MAT_WINDOW) {
+    // Warm flickering tungsten-amber glowing paned windows
+    float flick = 0.93 + 0.07 * sin(uTime * 5.3 + p.x * 2.1) * sin(uTime * 11.7 + p.y);
+    float mullion = 1.0;
+    float warmth = 1.0;
+    if (p.x > 2.4) {
+      // Keeper's cottage 4-pane windows
+      vec3 cp = toCottage(p);
+      float lx = (abs(cp.x - 2.15) < 0.4) ? cp.z : ((cp.x < 0.0) ? (cp.x + 0.90) : (cp.x - 0.88));
+      float ly = cp.y - 11.42;
+      mullion = smoothstep(0.025, 0.055, abs(lx)) * smoothstep(0.025, 0.055, abs(ly));
+      warmth = 0.75 + 0.35 * smoothstep(0.45, -0.35, ly);
+    } else if (p.y > 13.5) {
+      // Tower spiral staircase windows
+      float wy = (p.y < 17.0) ? 14.8 : ((p.y < 21.3) ? 19.2 : 23.4);
+      float ly = p.y - wy;
+      mullion = smoothstep(0.025, 0.055, abs(ly));
+      warmth = 0.8 + 0.3 * smoothstep(0.4, -0.3, ly);
+    }
+    vec3 wCol = mix(vec3(1.0, 0.52, 0.14), vec3(1.0, 0.82, 0.42), warmth * 0.65);
+    return mix(vec3(0.03, 0.025, 0.02), wCol * 3.4 * flick, mullion);
+  }
+
+  float ao = calcAO(p, n);
+  vec3 F0 = mix(vec3(0.035), albedo, metal);
+  float ndv = max(dot(N, v), 0.0);
+  vec3 fres = F0 + (1.0 - F0) * pow(max(1.0 - ndv, 0.0), 5.0);
+
+  // 1. Storm sky ambient hemisphere + cool moonlit backlight
+  vec3 skyAmb = mix(vec3(0.024, 0.038, 0.056), vec3(0.095, 0.135, 0.185), N.y * 0.5 + 0.5);
+  vec3 col = albedo * (1.0 - metal) * skyAmb * ao * 1.15;
+
+  // Soft overcast directional moon-haze rim light for crisp silhouette relief
+  vec3 keyDir = normalize(vec3(-0.35, 0.58, 0.73));
+  float keyNdl = max(dot(N, keyDir), 0.0);
+  vec3 keyH = normalize(keyDir + v);
+  float keySpec = pow(max(dot(N, keyH), 0.0), mix(90.0, 10.0, rough));
+  vec3 keyCol = vec3(0.18, 0.25, 0.34);
+  col += (albedo * (1.0 - metal) * keyNdl * 0.65 + fres * keySpec * 0.55) * keyCol * ao;
+
+  // Cool silver back-rim from moonlit cloud break
+  vec3 backDir = normalize(vec3(0.32, 0.42, -0.85));
+  float backNdl = max(dot(N, backDir), 0.0);
+  vec3 backH = normalize(backDir + v);
+  float backSpec = pow(max(dot(N, backH), 0.0), mix(70.0, 10.0, rough));
+  col += (albedo * (1.0 - metal) * backNdl * 0.38 + fres * backSpec * 0.48) * vec3(0.19, 0.26, 0.36);
+
+  // Wet sky specular reflection
+  vec3 reflDir = reflect(-v, N);
+  vec3 envRefl = evalSky(vec3(reflDir.x, max(reflDir.y, 0.02), reflDir.z), false);
+  col += envRefl * fres * mix(0.85, 0.12, rough) * ao;
+
+  // 2. Branching lightning + sheet flash lighting across the whole island
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.45;
+  if (boltE > 0.005) {
+    float lNdl = max(dot(N, uBoltDir), 0.0);
+    vec3 lH = normalize(uBoltDir + v);
+    float lSpec = pow(max(dot(N, lH), 0.0), mix(120.0, 12.0, rough));
+    vec3 lCol = vec3(0.62, 0.79, 1.0) * boltE * 2.15;
+    col += (albedo * (1.0 - metal) * (lNdl * 0.85 + 0.14) + fres * lSpec * 2.2) * lCol * ao;
+  }
+  if (uSheetInfo.z > 0.005) {
+    vec3 sDir = normalize(vec3(cos(uSheetInfo.x), 0.45, sin(uSheetInfo.x)));
+    float sNdl = max(dot(N, sDir), 0.0);
+    col += albedo * (1.0 - metal) * (sNdl * 0.5 + 0.12) * vec3(0.38, 0.55, 0.90) * uSheetInfo.z * 0.85 * ao;
+  }
+
+  // 3. Warm lantern room local amber bounce (illuminates gallery deck, iron rails, corbels & upper stripe)
+  vec3 toLan = BEACON_POS - p;
+  float lanD = length(toLan);
+  if (lanD < 26.0) {
+    vec3 L = toLan / max(lanD, 0.001);
+    float deckOccl = (p.y < 27.18 && length(p.xz) < 3.0) ? smoothstep(23.2, 27.1, p.y) * 0.35 : 1.0;
+    float att = 1.0 / (1.0 + lanD * lanD * 0.095);
+    float ndl = max(dot(N, L), 0.0);
+    vec3 H = normalize(L + v);
+    float sp = pow(max(dot(N, H), 0.0), mix(72.0, 10.0, rough));
+    vec3 lanCol = vec3(1.0, 0.67, 0.28) * 3.8 * att * deckOccl;
+    col += (albedo * (1.0 - metal) * (ndl + 0.12) + fres * sp * 1.45) * lanCol;
+  }
+
+  // 4. Sweeping rotating Fresnel beacon beam on cliffs & sea stacks
+  col += (albedo * (1.0 - metal) + fres * 0.9) * evalBeamSurfaceLight(p, N, v, rough) * 0.55;
+
+  // 5. Cozy warm cottage window glow spilling onto wet basalt & retaining wall
+  vec3 cotLight = vec3(COT_POS.x + COT_FWD.x * 2.15, 11.45, COT_POS.y + COT_FWD.y * 2.15);
+  vec3 toCot = cotLight - p;
+  float cotD = length(toCot);
+  if (cotD < 11.5) {
+    vec3 L = toCot / max(cotD, 0.001);
+    float att = 1.0 / (1.0 + cotD * cotD * 0.42);
+    float ndl = max(dot(N, L), 0.0);
+    vec3 H = normalize(L + v);
+    float sp = pow(max(dot(N, H), 0.0), mix(48.0, 8.0, rough));
+    col += (albedo * (1.0 - metal) * ndl + fres * sp * 0.85) * vec3(1.0, 0.58, 0.20) * 2.25 * att;
+  }
+
+  // 6. Warm tower entry door sconce lamp
+  vec3 porchL = vec3(cos(1.78) * 3.25, 13.0, sin(1.78) * 3.25);
+  vec3 toPor = porchL - p;
+  float porD = length(toPor);
+  if (porD < 7.5) {
+    vec3 L = toPor / max(porD, 0.001);
+    float att = 1.0 / (1.0 + porD * porD * 0.65);
+    float ndl = max(dot(N, L), 0.0);
+    col += (albedo * (1.0 - metal) * ndl + fres * 0.35) * vec3(1.0, 0.64, 0.24) * 1.75 * att;
+  }
+
+  return col + emissive;
+}
+
+// ---- Storm Ocean Shading (SSS, Fresnel, Dynamic Whitecaps & Cliff Surf) ----
+vec3 shadeOcean(vec3 p, vec3 rd, float dist) {
+  vec3 v = -rd;
+  vec3 n = oceanNormal(p.xz, uTime, dist);
+  // Prevent inverted grazing normals
+  if (dot(n, v) < 0.02) n = normalize(n + v * 0.14);
+
+  float dw = exp(-dist * 0.0115);
+  vec2 oe = oceanEval(p.xz, uTime, dw);
+  float crest = oe.y;
+
+  float ndv = max(dot(n, v), 0.0);
+  float fres = 0.02 + 0.98 * pow(max(1.0 - ndv, 0.0), 5.0);
+
+  // Deep cold Atlantic water + emerald-teal subsurface scattering on thin crests
+  vec3 deepCol = vec3(0.008, 0.022, 0.036);
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.45;
+  float sssMask = smoothstep(0.35, 2.35, p.y) * pow(max(1.0 - ndv, 0.0), 1.6) * (0.45 + 0.55 * smoothstep(0.3, 1.3, crest));
+  vec3 sssCol = vec3(0.026, 0.125, 0.130) * (1.0 + boltE * 2.1);
+  vec3 water = deepCol + sssCol * sssMask;
+
+  // Sky & branching lightning specular reflections
+  vec3 reflDir = reflect(rd, n);
+  reflDir.y = max(reflDir.y, 0.012);
+  vec3 refl = evalSky(reflDir, true);
+  // Subtle lighthouse reflection silhouette & warm lantern shimmer dancing down wave troughs
+  vec3 toLan = BEACON_POS - p;
+  float lanD = length(toLan);
+  vec3 lanDir = toLan / max(lanD, 0.001);
+  vec3 lanH = normalize(lanDir + v);
+  float lanGlint = pow(max(dot(n, lanH), 0.0), 96.0) * (32.0 / (12.0 + lanD * 0.85));
+  float lanBroad = pow(max(dot(n, lanH), 0.0), 14.0) * (10.0 / (22.0 + lanD * 1.4));
+  vec3 lanRefl = vec3(1.0, 0.72, 0.34) * (lanGlint * 1.45 + lanBroad * 0.28);
+
+  // Warm cottage window shimmer across foreground swells
+  vec3 cotL = vec3(COT_POS.x + COT_FWD.x * 1.8, 11.4, COT_POS.y + COT_FWD.y * 1.8);
+  vec3 toCot = cotL - p;
+  float cotD = length(toCot);
+  vec3 cotH = normalize(toCot / max(cotD, 0.001) + v);
+  float cotGlint = pow(max(dot(n, cotH), 0.0), 64.0) * (16.0 / (16.0 + cotD * cotD * 0.05));
+  lanRefl += vec3(1.0, 0.58, 0.20) * cotGlint * 0.55;
+
+  // Sweeping golden Fresnel beacon specular track racing over churning waves
+  vec3 beamLit = evalBeamSurfaceLight(p, n, v, 0.14);
+
+  // Lightning crisp glitter across wave facets
+  vec3 boltSpec = vec3(0.0);
+  if (boltE > 0.005) {
+    vec3 bH = normalize(uBoltDir + v);
+    boltSpec = vec3(0.68, 0.84, 1.0) * pow(max(dot(n, bH), 0.0), 68.0) * boltE * 2.4;
+  }
+
+  vec3 col = mix(water, refl * 1.15, clamp(fres * 0.92 + 0.06, 0.0, 0.96));
+  col += lanRefl + beamLit * 0.72 + boltSpec;
+
+  // Dynamic Sea Foam: whitecaps, wind-stretched Langmuir streaks & boiling rock surf collar
+  vec2 wUV = vec2(dot(p.xz, WIND_DIR), dot(p.xz, vec2(-WIND_DIR.y, WIND_DIR.x)));
+  float fTex = fbm2(p.xz * 0.72 - WIND_DIR * (uTime * 0.95));
+  float fFine = noise2(p.xz * 2.4 - WIND_DIR * (uTime * 1.55));
+  float streak = fbm2(vec2(wUV.x * 0.24 - uTime * 0.65, wUV.y * 1.05));
+
+  // Breaking wave whitecaps
+  float whitecap = smoothstep(0.92, 1.72, crest + (fTex - 0.35) * 0.85) * smoothstep(0.28, 0.76, fFine);
+  // Thin wind-whipped spindrift streaks on swell backs
+  float windrow = smoothstep(0.58, 0.86, streak) * smoothstep(0.25, 1.4, p.y + 0.6) * 0.34;
+
+  // Thick boiling surf collar around cliff, breakwater spur, sea stacks & skerry
+  float dCliff = cliffRough(p);
+  float collar = exp(-max(dCliff, 0.0) * 0.36);
+  float surfWave = 0.5 + 0.5 * sin(dCliff * 1.5 - uTime * 3.1 + fTex * 4.0);
+  float rockFoam = smoothstep(0.18, 0.72, collar * (0.68 + 0.72 * fTex + 0.35 * surfWave));
+
+  float foam = clamp(whitecap * 0.88 + windrow + rockFoam * 0.98, 0.0, 1.0);
+  foam *= smoothstep(195.0, 28.0, dist);
+
+  if (foam > 0.005) {
+    vec3 foamLit = vec3(0.16, 0.22, 0.28) * (0.65 + 0.35 * n.y)
+                 + vec3(0.55, 0.72, 0.96) * boltE * 1.35
+                 + vec3(0.32, 0.46, 0.74) * uSheetInfo.z * 0.55
+                 + beamLit * 0.48
+                 + vec3(1.0, 0.70, 0.32) * (5.5 / (18.0 + lanD * 1.3)) * 0.32;
+    col = mix(col, foamLit, foam * 0.86);
+  }
+
+  return col;
+}
+
+// ---- Bounding Sphere Intersection ----
+vec2 intersectSphere(vec3 ro, vec3 rd, vec3 center, float radius) {
+  vec3 oc = ro - center;
+  float b = dot(oc, rd);
+  float c = dot(oc, oc) - radius * radius;
+  float h = b * b - c;
+  if (h < 0.0) return vec2(1e6, -1e6);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
+}
+
+// ---- ACES Filmic Tone Map ----
+vec3 aces(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+  vec3 rd = normalize(
+    uv.x * uAspect * uTanHalfFov * uCamRight +
+    uv.y * uTanHalfFov * uCamUp +
+    uCamFwd
+  );
+
+  float jitter = ign(gl_FragCoord.xy + fract(uTime * 17.13) * 64.0);
+
+  // 1. Raymarch solid island + lighthouse inside tight bounding sphere
+  float tSolid = 1e6;
+  float matHit = 0.0;
+  vec2 bs = intersectSphere(uCamPos, rd, vec3(-1.0, 12.5, -1.0), 29.0);
+  if (bs.y > 0.0 && bs.x < Z_FAR) {
+    float t = max(0.2, bs.x);
+    float tEnd = min(bs.y, Z_FAR);
+    for (int i = 0; i < 96; i++) {
+      if (t > tEnd) break;
+      vec3 p = uCamPos + rd * t;
+      vec2 h = mapScene(p);
+      float eps = 0.0022 * (1.0 + t * 0.065);
+      if (h.x < eps) {
+        tSolid = t;
+        matHit = h.y;
+        break;
+      }
+      t += h.x;
+    }
+  }
+
+  // 2. Raymarch storm ocean up to solid hit
+  float tOcean = marchOcean(uCamPos, rd, min(tSolid, Z_FAR), jitter);
+
+  // 3. Shade closest surface or storm sky
+  float tHit = Z_FAR;
+  vec3 col;
+  if (tOcean > 0.0 && tOcean < tSolid) {
+    tHit = tOcean;
+    vec3 p = uCamPos + rd * tOcean;
+    col = shadeOcean(p, rd, tOcean);
+    col = applyFog(col, uCamPos, rd, tOcean);
+  } else if (matHit > 0.5) {
+    tHit = tSolid;
+    vec3 p = uCamPos + rd * tSolid;
+    vec3 n = calcNormal(p, 0.004 + tSolid * 0.00055);
+    col = shadeSolid(p, n, -rd, matHit, tSolid);
+    col = applyFog(col, uCamPos, rd, tSolid);
+  } else {
+    col = evalSky(rd, true);
+  }
+
+  // 4. Subtle distant sweeping rain-sheet veil across atmosphere
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.4;
+  vec2 ruv = vec2(uv.x * uAspect * 1.15 - uv.y * 0.44, uv.y * 0.22);
+  float rs1 = noise2(ruv * vec2(26.0, 5.5) + vec2(-uTime * 1.4, uTime * 3.8));
+  float rs2 = noise2(ruv * vec2(12.0, 3.0) + vec2(-uTime * 0.7, uTime * 2.1) + 7.4);
+  float veil = smoothstep(0.56, 0.92, rs1 * 0.6 + rs2 * 0.4) * smoothstep(2.0, 28.0, tHit);
+  col += mix(vec3(0.025, 0.038, 0.055), vec3(0.18, 0.26, 0.40), clamp(boltE, 0.0, 1.0)) * veil * 0.22;
+
+  // 5. Volumetric rotating Fresnel beacon beam + lantern mist halo + lens starflare
+  col += evalVolumetricBeam(uCamPos, rd, tHit, jitter);
+
+  // 6. Subtle exposure, ACES filmic tonemapping, cold-warm cinematic split & vignette
+  col *= 1.18;
+  col = aces(col);
+  // Subtle sRGB gamma
+  col = pow(max(col, 0.0), vec3(1.0 / 2.2));
+  // Subtle moody cinema vignette
+  float vig = 1.0 - dot(uv * vec2(0.46, 0.52), uv * vec2(0.46, 0.52));
+  col *= clamp(vig, 0.48, 1.0);
+  // Tiny dither eliminates 8-bit dark storm banding
+  col += (ign(gl_FragCoord.xy) - 0.5) * (1.0 / 255.0);
+
+  fragColor = vec4(col, 1.0);
+
+  // Exact hardware depth matching Programs 2 & 3 perspective projection
+  if (tHit < Z_FAR - 0.5) {
+    float vz = max(Z_NEAR + 0.001, tHit * dot(rd, uCamFwd));
+    float a = (Z_FAR + Z_NEAR) / (Z_FAR - Z_NEAR);
+    float b = -(2.0 * Z_FAR * Z_NEAR) / (Z_FAR - Z_NEAR);
+    float ndcZ = a + b / vz;
+    gl_FragDepth = clamp(ndcZ * 0.5 + 0.5, 0.0, 0.99998);
+  } else {
+    gl_FragDepth = 0.99999;
+  }
+}`;
+
+  // ---- Program 2: 3D Crashing Sea Spray Plumes & Cottage Chimney Smoke ----
+  const VS_SPRAY = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec4 aData; // xy: corner [-1,1], z: particleIdx, w: emitterIdx
+
+uniform float uTime;
+uniform vec3  uCamPos;
+uniform vec3  uCamRight;
+uniform vec3  uCamUp;
+uniform vec3  uCamFwd;
+uniform float uTanHalfFov;
+uniform float uAspect;
+
+out vec2  vUV;
+out float vAlpha;
+out float vSeed;
+out float vIsSmoke;
+out vec3  vWorldPos;
+
+const float Z_NEAR = 0.2;
+const float Z_FAR  = 260.0;
+const vec2  WIND   = vec2(0.84, 0.54);
+
+float h11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
+vec3 emitterPos(int e) {
+  if (e == 0) return vec3(-9.4, 1.4, -1.8);  // Windward breakwater spur tip
+  if (e == 1) return vec3(-7.4, 2.2,  3.2);  // Front-left cliff face
+  if (e == 2) return vec3(-8.8, 1.8, -5.0);  // Back-left cliff face
+  if (e == 3) return vec3(-4.6, 2.4,  6.4);  // Foreground left rock rim
+  if (e == 4) return vec3( 1.2, 1.6,  8.6);  // Foreground center skerry ledge
+  if (e == 5) return vec3(-15.0, 1.9, -9.8); // Detached left sea stack
+  if (e == 6) return vec3(12.2, 1.3,  7.6);  // Right foaming skerry
+  if (e == 7) return vec3(-5.8, 3.0,  0.4);  // Upper windward ledge splash
+  return vec3(6.63, 15.22, 2.03);            // 8: Keeper's cottage chimney smoke
+}
+
+void main() {
+  int em = int(aData.w + 0.5);
+  float id = aData.z;
+  float r0 = h11(id * 1.17 + 3.1);
+  float r1 = h11(id * 2.31 + 7.7);
+  float r2 = h11(id * 3.73 + 11.3);
+  float r3 = h11(id * 5.09 + 19.2);
+
+  vec3 origin = emitterPos(em);
+  vec3 center;
+  float size;
+  float alpha;
+  float rot;
+
+  if (em == 8) {
+    // Wind-ripped chimney hearth woodsmoke wisps
+    vIsSmoke = 1.0;
+    float period = 2.6 + r0 * 1.2;
+    float age = fract((uTime + r1 * period) / period);
+    float t = age * period;
+    center = origin
+      + vec3(WIND.x * 5.6, 1.55, WIND.y * 5.6) * t
+      + vec3((r2 - 0.5) * 0.7, sin(t * 2.4 + r3 * 6.28) * 0.25, (r3 - 0.5) * 0.7) * age;
+    size = mix(0.38, 2.1, age);
+    alpha = smoothstep(0.0, 0.16, age) * pow(max(1.0 - age, 0.0), 1.6) * 0.24;
+    rot = r3 * 6.28 + t * (r2 - 0.5) * 1.2;
+  } else {
+    // Surging wave-crash sea spray plumes whipped downwind
+    vIsSmoke = 0.0;
+    float emPhase = float(em) * 1.37;
+    float period = 3.2 + h11(float(em) * 4.1) * 1.6;
+    // Cluster particles slightly into dramatic wave impact bursts
+    float burstOffset = (r0 - 0.5) * 0.34;
+    float age = fract((uTime + emPhase) / period + burstOffset);
+    float t = age * period;
+    float surgeBoost = 0.75 + 0.55 * sin(uTime * 0.52 + emPhase * 2.0);
+
+    vec3 spread = vec3((r1 - 0.5) * 4.2, (r2 - 0.3) * 1.1, (r3 - 0.5) * 4.2);
+    float upSpeed = (3.8 + r2 * 5.4) * surgeBoost;
+    float gravity = 3.2;
+    float windSpeed = 2.2 + r1 * 3.8;
+    center = origin + spread
+      + vec3(WIND.x * windSpeed * t * (0.4 + 0.6 * age),
+             upSpeed * t - 0.5 * gravity * t * t * 0.45,
+             WIND.y * windSpeed * t * (0.4 + 0.6 * age));
+    center.y = max(center.y, 0.4);
+
+    size = mix(1.5, 6.2, pow(max(age, 0.001), 0.72)) * (0.7 + 0.55 * r0);
+    float env = smoothstep(0.0, 0.14, age) * pow(max(1.0 - age, 0.0), 1.45);
+    alpha = env * (0.14 + 0.18 * surgeBoost) * (0.65 + 0.35 * r3);
+    rot = r3 * 6.28 + t * (r1 - 0.5) * 0.7;
+  }
+
+  float cr = cos(rot);
+  float sr = sin(rot);
+  vec2 rc = vec2(aData.x * cr - aData.y * sr, aData.x * sr + aData.y * cr);
+  vec3 wp = center + (rc.x * uCamRight + rc.y * uCamUp) * size;
+
+  vec3 rel = wp - uCamPos;
+  float vx = dot(rel, uCamRight);
+  float vy = dot(rel, uCamUp);
+  float vz = dot(rel, uCamFwd);
+
+  // Fade softly if very close to camera lens
+  alpha *= smoothstep(1.8, 6.5, vz);
+
+  float a = (Z_FAR + Z_NEAR) / (Z_FAR - Z_NEAR);
+  float b = -(2.0 * Z_FAR * Z_NEAR) / (Z_FAR - Z_NEAR);
+  gl_Position = vec4(vx / (uTanHalfFov * uAspect), vy / uTanHalfFov, a * vz + b, vz);
+
+  vUV = aData.xy;
+  vAlpha = alpha;
+  vSeed = r0 * 37.0 + r2 * 13.0;
+  vWorldPos = wp;
+}`;
+
+  const FS_SPRAY = `#version 300 es
+precision highp float;
+
+in vec2  vUV;
+in float vAlpha;
+in float vSeed;
+in float vIsSmoke;
+in vec3  vWorldPos;
+
+out vec4 fragColor;
+
+uniform float uTime;
+uniform float uBeamAngle;
+uniform vec4  uBoltInfo;
+uniform vec4  uSheetInfo;
+
+float h12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float n2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), u.x),
+             mix(h12(i + vec2(0.0, 1.0)), h12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+void main() {
+  float r = length(vUV);
+  if (r > 1.0 || vAlpha < 0.002) discard;
+
+  vec2 np = vUV * 2.1 + vec2(vSeed, vSeed * 0.63 - uTime * 0.28);
+  float wisp = n2(np) * 0.65 + n2(np * 2.25 + 5.1) * 0.35;
+  float radial = smoothstep(1.0, 0.16, r);
+  float a = radial * smoothstep(0.24, 0.86, wisp + radial * 0.25) * vAlpha;
+  if (a < 0.003) discard;
+
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.45;
+  vec3 col = mix(vec3(0.30, 0.39, 0.48), vec3(0.20, 0.23, 0.27), vIsSmoke);
+  col += vec3(0.42, 0.56, 0.78) * boltE * 0.85 + vec3(0.18, 0.27, 0.44) * uSheetInfo.z * 0.4;
+
+  // Dynamic golden Fresnel beacon illumination on rising spray plumes
+  vec3 fromB = vWorldPos - vec3(0.0, 30.0, 0.0);
+  float distB = length(fromB);
+  vec3 dirB = fromB / max(distB, 0.001);
+  vec3 d1 = normalize(vec3( cos(uBeamAngle), -0.042,  sin(uBeamAngle)));
+  vec3 d2 = normalize(vec3(-cos(uBeamAngle), -0.042, -sin(uBeamAngle)));
+  float cMax = max(dot(dirB, d1), dot(dirB, d2));
+  float beamGlow = exp(-max(0.0, 1.0 - cMax * cMax) / (0.28 * 0.28)) * exp(-distB * 0.015);
+  col += vec3(0.92, 0.72, 0.40) * beamGlow * 0.55;
+
+  // Warm local amber tint from lantern & keeper's cottage hearth
+  col += vec3(0.88, 0.58, 0.26) * (1.0 / (1.0 + distB * distB * 0.012)) * 0.28;
+  float dCot = length(vWorldPos - vec3(4.4, 12.2, 2.8));
+  col += vec3(0.92, 0.54, 0.20) * (1.0 / (1.0 + dCot * dCot * 0.06)) * 0.36;
+
+  // Subtle vertical crest highlight
+  col *= (0.82 + 0.28 * vUV.y);
+  fragColor = vec4(clamp(col, 0.0, 1.0), clamp(a, 0.0, 0.55));
+}`;
+
+  // ---- Program 3: 3D Parallax Wind-Slanted Driving Rain Streaks ----
+  const VS_RAIN = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec4 aData; // xy: corner [-1,1], z: seedA, w: seedB
+
+uniform float uTime;
+uniform vec3  uCamPos;
+uniform vec3  uCamRight;
+uniform vec3  uCamUp;
+uniform vec3  uCamFwd;
+uniform float uTanHalfFov;
+uniform float uAspect;
+uniform float uBeamAngle;
+uniform vec4  uBoltInfo;
+uniform vec4  uSheetInfo;
+
+out vec2  vUV;
+out vec3  vCol;
+out float vAlpha;
+
+const float Z_NEAR = 0.2;
+const float Z_FAR  = 260.0;
+
+float h11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
+void main() {
+  float s0 = aData.z;
+  float s1 = aData.w;
+  float s2 = h11(s0 * 17.3 + s1 * 31.7);
+
+  // Seamless wrapping 3D storm volume around camera
+  vec3 box = vec3(34.0, 24.0, 34.0);
+  vec3 vel = vec3(11.4, -26.5, 7.2) * (0.85 + 0.32 * s2);
+  vec3 base = vec3(s0, s1, s2) * box;
+  vec3 wrapped = mod(base + vel * uTime - uCamPos + box * 0.5, box) - box * 0.5;
+  vec3 center = uCamPos + wrapped;
+
+  vec3 toCam = normalize(uCamPos - center + vec3(1e-5));
+  vec3 upAxis = normalize(vel);
+  vec3 sideAxis = cross(upAxis, toCam);
+  float sl = length(sideAxis);
+  sideAxis = (sl > 1e-4) ? (sideAxis / sl) : uCamRight;
+
+  float width = 0.014 + 0.012 * s2;
+  float len   = 0.62 + 0.72 * s2;
+  vec3 wp = center + sideAxis * (aData.x * width) + upAxis * (aData.y * len);
+
+  vec3 rel = wp - uCamPos;
+  float vx = dot(rel, uCamRight);
+  float vy = dot(rel, uCamUp);
+  float vz = dot(rel, uCamFwd);
+
+  float a = (Z_FAR + Z_NEAR) / (Z_FAR - Z_NEAR);
+  float b = -(2.0 * Z_FAR * Z_NEAR) / (Z_FAR - Z_NEAR);
+  gl_Position = vec4(vx / (uTanHalfFov * uAspect), vy / uTanHalfFov, a * vz + b, vz);
+
+  float distFade = smoothstep(1.6, 4.5, vz) * smoothstep(17.5, 6.0, vz);
+  float seaFade  = smoothstep(0.2, 2.6, center.y);
+
+  // Dynamic backlighting: subtle silver slate in dark, liquid gold in beam, icy cyan in lightning
+  float boltE = uBoltInfo.z + uBoltInfo.w * 0.4;
+  vec3 col = vec3(0.36, 0.47, 0.60);
+  float alpha = 0.14 + 0.10 * s2;
+
+  // Lightning flash highlights
+  col += vec3(0.45, 0.62, 0.90) * boltE * 0.95 + vec3(0.2, 0.32, 0.55) * uSheetInfo.z * 0.4;
+  alpha += boltE * 0.22;
+
+  // Rotating Fresnel beacon beam golden glint on falling rain
+  vec3 fromB = center - vec3(0.0, 30.0, 0.0);
+  float distB = length(fromB);
+  vec3 dirB = fromB / max(distB, 0.001);
+  vec3 d1 = normalize(vec3( cos(uBeamAngle), -0.042,  sin(uBeamAngle)));
+  vec3 d2 = normalize(vec3(-cos(uBeamAngle), -0.042, -sin(uBeamAngle)));
+  float cMax = max(dot(dirB, d1), dot(dirB, d2));
+  float inBeam = exp(-max(0.0, 1.0 - cMax * cMax) / (0.17 * 0.17)) * exp(-distB * 0.012);
+  float nearLan = 1.0 / (1.0 + distB * distB * 0.018);
+
+  col = mix(col, vec3(1.0, 0.84, 0.50), clamp(inBeam * 1.15 + nearLan * 0.85, 0.0, 1.0));
+  alpha += inBeam * 0.42 + nearLan * 0.28;
+
+  vUV = aData.xy;
+  vCol = clamp(col, 0.0, 1.0);
+  vAlpha = clamp(alpha, 0.0, 0.68) * distFade * seaFade;
+}`;
+
+  const FS_RAIN = `#version 300 es
+precision highp float;
+
+in vec2  vUV;
+in vec3  vCol;
+in float vAlpha;
+
+out vec4 fragColor;
+
+void main() {
+  float across = 1.0 - abs(vUV.x);
+  float along  = 1.0 - vUV.y * vUV.y;
+  float a = across * across * along * vAlpha;
+  if (a < 0.004) discard;
+  fragColor = vec4(vCol, a);
+}`;
+
+  // =========================================================================
+  // WEBGL2 COMPILATION & GEOMETRY HELPERS
+  // =========================================================================
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw new Error('Shader compile error: ' + log);
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc, uniformNames) {
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(prog);
+      gl.deleteProgram(prog);
+      throw new Error('Program link error: ' + log);
+    }
+    const u = {};
+    for (const name of uniformNames) {
+      u[name] = gl.getUniformLocation(prog, name);
+    }
+    return { prog, u };
+  }
+
+  let worldProg, sprayProg, rainProg;
+  try {
+    worldProg = createProgram(VS_WORLD, FS_WORLD, [
+      'uRes', 'uTime', 'uCamPos', 'uCamRight', 'uCamUp', 'uCamFwd',
+      'uTanHalfFov', 'uAspect', 'uBeamAngle', 'uBoltInfo', 'uSheetInfo', 'uBoltDir'
+    ]);
+    sprayProg = createProgram(VS_SPRAY, FS_SPRAY, [
+      'uTime', 'uCamPos', 'uCamRight', 'uCamUp', 'uCamFwd',
+      'uTanHalfFov', 'uAspect', 'uBeamAngle', 'uBoltInfo', 'uSheetInfo'
+    ]);
+    rainProg = createProgram(VS_RAIN, FS_RAIN, [
+      'uTime', 'uCamPos', 'uCamRight', 'uCamUp', 'uCamFwd',
+      'uTanHalfFov', 'uAspect', 'uBeamAngle', 'uBoltInfo', 'uSheetInfo'
+    ]);
+  } catch (err) {
+    const fb = document.getElementById('fallback');
+    fb.style.display = 'flex';
+    fb.querySelector('h2').textContent = 'WebGL2 Shader Error';
+    fb.querySelector('p').textContent = err.message;
+    document.getElementById('hud').style.display = 'none';
+    return;
+  }
+
+  // Fullscreen triangle VAO
+  const worldVAO = gl.createVertexArray();
+  gl.bindVertexArray(worldVAO);
+  const worldVBO = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, worldVBO);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  // Quad corners template (2 triangles)
+  const QUAD = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
+
+  // Spray + chimney smoke VAO (216 sea spray plumes + 24 smoke wisps = 240 quads)
+  const SPRAY_COUNT = 240;
+  const sprayData = new Float32Array(SPRAY_COUNT * 6 * 4);
+  const emitterWeights = [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 7, 7];
+  let ptr = 0;
+  for (let i = 0; i < SPRAY_COUNT; i++) {
+    const em = (i >= 216) ? 8 : emitterWeights[i % emitterWeights.length];
+    for (let c = 0; c < 6; c++) {
+      sprayData[ptr++] = QUAD[c * 2];
+      sprayData[ptr++] = QUAD[c * 2 + 1];
+      sprayData[ptr++] = i + 1;
+      sprayData[ptr++] = em;
+    }
+  }
+  const sprayVAO = gl.createVertexArray();
+  gl.bindVertexArray(sprayVAO);
+  const sprayVBO = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, sprayVBO);
+  gl.bufferData(gl.ARRAY_BUFFER, sprayData, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+
+  // Deterministic pseudo-random generator for clean rain distribution
+  let rng = 133791;
+  function rand() {
+    rng = (rng * 1664525 + 1013904223) >>> 0;
+    return rng / 4294967296;
+  }
+
+  // 3D Rain streaks VAO (960 parallax streaks)
+  const RAIN_COUNT = 960;
+  const rainData = new Float32Array(RAIN_COUNT * 6 * 4);
+  ptr = 0;
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const s0 = rand();
+    const s1 = rand();
+    for (let c = 0; c < 6; c++) {
+      rainData[ptr++] = QUAD[c * 2];
+      rainData[ptr++] = QUAD[c * 2 + 1];
+      rainData[ptr++] = s0;
+      rainData[ptr++] = s1;
+    }
+  }
+  const rainVAO = gl.createVertexArray();
+  gl.bindVertexArray(rainVAO);
+  const rainVBO = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, rainVBO);
+  gl.bufferData(gl.ARRAY_BUFFER, rainData, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  // =========================================================================
+  // PROCEDURAL WEB AUDIO STORM ENGINE (Click-to-Toggle, Zero External Files)
+  // =========================================================================
+
+  const audio = {
+    ctx: null,
+    master: null,
+    reverb: null,
+    pinkBuf: null,
+    whiteBuf: null,
+    enabled: false,
+    nextHorn: 18.0,
+
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      this.ctx = ctx;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.0;
+      master.connect(ctx.destination);
+      this.master = master;
+
+      const sr = ctx.sampleRate;
+      // 6-second seamless stereo pink noise buffer (Voss-McCartney / Paul Kellet filter)
+      const len = sr * 6;
+      const pink = ctx.createBuffer(2, len, sr);
+      const white = ctx.createBuffer(2, sr * 4, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const pd = pink.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.065;
+          b6 = w * 0.115926;
+        }
+        // Seamless loop crossfade tail
+        const fade = Math.floor(sr * 0.25);
+        for (let i = 0; i < fade; i++) {
+          const k = i / fade;
+          pd[i] = pd[i] * k + pd[len - fade + i] * (1 - k);
+        }
+        const wd = white.getChannelData(ch);
+        for (let i = 0; i < wd.length; i++) wd[i] = (Math.random() * 2 - 1) * 0.35;
+      }
+      this.pinkBuf = pink;
+      this.whiteBuf = white;
+
+      // Synthetic cavernous open-sea reverb impulse (2.6s)
+      const irLen = Math.floor(sr * 2.6);
+      const ir = ctx.createBuffer(2, irLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < irLen; i++) {
+          const env = Math.pow(1 - i / irLen, 2.8);
+          const w = (Math.random() * 2 - 1) * env;
+          lp = lp * 0.82 + w * 0.18;
+          d[i] = lp * 0.7;
+        }
+      }
+      const reverb = ctx.createConvolver();
+      reverb.buffer = ir;
+      const revGain = ctx.createGain();
+      revGain.gain.value = 0.42;
+      reverb.connect(revGain);
+      revGain.connect(master);
+      this.reverb = reverb;
+
+      const makeLoop = (buf, rate) => {
+        const s = ctx.createBufferSource();
+        s.buffer = buf;
+        s.loop = true;
+        s.playbackRate.value = rate || 1.0;
+        s.start();
+        return s;
+      };
+
+      // 1. Deep rolling ocean surf & wave crash swells
+      const surfSrc = makeLoop(pink, 0.85);
+      const surfLP = ctx.createBiquadFilter();
+      surfLP.type = 'lowpass';
+      surfLP.frequency.value = 185;
+      surfLP.Q.value = 1.1;
+      const surfGain = ctx.createGain();
+      surfGain.gain.value = 0.56;
+      const surfLFO = ctx.createOscillator();
+      surfLFO.frequency.value = 0.145;
+      const surfMod = ctx.createGain();
+      surfMod.gain.value = 115;
+      const surfAmpMod = ctx.createGain();
+      surfAmpMod.gain.value = 0.16;
+      surfLFO.connect(surfMod);
+      surfMod.connect(surfLP.frequency);
+      surfLFO.connect(surfAmpMod);
+      surfAmpMod.connect(surfGain.gain);
+      surfLFO.start();
+      surfSrc.connect(surfLP);
+      surfLP.connect(surfGain);
+      surfGain.connect(master);
+
+      // 2. Frothy crashing wave crest hiss
+      const foamSrc = makeLoop(pink, 1.12);
+      const foamBP = ctx.createBiquadFilter();
+      foamBP.type = 'bandpass';
+      foamBP.frequency.value = 820;
+      foamBP.Q.value = 0.7;
+      const foamGain = ctx.createGain();
+      foamGain.gain.value = 0.14;
+      const foamLFO = ctx.createOscillator();
+      foamLFO.frequency.value = 0.19;
+      const foamMod = ctx.createGain();
+      foamMod.gain.value = 0.09;
+      foamLFO.connect(foamMod);
+      foamMod.connect(foamGain.gain);
+      foamLFO.start();
+      foamSrc.connect(foamBP);
+      foamBP.connect(foamGain);
+      foamGain.connect(master);
+
+      // 3. Howling gale wind past iron lantern railings (dual resonant bands)
+      const windConfigs = [
+        { freq: 340, q: 5.5, lfo: 0.083, depth: 145, gain: 0.13 },
+        { freq: 620, q: 6.8, lfo: 0.127, depth: 230, gain: 0.055 }
+      ];
+      for (const wc of windConfigs) {
+        const ws = makeLoop(pink, 1.0);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = wc.freq;
+        bp.Q.value = wc.q;
+        const wg = ctx.createGain();
+        wg.gain.value = wc.gain;
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = wc.lfo;
+        const dm = ctx.createGain();
+        dm.gain.value = wc.depth;
+        lfo.connect(dm);
+        dm.connect(bp.frequency);
+        lfo.start();
+        ws.connect(bp);
+        bp.connect(wg);
+        wg.connect(master);
+        wg.connect(reverb);
+      }
+
+      // 4. Driving slanted storm rain bed
+      const rainSrc = makeLoop(white, 1.0);
+      const rainHP = ctx.createBiquadFilter();
+      rainHP.type = 'highpass';
+      rainHP.frequency.value = 1400;
+      const rainLP = ctx.createBiquadFilter();
+      rainLP.type = 'lowpass';
+      rainLP.frequency.value = 6400;
+      const rainGain = ctx.createGain();
+      rainGain.gain.value = 0.085;
+      rainSrc.connect(rainHP);
+      rainHP.connect(rainLP);
+      rainLP.connect(rainGain);
+      rainGain.connect(master);
+    },
+
+    toggle() {
+      this.init();
+      if (!this.ctx) return false;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.enabled = !this.enabled;
+      const now = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setTargetAtTime(this.enabled ? 0.82 : 0.0, now, 0.22);
+      return this.enabled;
+    },
+
+    thunder(delaySec, strength) {
+      if (!this.enabled || !this.ctx) return;
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + delaySec;
+
+      // Sharp initial whip-crack burst
+      const crack = ctx.createBufferSource();
+      crack.buffer = this.whiteBuf;
+      const cBP = ctx.createBiquadFilter();
+      cBP.type = 'bandpass';
+      cBP.frequency.setValueAtTime(950 * (0.8 + strength * 0.4), t0);
+      cBP.frequency.exponentialRampToValueAtTime(120, t0 + 0.55);
+      cBP.Q.value = 0.8;
+      const cG = ctx.createGain();
+      cG.gain.setValueAtTime(0.001, t0);
+      cG.gain.linearRampToValueAtTime(0.42 * strength, t0 + 0.025);
+      cG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.65);
+      crack.connect(cBP);
+      cBP.connect(cG);
+      cG.connect(this.master);
+      cG.connect(this.reverb);
+      crack.start(t0);
+      crack.stop(t0 + 0.72);
+
+      // Deep rolling sub-bass thunder rumble with secondary echoes
+      const rumb = ctx.createBufferSource();
+      rumb.buffer = this.pinkBuf;
+      rumb.loop = true;
+      const rLP = ctx.createBiquadFilter();
+      rLP.type = 'lowpass';
+      rLP.frequency.setValueAtTime(220, t0);
+      rLP.frequency.exponentialRampToValueAtTime(52, t0 + 4.8);
+      rLP.Q.value = 1.6;
+      const rG = ctx.createGain();
+      rG.gain.setValueAtTime(0.001, t0);
+      rG.gain.linearRampToValueAtTime(1.15 * strength, t0 + 0.14);
+      rG.gain.exponentialRampToValueAtTime(0.32 * strength, t0 + 0.9);
+      rG.gain.linearRampToValueAtTime(0.76 * strength, t0 + 1.45);
+      rG.gain.exponentialRampToValueAtTime(0.18 * strength, t0 + 2.5);
+      rG.gain.linearRampToValueAtTime(0.38 * strength, t0 + 3.0);
+      rG.gain.exponentialRampToValueAtTime(0.001, t0 + 5.2);
+      rumb.connect(rLP);
+      rLP.connect(rG);
+      rG.connect(this.master);
+      rG.connect(this.reverb);
+      rumb.start(t0);
+      rumb.stop(t0 + 5.3);
+    },
+
+    foghorn() {
+      if (!this.enabled || !this.ctx) return;
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime + 0.05;
+      // Classic two-tone diaphone brass lighthouse groan (82 Hz -> 61.5 Hz)
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = 'sawtooth';
+      o2.type = 'triangle';
+      o1.frequency.setValueAtTime(82.4, t0);
+      o1.frequency.setValueAtTime(82.4, t0 + 1.75);
+      o1.frequency.exponentialRampToValueAtTime(61.7, t0 + 2.05);
+      o2.frequency.setValueAtTime(164.8, t0);
+      o2.frequency.setValueAtTime(164.8, t0 + 1.75);
+      o2.frequency.exponentialRampToValueAtTime(123.4, t0 + 2.05);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(240, t0);
+      lp.frequency.linearRampToValueAtTime(310, t0 + 0.8);
+      lp.frequency.exponentialRampToValueAtTime(165, t0 + 3.4);
+      lp.Q.value = 2.2;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.075, t0 + 0.35);
+      g.gain.setValueAtTime(0.072, t0 + 2.85);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.7);
+
+      o1.connect(lp);
+      o2.connect(lp);
+      lp.connect(g);
+      g.connect(this.master);
+      g.connect(this.reverb);
+      o1.start(t0);
+      o2.start(t0);
+      o1.stop(t0 + 3.8);
+      o2.stop(t0 + 3.8);
+    }
+  };
+
+  // =========================================================================
+  // CAMERA PRESETS, SMOOTH ORBIT & INPUT
+  // =========================================================================
+
+  const PRESETS = [
+    { name: 'Hero',      target: [ 0.4, 19.0,  0.0], yaw: 2.19, pitch: -0.21, dist: 44.5, fov: 50, bob: 0.14 },
+    { name: 'Sea Level', target: [ 0.0, 19.8,  0.0], yaw: 2.34, pitch: -0.42, dist: 33.0, fov: 54, bob: 1.00 },
+    { name: 'Cliff',     target: [ 1.3, 18.0,  0.4], yaw: 1.88, pitch: -0.22, dist: 23.0, fov: 52, bob: 0.08 },
+    { name: 'Lantern',   target: [ 0.0, 29.8,  0.0], yaw: 2.12, pitch:  0.05, dist: 12.6, fov: 46, bob: 0.18 },
+    { name: 'Aerial',    target: [-0.6, 11.2,  0.0], yaw: 0.92, pitch:  0.49, dist: 65.0, fov: 48, bob: 0.16 }
+  ];
+
+  const camGoal = {
+    tx: PRESETS[0].target[0], ty: PRESETS[0].target[1], tz: PRESETS[0].target[2],
+    yaw: PRESETS[0].yaw, pitch: PRESETS[0].pitch, dist: PRESETS[0].dist,
+    fov: PRESETS[0].fov, bob: PRESETS[0].bob
+  };
+  const camCur = { ...camGoal };
+  let activePreset = 0;
+
+  const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
+  function setPreset(idx) {
+    const p = PRESETS[idx];
+    if (!p) return;
+    activePreset = idx;
+    camGoal.tx = p.target[0];
+    camGoal.ty = p.target[1];
+    camGoal.tz = p.target[2];
+    // Take shortest angular path to preset yaw
+    let dy = ((p.yaw - camCur.yaw + Math.PI) % (Math.PI * 2));
+    if (dy < 0) dy += Math.PI * 2;
+    camGoal.yaw = camCur.yaw + (dy - Math.PI);
+    camGoal.pitch = p.pitch;
+    camGoal.dist = p.dist;
+    camGoal.fov = p.fov;
+    camGoal.bob = p.bob;
+    presetBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+
+  presetBtns.forEach((b) => {
+    b.addEventListener('click', () => setPreset(Number(b.dataset.preset)));
+  });
+
+  // Pointer orbit & wheel / pinch zoom
+  const pointers = new Map();
+  let lastPinchDist = 0;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.classList.add('dragging');
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && dragging) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      camGoal.yaw += dx * 0.0052;
+      camGoal.pitch = Math.max(-0.56, Math.min(1.12, camGoal.pitch + dy * 0.0042));
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) {
+        const scale = lastPinchDist / Math.max(d, 1);
+        camGoal.dist = Math.max(8.5, Math.min(115, camGoal.dist * scale));
+      }
+      lastPinchDist = d;
+    }
+  });
+
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastPinchDist = 0;
+    if (pointers.size === 0) {
+      dragging = false;
+      canvas.classList.remove('dragging');
+    } else {
+      const p = pointers.values().next().value;
+      lastX = p.x;
+      lastY = p.y;
+    }
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = Math.exp(e.deltaY * 0.0011);
+    camGoal.dist = Math.max(8.5, Math.min(115, camGoal.dist * factor));
+  }, { passive: false });
+
+  // Double-click resets active preset smoothly
+  canvas.addEventListener('dblclick', () => setPreset(activePreset));
+
+  // =========================================================================
+  // LIGHTNING SCHEDULER (Realistic Triple-Flicker Re-Strikes + Sheet Flashes)
+  // =========================================================================
+
+  const bolt = {
+    active: false,
+    age: 0,
+    dur: 0.72,
+    az: -1.32,
+    seed: 11.4,
+    strength: 1.0,
+    intensity: 0.0,
+    afterglow: 0.0,
+    nextTime: 1.35,
+    sideToggle: 1
+  };
+
+  const sheet = {
+    age: 99,
+    az: -0.55,
+    alt: 0.34,
+    intensity: 0.0,
+    nextTime: 3.4
+  };
+
+  function triggerLightning(inCurrentView) {
+    bolt.active = true;
+    bolt.age = 0;
+    bolt.dur = 0.62 + Math.random() * 0.25;
+    bolt.seed = 1.0 + Math.random() * 87.0;
+    bolt.strength = 0.88 + Math.random() * 0.32;
+    bolt.sideToggle = -bolt.sideToggle;
+
+    // Frame strike cleanly in brooding sky left or right of lighthouse spire
+    const viewAz = inCurrentView ? (camCur.yaw + Math.PI) : -0.95;
+    const offset = bolt.sideToggle * (0.24 + Math.random() * 0.28);
+    bolt.az = viewAz + offset;
+
+    audio.thunder(0.32 + Math.random() * 0.75, bolt.strength);
+  }
+
+  function updateLightning(simTime, dt) {
+    if (simTime >= bolt.nextTime) {
+      triggerLightning(false);
+      bolt.nextTime = simTime + 4.8 + Math.random() * 4.6;
+    }
+
+    if (bolt.active) {
+      bolt.age += dt;
+      const t = bolt.age;
+      // Triple-flicker re-strike lightning envelope
+      const p1 = Math.exp(-Math.pow((t - 0.045) / 0.032, 2)) * 1.0;
+      const p2 = Math.exp(-Math.pow((t - 0.165) / 0.042, 2)) * 1.28;
+      const p3 = Math.exp(-Math.pow((t - 0.315) / 0.036, 2)) * 0.62;
+      const tail = Math.exp(-Math.max(0, t - 0.15) * 6.5) * 0.22 * (t > 0.04 ? 1 : 0);
+      bolt.intensity = Math.min(1.45, (p1 + p2 + p3 + tail) * bolt.strength);
+      bolt.afterglow = Math.max(bolt.afterglow * Math.exp(-dt * 2.8), bolt.intensity * 0.78);
+      if (t > bolt.dur) {
+        bolt.active = false;
+        bolt.intensity = 0;
+      }
+    } else {
+      bolt.intensity = 0;
+      bolt.afterglow *= Math.exp(-dt * 3.1);
+    }
+
+    if (simTime >= sheet.nextTime) {
+      sheet.age = 0;
+      sheet.az = -0.95 + (Math.random() - 0.5) * 2.4;
+      sheet.alt = 0.24 + Math.random() * 0.26;
+      sheet.nextTime = simTime + 3.2 + Math.random() * 4.2;
+    }
+    sheet.age += dt;
+    if (sheet.age < 0.8) {
+      const s1 = Math.exp(-Math.pow((sheet.age - 0.10) / 0.08, 2));
+      const s2 = Math.exp(-Math.pow((sheet.age - 0.29) / 0.11, 2)) * 0.65;
+      sheet.intensity = (s1 + s2) * 0.72;
+    } else {
+      sheet.intensity = 0;
+    }
+  }
+
+  // UI Buttons & Keyboard Shortcuts
+  const hud = document.getElementById('hud');
+  const btnBolt = document.getElementById('btnBolt');
+  const btnSound = document.getElementById('btnSound');
+  const btnHide = document.getElementById('btnHide');
+  const btnShow = document.getElementById('btnShow');
+
+  function setHudVisible(vis) {
+    hud.classList.toggle('hidden', !vis);
+    btnShow.classList.toggle('visible', !vis);
+  }
+
+  btnBolt.addEventListener('click', () => triggerLightning(true));
+  btnSound.addEventListener('click', () => {
+    const on = audio.toggle();
+    btnSound.textContent = on ? 'Sound: On' : 'Sound: Off';
+    btnSound.classList.toggle('sound-on', on);
+  });
+  btnHide.addEventListener('click', () => setHudVisible(false));
+  btnShow.addEventListener('click', () => setHudVisible(true));
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k >= '1' && k <= '5') setPreset(Number(k) - 1);
+    else if (k === 'l') triggerLightning(true);
+    else if (k === 'm') btnSound.click();
+    else if (k === 'h') audio.foghorn();
+    else if (k === 'u') setHudVisible(hud.classList.contains('hidden'));
+  });
+
+  // =========================================================================
+  // RESPONSIVE RESOLUTION SCALING (Crisp HD + Smooth Adaptive Guard)
+  // =========================================================================
+
+  let renderScale = 1.0;
+  let avgMs = 16.6;
+  let frameCount = 0;
+
+  function resize() {
+    const cssW = Math.max(1, window.innerWidth);
+    const cssH = Math.max(1, window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let w = Math.round(cssW * dpr * renderScale);
+    let h = Math.round(cssH * dpr * renderScale);
+    const maxPixels = 1480000;
+    if (w * h > maxPixels) {
+      const s = Math.sqrt(maxPixels / (w * h));
+      w = Math.max(320, Math.round(w * s));
+      h = Math.max(180, Math.round(h * s));
+    }
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Lightweight JS ocean wave height estimate so boat/orbit camera stays dry
+  function estWaveY(x, z, t) {
+    const p0 = (x * 0.84 + z * 0.54) * 0.072 - t * 1.24;
+    const p1 = (x * 0.97 + z * 0.24) * 0.118 - t * 1.58 + 1.3;
+    const p2 = (x * 0.58 + z * 0.81) * 0.152 - t * 1.78 + 2.7;
+    return Math.sin(p0) * 1.46 + Math.sin(p1) * 0.90 + Math.sin(p2) * 0.66;
+  }
+
+  function norm3(x, y, z) {
+    const l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  }
+
+  function cross3(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+  }
+
+  // =========================================================================
+  // MAIN RENDER LOOP
+  // =========================================================================
+
+  let simTime = 0.0;
+  let lastNow = performance.now();
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    const rawMs = now - lastNow;
+    lastNow = now;
+    const dt = Math.min(Math.max(rawMs * 0.001, 0.001), 0.05);
+    simTime += dt;
+    frameCount++;
+
+    // Gentle adaptive scaling if GPU struggles past startup frames
+    if (frameCount > 24 && rawMs < 250) {
+      avgMs = avgMs * 0.94 + rawMs * 0.06;
+      if (avgMs > 52 && renderScale > 0.68) {
+        renderScale = Math.max(0.65, renderScale - 0.08);
+        avgMs = 28;
+        resize();
+      } else if (avgMs < 20 && renderScale < 1.0) {
+        renderScale = Math.min(1.0, renderScale + 0.04);
+        resize();
+      }
+    }
+
+    updateLightning(simTime, dt);
+
+    // Rare atmospheric distant lighthouse foghorn when sound is enabled
+    if (audio.enabled && simTime >= audio.nextHorn) {
+      audio.foghorn();
+      audio.nextHorn = simTime + 24.0 + Math.random() * 14.0;
+    }
+
+    // Smooth exponential camera damping
+    const k = 1 - Math.exp(-dt * 5.8);
+    camCur.tx += (camGoal.tx - camCur.tx) * k;
+    camCur.ty += (camGoal.ty - camCur.ty) * k;
+    camCur.tz += (camGoal.tz - camCur.tz) * k;
+    camCur.yaw += (camGoal.yaw - camCur.yaw) * k;
+    camCur.pitch += (camGoal.pitch - camCur.pitch) * k;
+    camCur.dist += (camGoal.dist - camCur.dist) * k;
+    camCur.fov += (camGoal.fov - camCur.fov) * k;
+    camCur.bob += (camGoal.bob - camCur.bob) * k;
+
+    const cp = Math.cos(camCur.pitch);
+    let cx = camCur.tx + camCur.dist * cp * Math.cos(camCur.yaw);
+    let cy = camCur.ty + camCur.dist * Math.sin(camCur.pitch);
+    let cz = camCur.tz + camCur.dist * cp * Math.sin(camCur.yaw);
+
+    // Subtle organic storm sway / rescue boat swell heave
+    const wy = estWaveY(cx, cz, simTime);
+    const sway = camCur.bob;
+    cy += Math.sin(simTime * 1.15) * 0.35 * sway + wy * 0.36 * (sway > 0.5 ? 1 : 0);
+    cx += Math.sin(simTime * 0.68 + 1.2) * 0.25 * sway;
+    cy = Math.max(cy, wy + 2.35, 4.4);
+
+    // Orthonormal camera basis (with subtle boat roll)
+    const fwd = norm3(camCur.tx - cx, camCur.ty - cy, camCur.tz - cz);
+    const roll = Math.sin(simTime * 0.88 + 0.4) * 0.032 * sway;
+    const worldUp = [Math.sin(roll), Math.cos(roll), 0];
+    const rRaw = cross3(fwd, worldUp);
+    const right = norm3(rRaw[0], rRaw[1], rRaw[2]);
+    const up = cross3(right, fwd);
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const aspect = w / h;
+    const tanHalfFov = Math.tan((camCur.fov * 0.5) * Math.PI / 180);
+
+    // Start beam broadside at t=0 for dramatic iconic dual-wing frame, then stately sweep
+    const beamAngle = 0.78 + simTime * 0.52;
+    const boltAlt = 0.42;
+    const bx = Math.cos(bolt.az) * Math.cos(boltAlt);
+    const by = Math.sin(boltAlt);
+    const bz = Math.sin(bolt.az) * Math.cos(boltAlt);
+
+    // ---- Pass 1: 3D Raymarched Storm World + Ocean + Lightning + Volumetric Beam ----
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.ALWAYS);
+    gl.depthMask(true);
+
+    gl.useProgram(worldProg.prog);
+    const wu = worldProg.u;
+    gl.uniform2f(wu.uRes, w, h);
+    gl.uniform1f(wu.uTime, simTime);
+    gl.uniform3f(wu.uCamPos, cx, cy, cz);
+    gl.uniform3f(wu.uCamRight, right[0], right[1], right[2]);
+    gl.uniform3f(wu.uCamUp, up[0], up[1], up[2]);
+    gl.uniform3f(wu.uCamFwd, fwd[0], fwd[1], fwd[2]);
+    gl.uniform1f(wu.uTanHalfFov, tanHalfFov);
+    gl.uniform1f(wu.uAspect, aspect);
+    gl.uniform1f(wu.uBeamAngle, beamAngle);
+    gl.uniform4f(wu.uBoltInfo, bolt.az, bolt.seed, bolt.intensity, bolt.afterglow);
+    gl.uniform4f(wu.uSheetInfo, sheet.az, sheet.alt, sheet.intensity, 0.0);
+    gl.uniform3f(wu.uBoltDir, bx, by, bz);
+
+    gl.bindVertexArray(worldVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // ---- Pass 2: 3D Crashing Sea Spray Plumes & Chimney Woodsmoke ----
+    gl.enable(gl.BLEND);
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(false);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    gl.useProgram(sprayProg.prog);
+    const su = sprayProg.u;
+    gl.uniform1f(su.uTime, simTime);
+    gl.uniform3f(su.uCamPos, cx, cy, cz);
+    gl.uniform3f(su.uCamRight, right[0], right[1], right[2]);
+    gl.uniform3f(su.uCamUp, up[0], up[1], up[2]);
+    gl.uniform3f(su.uCamFwd, fwd[0], fwd[1], fwd[2]);
+    gl.uniform1f(su.uTanHalfFov, tanHalfFov);
+    gl.uniform1f(su.uAspect, aspect);
+    gl.uniform1f(su.uBeamAngle, beamAngle);
+    gl.uniform4f(su.uBoltInfo, bolt.az, bolt.seed, bolt.intensity, bolt.afterglow);
+    gl.uniform4f(su.uSheetInfo, sheet.az, sheet.alt, sheet.intensity, 0.0);
+
+    gl.bindVertexArray(sprayVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, SPRAY_COUNT * 6);
+
+    // ---- Pass 3: 3D Parallax Wind-Slanted Driving Rain Streaks ----
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+    gl.useProgram(rainProg.prog);
+    const ru = rainProg.u;
+    gl.uniform1f(ru.uTime, simTime);
+    gl.uniform3f(ru.uCamPos, cx, cy, cz);
+    gl.uniform3f(ru.uCamRight, right[0], right[1], right[2]);
+    gl.uniform3f(ru.uCamUp, up[0], up[1], up[2]);
+    gl.uniform3f(ru.uCamFwd, fwd[0], fwd[1], fwd[2]);
+    gl.uniform1f(ru.uTanHalfFov, tanHalfFov);
+    gl.uniform1f(ru.uAspect, aspect);
+    gl.uniform1f(ru.uBeamAngle, beamAngle);
+    gl.uniform4f(ru.uBoltInfo, bolt.az, bolt.seed, bolt.intensity, bolt.afterglow);
+    gl.uniform4f(ru.uSheetInfo, sheet.az, sheet.alt, sheet.intensity, 0.0);
+
+    gl.bindVertexArray(rainVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, RAIN_COUNT * 6);
+
+    gl.bindVertexArray(null);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

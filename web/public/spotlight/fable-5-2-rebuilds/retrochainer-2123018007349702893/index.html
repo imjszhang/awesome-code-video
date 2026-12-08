@@ -1,0 +1,3583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DAWN ASCENT — Pad 39A</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #03050a;
+    color: #f4efe6;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #03050a;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  canvas#gl-final, canvas#fallback-2d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  canvas#fallback-2d { display: none; }
+
+  /* Subtle Cinematic Telemetry Overlay */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.8s ease;
+  }
+  #hud.hud-hidden { opacity: 0; }
+
+  .letterbox-top, .letterbox-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: #020306;
+    z-index: 8;
+    pointer-events: none;
+    transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .letterbox-top { top: 0; height: var(--bar-h, 0px); }
+  .letterbox-bottom { bottom: 0; height: var(--bar-h, 0px); }
+
+  /* Top-left quiet mission telemetry */
+  .telemetry {
+    position: fixed;
+    top: calc(var(--bar-h, 0px) + 20px);
+    left: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    opacity: 0.84;
+    transition: opacity 0.6s ease, top 0.6s ease;
+  }
+  .telemetry-top {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .mission-clock {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #fff6e6;
+    font-variant-numeric: tabular-nums;
+  }
+  .phase-tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 206, 145, 0.88);
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 206, 145, 0.32);
+  }
+  .telemetry-metrics {
+    display: flex;
+    gap: 18px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(235, 226, 212, 0.66);
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-metrics span strong {
+    color: rgba(255, 245, 232, 0.9);
+    font-weight: 500;
+    margin-left: 5px;
+  }
+
+  /* Opening & Closing Film Titles */
+  #film-title {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    z-index: 9;
+    opacity: 0;
+    transition: opacity 1.4s ease, transform 2.2s ease;
+  }
+  #film-title.visible {
+    opacity: 1;
+    transform: translate(-50%, -52%);
+  }
+  #film-title .title-kicker {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: rgba(255, 215, 165, 0.78);
+    margin-bottom: 10px;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  }
+  #film-title .title-main {
+    font-size: clamp(22px, 3.6vw, 44px);
+    font-weight: 200;
+    letter-spacing: 0.48em;
+    text-indent: 0.48em;
+    color: rgba(255, 248, 238, 0.95);
+    text-shadow: 0 4px 32px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Sound hint pill (ultra subtle, fades away once audio enabled or ignored) */
+  #sound-hint {
+    position: fixed;
+    top: calc(var(--bar-h, 0px) + 20px);
+    right: 28px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(8, 12, 22, 0.48);
+    border: 1px solid rgba(255, 212, 160, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(255, 240, 220, 0.88);
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.6s ease, background 0.25s ease, border-color 0.25s ease, top 0.6s ease;
+  }
+  #sound-hint:hover {
+    background: rgba(24, 30, 48, 0.7);
+    border-color: rgba(255, 212, 160, 0.55);
+  }
+  #sound-hint.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sound-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffb266;
+    box-shadow: 0 0 8px #ff9d42;
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.45; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* Bottom Cinema Control Bar */
+  #controls {
+    position: fixed;
+    left: 28px;
+    right: 28px;
+    bottom: max(14px, calc(var(--bar-h, 0px) * 0.5 - 18px));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: rgba(6, 9, 16, 0.64);
+    border: 1px solid rgba(255, 225, 190, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #controls.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .ctrl-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 244, 230, 0.86);
+    cursor: pointer;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+  .ctrl-btn:hover {
+    background: rgba(255, 215, 170, 0.14);
+    color: #ffffff;
+  }
+  .ctrl-btn.active {
+    color: #ffbe76;
+  }
+  .ctrl-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .scrubber-wrap {
+    flex: 1;
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .scrubber-track {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 238, 220, 0.16);
+    border-radius: 999px;
+    overflow: visible;
+  }
+  .scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #e58e49, #ffd08a);
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(255, 174, 92, 0.55);
+  }
+  .scrubber-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff5e6;
+    box-shadow: 0 0 10px rgba(255, 190, 120, 0.9);
+    transform: translate(-50%, -50%) scale(0.85);
+    transition: transform 0.18s ease;
+  }
+  .scrubber-wrap:hover .scrubber-thumb {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  .scrubber-marker {
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 11px;
+    background: rgba(255, 220, 175, 0.42);
+    pointer-events: none;
+  }
+  .scrubber-marker::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: rgba(255, 225, 190, 0.55);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .scrubber-wrap:hover .scrubber-marker::after {
+    opacity: 1;
+  }
+
+  @media (max-width: 680px) {
+    .telemetry { left: 16px; top: calc(var(--bar-h, 0px) + 12px); }
+    .telemetry-metrics { gap: 10px; font-size: 9px; }
+    #controls { left: 12px; right: 12px; padding: 6px 10px; gap: 8px; }
+    .ctrl-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl-final"></canvas>
+  <canvas id="fallback-2d"></canvas>
+
+  <div class="letterbox-top"></div>
+  <div class="letterbox-bottom"></div>
+
+  <div id="film-title">
+    <div class="title-kicker">LC-39A &middot; CAPE CANAVERAL &middot; 06:14 EST</div>
+    <div class="title-main">DAWN ASCENT</div>
+  </div>
+
+  <div id="hud">
+    <div class="telemetry">
+      <div class="telemetry-top">
+        <div class="mission-clock" id="hud-clock">T-00:10.0</div>
+        <div class="phase-tag" id="hud-phase">TERMINAL COUNT</div>
+      </div>
+      <div class="telemetry-metrics">
+        <span>ALT<strong id="hud-alt">0.00 KM</strong></span>
+        <span>VEL<strong id="hud-vel">0 M/S</strong></span>
+        <span>MACH<strong id="hud-mach">0.00</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <button id="sound-hint" type="button" aria-label="Enable Launch Audio">
+    <span class="sound-dot"></span>
+    <span>Enable Sound</span>
+  </button>
+
+  <div id="controls">
+    <button class="ctrl-btn" id="btn-play" type="button" title="Play / Pause (Space)">
+      <svg id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <svg id="icon-play" viewBox="0 0 24 24" style="display:none"><path d="M6 4l15 8-15 8z"/></svg>
+    </button>
+    <button class="ctrl-btn" id="btn-replay" type="button" title="Restart Launch (R)">
+      <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.5 12 11V7a5 5 0 1 1-4.58 7H5.35A7 7 0 1 0 12 5z"/></svg>
+    </button>
+
+    <div class="scrubber-wrap" id="scrubber" role="slider" aria-label="Timeline">
+      <div class="scrubber-track">
+        <div class="scrubber-fill" id="scrubber-fill"></div>
+        <div class="scrubber-marker" style="left:12.5%" data-label="IGNITION"></div>
+        <div class="scrubber-marker" style="left:17.86%" data-label="LIFTOFF"></div>
+        <div class="scrubber-marker" style="left:48.2%" data-label="MAX-Q"></div>
+        <div class="scrubber-marker" style="left:68.75%" data-label="MECO"></div>
+        <div class="scrubber-marker" style="left:76.8%" data-label="S2 IGN"></div>
+        <div class="scrubber-thumb" id="scrubber-thumb"></div>
+      </div>
+    </div>
+
+    <button class="ctrl-btn" id="btn-audio" type="button" title="Toggle Sound (M)">
+      <svg id="icon-vol-off" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zm10.5 3.5l-1.4-1.4L17 10.2l-3.1-3.1-1.4 1.4 3.1 3.1-3.1 3.1 1.4 1.4 3.1-3.1 3.1 3.1 1.4-1.4-3.1-3.1 3.1-3.1z"/></svg>
+      <svg id="icon-vol-on" viewBox="0 0 24 24" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5zm4.5 2.5v2a3.5 3.5 0 0 1 0 5v2a5.5 5.5 0 0 0 0-9zm2.5-2.8v2.1a6.5 6.5 0 0 1 0 10.4v2.1a8.5 8.5 0 0 0 0-14.6z"/></svg>
+      <span class="ctrl-label" id="audio-label">Muted</span>
+    </button>
+    <button class="ctrl-btn" id="btn-hud" type="button" title="Toggle Telemetry (H)">
+      <span class="ctrl-label">HUD</span>
+    </button>
+    <button class="ctrl-btn active" id="btn-scope" type="button" title="Toggle 2.39:1 Scope (C)">
+      <span class="ctrl-label">2.39:1</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS, UTILITIES & DETERMINISTIC PRNG
+  // =========================================================================
+  const DURATION = 56.0;
+  const T_ZERO = 10.0; // Liftoff at t = 10.0s (T-00:00)
+
+  const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const smootherstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+
+  // Seeded PRNG for deterministic scrubbing & reproducible frame perfection
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Smooth 1D value noise for organic vibration & flame flicker
+  function hash1(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+  function noise1(x) {
+    const i = Math.floor(x);
+    const f = x - i;
+    const u = f * f * (3 - 2 * f);
+    return lerp(hash1(i), hash1(i + 1), u);
+  }
+  function fbm1(x) {
+    return noise1(x) * 0.55 + noise1(x * 2.13 + 17.3) * 0.30 + noise1(x * 4.71 + 41.9) * 0.15;
+  }
+
+  // URL parameters for direct scrubbing or inspection (?t=12.5&paused=1&hud=1)
+  const params = new URLSearchParams(window.location.search);
+  const initTime = params.has('t') ? clamp(parseFloat(params.get('t')) || 0, 0, DURATION) : 0;
+  const initPaused = params.get('paused') === '1';
+
+  // =========================================================================
+  // 2. FLIGHT DYNAMICS, MISSION STATE & CAMERA CHOREOGRAPHY
+  // =========================================================================
+  // Unified physical simulation evaluated purely as a function of mission time t!
+  function evaluateMission(t) {
+    const T = t - T_ZERO; // T-minus / T-plus seconds
+
+    // 2a. Engine thrust envelopes
+    // Stage 1 ignition ramp at t = 7.0s (T-3.0s), MECO at t = 38.5s (T+28.5s)
+    const s1Ignite = smoothstep(7.0, 8.15, t);
+    const s1Cutoff = 1.0 - smoothstep(38.35, 38.75, t);
+    const s1Flicker = 0.93 + 0.14 * fbm1(t * 28.0) + 0.06 * Math.sin(t * 73.0);
+    const s1Thrust = s1Ignite * s1Cutoff * (t >= 7.0 && t < 38.8 ? s1Flicker : 0);
+
+    // Stage 2 ignition at t = 42.6s (T+32.6s)
+    const s2Ignite = smoothstep(42.5, 43.3, t);
+    const s2Flicker = 0.96 + 0.08 * fbm1(t * 19.0 + 7.1);
+    const s2Thrust = s2Ignite * (t >= 42.5 ? s2Flicker : 0);
+
+    // Water deluge (t = 5.0s -> 19s), ROFI sparklers (t = 6.1s -> 8.2s)
+    const delugeLevel = smoothstep(5.0, 6.2, t) * (1.0 - smoothstep(15.0, 22.0, t));
+    const sparklerLevel = smoothstep(6.0, 6.4, t) * (1.0 - smoothstep(7.6, 8.4, t));
+
+    // Mechanical arms retraction
+    const crewArmRetract = smootherstep(3.2, 6.4, t);      // 0..1
+    const umbilicalRetract = smootherstep(6.0, 7.6, t);    // 0..1
+    const strongbackAngle = smootherstep(4.2, 7.2, t) * 0.045 + smootherstep(9.8, 11.4, t) * 0.19; // radians tilt back
+
+    // 2b. Realistic rocket ascent kinematics (analytic smooth integration)
+    // For t <= 10.0s, rocket sits clamped on Pad 39A (y = 0, x = 0)
+    // Wait: subtle engine-start structural shudder while clamped (t=7.0..10.0)
+    let altM = 0;         // true mission altitude in meters (for telemetry & atmosphere)
+    let velMS = 0;        // true velocity in m/s
+    let pitchRad = 0;     // tilt toward East (+x, toward rising sun)
+    let visualY = 0;      // world-space vertical position (meters, smoothly scaled for drama)
+    let visualX = 0;      // world-space horizontal downrange position
+
+    if (t > 10.0) {
+      const dt = t - 10.0;
+      // Smooth realistic climb curve:
+      // 0..10s post-liftoff: slow massive tower clear (~3.2 m/s^2 net initial accel ramping to 26 m/s^2)
+      // 10..28.5s: dramatic exponential thrust/mass acceleration up to ~74 km at MECO
+      const earlyClimb = 1.85 * dt * dt + 0.115 * dt * dt * dt;
+      const midClimb = Math.pow(Math.max(0, dt - 7.0), 3.15) * 1.95;
+      const postMecoDt = Math.max(0, t - 38.5);
+      const coastAlt = postMecoDt * 1880 + (t > 42.6 ? Math.pow(t - 42.6, 2.0) * 14.5 : 0);
+
+      if (t <= 38.5) {
+        altM = earlyClimb + midClimb;
+        velMS = 3.7 * dt + 0.345 * dt * dt + (dt > 7.0 ? 3.15 * 1.95 * Math.pow(dt - 7.0, 2.15) : 0);
+      } else {
+        const dtM = 28.5;
+        const mecoAlt = 1.85 * dtM * dtM + 0.115 * dtM * dtM * dtM + Math.pow(dtM - 7.0, 3.15) * 1.95;
+        const mecoVel = 3.7 * dtM + 0.345 * dtM * dtM + 3.15 * 1.95 * Math.pow(dtM - 7.0, 2.15);
+        altM = mecoAlt + coastAlt;
+        velMS = mecoVel + (t > 42.6 ? (t - 42.6) * 29.0 : 0) - Math.min(postMecoDt, 4.1) * 8.2;
+      }
+
+      // Gravity turn pitch angle (0 at liftoff, curving gracefully eastward toward sun)
+      pitchRad =
+        smootherstep(13.5, 24.0, t) * 0.42 +
+        smootherstep(23.0, 38.5, t) * 0.56 +
+        smootherstep(39.0, 52.0, t) * 0.24;
+
+      // World visual coordinates (true scale for first 14s past 85m gantry, then logarithmic compression for telephoto tracking)
+      const trueY = 1.85 * dt * dt + 0.145 * dt * dt * dt;
+      visualY = trueY < 260 ? trueY : 260 + Math.pow(trueY - 260, 0.78) * 1.75;
+      visualX = Math.max(0, t - 13.5) * Math.max(0, t - 13.5) * 1.85 * smoothstep(13.5, 22.0, t);
+    }
+
+    const altKm = altM / 1000.0;
+    // Speed of sound varies with altitude (343 m/s at sea level -> ~295 m/s at 12km)
+    const soundSpeed = lerp(343.0, 295.0, smoothstep(0, 14, altKm));
+    const mach = velMS / soundSpeed;
+
+    // Atmosphere density factor (1 at sea level -> 0 in space)
+    const atmoDensity = Math.exp(-altKm / 8.8);
+    // Space transition for sky, Earth curve, stars
+    const spaceMix = smootherstep(24.0, 40.0, t);
+
+    // Stage separation (t = 40.2s) and Fairing jettison (t = 47.4s)
+    const stageSepT = Math.max(0, t - 40.2);
+    const fairingSepT = Math.max(0, t - 47.2);
+
+    // Max-Q transonic condensation cone peaks around t = 25.0..28.8s
+    const maxQ = Math.sin(clamp((t - 24.4) / 4.4, 0, 1) * Math.PI) * (t >= 24.4 && t <= 28.8 ? 1 : 0);
+
+    // 2c. Cinematic Camera Choreography
+    // Camera sits ~360m away from Pad 39A on a low coastal berm looking ESE toward the ocean sunrise.
+    // Pad center in world space: (0, 0, 0), rocket height = 70m, tower height = 84m.
+    // Smoothly transitions from wide establishing pad shot -> rising tilt -> telephoto tracking -> orbital chase!
+    const pushIn = smootherstep(0.0, 9.5, t);
+    const trackBlend = smootherstep(10.8, 22.0, t);
+    const teleBlend = smootherstep(21.0, 35.0, t);
+    const spacePull = smootherstep(42.0, 54.0, t);
+
+    // Vertical field of view (radians)
+    let camFov = lerp(0.56, 0.47, pushIn);
+    camFov = lerp(camFov, 0.50, smoothstep(9.5, 14.0, t)); // slight breath open for flame trench grandeur
+    camFov = lerp(camFov, 0.30, teleBlend);                // telephoto compression during Max-Q & Stage Sep
+    camFov = lerp(camFov, 0.44, spacePull);                // majestic wide reveal for Space Jellyfish + Earth limb
+
+    // Camera Pitch (radians above flat horizon)
+    let camPitch = lerp(0.065, 0.082, pushIn);
+    camPitch = lerp(camPitch, 0.38, smootherstep(11.5, 25.0, t));
+    camPitch = lerp(camPitch, 0.52, smootherstep(24.0, 36.0, t));
+    // In orbital chase, pitch eases back down slightly so the glowing curved Earth limb sits heroically in lower third!
+    camPitch = lerp(camPitch, 0.16, smootherstep(35.0, 46.5, t));
+
+    // Camera Yaw (horizontal pan following gravity turn eastward toward sun)
+    let camYaw = lerp(-0.04, -0.015, pushIn);
+    camYaw = lerp(camYaw, 0.18, smootherstep(15.0, 34.0, t));
+    camYaw = lerp(camYaw, 0.30, smootherstep(34.0, 52.0, t));
+
+    // Camera Acoustic Shake & Handheld Inertia
+    // Acoustic shockwave from ignition reaches camera ~0.42s after flash (t = 7.42s)
+    const shakeIgnite = smoothstep(7.25, 8.0, t) * (1.0 - smoothstep(17.5, 25.5, t));
+    const shakeTowerPeak = Math.exp(-Math.pow((t - 12.6) / 3.8, 2)) * 0.85;
+    const shakeMaxQ = maxQ * 0.28;
+    const shakeStageSep = Math.exp(-Math.pow((t - 40.4) / 0.55, 2)) * 0.22;
+    const shakeS2 = Math.exp(-Math.pow((t - 43.0) / 1.2, 2)) * 0.14;
+    const shakeAmp = (shakeIgnite * 0.85 + shakeTowerPeak + shakeMaxQ + shakeStageSep + shakeS2) * 0.012;
+
+    const shakeX = (fbm1(t * 24.3) - 0.5) * 2.0 * shakeAmp + (noise1(t * 61.0) - 0.5) * shakeAmp * 0.7;
+    const shakeY = (fbm1(t * 27.1 + 13.7) - 0.5) * 2.0 * shakeAmp + (noise1(t * 57.3 + 9.1) - 0.5) * shakeAmp * 0.7;
+    const subtleBreath = Math.sin(t * 0.45) * 0.0012;
+
+    // Rocket normalized screen position (0..1, y=0 top, y=1 bottom)
+    // Carefully choreographed so the rocket starts grounded on Pad 39A in Act I-II,
+    // climbs past the tower in Act III, slices heroically diagonally in Act IV,
+    // and centers cleanly for Stage Separation & Twilight Jellyfish in Act V!
+    const padScreenX = 0.455 - (camYaw + 0.04) * 0.82;
+    // Ground horizon y in screen coords depends on camPitch & camFov
+    const horizonScreenY = 0.5 + Math.tan(camPitch) / (2.0 * Math.tan(camFov * 0.5));
+    const padBaseY = horizonScreenY + 0.055 / Math.tan(camFov * 0.5) * 0.28;
+
+    // Rocket visual pixel scale (meters -> normalized viewport height)
+    // At ground (t=0), 70m rocket spans ~29% of screen height -> majestic scale against giant sky & tower!
+    const baseScaleH = 0.285 / 70.0 * (0.56 / camFov);
+
+    // Rocket screen coordinates during ground -> tower clear -> tracking -> orbital chase
+    let rocketScreenX, rocketScreenY, rocketScale, rocketVisualPitch;
+
+    if (t <= 10.0) {
+      rocketScreenX = padScreenX;
+      rocketScreenY = padBaseY; // base of engine bells sits right on launch mount
+      rocketScale = baseScaleH;
+      rocketVisualPitch = 0;
+    } else {
+      // Ground-anchored climb position (exact pixel match to pad at t=10.0s!)
+      const groundRocketY = padBaseY - visualY * baseScaleH;
+      const groundRocketX = padScreenX + visualX * baseScaleH * 0.42;
+
+      // Target telephoto tracking screen position (rocket smoothly enters upper-center hero zone)
+      const trackX = lerp(0.47, 0.54, smootherstep(14.0, 32.0, t));
+      const trackY = lerp(0.56, 0.46, smootherstep(14.0, 29.0, t));
+
+      // Orbital chase target (centered slightly upper-right so Stage 1 drifts lower-left & jellyfish blooms behind!)
+      const chaseX = lerp(trackX, 0.57, smootherstep(34.0, 48.0, t));
+      const chaseY = lerp(trackY, 0.41, smootherstep(34.0, 48.0, t));
+
+      const b1 = smootherstep(11.8, 20.5, t);
+      const b2 = smootherstep(34.0, 45.0, t);
+
+      rocketScreenX = lerp(lerp(groundRocketX, trackX, b1), chaseX, b2);
+      rocketScreenY = lerp(lerp(groundRocketY, trackY, b1), chaseY, b2);
+
+      // Apparent scale shrinks gracefully with distance during mid-ascent, then holds crisp telephoto hero size in space
+      const distShrink = 1.0 / (1.0 + Math.pow(Math.max(0, t - 12.5) * 0.095, 1.35));
+      const teleScale = 0.22 / 70.0;
+      const spaceScale = 0.175 / 70.0;
+      rocketScale = lerp(lerp(baseScaleH * distShrink, teleScale, smootherstep(19.0, 31.0, t)), spaceScale, smootherstep(36.0, 49.0, t));
+
+      rocketVisualPitch = pitchRad;
+    }
+
+    // Subtle engine shudder while clamped on pad (t=7..10)
+    const padShudderX = (t >= 7.0 && t < 10.2) ? (noise1(t * 95.0) - 0.5) * 0.0018 * s1Thrust : 0;
+
+    // Sun position: slowly rises just a touch over the 56s dawn!
+    const sunElev = 0.036 + (t / DURATION) * 0.022;
+    const sunAzim = 0.20; // right of tower for iconic golden-ratio diagonal light
+
+    // Plume illumination intensity for atmospheric clouds, ocean reflection & bloom
+    const totalPlumePower = Math.min(1.6, s1Thrust * (1.28 - 0.45 * spaceMix) + s2Thrust * 0.72);
+
+    // Phase label for quiet telemetry HUD
+    let phase = 'TERMINAL COUNT';
+    if (t < 4.0) phase = 'TERMINAL COUNT';
+    else if (t < 6.8) phase = 'WATER DELUGE ACTIVE';
+    else if (t < 10.0) phase = 'MAIN ENGINE START';
+    else if (t < 16.5) phase = 'LIFTOFF — TOWER CLEAR';
+    else if (t < 24.0) phase = 'PITCHOVER PROGRAM';
+    else if (t < 29.5) phase = 'MAX-Q · TRANSONIC';
+    else if (t < 38.5) phase = 'UPPER ATMOSPHERE ASCENT';
+    else if (t < 40.2) phase = 'MAIN ENGINE CUTOFF';
+    else if (t < 42.6) phase = 'STAGE SEPARATION';
+    else if (t < 47.2) phase = 'STAGE 2 IGNITION';
+    else phase = 'FAIRING JETTISON · ORBITAL INSERTION';
+
+    // Fade in / fade out cinema envelope
+    const masterFade = smoothstep(0.0, 1.4, t) * (1.0 - smoothstep(DURATION - 1.8, DURATION, t));
+
+    return {
+      t, T, phase, masterFade,
+      s1Thrust, s2Thrust, totalPlumePower,
+      delugeLevel, sparklerLevel,
+      crewArmRetract, umbilicalRetract, strongbackAngle,
+      altM, altKm, velMS, mach, atmoDensity, spaceMix,
+      stageSepT, fairingSepT, maxQ,
+      camFov, camPitch: camPitch + shakeY + subtleBreath, camYaw: camYaw + shakeX,
+      shakeAmp, shakeX, shakeY,
+      horizonScreenY, padScreenX, padBaseY, baseScaleH,
+      rocketScreenX: rocketScreenX + padShudderX,
+      rocketScreenY, rocketScale, rocketVisualPitch,
+      sunElev, sunAzim
+    };
+  }
+
+  // =========================================================================
+  // 3. RAW WEBGL ENGINE-FREE RENDERING PIPELINE (SKY + OCEAN + POST-FX)
+  // =========================================================================
+  const glCanvas = document.getElementById('gl-final');
+  const fallbackCanvas = document.getElementById('fallback-2d');
+  const scene2dCanvas = document.createElement('canvas');
+  const ctx2d = scene2dCanvas.getContext('2d', { alpha: true });
+
+  const gl = glCanvas.getContext('webgl', {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance'
+  }) || glCanvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
+
+  const FULLSCREEN_VS = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = a_pos * 0.5 + 0.5;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+
+  // -------------------------------------------------------------------------
+  // PASS A: Sunrise Atmospheric Scattering, Volumetric Clouds, God Rays,
+  //         Rippling Dawn Ocean w/ Dynamic Rocket Reflection, Curved Earth Limb & Stars
+  // -------------------------------------------------------------------------
+  const BG_FS = `
+    precision highp float;
+    varying vec2 v_uv;
+
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform float u_t;
+    uniform float u_camPitch;
+    uniform float u_camYaw;
+    uniform float u_camFov;
+    uniform float u_spaceMix;
+    uniform float u_sunElev;
+    uniform float u_sunAzim;
+    uniform vec2 u_plumeUV;
+    uniform float u_plumePower;
+    uniform float u_padScreenX;
+    uniform float u_horizonY;
+    uniform float u_cloudPierce;
+
+    // Compact, fast high-quality value noise & FBM
+    float hash21(vec2 p) {
+      p = fract(p * vec2(234.34, 435.345));
+      p += dot(p, p + 34.23);
+      return fract(p.x * p.y);
+    }
+
+    float vnoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    }
+
+    const mat2 ROT = mat2(0.80, 0.60, -0.60, 0.80);
+
+    float fbm5(vec2 p) {
+      float v = 0.0;
+      float a = 0.52;
+      for (int i = 0; i < 5; i++) {
+        v += a * vnoise(p);
+        p = ROT * p * 2.04 + vec2(13.7, 7.1);
+        a *= 0.49;
+      }
+      return v;
+    }
+
+    float fbm3(vec2 p) {
+      float v = 0.0;
+      float a = 0.54;
+      for (int i = 0; i < 3; i++) {
+        v += a * vnoise(p);
+        p = ROT * p * 2.12 + vec2(5.2, 11.4);
+        a *= 0.48;
+      }
+      return v;
+    }
+
+    // Reconstruct 3D view ray matching Canvas 2D projection
+    vec3 getViewRay(vec2 uv) {
+      float aspect = u_res.x / u_res.y;
+      float tanHalf = tan(u_camFov * 0.5);
+      vec2 ndc = uv * 2.0 - 1.0;
+      vec3 local = normalize(vec3(ndc.x * aspect * tanHalf, ndc.y * tanHalf, 1.0));
+      // Pitch around X
+      float cp = cos(u_camPitch), sp = sin(u_camPitch);
+      vec3 pitched = vec3(local.x, local.y * cp + local.z * sp, -local.y * sp + local.z * cp);
+      // Yaw around Y
+      float cy = cos(u_camYaw), sy = sin(u_camYaw);
+      return normalize(vec3(pitched.x * cy + pitched.z * sy, pitched.y, -pitched.x * sy + pitched.z * cy));
+    }
+
+    // Sunrise atmospheric sky palette (cinematic Kodak Vision3 warmth & deep twilight indigo)
+    vec3 evalSky(vec3 rd, vec3 sunDir, float spaceMix) {
+      float y = max(rd.y, 0.0);
+      float sunDot = max(dot(rd, sunDir), 0.0);
+
+      // Ground-level dawn palette
+      vec3 zenithCol   = vec3(0.022, 0.048, 0.135);
+      vec3 midUpperCol = vec3(0.105, 0.165, 0.345);
+      vec3 roseBandCol = vec3(0.560, 0.255, 0.320);
+      vec3 amberCol    = vec3(0.960, 0.475, 0.220);
+      vec3 horizonCol  = vec3(1.180, 0.760, 0.390);
+
+      vec3 groundSky = mix(horizonCol, amberCol, smoothstep(0.0, 0.075, y));
+      groundSky = mix(groundSky, roseBandCol, smoothstep(0.055, 0.20, y));
+      groundSky = mix(groundSky, midUpperCol, smoothstep(0.16, 0.46, y));
+      groundSky = mix(groundSky, zenithCol, smoothstep(0.38, 0.85, y));
+
+      // Directional sunrise glow (Mie forward scattering)
+      float mieWide = pow(sunDot, 5.0);
+      float mieMid  = pow(sunDot, 28.0);
+      float mieCore = pow(sunDot, 240.0);
+      float horizonGlow = exp(-y * 7.5);
+      groundSky += vec3(1.05, 0.56, 0.24) * mieWide * (0.45 + 0.55 * horizonGlow);
+      groundSky += vec3(1.35, 0.88, 0.46) * mieMid * 0.72;
+      groundSky += vec3(2.20, 1.75, 1.15) * mieCore * 0.95;
+
+      // Stratosphere / orbital dark cobalt-black sky
+      vec3 spaceZenith = vec3(0.005, 0.009, 0.022);
+      vec3 spaceLow    = vec3(0.025, 0.072, 0.185);
+      vec3 spaceSky = mix(spaceLow, spaceZenith, smoothstep(0.0, 0.48, y));
+      spaceSky += vec3(0.95, 0.68, 0.36) * pow(sunDot, 16.0) * 0.28;
+
+      return mix(groundSky, spaceSky, spaceMix);
+    }
+
+    // Crisp, natural starfield in upper atmosphere / space
+    vec3 evalStars(vec3 rd, float spaceMix) {
+      if (spaceMix < 0.05) return vec3(0.0);
+      float visibility = smoothstep(0.08, 0.82, spaceMix) * smoothstep(-0.02, 0.26, rd.y);
+      if (visibility < 0.002) return vec3(0.0);
+
+      // Project onto spherical grid
+      vec2 sp = vec2(atan(rd.x, rd.z), asin(clamp(rd.y, -1.0, 1.0)));
+      vec3 stars = vec3(0.0);
+
+      // Layer 1: bright hero stars
+      vec2 g1 = sp * 145.0;
+      vec2 id1 = floor(g1);
+      vec2 f1 = fract(g1) - 0.5;
+      float r1 = hash21(id1);
+      if (r1 > 0.986) {
+        vec2 off = vec2(hash21(id1 + 11.3), hash21(id1 + 29.7)) - 0.5;
+        float d = length(f1 - off * 0.65);
+        float bright = smoothstep(0.11, 0.0, d) * ((r1 - 0.986) / 0.014);
+        float twinkle = 0.85 + 0.15 * sin(u_time * 2.4 + r1 * 180.0);
+        vec3 tint = mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.91, 0.78), hash21(id1 + 5.1));
+        stars += tint * bright * twinkle * 1.45;
+      }
+
+      // Layer 2: fine dense star dust
+      vec2 g2 = sp * 310.0;
+      vec2 id2 = floor(g2);
+      vec2 f2 = fract(g2) - 0.5;
+      float r2 = hash21(id2 + 73.1);
+      if (r2 > 0.975) {
+        vec2 off = vec2(hash21(id2 + 4.2), hash21(id2 + 19.9)) - 0.5;
+        float d = length(f2 - off * 0.7);
+        float bright = smoothstep(0.14, 0.0, d) * ((r2 - 0.975) / 0.025);
+        stars += vec3(0.84, 0.90, 1.0) * bright * 0.65;
+      }
+
+      return stars * visibility;
+    }
+
+    // Layered sunrise coastal clouds with Mie silver lining & dynamic rocket plume underlighting
+    vec4 evalClouds(vec3 rd, vec3 sunDir, vec2 uv, float spaceMix) {
+      float cloudFade = 1.0 - smoothstep(0.18, 0.78, spaceMix);
+      if (rd.y < 0.008 || cloudFade < 0.005) return vec4(0.0);
+
+      float sunDot = max(dot(rd, sunDir), 0.0);
+      float drift = u_t * 0.014;
+
+      // Deck 1: Sunlit coastal stratocumulus (lower deck)
+      vec2 p1 = rd.xz / (rd.y + 0.115) * 0.72 + vec2(-drift * 1.4, drift * 0.35);
+      float n1 = fbm5(p1);
+      float n1b = fbm3(p1 * 2.3 + vec2(3.1, -1.8));
+      float d1 = smoothstep(0.47, 0.76, n1 * 0.78 + n1b * 0.28);
+      // Sample slightly toward sun for self-shadowing / silver lining
+      vec2 sunStep = sunDir.xz / (sunDir.y + 0.35) * 0.085;
+      float n1Sun = fbm3(p1 + sunStep);
+      float lit1 = clamp(1.15 - (n1Sun - n1) * 3.8, 0.0, 1.0);
+
+      // Deck 2: High dawn cirrus wisps (sweeping diagonally across upper sky)
+      vec2 p2 = rd.xz / (rd.y + 0.22) * vec2(0.45, 1.35) + vec2(-drift * 0.7, 2.4);
+      float n2 = fbm5(p2 * vec2(1.4, 0.7) + vec2(fbm3(p2) * 0.65, 0.0));
+      float d2 = smoothstep(0.56, 0.84, n2) * 0.58 * smoothstep(0.03, 0.20, rd.y);
+
+      float totalDensity = clamp(d1 * 0.85 + d2 * (1.0 - d1 * 0.55), 0.0, 1.0);
+      // Horizon perspective fade
+      totalDensity *= smoothstep(0.008, 0.065, rd.y) * smoothstep(0.92, 0.35, rd.y) * cloudFade;
+      if (totalDensity < 0.003) return vec4(0.0);
+
+      // Sunrise cloud color grading: deep indigo-violet shadow belly -> coral-apricot mid -> incandescent gold rim
+      vec3 shadowCol = vec3(0.11, 0.12, 0.24);
+      vec3 midCol    = vec3(0.72, 0.35, 0.33);
+      vec3 rimCol    = vec3(1.55, 0.94, 0.48);
+
+      float rimFactor = pow(sunDot, 4.5) * (0.45 + 0.55 * lit1) + pow(sunDot, 22.0) * 1.15;
+      vec3 cloudCol = mix(shadowCol, midCol, clamp(lit1 * 0.75 + 0.15, 0.0, 1.0));
+      cloudCol = mix(cloudCol, rimCol, clamp(rimFactor * 0.85 + (1.0 - d1) * pow(sunDot, 6.0) * 0.65, 0.0, 1.0));
+
+      // Cirrus catches warm rose-gold light higher up
+      vec3 cirrusCol = mix(vec3(0.58, 0.34, 0.42), vec3(1.38, 0.84, 0.52), pow(sunDot, 2.5));
+      cloudCol = mix(cloudCol, cirrusCol, d2 / (d1 + d2 + 0.001) * 0.55);
+
+      // DYNAMIC ROCKET EXHAUST UNDER-LIGHTING ON CLOUDS!
+      vec2 dp = (uv - u_plumeUV) * vec2(u_res.x / u_res.y, 1.0);
+      float plumeDist = length(dp);
+      float plumeLight = exp(-plumeDist * 2.25) * u_plumePower * (1.0 - smoothstep(0.4, 0.85, spaceMix));
+      cloudCol += vec3(1.65, 0.72, 0.22) * plumeLight * (0.45 + 0.55 * (1.0 - lit1));
+
+      return vec4(cloudCol, totalDensity);
+    }
+
+    void main() {
+      vec2 uv = v_uv;
+      vec3 rd = getViewRay(uv);
+      vec3 sunDir = normalize(vec3(sin(u_sunAzim) * cos(u_sunElev), sin(u_sunElev), cos(u_sunAzim) * cos(u_sunElev)));
+
+      vec3 col = evalSky(rd, sunDir, u_spaceMix);
+
+      // 1. Stars in upper sky / space
+      col += evalStars(rd, u_spaceMix);
+
+      // 2. Solar disc (crisp blazing orb just above the rising horizon)
+      float sunDot = dot(rd, sunDir);
+      float sunAngle = acos(clamp(sunDot, -1.0, 1.0));
+      float sunDisc = smoothstep(0.025, 0.017, sunAngle);
+      float sunCorona = exp(-sunAngle * 14.0) * 0.75 + exp(-sunAngle * 55.0) * 1.45;
+      vec3 sunTint = mix(vec3(1.9, 1.25, 0.65), vec3(2.2, 2.0, 1.75), u_spaceMix);
+      // Clip bottom of sun disc neatly at horizon when on ground
+      float aboveHorizon = smoothstep(-0.004, 0.004, rd.y);
+      col += sunTint * (sunDisc * 2.8 + sunCorona) * mix(aboveHorizon, 1.0, u_spaceMix);
+
+      // 3. Layered Sunrise Clouds
+      vec4 clouds = evalClouds(rd, sunDir, uv, u_spaceMix);
+      col = mix(col, clouds.rgb, clouds.a);
+
+      // 4. Volumetric Crepuscular Sunbeams (God Rays slanting across dawn mist)
+      if (u_spaceMix < 0.65 && rd.y > -0.02) {
+        vec2 toSun = rd.xy - sunDir.xy;
+        float rayAng = atan(toSun.y, toSun.x);
+        float rayPattern = 0.55 + 0.45 * sin(rayAng * 17.0 + 1.2) * sin(rayAng * 9.0 - 0.7);
+        rayPattern *= 0.6 + 0.4 * vnoise(vec2(rayAng * 6.5, u_t * 0.08));
+        float rayFade = exp(-length(toSun) * 3.1) * (1.0 - smoothstep(0.15, 0.62, u_spaceMix));
+        col += vec3(1.15, 0.68, 0.30) * rayPattern * rayFade * 0.24 * smoothstep(-0.02, 0.08, rd.y);
+      }
+
+      // 5. Shimmering Atlantic Dawn Ocean (below horizon, Acts I-III)
+      float oceanVis = 1.0 - smoothstep(0.12, 0.55, u_spaceMix);
+      if (rd.y < 0.004 && oceanVis > 0.005) {
+        float waterY = max(-rd.y, 0.0018);
+        // Perspective projection onto ocean plane
+        vec2 waterXZ = rd.xz / waterY;
+        float distFade = exp(-waterY * 0.0); // distance encoded in 1/waterY
+        float nearness = smoothstep(0.002, 0.14, waterY);
+
+        // Multi-scale animated coastal wave normals
+        vec2 wp1 = waterXZ * vec2(0.85, 2.6) + vec2(u_time * 0.18, -u_time * 0.42);
+        vec2 wp2 = waterXZ * vec2(2.3, 6.8) + vec2(-u_time * 0.31, u_time * 0.55);
+        float w1 = fbm3(wp1);
+        float w2 = vnoise(wp2);
+        float w3 = vnoise(waterXZ * vec2(5.5, 16.0) + vec2(u_time * 0.8, -u_time * 1.1));
+        vec2 waveSlope = vec2((w1 - 0.5) * 0.16 + (w2 - 0.5) * 0.09, (w1 - 0.5) * 0.22 + (w3 - 0.5) * 0.11);
+        waveSlope *= (0.35 + 0.65 * nearness);
+
+        vec3 N = normalize(vec3(waveSlope.x, 1.0, waveSlope.y));
+        vec3 reflDir = reflect(rd, N);
+        reflDir.y = abs(reflDir.y);
+
+        // Fresnel sky reflection
+        float fresnel = pow(1.0 - max(dot(-rd, N), 0.0), 4.2);
+        fresnel = clamp(0.18 + 0.82 * fresnel, 0.0, 1.0);
+
+        vec3 skyRefl = evalSky(reflDir, sunDir, u_spaceMix) * 0.78;
+        vec3 deepOcean = vec3(0.025, 0.048, 0.092);
+        vec3 waterCol = mix(deepOcean, skyRefl, fresnel);
+
+        // Molten Golden Solar Glitter Path across the waves
+        vec3 H = normalize(sunDir - rd);
+        float specTight = pow(max(dot(N, H), 0.0), 220.0);
+        float specBroad = pow(max(dot(N, H), 0.0), 26.0);
+        waterCol += vec3(1.9, 1.15, 0.48) * specBroad * 0.58;
+        waterCol += vec3(2.8, 2.15, 1.25) * specTight * 1.85;
+
+        // DYNAMIC FIERY ROCKET EXHAUST WATER REFLECTION COLUMN!
+        if (u_plumePower > 0.01) {
+          float dxPad = abs(uv.x - u_plumeUV.x);
+          float rippleJitter = (w2 - 0.5) * 0.042 + (w3 - 0.5) * 0.022;
+          float colSpread = 0.022 + waterY * 0.42;
+          float fireBeam = exp(-pow((dxPad + rippleJitter) / colSpread, 2.0));
+          float waveSparkle = 0.55 + 0.95 * pow(clamp(w2 * 0.65 + w3 * 0.55, 0.0, 1.0), 2.2);
+          float heightAtten = exp(-max(0.0, u_plumeUV.y - u_horizonY) * 1.8);
+          vec3 fireCol = mix(vec3(1.5, 0.45, 0.08), vec3(2.6, 1.55, 0.65), fireBeam * waveSparkle);
+          waterCol += fireCol * fireBeam * waveSparkle * u_plumePower * heightAtten * 1.25;
+        }
+
+        // Horizon atmospheric mist blend
+        vec3 mistCol = mix(vec3(0.95, 0.56, 0.30), vec3(1.18, 0.74, 0.42), pow(max(dot(vec3(rd.x, 0.0, rd.z), sunDir), 0.0), 3.0));
+        waterCol = mix(waterCol, mistCol, exp(-waterY * 32.0) * 0.72);
+
+        float waterMask = smoothstep(0.004, -0.003, rd.y) * oceanVis;
+        col = mix(col, waterCol, waterMask);
+      }
+
+      // 6. CURVED EARTH LIMB & LUMINOUS TERMINATOR (Acts IV-V Orbital Ascent!)
+      if (u_spaceMix > 0.14) {
+        float limbVis = smoothstep(0.16, 0.78, u_spaceMix);
+        float aspect = u_res.x / u_res.y;
+        // Gently curving planetary arc across lower viewport
+        vec2 earthCenter = vec2(0.44, -2.52 - (1.0 - limbVis) * 0.45);
+        vec2 p = vec2((uv.x - earthCenter.x) * aspect, uv.y - earthCenter.y);
+        float r = length(p);
+        float earthR = 2.74;
+
+        // Atmospheric Rayleigh halo above the Earth's curved horizon
+        float hAbove = r - earthR;
+        if (hAbove > -0.02) {
+          float sunProx = exp(-abs(uv.x - 0.72) * 2.1);
+          float thinRim = exp(-max(hAbove, 0.0) * 46.0);
+          float outerHalo = exp(-max(hAbove, 0.0) * 13.5);
+          vec3 cyanHalo = vec3(0.24, 0.62, 1.35);
+          vec3 goldHalo = vec3(1.65, 0.88, 0.34);
+          vec3 limbCol = mix(cyanHalo, goldHalo, sunProx * 0.78);
+          float aboveMask = smoothstep(-0.006, 0.004, hAbove);
+          col += limbCol * (thinRim * 1.35 + outerHalo * 0.42) * limbVis * aboveMask;
+        }
+
+        // Curved Earth surface (dark twilight ocean & subtle illuminated high cloud swirls)
+        if (hAbove < 0.006) {
+          float surfMask = smoothstep(0.006, -0.005, hAbove) * limbVis;
+          float sunProx = exp(-abs(uv.x - 0.72) * 1.9);
+          vec2 eUV = vec2(uv.x * 5.2 + u_t * 0.004, (earthR - r) * 18.0);
+          float eClouds = smoothstep(0.44, 0.76, fbm5(eUV));
+          vec3 darkEarth = vec3(0.014, 0.024, 0.052);
+          vec3 litCloud = mix(vec3(0.09, 0.15, 0.29), vec3(0.85, 0.46, 0.24), sunProx * exp(-max(-hAbove, 0.0) * 12.0));
+          vec3 earthCol = mix(darkEarth, litCloud, eClouds * 0.65);
+          // Grazing terminator rim glow along Earth edge
+          earthCol += mix(vec3(0.28, 0.64, 1.2), vec3(1.5, 0.78, 0.32), sunProx) * exp(-max(-hAbove, 0.0) * 42.0) * 0.9;
+          col = mix(col, earthCol, surfMask);
+        }
+      }
+
+      // 7. Ambient Atmospheric Plume Scatter (illuminates the entire humid dawn air around rocket!)
+      if (u_plumePower > 0.01) {
+        vec2 dp = (uv - u_plumeUV) * vec2(u_res.x / u_res.y, 1.0);
+        float d = length(dp);
+        float scatter = exp(-d * 3.8) * 0.45 + exp(-d * 11.0) * 0.55;
+        vec3 pTint = mix(vec3(1.35, 0.62, 0.18), vec3(0.75, 0.65, 1.10), u_spaceMix * 0.6);
+        col += pTint * scatter * u_plumePower * (1.0 - 0.5 * u_spaceMix);
+      }
+
+      // 8. Brief Golden Cloud-Deck Penetration Wash (Act IV Max-Q cloud pierce!)
+      if (u_cloudPierce > 0.005) {
+        float wisp = fbm3(uv * vec2(4.0, 2.2) + vec2(0.0, u_t * 2.8));
+        col += vec3(1.15, 0.78, 0.44) * wisp * u_cloudPierce * 0.28;
+      }
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  // -------------------------------------------------------------------------
+  // PASS B: Bright Extract + Wide Horizontal Anamorphic Flare & Radial Bloom
+  // -------------------------------------------------------------------------
+  const BLOOM_FS = `
+    precision highp float;
+    varying vec2 v_uv;
+    uniform sampler2D u_bgTex;
+    uniform sampler2D u_fgTex;
+    uniform vec2 u_texel;
+    uniform float u_plumePower;
+
+    vec3 sampleCombined(vec2 uv) {
+      vec3 bg = texture2D(u_bgTex, uv).rgb;
+      vec4 fg = texture2D(u_fgTex, uv);
+      // fg is premultiplied by Canvas 2D alpha compositing
+      return bg * (1.0 - fg.a) + fg.rgb;
+    }
+
+    vec3 extractBright(vec3 c) {
+      float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      float soft = smoothstep(0.72, 1.45, lum);
+      return c * soft;
+    }
+
+    void main() {
+      vec3 bloom = vec3(0.0);
+      vec3 streak = vec3(0.0);
+
+      // 9-tap wide radial glow
+      for (int i = -4; i <= 4; i++) {
+        float fi = float(i);
+        float w = exp(-fi * fi * 0.14);
+        vec2 offH = vec2(fi * u_texel.x * 3.8, 0.0);
+        vec2 offV = vec2(0.0, fi * u_texel.y * 3.2);
+        bloom += extractBright(sampleCombined(clamp(v_uv + offH, 0.001, 0.999))) * w * 0.5;
+        bloom += extractBright(sampleCombined(clamp(v_uv + offV, 0.001, 0.999))) * w * 0.5;
+      }
+      bloom /= 4.4;
+
+      // Iconic wide horizontal anamorphic lens streak (subtle cinema amber-gold / cyan-white)
+      for (int j = -8; j <= 8; j++) {
+        float fj = float(j);
+        float w = exp(-abs(fj) * 0.24);
+        vec2 offA = vec2(fj * u_texel.x * 11.5, 0.0);
+        vec3 s = extractBright(sampleCombined(clamp(v_uv + offA, 0.001, 0.999)));
+        streak += s * w;
+      }
+      streak /= 8.2;
+      // Slight warm-amber / cool-cyan anamorphic coating tint
+      streak *= mix(vec3(1.15, 0.85, 0.62), vec3(0.92, 0.96, 1.25), clamp(u_plumePower * 0.35, 0.0, 0.5));
+
+      gl_FragColor = vec4(bloom * 0.52 + streak * 0.34, 1.0);
+    }
+  `;
+
+  // -------------------------------------------------------------------------
+  // PASS C: Final Cinema Composite — Heat Haze Refraction, Bloom, Lens Ghosts,
+  //         Kodak Halation, ACES Filmic Tone Mapping, Subtle Chromatic Fringe & 35mm Grain
+  // -------------------------------------------------------------------------
+  const FINAL_FS = `
+    precision highp float;
+    varying vec2 v_uv;
+
+    uniform sampler2D u_bgTex;
+    uniform sampler2D u_fgTex;
+    uniform sampler2D u_bloomTex;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform vec2 u_plumeUV;
+    uniform float u_plumePower;
+    uniform vec2 u_sunUV;
+    uniform float u_spaceMix;
+    uniform float u_fade;
+
+    float hash(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    // ACES Filmic Tone Mapping Curve (Narkowicz fit)
+    vec3 acesFilm(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    vec3 sampleScene(vec2 uv) {
+      vec3 bg = texture2D(u_bgTex, uv).rgb;
+      vec4 fg = texture2D(u_fgTex, uv);
+      return bg * (1.0 - fg.a) + fg.rgb;
+    }
+
+    void main() {
+      vec2 uv = v_uv;
+      float aspect = u_res.x / u_res.y;
+
+      // 1. REAL-TIME REFRACTIVE HEAT HAZE SHIMMER around rocket exhaust & flame trench!
+      if (u_plumePower > 0.05 && u_spaceMix < 0.65) {
+        vec2 rel = (uv - u_plumeUV) * vec2(aspect, 1.0);
+        // Shimmer extends below and around the nozzle plume
+        float hazeMask = exp(-length(rel * vec2(2.6, 1.35)) * 3.8) * u_plumePower * (1.0 - smoothstep(0.2, 0.62, u_spaceMix));
+        float waveA = sin(uv.y * 135.0 - u_time * 26.0 + uv.x * 32.0);
+        float waveB = cos(uv.y * 85.0 - u_time * 18.0 - uv.x * 48.0);
+        uv += vec2(waveA * 0.0028, waveB * 0.0018) * hazeMask;
+        uv = clamp(uv, 0.001, 0.999);
+      }
+
+      // 2. Subtle edge optical chromatic aberration (cinematic anamorphic glass)
+      vec2 fromCenter = uv - 0.5;
+      float dist2 = dot(fromCenter, fromCenter);
+      vec2 caOff = fromCenter * dist2 * 0.0038;
+
+      vec3 col;
+      col.r = sampleScene(clamp(uv + caOff, 0.001, 0.999)).r;
+      col.g = sampleScene(uv).g;
+      col.b = sampleScene(clamp(uv - caOff, 0.001, 0.999)).b;
+
+      // 3. Multi-tap smooth Bloom + Anamorphic Streak + subtle Kodak warm halation
+      vec3 bloom = (
+        texture2D(u_bloomTex, uv).rgb * 0.40 +
+        texture2D(u_bloomTex, clamp(uv + vec2( 0.004,  0.003), 0.0, 1.0)).rgb * 0.15 +
+        texture2D(u_bloomTex, clamp(uv + vec2(-0.004,  0.003), 0.0, 1.0)).rgb * 0.15 +
+        texture2D(u_bloomTex, clamp(uv + vec2( 0.004, -0.003), 0.0, 1.0)).rgb * 0.15 +
+        texture2D(u_bloomTex, clamp(uv + vec2(-0.004, -0.003), 0.0, 1.0)).rgb * 0.15
+      );
+      // Warm reddish-amber film halation around extreme highlights
+      vec3 halation = bloom * vec3(1.18, 0.86, 0.72);
+      col += halation * 0.72;
+
+      // 4. Delicate optical anamorphic lens flare ghosts opposite sun & blazing engine
+      vec2 ghostAxis = (0.5 - u_sunUV);
+      for (int k = 1; k <= 3; k++) {
+        float fk = float(k);
+        vec2 gPos = 0.5 + ghostAxis * (0.35 * fk);
+        float gd = length((uv - gPos) * vec2(aspect, 1.0));
+        float ring = smoothstep(0.055 * fk, 0.032 * fk, gd) * smoothstep(0.012 * fk, 0.038 * fk, gd);
+        vec3 gTint = (k == 1) ? vec3(1.0, 0.68, 0.35) : ((k == 2) ? vec3(0.45, 0.75, 1.0) : vec3(1.0, 0.55, 0.42));
+        col += gTint * ring * 0.065 * (1.0 - u_spaceMix * 0.5);
+      }
+
+      if (u_plumePower > 0.15) {
+        vec2 pAxis = 0.5 - u_plumeUV;
+        vec2 pg1 = 0.5 + pAxis * 0.55;
+        float pd1 = length((uv - pg1) * vec2(aspect, 1.0));
+        float pGhost = exp(-pd1 * 18.0) * 0.12 * u_plumePower;
+        col += vec3(1.0, 0.58, 0.25) * pGhost;
+      }
+
+      // 5. ACES Filmic Tone Mapping + subtle cinema S-curve contrast & color grading
+      col *= 1.04;
+      col = acesFilm(col);
+      // Subtle lift in deepest shadows to cool midnight-teal, warm golden highlights
+      col = pow(col, vec3(0.98, 0.99, 1.01));
+      col += vec3(0.004, 0.007, 0.015) * (1.0 - col);
+
+      // 6. Subtle Cinema Vignette
+      float vig = smoothstep(1.18, 0.32, length(fromCenter * vec2(1.25, 1.05)));
+      col *= mix(0.68, 1.0, vig);
+
+      // 7. Ultra-fine animated 35mm Film Grain
+      float grain = (hash(uv * u_res + fract(u_time * 37.13)) - 0.5) * 0.024;
+      col += grain;
+
+      // Master fade in/out
+      col *= u_fade;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  // WebGL Pipeline Setup
+  let glState = null;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(prog));
+      return null;
+    }
+    return prog;
+  }
+
+  function createTexture(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (w && h) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    return tex;
+  }
+
+  function initWebGL() {
+    if (!gl) return null;
+    const bgProg = createProgram(FULLSCREEN_VS, BG_FS);
+    const bloomProg = createProgram(FULLSCREEN_VS, BLOOM_FS);
+    const finalProg = createProgram(FULLSCREEN_VS, FINAL_FS);
+    if (!bgProg || !bloomProg || !finalProg) return null;
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1, -1, 1, -1, -1, 1,
+      -1,  1, 1, -1,  1, 1
+    ]), gl.STATIC_DRAW);
+
+    const getUniforms = (prog, names) => {
+      const u = {};
+      for (const n of names) u[n] = gl.getUniformLocation(prog, n);
+      return u;
+    };
+
+    const bgFBO = gl.createFramebuffer();
+    const bloomFBO = gl.createFramebuffer();
+    const bgTex = createTexture(2, 2);
+    const bloomTex = createTexture(2, 2);
+    const fgTex = createTexture(0, 0);
+
+    return {
+      quadBuf,
+      bgProg, bloomProg, finalProg,
+      bgFBO, bloomFBO, bgTex, bloomTex, fgTex,
+      bgU: getUniforms(bgProg, [
+        'u_res', 'u_time', 'u_t', 'u_camPitch', 'u_camYaw', 'u_camFov',
+        'u_spaceMix', 'u_sunElev', 'u_sunAzim', 'u_plumeUV', 'u_plumePower',
+        'u_padScreenX', 'u_horizonY', 'u_cloudPierce'
+      ]),
+      bloomU: getUniforms(bloomProg, ['u_bgTex', 'u_fgTex', 'u_texel', 'u_plumePower']),
+      finalU: getUniforms(finalProg, [
+        'u_bgTex', 'u_fgTex', 'u_bloomTex', 'u_res', 'u_time',
+        'u_plumeUV', 'u_plumePower', 'u_sunUV', 'u_spaceMix', 'u_fade'
+      ]),
+      bgW: 0, bgH: 0, bloomW: 0, bloomH: 0
+    };
+  }
+
+  glState = initWebGL();
+  if (!glState) {
+    glCanvas.style.display = 'none';
+    fallbackCanvas.style.display = 'block';
+  }
+
+  // =========================================================================
+  // 4. PRE-BAKED PROCEDURAL VOLUMETRIC CLOUD / SMOKE PUFF TEXTURES
+  // =========================================================================
+  // Real billowing rocket exhaust clouds use multi-octave FBM cauliflower puffs
+  // with built-in directional lighting variants (NOT smooth flat circles!)
+  const PUFF_COUNT = 5;
+  const puffSprites = {
+    sunlit: [], // creamy warm golden-white sunlit steam & exhaust cumulus
+    shadow: [], // deep atmospheric slate-violet shadow clouds
+    fire:   [], // incandescent amber-orange-white lit exhaust core billows
+    wisp:   []  // translucent cryogenic LOX boil-off vapor
+  };
+
+  function generatePuffTextures() {
+    const size = 128;
+    const half = size * 0.5;
+
+    function pNoise2(x, y, seed) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const h = (a, b) => {
+        const s = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      return lerp(lerp(h(ix, iy), h(ix + 1, iy), ux), lerp(h(ix, iy + 1), h(ix + 1, iy + 1), ux), uy);
+    }
+
+    function pFbm(x, y, seed) {
+      return (
+        pNoise2(x, y, seed) * 0.50 +
+        pNoise2(x * 2.1 + 4.3, y * 2.1 + 1.9, seed + 13) * 0.28 +
+        pNoise2(x * 4.3 + 9.1, y * 4.3 + 6.7, seed + 29) * 0.14 +
+        pNoise2(x * 8.6 + 2.4, y * 8.6 + 8.3, seed + 53) * 0.08
+      );
+    }
+
+    for (let k = 0; k < PUFF_COUNT; k++) {
+      const seed = 101 + k * 37;
+      // Precompute density & directional illumination heightfield once per puff shape
+      const densBuf = new Float32Array(size * size);
+      const sunLitBuf = new Float32Array(size * size);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const nx = (x - half) / half;
+          const ny = (y - half) / half;
+          const r = Math.hypot(nx, ny);
+          if (r >= 1.0) continue;
+
+          // Cauliflower lobe structure
+          const angle = Math.atan2(ny, nx);
+          const n = pFbm(nx * 2.4 + 3.2, ny * 2.4 + 3.2, seed);
+          const lobe = 0.14 * Math.sin(angle * 4.0 + k * 1.7) + 0.08 * Math.cos(angle * 7.0 - k);
+          const radial = clamp(1.0 - (r + lobe * 0.45) / (0.88 + n * 0.22), 0, 1);
+          const d = smoothstep(0.0, 0.72, radial * (0.58 + n * 0.65));
+
+          // Directional sunrise shading (sun is to the upper-right: +x, -y)
+          const nSun = pFbm((nx + 0.16) * 2.4 + 3.2, (ny - 0.14) * 2.4 + 3.2, seed);
+          const bevel = clamp(0.55 + nx * 0.36 - ny * 0.34 + (n - nSun) * 1.6, 0, 1);
+
+          const idx = y * size + x;
+          densBuf[idx] = d;
+          sunLitBuf[idx] = bevel;
+        }
+      }
+
+      const buildSprite = (colorFn) => {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const g = c.getContext('2d');
+        const img = g.createImageData(size, size);
+        const data = img.data;
+        for (let i = 0; i < size * size; i++) {
+          const d = densBuf[i];
+          if (d <= 0.002) continue;
+          const lit = sunLitBuf[i];
+          const [R, G, B, A] = colorFn(d, lit);
+          const o = i * 4;
+          data[o] = clamp(R, 0, 255);
+          data[o + 1] = clamp(G, 0, 255);
+          data[o + 2] = clamp(B, 0, 255);
+          data[o + 3] = clamp(A * 255, 0, 255);
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      };
+
+      // Sunlit billowing white-gold exhaust steam
+      puffSprites.sunlit.push(buildSprite((d, lit) => [
+        lerp(132, 255, lit),
+        lerp(105, 224, lit),
+        lerp(116, 186, lit),
+        d * 0.78
+      ]));
+
+      // Shadowed slate-indigo cloud belly
+      puffSprites.shadow.push(buildSprite((d, lit) => [
+        lerp(36, 108, lit),
+        lerp(38, 92, lit),
+        lerp(62, 114, lit),
+        d * 0.80
+      ]));
+
+      // Incandescent fire-core billow (glowing molten amber-gold from within)
+      puffSprites.fire.push(buildSprite((d, lit) => {
+        const hot = clamp(d * 0.85 + lit * 0.35, 0, 1);
+        return [
+          lerp(225, 255, hot),
+          lerp(82, 212, Math.pow(hot, 1.35)),
+          lerp(22, 115, Math.pow(hot, 2.2)),
+          d * 0.88
+        ];
+      }));
+
+      // Delicate translucent cryogenic LOX wisp
+      puffSprites.wisp.push(buildSprite((d, lit) => [
+        lerp(185, 255, lit),
+        lerp(178, 232, lit),
+        lerp(196, 212, lit),
+        d * 0.36
+      ]));
+    }
+  }
+  generatePuffTextures();
+
+  // =========================================================================
+  // 5. DETERMINISTIC PARTICLE & ENVIRONMENT ENSEMBLES
+  // =========================================================================
+  // Pre-seeded deterministic particle populations so scrubbing to ANY timestamp t
+  // renders the exact, rich, physically consistent frame immediately!
+  const rng = mulberry32(20261205);
+
+  // 5a. Coastal birds startled at Main Engine Ignition (t = 7.4s)
+  const birds = Array.from({ length: 13 }, (_, i) => ({
+    startX: 0.14 + rng() * 0.68,
+    startY: 0.78 + rng() * 0.12,
+    vx: (rng() < 0.62 ? -1 : 1) * (0.045 + rng() * 0.065),
+    vy: -(0.032 + rng() * 0.045),
+    wingFreq: 7.5 + rng() * 4.5,
+    phase: rng() * Math.PI * 2,
+    scale: 0.65 + rng() * 0.65,
+    delay: 7.35 + rng() * 1.1
+  }));
+
+  // 5b. Flame Trench & Liftoff Volumetric Smoke Billows (240 deterministic rolling cumulus puffs!)
+  const trenchPuffs = Array.from({ length: 240 }, (_, i) => {
+    const side = (i % 2 === 0) ? -1 : 1; // Left & Right bilateral flame trench ejection
+    const birth = 7.05 + Math.pow(rng(), 1.25) * 14.2;
+    const life = 4.5 + rng() * 6.5;
+    return {
+      side,
+      birth,
+      life,
+      sprite: Math.floor(rng() * PUFF_COUNT),
+      vx: side * (0.042 + rng() * 0.115), // bursts horizontally out trench!
+      vy: -(0.008 + rng() * 0.042),       // curls upward with thermal buoyancy
+      curlFreq: 0.5 + rng() * 1.1,
+      baseSize: 0.038 + rng() * 0.072,
+      growRate: 0.025 + rng() * 0.048,
+      rot0: rng() * Math.PI * 2,
+      rotSpeed: side * (0.25 + rng() * 0.7),
+      fireBias: rng(),
+      yJitter: (rng() - 0.5) * 0.014,
+      xJitter: (rng() - 0.5) * 0.018
+    };
+  });
+
+  // 5c. Ascending Rocket Wake Exhaust Column (160 dense boiling puffs behind the rising plume)
+  const wakePuffs = Array.from({ length: 160 }, (_, i) => ({
+    birth: 10.0 + (i / 160) * 14.5 + rng() * 0.18,
+    life: 4.0 + rng() * 5.2,
+    sprite: Math.floor(rng() * PUFF_COUNT),
+    driftX: (rng() - 0.58) * 0.028, // slight prevailing coastal breeze leftward
+    driftY: 0.012 + rng() * 0.024,  // initially driven downward by jet wash
+    size0: 0.020 + rng() * 0.026,
+    grow: 0.022 + rng() * 0.032,
+    rot0: rng() * Math.PI * 2,
+    rotSpeed: (rng() - 0.5) * 1.1
+  }));
+
+  // 5d. Water Sound-Suppression Deluge Steam Clouds (t = 5.0s .. 17s)
+  const delugePuffs = Array.from({ length: 65 }, (_, i) => ({
+    birth: 5.0 + (i / 65) * 9.0,
+    life: 2.8 + rng() * 2.8,
+    sprite: Math.floor(rng() * PUFF_COUNT),
+    vx: (rng() - 0.52) * 0.045,
+    vy: -(0.012 + rng() * 0.026),
+    size0: 0.016 + rng() * 0.024,
+    grow: 0.020 + rng() * 0.024,
+    rot0: rng() * Math.PI * 2,
+    rotSpeed: (rng() - 0.5) * 0.8
+  }));
+
+  // 5e. ROFI Ignition Sparklers (ballistic incandescent sparks at T-4s..T-2s)
+  const sparklers = Array.from({ length: 90 }, () => ({
+    birth: 6.05 + rng() * 1.65,
+    life: 0.55 + rng() * 0.65,
+    vx: (rng() - 0.5) * 0.075,
+    vy: -(0.015 + rng() * 0.045),
+    gravity: 0.14 + rng() * 0.06,
+    originX: (rng() - 0.5) * 0.024,
+    bright: 0.6 + rng() * 0.4
+  }));
+
+  // 5f. Hull Frost / Ice Shards shaking loose at Ignition & Liftoff!
+  const iceShards = Array.from({ length: 85 }, () => ({
+    birth: 7.15 + rng() * 5.2,
+    life: 1.8 + rng() * 2.4,
+    heightFrac: 0.12 + rng() * 0.72, // fraction up rocket fuselage
+    sideX: (rng() - 0.5) * 2.0,
+    vx: (rng() - 0.55) * 0.032,
+    vy: 0.02 + rng() * 0.04,
+    size: 1.4 + rng() * 2.8,
+    spin: (rng() - 0.5) * 14.0
+  }));
+
+  // 5g. Cryogenic LOX Vent Wisps (continuous gentle looping boil-off before liftoff)
+  const loxWisps = Array.from({ length: 48 }, (_, i) => ({
+    phase: i / 48,
+    ventIdx: i % 3, // 0 = upper interstage, 1 = umbilical arm, 2 = lower LOX manifold
+    sprite: Math.floor(rng() * PUFF_COUNT),
+    speed: 0.24 + rng() * 0.12,
+    spread: (rng() - 0.5) * 0.014,
+    size: 0.014 + rng() * 0.022,
+    rot0: rng() * Math.PI * 2
+  }));
+
+  // 5h. Foreground Coastal Marsh Reeds (cinematic dark foreground depth frame)
+  const marshReeds = Array.from({ length: 130 }, (_, i) => {
+    const x = i / 130 + (rng() - 0.5) * 0.012;
+    // Taller reeds framing left & right edges, lower in center so pad & water remain unobstructed
+    const edgeWeight = Math.pow(Math.abs(x - 0.52) * 2.0, 1.55);
+    return {
+      x,
+      height: (0.024 + rng() * 0.042) * (0.45 + edgeWeight * 1.15),
+      lean: (rng() - 0.5) * 0.35,
+      thick: 1.0 + rng() * 1.8,
+      swayPhase: rng() * Math.PI * 2,
+      hasPlume: rng() > 0.62
+    };
+  });
+
+  // =========================================================================
+  // 6. HIGH-PRECISION CANVAS 2D SCENE RENDERER
+  // =========================================================================
+  function drawPuff(ctx, kind, spriteIdx, x, y, radiusPx, rot, alpha) {
+    if (alpha <= 0.004 || radiusPx < 1) return;
+    const img = puffSprites[kind][spriteIdx];
+    ctx.save();
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.drawImage(img, -radiusPx, -radiusPx, radiusPx * 2, radiusPx * 2);
+    ctx.restore();
+  }
+
+  // Draw distant coastal barrier-island silhouette, VAB, & lagoon shore
+  function drawCoastalLandscape(ctx, W, H, m) {
+    const groundVis = 1.0 - smoothstep(0.10, 0.45, m.spaceMix);
+    if (groundVis <= 0.005) return;
+
+    const horY = m.horizonScreenY * H;
+    const padX = m.padScreenX * W;
+    const padY = m.padBaseY * H;
+    const scale = m.baseScaleH * H; // pixels per meter at pad distance
+
+    ctx.save();
+    ctx.globalAlpha = groundVis;
+
+    // 1. Distant hazy Cape Canaveral horizon treeline & far VAB silhouette (left of pad)
+    const vabX = padX - scale * 225;
+    const vabW = scale * 46;
+    const vabH = scale * 44;
+    if (horY < H * 1.18) {
+      // Distant dark-amber atmospheric treeline strip
+      ctx.fillStyle = 'rgba(26, 22, 34, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(0, horY + 4);
+      for (let i = 0; i <= 48; i++) {
+        const px = (i / 48) * W;
+        const treeH = (2.0 + noise1(i * 1.7 + 3.1) * 5.5) * (0.45 + 0.55 * smoothstep(W * 0.68, W * 0.15, px));
+        ctx.lineTo(px, horY - treeH);
+      }
+      ctx.lineTo(W, horY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Iconic distant Vehicle Assembly Building (VAB) faint silhouette on left horizon
+      if (vabX > -vabW && vabX < W) {
+        ctx.fillStyle = 'rgba(34, 28, 42, 0.46)';
+        ctx.fillRect(vabX, horY - vabH, vabW, vabH + 2);
+        // Sunlit right edge of VAB
+        ctx.fillStyle = 'rgba(245, 165, 98, 0.28)';
+        ctx.fillRect(vabX + vabW - 2, horY - vabH, 2, vabH);
+      }
+    }
+
+    // 2. Pad 39A Coastal Peninsula / Launch Perimeter Berm (midground landmass)
+    const bermTopY = padY + scale * 3.5;
+    if (bermTopY < H * 1.3) {
+      const landGrad = ctx.createLinearGradient(0, padY - scale * 4, 0, padY + scale * 36);
+      landGrad.addColorStop(0, '#1a1824');
+      landGrad.addColorStop(0.45, '#11111a');
+      landGrad.addColorStop(1, '#08090f');
+      ctx.fillStyle = landGrad;
+
+      ctx.beginPath();
+      ctx.moveTo(0, bermTopY + scale * 16);
+      ctx.lineTo(padX - scale * 165, bermTopY + scale * 10);
+      ctx.lineTo(padX - scale * 72, bermTopY + scale * 2.5);
+      // Sloped concrete LC-39A pad ramp
+      ctx.lineTo(padX - scale * 38, padY - scale * 1.2);
+      ctx.lineTo(padX + scale * 38, padY - scale * 1.2);
+      ctx.lineTo(padX + scale * 78, bermTopY + scale * 2.8);
+      ctx.lineTo(padX + scale * 175, bermTopY + scale * 9.5);
+      ctx.lineTo(W, bermTopY + scale * 15);
+      ctx.lineTo(W, H + 40);
+      ctx.lineTo(0, H + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm golden sunrise edge grazing the top of the berm & concrete pad apron
+      const fireBoost = m.s1Thrust * (1.0 - smoothstep(10.0, 21.0, m.t));
+      const rimAlpha = 0.25 + fireBoost * 0.55;
+      ctx.strokeStyle = `rgba(255, ${Math.round(lerp(178, 140, fireBoost))}, ${Math.round(lerp(108, 62, fireBoost))}, ${rimAlpha})`;
+      ctx.lineWidth = Math.max(1, scale * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(padX - scale * 70, bermTopY + scale * 2.5);
+      ctx.lineTo(padX - scale * 38, padY - scale * 1.2);
+      ctx.lineTo(padX + scale * 38, padY - scale * 1.2);
+      ctx.lineTo(padX + scale * 76, bermTopY + scale * 2.8);
+      ctx.stroke();
+
+      // Coastal marsh water channel reflection strip between foreground & pad berm
+      const channelY = bermTopY + scale * 13;
+      if (channelY < H) {
+        const chGrad = ctx.createLinearGradient(0, channelY, 0, channelY + scale * 22);
+        chGrad.addColorStop(0, `rgba(${Math.round(lerp(95, 220, fireBoost))}, ${Math.round(lerp(62, 118, fireBoost))}, ${Math.round(lerp(56, 48, fireBoost))}, 0.26)`);
+        chGrad.addColorStop(0.5, 'rgba(20, 24, 38, 0.22)');
+        chGrad.addColorStop(1, 'rgba(6, 8, 14, 0.92)');
+        ctx.fillStyle = chGrad;
+        ctx.fillRect(0, channelY, W, H - channelY + 20);
+      }
+
+      // Dynamic orange fire bounce pool onto the launch pad concrete ramp!
+      if (fireBoost > 0.02) {
+        const glowR = scale * (55 + fireBoost * 45);
+        const pGlow = ctx.createRadialGradient(padX, padY, scale * 2, padX, padY + scale * 6, glowR);
+        pGlow.addColorStop(0, `rgba(255, 210, 120, ${0.72 * fireBoost})`);
+        pGlow.addColorStop(0.35, `rgba(255, 118, 36, ${0.42 * fireBoost})`);
+        pGlow.addColorStop(1, 'rgba(255, 70, 12, 0)');
+        ctx.fillStyle = pGlow;
+        ctx.fillRect(padX - glowR, padY - glowR * 0.4, glowR * 2, glowR * 1.2);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // Draw Launch Complex 39A: Concrete Flame Trench, Propellant Spheres,
+  // 4 Lightning Protection Masts w/ Blinking Crimson Beacons, & Steel Truss Gantry Tower
+  function drawLaunchComplex(ctx, W, H, m) {
+    const groundVis = 1.0 - smoothstep(0.08, 0.42, m.spaceMix);
+    if (groundVis <= 0.005) return;
+
+    const padX = m.padScreenX * W;
+    const padY = m.padBaseY * H;
+    const s = m.baseScaleH * H; // pixels per meter
+    if (padY - s * 115 > H * 1.1) return; // completely scrolled below frame
+
+    // Fire illumination from rocket onto tower & structures
+    const fireGlow = m.s1Thrust * (1.0 - smoothstep(11.0, 22.0, m.t));
+    // Relative rocket nozzle height above pad (meters) for directional fire lighting on tower!
+    const rocketBasePx = m.rocketScreenY * H;
+    const fireSrcX = m.rocketScreenX * W;
+    const fireSrcY = rocketBasePx + s * 6;
+
+    ctx.save();
+    ctx.globalAlpha = groundVis;
+
+    // 1. White Deluge Water Tower & Spherical LOX Storage Tank (left & right pad perimeter)
+    const drawTank = (tx, ty, r) => {
+      const g = ctx.createRadialGradient(tx + r * 0.38, ty - r * 0.28, r * 0.1, tx, ty, r);
+      g.addColorStop(0, fireGlow > 0.1 ? '#ffd8a8' : '#f4cfb0');
+      g.addColorStop(0.45, '#595566');
+      g.addColorStop(1, '#181924');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(tx, ty, r, 0, Math.PI * 2);
+      ctx.fill();
+      // Support legs
+      ctx.strokeStyle = '#1d1e2a';
+      ctx.lineWidth = Math.max(1, s * 0.45);
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(tx + k * r * 0.65, ty + r * 0.55);
+        ctx.lineTo(tx + k * r * 0.85, ty + r * 1.65);
+        ctx.stroke();
+      }
+    };
+    drawTank(padX + s * 68, padY - s * 4.5, s * 6.2); // LOX sphere right
+    drawTank(padX - s * 76, padY - s * 3.5, s * 5.2); // RP-1 / LH2 sphere left
+
+    // Water tower on far right of pad
+    const wtX = padX + s * 46;
+    const wtH = s * 38;
+    ctx.strokeStyle = '#252635';
+    ctx.lineWidth = Math.max(1, s * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(wtX - s * 3.5, padY + s * 1.5);
+    ctx.lineTo(wtX - s * 1.6, padY - wtH * 0.72);
+    ctx.moveTo(wtX + s * 3.5, padY + s * 1.5);
+    ctx.lineTo(wtX + s * 1.6, padY - wtH * 0.72);
+    ctx.moveTo(wtX, padY + s * 1.5);
+    ctx.lineTo(wtX, padY - wtH * 0.72);
+    ctx.stroke();
+    // Water tower tank head
+    const wtGrad = ctx.createLinearGradient(wtX - s * 5, 0, wtX + s * 5, 0);
+    wtGrad.addColorStop(0, '#222434');
+    wtGrad.addColorStop(0.68, '#5b586a');
+    wtGrad.addColorStop(1, '#f3c192');
+    ctx.fillStyle = wtGrad;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(wtX - s * 5.2, padY - wtH, s * 10.4, s * 11, s * 2.2) : ctx.rect(wtX - s * 5.2, padY - wtH, s * 10.4, s * 11);
+    ctx.fill();
+
+    // 2. FOUR TALL LIGHTNING PROTECTION MASTS (with catenary wires & pulsing red aviation strobes)
+    const masts = [
+      { ox: -98, h: 112, depth: 0.85 },
+      { ox: -52, h: 102, depth: 0.65 },
+      { ox:  56, h: 102, depth: 0.65 },
+      { ox: 104, h: 112, depth: 0.85 }
+    ];
+    // Catenary lightning arrestor cables spanning across mast tops
+    ctx.strokeStyle = 'rgba(180, 165, 165, 0.16)';
+    ctx.lineWidth = Math.max(0.6, s * 0.15);
+    for (let i = 0; i < masts.length - 1; i++) {
+      const m1 = masts[i], m2 = masts[i + 1];
+      const x1 = padX + m1.ox * s, y1 = padY - m1.h * s;
+      const x2 = padX + m2.ox * s, y2 = padY - m2.h * s;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo((x1 + x2) * 0.5, Math.max(y1, y2) + s * 7.5, x2, y2);
+      ctx.stroke();
+    }
+
+    const strobePulse = 0.5 + 0.5 * Math.sin(m.t * 3.14159);
+    const strobeBright = Math.pow(strobePulse, 3.0);
+
+    for (const mast of masts) {
+      const mx = padX + mast.ox * s;
+      const mh = mast.h * s;
+      const baseW = s * 1.45 * mast.depth;
+      const topW = s * 0.26 * mast.depth;
+
+      const mGrad = ctx.createLinearGradient(mx - baseW, 0, mx + baseW, 0);
+      mGrad.addColorStop(0, '#171925');
+      mGrad.addColorStop(0.7, '#343344');
+      mGrad.addColorStop(1, fireGlow > 0.1 ? '#ffba74' : '#e6a572');
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.moveTo(mx - baseW, padY + s * 2);
+      ctx.lineTo(mx - topW, padY - mh);
+      ctx.lineTo(mx + topW, padY - mh);
+      ctx.lineTo(mx + baseW, padY + s * 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Blinking crimson aviation warning beacon at tip + mid-height
+      const drawBeacon = (bx, by, intensity) => {
+        if (intensity < 0.08) return;
+        const br = Math.max(4, s * 4.5) * (0.65 + intensity * 0.55);
+        const bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        bg.addColorStop(0, `rgba(255, 195, 185, ${intensity})`);
+        bg.addColorStop(0.28, `rgba(255, 42, 28, ${intensity * 0.78})`);
+        bg.addColorStop(1, 'rgba(255, 20, 10, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawBeacon(mx, padY - mh - 1, 0.25 + strobeBright * 0.75);
+      drawBeacon(mx, padY - mh * 0.56, 0.18 + strobeBright * 0.52);
+    }
+
+    // 3. CONCRETE LAUNCH TABLE & FLAME TRENCH DEFLECTOR
+    const deckW = s * 36;
+    const deckH = s * 7.5;
+    const deckGrad = ctx.createLinearGradient(padX - deckW, padY, padX + deckW, padY);
+    deckGrad.addColorStop(0, '#141520');
+    deckGrad.addColorStop(0.5, '#252634');
+    deckGrad.addColorStop(1, '#3d343d');
+    ctx.fillStyle = deckGrad;
+    ctx.fillRect(padX - deckW, padY - s * 1.0, deckW * 2, deckH);
+
+    // Dark recessed flame trench archway beneath rocket
+    ctx.fillStyle = '#08090e';
+    ctx.fillRect(padX - s * 12, padY + s * 0.6, s * 24, deckH - s * 1.4);
+    if (fireGlow > 0.02) {
+      // Glowing molten core inside flame trench!
+      const tfg = ctx.createRadialGradient(padX, padY + s * 3.5, s * 1, padX, padY + s * 3.5, s * 18);
+      tfg.addColorStop(0, `rgba(255, 248, 210, ${0.95 * fireGlow})`);
+      tfg.addColorStop(0.45, `rgba(255, 138, 35, ${0.85 * fireGlow})`);
+      tfg.addColorStop(1, 'rgba(255, 60, 10, 0)');
+      ctx.fillStyle = tfg;
+      ctx.fillRect(padX - s * 20, padY - s * 2, s * 40, s * 12);
+    }
+
+    // 4. FIXED SERVICE STRUCTURE (FSS) — INTRICATE STEEL LATTICE GANTRY TOWER (left of rocket)
+    const towerW = s * 12.2;
+    const towerH = s * 83.0;
+    const towerLeft = padX - s * 21.5;
+    const towerRight = towerLeft + towerW;
+    const towerTop = padY - towerH;
+    const bays = 11;
+    const bayH = towerH / bays;
+
+    // Dark recessed elevator & piping core inside tower
+    const coreGrad = ctx.createLinearGradient(towerLeft + towerW * 0.25, 0, towerLeft + towerW * 0.72, 0);
+    coreGrad.addColorStop(0, '#11131e');
+    coreGrad.addColorStop(0.75, '#262838');
+    coreGrad.addColorStop(1, fireGlow > 0.08 ? '#ffb464' : '#735758');
+    ctx.fillStyle = coreGrad;
+    ctx.fillRect(towerLeft + towerW * 0.26, towerTop + bayH * 0.5, towerW * 0.36, towerH - bayH * 0.5);
+
+    // Steel truss columns & K-bracing with REAL-TIME SUN + ROCKET FIRE EDGE LIGHTING!
+    for (let b = 0; b < bays; b++) {
+      const y0 = padY - b * bayH;
+      const y1 = y0 - bayH;
+      const midY = (y0 + y1) * 0.5;
+
+      // Calculate firelight intensity hitting this exact bay height from the ascending rocket flame!
+      const dyFire = Math.abs(midY - fireSrcY) / (s * 48 + 1);
+      const bayFire = fireGlow * Math.exp(-dyFire * dyFire * 1.15);
+
+      // Base structural dark steel
+      ctx.strokeStyle = '#1b1d2b';
+      ctx.lineWidth = Math.max(1.1, s * 0.62);
+      ctx.beginPath();
+      // Left & right vertical columns + horizontal floor deck
+      ctx.moveTo(towerLeft, y0); ctx.lineTo(towerLeft, y1);
+      ctx.moveTo(towerRight, y0); ctx.lineTo(towerRight, y1);
+      ctx.moveTo(towerLeft - s * 0.8, y1); ctx.lineTo(towerRight + s * 0.8, y1);
+      ctx.stroke();
+
+      // Cross diagonal X / K-bracing
+      ctx.strokeStyle = '#252737';
+      ctx.lineWidth = Math.max(0.8, s * 0.38);
+      ctx.beginPath();
+      ctx.moveTo(towerLeft, y0); ctx.lineTo(towerRight, y1);
+      ctx.moveTo(towerRight, y0); ctx.lineTo(towerLeft, y1);
+      ctx.stroke();
+
+      // Sunward & Fire-lit right-hand specular highlight on steel lattice!
+      const rCol = Math.round(lerp(238, 255, bayFire));
+      const gCol = Math.round(lerp(154, 198, bayFire));
+      const bCol = Math.round(lerp(96, 108, bayFire));
+      const rimA = clamp(0.42 + bayFire * 0.58, 0, 1);
+
+      ctx.strokeStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${rimA})`;
+      ctx.lineWidth = Math.max(0.9, s * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(towerRight, y0); ctx.lineTo(towerRight, y1);
+      // Horizontal service walkway rail glint
+      ctx.moveTo(towerLeft + towerW * 0.35, y1); ctx.lineTo(towerRight + s * 0.8, y1);
+      ctx.stroke();
+
+      // Warm service worklights nestled inside tower decks (pre-dawn detail!)
+      if (b % 2 === 1 && b < 9) {
+        const lx = towerRight - s * 1.8;
+        const ly = y1 + s * 1.2;
+        const lr = Math.max(2.5, s * 3.0);
+        const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        lg.addColorStop(0, 'rgba(255, 240, 200, 0.82)');
+        lg.addColorStop(0.4, 'rgba(255, 185, 95, 0.32)');
+        lg.addColorStop(1, 'rgba(255, 150, 50, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Tower top lightning mast & crane jib
+    ctx.strokeStyle = '#2d2f40';
+    ctx.lineWidth = Math.max(1.0, s * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(towerLeft + towerW * 0.5, towerTop);
+    ctx.lineTo(towerLeft + towerW * 0.5, towerTop - s * 15);
+    // Angled hammerhead crane jib
+    ctx.moveTo(towerLeft + towerW * 0.3, towerTop);
+    ctx.lineTo(towerLeft - s * 6.5, towerTop - s * 7.2);
+    ctx.lineTo(towerRight + s * 4.5, towerTop - s * 4.0);
+    ctx.stroke();
+
+    // Red strobe atop FSS gantry mast
+    const topBr = Math.max(4, s * 4.0) * (0.6 + strobeBright * 0.5);
+    const tg = ctx.createRadialGradient(towerLeft + towerW * 0.5, towerTop - s * 15, 0, towerLeft + towerW * 0.5, towerTop - s * 15, topBr);
+    tg.addColorStop(0, `rgba(255, 190, 180, ${0.35 + strobeBright * 0.65})`);
+    tg.addColorStop(0.35, `rgba(255, 40, 28, ${0.25 + strobeBright * 0.65})`);
+    tg.addColorStop(1, 'rgba(255, 20, 10, 0)');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.arc(towerLeft + towerW * 0.5, towerTop - s * 15, topBr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. RETRACTING CREW ACCESS ARM & CRYOGENIC UMBILICAL SWING ARMS
+    const armAttachY = padY - s * 56.0;
+    const armLen = (padX - s * 2.2) - towerRight;
+    // Crew arm swings away smoothly (foreshortens cleanly in 3D perspective!)
+    const crewVisLen = armLen * Math.cos(m.crewArmRetract * 1.18);
+    ctx.strokeStyle = '#383b4d';
+    ctx.lineWidth = Math.max(1.6, s * 1.55);
+    ctx.beginPath();
+    ctx.moveTo(towerRight, armAttachY);
+    ctx.lineTo(towerRight + crewVisLen, armAttachY);
+    ctx.stroke();
+    // Sunlit top edge of crew access arm
+    ctx.strokeStyle = 'rgba(248, 210, 170, 0.65)';
+    ctx.lineWidth = Math.max(0.8, s * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(towerRight, armAttachY - s * 0.6);
+    ctx.lineTo(towerRight + crewVisLen, armAttachY - s * 0.6);
+    ctx.stroke();
+
+    // Strongback transporter-erector (right next to rocket, tilts smoothly back before liftoff!)
+    ctx.save();
+    ctx.translate(padX - s * 6.2, padY);
+    ctx.rotate(-m.strongbackAngle);
+    const sbH = s * 66;
+    const sbW = s * 2.8;
+    ctx.strokeStyle = '#252736';
+    ctx.lineWidth = Math.max(1.0, s * 0.48);
+    ctx.strokeRect(-sbW, -sbH, sbW, sbH);
+    // Internal diagonal truss on strongback
+    ctx.beginPath();
+    for (let k = 0; k < 14; k++) {
+      const yA = -k * (sbH / 14);
+      const yB = -(k + 1) * (sbH / 14);
+      ctx.moveTo(-sbW, yA);
+      ctx.lineTo(0, yB);
+    }
+    ctx.stroke();
+    // Sunlit/firelit edge on strongback spine
+    ctx.strokeStyle = `rgba(255, ${Math.round(lerp(185, 195, fireGlow))}, ${Math.round(lerp(125, 95, fireGlow))}, ${0.5 + fireGlow * 0.48})`;
+    ctx.lineWidth = Math.max(0.8, s * 0.34);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, -sbH);
+    ctx.stroke();
+
+    // Quick-disconnect umbilical arms extending from strongback to rocket interstage & Stage 2
+    const umbScale = 1.0 - m.umbilicalRetract * 0.85;
+    ctx.strokeStyle = '#6c6876';
+    ctx.lineWidth = Math.max(1.0, s * 0.55);
+    for (const uh of [0.36, 0.68, 0.84]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -sbH * uh);
+      ctx.lineTo(s * 4.4 * umbScale, -sbH * uh);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Hold-down launch clamps at base of rocket
+    const clampOpen = smoothstep(9.85, 10.35, m.t) * 0.45;
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(padX + dir * s * 3.2, padY);
+      ctx.rotate(dir * clampOpen);
+      ctx.fillStyle = '#2d303e';
+      ctx.fillRect(-s * 0.8, -s * 3.8, s * 1.6, s * 4.2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6b. HERO LAUNCH VEHICLE RENDERER (3D Cylindrical Specular Shading,
+  //     Interstage, Grid Fins, Engine Bells, Stage Sep, Fairings, Satellite!)
+  // -------------------------------------------------------------------------
+  function drawStage1(ctx, s, fireGlow, spaceMix, rcsActive, t) {
+    // Stage 1: height 44m (from y=0 engine bells to y=-44m interstage top), radius 2.2m
+    const R = s * 2.25;
+    const H1 = s * 44.0;
+    const bellH = s * 2.4;
+
+    // 1. Engine Bell Cluster (5 visible metallic nozzles across the octaweb)
+    const bellOffsets = [-0.74, -0.38, 0, 0.38, 0.74];
+    for (let i = 0; i < bellOffsets.length; i++) {
+      const bx = bellOffsets[i] * R * 1.05;
+      const bwTop = R * 0.24;
+      const bwBot = R * 0.36;
+      const bGrad = ctx.createLinearGradient(bx - bwBot, 0, bx + bwBot, 0);
+      bGrad.addColorStop(0, '#14161e');
+      bGrad.addColorStop(0.55, '#464a58');
+      bGrad.addColorStop(1, fireGlow > 0.1 ? '#ffca82' : '#c9976d');
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.moveTo(bx - bwTop, -bellH * 0.85);
+      ctx.lineTo(bx + bwTop, -bellH * 0.85);
+      ctx.lineTo(bx + bwBot, bellH * 0.18);
+      ctx.lineTo(bx - bwBot, bellH * 0.18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing incandescent interior lip when firing!
+      if (fireGlow > 0.05) {
+        ctx.fillStyle = `rgba(255, 242, 198, ${clamp(fireGlow, 0, 1)})`;
+        ctx.fillRect(bx - bwBot * 0.85, bellH * 0.06, bwBot * 1.7, Math.max(1, bellH * 0.14));
+      }
+    }
+
+    // 2. Stage 1 Cylindrical Fuselage (White aerospace composite with realistic 3D sunlight + shadow)
+    const bodyGrad = ctx.createLinearGradient(-R, 0, R, 0);
+    bodyGrad.addColorStop(0.00, spaceMix > 0.5 ? '#121828' : '#26304b'); // deep cool shadow side
+    bodyGrad.addColorStop(0.28, spaceMix > 0.5 ? '#3c4a66' : '#656c85'); // cool terminator
+    bodyGrad.addColorStop(0.58, '#d8d4d2');                              // clean matte white
+    bodyGrad.addColorStop(0.84, '#fff2df');                              // warm golden sunrise key light
+    bodyGrad.addColorStop(0.96, '#ffcb88');                              // incandescent golden rim!
+    bodyGrad.addColorStop(1.00, '#ffd8a0');
+
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(-R, -H1, R * 2, H1 - bellH * 0.72);
+
+    // Subtle fiery under-bounce lighting washing up the lower half of Stage 1!
+    if (fireGlow > 0.02) {
+      const underGrad = ctx.createLinearGradient(0, 0, 0, -H1 * 0.68);
+      underGrad.addColorStop(0, `rgba(255, 152, 54, ${0.65 * fireGlow})`);
+      underGrad.addColorStop(0.45, `rgba(255, 108, 32, ${0.26 * fireGlow})`);
+      underGrad.addColorStop(1, 'rgba(255, 90, 20, 0)');
+      ctx.fillStyle = underGrad;
+      ctx.fillRect(-R, -H1 * 0.68, R * 2, H1 * 0.68 - bellH * 0.72);
+    }
+
+    // Dark carbon-fiber / thermal-protection bands & subtle panel seams
+    // Lower octaweb engine skirt
+    ctx.fillStyle = 'rgba(18, 22, 32, 0.82)';
+    ctx.fillRect(-R, -s * 5.2, R * 2, s * 3.6);
+
+    // Folded aerodynamic landing legs nestled cleanly on lower booster
+    for (const dir of [-1, 1]) {
+      ctx.fillStyle = dir > 0 ? 'rgba(62, 58, 66, 0.78)' : 'rgba(18, 20, 30, 0.86)';
+      ctx.beginPath();
+      ctx.moveTo(dir * R * 0.58, -s * 1.8);
+      ctx.lineTo(dir * R * 1.06, -s * 1.8);
+      ctx.lineTo(dir * R * 1.02, -s * 11.5);
+      ctx.lineTo(dir * R * 0.72, -s * 13.8);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Cryogenic frost patches & vertical LOX raceway cable tunnel on right side
+    ctx.fillStyle = 'rgba(255, 250, 245, 0.25)';
+    ctx.fillRect(-R * 0.3, -s * 34.0, R * 1.1, s * 15.0);
+    ctx.fillStyle = 'rgba(35, 38, 52, 0.38)';
+    ctx.fillRect(R * 0.34, -H1 + s * 4, Math.max(0.8, R * 0.14), H1 - s * 9);
+
+    // Subtle crisp dark aerospace roll-stripe & vertical mission marking
+    ctx.fillStyle = 'rgba(24, 30, 44, 0.62)';
+    ctx.fillRect(-R, -s * 24.5, R * 2, s * 1.2);
+    ctx.fillStyle = 'rgba(185, 58, 42, 0.68)'; // subtle heritage mission accent stripe
+    ctx.fillRect(R * 0.05, -s * 22.8, R * 0.92, s * 0.65);
+
+    // Dark Carbon-Fiber Interstage (top 6.5m of Stage 1)
+    const interGrad = ctx.createLinearGradient(-R, 0, R, 0);
+    interGrad.addColorStop(0, '#0c0f18');
+    interGrad.addColorStop(0.55, '#252938');
+    interGrad.addColorStop(0.92, '#62565c');
+    interGrad.addColorStop(1, '#d99f6e');
+    ctx.fillStyle = interGrad;
+    ctx.fillRect(-R, -H1, R * 2, s * 6.8);
+
+    // 4 Titanium Grid Fins folded neatly along interstage sides
+    ctx.fillStyle = '#3a3d4c';
+    for (const dir of [-1, 1]) {
+      ctx.fillRect(dir > 0 ? R * 0.92 : -R * 1.26, -H1 + s * 2.2, R * 0.34, s * 2.8);
+    }
+
+    // Crisp horizontal tank weld lines
+    ctx.strokeStyle = 'rgba(25, 30, 46, 0.22)';
+    ctx.lineWidth = Math.max(0.6, s * 0.14);
+    for (const fy of [14, 21, 29, 37.2]) {
+      ctx.beginPath();
+      ctx.moveTo(-R, -s * fy);
+      ctx.lineTo(R, -s * fy);
+      ctx.stroke();
+    }
+
+    // Cold-gas Nitrogen RCS Thruster Puffs during Stage Separation!
+    if (rcsActive > 0.02) {
+      for (const dir of [-1, 1]) {
+        const pulse = Math.sin(t * 9.0 + dir * 1.7) > -0.15 ? 1 : 0.25;
+        const puffL = s * (16 + rcsActive * 18) * pulse;
+        const g = ctx.createRadialGradient(dir * R, -H1 + s * 1.8, 0, dir * (R + puffL * 0.55), -H1 + s * 1.8, puffL);
+        g.addColorStop(0, `rgba(235, 248, 255, ${0.72 * rcsActive * pulse})`);
+        g.addColorStop(0.45, `rgba(170, 215, 255, ${0.28 * rcsActive * pulse})`);
+        g.addColorStop(1, 'rgba(140, 195, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(dir * R, -H1 + s * 1.8);
+        ctx.lineTo(dir * (R + puffL), -H1 - s * 4.5);
+        ctx.lineTo(dir * (R + puffL), -H1 + s * 8.2);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawStage2AndFairing(ctx, s, s2Thrust, spaceMix, stageSepT, fairingSepT) {
+    // Stage 2 sits from y = -44m to y = -56.5m; Fairing from y = -56.5m to y = -70.5m
+    const R = s * 2.25;
+    const baseY = -s * 44.0;
+    const s2H = s * 12.5;
+    const fairBaseY = baseY - s2H;
+    const fairR = R * 1.24; // wider bulbous payload fairing
+    const fairH = s * 14.5;
+
+    // 1. Vacuum Engine Bell (revealed cleanly once Stage 1 separates!)
+    if (stageSepT > 0.02) {
+      const bellH = s * 4.2;
+      const bellW = R * 0.68;
+      // Glowing cherry-orange radiative cooled nozzle during Stage 2 burn!
+      const heat = smoothstep(0.0, 4.5, Math.max(0, stageSepT - 2.3)) * (s2Thrust > 0.05 ? 1 : 0);
+      const vGrad = ctx.createLinearGradient(-bellW, baseY, bellW, baseY);
+      vGrad.addColorStop(0, heat > 0.1 ? `rgb(${Math.round(lerp(28, 195, heat))}, ${Math.round(lerp(28, 52, heat))}, ${Math.round(lerp(36, 18, heat))})` : '#1a1c26');
+      vGrad.addColorStop(0.55, heat > 0.1 ? `rgb(${Math.round(lerp(75, 255, heat))}, ${Math.round(lerp(72, 118, heat))}, ${Math.round(lerp(82, 42, heat))})` : '#4d5160');
+      vGrad.addColorStop(1, heat > 0.1 ? '#ffdc96' : '#d6b188');
+
+      ctx.fillStyle = vGrad;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.34, baseY);
+      ctx.lineTo(R * 0.34, baseY);
+      ctx.lineTo(bellW, baseY + bellH);
+      ctx.lineTo(-bellW, baseY + bellH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Blinding white-cyan plasma core right at vacuum bell lip
+      if (s2Thrust > 0.05) {
+        const lipG = ctx.createRadialGradient(0, baseY + bellH, 0, 0, baseY + bellH + s * 2, bellW * 2.2);
+        lipG.addColorStop(0, `rgba(255, 255, 255, ${0.95 * s2Thrust})`);
+        lipG.addColorStop(0.35, `rgba(180, 232, 255, ${0.65 * s2Thrust})`);
+        lipG.addColorStop(1, 'rgba(120, 180, 255, 0)');
+        ctx.fillStyle = lipG;
+        ctx.beginPath();
+        ctx.arc(0, baseY + bellH + s * 0.8, bellW * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 2. Stage 2 Cylindrical Tank Body
+    const s2Grad = ctx.createLinearGradient(-R, 0, R, 0);
+    s2Grad.addColorStop(0.00, spaceMix > 0.5 ? '#121828' : '#28324e');
+    s2Grad.addColorStop(0.32, spaceMix > 0.5 ? '#485674' : '#747a92');
+    s2Grad.addColorStop(0.62, '#e4e0dc');
+    s2Grad.addColorStop(0.88, '#fff4e3');
+    s2Grad.addColorStop(1.00, '#ffd498');
+    ctx.fillStyle = s2Grad;
+    ctx.fillRect(-R, fairBaseY, R * 2, s2H);
+
+    // Payload adapter cone beneath fairing
+    ctx.fillStyle = '#202433';
+    ctx.beginPath();
+    ctx.moveTo(-R, fairBaseY);
+    ctx.lineTo(R, fairBaseY);
+    ctx.lineTo(fairR * 0.88, fairBaseY - s * 1.8);
+    ctx.lineTo(-fairR * 0.88, fairBaseY - s * 1.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Gold-Foil Orbital Spacecraft / Satellite (revealed gleaming in dawn sunlight at Fairing Jettison!)
+    if (fairingSepT > 0.01) {
+      const satY = fairBaseY - s * 1.8;
+      // Golden Kapton MLI spacecraft bus
+      const satGrad = ctx.createLinearGradient(-R * 0.75, 0, R * 0.75, 0);
+      satGrad.addColorStop(0, '#5a3b0c');
+      satGrad.addColorStop(0.45, '#c98e2b');
+      satGrad.addColorStop(0.82, '#ffe082');
+      satGrad.addColorStop(1, '#fff8d4');
+      ctx.fillStyle = satGrad;
+      ctx.fillRect(-R * 0.74, satY - s * 6.8, R * 1.48, s * 6.8);
+
+      // High-gain parabolic dish antenna & folded dark-blue solar panels
+      ctx.fillStyle = '#182b4d';
+      ctx.fillRect(-R * 0.92, satY - s * 6.2, R * 0.22, s * 5.2);
+      ctx.fillRect(R * 0.70, satY - s * 6.2, R * 0.22, s * 5.2);
+      ctx.strokeStyle = '#ffebb0';
+      ctx.lineWidth = Math.max(0.8, s * 0.25);
+      ctx.beginPath();
+      ctx.arc(0, satY - s * 7.8, R * 0.56, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+
+      // Sun specular glint sparkle on golden satellite
+      const glintR = s * 3.8 * smoothstep(0.2, 2.2, fairingSepT);
+      if (glintR > 0.5) {
+        const gg = ctx.createRadialGradient(R * 0.45, satY - s * 4.2, 0, R * 0.45, satY - s * 4.2, glintR);
+        gg.addColorStop(0, 'rgba(255, 252, 230, 0.95)');
+        gg.addColorStop(0.3, 'rgba(255, 212, 118, 0.45)');
+        gg.addColorStop(1, 'rgba(255, 190, 90, 0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath();
+        ctx.arc(R * 0.45, satY - s * 4.2, glintR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4. Ogive Payload Fairing (two genuine clamshell halves that split & tumble away cleanly!)
+    const drawFairingHalf = (side) => {
+      ctx.save();
+      if (fairingSepT > 0.005) {
+        // Pneumatic push outward + slow majestic microgravity tumble + slight rearward drift
+        const sepX = side * (s * 4.8 * fairingSepT + s * 0.75 * fairingSepT * fairingSepT);
+        const sepY = s * 2.2 * fairingSepT * fairingSepT;
+        const rot = side * (0.28 * fairingSepT + 0.04 * fairingSepT * fairingSepT);
+        ctx.translate(sepX, fairBaseY - s * 5 + sepY);
+        ctx.rotate(rot);
+        ctx.translate(0, -(fairBaseY - s * 5));
+      }
+
+      const fGrad = ctx.createLinearGradient(-fairR, 0, fairR, 0);
+      fGrad.addColorStop(0.00, spaceMix > 0.5 ? '#151c2e' : '#2d3752');
+      fGrad.addColorStop(0.35, spaceMix > 0.5 ? '#586684' : '#858ca2');
+      fGrad.addColorStop(0.65, '#ece9e6');
+      fGrad.addColorStop(0.90, '#fff5e6');
+      fGrad.addColorStop(1.00, '#ffd498');
+
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, fairBaseY - s * 1.4);
+      ctx.lineTo(side * fairR, fairBaseY - s * 1.4);
+      ctx.lineTo(side * fairR, fairBaseY - s * 7.6);
+      // Graceful aerodynamic ogive nosecone curve
+      ctx.bezierCurveTo(
+        side * fairR, fairBaseY - s * 11.4,
+        side * fairR * 0.42, fairBaseY - fairH,
+        0, fairBaseY - fairH - s * 1.2
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle inner concave metallic shadow visible when fairings separate!
+      if (fairingSepT > 0.08) {
+        ctx.strokeStyle = 'rgba(255, 224, 172, 0.72)';
+        ctx.lineWidth = Math.max(0.9, s * 0.32);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    drawFairingHalf(-1);
+    drawFairingHalf(1);
+
+    // Subtle vertical fairing seam when closed
+    if (fairingSepT <= 0.01) {
+      ctx.strokeStyle = 'rgba(20, 26, 40, 0.25)';
+      ctx.lineWidth = Math.max(0.5, s * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(0, fairBaseY - s * 1.4);
+      ctx.lineTo(0, fairBaseY - fairH - s * 1.0);
+      ctx.stroke();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 6c. SUPERSONIC ENGINE PLUME + MACH SHOCK DIAMONDS (Stage 1)
+  // -------------------------------------------------------------------------
+  function drawSupersonicPlume(ctx, s, thrust, atmoDensity, t) {
+    if (thrust <= 0.01) return;
+
+    // As atmospheric pressure drops, the supersonic plume widens and softens naturally!
+    const vacExpand = 1.0 + (1.0 - atmoDensity) * 2.4;
+    const plumeLen = s * (36 + 22 * thrust + (1.0 - atmoDensity) * 32) * (0.94 + 0.12 * fbm1(t * 34.0));
+    const baseW = s * 2.35 * (0.95 + 0.08 * Math.sin(t * 62.0));
+    const wideW = baseW * (1.55 * vacExpand);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Wide incandescent amber-orange outer plasma envelope
+    const outG = ctx.createRadialGradient(0, plumeLen * 0.24, baseW * 0.4, 0, plumeLen * 0.45, plumeLen * 0.72);
+    outG.addColorStop(0.0, `rgba(255, 215, 130, ${0.72 * thrust})`);
+    outG.addColorStop(0.32, `rgba(255, 132, 36, ${0.52 * thrust})`);
+    outG.addColorStop(0.68, `rgba(220, 62, 16, ${0.22 * thrust})`);
+    outG.addColorStop(1.0, 'rgba(180, 30, 8, 0)');
+    ctx.fillStyle = outG;
+    ctx.beginPath();
+    ctx.moveTo(-baseW * 1.05, 0);
+    ctx.quadraticCurveTo(-wideW * 1.45, plumeLen * 0.42, 0, plumeLen * 1.15);
+    ctx.quadraticCurveTo(wideW * 1.45, plumeLen * 0.42, baseW * 1.05, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Blinding white-yellow inner core jet
+    const coreLen = plumeLen * 0.74;
+    const coreG = ctx.createLinearGradient(0, 0, 0, coreLen);
+    coreG.addColorStop(0.0, `rgba(255, 255, 255, ${0.98 * thrust})`);
+    coreG.addColorStop(0.24, `rgba(255, 244, 198, ${0.90 * thrust})`);
+    coreG.addColorStop(0.62, `rgba(255, 178, 72, ${0.55 * thrust})`);
+    coreG.addColorStop(1.0, 'rgba(255, 110, 28, 0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.moveTo(-baseW * 0.78, 0);
+    ctx.quadraticCurveTo(-baseW * (0.95 + (1 - atmoDensity) * 1.2), coreLen * 0.45, 0, coreLen);
+    ctx.quadraticCurveTo(baseW * (0.95 + (1 - atmoDensity) * 1.2), coreLen * 0.45, baseW * 0.78, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. Standing Supersonic MACH SHOCK DIAMONDS! (Sharper in dense lower atmosphere!)
+    const diamondVis = clamp(atmoDensity * 1.25, 0.12, 1.0) * thrust;
+    const numDiamonds = 6;
+    for (let d = 0; d < numDiamonds; d++) {
+      const frac = (d + 0.55) / numDiamonds;
+      const dy = frac * coreLen * 0.78;
+      const pulse = 0.88 + 0.24 * Math.sin(t * 58.0 - d * 1.9);
+      const dw = baseW * (0.72 - frac * 0.32) * (1.0 + (1.0 - atmoDensity) * 0.7) * pulse;
+      const dh = (coreLen / numDiamonds) * 0.44;
+      const da = diamondVis * (1.0 - frac * 0.72) * 0.85;
+
+      const dg = ctx.createRadialGradient(0, dy, 0, 0, dy, Math.max(dw, dh));
+      dg.addColorStop(0, `rgba(255, 255, 255, ${da})`);
+      dg.addColorStop(0.45, `rgba(210, 235, 255, ${da * 0.55})`);
+      dg.addColorStop(1, 'rgba(255, 190, 110, 0)');
+      ctx.fillStyle = dg;
+
+      ctx.beginPath();
+      ctx.moveTo(0, dy - dh);
+      ctx.lineTo(dw, dy);
+      ctx.lineTo(0, dy + dh);
+      ctx.lineTo(-dw, dy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 4. Blinding Nozzle Throat Hot-Spot
+    const throatR = baseW * 2.8;
+    const thG = ctx.createRadialGradient(0, baseW * 0.5, 0, 0, baseW * 0.5, throatR);
+    thG.addColorStop(0, `rgba(255, 255, 255, ${0.96 * thrust})`);
+    thG.addColorStop(0.28, `rgba(255, 236, 172, ${0.65 * thrust})`);
+    thG.addColorStop(0.65, `rgba(255, 148, 48, ${0.24 * thrust})`);
+    thG.addColorStop(1, 'rgba(255, 100, 20, 0)');
+    ctx.fillStyle = thG;
+    ctx.beginPath();
+    ctx.arc(0, baseW * 0.5, throatR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6d. STAGE 2 TWILIGHT "SPACE JELLYFISH" VACUUM PLUME (The Iconic Finale!)
+  // -------------------------------------------------------------------------
+  function drawSpaceJellyfish(ctx, s, s2Thrust, t) {
+    if (s2Thrust <= 0.01) return;
+
+    // Origin sits right at the Stage 2 vacuum engine bell lip (y = -44m + 4.2m = -39.8m)
+    const bloomAge = smoothstep(42.6, 48.0, t);
+    const jLen = s * (55 + bloomAge * 135);
+    const jWidth = s * (32 + bloomAge * 82);
+
+    ctx.save();
+    ctx.translate(0, -s * 39.8);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Vast Opalescent Outer Sunlit Twilight Halo (warm sunrise gold + pale violet edge)
+    const outerG = ctx.createRadialGradient(0, jLen * 0.35, s * 2, 0, jLen * 0.45, jLen * 0.92);
+    outerG.addColorStop(0.00, `rgba(255, 245, 225, ${0.42 * s2Thrust})`);
+    outerG.addColorStop(0.28, `rgba(175, 210, 255, ${0.26 * s2Thrust})`);
+    outerG.addColorStop(0.58, `rgba(218, 138, 178, ${0.16 * s2Thrust})`);
+    outerG.addColorStop(0.82, `rgba(255, 172, 92, ${0.10 * s2Thrust})`);
+    outerG.addColorStop(1.00, 'rgba(180, 95, 130, 0)');
+    ctx.fillStyle = outerG;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-jWidth * 0.92, jLen * 0.18, -jWidth * 1.18, jLen * 0.72, -jWidth * 0.35, jLen * 1.15);
+    ctx.quadraticCurveTo(0, jLen * 1.32, jWidth * 0.35, jLen * 1.15);
+    ctx.bezierCurveTo(jWidth * 1.18, jLen * 0.72, jWidth * 0.92, jLen * 0.18, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Luminous Bell-Shaped Shockwave Curtain Petals (striated translucent curtains!)
+    const lobes = 5;
+    for (let i = 0; i < lobes; i++) {
+      const f = (i + 1) / lobes;
+      const shimmer = 0.94 + 0.06 * Math.sin(t * 4.5 + i * 1.9);
+      const lw = jWidth * (0.32 + f * 0.68) * shimmer;
+      const lh = jLen * (0.45 + f * 0.52);
+
+      const lg = ctx.createLinearGradient(0, 0, 0, lh);
+      lg.addColorStop(0.0, `rgba(230, 246, 255, ${0.38 * (1.1 - f * 0.65) * s2Thrust})`);
+      lg.addColorStop(0.35, `rgba(145, 212, 255, ${0.22 * (1.1 - f * 0.55) * s2Thrust})`);
+      lg.addColorStop(0.70, `rgba(248, 178, 128, ${0.14 * (1.1 - f * 0.45) * s2Thrust})`);
+      lg.addColorStop(1.0, 'rgba(200, 110, 145, 0)');
+
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = Math.max(1.5, s * (2.6 + f * 4.5));
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-lw * 0.85, lh * 0.22, -lw, lh * 0.68, -lw * 0.32, lh);
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(lw * 0.85, lh * 0.22, lw, lh * 0.68, lw * 0.32, lh);
+      ctx.stroke();
+    }
+
+    // 3. Delicate Internal Radial Expansion Rays (sunlit exhaust ice crystals!)
+    for (let r = -6; r <= 6; r++) {
+      const ang = r * 0.115;
+      const rayL = jLen * (0.72 + 0.18 * Math.cos(r * 0.5)) * (0.95 + 0.05 * Math.sin(t * 7.0 + r));
+      const rg = ctx.createLinearGradient(0, 0, Math.sin(ang) * rayL, Math.cos(ang) * rayL);
+      rg.addColorStop(0.0, `rgba(255, 255, 255, ${0.28 * s2Thrust})`);
+      rg.addColorStop(0.45, `rgba(175, 224, 255, ${0.11 * s2Thrust})`);
+      rg.addColorStop(1.0, 'rgba(255, 195, 130, 0)');
+      ctx.strokeStyle = rg;
+      ctx.lineWidth = Math.max(0.8, s * 1.4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.sin(ang) * rayL, Math.cos(ang) * rayL);
+      ctx.stroke();
+    }
+
+    // 4. Blinding Cyan-White Vacuum Expansion Core near nozzle
+    const coreG = ctx.createRadialGradient(0, s * 5, 0, 0, s * 10, s * 22);
+    coreG.addColorStop(0.0, `rgba(255, 255, 255, ${0.95 * s2Thrust})`);
+    coreG.addColorStop(0.28, `rgba(205, 238, 255, ${0.65 * s2Thrust})`);
+    coreG.addColorStop(0.65, `rgba(255, 185, 128, ${0.22 * s2Thrust})`);
+    coreG.addColorStop(1.0, 'rgba(255, 140, 80, 0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.arc(0, s * 8, s * 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6e. TRANSONIC MAX-Q CONDENSATION VAPOR CONE (Prandtl-Glauert Singularity!)
+  // -------------------------------------------------------------------------
+  function drawMaxQVaporCone(ctx, s, maxQ, t) {
+    if (maxQ <= 0.01) return;
+    ctx.save();
+
+    // Two concentric translucent sunlit vapor cones (at fairing shoulder & interstage!)
+    const cones = [
+      { y: -s * 57.5, rW: s * 16.5, rH: s * 11.5, alpha: 0.72 },
+      { y: -s * 42.0, rW: s * 12.2, rH: s * 8.5,  alpha: 0.48 }
+    ];
+
+    for (const c of cones) {
+      const a = maxQ * c.alpha * (0.90 + 0.10 * Math.sin(t * 28.0));
+      const g = ctx.createLinearGradient(-c.rW, c.y, c.rW, c.y + c.rH);
+      g.addColorStop(0.0, `rgba(148, 168, 205, ${a * 0.45})`); // cool shadow side
+      g.addColorStop(0.55, `rgba(248, 240, 236, ${a * 0.85})`);
+      g.addColorStop(0.92, `rgba(255, 214, 152, ${a})`);       // blazing sunlit golden edge!
+      g.addColorStop(1.0, `rgba(255, 188, 112, 0)`);
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, c.y - c.rH * 0.35);
+      ctx.quadraticCurveTo(-c.rW * 0.65, c.y + c.rH * 0.25, -c.rW, c.y + c.rH);
+      ctx.quadraticCurveTo(0, c.y + c.rH * 0.72, c.rW, c.y + c.rH);
+      ctx.quadraticCurveTo(c.rW * 0.65, c.y + c.rH * 0.25, 0, c.y - c.rH * 0.35);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6f. ARCHING GOLDEN-LIT ASCENT CONTRAIL (Acts III-IV!)
+  // -------------------------------------------------------------------------
+  function drawAscentContrail(ctx, W, H, m) {
+    if (m.t < 12.0 || m.spaceMix > 0.88) return;
+    const vis = smoothstep(12.0, 15.5, m.t) * (1.0 - smoothstep(0.45, 0.88, m.spaceMix));
+    if (vis <= 0.005) return;
+
+    const rx = m.rocketScreenX * W;
+    const ry = m.rocketScreenY * H;
+    const s = m.rocketScale * H;
+
+    // Sample backward along the rocket's curved gravity-turn trajectory
+    const steps = 42;
+    const pts = [];
+    const ang = m.rocketVisualPitch;
+    // Direction pointing backward out the engine nozzle in screen space
+    const bx = -Math.sin(ang);
+    const by = Math.cos(ang);
+
+    const trailLength = Math.min(H * 1.15, (m.t - 10.0) * H * 0.078);
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      const dist = f * trailLength;
+      // Graceful gravity-turn curve bends downward toward vertical launch pad below
+      const bend = f * f * H * 0.16 * smoothstep(14.0, 28.0, m.t);
+      const windShear = Math.sin(f * 8.5 + m.t * 0.4) * f * W * 0.009;
+      const px = rx + bx * dist - bend * 0.35 + windShear;
+      const py = ry + by * dist + bend * 0.85;
+      pts.push({ x: px, y: py, f });
+    }
+
+    ctx.save();
+    // Draw volumetric trail puffs along the contrail spine (shadow first, then sunlit golden edge!)
+    for (let i = steps; i >= 1; i--) {
+      const p = pts[i];
+      const radius = (s * 3.8 + p.f * H * 0.042) * (0.85 + 0.3 * hash1(i * 19.3));
+      const fade = (1.0 - p.f * 0.72) * smoothstep(0.0, 0.08, p.f) * vis;
+      const spIdx = i % PUFF_COUNT;
+      // Cool violet shadow slightly left of contrail
+      drawPuff(ctx, 'shadow', spIdx, p.x - radius * 0.22, p.y + radius * 0.10, radius * 1.02, i * 0.7, fade * 0.42);
+      // Warm golden sunlit steam facing the rising sun on right!
+      drawPuff(ctx, 'sunlit', spIdx, p.x + radius * 0.18, p.y - radius * 0.08, radius * 0.96, -i * 0.5, fade * 0.62);
+      // Fiery core illumination near the active engine!
+      if (p.f < 0.24 && m.s1Thrust > 0.05) {
+        drawPuff(ctx, 'fire', spIdx, p.x, p.y, radius * 0.88, i * 1.1, fade * (1.0 - p.f / 0.24) * 0.75 * m.s1Thrust);
+      }
+    }
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // 6g. VOLUMETRIC PARTICLE SYSTEMS (LOX Vapor, Water Deluge, Flame Trench
+  //     Cumulus Billows, Sparklers, Shockwave Ring, Ice Shards, Coastal Birds!)
+  // -------------------------------------------------------------------------
+  function drawVolumetricParticles(ctx, W, H, m, layer) {
+    const padX = m.padScreenX * W;
+    const padY = m.padBaseY * H;
+    const s = m.baseScaleH * H;
+    const groundVis = 1.0 - smoothstep(0.08, 0.45, m.spaceMix);
+
+    if (layer === 'behind-rocket') {
+      if (groundVis <= 0.005) return;
+
+      // 1. Cryogenic LOX Boil-off Vapor drifting gracefully in pre-dawn breeze
+      const loxVis = groundVis * (1.0 - smoothstep(10.0, 12.2, m.t));
+      if (loxVis > 0.01) {
+        const ventHeights = [44, 56, 22]; // meters up rocket
+        for (const w of loxWisps) {
+          const age = (m.t * w.speed + w.phase) % 1.0;
+          const vx0 = padX - s * (w.ventIdx === 1 ? 5.2 : 2.3);
+          const vy0 = padY - s * ventHeights[w.ventIdx];
+          const px = vx0 - age * s * 34.0 + Math.sin(age * 6.0 + w.rot0) * s * 2.5;
+          const py = vy0 + age * s * 6.5 + w.spread * H * age;
+          const rad = w.size * H * (0.45 + age * 1.7);
+          const alpha = Math.sin(age * Math.PI) * 0.52 * loxVis;
+          drawPuff(ctx, 'wisp', w.sprite, px, py, rad, w.rot0 + age * 1.4, alpha);
+        }
+      }
+
+      // 2. Water Sound-Suppression Deluge Steam Clouds (T-5s onwards)
+      if (m.t >= 5.0 && m.t < 18.0) {
+        const fireTint = m.s1Thrust * (1.0 - smoothstep(11.0, 17.0, m.t));
+        for (const p of delugePuffs) {
+          const age = m.t - p.birth;
+          if (age < 0 || age > p.life) continue;
+          const f = age / p.life;
+          const px = padX + p.vx * W * age * (1.0 - f * 0.35);
+          const py = padY + s * 2.0 + p.vy * H * age;
+          const rad = (p.size0 + p.grow * age) * H;
+          const a = Math.sin(Math.pow(f, 0.65) * Math.PI) * 0.55 * groundVis;
+          drawPuff(ctx, 'sunlit', p.sprite, px, py, rad, p.rot0 + p.rotSpeed * age, a);
+          if (fireTint > 0.05) {
+            drawPuff(ctx, 'fire', p.sprite, px, py, rad * 0.85, p.rot0 - p.rotSpeed * age, a * fireTint * 0.78);
+          }
+        }
+      }
+
+      // 3. ROFI Ignition Sparklers (T-4s .. T-1.8s)
+      if (m.t >= 6.0 && m.t <= 9.2) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const sp of sparklers) {
+          const age = m.t - sp.birth;
+          if (age < 0 || age > sp.life) continue;
+          const f = age / sp.life;
+          const x1 = padX + sp.originX * W + sp.vx * W * age;
+          const y1 = padY - s * 1.5 + sp.vy * H * age + 0.5 * sp.gravity * H * age * age;
+          const dt = 0.032;
+          const x0 = padX + sp.originX * W + sp.vx * W * Math.max(0, age - dt);
+          const y0 = padY - s * 1.5 + sp.vy * H * Math.max(0, age - dt) + 0.5 * sp.gravity * H * Math.pow(Math.max(0, age - dt), 2);
+          const a = (1.0 - f) * sp.bright * groundVis;
+          ctx.strokeStyle = `rgba(255, ${Math.round(lerp(240, 155, f))}, ${Math.round(lerp(180, 60, f))}, ${a})`;
+          ctx.lineWidth = Math.max(1.2, s * 0.45 * (1.0 - f * 0.5));
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
+    // === FOREGROUND LAYER ('front-of-rocket') ===
+
+    // 4. Ignition Acoustic Condensation Shockwave Ring (t = 7.05s .. 8.8s)
+    if (m.t >= 7.02 && m.t <= 8.9 && groundVis > 0.05) {
+      const sAge = (m.t - 7.02) / 1.85;
+      const shockR = s * 12 + Math.pow(sAge, 0.72) * W * 0.42;
+      const shockA = Math.sin(sAge * Math.PI) * (1.0 - sAge) * 0.42 * groundVis;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 224, 178, ${shockA})`;
+      ctx.lineWidth = Math.max(1.5, (1.0 - sAge) * 14.0);
+      ctx.beginPath();
+      ctx.arc(padX, padY - s * 3, shockR, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. COLOSSAL BILATERAL FLAME TRENCH VOLUMETRIC EXHAUST CUMULUS BILLOWS!
+    if (m.t >= 7.05 && m.t <= 28.0 && groundVis > 0.01) {
+      const liveFire = m.s1Thrust * (1.0 - smoothstep(10.8, 18.5, m.t));
+
+      for (const p of trenchPuffs) {
+        const age = m.t - p.birth;
+        if (age < 0 || age > p.life) continue;
+        const f = age / p.life;
+
+        // Supersonic horizontal deceleration + buoyant upward Kelvin-Helmholtz curl!
+        const horizDisp = p.vx * W * (1.0 - Math.exp(-age * 0.85)) * 1.38;
+        const buoyancy = p.vy * H * Math.pow(age, 1.32) - Math.pow(age, 1.65) * H * 0.0055;
+        const curlY = Math.sin(age * p.curlFreq * 2.5 + p.rot0) * H * 0.012 * f;
+
+        const px = padX + p.xJitter * W + horizDisp;
+        const py = padY + s * 3.0 + p.yJitter * H + buoyancy + curlY;
+        const rad = (p.baseSize + p.growRate * Math.pow(age, 0.85)) * H;
+        const alpha = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(0.55, 1.0, f)) * groundVis;
+
+        // Proximity to molten flame trench mouth determines subsurface fire glow!
+        const distFromPad = Math.hypot((px - padX) / W, (py - padY) / H);
+        const fireCore = clamp(Math.exp(-distFromPad * 5.8) * (0.45 + 0.95 * liveFire) * (1.0 - f * 0.65), 0, 1);
+
+        // Layer shadow belly -> sunlit golden-cream top -> incandescent fiery inner scattering!
+        drawPuff(ctx, 'shadow', p.sprite, px - rad * 0.16, py + rad * 0.16, rad * 1.04, p.rot0 + p.rotSpeed * age, alpha * 0.68);
+        drawPuff(ctx, 'sunlit', p.sprite, px + rad * 0.14, py - rad * 0.12, rad * 0.98, p.rot0 + p.rotSpeed * age * 0.8, alpha * 0.72);
+        if (fireCore > 0.04) {
+          drawPuff(ctx, 'fire', p.sprite, px - p.side * rad * 0.12, py + rad * 0.05, rad * 0.92, p.rot0 - p.rotSpeed * age, alpha * fireCore * 0.92);
+        }
+      }
+    }
+
+    // 6. ASCENDING WAKE EXHAUST PILLAR (Dense rolling steam column trailing rocket during tower clear!)
+    if (m.t >= 10.0 && m.t <= 28.0 && groundVis > 0.01) {
+      for (const p of wakePuffs) {
+        const age = m.t - p.birth;
+        if (age < 0 || age > p.life) continue;
+        const f = age / p.life;
+
+        // Evaluate where the rocket engine was at p.birth!
+        const birthDt = Math.max(0, p.birth - 10.0);
+        const birthVisualY = 1.85 * birthDt * birthDt + 0.145 * birthDt * birthDt * birthDt;
+        const by = padY - birthVisualY * s;
+        const bx = padX + Math.max(0, p.birth - 13.5) * Math.max(0, p.birth - 13.5) * 1.85 * smoothstep(13.5, 22.0, p.birth) * s * 0.42;
+
+        const px = bx + p.driftX * W * age;
+        const py = Math.min(padY + s * 4, by + p.driftY * H * age * (1.0 - f * 0.5));
+        const rad = (p.size0 + p.grow * Math.pow(age, 0.85)) * H;
+        const alpha = smoothstep(0.0, 0.06, f) * (1.0 - smoothstep(0.50, 1.0, f)) * groundVis;
+
+        drawPuff(ctx, 'shadow', p.sprite, px - rad * 0.18, py + rad * 0.10, rad, p.rot0 + p.rotSpeed * age, alpha * 0.58);
+        drawPuff(ctx, 'sunlit', p.sprite, px + rad * 0.15, py - rad * 0.08, rad * 0.95, p.rot0 - p.rotSpeed * age, alpha * 0.68);
+        if (f < 0.32 && m.s1Thrust > 0.1) {
+          drawPuff(ctx, 'fire', p.sprite, px, py, rad * 0.85, p.rot0 + age, alpha * (1.0 - f / 0.32) * 0.85);
+        }
+      }
+    }
+
+    // 7. SPARKLING BACKLIT HULL FROST / ICE SHARDS (shaking off rocket at Ignition & Liftoff!)
+    if (m.t >= 7.1 && m.t <= 15.5 && groundVis > 0.1) {
+      const rx = m.rocketScreenX * W;
+      const ry = m.rocketScreenY * H;
+      const rs = m.rocketScale * H;
+      ctx.save();
+      for (const sh of iceShards) {
+        const age = m.t - sh.birth;
+        if (age < 0 || age > sh.life) continue;
+        const f = age / sh.life;
+        // Origin along rocket hull
+        const ox = rx + sh.sideX * rs * 2.5;
+        const oy = ry - sh.heightFrac * rs * 62.0;
+        const px = ox + sh.vx * W * age;
+        const py = oy + sh.vy * H * age + 0.5 * 0.08 * H * age * age;
+        const glint = 0.5 + 0.5 * Math.sin(age * sh.spin);
+        const a = (1.0 - f) * (0.45 + 0.55 * glint) * groundVis;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(age * sh.spin * 0.4);
+        ctx.fillStyle = `rgba(255, 240, 210, ${a})`;
+        ctx.fillRect(-sh.size * 0.5, -sh.size * 0.25, sh.size, sh.size * 0.55);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // 8. FOREGROUND COASTAL MARSH REEDS & STARTLED BIRDS (Cinema Foreground Depth!)
+    if (groundVis > 0.02 && m.t < 19.5) {
+      const fgVis = groundVis * (1.0 - smoothstep(11.5, 17.5, m.t));
+      const padDrop = Math.max(0, (m.camPitch - 0.082) * H * 1.45);
+      const fireWarmth = m.s1Thrust * (1.0 - smoothstep(10.5, 16.0, m.t));
+
+      // Marsh reeds along bottom frame edge swaying gently in morning breeze (and acoustic wind!)
+      if (fgVis > 0.01 && padDrop < H * 0.35) {
+        ctx.save();
+        ctx.globalAlpha = fgVis;
+        const reedBaseY = H + 12 + padDrop;
+        // Dark marsh bank silhouette
+        ctx.fillStyle = '#05060b';
+        ctx.beginPath();
+        ctx.moveTo(0, reedBaseY);
+        for (let i = 0; i <= 24; i++) {
+          const rx = (i / 24) * W;
+          const hump = Math.sin(i * 0.65) * 8 + Math.pow(Math.abs(i / 24 - 0.5) * 2, 1.8) * 26;
+          ctx.lineTo(rx, reedBaseY - 14 - hump);
+        }
+        ctx.lineTo(W, reedBaseY + 30);
+        ctx.lineTo(0, reedBaseY + 30);
+        ctx.closePath();
+        ctx.fill();
+
+        const windBlast = 1.0 + fireWarmth * 3.2;
+        for (const rd of marshReeds) {
+          const bx = rd.x * W;
+          const bh = rd.height * H;
+          const sway = Math.sin(m.t * (1.6 + fireWarmth * 5.0) + rd.swayPhase) * bh * 0.14 * windBlast;
+          const tipX = bx + rd.lean * bh + sway;
+          const tipY = reedBaseY - bh - 12;
+
+          ctx.strokeStyle = fireWarmth > 0.15 ? 'rgba(34, 19, 14, 0.92)' : '#07080e';
+          ctx.lineWidth = rd.thick;
+          ctx.beginPath();
+          ctx.moveTo(bx, reedBaseY);
+          ctx.quadraticCurveTo(bx + sway * 0.4, reedBaseY - bh * 0.55, tipX, tipY);
+          ctx.stroke();
+
+          // Warm golden-amber sunrise backlit feather plume on tall reeds!
+          if (rd.hasPlume) {
+            ctx.strokeStyle = `rgba(${Math.round(lerp(220, 255, fireWarmth))}, ${Math.round(lerp(132, 148, fireWarmth))}, ${Math.round(lerp(72, 62, fireWarmth))}, ${0.32 + fireWarmth * 0.35})`;
+            ctx.lineWidth = rd.thick * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(tipX + (tipX - bx) * 0.16, tipY - bh * 0.14);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Startled Coastal Birds bursting from the marsh at Main Engine Start!
+      if (m.t >= 7.3 && m.t <= 16.5 && fgVis > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = fgVis;
+        for (const b of birds) {
+          const age = m.t - b.delay;
+          if (age < 0 || age > 7.5) continue;
+          const bx = (b.startX + b.vx * age) * W;
+          const by = (b.startY + b.vy * age - 0.004 * age * age) * H + padDrop * 0.4;
+          if (bx < -40 || bx > W + 40 || by < -40 || by > H + 40) continue;
+
+          const wing = Math.sin(age * b.wingFreq + b.phase);
+          const span = (7.5 + b.scale * 5.5) * (W / 1280);
+          ctx.strokeStyle = '#12101a';
+          ctx.lineWidth = Math.max(1.3, b.scale * 1.8);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx - span, by - wing * span * 0.55);
+          ctx.quadraticCurveTo(bx - span * 0.45, by - Math.abs(wing) * span * 0.25, bx, by);
+          ctx.quadraticCurveTo(bx + span * 0.45, by - Math.abs(wing) * span * 0.25, bx + span, by - wing * span * 0.55);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 6h. MASTER 2D FOREGROUND SCENE COMPOSITION
+  // -------------------------------------------------------------------------
+  function renderScene2D(ctx, W, H, m) {
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Coastal geography, VAB silhouette & Pad 39A concrete berm
+    drawCoastalLandscape(ctx, W, H, m);
+
+    // 2. Launch Complex 39A (storage spheres, water tower, 4 lightning masts, gantry, strongback)
+    drawLaunchComplex(ctx, W, H, m);
+
+    // 3. Behind-rocket LOX vapor, water deluge steam, & ROFI ignition sparklers
+    drawVolumetricParticles(ctx, W, H, m, 'behind-rocket');
+
+    // 4. Sweeping golden-lit ascent contrail (Acts III-IV)
+    drawAscentContrail(ctx, W, H, m);
+
+    // 5. THE HERO LAUNCH VEHICLE (Stage 1 + Stage 2 + Fairings + Plumes + Max-Q Cone!)
+    const rx = m.rocketScreenX * W;
+    const ry = m.rocketScreenY * H;
+    const s = m.rocketScale * H;
+
+    // 5a. Separated First Stage Booster (drifting gracefully back & tumbling gently in space!)
+    if (m.stageSepT > 0.01) {
+      const sepT = m.stageSepT;
+      // Drift backwards along negative thrust axis + gentle rearward tumble
+      const sepDist = s * (4.2 * sepT + 1.85 * sepT * sepT);
+      const bx = -Math.sin(m.rocketVisualPitch);
+      const by = Math.cos(m.rocketVisualPitch);
+      const s1X = rx + bx * sepDist;
+      const s1Y = ry + by * sepDist;
+      const s1Pitch = m.rocketVisualPitch - sepT * 0.045;
+      const rcsActive = smoothstep(0.15, 0.7, sepT) * (1.0 - smoothstep(2.8, 5.2, sepT));
+
+      ctx.save();
+      ctx.translate(s1X, s1Y);
+      ctx.rotate(s1Pitch);
+      // Faint residual ember glow inside separated booster bells
+      const residualHeat = Math.exp(-sepT * 0.55) * 0.25;
+      drawStage1(ctx, s, residualHeat, m.spaceMix, rcsActive, m.t);
+      ctx.restore();
+    }
+
+    // 5b. Active Rocket Stack (or Upper Stage + Fairing after Stage Separation!)
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.rotate(m.rocketVisualPitch);
+
+    // Supersonic Stage 1 Exhaust Plume & Mach Diamonds
+    if (m.s1Thrust > 0.01) {
+      drawSupersonicPlume(ctx, s, m.s1Thrust, m.atmoDensity, m.t);
+    }
+
+    // Stage 2 Twilight Space Jellyfish Vacuum Plume!
+    if (m.s2Thrust > 0.01) {
+      drawSpaceJellyfish(ctx, s, m.s2Thrust, m.t);
+    }
+
+    // Attached Stage 1 (before Stage Separation)
+    if (m.stageSepT <= 0.01) {
+      drawStage1(ctx, s, m.s1Thrust, m.spaceMix, 0, m.t);
+    }
+
+    // Stage 2 + Payload Satellite + Clamshell Fairings
+    drawStage2AndFairing(ctx, s, m.s2Thrust, m.spaceMix, m.stageSepT, m.fairingSepT);
+
+    // Prandtl-Glauert Transonic Max-Q Vapor Cone!
+    if (m.maxQ > 0.01) {
+      drawMaxQVaporCone(ctx, s, m.maxQ, m.t);
+    }
+
+    ctx.restore();
+
+    // 6. Foreground Volumetric Flame-Trench Exhaust Billows, Ascending Wake, Ice Shards, Reeds & Birds!
+    drawVolumetricParticles(ctx, W, H, m, 'front-of-rocket');
+  }
+
+  // Fallback pure-Canvas 2D sky/ocean renderer (only if WebGL unavailable)
+  function renderFallback(W, H, m) {
+    const fctx = fallbackCanvas.getContext('2d');
+    const g = fctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, m.spaceMix > 0.5 ? '#03060f' : '#08122b');
+    g.addColorStop(0.45, m.spaceMix > 0.5 ? '#091938' : '#7b3c4b');
+    g.addColorStop(0.72, '#e88b48');
+    g.addColorStop(1, '#121828');
+    fctx.fillStyle = g;
+    fctx.fillRect(0, 0, W, H);
+    fctx.drawImage(scene2dCanvas, 0, 0, W, H);
+  }
+
+  // =========================================================================
+  // 7. PROCEDURAL WEB AUDIO CINEMATIC SOUNDSCAPE (ZERO EXTERNAL ASSETS!)
+  // =========================================================================
+  class LaunchAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = false;
+      this.ready = false;
+      this.lastTickInt = -999;
+      this.nodes = {};
+    }
+
+    init() {
+      if (this.ready) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const sr = this.ctx.sampleRate;
+
+      // Master bus + gentle dynamics compressor (prevents clipping at roaring liftoff!)
+      const master = this.ctx.createGain();
+      master.gain.value = 0.0001;
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 12;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.006;
+      comp.release.value = 0.22;
+      master.connect(comp);
+      comp.connect(this.ctx.destination);
+
+      // 1. Pre-bake seamless 4-second Pink/Brown Noise buffer
+      const noiseLen = sr * 4;
+      const noiseBuf = this.ctx.createBuffer(2, noiseLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = noiseBuf.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+        for (let i = 0; i < noiseLen; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          b3 = 0.850 * b3 + w * 0.075;
+          d[i] = (b0 + b1 + b2 + b3 + w * 0.06) * 0.65;
+        }
+        // Seamless loop crossfade
+        const xf = Math.floor(sr * 0.2);
+        for (let i = 0; i < xf; i++) {
+          const k = i / xf;
+          d[i] = d[i] * k + d[noiseLen - xf + i] * (1 - k);
+        }
+      }
+
+      // 2. Pre-bake authentic Supersonic Rocket Acoustic "Crackle" Buffer (asymmetric N-wave shock spikes!)
+      const crackleBuf = this.ctx.createBuffer(2, noiseLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = crackleBuf.getChannelData(ch);
+        let env = 0;
+        for (let i = 0; i < noiseLen; i++) {
+          // Asymmetric shock impulse arrivals (iconic SpaceX / Saturn V tearing-cloth crackle!)
+          if (Math.random() < 0.011) {
+            env = 0.65 + Math.random() * 0.95;
+          }
+          const spike = env > 0.15 ? (env * (Math.random() > 0.28 ? 1.0 : -0.45)) : (Math.random() * 2 - 1) * 0.08;
+          env *= 0.915;
+          d[i] = Math.tanh(spike * 1.4);
+        }
+      }
+
+      // 3. Pre-bake Lush Cinema Hall Convolution Reverb IR (3.0s)
+      const irLen = Math.floor(sr * 3.0);
+      const irBuf = this.ctx.createBuffer(2, irLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = irBuf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < irLen; i++) {
+          const tFrac = i / irLen;
+          const decay = Math.pow(1.0 - tFrac, 2.8) * Math.min(1, i / (sr * 0.03));
+          lp = lp * 0.68 + (Math.random() * 2 - 1) * 0.32;
+          d[i] = lp * decay * 0.55;
+        }
+      }
+      const reverb = this.ctx.createConvolver();
+      reverb.buffer = irBuf;
+      const revGain = this.ctx.createGain();
+      revGain.gain.value = 0.52;
+      reverb.connect(revGain);
+      revGain.connect(master);
+
+      const startLoop = (buf) => {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.start();
+        return src;
+      };
+
+      // Layer A: Dawn Coastal Breeze & Ocean Wash
+      const windSrc = startLoop(noiseBuf);
+      const windFilter = this.ctx.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.value = 340;
+      windFilter.Q.value = 0.85;
+      const windGain = this.ctx.createGain();
+      windGain.gain.value = 0;
+      windSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(master);
+
+      // Layer B: Water Deluge & Cryo Hiss
+      const delugeSrc = startLoop(noiseBuf);
+      const delugeFilter = this.ctx.createBiquadFilter();
+      delugeFilter.type = 'bandpass';
+      delugeFilter.frequency.value = 1150;
+      delugeFilter.Q.value = 0.65;
+      const delugeGain = this.ctx.createGain();
+      delugeGain.gain.value = 0;
+      delugeSrc.connect(delugeFilter);
+      delugeFilter.connect(delugeGain);
+      delugeGain.connect(master);
+
+      // Layer C: Seismic Sub-Bass Rocket Rumble (28-95 Hz!)
+      const rumbleSrc = startLoop(noiseBuf);
+      const rumbleFilter = this.ctx.createBiquadFilter();
+      rumbleFilter.type = 'lowpass';
+      rumbleFilter.frequency.value = 95;
+      rumbleFilter.Q.value = 1.6;
+      const rumbleGain = this.ctx.createGain();
+      rumbleGain.gain.value = 0;
+      rumbleSrc.connect(rumbleFilter);
+      rumbleFilter.connect(rumbleGain);
+      rumbleGain.connect(master);
+
+      // Sub oscillator reinforcement (42Hz chest-feeling turbine rumble)
+      const subOsc = this.ctx.createOscillator();
+      subOsc.type = 'triangle';
+      subOsc.frequency.value = 41;
+      const subOscGain = this.ctx.createGain();
+      subOscGain.gain.value = 0;
+      subOsc.connect(subOscGain);
+      subOscGain.connect(master);
+      subOsc.start();
+
+      // Layer D: Broad Jet Roar + Iconic Supersonic Crackle
+      const roarSrc = startLoop(noiseBuf);
+      const roarFilter = this.ctx.createBiquadFilter();
+      roarFilter.type = 'bandpass';
+      roarFilter.frequency.value = 380;
+      roarFilter.Q.value = 0.55;
+      const roarGain = this.ctx.createGain();
+      roarGain.gain.value = 0;
+      roarSrc.connect(roarFilter);
+      roarFilter.connect(roarGain);
+      roarGain.connect(master);
+
+      const crackleSrc = startLoop(crackleBuf);
+      const crackleFilter = this.ctx.createBiquadFilter();
+      crackleFilter.type = 'bandpass';
+      crackleFilter.frequency.value = 1650;
+      crackleFilter.Q.value = 0.65;
+      const crackleGain = this.ctx.createGain();
+      crackleGain.gain.value = 0;
+      crackleSrc.connect(crackleFilter);
+      crackleFilter.connect(crackleGain);
+      crackleGain.connect(master);
+
+      // Layer E: Emotional Cinema Synth Score (Warm D-major / Sus2 Analog Strings & Brass Pad)
+      const padBus = this.ctx.createGain();
+      padBus.gain.value = 0;
+      const padFilter = this.ctx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.value = 420;
+      padFilter.Q.value = 0.7;
+      padBus.connect(padFilter);
+      padFilter.connect(master);
+      padFilter.connect(reverb);
+
+      // D2, A2, D3, E3, F#3, A3 — lush warm detuned analog choir/strings!
+      const freqs = [73.42, 110.0, 146.83, 164.81, 185.0, 220.0, 293.66];
+      const padVoices = freqs.map((f, idx) => {
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        o1.type = idx < 2 ? 'sawtooth' : 'triangle';
+        o2.type = 'sawtooth';
+        o1.frequency.value = f * 0.9975;
+        o2.frequency.value = f * 1.0025;
+        const vg = this.ctx.createGain();
+        vg.gain.value = idx < 2 ? 0.14 : 0.08;
+        o1.connect(vg);
+        o2.connect(vg);
+        vg.connect(padBus);
+        o1.start();
+        o2.start();
+        return { o1, o2, vg, baseF: f };
+      });
+
+      this.nodes = {
+        master, reverb,
+        windFilter, windGain,
+        delugeGain,
+        rumbleFilter, rumbleGain, subOscGain,
+        roarFilter, roarGain,
+        crackleFilter, crackleGain,
+        padBus, padFilter, padVoices
+      };
+      this.ready = true;
+    }
+
+    playTone(freq, dur, vol) {
+      if (!this.ready || !this.enabled) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.nodes.reverb);
+      g.connect(this.nodes.master);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    }
+
+    setEnabled(on) {
+      if (on && !this.ready) this.init();
+      this.enabled = !!on;
+      if (this.ctx) {
+        if (this.enabled && this.ctx.state === 'suspended') this.ctx.resume();
+        const now = this.ctx.currentTime;
+        this.nodes.master.gain.setTargetAtTime(this.enabled ? 0.82 : 0.0001, now, 0.08);
+      }
+    }
+
+    update(m, isPlaying) {
+      if (!this.ready || !this.enabled) return;
+      const now = this.ctx.currentTime;
+      const active = isPlaying ? m.masterFade : 0.0;
+      const n = this.nodes;
+
+      // 1. Dawn ocean breeze (gentle wave swell, fades cleanly as we enter upper atmosphere)
+      const waveLfo = 0.65 + 0.35 * Math.sin(m.t * 0.72);
+      const windLevel = (1.0 - smoothstep(14.0, 30.0, m.t)) * 0.14 * waveLfo * active;
+      n.windGain.gain.setTargetAtTime(windLevel, now, 0.08);
+      n.windFilter.frequency.setTargetAtTime(240 + waveLfo * 180, now, 0.1);
+
+      // 2. Water deluge hiss
+      n.delugeGain.gain.setTargetAtTime(m.delugeLevel * 0.22 * active, now, 0.08);
+
+      // 3. Acoustic-delayed Main Engine Roar + Seismic Sub + Iconic Crackle!
+      // Realistic ~0.35s propagation delay from visual flash to camera microphone!
+      const delayedIgnite = smoothstep(7.32, 8.35, m.t) * (1.0 - smoothstep(38.35, 38.75, m.t));
+      const atmoCarry = 1.0 - smoothstep(26.0, 39.5, m.t) * 0.72;
+      const towerAcousticPeak = 0.65 + 0.55 * Math.exp(-Math.pow((m.t - 12.8) / 5.2, 2));
+      const roarAmp = delayedIgnite * atmoCarry * towerAcousticPeak * active;
+
+      n.rumbleGain.gain.setTargetAtTime(roarAmp * 0.88, now, 0.06);
+      n.subOscGain.gain.setTargetAtTime(roarAmp * 0.22, now, 0.08);
+      n.roarGain.gain.setTargetAtTime(roarAmp * 0.54, now, 0.06);
+      // Realistic Doppler / atmospheric high-frequency absorption as vehicle climbs higher!
+      n.roarFilter.frequency.setTargetAtTime(lerp(560, 145, smoothstep(12.0, 35.0, m.t)), now, 0.12);
+      // Iconic supersonic crackle peaks intensely during liftoff & tower clear!
+      const crackleAmp = delayedIgnite * Math.exp(-Math.pow((m.t - 12.2) / 5.5, 2)) * 0.52 * active;
+      n.crackleGain.gain.setTargetAtTime(crackleAmp, now, 0.05);
+
+      // 4. Subtle Mission Control Countdown Chimes (T-5..T-0) & Stage Sep Pneumatic Cue
+      if (isPlaying) {
+        const sec = Math.floor(m.t);
+        if (sec !== this.lastTickInt) {
+          this.lastTickInt = sec;
+          if (sec >= 5 && sec <= 9) {
+            this.playTone(880, 0.16, 0.055);
+          } else if (sec === 10) {
+            this.playTone(1318.5, 0.42, 0.075);
+          } else if (sec === 40) {
+            // Crisp harmonic pulse on Stage Separation
+            this.playTone(587.33, 0.7, 0.06);
+          } else if (sec === 43) {
+            // Ethereal upper-stage ignition chime
+            this.playTone(739.99, 1.4, 0.07);
+          }
+        }
+      }
+
+      // 5. Emotional Cinema Synth Pad Score (swells at liftoff, hushes at MECO, blooms at Jellyfish!)
+      const scoreEnv = (
+        0.16 * smoothstep(0.5, 4.0, m.t) +
+        0.34 * smoothstep(10.0, 19.0, m.t) * (1.0 - smoothstep(37.5, 39.2, m.t) * 0.55) +
+        0.48 * smoothstep(42.2, 48.0, m.t)
+      ) * active;
+      n.padBus.gain.setTargetAtTime(scoreEnv * 0.34, now, 0.25);
+
+      // Filter opens up gloriously during golden gravity turn and Twilight Jellyfish finale!
+      const brightScore = 320 + smoothstep(11.0, 26.0, m.t) * 650 + smoothstep(42.5, 50.0, m.t) * 1450;
+      n.padFilter.frequency.setTargetAtTime(brightScore, now, 0.35);
+
+      // Subtle chord shift to warm luminous Gmaj9 / Dadd9 during Act V orbital bloom!
+      const chordShift = smoothstep(41.5, 44.5, m.t);
+      n.padVoices[0].o1.frequency.setTargetAtTime(lerp(73.42, 98.00, chordShift) * 0.9975, now, 0.6);
+      n.padVoices[0].o2.frequency.setTargetAtTime(lerp(73.42, 98.00, chordShift) * 1.0025, now, 0.6);
+      n.padVoices[4].o1.frequency.setTargetAtTime(lerp(185.0, 246.94, chordShift) * 0.9975, now, 0.6);
+      n.padVoices[4].o2.frequency.setTargetAtTime(lerp(185.0, 246.94, chordShift) * 1.0025, now, 0.6);
+    }
+  }
+
+  const audio = new LaunchAudioEngine();
+
+  // =========================================================================
+  // 8. VIEWPORT MANAGEMENT, LETTERBOXING & INTERACTIVE CINEMA UI
+  // =========================================================================
+  let W = 1280, H = 720, dpr = 1;
+  let scopeEnabled = true;
+  let hudVisible = params.get('hud') !== '0';
+
+  function updateLayout() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = Math.min(1920, Math.max(640, Math.round(vw * dpr)));
+    H = Math.min(1080, Math.max(360, Math.round(vh * dpr)));
+
+    glCanvas.width = W;
+    glCanvas.height = H;
+    fallbackCanvas.width = W;
+    fallbackCanvas.height = H;
+    scene2dCanvas.width = W;
+    scene2dCanvas.height = H;
+
+    // 2.39:1 Cinemascope letterbox calculation (gracefully caps at 11% height on tall screens)
+    let barH = 0;
+    if (scopeEnabled) {
+      const targetH = vw / 2.35;
+      barH = vh > targetH ? Math.min(vh * 0.115, (vh - targetH) * 0.5) : 0;
+    }
+    document.documentElement.style.setProperty('--bar-h', `${Math.round(barH)}px`);
+
+    // Resize WebGL FBOs
+    if (glState) {
+      const bgW = Math.round(W * 0.85);
+      const bgH = Math.round(H * 0.85);
+      const bloomW = Math.max(160, Math.round(W * 0.28));
+      const bloomH = Math.max(90, Math.round(H * 0.28));
+
+      gl.bindTexture(gl.TEXTURE_2D, glState.bgTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bgW, bgH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glState.bgFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glState.bgTex, 0);
+
+      gl.bindTexture(gl.TEXTURE_2D, glState.bloomTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bloomW, bloomH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glState.bloomFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glState.bloomTex, 0);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      glState.bgW = bgW; glState.bgH = bgH;
+      glState.bloomW = bloomW; glState.bloomH = bloomH;
+    }
+  }
+  window.addEventListener('resize', updateLayout);
+  updateLayout();
+
+  // UI Element References
+  const elClock = document.getElementById('hud-clock');
+  const elPhase = document.getElementById('hud-phase');
+  const elAlt = document.getElementById('hud-alt');
+  const elVel = document.getElementById('hud-vel');
+  const elMach = document.getElementById('hud-mach');
+  const elHud = document.getElementById('hud');
+  const elTitle = document.getElementById('film-title');
+  const elSoundHint = document.getElementById('sound-hint');
+  const elControls = document.getElementById('controls');
+  const elScrubber = document.getElementById('scrubber');
+  const elScrubFill = document.getElementById('scrubber-fill');
+  const elScrubThumb = document.getElementById('scrubber-thumb');
+  const btnPlay = document.getElementById('btn-play');
+  const iconPlay = document.getElementById('icon-play');
+  const iconPause = document.getElementById('icon-pause');
+  const btnReplay = document.getElementById('btn-replay');
+  const btnAudio = document.getElementById('btn-audio');
+  const iconVolOff = document.getElementById('icon-vol-off');
+  const iconVolOn = document.getElementById('icon-vol-on');
+  const audioLabel = document.getElementById('audio-label');
+  const btnHud = document.getElementById('btn-hud');
+  const btnScope = document.getElementById('btn-scope');
+
+  if (!hudVisible) elHud.classList.add('hud-hidden');
+  else btnHud.classList.add('active');
+
+  let seqTime = initTime;
+  let wallTime = initTime;
+  let playing = !initPaused;
+  let controlsTimeout = null;
+  let isScrubbing = false;
+
+  // Subtle mouse parallax (interactive cinema camera drift when cursor moves)
+  let mouseNormX = 0, mouseNormY = 0;
+  let smoothMouseX = 0, smoothMouseY = 0;
+
+  function syncPlayButtons() {
+    iconPlay.style.display = playing ? 'none' : 'block';
+    iconPause.style.display = playing ? 'block' : 'none';
+  }
+  syncPlayButtons();
+
+  function syncAudioButtons() {
+    const on = audio.enabled;
+    iconVolOn.style.display = on ? 'block' : 'none';
+    iconVolOff.style.display = on ? 'none' : 'block';
+    audioLabel.textContent = on ? 'Sound On' : 'Muted';
+    btnAudio.classList.toggle('active', on);
+    if (on) elSoundHint.classList.add('hidden');
+  }
+
+  function revealControls() {
+    elControls.classList.add('visible');
+    clearTimeout(controlsTimeout);
+    if (!isScrubbing) {
+      controlsTimeout = setTimeout(() => elControls.classList.remove('visible'), 3200);
+    }
+  }
+
+  // Hide sound hint automatically if untouched in URL-screenshot mode or after 9s
+  if (params.has('t')) {
+    elSoundHint.classList.add('hidden');
+  } else {
+    setTimeout(() => {
+      if (!audio.enabled) elSoundHint.style.opacity = '0.52';
+    }, 6500);
+  }
+
+  elSoundHint.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.setEnabled(true);
+    syncAudioButtons();
+  });
+
+  btnAudio.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.setEnabled(!audio.enabled);
+    syncAudioButtons();
+  });
+
+  btnPlay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playing = !playing;
+    syncPlayButtons();
+  });
+
+  btnReplay.addEventListener('click', (e) => {
+    e.stopPropagation();
+    seqTime = 0;
+    audio.lastTickInt = -999;
+    playing = true;
+    syncPlayButtons();
+  });
+
+  btnHud.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hudVisible = !hudVisible;
+    elHud.classList.toggle('hud-hidden', !hudVisible);
+    btnHud.classList.toggle('active', hudVisible);
+  });
+
+  btnScope.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scopeEnabled = !scopeEnabled;
+    btnScope.classList.toggle('active', scopeEnabled);
+    updateLayout();
+  });
+
+  // Scrubber pointer interaction
+  function scrubFromEvent(e) {
+    const rect = elScrubber.getBoundingClientRect();
+    const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    seqTime = frac * DURATION;
+    audio.lastTickInt = Math.floor(seqTime);
+  }
+  elScrubber.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    isScrubbing = true;
+    elScrubber.setPointerCapture(e.pointerId);
+    scrubFromEvent(e);
+    revealControls();
+  });
+  elScrubber.addEventListener('pointermove', (e) => {
+    if (isScrubbing) scrubFromEvent(e);
+  });
+  elScrubber.addEventListener('pointerup', () => {
+    isScrubbing = false;
+    revealControls();
+  });
+
+  // Stage pointer interaction: mouse parallax + click reveals controls / unlocks audio gently
+  const stageEl = document.getElementById('stage');
+  stageEl.addEventListener('pointermove', (e) => {
+    mouseNormX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNormY = (e.clientY / window.innerHeight) * 2 - 1;
+    revealControls();
+  });
+  stageEl.addEventListener('click', () => {
+    if (!audio.enabled) {
+      audio.setEnabled(true);
+      syncAudioButtons();
+    } else {
+      revealControls();
+    }
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      playing = !playing;
+      syncPlayButtons();
+      revealControls();
+    } else if (e.key === 'm' || e.key === 'M') {
+      audio.setEnabled(!audio.enabled);
+      syncAudioButtons();
+    } else if (e.key === 'r' || e.key === 'R') {
+      seqTime = 0;
+      audio.lastTickInt = -999;
+      playing = true;
+      syncPlayButtons();
+    } else if (e.key === 'h' || e.key === 'H') {
+      hudVisible = !hudVisible;
+      elHud.classList.toggle('hud-hidden', !hudVisible);
+      btnHud.classList.toggle('active', hudVisible);
+    } else if (e.key === 'c' || e.key === 'C') {
+      scopeEnabled = !scopeEnabled;
+      btnScope.classList.toggle('active', scopeEnabled);
+      updateLayout();
+    } else if (e.key === 'ArrowRight') {
+      seqTime = clamp(seqTime + 2.0, 0, DURATION);
+      revealControls();
+    } else if (e.key === 'ArrowLeft') {
+      seqTime = clamp(seqTime - 2.0, 0, DURATION);
+      revealControls();
+    }
+  });
+
+  // =========================================================================
+  // 9. MASTER ANIMATION & MULTI-PASS WEBGL RENDER LOOP
+  // =========================================================================
+  function formatClock(T) {
+    const sign = T < 0 ? '-' : '+';
+    const abs = Math.abs(T);
+    const mins = Math.floor(abs / 60);
+    const secs = abs % 60;
+    const mm = String(mins).padStart(2, '0');
+    const ss = secs.toFixed(1).padStart(4, '0');
+    return `T${sign}${mm}:${ss}`;
+  }
+
+  function bindQuad(prog) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, glState.quadBuf);
+    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  }
+
+  function renderFrame(t) {
+    // Smooth subtle mouse camera drift (clamped gently so framing stays iconic)
+    smoothMouseX = lerp(smoothMouseX, mouseNormX, 0.04);
+    smoothMouseY = lerp(smoothMouseY, mouseNormY, 0.04);
+
+    const m = evaluateMission(t);
+    // Apply delicate interactive camera look offset
+    m.camYaw += smoothMouseX * 0.016;
+    m.camPitch -= smoothMouseY * 0.010;
+
+    // 1. Render crisp HiDPI Canvas 2D precision layer
+    renderScene2D(ctx2d, W, H, m);
+
+    // Compute exact normalized WebGL UVs (y=0 bottom, y=1 top) of plume & sun for shaders!
+    const plumeUVx = m.rocketScreenX;
+    // Plume origin sits at Stage 1 base before Stage Sep, or Stage 2 vacuum bell during Stage 2 burn
+    const plumeOffsetY = (m.stageSepT > 0.05) ? (-m.rocketScale * 39.8) : (m.rocketScale * 4.5);
+    const plumeUVy = 1.0 - (m.rocketScreenY + plumeOffsetY * Math.cos(m.rocketVisualPitch));
+
+    // Project Sun direction into screen UV for optical lens ghosts
+    const aspect = W / H;
+    const tanHalf = Math.tan(m.camFov * 0.5);
+    const sunUVx = 0.5 + ((m.sunAzim - m.camYaw) / (aspect * tanHalf)) * 0.5;
+    const sunUVy = 0.5 + ((m.sunElev - m.camPitch) / tanHalf) * 0.5;
+
+    // Brief golden cloud-piercing atmosphere wash during Act IV ascent
+    const cloudPierce = Math.exp(-Math.pow((t - 23.5) / 2.2, 2)) * 0.9;
+
+    // 2. Multi-pass Raw WebGL Pipeline (Background -> Bloom/Anamorphic -> Final ACES Post)
+    if (glState) {
+      // Upload Canvas 2D foreground layer to WebGL texture (flipY so UV matches WebGL orientation)
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glState.fgTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene2dCanvas);
+
+      // PASS A: Atmospheric Sunrise Sky, Clouds, God Rays, Ocean Reflections, Curved Earth & Stars
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glState.bgFBO);
+      gl.viewport(0, 0, glState.bgW, glState.bgH);
+      gl.useProgram(glState.bgProg);
+      bindQuad(glState.bgProg);
+      const bu = glState.bgU;
+      gl.uniform2f(bu.u_res, glState.bgW, glState.bgH);
+      gl.uniform1f(bu.u_time, wallTime);
+      gl.uniform1f(bu.u_t, t);
+      gl.uniform1f(bu.u_camPitch, m.camPitch);
+      gl.uniform1f(bu.u_camYaw, m.camYaw);
+      gl.uniform1f(bu.u_camFov, m.camFov);
+      gl.uniform1f(bu.u_spaceMix, m.spaceMix);
+      gl.uniform1f(bu.u_sunElev, m.sunElev);
+      gl.uniform1f(bu.u_sunAzim, m.sunAzim);
+      gl.uniform2f(bu.u_plumeUV, plumeUVx, plumeUVy);
+      gl.uniform1f(bu.u_plumePower, m.totalPlumePower);
+      gl.uniform1f(bu.u_padScreenX, m.padScreenX);
+      gl.uniform1f(bu.u_horizonY, 1.0 - m.horizonScreenY);
+      gl.uniform1f(bu.u_cloudPierce, cloudPierce);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // PASS B: Downsampled HDR Bright Extract + Radial Bloom + Horizontal Anamorphic Flare
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glState.bloomFBO);
+      gl.viewport(0, 0, glState.bloomW, glState.bloomH);
+      gl.useProgram(glState.bloomProg);
+      bindQuad(glState.bloomProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glState.bgTex);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glState.fgTex);
+      gl.uniform1i(glState.bloomU.u_bgTex, 0);
+      gl.uniform1i(glState.bloomU.u_fgTex, 1);
+      gl.uniform2f(glState.bloomU.u_texel, 1.0 / glState.bloomW, 1.0 / glState.bloomH);
+      gl.uniform1f(glState.bloomU.u_plumePower, m.totalPlumePower);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // PASS C: Final Cinema Post-Processing -> Screen
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, W, H);
+      gl.useProgram(glState.finalProg);
+      bindQuad(glState.finalProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glState.bgTex);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, glState.fgTex);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, glState.bloomTex);
+      const fu = glState.finalU;
+      gl.uniform1i(fu.u_bgTex, 0);
+      gl.uniform1i(fu.u_fgTex, 1);
+      gl.uniform1i(fu.u_bloomTex, 2);
+      gl.uniform2f(fu.u_res, W, H);
+      gl.uniform1f(fu.u_time, wallTime);
+      gl.uniform2f(fu.u_plumeUV, plumeUVx, plumeUVy);
+      gl.uniform1f(fu.u_plumePower, m.totalPlumePower);
+      gl.uniform2f(fu.u_sunUV, sunUVx, sunUVy);
+      gl.uniform1f(fu.u_spaceMix, m.spaceMix);
+      gl.uniform1f(fu.u_fade, m.masterFade);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    } else {
+      renderFallback(W, H, m);
+    }
+
+    // 3. Update Quiet Telemetry HUD & Opening Film Title
+    elClock.textContent = formatClock(m.T);
+    elPhase.textContent = m.phase;
+    elAlt.textContent = `${m.altKm.toFixed(2)} KM`;
+    elVel.textContent = `${Math.round(m.velMS).toLocaleString()} M/S`;
+    elMach.textContent = m.mach.toFixed(2);
+
+    const pct = (t / DURATION) * 100;
+    elScrubFill.style.width = `${pct}%`;
+    elScrubThumb.style.left = `${pct}%`;
+
+    // Show understated opening title briefly during Act I calm dawn (0.7s..4.3s)
+    const showTitle = (t >= 0.65 && t <= 4.35);
+    elTitle.classList.toggle('visible', showTitle);
+
+    // 4. Update Procedural Web Audio Engine
+    audio.update(m, playing && !isScrubbing);
+  }
+
+  // Expose tiny inspection hook for deterministic verification (zero external impact)
+  window.__DAWN_ASCENT__ = {
+    seek(t) {
+      seqTime = clamp(t, 0, DURATION);
+      wallTime = seqTime;
+      playing = false;
+      syncPlayButtons();
+      renderFrame(seqTime);
+    },
+    getState() {
+      return { seqTime, playing, webgl: !!glState, W, H };
+    }
+  };
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (playing && !isScrubbing) {
+      seqTime += dt;
+      wallTime += dt;
+      if (seqTime >= DURATION) {
+        seqTime = 0;
+        audio.lastTickInt = -999;
+      }
+    } else {
+      // Subtle living motion (ocean ripples/grain) only when unpaused; frozen cleanly when paused
+      if (playing) wallTime += dt;
+    }
+    renderFrame(seqTime);
+    requestAnimationFrame(tick);
+  }
+
+  renderFrame(seqTime);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

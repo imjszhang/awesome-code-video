@@ -6,6 +6,7 @@ import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPl
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
 import {curatedProjectFor,fableResearch,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchCategoryCounts,researchClassification,researchDisplayRepos,researchExampleItem,researchGalleryItem,researchLicense,researchMatchesFilters,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,researchTagCounts,researchTagLabel,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
+import {fablePromptRebuilds,fableRebuilds,formatRebuildFileSize,rebuildBasisLabel,rebuildByPostId,rebuildCategoryCounts,rebuildCategoryLabel,rebuildDuration,rebuildKindCounts,rebuildKindLabel,rebuildMatchesFilters,rebuildOriginalItem,rebuildTagCounts,rebuildTagLabel,type FablePromptRebuild} from './fablePromptRebuilds';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
 import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
@@ -193,6 +194,7 @@ function FeaturedGallery({href,saved,onSave,measurement,playback}:{href:(path?:s
 function SpotlightModal({item,href,onClose}:{item:FableSpotlightItem,href:(path?:string)=>string,onClose:()=>void}){
  const frame=spotlightFrame(item);
  const still=spotlightStill(item,href)||'';
+ const rebuild=rebuildByPostId(item.id);
  const closeButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
   function onKey(event:KeyboardEvent){if(event.key==='Escape')onClose();}
@@ -212,7 +214,43 @@ function SpotlightModal({item,href,onClose}:{item:FableSpotlightItem,href:(path?
     <h2 id="spotlight-modal-title">{item.author_name}</h2>
     <p><time dateTime={item.created_at_utc}>{item.created_at_shanghai}</time></p>
     <p className="spotlight-modal-text">{item.text}</p>
-    <a href={item.url} target="_blank" rel="noopener noreferrer">Original post<Arrow/></a>
+    <div className="spotlight-modal-actions">
+     <a href={item.url} target="_blank" rel="noopener noreferrer">Original post<Arrow/></a>
+     {rebuild?<a href={href(`${FABLE_RESEARCH_PROJECTS_PATH}#rebuild-${item.id}`)}>{`View local rebuild (${rebuildKindLabel(rebuild.kind)})`}<Arrow/></a>:null}
+     {rebuild&&rebuild.kind!=='mp4'?<a href={href(rebuild.entry_url.slice(1))} target="_blank" rel="noopener noreferrer">Launch local rebuild<Arrow/></a>:null}
+    </div>
+   </div>
+  </div>
+ </div>;
+}
+
+function RebuildVideoModal({item,href,onClose,onCompareOriginal}:{item:FablePromptRebuild,href:(path?:string)=>string,onClose:()=>void,onCompareOriginal:(()=>void)|null}){
+ const poster=href(item.poster.slice(1));
+ const entry=href(item.entry_url.slice(1));
+ const source=item.source_url?href(item.source_url.slice(1)):null;
+ const closeButton=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{
+  function onKey(event:KeyboardEvent){if(event.key==='Escape')onClose();}
+  window.addEventListener('keydown',onKey);
+  closeButton.current?.focus();
+  return()=>window.removeEventListener('keydown',onKey);
+ },[onClose]);
+ return <div className="spotlight-modal" onClick={onClose}>
+  <div className="spotlight-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rebuild-modal-title" data-frame={item.frame} onClick={event=>event.stopPropagation()}>
+   <button ref={closeButton} type="button" className="spotlight-modal-close" aria-label="Close" onClick={onClose}>Close</button>
+   <div className="spotlight-modal-stage">
+    <img className="preview-media preview-poster" src={poster} alt=""/>
+    <SpotlightModalVideo url={entry} poster={poster}/>
+   </div>
+   <div className="spotlight-modal-copy">
+    <p className="card-kicker">{`Local rebuild · ${rebuildKindLabel(item.kind)} · ${rebuildBasisLabel(item.basis)}`}</p>
+    <h2 id="rebuild-modal-title">{item.title}</h2>
+    <p className="rebuild-description">{item.summary}</p>
+    <div className="spotlight-modal-actions">
+     {source?<a href={source} target="_blank" rel="noopener noreferrer">{`Source script (${item.source_files[0]||'code'})`}<Arrow/></a>:null}
+     {onCompareOriginal?<button type="button" className="rebuild-action-button" onClick={onCompareOriginal}>Compare original post</button>:null}
+     <a href={item.post_url} target="_blank" rel="noopener noreferrer">{`Original post by @${item.author}`}<Arrow/></a>
+    </div>
    </div>
   </div>
  </div>;
@@ -269,6 +307,7 @@ function FableSpotlightHome({href}:{href:(path?:string)=>string}){
    <div className="featured-tools">
     <a href={href(FABLE_SPOTLIGHT_PATH)}>{`All ${fableSpotlightItems().length} posts `}<Arrow/></a>
     <a className="fable-research-link" href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a>
+    <a className="fable-research-link" href={href(`${FABLE_RESEARCH_PROJECTS_PATH}#rebuilds`)}>{`${fableRebuilds.length} prompt rebuilds `}<Arrow/></a>
    </div>
   </header>
   <SpotlightFrames items={items} href={href} heading="h3"/>
@@ -280,7 +319,10 @@ function FableSpotlightPage({href}:{href:(path?:string)=>string}){
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><span>{FABLE_SPOTLIGHT_HEADING}</span></nav>
   <Intro label={fableSpotlight.eyebrow} title={FABLE_SPOTLIGHT_HEADING} text={fableSpotlight.description}/>
-  <div className="page-actions"><a href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a></div>
+  <div className="page-actions">
+   <a href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a>
+   <a href={href(`${FABLE_RESEARCH_PROJECTS_PATH}#rebuilds`)}>{`${fableRebuilds.length} prompt rebuilds `}<Arrow/></a>
+  </div>
   <section className="spotlight-index" aria-label={FABLE_SPOTLIGHT_HEADING}>
    <p className="spotlight-count">{`${items.length} public posts, newest first`}</p>
    <SpotlightFrames items={items} href={href} heading="h2"/>
@@ -332,18 +374,109 @@ function ResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResea
  </article>;
 }
 
+function PromptRebuildCard({item,href,active,bind,onFail,onPlayVideo,onOpenOriginal}:{item:FablePromptRebuild,href:(path?:string)=>string,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void,onPlayVideo:()=>void,onOpenOriginal:(()=>void)|null}){
+ const entry=href(item.entry_url.slice(1));
+ const source=item.source_url&&item.source_url!==item.entry_url?href(item.source_url.slice(1)):null;
+ const poster=href(item.poster.slice(1));
+ const clock=rebuildDuration(item.duration_sec);
+ const sizeLabel=formatRebuildFileSize(item.file_bytes);
+ const isMp4=item.kind==='mp4';
+ const root=useCallback((node:HTMLElement|null)=>{bind(`rebuild:${item.slug}`,node);},[bind,item.slug]);
+ const primaryLabel=isMp4?'Play rebuilt video':item.kind==='lilypond'?'Open LilyPond score (.ly)':'Launch live demo';
+ return <article ref={root} id={`rebuild-${item.post_id}`} className="research-repo" data-rebuild-slug={item.slug} data-rebuild-post-id={item.post_id} data-rebuild-kind={item.kind} data-category={item.category} data-frame={item.frame}>
+  <div className="research-repo-layout">
+   <div className="research-media" data-frame={item.frame}>
+    <div className="art-frame">
+     {isMp4?
+      <button type="button" className="art-link" aria-label={`Play rebuilt video: ${item.title}`} onClick={onPlayVideo}>
+       <img className="preview-media preview-poster" src={poster} alt="" loading="lazy" decoding="async"/>
+       {active?<SpotlightLoopVideo url={entry} poster={poster} onFail={()=>onFail(`rebuild:${item.slug}`)}/>:null}
+      </button>
+      :<a className="art-link" href={entry} target="_blank" rel="noopener noreferrer" aria-label={`Launch ${item.title}`}>
+       <img className="preview-media preview-poster" src={poster} alt="" loading="lazy" decoding="async"/>
+      </a>}
+    </div>
+   </div>
+   <div className="research-copy">
+    <p className="research-kicker">{`Local rebuild · ${rebuildKindLabel(item.kind)} · ${rebuildBasisLabel(item.basis)}`}</p>
+    <p className="research-category">{rebuildCategoryLabel(item.category)}</p>
+    {item.tags.length>0?<ul className="research-tags">{item.tags.map(tag=><li key={tag} data-tag={tag}>{rebuildTagLabel(tag)}</li>)}</ul>:null}
+    <h2>{isMp4?<button type="button" className="rebuild-heading-button" onClick={onPlayVideo}>{item.title}<Arrow/></button>:<a href={entry} target="_blank" rel="noopener noreferrer">{item.title}<Arrow/></a>}</h2>
+    <p className="rebuild-description">{item.summary}</p>
+    <p className="rebuild-meta">
+     {item.width&&item.height?<span>{`${item.width}×${item.height}`}</span>:null}
+     {clock?<span>{clock}</span>:null}
+     <span>{sizeLabel}</span>
+     {item.source_files.length>1?<span>{`${item.source_files.length} source files`}</span>:null}
+     <span>{`Post likes ${item.likes}`}</span>
+    </p>
+    <div className="rebuild-actions">
+     {isMp4?
+      <button type="button" className="rebuild-action-primary" onClick={onPlayVideo}>{primaryLabel}</button>
+      :<a className="rebuild-action-primary" href={entry} target="_blank" rel="noopener noreferrer">{primaryLabel}<Arrow/></a>}
+     {source?<a className="rebuild-link" href={source} target="_blank" rel="noopener noreferrer">Source script<Arrow/></a>:null}
+     {onOpenOriginal?<button type="button" className="rebuild-action-button" onClick={onOpenOriginal}>Compare original post</button>:null}
+     <External href={item.post_url} className="rebuild-link">{`Original post by @${item.author}`}</External>
+    </div>
+   </div>
+  </div>
+ </article>;
+}
+
+type ResearchProjectsTab='repos'|'rebuilds';
+
+function researchTabFromHash(hash:string):ResearchProjectsTab{
+ if(hash==='#rebuilds'||/^#rebuild-\d+$/.test(hash))return 'rebuilds';
+ return 'repos';
+}
+
 function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
  const display=researchDisplayRepos();
  const counts=researchAttributionCounts(display);
  const citingPosts=new Set(display.flatMap(repo=>repo.posts.map(post=>post.id))).size;
+ const [activeTab,setActiveTab]=useState<ResearchProjectsTab>('repos');
  const [category,setCategory]=useState('');
  const [tags,setTags]=useState<string[]>([]);
+ const [rebuildKind,setRebuildKind]=useState('');
+ const [rebuildCategory,setRebuildCategory]=useState('');
+ const [rebuildTags,setRebuildTags]=useState<string[]>([]);
  const [openId,setOpenId]=useState<string|null>(null);
- const close=useCallback(()=>setOpenId(null),[]);
- const previews=useSpotlightPreviews(openId===null);
+ const [openRebuildSlug,setOpenRebuildSlug]=useState<string|null>(null);
+ const closeOriginal=useCallback(()=>setOpenId(null),[]);
+ const closeRebuild=useCallback(()=>setOpenRebuildSlug(null),[]);
+ const previews=useSpotlightPreviews(openId===null&&openRebuildSlug===null);
+ useEffect(()=>{
+  function syncFromHash(){
+   const hash=window.location.hash;
+   const next=researchTabFromHash(hash);
+   setActiveTab(next);
+   setOpenId(null);
+   setOpenRebuildSlug(null);
+   const match=hash.match(/^#rebuild-(\d+)$/);
+   if(match){
+    requestAnimationFrame(()=>{
+     document.querySelector<HTMLElement>(`[data-rebuild-post-id="${match[1]}"]`)?.scrollIntoView({block:'start'});
+    });
+   }
+  }
+  if(window.location.hash)syncFromHash();
+  window.addEventListener('hashchange',syncFromHash);
+  return()=>window.removeEventListener('hashchange',syncFromHash);
+ },[]);
+ function selectTab(next:ResearchProjectsTab){
+  setOpenId(null);
+  setOpenRebuildSlug(null);
+  setActiveTab(next);
+  try{window.history.replaceState(window.history.state,'',next==='rebuilds'?'#rebuilds':'#repos');}catch{}
+ }
  const open=openId?researchGalleryItem(openId):null;
+ const openRebuild=openRebuildSlug?fableRebuilds.find(item=>item.slug===openRebuildSlug)??null:null;
  const tagOptions=researchTagCounts(category,display);
  const visible=researchReposByMetrics(display.filter(repo=>researchMatchesFilters(repo,category,tags)));
+ const rebuildKindOptions=rebuildKindCounts(fableRebuilds);
+ const rebuildCategoryOptions=rebuildCategoryCounts(rebuildKind,fableRebuilds);
+ const rebuildTagOptions=rebuildTagCounts(rebuildKind,rebuildCategory,fableRebuilds);
+ const visibleRebuilds=fableRebuilds.filter(item=>rebuildMatchesFilters(item,rebuildKind,rebuildCategory,rebuildTags));
  function chooseCategory(next:string){
   setCategory(next);
   setTags(current=>current.filter(tag=>researchTagCounts(next,display).some(option=>option.slug===tag)));
@@ -351,40 +484,95 @@ function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
  function toggleTag(slug:string){
   setTags(current=>current.includes(slug)?current.filter(tag=>tag!==slug):[...current,slug]);
  }
+ function chooseRebuildKind(next:string){
+  setRebuildKind(next);
+  const validCategories=rebuildCategoryCounts(next,fableRebuilds);
+  const nextCat=validCategories.some(option=>option.slug===rebuildCategory)?rebuildCategory:'';
+  setRebuildCategory(nextCat);
+  setRebuildTags(current=>current.filter(tag=>rebuildTagCounts(next,nextCat,fableRebuilds).some(option=>option.slug===tag)));
+ }
+ function chooseRebuildCategory(next:string){
+  setRebuildCategory(next);
+  setRebuildTags(current=>current.filter(tag=>rebuildTagCounts(rebuildKind,next,fableRebuilds).some(option=>option.slug===tag)));
+ }
+ function toggleRebuildTag(slug:string){
+  setRebuildTags(current=>current.includes(slug)?current.filter(tag=>tag!==slug):[...current,slug]);
+ }
  return <>
   <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><a href={href(FABLE_SPOTLIGHT_PATH)}>{FABLE_SPOTLIGHT_HEADING}</a><span>/</span><span>{FABLE_RESEARCH_PROJECTS_HEADING}</span></nav>
   <Intro label="Fable 5.2 research" title={FABLE_RESEARCH_PROJECTS_HEADING} text={FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION}/>
   <section className="research-repos" aria-label={FABLE_RESEARCH_PROJECTS_HEADING}>
-   <div className="research-summary">
-    <p>{`${display.length} unique repositories cited across ${citingPosts} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
-    <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
-    <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
-    <p>{FABLE_RESEARCH_METRICS_NOTE}</p>
+   <div className="research-tabs" role="tablist" aria-label="Fable 5.2 project sources">
+    <button type="button" role="tab" id="research-tab-repos" aria-controls="research-panel-repos" aria-selected={activeTab==='repos'} className="research-tab" onClick={()=>selectTab('repos')}>Cited GitHub repos <span>{display.length}</span></button>
+    <button type="button" role="tab" id="research-tab-rebuilds" aria-controls="research-panel-rebuilds" aria-selected={activeTab==='rebuilds'} className="research-tab" onClick={()=>selectTab('rebuilds')}>Prompt rebuilds <span>{fableRebuilds.length}</span></button>
    </div>
-   <div className="research-filters">
-    <div className="research-filter" role="group" aria-label="Category">
-     <p>Category</p>
-     <div className="research-filter-row">
-      <button type="button" data-research-category="" aria-pressed={category===''} onClick={()=>chooseCategory('')}>All <span>{display.length}</span></button>
-      {researchCategoryCounts(display).map(item=><button key={item.slug} type="button" data-research-category={item.slug} aria-pressed={category===item.slug} onClick={()=>chooseCategory(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+   {activeTab==='repos'?<div id="research-panel-repos" role="tabpanel" aria-labelledby="research-tab-repos">
+    <div className="research-summary">
+     <p>{`${display.length} unique repositories cited across ${citingPosts} posts in the ${fableResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
+     <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
+     <p>{`Ledger updated ${fableResearch.ledger_updated_at_shanghai} (Asia/Shanghai). Exported ${fableResearch.exported_at_shanghai}.`}</p>
+     <p>{FABLE_RESEARCH_METRICS_NOTE}</p>
+    </div>
+    <div className="research-filters">
+     <div className="research-filter" role="group" aria-label="Category">
+      <p>Category</p>
+      <div className="research-filter-row">
+       <button type="button" data-research-category="" aria-pressed={category===''} onClick={()=>chooseCategory('')}>All <span>{display.length}</span></button>
+       {researchCategoryCounts(display).map(item=><button key={item.slug} type="button" data-research-category={item.slug} aria-pressed={category===item.slug} onClick={()=>chooseCategory(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+      </div>
+     </div>
+     <div className="research-filter" role="group" aria-label="Tags">
+      <p>Tags</p>
+      <p className="research-filter-note">Selected tags all have to match.</p>
+      <div className="research-filter-row">
+       {tagOptions.map(item=><button key={item.slug} type="button" data-research-tag={item.slug} aria-pressed={tags.includes(item.slug)} onClick={()=>toggleTag(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+      </div>
      </div>
     </div>
-    <div className="research-filter" role="group" aria-label="Tags">
-     <p>Tags</p>
-     <p className="research-filter-note">Selected tags all have to match.</p>
-     <div className="research-filter-row">
-      {tagOptions.map(item=><button key={item.slug} type="button" data-research-tag={item.slug} aria-pressed={tags.includes(item.slug)} onClick={()=>toggleTag(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+    <div className="research-repo-list">
+     {visible.map(repo=>{
+      const item=researchExampleItem(repo);
+      return <ResearchRepoCard key={repo.repo} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
+     })}
+    </div>
+   </div>:<div id="research-panel-rebuilds" role="tabpanel" aria-labelledby="research-tab-rebuilds">
+    <div className="research-summary">
+     <p>{`${fableRebuilds.length} clean-room local code rebuilds created from public Fable 5.2 prompts or post descriptions across the ${fablePromptRebuilds.source_gallery_posts}-post gallery.`}</p>
+     <p>These are standalone local implementations hosted on this site, not original author repositories and not part of the curated main index. Prompt text is omitted; use Compare original post on any card to watch the original post alongside the rebuild.</p>
+    </div>
+    <div className="research-filters">
+     <div className="research-filter" role="group" aria-label="Output format">
+      <p>Output format</p>
+      <div className="research-filter-row">
+       <button type="button" data-rebuild-kind-filter="" aria-pressed={rebuildKind===''} onClick={()=>chooseRebuildKind('')}>All <span>{fableRebuilds.length}</span></button>
+       {rebuildKindOptions.map(item=><button key={item.kind} type="button" data-rebuild-kind-filter={item.kind} aria-pressed={rebuildKind===item.kind} onClick={()=>chooseRebuildKind(item.kind)}>{item.label} <span>{item.count}</span></button>)}
+      </div>
+     </div>
+     <div className="research-filter" role="group" aria-label="Category">
+      <p>Category</p>
+      <div className="research-filter-row">
+       <button type="button" data-rebuild-category="" aria-pressed={rebuildCategory===''} onClick={()=>chooseRebuildCategory('')}>All <span>{fableRebuilds.filter(item=>!rebuildKind||item.kind===rebuildKind).length}</span></button>
+       {rebuildCategoryOptions.map(item=><button key={item.slug} type="button" data-rebuild-category={item.slug} aria-pressed={rebuildCategory===item.slug} onClick={()=>chooseRebuildCategory(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+      </div>
+     </div>
+     <div className="research-filter" role="group" aria-label="Tags">
+      <p>Tags</p>
+      <p className="research-filter-note">Selected tags all have to match.</p>
+      <div className="research-filter-row">
+       {rebuildTagOptions.map(item=><button key={item.slug} type="button" data-rebuild-tag={item.slug} aria-pressed={rebuildTags.includes(item.slug)} onClick={()=>toggleRebuildTag(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+      </div>
      </div>
     </div>
-   </div>
-   <div className="research-repo-list">
-    {visible.map(repo=>{
-     const item=researchExampleItem(repo);
-     return <ResearchRepoCard key={repo.repo} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
-    })}
-   </div>
+    <div className="research-repo-list">
+     {visibleRebuilds.map(item=>{
+      const original=rebuildOriginalItem(item);
+      return <PromptRebuildCard key={item.slug} item={item} href={href} active={item.kind==='mp4'&&openId===null&&openRebuildSlug===null&&previews.active.has(`rebuild:${item.slug}`)} bind={previews.bind} onFail={previews.block} onPlayVideo={()=>setOpenRebuildSlug(item.slug)} onOpenOriginal={original?()=>{setOpenRebuildSlug(null);setOpenId(original.id);}:null}/>;
+     })}
+    </div>
+   </div>}
   </section>
-  {open?<SpotlightModal item={open} href={href} onClose={close}/>:null}
+  {openRebuild?<RebuildVideoModal item={openRebuild} href={href} onClose={closeRebuild} onCompareOriginal={rebuildOriginalItem(openRebuild)?()=>{const id=openRebuild.post_id;setOpenRebuildSlug(null);setOpenId(id);}:null}/>:null}
+  {open?<SpotlightModal item={open} href={href} onClose={closeOriginal}/>:null}
  </>;
 }
 

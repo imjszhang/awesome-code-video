@@ -1,0 +1,4155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painted Pots — Living Folk-Art Doodles</title>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 250, 241, 0.78);
+      --glass-border: rgba(168, 128, 92, 0.24);
+      --ink: #3c2a21;
+      --ink-soft: #7a5c49;
+      --accent: #d96b38;
+      --accent-soft: rgba(217, 107, 56, 0.14);
+      --shadow: 0 12px 32px rgba(68, 42, 22, 0.14);
+    }
+    body.golden {
+      --glass-bg: rgba(46, 28, 22, 0.72);
+      --glass-border: rgba(255, 198, 130, 0.28);
+      --ink: #fff3e2;
+      --ink-soft: #e6bfa0;
+      --accent: #f39c4b;
+      --accent-soft: rgba(243, 156, 75, 0.22);
+      --shadow: 0 14px 36px rgba(20, 8, 4, 0.34);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #efe2cc;
+      font-family: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+      color: var(--ink);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .hud.hidden {
+      opacity: 0;
+    }
+    .title-card {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      padding: 11px 17px 12px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: auto;
+      transition: background 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+    }
+    .title-card h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .title-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .title-card p {
+      margin-top: 3px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      letter-spacing: 0.01em;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(8px);
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s ease, background 0.6s ease, color 0.6s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      pointer-events: auto;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+    .dock::-webkit-scrollbar {
+      display: none;
+    }
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--glass-border);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover {
+      background: var(--accent-soft);
+    }
+    .btn:active {
+      transform: scale(0.95);
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #fffaf4;
+      box-shadow: 0 4px 12px rgba(185, 84, 34, 0.28);
+    }
+    .btn.icon-only {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .hint-badge {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      color: var(--ink-soft);
+      pointer-events: none;
+      transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+    }
+    @media (max-width: 760px) {
+      .hint-badge { display: none; }
+      .title-card { top: 12px; left: 12px; padding: 9px 13px; }
+      .title-card h1 { font-size: 15px; }
+      .btn { padding: 6px 9px; font-size: 11px; }
+      .dock { bottom: 12px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="hud" id="hud">
+    <div class="title-card">
+      <h1><span class="title-dot"></span>Painted Pots</h1>
+      <p>Click Luna, Pip, or Sunny to perform a trick</p>
+    </div>
+    <div class="hint-badge">Drag to orbit · Scroll to zoom · H hide UI</div>
+    <div class="toast" id="toast"></div>
+    <div class="dock" role="toolbar" aria-label="Scene Controls">
+      <button class="btn active" id="btnDay" type="button" title="Sunlit Day (L)">☀ Day</button>
+      <button class="btn" id="btnGolden" type="button" title="Golden Hour (L)">◐ Golden Hour</button>
+      <div class="dock-sep"></div>
+      <button class="btn active" data-cam="studio" type="button" title="Studio View (1)">Studio</button>
+      <button class="btn" data-cam="luna" type="button" title="Luna the Moon Sprite (2)">Luna</button>
+      <button class="btn" data-cam="pip" type="button" title="Pip the Tiny Fox (3)">Pip</button>
+      <button class="btn" data-cam="sunny" type="button" title="Sunny the Marigold (4)">Sunny</button>
+      <button class="btn" data-cam="overhead" type="button" title="Tabletop View (5)">Tabletop</button>
+      <div class="dock-sep"></div>
+      <button class="btn" id="btnEmerge" type="button" title="Replay doodles hopping off the pots">↻ Pop Out</button>
+      <button class="btn" id="btnTricks" type="button" title="All doodle tricks (Space)">✦ Dance</button>
+      <button class="btn icon-only" id="btnSound" type="button" title="Toggle gentle chimes" aria-label="Toggle sound">♪</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // -------------------------------------------------------------------------
+    // Deterministic seeded PRNG for lush, repeatable procedural craft textures
+    // -------------------------------------------------------------------------
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function easeOutBack(x) {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      const t = Math.min(Math.max(x, 0), 1);
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function easeInOutCubic(x) {
+      const t = Math.min(Math.max(x, 0), 1);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    // -------------------------------------------------------------------------
+    // Subtle procedural kalimba/marimba chime synth (created strictly on click)
+    // -------------------------------------------------------------------------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function playChime(notes, volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const over = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          over.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.068);
+          over.frequency.setValueAtTime(freq * 2.0, now + i * 0.068);
+          const overGain = audioCtx.createGain();
+          overGain.gain.setValueAtTime(0.18, now + i * 0.068);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.068);
+          gain.gain.linearRampToValueAtTime(volume, now + i * 0.068 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.068 + 0.52);
+          osc.connect(gain);
+          over.connect(overGain);
+          overGain.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.068);
+          over.start(now + i * 0.068);
+          osc.stop(now + i * 0.068 + 0.56);
+          over.stop(now + i * 0.068 + 0.56);
+        });
+      } catch (_) {
+        // Ignore audio blocks silently
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Renderer, Scene, Camera, Procedural Garden-Studio Environment Map
+    // -------------------------------------------------------------------------
+    const container = document.getElementById('app');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xefe4cf, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0.18, 2.72, 6.85);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.0, 1.18, 0.14);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 2.05;
+    controls.maxDistance = 12.2;
+    controls.minPolarAngle = 0.16;
+    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.panSpeed = 0.65;
+    controls.rotateSpeed = 0.72;
+    controls.update();
+
+    // Soft procedural conservatory studio reflection map via PMREMGenerator
+    (function buildStudioEnvironment() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xe6dcc8);
+
+      const addPanel = (color, w, h, px, py, pz, rx, ry, rz) => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+        );
+        m.position.set(px, py, pz);
+        m.rotation.set(rx, ry, rz);
+        envScene.add(m);
+      };
+      // Bright warm window box on upper left
+      addPanel(0xfff6e3, 12, 9, -9, 6, 4, 0, Math.PI * 0.35, 0);
+      // Overhead skylight
+      addPanel(0xe9f3f8, 16, 16, 0, 11, 0, Math.PI * 0.5, 0, 0);
+      // Warm garden bounce on right
+      addPanel(0xc8dbb9, 12, 8, 10, 3, -3, 0, -Math.PI * 0.4, 0);
+      // Honey-oak table upward bounce
+      addPanel(0xb58355, 18, 18, 0, -6, 0, -Math.PI * 0.5, 0, 0);
+      // Soft peach back wall glow
+      addPanel(0xf5dfbe, 16, 10, 0, 3, -10, 0, 0, 0);
+
+      const rt = pmrem.fromScene(envScene, 0.045);
+      scene.environment = rt.texture;
+      if ('environmentIntensity' in scene) {
+        scene.environmentIntensity = 0.48;
+      }
+      pmrem.dispose();
+    })();
+
+    // -------------------------------------------------------------------------
+    // Sunlit Sky / Garden Conservatory Dome Shader (Day <-> Golden Hour)
+    // -------------------------------------------------------------------------
+    const skyUniforms = {
+      uTopColor: { value: new THREE.Color(0xc5e1ec) },
+      uMidColor: { value: new THREE.Color(0xf6ecda) },
+      uBottomColor: { value: new THREE.Color(0xdccaa9) },
+      uSunColor: { value: new THREE.Color(0xfff6df) },
+      uSunDir: { value: new THREE.Vector3(-0.56, 0.54, -0.62).normalize() },
+      uTime: { value: 0.0 }
+    };
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uBottomColor;
+        uniform vec3 uSunColor;
+        uniform vec3 uSunDir;
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, -1.0, 1.0);
+          vec3 col = mix(uBottomColor, uMidColor, smoothstep(-0.35, 0.08, h));
+          col = mix(col, uTopColor, smoothstep(0.06, 0.72, h));
+          // Soft sun halo blooming through conservatory window
+          float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+          col += uSunColor * pow(sunAmt, 5.0) * 0.34;
+          col += uSunColor * pow(sunAmt, 28.0) * 0.45;
+          // Gentle botanical bokeh shimmer along horizon
+          float angle = atan(dir.x, dir.z);
+          float wave = 0.5 + 0.5 * sin(angle * 7.0 + uTime * 0.12) * cos(angle * 13.0 - 0.5);
+          float band = smoothstep(-0.18, 0.02, h) * (1.0 - smoothstep(0.04, 0.28, h));
+          col = mix(col, col * vec3(0.92, 0.99, 0.89), band * wave * 0.28);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(38, 32, 20), skyMat);
+    scene.add(skyDome);
+
+    // -------------------------------------------------------------------------
+    // Lighting Rig (Key Sun + Sky/Table Hemi + Warm Studio Fill + Rim Glow)
+    // -------------------------------------------------------------------------
+    const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x9b7048, 0.95);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.35);
+    sunLight.position.set(-5.8, 7.6, 4.2);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -5.6;
+    sunLight.shadow.camera.right = 5.6;
+    sunLight.shadow.camera.top = 4.6;
+    sunLight.shadow.camera.bottom = -3.4;
+    sunLight.shadow.camera.near = 1.5;
+    sunLight.shadow.camera.far = 22.0;
+    sunLight.shadow.bias = -0.00035;
+    sunLight.shadow.normalBias = 0.018;
+    sunLight.shadow.radius = 2.4;
+    scene.add(sunLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd2e8f6, 0.62);
+    fillLight.position.set(5.4, 3.6, 5.2);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe1b0, 0.85);
+    rimLight.position.set(-1.5, 4.2, -6.2);
+    scene.add(rimLight);
+
+    // Warm subtle hero glow right above center table
+    const studioPoint = new THREE.PointLight(0xffdfb0, 0.55, 9.5, 1.8);
+    studioPoint.position.set(0.0, 2.4, 1.9);
+    scene.add(studioPoint);
+
+    // -------------------------------------------------------------------------
+    // Hand-inked uniform storybook outline helper (normal-extruded BackSide)
+    // -------------------------------------------------------------------------
+    const outlineMaterials = [];
+    function makeInkOutline(geometry, thickness = 0.013, hexColor = 0x332229) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uThickness: { value: thickness },
+          uColor: { value: new THREE.Color(hexColor) },
+          uOpacity: { value: 0.88 }
+        },
+        side: THREE.BackSide,
+        transparent: true,
+        vertexShader: `
+          uniform float uThickness;
+          void main() {
+            vec3 extruded = position + normalize(normal) * uThickness;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(extruded, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          void main() {
+            gl_FragColor = vec4(uColor, uOpacity);
+          }
+        `
+      });
+      outlineMaterials.push(mat);
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.userData.isOutline = true;
+      return mesh;
+    }
+
+    function makeOutlinedMesh(geometry, material, thickness = 0.013, inkHex = 0x332229) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.add(makeInkOutline(geometry, thickness, inkHex));
+      return mesh;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Canvas Drawing Helpers & Procedural Textures
+    // -------------------------------------------------------------------------
+    function makeCanvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+
+    function toSRGBTex(canvas, repeatX = 1, repeatY = 1) {
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      if (repeatX !== 1 || repeatY !== 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function toLinearTex(canvas, repeatX = 1, repeatY = 1) {
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      if (repeatX !== 1 || repeatY !== 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function drawFourStar(ctx, x, y, rOuter, rInner, rot = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.restore();
+    }
+
+    function drawHeart(ctx, x, y, s, rot = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s * 0.65, -s * 0.12, -s * 0.55, -s * 0.72, 0, -s * 0.3);
+      ctx.bezierCurveTo(s * 0.55, -s * 0.72, s * 0.65, -s * 0.12, 0, s * 0.35);
+      ctx.closePath();
+      ctx.restore();
+    }
+
+    function drawLeaf(ctx, x, y, len, wid, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(len * 0.48, -wid, len, 0);
+      ctx.quadraticCurveTo(len * 0.48, wid, 0, 0);
+      ctx.closePath();
+      ctx.restore();
+    }
+
+    // Soft radial contact shadow AO disc texture
+    const contactShadowTex = (function () {
+      const c = makeCanvas(128, 128);
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+      g.addColorStop(0.0, 'rgba(48, 26, 12, 0.52)');
+      g.addColorStop(0.55, 'rgba(54, 30, 14, 0.24)');
+      g.addColorStop(1.0, 'rgba(54, 30, 14, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return toSRGBTex(c);
+    })();
+
+    function addContactShadow(parent, radiusX, radiusZ, x, y, z, opacity = 0.65) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity,
+        depthWrite: false
+      });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(radiusX * 2, radiusZ * 2), mat);
+      m.rotation.x = -Math.PI * 0.5;
+      m.position.set(x, y, z);
+      parent.add(m);
+      return m;
+    }
+
+    // Crisp hand-painted 4-point sparkle sprite texture
+    const sparkleTex = (function () {
+      const c = makeCanvas(128, 128);
+      const ctx = c.getContext('2d');
+      const glow = ctx.createRadialGradient(64, 64, 2, 64, 64, 58);
+      glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+      glow.addColorStop(0.28, 'rgba(255,255,255,0.48)');
+      glow.addColorStop(1, 'rgba(255,255,255,0.0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 128, 128);
+      drawFourStar(ctx, 64, 64, 48, 10, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      return toSRGBTex(c);
+    })();
+
+    // Soft acrylic brush-stroke texture for 3D storybook doodle characters
+    function makePainterlyTexture(baseHex, shadeHex, speckleHex, seed, spiral = false) {
+      const c = makeCanvas(256, 256);
+      const ctx = c.getContext('2d');
+      const rng = mulberry32(seed);
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Gentle chalky acrylic strokes
+      for (let i = 0; i < 240; i++) {
+        ctx.save();
+        ctx.globalAlpha = 0.08 + rng() * 0.12;
+        ctx.strokeStyle = i % 3 === 0 ? speckleHex : shadeHex;
+        ctx.lineWidth = 2 + rng() * 9;
+        ctx.lineCap = 'round';
+        const x = rng() * 256;
+        const y = rng() * 256;
+        const len = 18 + rng() * 44;
+        const ang = (rng() - 0.5) * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5 + (rng() - 0.5) * 6, x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Fine dry-chalk pigment specks
+      for (let i = 0; i < 650; i++) {
+        ctx.fillStyle = rng() > 0.45 ? speckleHex : shadeHex;
+        ctx.globalAlpha = 0.06 + rng() * 0.1;
+        ctx.beginPath();
+        ctx.arc(rng() * 256, rng() * 256, 0.7 + rng() * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (spiral) {
+        ctx.globalAlpha = 0.36;
+        ctx.strokeStyle = '#fff5cf';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let t = 0; t < 3.6 * Math.PI; t += 0.1) {
+          const r = 6 + t * 8.4;
+          const px = 128 + Math.cos(t) * r;
+          const py = 128 + Math.sin(t) * r;
+          if (t === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      return toSRGBTex(c);
+    }
+
+    // Honey-oak garden studio plank table textures with charming pastel paint splatters
+    function makeWoodPlankTextures(plankSeed, tintShift) {
+      const w = 1024;
+      const h = 256;
+      const colC = makeCanvas(w, h);
+      const bmpC = makeCanvas(w, h);
+      const rghC = makeCanvas(w, h);
+      const ctx = colC.getContext('2d');
+      const bctx = bmpC.getContext('2d');
+      const rctx = rghC.getContext('2d');
+      const rng = mulberry32(plankSeed);
+
+      const baseR = Math.round(186 + tintShift * 14);
+      const baseG = Math.round(138 + tintShift * 11);
+      const baseB = Math.round(92 + tintShift * 8);
+      ctx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
+      ctx.fillRect(0, 0, w, h);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, w, h);
+      rctx.fillStyle = '#c8c8c8'; // ~0.78 matte worn oak
+      rctx.fillRect(0, 0, w, h);
+
+      // Soft warm tone variation along plank
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, 'rgba(92,56,28,0.12)');
+      grad.addColorStop(0.35, 'rgba(255,230,190,0.08)');
+      grad.addColorStop(0.7, 'rgba(110,68,34,0.07)');
+      grad.addColorStop(1, 'rgba(84,50,24,0.14)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Wavy wood grain fibers
+      const knotX = 160 + rng() * 700;
+      const knotY = 48 + rng() * 160;
+      const knotR = 26 + rng() * 24;
+      for (let i = 0; i < 155; i++) {
+        const y0 = (i / 155) * h + (rng() - 0.5) * 3;
+        const dark = rng() > 0.36;
+        const alpha = 0.045 + rng() * 0.11;
+        ctx.strokeStyle = dark ? `rgba(88,52,24,${alpha})` : `rgba(232,196,150,${alpha * 0.8})`;
+        ctx.lineWidth = 0.8 + rng() * 2.6;
+        bctx.strokeStyle = dark ? `rgba(60,60,60,${alpha * 1.4})` : `rgba(175,175,175,${alpha})`;
+        bctx.lineWidth = ctx.lineWidth;
+        ctx.beginPath();
+        bctx.beginPath();
+        for (let x = 0; x <= w; x += 24) {
+          const dx = x - knotX;
+          const dy = y0 - knotY;
+          const dist = Math.hypot(dx * 0.45, dy);
+          const deflect = Math.exp(-(dist * dist) / (knotR * knotR * 1.6)) * (dy >= 0 ? 1 : -1) * 14;
+          const y = y0 + Math.sin(x * 0.008 + i * 0.22) * 3.5 + deflect;
+          if (x === 0) { ctx.moveTo(x, y); bctx.moveTo(x, y); }
+          else { ctx.lineTo(x, y); bctx.lineTo(x, y); }
+        }
+        ctx.stroke();
+        bctx.stroke();
+      }
+      // Subtle organic wood knot
+      ctx.save();
+      ctx.translate(knotX, knotY);
+      ctx.scale(2.1, 0.72);
+      for (let r = knotR * 0.65; r > 3; r -= 4.5) {
+        ctx.strokeStyle = 'rgba(72,41,20,0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Subtle painter's studio chalk dust & tiny stray acrylic specks
+      const paletteCols = ['#fff5d6', '#f4b942', '#e97254', '#5bb8be', '#8eb687', '#e58ca8'];
+      for (let i = 0; i < 16; i++) {
+        if (rng() > 0.55) continue;
+        const sx = 90 + rng() * (w - 180);
+        const sy = 25 + rng() * (h - 50);
+        const sr = 2.2 + rng() * 5.8;
+        ctx.save();
+        ctx.globalAlpha = 0.34 + rng() * 0.36;
+        ctx.fillStyle = paletteCols[Math.floor(rng() * paletteCols.length)];
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, sr * (0.8 + rng() * 0.5), sr * (0.7 + rng() * 0.4), rng() * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Paint dots are slightly glossier on roughnessMap
+        rctx.fillStyle = '#707070';
+        rctx.beginPath();
+        rctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        rctx.fill();
+      }
+
+      // Soft darkened plank edge seam shading
+      const edgeG = ctx.createLinearGradient(0, 0, 0, h);
+      edgeG.addColorStop(0, 'rgba(65,38,18,0.28)');
+      edgeG.addColorStop(0.08, 'rgba(65,38,18,0)');
+      edgeG.addColorStop(0.92, 'rgba(65,38,18,0)');
+      edgeG.addColorStop(1, 'rgba(65,38,18,0.3)');
+      ctx.fillStyle = edgeG;
+      ctx.fillRect(0, 0, w, h);
+
+      return {
+        map: toSRGBTex(colC),
+        bumpMap: toLinearTex(bmpC),
+        roughnessMap: toLinearTex(rghC)
+      };
+    }
+
+    // Soft woven cream linen table runner texture
+    function makeLinenTexture() {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      const rng = mulberry32(421);
+      ctx.fillStyle = '#f5ecdb';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 512; i += 4) {
+        ctx.fillStyle = i % 8 === 0 ? 'rgba(182,158,128,0.14)' : 'rgba(255,252,244,0.22)';
+        ctx.fillRect(0, i, 512, 1.5);
+        ctx.fillRect(i, 0, 1.5, 512);
+      }
+      // Subtle folk-art woven border stripes along left & right runner edges
+      const stripes = [
+        { x: 26, w: 12, col: 'rgba(199,112,74,0.58)' },
+        { x: 44, w: 5, col: 'rgba(104,146,120,0.56)' },
+        { x: 54, w: 3, col: 'rgba(224,173,68,0.62)' },
+        { x: 474, w: 12, col: 'rgba(199,112,74,0.58)' },
+        { x: 463, w: 5, col: 'rgba(104,146,120,0.56)' },
+        { x: 455, w: 3, col: 'rgba(224,173,68,0.62)' }
+      ];
+      stripes.forEach((s) => {
+        ctx.fillStyle = s.col;
+        ctx.fillRect(s.x, 0, s.w, 512);
+      });
+      // Tiny hand-stitched cross dots near border
+      ctx.fillStyle = 'rgba(130,86,62,0.4)';
+      for (let y = 12; y < 512; y += 22) {
+        ctx.fillRect(64, y, 4, 4);
+        ctx.fillRect(444, y, 4, 4);
+      }
+      // Subtle flax speckles
+      for (let i = 0; i < 800; i++) {
+        ctx.fillStyle = 'rgba(154,126,96,0.14)';
+        ctx.fillRect(rng() * 512, rng() * 512, 2, 1 + rng() * 3);
+      }
+      return toSRGBTex(c);
+    }
+
+    // Shared plain wheel-thrown terracotta clay texture for rims, interiors & saucers
+    function makePlainTerracottaTex(seed, rimDotsColor = null) {
+      const c = makeCanvas(512, 256);
+      const b = makeCanvas(512, 256);
+      const ctx = c.getContext('2d');
+      const bctx = b.getContext('2d');
+      const rng = mulberry32(seed);
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#cf754d');
+      g.addColorStop(0.55, '#c1653f');
+      g.addColorStop(1, '#a95130');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, 512, 256);
+
+      for (let y = 0; y < 256; y += 2) {
+        const a = 0.03 + rng() * 0.05;
+        ctx.fillStyle = rng() > 0.5 ? `rgba(255,212,182,${a})` : `rgba(88,36,18,${a})`;
+        ctx.fillRect(0, y, 512, 1.5);
+        bctx.fillStyle = rng() > 0.5 ? 'rgba(165,165,165,0.22)' : 'rgba(95,95,95,0.22)';
+        bctx.fillRect(0, y, 512, 1.2);
+      }
+      // Mineral efflorescence & fine clay sand grit
+      for (let i = 0; i < 1600; i++) {
+        const x = rng() * 512;
+        const y = rng() * 256;
+        const r = 0.5 + rng() * 1.4;
+        ctx.fillStyle = rng() > 0.5 ? 'rgba(248,225,198,0.16)' : 'rgba(96,42,20,0.14)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        bctx.fillStyle = rng() > 0.5 ? '#9e9e9e' : '#656565';
+        bctx.fillRect(x, y, 1.4, 1.4);
+      }
+      if (rimDotsColor) {
+        ctx.fillStyle = rimDotsColor;
+        for (let i = 0; i < 24; i++) {
+          const x = (i + 0.5) * (512 / 24);
+          ctx.beginPath();
+          ctx.arc(x, 118, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return { map: toSRGBTex(c), bumpMap: toLinearTex(b) };
+    }
+
+    // Dark rich potting soil texture with perlite pebbles
+    const soilTex = (function () {
+      const c = makeCanvas(256, 256);
+      const ctx = c.getContext('2d');
+      const rng = mulberry32(909);
+      ctx.fillStyle = '#3b281c';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1600; i++) {
+        const x = rng() * 256;
+        const y = rng() * 256;
+        const r = 0.8 + rng() * 3.2;
+        const t = rng();
+        if (t > 0.94) ctx.fillStyle = '#d9cdb9'; // tiny perlite speck
+        else if (t > 0.65) ctx.fillStyle = '#533928';
+        else if (t > 0.3) ctx.fillStyle = '#2d1e15';
+        else ctx.fillStyle = '#6c4932';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return toSRGBTex(c, 2, 2);
+    })();
+
+    // -------------------------------------------------------------------------
+    // Exact Vector Doodle Renderers (mode: 'ghost' on pot clay, 'color' on patch)
+    // -------------------------------------------------------------------------
+    function drawLunaDoodle(ctx, cx, cy, s, mode) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      const isGhost = mode === 'ghost';
+
+      // Crescent moon silhouette path helper
+      const traceMoon = () => {
+        ctx.beginPath();
+        ctx.arc(0, 0, 62, 0.55, Math.PI * 2 - 0.55, false);
+        ctx.quadraticCurveTo(6, -12, 52.8, 32.5);
+        ctx.closePath();
+      };
+      // Actually use clean nested circular crescent path
+      const traceCrescent = () => {
+        ctx.beginPath();
+        ctx.arc(-4, 4, 62, 0.62, Math.PI * 2 - 0.62, false);
+        ctx.arc(28, -2, 46, Math.PI + 0.72, Math.PI - 0.72, true);
+        ctx.closePath();
+      };
+
+      if (isGhost) {
+        ctx.fillStyle = 'rgba(255, 244, 210, 0.16)';
+        traceCrescent();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 249, 224, 0.92)';
+        ctx.lineWidth = 4.2;
+        ctx.setLineDash([9, 7]);
+        ctx.lineCap = 'round';
+        traceCrescent();
+        ctx.stroke();
+        // Little hat outline
+        ctx.beginPath();
+        ctx.moveTo(-40, -45);
+        ctx.quadraticCurveTo(-55, -92, -8, -82);
+        ctx.quadraticCurveTo(-18, -56, -8, -44);
+        ctx.stroke();
+        // Little stars & feet ghost hints
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(-22, 64); ctx.lineTo(-28, 84);
+        ctx.moveTo(4, 62); ctx.lineTo(14, 82);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawFourStar(ctx, 44, -22, 11, 3.5);
+        ctx.strokeStyle = 'rgba(255, 242, 184, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else {
+        // Arms & legs
+        ctx.strokeStyle = '#31253a';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-58, 12); ctx.quadraticCurveTo(-80, -4, -76, -24);
+        ctx.moveTo(-10, 14); ctx.quadraticCurveTo(22, 18, 34, -2);
+        ctx.moveTo(-24, 60); ctx.lineTo(-30, 82);
+        ctx.moveTo(2, 58); ctx.lineTo(14, 80);
+        ctx.stroke();
+        // Body
+        traceCrescent();
+        ctx.fillStyle = '#ffdf6b';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#2d233c';
+        ctx.stroke();
+        // Inner warm marigold shading
+        ctx.fillStyle = 'rgba(244, 152, 64, 0.35)';
+        ctx.beginPath();
+        ctx.arc(-34, 18, 16, 0, Math.PI * 2);
+        ctx.fill();
+        // Nightcap
+        ctx.fillStyle = '#3c4c86';
+        ctx.beginPath();
+        ctx.moveTo(-42, -44);
+        ctx.quadraticCurveTo(-58, -94, -4, -84);
+        ctx.quadraticCurveTo(-18, -56, -6, -42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff8e7';
+        ctx.beginPath();
+        ctx.arc(-2, -83, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Cute face
+        ctx.fillStyle = '#2d233c';
+        ctx.beginPath();
+        ctx.arc(-36, -6, 5.2, 0, Math.PI * 2);
+        ctx.arc(-18, 2, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-38, -8, 1.8, 0, Math.PI * 2);
+        ctx.arc(-20, 0, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(242, 118, 98, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(-44, 7, 7, 4.5, 0.2, 0, Math.PI * 2);
+        ctx.ellipse(-15, 16, 7, 4.5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2d233c';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(-28, 10, 7, 0.2, Math.PI - 0.3);
+        ctx.stroke();
+        // Tiny star
+        drawFourStar(ctx, 42, -16, 13, 4);
+        ctx.fillStyle = '#fff5bd';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawFoxDoodle(ctx, cx, cy, s, mode) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      const isGhost = mode === 'ghost';
+
+      const traceBody = () => {
+        ctx.beginPath();
+        ctx.ellipse(2, 26, 36, 42, -0.06, 0, Math.PI * 2);
+      };
+      const traceHead = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.bezierCurveTo(-48, -6, -48, -56, 0, -56);
+        ctx.bezierCurveTo(48, -56, 48, -6, 0, 6);
+        ctx.closePath();
+      };
+      const traceTail = () => {
+        ctx.beginPath();
+        ctx.moveTo(30, 44);
+        ctx.bezierCurveTo(86, 46, 94, -12, 58, -18);
+        ctx.bezierCurveTo(42, -20, 40, 18, 26, 26);
+        ctx.closePath();
+      };
+      const traceEars = () => {
+        ctx.beginPath();
+        ctx.moveTo(-34, -40); ctx.lineTo(-44, -84); ctx.lineTo(-10, -56); ctx.closePath();
+        ctx.moveTo(34, -40); ctx.lineTo(44, -84); ctx.lineTo(10, -56); ctx.closePath();
+      };
+
+      if (isGhost) {
+        ctx.fillStyle = 'rgba(255, 245, 224, 0.16)';
+        traceTail(); ctx.fill();
+        traceBody(); ctx.fill();
+        traceEars(); ctx.fill();
+        traceHead(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 248, 228, 0.94)';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([9, 7]);
+        traceTail(); ctx.stroke();
+        traceBody(); ctx.stroke();
+        traceEars(); ctx.stroke();
+        traceHead(); ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.strokeStyle = '#33201b';
+        ctx.lineWidth = 4.6;
+        ctx.lineJoin = 'round';
+        // Tail
+        traceTail();
+        ctx.fillStyle = '#e76f34';
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff5e0';
+        ctx.beginPath();
+        ctx.arc(62, -6, 15, 0, Math.PI * 2);
+        ctx.fill();
+        // Body
+        traceBody();
+        ctx.fillStyle = '#e76f34';
+        ctx.fill();
+        ctx.stroke();
+        // Cream belly bib
+        ctx.fillStyle = '#fff4dd';
+        ctx.beginPath();
+        ctx.ellipse(-2, 30, 21, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Scarf
+        ctx.fillStyle = '#4fb3b8';
+        ctx.beginPath();
+        ctx.ellipse(0, -1, 27, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Paws
+        ctx.fillStyle = '#3a241f';
+        ctx.beginPath();
+        ctx.ellipse(-14, 66, 9, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(14, 66, 9, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Ears
+        traceEars();
+        ctx.fillStyle = '#e76f34';
+        ctx.fill();
+        ctx.stroke();
+        // Head
+        traceHead();
+        ctx.fillStyle = '#eb773b';
+        ctx.fill();
+        ctx.stroke();
+        // Cream cheeks
+        ctx.fillStyle = '#fff4dd';
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.quadraticCurveTo(-36, 0, -34, -22);
+        ctx.quadraticCurveTo(-14, -16, 0, -4);
+        ctx.quadraticCurveTo(14, -16, 34, -22);
+        ctx.quadraticCurveTo(36, 0, 0, 4);
+        ctx.fill();
+        // Eyes & nose
+        ctx.fillStyle = '#2d1c18';
+        ctx.beginPath();
+        ctx.arc(-16, -28, 4.8, 0, Math.PI * 2);
+        ctx.arc(16, -28, 4.8, 0, Math.PI * 2);
+        ctx.arc(0, -10, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-18, -30, 1.8, 0, Math.PI * 2);
+        ctx.arc(14, -30, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawMarigoldDoodle(ctx, cx, cy, s, mode) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      const isGhost = mode === 'ghost';
+
+      const petalCount = 10;
+      if (isGhost) {
+        ctx.fillStyle = 'rgba(255, 245, 210, 0.16)';
+        ctx.strokeStyle = 'rgba(255, 248, 224, 0.94)';
+        ctx.lineWidth = 4.0;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        for (let i = 0; i < petalCount; i++) {
+          const a = (i / petalCount) * Math.PI * 2;
+          const px = Math.cos(a) * 48;
+          const py = Math.sin(a) * 48 - 6;
+          ctx.moveTo(px + 20, py);
+          ctx.arc(px, py, 20, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.stroke();
+        // Spiral center hint
+        ctx.setLineDash([]);
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(255, 244, 194, 0.78)';
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 3.8; t += 0.14) {
+          const r = 3 + t * 2.4;
+          const px = Math.cos(t) * r;
+          const py = Math.sin(t) * r - 6;
+          if (t === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // Stem hint
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, 62); ctx.quadraticCurveTo(-8, 78, -16, 88);
+        ctx.moveTo(0, 62); ctx.quadraticCurveTo(10, 78, 18, 88);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Curly stem legs & leaves
+        ctx.strokeStyle = '#3c7a52';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, 56); ctx.quadraticCurveTo(-18, 78, -22, 88);
+        ctx.moveTo(8, 56); ctx.quadraticCurveTo(18, 78, 22, 88);
+        ctx.stroke();
+        ctx.fillStyle = '#73b37a';
+        drawLeaf(ctx, -46, 36, -34, 14, -0.35); ctx.fill();
+        drawLeaf(ctx, 46, 36, 34, 14, 0.35); ctx.fill();
+
+        // Outer tangerine petals
+        for (let i = 0; i < petalCount; i++) {
+          const a = (i / petalCount) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(0, -6);
+          ctx.rotate(a);
+          ctx.fillStyle = i % 2 === 0 ? '#f6b93b' : '#f18f2d';
+          ctx.strokeStyle = '#3a2219';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(46, 0, 24, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Center spiral disc
+        ctx.fillStyle = '#e45e3c';
+        ctx.strokeStyle = '#3a2219';
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.arc(0, -6, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Inner golden chalk spiral
+        ctx.strokeStyle = 'rgba(255, 242, 184, 0.65)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 3.5; t += 0.14) {
+          const r = 3 + t * 2.2;
+          const px = Math.cos(t) * r;
+          const py = Math.sin(t) * r - 6;
+          if (t === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        // Happy face
+        ctx.fillStyle = '#2d1a14';
+        ctx.beginPath();
+        ctx.arc(-11, -11, 4.4, 0, Math.PI * 2);
+        ctx.arc(11, -11, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2d1a14';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.arc(0, -5, 9, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Build full wrap-around folk-art terracotta CanvasTextures (albedo, bump, roughness)
+    function makePaintedPotTextures(theme, seed) {
+      const w = 1024;
+      const h = 512;
+      const colC = makeCanvas(w, h);
+      const bmpC = makeCanvas(w, h);
+      const rghC = makeCanvas(w, h);
+      const ctx = colC.getContext('2d');
+      const bctx = bmpC.getContext('2d');
+      const rctx = rghC.getContext('2d');
+      const rng = mulberry32(seed);
+
+      // Base terracotta clay
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0.0, '#cf764f');
+      g.addColorStop(0.5, '#c2643e');
+      g.addColorStop(0.84, '#b05532');
+      g.addColorStop(1.0, '#964427'); // slightly damper near saucer
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      bctx.fillStyle = '#7e7e7e';
+      bctx.fillRect(0, 0, w, h);
+      rctx.fillStyle = '#e0e0e0'; // matte porous terracotta ~0.88
+      rctx.fillRect(0, 0, w, h);
+
+      // Wheel-throwing clay lines
+      for (let y = 0; y < h; y += 2) {
+        const a = 0.025 + rng() * 0.045;
+        ctx.fillStyle = rng() > 0.5 ? `rgba(255,214,185,${a})` : `rgba(80,30,14,${a})`;
+        ctx.fillRect(0, y, w, 1.6);
+        bctx.fillStyle = rng() > 0.5 ? 'rgba(154,154,154,0.22)' : 'rgba(104,104,104,0.22)';
+        bctx.fillRect(0, y, w, 1.4);
+      }
+      // Powdery mineral efflorescence clouds near base & rim
+      for (let i = 0; i < 42; i++) {
+        const px = rng() * w;
+        const py = rng() > 0.5 ? rng() * 85 : h - rng() * 110;
+        const pr = 18 + rng() * 44;
+        const eg = ctx.createRadialGradient(px, py, 2, px, py, pr);
+        eg.addColorStop(0, 'rgba(248,232,212,0.14)');
+        eg.addColorStop(1, 'rgba(248,232,212,0.0)');
+        ctx.fillStyle = eg;
+        ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+      }
+      // Fine terracotta sand speckles
+      for (let i = 0; i < 3600; i++) {
+        const px = rng() * w;
+        const py = rng() * h;
+        ctx.fillStyle = rng() > 0.45 ? 'rgba(250,224,196,0.15)' : 'rgba(78,32,16,0.14)';
+        ctx.fillRect(px, py, 1.5, 1.5);
+        bctx.fillStyle = rng() > 0.5 ? '#969696' : '#696969';
+        bctx.fillRect(px, py, 1.3, 1.3);
+      }
+
+      // Draw folk-art acrylic & chalk layer on a separate canvas so we can automatically
+      // push raised impasto paint into bumpMap and satin sheen into roughnessMap!
+      const artC = makeCanvas(w, h);
+      const actx = artC.getContext('2d');
+      actx.lineCap = 'round';
+      actx.lineJoin = 'round';
+
+      if (theme === 'luna') {
+        // Painted twilight indigo band around belly with scalloped edges
+        actx.fillStyle = '#33406e';
+        actx.fillRect(0, 74, w, 344);
+        // Scalloped top & bottom chalk-cream lace borders
+        for (let i = 0; i < 32; i++) {
+          const sx = (i + 0.5) * (w / 32);
+          actx.fillStyle = '#33406e';
+          actx.beginPath(); actx.arc(sx, 74, 17, Math.PI, 0); actx.fill();
+          actx.beginPath(); actx.arc(sx, 418, 17, 0, Math.PI); actx.fill();
+          actx.fillStyle = '#fff5dc';
+          actx.beginPath(); actx.arc(sx, 48, 4.2, 0, Math.PI * 2); actx.fill();
+          actx.beginPath(); actx.arc(sx, 444, 4.2, 0, Math.PI * 2); actx.fill();
+          if (i % 2 === 0) {
+            actx.fillStyle = '#f8cb5e';
+            actx.beginPath(); actx.arc(sx, 74, 3.6, 0, Math.PI * 2); actx.fill();
+            actx.beginPath(); actx.arc(sx, 418, 3.6, 0, Math.PI * 2); actx.fill();
+          }
+        }
+        // Soft painterly cloud puffs & botanical sprigs around whole circumference
+        const cloudXs = [92, 245, 378, 650, 790, 932];
+        cloudXs.forEach((cx, idx) => {
+          const cy = idx % 2 === 0 ? 316 : 168;
+          actx.fillStyle = 'rgba(255, 246, 224, 0.88)';
+          actx.beginPath();
+          actx.arc(cx, cy, 18, 0, Math.PI * 2);
+          actx.arc(cx - 18, cy + 6, 13, 0, Math.PI * 2);
+          actx.arc(cx + 18, cy + 5, 14, 0, Math.PI * 2);
+          actx.fill();
+        });
+        // Botanical turquoise moon-sprigs & starry swirls flanking front
+        [330, 694, 165, 860].forEach((sx, idx) => {
+          const dir = idx % 2 === 0 ? -1 : 1;
+          actx.strokeStyle = '#7ec4be';
+          actx.lineWidth = 4;
+          actx.beginPath();
+          actx.moveTo(sx, 365);
+          actx.quadraticCurveTo(sx + dir * 22, 260, sx - dir * 6, 145);
+          actx.stroke();
+          for (let k = 0; k < 5; k++) {
+            const ly = 330 - k * 42;
+            const lx = sx + dir * Math.sin(k * 0.7) * 10;
+            actx.fillStyle = k % 2 === 0 ? '#7ec4be' : '#a8d8c2';
+            drawLeaf(actx, lx, ly, 26, 9, -0.7 + dir * 0.6); actx.fill();
+            drawLeaf(actx, lx, ly, 26, 9, Math.PI + 0.7 - dir * 0.6); actx.fill();
+          }
+        });
+        // Twinkling painted gold & coral stars + chalk dots
+        for (let i = 0; i < 48; i++) {
+          const sx = rng() * w;
+          const sy = 96 + rng() * 298;
+          if (Math.abs(sx - 512) < 118 && Math.abs(sy - 246) < 116) continue;
+          if (i % 3 === 0) {
+            drawFourStar(actx, sx, sy, 9 + rng() * 10, 3 + rng() * 2.5, rng() * 0.4);
+            actx.fillStyle = i % 6 === 0 ? '#f69d79' : '#ffe074';
+            actx.fill();
+          } else {
+            actx.fillStyle = rng() > 0.4 ? '#fff4d4' : '#9ad9dc';
+            actx.beginPath();
+            actx.arc(sx, sy, 2.2 + rng() * 3.5, 0, Math.PI * 2);
+            actx.fill();
+          }
+        }
+        // Soft round golden-halo medallion behind Luna's chalk outline
+        const mg = actx.createRadialGradient(512, 246, 20, 512, 246, 132);
+        mg.addColorStop(0, 'rgba(255, 224, 128, 0.24)');
+        mg.addColorStop(0.75, 'rgba(130, 180, 210, 0.08)');
+        mg.addColorStop(1, 'rgba(51, 64, 110, 0.0)');
+        actx.fillStyle = mg;
+        actx.beginPath();
+        actx.arc(512, 246, 132, 0, Math.PI * 2);
+        actx.fill();
+        drawLunaDoodle(actx, 512, 248, 1.08, 'ghost');
+      } else if (theme === 'pip') {
+        // Warm cream folk-art diamond & sage garland borders leaving rich terracotta showing!
+        actx.strokeStyle = '#fff3d8';
+        actx.lineWidth = 4.5;
+        actx.beginPath();
+        actx.moveTo(0, 62); actx.lineTo(w, 62);
+        actx.moveTo(0, 434); actx.lineTo(w, 434);
+        actx.stroke();
+        // Painted folk-art diamonds top & bottom
+        for (let i = 0; i < 24; i++) {
+          const dx = (i + 0.5) * (w / 24);
+          actx.fillStyle = i % 2 === 0 ? '#57b0b3' : '#f4c152';
+          actx.beginPath();
+          actx.moveTo(dx, 26); actx.lineTo(dx + 11, 41); actx.lineTo(dx, 56); actx.lineTo(dx - 11, 41);
+          actx.closePath(); actx.fill();
+          actx.fillStyle = i % 2 === 0 ? '#80ae7a' : '#fff3d8';
+          actx.beginPath(); actx.arc(dx, 456, 6.5, 0, Math.PI * 2); actx.fill();
+        }
+        // Cozy arched painted sage-cream folk frame on front
+        actx.fillStyle = 'rgba(58, 92, 78, 0.78)';
+        actx.beginPath();
+        actx.arc(512, 228, 128, Math.PI, 0, false);
+        actx.lineTo(640, 392);
+        actx.lineTo(384, 392);
+        actx.closePath();
+        actx.fill();
+        actx.strokeStyle = '#fff3d6';
+        actx.lineWidth = 5;
+        actx.stroke();
+        // Tiny golden dots along arch
+        for (let i = 0; i <= 14; i++) {
+          const a = Math.PI + (i / 14) * Math.PI;
+          actx.fillStyle = '#fbd065';
+          actx.beginPath();
+          actx.arc(512 + Math.cos(a) * 141, 228 + Math.sin(a) * 141, 4.5, 0, Math.PI * 2);
+          actx.fill();
+        }
+        // Repeating Scandinavian woodland arches & berry sprigs around the sides/back
+        [105, 274, 750, 919].forEach((ax) => {
+          actx.strokeStyle = '#f8ebd0';
+          actx.lineWidth = 4;
+          actx.beginPath();
+          actx.moveTo(ax, 388);
+          actx.quadraticCurveTo(ax, 250, ax, 136);
+          actx.stroke();
+          for (let k = 0; k < 5; k++) {
+            const ly = 355 - k * 46;
+            actx.fillStyle = k % 2 === 0 ? '#88b882' : '#5db4b2';
+            drawLeaf(actx, ax, ly, 42 - k * 3, 13, -0.58); actx.fill();
+            drawLeaf(actx, ax, ly, 42 - k * 3, 13, Math.PI + 0.58); actx.fill();
+          }
+          // Coral berries
+          [[-32, 290], [32, 244], [-26, 194], [0, 122]].forEach(([ox, oy]) => {
+            actx.fillStyle = '#f48668';
+            actx.beginPath(); actx.arc(ax + ox, oy, 8.5, 0, Math.PI * 2); actx.fill();
+            actx.fillStyle = '#fff5dc';
+            actx.beginPath(); actx.arc(ax + ox - 2.5, oy - 2.5, 2.4, 0, Math.PI * 2); actx.fill();
+          });
+        });
+        // Small painted white chalk stars & ferns scattered
+        [190, 344, 680, 834].forEach((fx) => {
+          drawFourStar(actx, fx, 165, 13, 4);
+          actx.fillStyle = '#fce086'; actx.fill();
+          drawHeart(actx, fx, 326, 22);
+          actx.fillStyle = '#fff2d6'; actx.fill();
+          actx.fillStyle = '#88b882';
+          drawLeaf(actx, fx, 248, 22, 8, -0.9); actx.fill();
+          drawLeaf(actx, fx, 248, 22, 8, Math.PI + 0.9); actx.fill();
+        });
+        drawFoxDoodle(actx, 512, 256, 1.08, 'ghost');
+      } else {
+        // Sunny — joyful terracotta folk-art with turquoise zigzags, magenta hearts & marigold dots
+        actx.fillStyle = '#2d8a8a';
+        actx.fillRect(0, 34, w, 46);
+        actx.fillRect(0, 412, w, 48);
+        // Cream painted zigzag waves
+        const drawZig = (yBase, amp, col) => {
+          actx.strokeStyle = col;
+          actx.lineWidth = 4.5;
+          actx.beginPath();
+          for (let i = 0; i <= 32; i++) {
+            const x = (i / 32) * w;
+            const y = yBase + (i % 2 === 0 ? -amp : amp);
+            if (i === 0) actx.moveTo(x, y);
+            else actx.lineTo(x, y);
+          }
+          actx.stroke();
+        };
+        drawZig(57, 11, '#fff4d4');
+        drawZig(436, 11, '#ffd562');
+        // Warm painted sunburst petals around front medallion
+        actx.fillStyle = 'rgba(255, 243, 212, 0.22)';
+        actx.beginPath();
+        actx.arc(512, 248, 132, 0, Math.PI * 2);
+        actx.fill();
+        for (let i = 0; i < 18; i++) {
+          const a = (i / 18) * Math.PI * 2;
+          actx.fillStyle = i % 2 === 0 ? '#ffd257' : '#fff3d6';
+          actx.beginPath();
+          actx.arc(512 + Math.cos(a) * 138, 248 + Math.sin(a) * 138, 6, 0, Math.PI * 2);
+          actx.fill();
+        }
+        // Cheerful mini folk-art spiral blooms & hearts around circumference
+        [86, 214, 336, 688, 810, 938].forEach((bx, idx) => {
+          const by = idx % 2 === 0 ? 202 : 292;
+          for (let p = 0; p < 6; p++) {
+            const a = (p / 6) * Math.PI * 2;
+            actx.fillStyle = idx % 2 === 0 ? '#ffd052' : '#f48682';
+            actx.beginPath();
+            actx.arc(bx + Math.cos(a) * 20, by + Math.sin(a) * 20, 10, 0, Math.PI * 2);
+            actx.fill();
+          }
+          actx.fillStyle = '#fff5dc';
+          actx.beginPath(); actx.arc(bx, by, 10, 0, Math.PI * 2); actx.fill();
+          actx.fillStyle = '#2d8a8a';
+          actx.beginPath(); actx.arc(bx, by, 4.5, 0, Math.PI * 2); actx.fill();
+          // Companion mint leaves
+          const hy = idx % 2 === 0 ? 326 : 162;
+          drawHeart(actx, bx, hy, 26);
+          actx.fillStyle = idx % 2 === 0 ? '#e85d6b' : '#5bc0b8';
+          actx.fill();
+          actx.fillStyle = '#92cc82';
+          drawLeaf(actx, bx - 4, hy + 18, 26, 9, 2.5); actx.fill();
+          drawLeaf(actx, bx + 4, hy + 18, 26, 9, 0.65); actx.fill();
+        });
+        // Confetti polka dots
+        for (let i = 0; i < 42; i++) {
+          const px = rng() * w;
+          const py = 104 + rng() * 284;
+          if (Math.abs(px - 512) < 146) continue;
+          actx.fillStyle = ['#fff4d4', '#ffd257', '#6fd0c4', '#f7958b'][i % 4];
+          actx.beginPath();
+          actx.arc(px, py, 3 + rng() * 4.5, 0, Math.PI * 2);
+          actx.fill();
+        }
+        drawMarigoldDoodle(actx, 512, 248, 1.06, 'ghost');
+      }
+
+      // Composite dry-brush texture slightly breaking up acrylic paint so clay breathes through
+      ctx.drawImage(artC, 0, 0);
+      ctx.save();
+      for (let i = 0; i < 420; i++) {
+        ctx.fillStyle = 'rgba(190, 102, 66, 0.14)';
+        ctx.fillRect(rng() * w, rng() * h, 4 + rng() * 14, 1.2);
+      }
+      ctx.restore();
+
+      // Push subtle impasto height & satin roughness wherever acrylic paint was drawn
+      bctx.save();
+      bctx.globalAlpha = 0.28;
+      bctx.filter = 'brightness(1.4)';
+      bctx.drawImage(artC, 0, 0);
+      bctx.restore();
+
+      rctx.save();
+      rctx.globalCompositeOperation = 'source-over';
+      rctx.globalAlpha = 0.45;
+      // Darken painted areas in roughness map so paint is slightly satiny vs chalky raw clay
+      const maskC = makeCanvas(w, h);
+      const mctx = maskC.getContext('2d');
+      mctx.drawImage(artC, 0, 0);
+      mctx.globalCompositeOperation = 'source-in';
+      mctx.fillStyle = '#858585';
+      mctx.fillRect(0, 0, w, h);
+      rctx.drawImage(maskC, 0, 0);
+      rctx.restore();
+
+      return {
+        map: toSRGBTex(colC),
+        bumpMap: toLinearTex(bmpC),
+        roughnessMap: toLinearTex(rghC)
+      };
+    }
+
+    // Build transparent 2D painted emergence decal texture (full vivid doodle)
+    function makeEmergenceDecalTex(drawFn, scale = 1.85) {
+      const c = makeCanvas(512, 512);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 512, 512);
+      drawFn(ctx, 256, 258, scale, 'color');
+      return toSRGBTex(c);
+    }
+
+    // -------------------------------------------------------------------------
+    // Sunlit Garden Studio Table & Props
+    // -------------------------------------------------------------------------
+    const studioGroup = new THREE.Group();
+    scene.add(studioGroup);
+
+    // 7 individually chamfered rustic oak planks (top surface strictly at y = 0.0)
+    const plankCount = 7;
+    const tableW = 10.8;
+    const tableD = 5.4;
+    const gap = 0.022;
+    const plankD = (tableD - gap * (plankCount - 1)) / plankCount;
+    const plankH = 0.24;
+
+    for (let i = 0; i < plankCount; i++) {
+      const z = -tableD * 0.5 + plankD * 0.5 + i * (plankD + gap);
+      const tex = makeWoodPlankTextures(101 + i * 37, (i % 3 - 1) * 0.65);
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex.map,
+        bumpMap: tex.bumpMap,
+        bumpScale: 0.012,
+        roughnessMap: tex.roughnessMap,
+        roughness: 1.0,
+        metalness: 0.02
+      });
+      const geom = new THREE.BoxGeometry(tableW, plankH, plankD);
+      const plank = new THREE.Mesh(geom, mat);
+      plank.position.set(0, -plankH * 0.5, z);
+      plank.receiveShadow = true;
+      plank.castShadow = true;
+      studioGroup.add(plank);
+    }
+
+    // Dark recessed shadow backing just below plank grooves so light doesn't leak through
+    const underMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.88 });
+    const subDeck = new THREE.Mesh(new THREE.BoxGeometry(tableW - 0.16, 0.12, tableD - 0.16), underMat);
+    subDeck.position.set(0, -plankH - 0.01, 0);
+    studioGroup.add(subDeck);
+
+    // Sturdy apron rails & corner legs
+    const apronF = new THREE.Mesh(new THREE.BoxGeometry(tableW - 0.8, 0.34, 0.14), underMat);
+    apronF.position.set(0, -0.4, tableD * 0.5 - 0.38);
+    studioGroup.add(apronF);
+    const apronB = apronF.clone();
+    apronB.position.set(0, -0.4, -tableD * 0.5 + 0.38);
+    studioGroup.add(apronB);
+    const apronL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, tableD - 0.8), underMat);
+    apronL.position.set(-tableW * 0.5 + 0.44, -0.4, 0);
+    studioGroup.add(apronL);
+    const apronR = apronL.clone();
+    apronR.position.set(tableW * 0.5 - 0.44, -0.4, 0);
+    studioGroup.add(apronR);
+
+    [[-4.82, -2.18], [4.82, -2.18], [-4.82, 2.18], [4.82, 2.18]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.8, 0.28), underMat);
+      leg.position.set(lx, -2.14, lz);
+      studioGroup.add(leg);
+    });
+
+    // Subtle brass dowel heads along plank ends
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0x9b7a44, roughness: 0.42, metalness: 0.72 });
+    const nailGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.008, 10);
+    for (let i = 0; i < plankCount; i++) {
+      const z = -tableD * 0.5 + plankD * 0.5 + i * (plankD + gap);
+      [-tableW * 0.5 + 0.35, tableW * 0.5 - 0.35].forEach((nx) => {
+        const nail = new THREE.Mesh(nailGeo, brassMat);
+        nail.position.set(nx, 0.002, z);
+        studioGroup.add(nail);
+      });
+    }
+
+    // Woven cream linen runner draped softly over the table edges
+    (function buildLinenRunner() {
+      const linenTex = makeLinenTexture();
+      const mat = new THREE.MeshStandardMaterial({
+        map: linenTex,
+        roughness: 0.92,
+        metalness: 0.0,
+        side: THREE.DoubleSide
+      });
+      const rw = 2.68;
+      const topHalf = tableD * 0.5;
+      const drop = 0.62;
+      const segZ = 48;
+      const segX = 16;
+      const geo = new THREE.BufferGeometry();
+      const pos = [];
+      const uvs = [];
+      const idx = [];
+      for (let iz = 0; iz <= segZ; iz++) {
+        const v = iz / segZ;
+        const s = (v - 0.5) * (tableD + drop * 2);
+        let y = 0.011;
+        let z = s;
+        if (s > topHalf) {
+          const d = s - topHalf;
+          const r = 0.06;
+          if (d < r * Math.PI * 0.5) {
+            const a = d / r;
+            z = topHalf + Math.sin(a) * r;
+            y = 0.011 - r * (1 - Math.cos(a));
+          } else {
+            z = topHalf + r + Math.sin((d - r) * 3.0) * 0.012;
+            y = 0.011 - r - (d - r * Math.PI * 0.5);
+          }
+        } else if (s < -topHalf) {
+          const d = -s - topHalf;
+          const r = 0.06;
+          if (d < r * Math.PI * 0.5) {
+            const a = d / r;
+            z = -topHalf - Math.sin(a) * r;
+            y = 0.011 - r * (1 - Math.cos(a));
+          } else {
+            z = -topHalf - r - Math.sin((d - r) * 3.0) * 0.012;
+            y = 0.011 - r - (d - r * Math.PI * 0.5);
+          }
+        }
+        for (let ix = 0; ix <= segX; ix++) {
+          const u = ix / segX;
+          const x = (u - 0.5) * rw;
+          const ripple = Math.abs(s) > topHalf ? Math.sin(u * Math.PI * 5) * 0.014 * Math.min(1, (Math.abs(s) - topHalf) / 0.35) : Math.sin(x * 4.2 + z * 1.4) * 0.002;
+          pos.push(x + 0.06, y + (Math.abs(s) <= topHalf ? ripple : 0), z + (Math.abs(s) > topHalf ? ripple : 0));
+          uvs.push(u, v);
+        }
+      }
+      for (let iz = 0; iz < segZ; iz++) {
+        for (let ix = 0; ix < segX; ix++) {
+          const a = iz * (segX + 1) + ix;
+          const b = a + 1;
+          const c = a + (segX + 1) + 1;
+          const d = a + (segX + 1);
+          idx.push(a, d, c, a, c, b);
+        }
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      const runner = new THREE.Mesh(geo, mat);
+      runner.receiveShadow = true;
+      runner.castShadow = true;
+      studioGroup.add(runner);
+    })();
+
+    // Animated dappled sunlit window-light overlay right on top of the tabletop
+    const dappleUniforms = {
+      uTime: { value: 0.0 },
+      uColor: { value: new THREE.Color(0xfff1cc) },
+      uIntensity: { value: 0.22 }
+    };
+    const dappleMat = new THREE.ShaderMaterial({
+      uniforms: dappleUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uIntensity;
+        varying vec2 vUv;
+        void main() {
+          vec2 p = vUv * vec2(10.8, 5.4);
+          // Slanted window mullion panes
+          vec2 skew = vec2(p.x + p.y * 0.45, p.y);
+          float paneX = smoothstep(0.06, 0.22, abs(fract(skew.x * 0.28) - 0.5));
+          float paneY = smoothstep(0.05, 0.2, abs(fract(skew.y * 0.38) - 0.5));
+          float windowMask = paneX * paneY;
+          // Soft swaying botanical leaf dapple
+          float sway = uTime * 0.45;
+          float n1 = sin(p.x * 1.45 + sway + sin(p.y * 1.2) * 0.8);
+          float n2 = cos(p.y * 1.85 - sway * 0.7 + cos(p.x * 1.1) * 0.7);
+          float leaves = smoothstep(-0.25, 0.68, n1 * 0.55 + n2 * 0.45);
+          // Soft oval vignette so light pool feels focused across the center pots
+          vec2 centered = (vUv - vec2(0.46, 0.52)) * 2.0;
+          float vig = 1.0 - smoothstep(0.35, 1.08, length(centered));
+          float alpha = windowMask * mix(0.38, 1.0, leaves) * vig * uIntensity;
+          gl_FragColor = vec4(uColor, alpha);
+        }
+      `
+    });
+    const dapplePlane = new THREE.Mesh(new THREE.PlaneGeometry(tableW - 0.08, tableD - 0.08), dappleMat);
+    dapplePlane.rotation.x = -Math.PI * 0.5;
+    dapplePlane.position.set(0, 0.015, 0);
+    studioGroup.add(dapplePlane);
+
+    // Distant out-of-focus garden bokeh foliage puffs surrounding the conservatory (360° friendly)
+    const gardenGroup = new THREE.Group();
+    scene.add(gardenGroup);
+    (function buildGardenBackdrop() {
+      const rng = mulberry32(77);
+      const bushColors = [0x8eb382, 0xa2c493, 0x7aa072, 0xb6cfa0, 0xc3d6a9];
+      const puffGeo = new THREE.IcosahedronGeometry(1, 2);
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+        const dist = 12.5 + rng() * 6.5;
+        const sc = 1.4 + rng() * 2.4;
+        const mat = new THREE.MeshLambertMaterial({
+          color: bushColors[i % bushColors.length],
+          transparent: true,
+          opacity: 0.78
+        });
+        const bush = new THREE.Mesh(puffGeo, mat);
+        bush.position.set(Math.cos(a) * dist, -2.2 + rng() * 3.1, Math.sin(a) * dist);
+        bush.scale.set(sc * (0.9 + rng() * 0.4), sc * (0.7 + rng() * 0.45), sc);
+        gardenGroup.add(bush);
+      }
+      // Subtle warm blossom bokeh spots nestled among the distant greenery
+      const bloomCols = [0xffe7a8, 0xfbc4b0, 0xfff7e2, 0xf7b2c4];
+      const dotGeo = new THREE.SphereGeometry(0.24, 10, 8);
+      for (let i = 0; i < 28; i++) {
+        const a = rng() * Math.PI * 2;
+        const dist = 11.2 + rng() * 5.2;
+        const m = new THREE.Mesh(
+          dotGeo,
+          new THREE.MeshBasicMaterial({ color: bloomCols[i % bloomCols.length], transparent: true, opacity: 0.55 })
+        );
+        m.position.set(Math.cos(a) * dist, -0.2 + rng() * 2.6, Math.sin(a) * dist);
+        const s = 0.6 + rng() * 1.1;
+        m.scale.set(s, s, s);
+        gardenGroup.add(m);
+      }
+      // Warm distant terrace floor well beneath the table
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(34, 40),
+        new THREE.MeshLambertMaterial({ color: 0xd9c6a7 })
+      );
+      floor.rotation.x = -Math.PI * 0.5;
+      floor.position.set(0, -3.9, 0);
+      gardenGroup.add(floor);
+    })();
+
+    // Soft slanted volumetric sunbeam shafts descending from upper-left window
+    const sunbeamUniforms = {
+      uColor: { value: new THREE.Color(0xfff4d4) },
+      uOpacity: { value: 0.11 },
+      uTime: { value: 0.0 }
+    };
+    const sunbeamMat = new THREE.ShaderMaterial({
+      uniforms: sunbeamUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float horiz = sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265);
+          horiz = pow(horiz, 2.2);
+          float vert = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.12, vUv.y);
+          float rays = 0.72 + 0.28 * sin(vUv.x * 16.0 + uTime * 0.25);
+          gl_FragColor = vec4(uColor, horiz * vert * rays * uOpacity);
+        }
+      `
+    });
+    const sunbeamSpecs = [
+      { x: -2.4, y: 3.1, z: -1.6, w: 3.2, h: 9.2, rz: -0.56, ry: 0.18 },
+      { x: 0.1, y: 3.4, z: -2.1, w: 3.8, h: 9.8, rz: -0.56, ry: 0.12 },
+      { x: 2.2, y: 3.2, z: -1.4, w: 2.7, h: 8.8, rz: -0.56, ry: -0.06 }
+    ];
+    sunbeamSpecs.forEach((b) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.h), sunbeamMat);
+      m.position.set(b.x, b.y, b.z);
+      m.rotation.set(0.14, b.ry, b.rz);
+      scene.add(m);
+    });
+
+    // -------------------------------------------------------------------------
+    // Charming Artist's Garden-Studio Tabletop Props
+    // -------------------------------------------------------------------------
+    (function buildStudioProps() {
+      // 1. Wooden painter's palette with glossy acrylic paint blobs (front-right)
+      const palGroup = new THREE.Group();
+      palGroup.position.set(2.22, 0.014, 1.62);
+      palGroup.rotation.set(0, -0.58, 0);
+      const palShape = new THREE.Shape();
+      palShape.absellipse(0, 0, 0.66, 0.48, 0, Math.PI * 2, false, 0);
+      const thumbHole = new THREE.Path();
+      thumbHole.absellipse(-0.34, -0.14, 0.11, 0.085, 0, Math.PI * 2, true, 0);
+      palShape.holes.push(thumbHole);
+      const palGeo = new THREE.ExtrudeGeometry(palShape, {
+        depth: 0.024,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.01,
+        bevelSegments: 3,
+        curveSegments: 28
+      });
+      palGeo.rotateX(-Math.PI * 0.5);
+      const palMat = new THREE.MeshStandardMaterial({ color: 0xdec196, roughness: 0.62 });
+      const palMesh = new THREE.Mesh(palGeo, palMat);
+      palMesh.castShadow = true;
+      palMesh.receiveShadow = true;
+      palGroup.add(palMesh);
+
+      const blobs = [
+        { x: -0.34, z: 0.2, c: 0xfff3d4 },
+        { x: -0.05, z: 0.3, c: 0xf7c548 },
+        { x: 0.25, z: 0.24, c: 0xeb7043 },
+        { x: 0.44, z: 0.04, c: 0xe4607c },
+        { x: 0.34, z: -0.22, c: 0x45a9ad },
+        { x: 0.02, z: -0.3, c: 0x3b4e87 }
+      ];
+      blobs.forEach((b, i) => {
+        const bm = new THREE.Mesh(
+          new THREE.SphereGeometry(0.082, 14, 10),
+          new THREE.MeshPhysicalMaterial({ color: b.c, roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.18 })
+        );
+        bm.scale.set(1.15, 0.34, 0.95 + (i % 2) * 0.15);
+        bm.position.set(b.x, 0.036, b.z);
+        bm.castShadow = true;
+        palGroup.add(bm);
+      });
+      // Resting tiny detail brush across palette
+      const makeBrush = (len, handleHex, tipHex) => {
+        const bg = new THREE.Group();
+        const handle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.015, 0.024, len, 10),
+          new THREE.MeshStandardMaterial({ color: handleHex, roughness: 0.42 })
+        );
+        handle.position.set(0, len * 0.5, 0);
+        handle.castShadow = true;
+        bg.add(handle);
+        const ferrule = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.025, 0.024, 0.11, 10),
+          new THREE.MeshStandardMaterial({ color: 0xc9b48d, roughness: 0.28, metalness: 0.82 })
+        );
+        ferrule.position.set(0, len + 0.05, 0);
+        bg.add(ferrule);
+        const tip = new THREE.Mesh(
+          new THREE.ConeGeometry(0.025, 0.13, 10),
+          new THREE.MeshStandardMaterial({ color: tipHex, roughness: 0.52 })
+        );
+        tip.position.set(0, len + 0.165, 0);
+        bg.add(tip);
+        return bg;
+      };
+      const restBrush = makeBrush(0.76, 0x528f8b, 0xf7c548);
+      restBrush.position.set(-0.22, 0.055, -0.02);
+      restBrush.rotation.set(0, 0.35, -Math.PI * 0.49);
+      palGroup.add(restBrush);
+      addContactShadow(studioGroup, 0.72, 0.54, 2.22, 0.008, 1.62, 0.48);
+      studioGroup.add(palGroup);
+
+      // 2. Translucent glass paint-rinse jar with milky turquoise water & 3 brushes (far right)
+      const jarGroup = new THREE.Group();
+      jarGroup.position.set(3.86, 0.0, -0.26);
+      const jarProf = [
+        new THREE.Vector2(0.0, 0.01),
+        new THREE.Vector2(0.28, 0.01),
+        new THREE.Vector2(0.32, 0.06),
+        new THREE.Vector2(0.32, 0.56),
+        new THREE.Vector2(0.26, 0.65),
+        new THREE.Vector2(0.27, 0.74),
+        new THREE.Vector2(0.24, 0.74)
+      ];
+      const jarGlass = new THREE.Mesh(
+        new THREE.LatheGeometry(jarProf, 24),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xeef8f9,
+          transparent: true,
+          opacity: 0.34,
+          roughness: 0.08,
+          metalness: 0.05,
+          clearcoat: 1.0,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      jarGlass.renderOrder = 3;
+      jarGroup.add(jarGlass);
+      const water = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.295, 0.295, 0.4, 22),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x7dc4c2,
+          transparent: true,
+          opacity: 0.64,
+          roughness: 0.14,
+          clearcoat: 0.8
+        })
+      );
+      water.position.set(0, 0.22, 0);
+      jarGroup.add(water);
+      const b1 = makeBrush(0.95, 0xd96e4b, 0x3b4e87);
+      b1.position.set(-0.08, 0.04, 0.04); b1.rotation.set(0.16, 0.2, -0.24);
+      const b2 = makeBrush(1.08, 0xe8b954, 0xeb7043);
+      b2.position.set(0.06, 0.04, -0.05); b2.rotation.set(-0.18, 0.5, 0.22);
+      const b3 = makeBrush(0.88, 0x6ea07c, 0xfff2cc);
+      b3.position.set(0.02, 0.04, 0.07); b3.rotation.set(0.24, -0.3, 0.09);
+      jarGroup.add(b1, b2, b3);
+      addContactShadow(studioGroup, 0.42, 0.42, 3.86, 0.008, -0.26, 0.5);
+      studioGroup.add(jarGroup);
+
+      // 3. Chunky pastel chalk sticks (front-left)
+      const chalks = [
+        { x: -2.42, z: 1.56, r: 0.42, c: 0xfff5dc, l: 0.42 },
+        { x: -2.14, z: 1.66, r: -0.28, c: 0xf69882, l: 0.36 },
+        { x: -2.62, z: 1.42, r: 1.12, c: 0x8cd0d6, l: 0.32 },
+        { x: -1.92, z: 1.50, r: 0.85, c: 0xf9cf63, l: 0.28 }
+      ];
+      chalks.forEach((ck) => {
+        const m = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.042, 0.044, ck.l, 12),
+          new THREE.MeshStandardMaterial({ color: ck.c, roughness: 0.96 })
+        );
+        m.position.set(ck.x, 0.042, ck.z);
+        m.rotation.set(Math.PI * 0.5, 0, ck.r);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        studioGroup.add(m);
+      });
+
+      // 4. Mini sage-enamel & brass garden watering can (far left-back)
+      const canG = new THREE.Group();
+      canG.position.set(-3.98, 0.0, -0.45);
+      canG.rotation.set(0, 0.52, 0);
+      const sageCanMat = new THREE.MeshPhysicalMaterial({ color: 0x769f85, roughness: 0.34, metalness: 0.18, clearcoat: 0.45 });
+      const canBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.46, 0.78, 24), sageCanMat);
+      canBody.position.set(0, 0.39, 0);
+      canBody.castShadow = true;
+      canBody.receiveShadow = true;
+      canG.add(canBody);
+      const canRim = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.024, 10, 24), brassMat);
+      canRim.rotation.x = Math.PI * 0.5;
+      canRim.position.set(0, 0.78, 0);
+      canG.add(canRim);
+      const spoutCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.36, 0.22, 0),
+        new THREE.Vector3(0.72, 0.52, 0),
+        new THREE.Vector3(0.96, 0.86, 0)
+      ]);
+      const spout = new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 14, 0.042, 10, false), sageCanMat);
+      spout.castShadow = true;
+      canG.add(spout);
+      const roseHead = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.045, 0.09, 14), brassMat);
+      roseHead.position.set(1.01, 0.91, 0);
+      roseHead.rotation.set(0, 0, -0.78);
+      roseHead.castShadow = true;
+      canG.add(roseHead);
+      const handleCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.36, 0.18, 0),
+        new THREE.Vector3(-0.66, 0.48, 0),
+        new THREE.Vector3(-0.34, 0.76, 0),
+        new THREE.Vector3(0.08, 0.92, 0),
+        new THREE.Vector3(0.28, 0.78, 0)
+      ]);
+      const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 20, 0.026, 8, false), sageCanMat);
+      handle.castShadow = true;
+      canG.add(handle);
+      addContactShadow(studioGroup, 0.62, 0.56, -3.98, 0.008, -0.45, 0.56);
+      studioGroup.add(canG);
+
+      // 5. Tiny river pebbles & fallen marigold petals scattered playfully across table
+      const rng = mulberry32(314);
+      const pebCols = [0xc9bca8, 0xa89b89, 0xd8cdb8, 0x8e8376];
+      const pebGeo = new THREE.DodecahedronGeometry(0.06, 1);
+      [[-1.32, 1.05], [-1.18, 1.18], [1.26, 1.04], [1.46, 0.88], [3.22, 0.86], [-3.28, 0.76], [0.92, -1.25]].forEach(([px, pz], i) => {
+        const p = new THREE.Mesh(pebGeo, new THREE.MeshStandardMaterial({ color: pebCols[i % pebCols.length], roughness: 0.78 }));
+        const sx = 0.7 + rng() * 0.7;
+        p.scale.set(sx, 0.45, sx * 0.85);
+        p.position.set(px, 0.022, pz);
+        p.rotation.y = rng() * 6;
+        p.castShadow = true;
+        studioGroup.add(p);
+      });
+      const petGeo = new THREE.SphereGeometry(0.055, 8, 6);
+      [[1.52, 1.32, 0xf6b83b], [1.74, 1.24, 0xf18a2a], [2.98, 1.18, 0xf6b83b], [-1.46, 1.38, 0xf7c954], [-0.88, 1.48, 0xf39b7f]].forEach(([px, pz, col], i) => {
+        const pt = new THREE.Mesh(petGeo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 }));
+        pt.scale.set(1.25, 0.18, 0.7);
+        pt.position.set(px, 0.014, pz);
+        pt.rotation.set(0, i * 1.1, 0.08);
+        studioGroup.add(pt);
+      });
+    })();
+
+    // -------------------------------------------------------------------------
+    // Sculpted Terracotta Pot + Curved Emergence Decal Builder
+    // -------------------------------------------------------------------------
+    function buildCurvedPatch(radiusFn, yMin, yMax, halfAngle, normalOffset = 0.011, segU = 22, segV = 18) {
+      const geo = new THREE.BufferGeometry();
+      const pos = [];
+      const uvs = [];
+      const idx = [];
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const y = yMin + v * (yMax - yMin);
+        const r = radiusFn(y) + normalOffset;
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const theta = (u - 0.5) * 2.0 * halfAngle;
+          pos.push(r * Math.sin(theta), y, r * Math.cos(theta));
+          uvs.push(u, v);
+        }
+      }
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * (segU + 1) + iu;
+          const b = a + 1;
+          const c = a + (segU + 1) + 1;
+          const d = a + (segU + 1);
+          idx.push(a, b, c, a, c, d);
+        }
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createTerracottaPot(cfg) {
+      const group = new THREE.Group();
+      group.position.set(cfg.x, cfg.yBase || 0.0, cfg.z);
+      group.rotation.set(0, cfg.rotY, 0);
+      group.userData.characterId = cfg.id;
+
+      // Grounding AO shadow right under saucer
+      addContactShadow(group, cfg.saucerR * 1.18, cfg.saucerR * 1.18, 0, 0.007, 0, 0.62);
+
+      // Plain clay material for saucer, rim & inner wall
+      const plainTex = makePlainTerracottaTex(cfg.seed + 5, cfg.rimDotsColor);
+      const plainClayMat = new THREE.MeshStandardMaterial({
+        map: plainTex.map,
+        bumpMap: plainTex.bumpMap,
+        bumpScale: 0.009,
+        roughness: 0.86,
+        metalness: 0.01
+      });
+      const plainNoDot = makePlainTerracottaTex(cfg.seed + 11, null);
+      const saucerMat = new THREE.MeshStandardMaterial({
+        map: plainNoDot.map,
+        bumpMap: plainNoDot.bumpMap,
+        bumpScale: 0.009,
+        roughness: 0.88,
+        metalness: 0.01
+      });
+
+      // Sculpted terracotta saucer
+      const sr = cfg.saucerR;
+      const saucerPts = [
+        new THREE.Vector2(0.0, 0.0),
+        new THREE.Vector2(sr * 0.78, 0.0),
+        new THREE.Vector2(sr * 0.84, 0.02),
+        new THREE.Vector2(sr, 0.17),
+        new THREE.Vector2(sr * 0.99, 0.21),
+        new THREE.Vector2(sr * 0.92, 0.21),
+        new THREE.Vector2(sr * 0.79, 0.068),
+        new THREE.Vector2(0.0, 0.068)
+      ];
+      const saucer = new THREE.Mesh(new THREE.LatheGeometry(saucerPts, 44), saucerMat);
+      saucer.castShadow = true;
+      saucer.receiveShadow = true;
+      group.add(saucer);
+
+      // Painted outer pot wall with exact uniform vertical UV mapping
+      const potBaseY = 0.068;
+      const wallBottom = potBaseY + 0.02;
+      const wallTop = potBaseY + cfg.height - cfg.rimH;
+      const radiusAtY = (y) => {
+        const t = Math.min(Math.max((y - wallBottom) / (wallTop - wallBottom), 0), 1);
+        return cfg.profileFn(t);
+      };
+      const wallPts = [];
+      const wallSegs = 28;
+      for (let i = 0; i <= wallSegs; i++) {
+        const t = i / wallSegs;
+        const y = wallBottom + t * (wallTop - wallBottom);
+        wallPts.push(new THREE.Vector2(cfg.profileFn(t), y));
+      }
+      const paintedTex = makePaintedPotTextures(cfg.id, cfg.seed);
+      const paintedMat = new THREE.MeshStandardMaterial({
+        map: paintedTex.map,
+        bumpMap: paintedTex.bumpMap,
+        bumpScale: 0.014,
+        roughnessMap: paintedTex.roughnessMap,
+        roughness: 1.0,
+        metalness: 0.02
+      });
+      const wallMesh = new THREE.Mesh(new THREE.LatheGeometry(wallPts, 56), paintedMat);
+      wallMesh.rotation.y = Math.PI; // places canvas u=0.5 cleanly facing +Z front!
+      wallMesh.castShadow = true;
+      wallMesh.receiveShadow = true;
+      group.add(wallMesh);
+
+      // Rolled collar rim + foot base + inner clay cavity
+      const rTop = cfg.profileFn(1.0);
+      const rRim = cfg.rimR;
+      const topY = potBaseY + cfg.height;
+      const rimPts = [
+        new THREE.Vector2(rTop - 0.01, wallTop - 0.02),
+        new THREE.Vector2(rRim, wallTop + 0.01),
+        new THREE.Vector2(rRim + 0.032, wallTop + cfg.rimH * 0.45),
+        new THREE.Vector2(rRim + 0.02, topY - 0.02),
+        new THREE.Vector2(rRim - 0.055, topY + 0.012),
+        new THREE.Vector2(rRim - 0.13, topY - 0.015),
+        new THREE.Vector2(rRim - 0.16, topY - 0.28),
+        new THREE.Vector2(0.0, topY - 0.28)
+      ];
+      const rimMesh = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 56), plainClayMat);
+      rimMesh.castShadow = true;
+      rimMesh.receiveShadow = true;
+      group.add(rimMesh);
+
+      // Lower clay foot ring
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(cfg.profileFn(0), cfg.profileFn(0) * 0.96, 0.04, 40), saucerMat);
+      foot.position.set(0, potBaseY + 0.01, 0);
+      group.add(foot);
+
+      // Curved 2D painted emergence decal patch matched strictly to front belly
+      const patchHeight = (wallTop - wallBottom) * 0.66;
+      const patchMidY = (wallBottom + wallTop) * 0.5;
+      const decalTex = makeEmergenceDecalTex(cfg.drawFn, 1.92);
+      const decalMat = new THREE.MeshStandardMaterial({
+        map: decalTex,
+        transparent: true,
+        opacity: 0.0,
+        roughness: 0.48,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      });
+      const patchGeo = buildCurvedPatch(
+        radiusAtY,
+        patchMidY - patchHeight * 0.5,
+        patchMidY + patchHeight * 0.5,
+        0.49,
+        0.012
+      );
+      const decalMesh = new THREE.Mesh(patchGeo, decalMat);
+      decalMesh.renderOrder = 1;
+      group.add(decalMesh);
+
+      // Subtle glowing shimmer ring on the chalk silhouette when the 3D doodle is out
+      const shimmerTex = (function () {
+        const c = makeCanvas(128, 128);
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+        g.addColorStop(0, 'rgba(255,244,200,0.45)');
+        g.addColorStop(0.55, 'rgba(255,226,155,0.16)');
+        g.addColorStop(1, 'rgba(255,226,155,0.0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 128);
+        return toSRGBTex(c);
+      })();
+      const glowPatchMat = new THREE.MeshBasicMaterial({
+        map: shimmerTex,
+        transparent: true,
+        opacity: 0.42,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const glowPatch = new THREE.Mesh(
+        buildCurvedPatch(radiusAtY, patchMidY - patchHeight * 0.48, patchMidY + patchHeight * 0.48, 0.45, 0.015),
+        glowPatchMat
+      );
+      group.add(glowPatch);
+
+      // Mounded dark potting soil disc with tiny perlite pebbles
+      const soilGeo = new THREE.SphereGeometry(rRim - 0.145, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.42);
+      soilGeo.scale(1, 0.22, 1);
+      const soil = new THREE.Mesh(
+        soilGeo,
+        new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.96, bumpMap: soilTex, bumpScale: 0.015 })
+      );
+      soil.position.set(0, topY - 0.17, 0);
+      soil.receiveShadow = true;
+      group.add(soil);
+
+      return {
+        group,
+        decalMat,
+        glowPatchMat,
+        topY,
+        soilY: topY - 0.09,
+        emergeAnchorLocal: new THREE.Vector3(0, patchMidY, radiusAtY(patchMidY) + 0.02),
+        radiusAtY
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // Lush Procedural Potted Succulents & Blooming Flowers
+    // -------------------------------------------------------------------------
+    function makeRosetteLeafGeo() {
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0);
+      sh.bezierCurveTo(0.11, 0.05, 0.16, 0.22, 0.11, 0.34);
+      sh.quadraticCurveTo(0.04, 0.42, 0, 0.45);
+      sh.quadraticCurveTo(-0.04, 0.42, -0.11, 0.34);
+      sh.bezierCurveTo(-0.16, 0.22, -0.11, 0.05, 0, 0);
+      const geo = new THREE.ExtrudeGeometry(sh, {
+        depth: 0.032,
+        bevelEnabled: true,
+        bevelThickness: 0.016,
+        bevelSize: 0.012,
+        bevelSegments: 2,
+        curveSegments: 8
+      });
+      // Slight natural concave spoon curve & rosy tip vertex colors
+      const pos = geo.attributes.position;
+      const colors = [];
+      const cBase = new THREE.Color(0x52887b);
+      const cMid = new THREE.Color(0x78b29b);
+      const cTip = new THREE.Color(0xe6898d);
+      const tmp = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const ny = Math.min(Math.max(y / 0.45, 0), 1);
+        const cup = (x * x) * 1.45 - Math.pow(ny, 1.9) * 0.09;
+        pos.setZ(i, z + cup);
+        if (ny < 0.72) tmp.copy(cBase).lerp(cMid, ny / 0.72);
+        else tmp.copy(cMid).lerp(cTip, (ny - 0.72) / 0.28);
+        colors.push(tmp.r, tmp.g, tmp.b);
+      }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      return geo;
+    }
+    const sharedRosetteLeafGeo = makeRosetteLeafGeo();
+
+    function createEcheveria(scale = 1.0, leafCount = 26, tintHex = 0xffffff) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: tintHex,
+        vertexColors: true,
+        roughness: 0.56,
+        metalness: 0.0,
+        sheen: 0.45,
+        sheenRoughness: 0.72,
+        sheenColor: new THREE.Color(0xd7efe3)
+      });
+      const goldenAngle = 2.39996323;
+      for (let i = 0; i < leafCount; i++) {
+        const t = i / (leafCount - 1);
+        const leaf = new THREE.Mesh(sharedRosetteLeafGeo, mat);
+        const angle = i * goldenAngle;
+        const ls = (0.34 + t * 0.78) * scale;
+        leaf.scale.set(ls, ls * (0.95 + t * 0.16), ls * 0.92);
+        const tilt = 0.24 + t * 1.06; // tight upright center, spreading outer petals
+        const holder = new THREE.Group();
+        holder.rotation.y = angle;
+        leaf.rotation.x = tilt;
+        leaf.position.set(0, (1 - t) * 0.065 * scale, t * 0.055 * scale);
+        leaf.castShadow = true;
+        leaf.receiveShadow = true;
+        holder.add(leaf);
+        g.add(holder);
+      }
+      return g;
+    }
+
+    function createStringOfPearls(rimRadius, startAngle, dropLen, seed) {
+      const g = new THREE.Group();
+      const rng = mulberry32(seed);
+      const vineMat = new THREE.MeshStandardMaterial({ color: 0x4b7f52, roughness: 0.7 });
+      const pearlMat = new THREE.MeshPhysicalMaterial({
+        color: 0x74b56a,
+        roughness: 0.34,
+        clearcoat: 0.42,
+        clearcoatRoughness: 0.35
+      });
+      const pearlGeo = new THREE.SphereGeometry(0.055, 10, 8);
+      const pts = [
+        new THREE.Vector3(Math.sin(startAngle) * (rimRadius - 0.26), 0.02, Math.cos(startAngle) * (rimRadius - 0.26)),
+        new THREE.Vector3(Math.sin(startAngle) * (rimRadius + 0.05), 0.12, Math.cos(startAngle) * (rimRadius + 0.05)),
+        new THREE.Vector3(Math.sin(startAngle + 0.06) * (rimRadius + 0.12), -dropLen * 0.42, Math.cos(startAngle + 0.06) * (rimRadius + 0.12)),
+        new THREE.Vector3(Math.sin(startAngle - 0.05) * (rimRadius + 0.08), -dropLen, Math.cos(startAngle - 0.05) * (rimRadius + 0.08))
+      ];
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.011, 6, false), vineMat);
+      g.add(stem);
+      const beads = Math.floor(7 + dropLen * 9);
+      for (let i = 1; i <= beads; i++) {
+        const t = i / beads;
+        const p = curve.getPoint(t);
+        const bead = new THREE.Mesh(pearlGeo, pearlMat);
+        const s = (1.12 - t * 0.45) * (0.85 + rng() * 0.3);
+        bead.scale.set(s, s * 1.12, s);
+        bead.position.set(p.x + (rng() - 0.5) * 0.04, p.y, p.z + (rng() - 0.5) * 0.04);
+        bead.castShadow = true;
+        g.add(bead);
+      }
+      return g;
+    }
+
+    function createMarigoldBloom(scale = 1.0) {
+      const g = new THREE.Group();
+      const petalGeo = new THREE.SphereGeometry(0.095, 8, 6);
+      petalGeo.scale(0.62, 0.34, 1.35);
+      const tiers = [
+        { n: 10, r: 0.14, y: 0.0, tilt: 0.25, col: 0xeb7f23, sc: 1.0 },
+        { n: 9, r: 0.105, y: 0.045, tilt: 0.62, col: 0xf6a92e, sc: 0.88 },
+        { n: 7, r: 0.065, y: 0.082, tilt: 0.98, col: 0xfcc842, sc: 0.72 },
+        { n: 5, r: 0.028, y: 0.108, tilt: 1.25, col: 0xffe066, sc: 0.55 }
+      ];
+      tiers.forEach((tr, ti) => {
+        const mat = new THREE.MeshStandardMaterial({ color: tr.col, roughness: 0.62 });
+        for (let i = 0; i < tr.n; i++) {
+          const a = (i / tr.n) * Math.PI * 2 + ti * 0.38;
+          const m = new THREE.Mesh(petalGeo, mat);
+          m.position.set(Math.sin(a) * tr.r, tr.y, Math.cos(a) * tr.r);
+          m.rotation.set(-tr.tilt, a, 0);
+          m.scale.set(tr.sc, tr.sc, tr.sc);
+          m.castShadow = true;
+          g.add(m);
+        }
+      });
+      // Green calyx collar under petals
+      const calyx = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.12, 10),
+        new THREE.MeshStandardMaterial({ color: 0x4c804e, roughness: 0.75 })
+      );
+      calyx.rotation.x = Math.PI;
+      calyx.position.set(0, -0.05, 0);
+      g.add(calyx);
+      g.scale.set(scale, scale, scale);
+      return g;
+    }
+
+    function createBlossomSpray(colorHex, stemH = 0.45, leanX = 0.08, leanZ = -0.06) {
+      const g = new THREE.Group();
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(leanX * 0.45, stemH * 0.55, leanZ * 0.45),
+        new THREE.Vector3(leanX, stemH, leanZ)
+      ]);
+      const stem = new THREE.Mesh(
+        new THREE.TubeGeometry(stemCurve, 10, 0.015, 6, false),
+        new THREE.MeshStandardMaterial({ color: 0x4f8454, roughness: 0.75 })
+      );
+      stem.castShadow = true;
+      g.add(stem);
+      const petMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55 });
+      const ctrMat = new THREE.MeshStandardMaterial({ color: 0xffd75e, roughness: 0.5 });
+      const tip = stemCurve.getPoint(1);
+      [[0, 0, 0], [0.09, -0.03, 0.06], [-0.08, -0.04, 0.05], [0.02, -0.05, -0.08]].forEach(([ox, oy, oz], fi) => {
+        const fg = new THREE.Group();
+        fg.position.set(tip.x + ox, tip.y + oy, tip.z + oz);
+        fg.rotation.set(oz * 2.4, fi * 0.8, -ox * 2.4);
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          const pm = new THREE.Mesh(new THREE.SphereGeometry(0.034, 7, 6), petMat);
+          pm.scale.set(0.85, 0.35, 1.3);
+          pm.position.set(Math.sin(a) * 0.038, 0, Math.cos(a) * 0.038);
+          pm.rotation.y = a;
+          fg.add(pm);
+        }
+        const ctr = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), ctrMat);
+        ctr.position.set(0, 0.012, 0);
+        fg.add(ctr);
+        g.add(fg);
+      });
+      return g;
+    }
+
+    function createCushionCactus(radius = 0.28) {
+      const g = new THREE.Group();
+      const geo = new THREE.SphereGeometry(radius, 32, 20);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const ang = Math.atan2(x, z);
+        const rXZ = Math.hypot(x, z) / radius;
+        const rib = 1.0 + 0.095 * Math.cos(ang * 10.0) * rXZ;
+        pos.setXYZ(i, x * rib, y * 0.88, z * rib);
+      }
+      geo.computeVertexNormals();
+      const cac = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: 0x5d9c66, roughness: 0.72 })
+      );
+      cac.castShadow = true;
+      cac.receiveShadow = true;
+      g.add(cac);
+      // Soft friendly cream chalk dots along ridges
+      const dotGeo = new THREE.SphereGeometry(0.016, 6, 5);
+      const dotMat = new THREE.MeshStandardMaterial({ color: 0xfbf0d4, roughness: 0.9 });
+      for (let r = 0; r < 10; r++) {
+        const a = (r / 10) * Math.PI * 2;
+        for (let k = 1; k <= 3; k++) {
+          const phi = 0.48 + k * 0.36;
+          const sr = radius * 1.08 * Math.sin(phi);
+          const d = new THREE.Mesh(dotGeo, dotMat);
+          d.position.set(Math.sin(a) * sr, radius * 0.88 * Math.cos(phi), Math.cos(a) * sr);
+          g.add(d);
+        }
+      }
+      // Two tiny happy magenta-coral flower buds crowning the cactus
+      [[0.05, radius * 0.86, 0.02], [-0.07, radius * 0.84, -0.03]].forEach(([bx, by, bz], bi) => {
+        const bud = new THREE.Mesh(
+          new THREE.SphereGeometry(0.06, 10, 8),
+          new THREE.MeshStandardMaterial({ color: bi === 0 ? 0xf26d85 : 0xf9a45c, roughness: 0.5 })
+        );
+        bud.scale.set(1, 0.8, 1);
+        bud.position.set(bx, by, bz);
+        g.add(bud);
+      });
+      return g;
+    }
+
+    function createBurrosTail(rimRadius, startAngle, len) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0x8cc29e,
+        roughness: 0.52,
+        sheen: 0.5,
+        sheenColor: new THREE.Color(0xe3f6ea)
+      });
+      const leafGeo = new THREE.SphereGeometry(0.058, 8, 7);
+      leafGeo.scale(0.75, 1.45, 0.75);
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.sin(startAngle) * (rimRadius - 0.22), 0.04, Math.cos(startAngle) * (rimRadius - 0.22)),
+        new THREE.Vector3(Math.sin(startAngle) * (rimRadius + 0.06), 0.1, Math.cos(startAngle) * (rimRadius + 0.06)),
+        new THREE.Vector3(Math.sin(startAngle + 0.05) * (rimRadius + 0.14), -len * 0.5, Math.cos(startAngle + 0.05) * (rimRadius + 0.14)),
+        new THREE.Vector3(Math.sin(startAngle + 0.09) * (rimRadius + 0.09), -len, Math.cos(startAngle + 0.09) * (rimRadius + 0.09))
+      ]);
+      for (let i = 0; i < 20; i++) {
+        const t = i / 19;
+        const p = curve.getPoint(t);
+        const a = i * 2.2;
+        const lf = new THREE.Mesh(leafGeo, mat);
+        const sc = 1.0 - t * 0.36;
+        lf.scale.set(sc, sc, sc);
+        lf.position.set(p.x + Math.cos(a) * 0.045, p.y, p.z + Math.sin(a) * 0.045);
+        lf.rotation.set(0.65, a, 0.35);
+        lf.castShadow = true;
+        g.add(lf);
+      }
+      return g;
+    }
+
+    function createAloeCluster(scale = 1.0) {
+      const g = new THREE.Group();
+      // Subtle painted cream horizontal Haworthia stripes
+      const c = makeCanvas(64, 128);
+      const ctx = c.getContext('2d');
+      const gr = ctx.createLinearGradient(0, 0, 0, 128);
+      gr.addColorStop(0, '#6db07b');
+      gr.addColorStop(1, '#3d7253');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, 64, 128);
+      ctx.fillStyle = 'rgba(244,249,232,0.58)';
+      for (let y = 18; y < 118; y += 16) {
+        ctx.fillRect(4, y, 56, 3.2);
+      }
+      const mat = new THREE.MeshStandardMaterial({ map: toSRGBTex(c), roughness: 0.58 });
+      const bladeGeo = new THREE.ConeGeometry(0.085, 0.54, 5, 5);
+      bladeGeo.translate(0, 0.27, 0);
+      const bp = bladeGeo.attributes.position;
+      for (let i = 0; i < bp.count; i++) {
+        const y = bp.getY(i);
+        const z = bp.getZ(i);
+        bp.setZ(i, z * 0.45 + Math.pow(y / 0.54, 2) * 0.14);
+      }
+      bladeGeo.computeVertexNormals();
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.18;
+        const inner = i < 4;
+        const m = new THREE.Mesh(bladeGeo, mat);
+        m.rotation.set(inner ? 0.28 : 0.62, a, 0);
+        const sc = (inner ? 0.78 : 1.0) * scale;
+        m.scale.set(sc, sc * (0.9 + (i % 3) * 0.12), sc);
+        m.castShadow = true;
+        g.add(m);
+      }
+      return g;
+    }
+
+    // -------------------------------------------------------------------------
+    // Instantiate the 3 Hero Sculpted Terracotta Pots + Succulents
+    // -------------------------------------------------------------------------
+    const pots = {};
+
+    // Left Pot: Luna (wide rounded Mediterranean belly)
+    pots.luna = createTerracottaPot({
+      id: 'luna',
+      x: -2.26,
+      z: 0.22,
+      rotY: 0.26,
+      height: 1.54,
+      rimH: 0.18,
+      rimR: 0.90,
+      saucerR: 0.96,
+      seed: 201,
+      rimDotsColor: '#fff4d4',
+      drawFn: drawLunaDoodle,
+      profileFn: (t) => 0.60 + Math.sin(t * Math.PI * 0.78) * 0.26 + t * 0.10
+    });
+    scene.add(pots.luna.group);
+    {
+      const sy = pots.luna.soilY;
+      const e1 = createEcheveria(1.02, 26, 0xeef9f7);
+      e1.position.set(-0.18, sy + 0.02, -0.06);
+      const e2 = createEcheveria(0.68, 20, 0xf7eee9);
+      e2.position.set(0.36, sy + 0.0, 0.16);
+      e2.rotation.set(0.18, 1.2, -0.18);
+      const e3 = createEcheveria(0.56, 18, 0xdcf0f4);
+      e3.position.set(0.24, sy + 0.01, -0.34);
+      e3.rotation.set(-0.15, 2.1, -0.1);
+      pots.luna.group.add(e1, e2, e3);
+
+      // Trailing String of Pearls cascading gracefully over left & back-left rim
+      const sop1 = createStringOfPearls(0.90, -1.68, 0.86, 51);
+      sop1.position.set(0, sy + 0.05, 0);
+      const sop2 = createStringOfPearls(0.90, -1.24, 0.62, 52);
+      sop2.position.set(0, sy + 0.05, 0);
+      const sop3 = createStringOfPearls(0.90, -2.08, 0.55, 53);
+      sop3.position.set(0, sy + 0.05, 0);
+      const sop4 = createStringOfPearls(0.90, 1.38, 0.48, 54);
+      sop4.position.set(0, sy + 0.05, 0);
+      pots.luna.group.add(sop1, sop2, sop3, sop4);
+
+      // Tiny cream-yellow star blossoms
+      const sp1 = createBlossomSpray(0xfff1a8, 0.48, -0.14, -0.12);
+      sp1.position.set(-0.28, sy + 0.02, -0.22);
+      const sp2 = createBlossomSpray(0xffe68a, 0.38, 0.14, -0.08);
+      sp2.position.set(0.38, sy + 0.02, -0.14);
+      pots.luna.group.add(sp1, sp2);
+    }
+
+    // Center Hero Pot: Pip (taller artisan planter seated on the cream linen runner)
+    pots.pip = createTerracottaPot({
+      id: 'pip',
+      x: 0.0,
+      yBase: 0.011,
+      z: -0.34,
+      rotY: 0.0,
+      height: 1.76,
+      rimH: 0.21,
+      rimR: 1.00,
+      saucerR: 1.06,
+      seed: 404,
+      rimDotsColor: '#fbd065',
+      drawFn: drawFoxDoodle,
+      profileFn: (t) => 0.65 + Math.pow(t, 0.82) * 0.29 + Math.sin(t * Math.PI) * 0.09
+    });
+    scene.add(pots.pip.group);
+    {
+      const sy = pots.pip.soilY;
+      const eMain = createEcheveria(1.18, 28, 0xfff7f4);
+      eMain.position.set(0.02, sy + 0.03, 0.08);
+      const eLeft = createEcheveria(0.68, 20, 0xe8f6ee);
+      eLeft.position.set(-0.46, sy + 0.0, 0.24);
+      eLeft.rotation.set(0.22, 0.5, 0.28);
+      const eRight = createEcheveria(0.64, 18, 0xf6eceb);
+      eRight.position.set(0.48, sy + 0.01, 0.22);
+      eRight.rotation.set(0.2, 2.2, -0.24);
+      const aloe = createAloeCluster(1.08);
+      aloe.position.set(-0.18, sy + 0.02, -0.34);
+      const aloe2 = createAloeCluster(0.76);
+      aloe2.position.set(0.36, sy + 0.01, -0.26);
+      aloe2.rotation.y = 1.4;
+      pots.pip.group.add(eMain, eLeft, eRight, aloe, aloe2);
+
+      // Peach & coral Kalanchoe blossom sprays
+      const k1 = createBlossomSpray(0xf78f73, 0.54, 0.16, -0.06);
+      k1.position.set(0.24, sy + 0.03, -0.14);
+      const k2 = createBlossomSpray(0xffcdb6, 0.44, -0.18, 0.04);
+      k2.position.set(-0.34, sy + 0.02, -0.08);
+      const k3 = createBlossomSpray(0xf47a6a, 0.40, 0.08, 0.12);
+      k3.position.set(0.06, sy + 0.04, -0.36);
+      pots.pip.group.add(k1, k2, k3);
+
+      // Heartwarming tiny wooden garden stake painted with "made w/ ♥"
+      const stakeC = makeCanvas(192, 96);
+      const sctx = stakeC.getContext('2d');
+      sctx.fillStyle = '#e6c99f';
+      sctx.fillRect(0, 0, 192, 96);
+      sctx.strokeStyle = '#c49d6e';
+      sctx.lineWidth = 5;
+      sctx.strokeRect(6, 6, 180, 84);
+      sctx.fillStyle = '#4e3324';
+      sctx.font = 'italic bold 26px Georgia, serif';
+      sctx.textAlign = 'center';
+      sctx.fillText('hand-painted', 96, 46);
+      drawHeart(sctx, 96, 70, 22);
+      sctx.fillStyle = '#df5f4e';
+      sctx.fill();
+      const stakeG = new THREE.Group();
+      stakeG.position.set(-0.48, sy + 0.24, -0.12);
+      stakeG.rotation.set(-0.14, 0.38, 0.18);
+      const stick = new THREE.Mesh(
+        new THREE.BoxGeometry(0.045, 0.44, 0.018),
+        new THREE.MeshStandardMaterial({ color: 0xd9b88a, roughness: 0.85 })
+      );
+      stick.position.set(0, -0.16, 0);
+      const plaque = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.18, 0.022),
+        new THREE.MeshStandardMaterial({ map: toSRGBTex(stakeC), roughness: 0.82 })
+      );
+      plaque.position.set(0, 0.08, 0);
+      plaque.castShadow = true;
+      stakeG.add(stick, plaque);
+      pots.pip.group.add(stakeG);
+    }
+
+    // Right Pot: Sunny (charming squat tulip-bellied clay pot)
+    pots.sunny = createTerracottaPot({
+      id: 'sunny',
+      x: 2.26,
+      z: 0.24,
+      rotY: -0.26,
+      height: 1.46,
+      rimH: 0.18,
+      rimR: 0.92,
+      saucerR: 0.96,
+      seed: 607,
+      rimDotsColor: '#66d1c6',
+      drawFn: drawMarigoldDoodle,
+      profileFn: (t) => 0.61 + Math.sin(t * Math.PI * 0.92) * 0.29 + t * 0.06
+    });
+    scene.add(pots.sunny.group);
+    {
+      const sy = pots.sunny.soilY;
+      const cactus = createCushionCactus(0.28);
+      cactus.position.set(0.28, sy + 0.18, -0.06);
+      const eSmall = createEcheveria(0.76, 22, 0xf2fae9);
+      eSmall.position.set(-0.34, sy + 0.02, -0.16);
+      eSmall.rotation.set(-0.1, 0.8, 0.16);
+      const m1 = createMarigoldBloom(1.06);
+      m1.position.set(-0.08, sy + 0.16, 0.24);
+      m1.rotation.set(0.24, 0.2, 0.1);
+      const m2 = createMarigoldBloom(0.84);
+      m2.position.set(0.34, sy + 0.14, 0.30);
+      m2.rotation.set(0.28, 1.4, -0.2);
+      const m3 = createMarigoldBloom(0.78);
+      m3.position.set(-0.02, sy + 0.22, -0.34);
+      m3.rotation.set(-0.18, 2.2, 0.05);
+      pots.sunny.group.add(cactus, eSmall, m1, m2, m3);
+
+      // Plump mint Burro's Tail cascading over the right rim
+      const bt1 = createBurrosTail(0.92, 1.56, 0.68);
+      bt1.position.set(0, sy + 0.04, 0);
+      const bt2 = createBurrosTail(0.92, 1.18, 0.48);
+      bt2.position.set(0, sy + 0.04, 0);
+      const bt3 = createBurrosTail(0.92, 1.98, 0.52);
+      bt3.position.set(0, sy + 0.04, 0);
+      pots.sunny.group.add(bt1, bt2, bt3);
+    }
+
+    // -------------------------------------------------------------------------
+    // The 3 Emerged 3D Hand-Painted Storybook Doodle Characters
+    // -------------------------------------------------------------------------
+    const characters = [];
+
+    // Shared cute button-eye builder (with twinkle highlight & blink scaling!)
+    function makeStorybookEye(radius = 0.036, inkColor = 0x2a1d24) {
+      const g = new THREE.Group();
+      const pupil = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 12, 10),
+        new THREE.MeshPhysicalMaterial({ color: inkColor, roughness: 0.18, clearcoat: 0.9 })
+      );
+      pupil.scale.set(1, 1.08, 0.72);
+      g.add(pupil);
+      const glint = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 0.34, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      glint.position.set(-radius * 0.3, radius * 0.34, radius * 0.58);
+      g.add(glint);
+      return g;
+    }
+
+    // --- 1. LUNA: Dancing Crescent-Moon Sprite (Left Pot) ---
+    function buildLuna() {
+      const root = new THREE.Group();
+      root.userData.characterId = 'luna';
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const moonTex = makePainterlyTexture('#ffe06e', '#f4a83b', '#fff8d4', 11);
+      const moonMat = new THREE.MeshStandardMaterial({ map: moonTex, roughness: 0.56, metalness: 0.02 });
+      const hatTex = makePainterlyTexture('#3a4a82', '#26315c', '#ffd966', 12);
+      const hatMat = new THREE.MeshStandardMaterial({ map: hatTex, roughness: 0.62 });
+      const creamMat = new THREE.MeshStandardMaterial({ color: 0xfff7e2, roughness: 0.68 });
+      const cheekMat = new THREE.MeshBasicMaterial({ color: 0xf47f6e, transparent: true, opacity: 0.76 });
+      const limbMat = new THREE.MeshStandardMaterial({ color: 0x342a4a, roughness: 0.65 });
+
+      // Sculpted plump crescent shape
+      const sh = new THREE.Shape();
+      const rOut = 0.34;
+      const rIn = 0.255;
+      const outerSteps = 26;
+      const startA = 0.62;
+      const endA = Math.PI * 2 - 0.62;
+      for (let i = 0; i <= outerSteps; i++) {
+        const a = startA + (i / outerSteps) * (endA - startA);
+        const x = Math.cos(a) * rOut;
+        const y = Math.sin(a) * rOut;
+        if (i === 0) sh.moveTo(x, y);
+        else sh.lineTo(x, y);
+      }
+      const inCx = 0.165;
+      const inStart = Math.PI - 0.74;
+      const inEnd = Math.PI + 0.74;
+      for (let i = 0; i <= 18; i++) {
+        const a = inEnd - (i / 18) * (inEnd - inStart);
+        sh.lineTo(inCx + Math.cos(a) * rIn, Math.sin(a) * rIn);
+      }
+      sh.closePath();
+
+      const moonGeo = new THREE.ExtrudeGeometry(sh, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.068,
+        bevelSize: 0.044,
+        bevelSegments: 5,
+        curveSegments: 18
+      });
+      moonGeo.center();
+      const moonBody = makeOutlinedMesh(moonGeo, moonMat, 0.015, 0x2b213c);
+      bodyPivot.add(moonBody);
+
+      // Expressive face right on the plump inner crescent belly
+      const eyeL = makeStorybookEye(0.032, 0x281e38);
+      eyeL.position.set(-0.155, 0.045, 0.126);
+      const eyeR = makeStorybookEye(0.032, 0x281e38);
+      eyeR.position.set(-0.048, 0.012, 0.126);
+      bodyPivot.add(eyeL, eyeR);
+
+      const blushL = new THREE.Mesh(new THREE.CircleGeometry(0.034, 12), cheekMat);
+      blushL.scale.set(1.25, 0.76, 1);
+      blushL.position.set(-0.195, -0.015, 0.13);
+      const blushR = blushL.clone();
+      blushR.position.set(-0.018, -0.045, 0.13);
+      bodyPivot.add(blushL, blushR);
+
+      const smile = new THREE.Mesh(
+        new THREE.TorusGeometry(0.036, 0.009, 8, 16, Math.PI * 0.85),
+        limbMat
+      );
+      smile.position.set(-0.108, -0.022, 0.124);
+      smile.rotation.set(0, 0, Math.PI + 0.05);
+      bodyPivot.add(smile);
+
+      // Jaunty tilted indigo nightcap with cream brim & bouncy pom-pom
+      const hatPivot = new THREE.Group();
+      hatPivot.position.set(-0.06, 0.32, 0.0);
+      hatPivot.rotation.set(0.06, 0.0, -0.28);
+      const brim = makeOutlinedMesh(new THREE.TorusGeometry(0.115, 0.032, 10, 18), creamMat, 0.009, 0x2b213c);
+      brim.rotation.x = Math.PI * 0.5;
+      hatPivot.add(brim);
+      const capCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.0, 0),
+        new THREE.Vector3(-0.02, 0.15, -0.01),
+        new THREE.Vector3(0.12, 0.27, -0.02),
+        new THREE.Vector3(0.24, 0.22, -0.01)
+      ]);
+      const capGeo = new THREE.TubeGeometry(capCurve, 14, 0.095, 12, false);
+      // Taper tube cleanly toward the tip
+      const cp = capGeo.attributes.position;
+      for (let i = 0; i < cp.count; i++) {
+        const ring = Math.floor(i / 13);
+        const t = Math.min(ring / 14, 1);
+        const ctr = capCurve.getPoint(t);
+        const s = 1.0 - t * 0.84;
+        cp.setXYZ(i, ctr.x + (cp.getX(i) - ctr.x) * s, ctr.y + (cp.getY(i) - ctr.y) * s, ctr.z + (cp.getZ(i) - ctr.z) * s);
+      }
+      capGeo.computeVertexNormals();
+      hatPivot.add(makeOutlinedMesh(capGeo, hatMat, 0.01, 0x231b36));
+      const pom = makeOutlinedMesh(new THREE.SphereGeometry(0.056, 12, 10), creamMat, 0.009, 0x2b213c);
+      pom.position.set(0.255, 0.21, -0.01);
+      hatPivot.add(pom);
+      bodyPivot.add(hatPivot);
+
+      // Expressive doodle arms with chalk-white mittens
+      const armGeo = new THREE.CapsuleGeometry(0.02, 0.15, 6, 8);
+      armGeo.translate(0, -0.08, 0);
+      const armL = new THREE.Group();
+      armL.position.set(-0.27, 0.02, 0.01);
+      armL.add(new THREE.Mesh(armGeo, limbMat));
+      const mitL = makeOutlinedMesh(new THREE.SphereGeometry(0.036, 10, 8), creamMat, 0.008, 0x2b213c);
+      mitL.position.set(0, -0.17, 0);
+      armL.add(mitL);
+      const armR = new THREE.Group();
+      armR.position.set(0.05, -0.02, 0.04);
+      armR.add(new THREE.Mesh(armGeo, limbMat));
+      const mitR = mitL.clone();
+      armR.add(mitR);
+      bodyPivot.add(armL, armR);
+
+      // Dancing legs with golden-indigo booties
+      const legL = new THREE.Group();
+      legL.position.set(-0.14, -0.32, 0.0);
+      legL.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.11, 5, 8), limbMat));
+      const bootL = makeOutlinedMesh(new THREE.SphereGeometry(0.04, 10, 8), hatMat, 0.008, 0x231b36);
+      bootL.scale.set(1.25, 0.8, 1.0);
+      bootL.position.set(0.02, -0.09, 0.02);
+      legL.add(bootL);
+      const legR = legL.clone();
+      legR.position.set(0.02, -0.31, 0.0);
+      bodyPivot.add(legL, legR);
+
+      // 3 Juggled glowing miniature painted stars orbiting gracefully around Luna!
+      const starShape = new THREE.Shape();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const r = i % 2 === 0 ? 0.072 : 0.028;
+        if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      starShape.closePath();
+      const jugGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 2 });
+      jugGeo.center();
+      const jugCols = [0xffe77a, 0x7ee0e6, 0xff9d87];
+      const juggled = jugCols.map((hex) => {
+        const sm = new THREE.Mesh(
+          jugGeo,
+          new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.42, roughness: 0.35 })
+        );
+        root.add(sm);
+        return sm;
+      });
+
+      return { root, bodyPivot, hatPivot, armL, armR, legL, legR, eyeL, eyeR, juggled };
+    }
+
+    // --- 2. PIP: Curious Tiny Fox (Center Hero Pot) ---
+    function buildPip() {
+      const root = new THREE.Group();
+      root.userData.characterId = 'pip';
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const furTex = makePainterlyTexture('#eb7337', '#c9501e', '#ffba75', 21);
+      const creamTex = makePainterlyTexture('#fff4dd', '#ecd9b5', '#ffffff', 22);
+      const furMat = new THREE.MeshStandardMaterial({ map: furTex, roughness: 0.64 });
+      const creamMat = new THREE.MeshStandardMaterial({ map: creamTex, roughness: 0.72 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x35211c, roughness: 0.56 });
+      const scarfMat = new THREE.MeshStandardMaterial({ color: 0x45b0b5, roughness: 0.72 });
+      const cheekMat = new THREE.MeshBasicMaterial({ color: 0xf47a6e, transparent: true, opacity: 0.62 });
+
+      // Plump painted teardrop body
+      const torsoGeo = new THREE.SphereGeometry(0.24, 22, 18);
+      torsoGeo.scale(0.92, 1.12, 1.06);
+      const torso = makeOutlinedMesh(torsoGeo, furMat, 0.014, 0x2e1c16);
+      torso.position.set(0, 0.34, 0);
+      bodyPivot.add(torso);
+
+      // Cozy cream folk-art chest bib
+      const bibGeo = new THREE.SphereGeometry(0.18, 16, 14);
+      bibGeo.scale(0.86, 1.08, 0.72);
+      const bib = new THREE.Mesh(bibGeo, creamMat);
+      bib.position.set(0, 0.33, 0.135);
+      bodyPivot.add(bib);
+
+      // Tiny folk-art painted cream dots along fox back/hips
+      [[-0.14, 0.36, -0.06], [0.14, 0.36, -0.06], [0, 0.42, -0.22]].forEach(([dx, dy, dz]) => {
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), creamMat);
+        d.position.set(dx, dy, dz);
+        bodyPivot.add(d);
+      });
+
+      // Turquoise painted yarn scarf with fluttering tail!
+      const scarfRing = makeOutlinedMesh(new THREE.TorusGeometry(0.175, 0.044, 10, 22), scarfMat, 0.009, 0x243638);
+      scarfRing.rotation.x = Math.PI * 0.5;
+      scarfRing.position.set(0, 0.54, 0.02);
+      bodyPivot.add(scarfRing);
+      const scarfTail = new THREE.Group();
+      scarfTail.position.set(0.13, 0.52, 0.08);
+      const stMesh = makeOutlinedMesh(new THREE.CapsuleGeometry(0.036, 0.14, 6, 8), scarfMat, 0.008, 0x243638);
+      stMesh.scale.set(1.2, 1.0, 0.48);
+      stMesh.position.set(0.05, -0.09, 0.02);
+      stMesh.rotation.set(0.2, 0, 0.55);
+      scarfTail.add(stMesh);
+      bodyPivot.add(scarfTail);
+
+      // Expressive curious fox head
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.72, 0.04);
+      bodyPivot.add(headPivot);
+
+      const skullGeo = new THREE.SphereGeometry(0.245, 24, 18);
+      skullGeo.scale(1.16, 0.92, 0.98);
+      headPivot.add(makeOutlinedMesh(skullGeo, furMat, 0.015, 0x2e1c16));
+
+      // Fluffy cream cheek tufts framing the pointed snout
+      const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), creamMat);
+      cheekL.scale.set(1.12, 0.76, 0.85);
+      cheekL.position.set(-0.14, -0.065, 0.115);
+      const cheekR = cheekL.clone();
+      cheekR.position.set(0.14, -0.065, 0.115);
+      headPivot.add(cheekL, cheekR);
+
+      // Tapered cream-underside snout + shiny espresso button nose
+      const snoutGeo = new THREE.ConeGeometry(0.11, 0.24, 14);
+      snoutGeo.rotateX(Math.PI * 0.5);
+      const snout = makeOutlinedMesh(snoutGeo, creamMat, 0.01, 0x2e1c16);
+      snout.position.set(0, -0.06, 0.25);
+      headPivot.add(snout);
+      const bridge = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), furMat);
+      bridge.scale.set(0.88, 0.55, 1.45);
+      bridge.position.set(0, -0.015, 0.21);
+      headPivot.add(bridge);
+      const nose = new THREE.Mesh(
+        new THREE.SphereGeometry(0.042, 12, 10),
+        new THREE.MeshPhysicalMaterial({ color: 0x231512, roughness: 0.14, clearcoat: 1.0 })
+      );
+      nose.scale.set(1.15, 0.88, 0.95);
+      nose.position.set(0, -0.048, 0.365);
+      headPivot.add(nose);
+
+      // Lively sparkling eyes & rosy cheeks
+      const eyeL = makeStorybookEye(0.038, 0x241512);
+      eyeL.position.set(-0.118, 0.04, 0.212);
+      const eyeR = makeStorybookEye(0.038, 0x241512);
+      eyeR.position.set(0.118, 0.04, 0.212);
+      headPivot.add(eyeL, eyeR);
+      const rosyL = new THREE.Mesh(new THREE.CircleGeometry(0.035, 10), cheekMat);
+      rosyL.position.set(-0.185, -0.025, 0.206);
+      rosyL.rotation.y = -0.45;
+      const rosyR = rosyL.clone();
+      rosyR.position.set(0.185, -0.025, 0.206);
+      rosyR.rotation.y = 0.45;
+      headPivot.add(rosyL, rosyR);
+
+      // Tall expressive triangular ears with cream inner fluff & charcoal ear tips
+      const makeEar = (side) => {
+        const eg = new THREE.Group();
+        eg.position.set(side * 0.16, 0.17, -0.01);
+        eg.rotation.set(0.08, side * 0.18, -side * 0.28);
+        const outerGeo = new THREE.ConeGeometry(0.11, 0.29, 12);
+        outerGeo.scale(1.0, 1.0, 0.58);
+        outerGeo.translate(0, 0.14, 0);
+        eg.add(makeOutlinedMesh(outerGeo, furMat, 0.011, 0x2e1c16));
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.19, 10), creamMat);
+        inner.scale.set(1.0, 1.0, 0.42);
+        inner.position.set(0, 0.12, 0.028);
+        eg.add(inner);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.095, 10), darkMat);
+        tip.scale.set(1.0, 1.0, 0.6);
+        tip.position.set(0, 0.245, 0);
+        eg.add(tip);
+        return eg;
+      };
+      const earL = makeEar(-1);
+      const earR = makeEar(1);
+      headPivot.add(earL, earR);
+
+      // 4 adorable charcoal-socked fox paws
+      const pawGeo = new THREE.CapsuleGeometry(0.044, 0.12, 6, 8);
+      const makePaw = (px, py, pz) => {
+        const pg = new THREE.Group();
+        pg.position.set(px, py, pz);
+        const m = makeOutlinedMesh(pawGeo, darkMat, 0.008, 0x1d110e);
+        m.position.set(0, -0.07, 0);
+        pg.add(m);
+        return pg;
+      };
+      const pawFL = makePaw(-0.12, 0.22, 0.14);
+      const pawFR = makePaw(0.12, 0.22, 0.14);
+      const pawBL = makePaw(-0.14, 0.16, -0.11);
+      const pawBR = makePaw(0.14, 0.16, -0.11);
+      bodyPivot.add(pawFL, pawFR, pawBL, pawBR);
+
+      // Glorious oversized curved fluffy painted tail with cream tip!
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0.0, 0.22, -0.2);
+      const tCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.18, 0.06, -0.18),
+        new THREE.Vector3(0.32, 0.28, -0.16),
+        new THREE.Vector3(0.24, 0.52, -0.04)
+      ]);
+      const tGeo = new THREE.TubeGeometry(tCurve, 18, 0.135, 14, false);
+      const tp = tGeo.attributes.position;
+      for (let i = 0; i < tp.count; i++) {
+        const ring = Math.floor(i / 15);
+        const t = Math.min(ring / 18, 1);
+        const ctr = tCurve.getPoint(t);
+        const puff = Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.95 + 0.26;
+        tp.setXYZ(i, ctr.x + (tp.getX(i) - ctr.x) * puff, ctr.y + (tp.getY(i) - ctr.y) * puff, ctr.z + (tp.getZ(i) - ctr.z) * puff);
+      }
+      tGeo.computeVertexNormals();
+      tailPivot.add(makeOutlinedMesh(tGeo, furMat, 0.013, 0x2e1c16));
+      const tailTip = makeOutlinedMesh(new THREE.SphereGeometry(0.112, 14, 12), creamMat, 0.011, 0x2e1c16);
+      tailTip.scale.set(0.95, 1.32, 0.95);
+      tailTip.position.set(0.24, 0.49, -0.04);
+      tailTip.rotation.set(0.3, 0, 0.35);
+      tailPivot.add(tailTip);
+      bodyPivot.add(tailPivot);
+
+      // Tiny fluttering painted chalk butterfly that Pip playfully watches!
+      const butterfly = new THREE.Group();
+      const wingShape = new THREE.Shape();
+      wingShape.moveTo(0, 0);
+      wingShape.bezierCurveTo(0.09, 0.12, 0.16, 0.05, 0.09, -0.02);
+      wingShape.bezierCurveTo(0.12, -0.09, 0.04, -0.11, 0, -0.03);
+      wingShape.closePath();
+      const wingGeo = new THREE.ShapeGeometry(wingShape, 10);
+      const wingMat = new THREE.MeshStandardMaterial({
+        color: 0x6ce0e4,
+        emissive: 0x4bc5cc,
+        emissiveIntensity: 0.35,
+        side: THREE.DoubleSide,
+        roughness: 0.4
+      });
+      const wingL = new THREE.Mesh(wingGeo, wingMat);
+      wingL.rotation.y = Math.PI;
+      const wingR = new THREE.Mesh(wingGeo, wingMat);
+      const dotR = new THREE.Mesh(new THREE.CircleGeometry(0.022, 8), new THREE.MeshBasicMaterial({ color: 0xffe478, side: THREE.DoubleSide }));
+      dotR.position.set(0.068, 0.032, 0.003);
+      wingR.add(dotR);
+      const dotL = dotR.clone();
+      wingL.add(dotL);
+      const bBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.01, 0.07, 4, 6), darkMat);
+      butterfly.add(wingL, wingR, bBody);
+      scene.add(butterfly);
+
+      // Dynamic tabletop shadow disc directly following Pip's bounds
+      const dynShadow = addContactShadow(scene, 0.38, 0.34, 0.44, 0.019, 1.15, 0.48);
+
+      return { root, bodyPivot, headPivot, earL, earR, tailPivot, scarfTail, pawFL, pawFR, pawBL, pawBR, eyeL, eyeR, butterfly, wingL, wingR, dynShadow };
+    }
+
+    // --- 3. SUNNY: Blooming Marigold Spiral Sprite (Right Pot) ---
+    function buildSunny() {
+      const root = new THREE.Group();
+      root.userData.characterId = 'sunny';
+      const bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const centerTex = makePainterlyTexture('#e55e3c', '#c74226', '#ffe494', 31, true);
+      const petGoldTex = makePainterlyTexture('#fcc43f', '#eba021', '#fff5b8', 32);
+      const petTangTex = makePainterlyTexture('#f28529', '#d86117', '#ffcb77', 33);
+      const ctrMat = new THREE.MeshStandardMaterial({ map: centerTex, roughness: 0.58 });
+      const petGoldMat = new THREE.MeshStandardMaterial({ map: petGoldTex, roughness: 0.54 });
+      const petTangMat = new THREE.MeshStandardMaterial({ map: petTangTex, roughness: 0.56 });
+      const vineMat = new THREE.MeshStandardMaterial({ color: 0x458b57, roughness: 0.66 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x7bc27f, roughness: 0.62 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x2e1a14, roughness: 0.55 });
+      const cheekMat = new THREE.MeshBasicMaterial({ color: 0xffb3a2, transparent: true, opacity: 0.72 });
+
+      // Plump painted spiral face center disc
+      const discGeo = new THREE.SphereGeometry(0.215, 24, 18);
+      discGeo.scale(1.0, 1.0, 0.52);
+      bodyPivot.add(makeOutlinedMesh(discGeo, ctrMat, 0.014, 0x361e15));
+
+      // Raised golden spiral rim ring framing Sunny's rosy face
+      const spiralRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.175, 0.016, 8, 28),
+        new THREE.MeshStandardMaterial({ color: 0xffe485, roughness: 0.5 })
+      );
+      spiralRing.position.set(0, 0, 0.072);
+      bodyPivot.add(spiralRing);
+
+      // Double layered sculpted marigold petal rings (front + counter-rotating back!)
+      const pShape = new THREE.Shape();
+      pShape.moveTo(0, -0.045);
+      pShape.bezierCurveTo(0.11, -0.095, 0.24, -0.065, 0.25, 0);
+      pShape.bezierCurveTo(0.24, 0.065, 0.11, 0.095, 0, 0.045);
+      pShape.closePath();
+      const petGeo = new THREE.ExtrudeGeometry(pShape, {
+        depth: 0.022,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.012,
+        bevelSegments: 3,
+        curveSegments: 10
+      });
+      petGeo.translate(0.145, 0, -0.011);
+
+      const frontPetals = new THREE.Group();
+      const backPetals = new THREE.Group();
+      const frontPivots = [];
+      const backPivots = [];
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const fp = new THREE.Group();
+        fp.rotation.z = a;
+        const pm = makeOutlinedMesh(petGeo, i % 2 === 0 ? petGoldMat : petTangMat, 0.01, 0x3b2116);
+        fp.add(pm);
+        frontPetals.add(fp);
+        frontPivots.push(pm);
+
+        const bp = new THREE.Group();
+        bp.rotation.z = a + Math.PI / 10;
+        bp.position.set(0, 0, -0.055);
+        const bm = makeOutlinedMesh(petGeo, i % 2 === 0 ? petTangMat : petGoldMat, 0.01, 0x3b2116);
+        bm.scale.set(1.12, 1.08, 0.9);
+        bp.add(bm);
+        backPetals.add(bp);
+        backPivots.push(bm);
+      }
+      bodyPivot.add(backPetals, frontPetals);
+
+      // Big joyful smiling face
+      const eyeL = makeStorybookEye(0.032, 0x2b1712);
+      eyeL.position.set(-0.072, 0.038, 0.105);
+      const eyeR = makeStorybookEye(0.032, 0x2b1712);
+      eyeR.position.set(0.072, 0.038, 0.105);
+      bodyPivot.add(eyeL, eyeR);
+      const blushL = new THREE.Mesh(new THREE.CircleGeometry(0.032, 10), cheekMat);
+      blushL.scale.set(1.2, 0.72, 1);
+      blushL.position.set(-0.115, -0.018, 0.106);
+      const blushR = blushL.clone();
+      blushR.position.set(0.115, -0.018, 0.106);
+      bodyPivot.add(blushL, blushR);
+      const grin = new THREE.Mesh(
+        new THREE.TorusGeometry(0.054, 0.011, 8, 18, Math.PI * 0.9),
+        darkMat
+      );
+      grin.position.set(0, -0.016, 0.104);
+      grin.rotation.z = Math.PI + 0.15;
+      bodyPivot.add(grin);
+
+      // Bouncy mint-vine legs with little leaf shoes
+      const makeLeafFoot = () => {
+        const m = makeOutlinedMesh(new THREE.SphereGeometry(0.048, 10, 8), leafMat, 0.008, 0x243e29);
+        m.scale.set(1.3, 0.55, 0.92);
+        return m;
+      };
+      const legL = new THREE.Group();
+      legL.position.set(-0.08, -0.34, 0);
+      legL.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.13, 5, 8), vineMat));
+      const fL = makeLeafFoot(); fL.position.set(-0.02, -0.09, 0.03);
+      legL.add(fL);
+      const legR = new THREE.Group();
+      legR.position.set(0.08, -0.34, 0);
+      legR.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.13, 5, 8), vineMat));
+      const fR = makeLeafFoot(); fR.position.set(0.02, -0.09, 0.03);
+      legR.add(fR);
+      bodyPivot.add(legL, legR);
+
+      // Curly leafy doodle arms holding tiny bright glow seeds
+      const armL = new THREE.Group();
+      armL.position.set(-0.24, -0.14, 0.04);
+      const alMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.14, 5, 8), vineMat);
+      alMesh.position.set(-0.06, -0.05, 0); alMesh.rotation.z = -0.9;
+      const alLeaf = makeLeafFoot(); alLeaf.position.set(-0.13, -0.1, 0);
+      armL.add(alMesh, alLeaf);
+      const armR = new THREE.Group();
+      armR.position.set(0.24, -0.14, 0.04);
+      const arMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.14, 5, 8), vineMat);
+      arMesh.position.set(0.06, -0.05, 0); arMesh.rotation.z = 0.9;
+      const arLeaf = makeLeafFoot(); arLeaf.position.set(0.13, -0.1, 0);
+      armR.add(arMesh, arLeaf);
+      bodyPivot.add(armL, armR);
+
+      // 3 juggled glossy acrylic paint droplets orbiting Sunny
+      const dropGeo = new THREE.SphereGeometry(0.044, 12, 10);
+      dropGeo.scale(0.95, 1.25, 0.95);
+      const dropCols = [0xf25d83, 0x4cd4cf, 0xffe468];
+      const juggled = dropCols.map((hex) => {
+        const dm = new THREE.Mesh(
+          dropGeo,
+          new THREE.MeshPhysicalMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.38, roughness: 0.2, clearcoat: 0.9 })
+        );
+        root.add(dm);
+        return dm;
+      });
+
+      return { root, bodyPivot, frontPetals, backPetals, frontPivots, backPivots, legL, legR, armL, armR, eyeL, eyeR, juggled };
+    }
+
+    const lunaRig = buildLuna();
+    const pipRig = buildPip();
+    const sunnyRig = buildSunny();
+    scene.add(lunaRig.root, pipRig.root, sunnyRig.root);
+
+    // Compute world-space emergence anchor point for each pot belly
+    scene.updateMatrixWorld(true);
+    function getPotAnchorWorld(pot) {
+      return pot.emergeAnchorLocal.clone().applyMatrix4(pot.group.matrixWorld);
+    }
+
+    // Animated dotted glowing chalk-sparkle trail connecting each pot's ghost outline to its living 3D doodle!
+    function createMagicTrail(dotCount, colorHex) {
+      const dots = [];
+      const geo = new THREE.SphereGeometry(0.022, 8, 6);
+      for (let i = 0; i < dotCount; i++) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.65,
+          depthWrite: false
+        });
+        const m = new THREE.Mesh(geo, mat);
+        scene.add(m);
+        dots.push(m);
+      }
+      return dots;
+    }
+
+    const trailLuna = createMagicTrail(9, 0xfff0a6);
+    const trailPip = createMagicTrail(10, 0xffd59e);
+    const trailSunny = createMagicTrail(9, 0xffe28a);
+
+    const charState = {
+      luna: {
+        id: 'luna',
+        name: 'Luna the Moon Sprite',
+        toast: 'Luna spun a starburst pirouette! ✦',
+        chime: [523.25, 659.25, 783.99, 1046.5],
+        rig: lunaRig,
+        pot: pots.luna,
+        trail: trailLuna,
+        anchor: getPotAnchorWorld(pots.luna),
+        emerge: 1.0,
+        trickT: 0.0,
+        trickDur: 1.55,
+        hover: 0.0,
+        nextBlink: 2.2,
+        blinkT: 0.0,
+        burstColors: [0xffe77a, 0x7ee0e6, 0xfff6dc, 0x9aa9eb]
+      },
+      pip: {
+        id: 'pip',
+        name: 'Pip the Curious Fox',
+        toast: 'Pip did a happy fox-flip! ✦',
+        chime: [440.0, 554.37, 659.25, 880.0],
+        rig: pipRig,
+        pot: pots.pip,
+        trail: trailPip,
+        anchor: getPotAnchorWorld(pots.pip),
+        emerge: 1.0,
+        trickT: 0.0,
+        trickDur: 1.45,
+        hover: 0.0,
+        nextBlink: 3.1,
+        blinkT: 0.0,
+        burstColors: [0xf79256, 0x4fd1d6, 0xffe28a, 0xf8969e]
+      },
+      sunny: {
+        id: 'sunny',
+        name: 'Sunny the Marigold',
+        toast: 'Sunny popped into a pinwheel bloom! ✦',
+        chime: [587.33, 739.99, 880.0, 1174.66],
+        rig: sunnyRig,
+        pot: pots.sunny,
+        trail: trailSunny,
+        anchor: getPotAnchorWorld(pots.sunny),
+        emerge: 1.0,
+        trickT: 0.0,
+        trickDur: 1.5,
+        hover: 0.0,
+        nextBlink: 2.7,
+        blinkT: 0.0,
+        burstColors: [0xfcc842, 0xf28529, 0xf25d83, 0x5cd6cf]
+      }
+    };
+    characters.push(charState.luna, charState.pip, charState.sunny);
+
+    // -------------------------------------------------------------------------
+    // Floating Ambient Sunlit Dust Motes & Interactive Click Paint-Sparkles
+    // -------------------------------------------------------------------------
+    const dustCount = 110;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustBase = new Float32Array(dustCount * 3);
+    const dustPhase = new Float32Array(dustCount);
+    const dustSize = new Float32Array(dustCount);
+    const dustRng = mulberry32(808);
+    for (let i = 0; i < dustCount; i++) {
+      dustBase[i * 3] = (dustRng() - 0.5) * 9.8;
+      dustBase[i * 3 + 1] = 0.25 + dustRng() * 4.4;
+      dustBase[i * 3 + 2] = (dustRng() - 0.5) * 5.2;
+      dustPhase[i] = dustRng() * Math.PI * 2;
+      dustSize[i] = 16.0 + dustRng() * 28.0;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustBase, 3));
+    dustGeo.setAttribute('aPhase', new THREE.BufferAttribute(dustPhase, 1));
+    dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dustSize, 1));
+    const dustUniforms = {
+      uTime: { value: 0.0 },
+      uColor: { value: new THREE.Color(0xfff5d4) },
+      uOpacity: { value: 0.62 }
+    };
+    const dustMat = new THREE.ShaderMaterial({
+      uniforms: dustUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aPhase;
+        attribute float aSize;
+        uniform float uTime;
+        varying float vAlpha;
+        void main() {
+          vec3 p = position;
+          p.x += sin(uTime * 0.35 + aPhase) * 0.26;
+          p.y += sin(uTime * 0.28 + aPhase * 1.7) * 0.18 + mod(uTime * 0.06 + aPhase, 1.0) * 0.25;
+          p.z += cos(uTime * 0.31 + aPhase * 0.9) * 0.22;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * (1.0 / max(-mv.z, 1.0));
+          vAlpha = 0.45 + 0.55 * sin(uTime * 1.6 + aPhase * 3.1);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying float vAlpha;
+        void main() {
+          vec2 d = gl_PointCoord - vec2(0.5, 0.5);
+          float r = length(d) * 2.0;
+          float soft = pow(max(0.0, 1.0 - r), 2.4);
+          gl_FragColor = vec4(uColor, soft * vAlpha * uOpacity);
+        }
+      `
+    });
+    scene.add(new THREE.Points(dustGeo, dustMat));
+
+    // Pooled click & emergence paint-sparkle bursts
+    const particles = [];
+    const sparkGeo = new THREE.PlaneGeometry(0.16, 0.16);
+    const petalGeoP = new THREE.SphereGeometry(0.048, 7, 5);
+    petalGeoP.scale(1.2, 0.3, 0.68);
+
+    function spawnSparkleBurst(origin, palette, count = 22, power = 1.9, includePetals = false) {
+      for (let i = 0; i < count; i++) {
+        const col = palette[i % palette.length];
+        const isPetal = includePetals && i % 3 === 0;
+        const mat = isPetal
+          ? new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, transparent: true, opacity: 1.0 })
+          : new THREE.MeshBasicMaterial({ map: sparkleTex, color: col, transparent: true, opacity: 1.0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(isPetal ? petalGeoP : sparkGeo, mat);
+        mesh.position.copy(origin);
+        const theta = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+        const elev = 0.3 + Math.random() * 0.85;
+        const spd = power * (0.48 + Math.random() * 0.72);
+        const vel = new THREE.Vector3(
+          Math.cos(theta) * spd * Math.cos(elev * 0.6),
+          spd * elev + 0.55,
+          Math.sin(theta) * spd * Math.cos(elev * 0.6)
+        );
+        const sc = isPetal ? 0.75 + Math.random() * 0.65 : 0.7 + Math.random() * 1.1;
+        mesh.scale.set(sc, sc, sc);
+        scene.add(mesh);
+        particles.push({
+          mesh,
+          vel,
+          age: 0,
+          life: 0.75 + Math.random() * 0.55,
+          isPetal,
+          baseScale: sc,
+          spin: (Math.random() - 0.5) * 9.0
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Lighting Mode Presets (Day <-> Golden Hour smooth transition)
+    // -------------------------------------------------------------------------
+    const lightPresets = {
+      day: {
+        top: new THREE.Color(0xbcdce9),
+        mid: new THREE.Color(0xf6ecd8),
+        bot: new THREE.Color(0xdcc8a4),
+        sunDome: new THREE.Color(0xfff7e2),
+        sunDir: new THREE.Vector3(-0.56, 0.55, -0.62).normalize(),
+        fog: new THREE.Color(0xefe4cf),
+        sunColor: new THREE.Color(0xfff2d9),
+        sunPos: new THREE.Vector3(-5.8, 7.6, 4.2),
+        sunInt: 2.38,
+        hemiSky: new THREE.Color(0xf4fbff),
+        hemiGnd: new THREE.Color(0x9b7048),
+        hemiInt: 0.96,
+        fillCol: new THREE.Color(0xd2e8f6),
+        fillInt: 0.64,
+        rimCol: new THREE.Color(0xffe4b8),
+        rimInt: 0.82,
+        pointCol: new THREE.Color(0xffe6be),
+        pointInt: 0.48,
+        beamCol: new THREE.Color(0xfff5d8),
+        beamOp: 0.10,
+        dappleCol: new THREE.Color(0xfff2cf),
+        dappleInt: 0.21,
+        dustCol: new THREE.Color(0xfff6d9),
+        dustOp: 0.56,
+        exposure: 1.06
+      },
+      golden: {
+        top: new THREE.Color(0x6d6c96),
+        mid: new THREE.Color(0xf4ae72),
+        bot: new THREE.Color(0x9b6249),
+        sunDome: new THREE.Color(0xffc978),
+        sunDir: new THREE.Vector3(-0.78, 0.24, -0.57).normalize(),
+        fog: new THREE.Color(0xdba072),
+        sunColor: new THREE.Color(0xffa957),
+        sunPos: new THREE.Vector3(-7.6, 3.6, 3.2),
+        sunInt: 2.85,
+        hemiSky: new THREE.Color(0xffcfa0),
+        hemiGnd: new THREE.Color(0x5b3b4e),
+        hemiInt: 0.72,
+        fillCol: new THREE.Color(0xa693c9),
+        fillInt: 0.56,
+        rimCol: new THREE.Color(0xffbe66),
+        rimInt: 1.55,
+        pointCol: new THREE.Color(0xffb86c),
+        pointInt: 1.05,
+        beamCol: new THREE.Color(0xffc26b),
+        beamOp: 0.19,
+        dappleCol: new THREE.Color(0xffbe6b),
+        dappleInt: 0.34,
+        dustCol: new THREE.Color(0xffd978),
+        dustOp: 0.92,
+        exposure: 1.02
+      }
+    };
+    let lightMode = 'day';
+    let lightBlend = 0.0; // 0 = day, 1 = golden
+    const tmpCol = new THREE.Color();
+    const tmpVec = new THREE.Vector3();
+
+    function applyLightingBlend(b) {
+      const d = lightPresets.day;
+      const g = lightPresets.golden;
+      skyUniforms.uTopColor.value.copy(d.top).lerp(g.top, b);
+      skyUniforms.uMidColor.value.copy(d.mid).lerp(g.mid, b);
+      skyUniforms.uBottomColor.value.copy(d.bot).lerp(g.bot, b);
+      skyUniforms.uSunColor.value.copy(d.sunDome).lerp(g.sunDome, b);
+      skyUniforms.uSunDir.value.copy(d.sunDir).lerp(g.sunDir, b).normalize();
+      scene.fog.color.copy(d.fog).lerp(g.fog, b);
+
+      sunLight.color.copy(d.sunColor).lerp(g.sunColor, b);
+      sunLight.position.copy(d.sunPos).lerp(g.sunPos, b);
+      sunLight.intensity = THREE.MathUtils.lerp(d.sunInt, g.sunInt, b);
+
+      hemiLight.color.copy(d.hemiSky).lerp(g.hemiSky, b);
+      hemiLight.groundColor.copy(d.hemiGnd).lerp(g.hemiGnd, b);
+      hemiLight.intensity = THREE.MathUtils.lerp(d.hemiInt, g.hemiInt, b);
+
+      fillLight.color.copy(d.fillCol).lerp(g.fillCol, b);
+      fillLight.intensity = THREE.MathUtils.lerp(d.fillInt, g.fillInt, b);
+
+      rimLight.color.copy(d.rimCol).lerp(g.rimCol, b);
+      rimLight.intensity = THREE.MathUtils.lerp(d.rimInt, g.rimInt, b);
+
+      studioPoint.color.copy(d.pointCol).lerp(g.pointCol, b);
+      studioPoint.intensity = THREE.MathUtils.lerp(d.pointInt, g.pointInt, b);
+
+      sunbeamUniforms.uColor.value.copy(d.beamCol).lerp(g.beamCol, b);
+      sunbeamUniforms.uOpacity.value = THREE.MathUtils.lerp(d.beamOp, g.beamOp, b);
+
+      dappleUniforms.uColor.value.copy(d.dappleCol).lerp(g.dappleCol, b);
+      dappleUniforms.uIntensity.value = THREE.MathUtils.lerp(d.dappleInt, g.dappleInt, b);
+
+      dustUniforms.uColor.value.copy(d.dustCol).lerp(g.dustCol, b);
+      dustUniforms.uOpacity.value = THREE.MathUtils.lerp(d.dustOp, g.dustOp, b);
+
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(d.exposure, g.exposure, b);
+    }
+
+    // -------------------------------------------------------------------------
+    // Camera Presets with Smooth Eased Transitions (responsive to aspect ratio)
+    // -------------------------------------------------------------------------
+    const camPresets = {
+      studio:   { pos: new THREE.Vector3(0.14, 2.74, 6.95),  target: new THREE.Vector3(0.0, 1.18, 0.14) },
+      luna:     { pos: new THREE.Vector3(-1.45, 2.28, 3.22), target: new THREE.Vector3(-2.12, 1.56, 0.42) },
+      pip:      { pos: new THREE.Vector3(0.88, 1.38, 3.65),  target: new THREE.Vector3(0.14, 0.82, 0.56) },
+      sunny:    { pos: new THREE.Vector3(1.52, 2.18, 3.24),  target: new THREE.Vector3(2.14, 1.48, 0.44) },
+      overhead: { pos: new THREE.Vector3(0.0, 6.25, 3.72),   target: new THREE.Vector3(0.0, 0.72, 0.18) }
+    };
+    let activeCamKey = 'studio';
+    let camTween = null;
+
+    function getResponsivePos(preset) {
+      const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      if (aspect >= 1.35) return preset.pos.clone();
+      const pullback = Math.min(1.68, 1.35 / Math.max(aspect, 0.65));
+      const dir = preset.pos.clone().sub(preset.target);
+      return preset.target.clone().add(dir.multiplyScalar(pullback));
+    }
+
+    function goToCamera(key, instant = false) {
+      const p = camPresets[key];
+      if (!p) return;
+      activeCamKey = key;
+      document.querySelectorAll('[data-cam]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.cam === key);
+      });
+      const destPos = getResponsivePos(p);
+      if (instant) {
+        camera.position.copy(destPos);
+        controls.target.copy(p.target);
+        controls.update();
+        camTween = null;
+        return;
+      }
+      camTween = {
+        startPos: camera.position.clone(),
+        endPos: destPos,
+        startTgt: controls.target.clone(),
+        endTgt: p.target.clone(),
+        t: 0,
+        dur: 0.95
+      };
+    }
+
+    // Cancel camera tween politely when user manually orbits or zooms
+    controls.addEventListener('start', () => {
+      camTween = null;
+    });
+
+    // Apply initial responsive hero framing immediately
+    goToCamera('studio', true);
+
+    // -------------------------------------------------------------------------
+    // Emergence Sequence Controller ("Pop Out" replay & individual tricks)
+    // -------------------------------------------------------------------------
+    let emergeSeq = null;
+    function replayEmergence() {
+      emergeSeq = { time: 0.0, popped: { luna: false, pip: false, sunny: false } };
+      showToast('Tucking doodles back into the clay…');
+      playChime([523.25, 392.0], 0.055);
+    }
+
+    function triggerTrick(id, silentToast = false) {
+      const st = charState[id];
+      if (!st) return;
+      if (st.emerge < 0.7) return;
+      st.trickT = st.trickDur;
+      const origin = st.rig.root.position.clone();
+      origin.y += id === 'pip' ? 0.55 : 0.08;
+      spawnSparkleBurst(origin, st.burstColors, 24, 2.0, id === 'sunny');
+      playChime(st.chime, 0.075);
+      if (!silentToast) showToast(st.toast);
+    }
+
+    // Toast notification helper
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg, ms = 2200) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('visible');
+      }, ms);
+    }
+
+    // -------------------------------------------------------------------------
+    // Raycasting: Click & Hover on any Doodle Character or Painted Pot
+    // -------------------------------------------------------------------------
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const clickableTargets = [
+      lunaRig.root,
+      pipRig.root,
+      sunnyRig.root,
+      pots.luna.group,
+      pots.pip.group,
+      pots.sunny.group
+    ];
+    let hoveredId = null;
+    let downX = 0;
+    let downY = 0;
+
+    function resolveCharId(obj) {
+      let cur = obj;
+      while (cur) {
+        if (cur.userData && cur.userData.characterId) return cur.userData.characterId;
+        cur = cur.parent;
+      }
+      return null;
+    }
+
+    function pickCharacter(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(clickableTargets, true);
+      for (let i = 0; i < hits.length; i++) {
+        if (hits[i].object.userData.isOutline) continue;
+        const cid = resolveCharId(hits[i].object);
+        if (cid) return cid;
+      }
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const cid = pickCharacter(e.clientX, e.clientY);
+      hoveredId = cid;
+      renderer.domElement.style.cursor = cid ? 'pointer' : 'grab';
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moved > 7) return; // ignore orbit drags
+      const cid = pickCharacter(e.clientX, e.clientY);
+      if (cid) triggerTrick(cid);
+    });
+
+    // -------------------------------------------------------------------------
+    // UI Controls & Keyboard Shortcuts
+    // -------------------------------------------------------------------------
+    const btnDay = document.getElementById('btnDay');
+    const btnGolden = document.getElementById('btnGolden');
+    const btnEmerge = document.getElementById('btnEmerge');
+    const btnTricks = document.getElementById('btnTricks');
+    const btnSound = document.getElementById('btnSound');
+    const hudEl = document.getElementById('hud');
+
+    function setLightMode(mode) {
+      lightMode = mode;
+      btnDay.classList.toggle('active', mode === 'day');
+      btnGolden.classList.toggle('active', mode === 'golden');
+      document.body.classList.toggle('golden', mode === 'golden');
+    }
+
+    btnDay.addEventListener('click', () => setLightMode('day'));
+    btnGolden.addEventListener('click', () => setLightMode('golden'));
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => goToCamera(btn.dataset.cam));
+    });
+    btnEmerge.addEventListener('click', replayEmergence);
+    btnTricks.addEventListener('click', () => {
+      triggerTrick('luna', true);
+      setTimeout(() => triggerTrick('pip', true), 180);
+      setTimeout(() => triggerTrick('sunny', true), 360);
+      showToast('All three painted doodles are celebrating! ✦');
+    });
+    btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      btnSound.textContent = soundEnabled ? '♪' : '✕';
+      btnSound.style.opacity = soundEnabled ? '1' : '0.55';
+      showToast(soundEnabled ? 'Chimes on ♪' : 'Chimes muted', 1400);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === 'h') hudEl.classList.toggle('hidden');
+      else if (k === 'l') setLightMode(lightMode === 'day' ? 'golden' : 'day');
+      else if (k === '1') goToCamera('studio');
+      else if (k === '2') goToCamera('luna');
+      else if (k === '3') goToCamera('pip');
+      else if (k === '4') goToCamera('sunny');
+      else if (k === '5') goToCamera('overhead');
+      else if (k === 'r') replayEmergence();
+      else if (e.code === 'Space') {
+        e.preventDefault();
+        btnTricks.click();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // -------------------------------------------------------------------------
+    // Helper to update glowing curved dotted magic trail from pot to character
+    // -------------------------------------------------------------------------
+    const trailMid = new THREE.Vector3();
+    const trailPt = new THREE.Vector3();
+
+    function updateTrail(dots, startPos, endPos, arcOut, arcLift, elapsed, visibility) {
+      trailMid.addVectors(startPos, endPos).multiplyScalar(0.5);
+      trailMid.z += arcOut;
+      trailMid.y += arcLift;
+      const n = dots.length;
+      for (let i = 0; i < n; i++) {
+        const flow = ((i / n) + elapsed * 0.28) % 1.0;
+        const u = 0.08 + flow * 0.84;
+        const omt = 1.0 - u;
+        trailPt.set(
+          omt * omt * startPos.x + 2 * omt * u * trailMid.x + u * u * endPos.x,
+          omt * omt * startPos.y + 2 * omt * u * trailMid.y + u * u * endPos.y,
+          omt * omt * startPos.z + 2 * omt * u * trailMid.z + u * u * endPos.z
+        );
+        const dot = dots[i];
+        dot.position.copy(trailPt);
+        const env = Math.sin(flow * Math.PI);
+        const pulse = 0.72 + 0.28 * Math.sin(elapsed * 4.5 + i * 1.3);
+        const sc = (0.45 + env * 0.85) * pulse * visibility;
+        dot.scale.set(sc, sc, sc);
+        dot.material.opacity = env * 0.58 * visibility * (0.85 + lightBlend * 0.35);
+        dot.visible = visibility > 0.05;
+      }
+    }
+
+    // Helper for blinking eyes
+    function updateBlink(st, dt, eyeL, eyeR, happyForce = false) {
+      if (happyForce) {
+        eyeL.scale.set(1.18, 0.32, 1.0);
+        eyeR.scale.set(1.18, 0.32, 1.0);
+        return;
+      }
+      st.nextBlink -= dt;
+      if (st.nextBlink <= 0) {
+        st.blinkT = 0.16;
+        st.nextBlink = 2.4 + Math.random() * 2.8;
+      }
+      if (st.blinkT > 0) {
+        st.blinkT = Math.max(0, st.blinkT - dt);
+        const b = Math.sin((st.blinkT / 0.16) * Math.PI);
+        const sy = Math.max(0.12, 1.0 - b * 0.9);
+        eyeL.scale.set(1.0, sy, 1.0);
+        eyeR.scale.set(1.0, sy, 1.0);
+      } else {
+        eyeL.scale.set(1.0, 1.0, 1.0);
+        eyeR.scale.set(1.0, 1.0, 1.0);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Main Animation Loop
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+    const livePos = new THREE.Vector3();
+    const ctrlPos = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Update shaders via .value strictly
+      skyUniforms.uTime.value = t;
+      sunbeamUniforms.uTime.value = t;
+      dappleUniforms.uTime.value = t;
+      dustUniforms.uTime.value = t;
+
+      // Smooth Day <-> Golden Hour transition
+      const targetBlend = lightMode === 'golden' ? 1.0 : 0.0;
+      if (Math.abs(lightBlend - targetBlend) > 0.0005) {
+        lightBlend = THREE.MathUtils.lerp(lightBlend, targetBlend, 1 - Math.exp(-dt * 3.6));
+      } else {
+        lightBlend = targetBlend;
+      }
+      applyLightingBlend(lightBlend);
+
+      // Gentle camera preset glide
+      if (camTween) {
+        camTween.t += dt / camTween.dur;
+        const e = easeInOutCubic(camTween.t);
+        camera.position.lerpVectors(camTween.startPos, camTween.endPos, e);
+        controls.target.lerpVectors(camTween.startTgt, camTween.endTgt, e);
+        if (camTween.t >= 1.0) camTween = null;
+      }
+      controls.update();
+
+      // Optional Emergence Replay Sequence (tuck flat onto clay -> pause -> pop-pop-pop!)
+      if (emergeSeq) {
+        emergeSeq.time += dt;
+        const s = emergeSeq.time;
+        if (s < 0.72) {
+          const p = 1.0 - easeInOutCubic(s / 0.72);
+          charState.luna.emerge = p;
+          charState.pip.emerge = p;
+          charState.sunny.emerge = p;
+        } else if (s < 1.38) {
+          charState.luna.emerge = 0;
+          charState.pip.emerge = 0;
+          charState.sunny.emerge = 0;
+        } else {
+          const order = [
+            { id: 'luna', start: 1.38 },
+            { id: 'pip', start: 1.82 },
+            { id: 'sunny', start: 2.26 }
+          ];
+          order.forEach(({ id, start }) => {
+            const st = charState[id];
+            const localT = (s - start) / 0.85;
+            if (localT >= 0 && !emergeSeq.popped[id]) {
+              emergeSeq.popped[id] = true;
+              spawnSparkleBurst(st.anchor, st.burstColors, 18, 1.5, id === 'sunny');
+              playChime(st.chime.slice(0, 3), 0.065);
+            }
+            st.emerge = Math.min(Math.max(localT, 0), 1);
+          });
+          if (s > 3.25) {
+            charState.luna.emerge = 1;
+            charState.pip.emerge = 1;
+            charState.sunny.emerge = 1;
+            emergeSeq = null;
+            showToast('The painted doodles sprang to life! ✦');
+          }
+        }
+      }
+
+      // Hover & trick timers
+      characters.forEach((st) => {
+        const wantHover = hoveredId === st.id ? 1.0 : 0.0;
+        st.hover = THREE.MathUtils.lerp(st.hover, wantHover, 1 - Math.exp(-dt * 10.0));
+        if (st.trickT > 0) st.trickT = Math.max(0, st.trickT - dt);
+
+        // Sync 2D painted emergence patch vs glowing hollow chalk silhouette on pot
+        const e = st.emerge;
+        st.pot.decalMat.opacity = Math.max(0, 1.0 - e * 2.35);
+        st.pot.glowPatchMat.opacity = Math.min(1, e * 1.4) * (0.28 + 0.14 * Math.sin(t * 2.6 + (st.id === 'pip' ? 1.2 : 0)) + lightBlend * 0.28 + st.hover * 0.26);
+      });
+
+      // ---- 1. Animate LUNA (Dancing Crescent-Moon Sprite) ----
+      {
+        const st = charState.luna;
+        const r = st.rig;
+        const e = st.emerge;
+        const trickP = st.trickT > 0 ? 1.0 - st.trickT / st.trickDur : 0.0;
+        const inTrick = st.trickT > 0;
+
+        // Playful dancing target hovering just forward-right above left pot rim
+        const bob = Math.sin(t * 2.55) * 0.11;
+        const swayX = Math.sin(t * 1.28) * 0.14;
+        const trickJump = inTrick ? Math.sin(trickP * Math.PI) * 0.62 : 0.0;
+        livePos.set(-1.98 + swayX, 2.26 + bob + trickJump + st.hover * 0.06, 0.72 + Math.cos(t * 1.28) * 0.07);
+
+        // Parabolic emergence blend from painted pot belly to dancing spot
+        const emEase = easeOutBack(e);
+        const u = Math.min(Math.max(e, 0), 1);
+        ctrlPos.copy(st.anchor).lerp(livePos, 0.5);
+        ctrlPos.z += 0.68;
+        ctrlPos.y += 0.35;
+        const omt = 1 - u;
+        r.root.position.set(
+          omt * omt * st.anchor.x + 2 * omt * u * ctrlPos.x + u * u * livePos.x,
+          omt * omt * st.anchor.y + 2 * omt * u * ctrlPos.y + u * u * livePos.y,
+          omt * omt * st.anchor.z + 2 * omt * u * ctrlPos.z + u * u * livePos.z
+        );
+        r.root.visible = e > 0.04;
+        const flatZ = THREE.MathUtils.lerp(0.06, 1.0, Math.min(emEase, 1.12));
+        const baseS = (0.76 + 0.24 * emEase) * (1.0 + st.hover * 0.055);
+        const sq = inTrick ? 1.0 + Math.sin(trickP * Math.PI * 3.0) * 0.14 : 1.0;
+        r.root.scale.set(baseS / Math.sqrt(sq), baseS * sq, baseS * flatZ);
+
+        const spinY = inTrick ? easeInOutCubic(trickP) * Math.PI * 4.0 : 0.0;
+        r.bodyPivot.rotation.set(
+          Math.sin(t * 2.55) * 0.07,
+          0.32 + Math.sin(t * 1.28) * 0.22 + spinY,
+          Math.sin(t * 2.55 - 0.5) * 0.13
+        );
+        r.hatPivot.rotation.z = -0.28 + Math.sin(t * 2.55 - 1.1) * 0.16;
+        r.armL.rotation.z = -0.82 + Math.sin(t * 4.8) * 0.42 + (inTrick ? -0.6 : 0);
+        r.armR.rotation.z = 0.78 + Math.sin(t * 4.8 + Math.PI) * 0.42 + (inTrick ? 0.6 : 0);
+        r.legL.rotation.x = Math.sin(t * 5.1) * 0.38;
+        r.legR.rotation.x = -Math.sin(t * 5.1) * 0.38;
+        updateBlink(st, dt, r.eyeL, r.eyeR, inTrick && trickP > 0.15 && trickP < 0.85);
+
+        // Figure-8 / cascade juggling of 3 glowing painted stars
+        const jugBoost = inTrick ? Math.sin(trickP * Math.PI) * 0.38 : 0.0;
+        r.juggled.forEach((star, i) => {
+          const ph = t * (inTrick ? 5.8 : 2.9) + (i * Math.PI * 2) / 3;
+          const jx = Math.sin(ph) * (0.46 + jugBoost * 0.55);
+          const jy = 0.12 + Math.abs(Math.cos(ph)) * (0.44 + jugBoost) + Math.sin(ph * 2) * 0.06;
+          const jz = 0.18 + Math.cos(ph) * 0.16;
+          star.position.set(jx, jy, jz);
+          star.rotation.set(t * 1.8 + i, t * 2.4 + i, ph);
+          const js = e * (0.85 + 0.18 * Math.sin(t * 6 + i));
+          star.scale.set(js, js, js);
+        });
+
+        updateTrail(st.trail, st.anchor, r.root.position, 0.34, 0.14, t, e);
+      }
+
+      // ---- 2. Animate PIP (Curious Tiny Fox on Table) ----
+      {
+        const st = charState.pip;
+        const r = st.rig;
+        const e = st.emerge;
+        const trickP = st.trickT > 0 ? 1.0 - st.trickT / st.trickDur : 0.0;
+        const inTrick = st.trickT > 0;
+
+        // Playful bounding arc right in front-right of center pot so ghost chalk fox remains visible!
+        const roam = Math.sin(t * 0.82);
+        const hopPhase = (t * 2.35) % (Math.PI * 2);
+        const hopRaw = Math.max(0, Math.sin(hopPhase));
+        const hopY = Math.pow(hopRaw, 1.3) * 0.24;
+
+        let trickY = 0.0;
+        let flipX = 0.0;
+        let squash = 1.0;
+        if (inTrick) {
+          if (trickP < 0.2) {
+            // Anticipation crouch & wiggle!
+            squash = 1.0 - Math.sin((trickP / 0.2) * Math.PI) * 0.28;
+          } else if (trickP < 0.82) {
+            const air = (trickP - 0.2) / 0.62;
+            trickY = Math.sin(air * Math.PI) * 0.88;
+            flipX = -air * Math.PI * 2.0; // joyful mid-air front somersault!
+            squash = 1.0 + Math.sin(air * Math.PI) * 0.14;
+          } else {
+            const land = (trickP - 0.82) / 0.18;
+            squash = 1.0 - Math.sin(land * Math.PI) * 0.22;
+          }
+        } else {
+          squash = hopRaw > 0.05 ? 1.0 + hopRaw * 0.09 : 0.95 + Math.cos(hopPhase) * 0.03;
+        }
+
+        const tableY = 0.014;
+        livePos.set(0.56 + roam * 0.24, tableY + hopY + trickY, 1.24 + Math.cos(t * 0.82) * 0.14);
+
+        const emEase = easeOutBack(e);
+        const u = Math.min(Math.max(e, 0), 1);
+        ctrlPos.copy(st.anchor).lerp(livePos, 0.5);
+        ctrlPos.z += 0.52;
+        ctrlPos.y += 0.62;
+        const omt = 1 - u;
+        r.root.position.set(
+          omt * omt * st.anchor.x + 2 * omt * u * ctrlPos.x + u * u * livePos.x,
+          omt * omt * st.anchor.y + 2 * omt * u * ctrlPos.y + u * u * livePos.y,
+          omt * omt * st.anchor.z + 2 * omt * u * ctrlPos.z + u * u * livePos.z
+        );
+        r.root.visible = e > 0.04;
+        const flatZ = THREE.MathUtils.lerp(0.06, 1.0, Math.min(emEase, 1.1));
+        const baseS = (0.76 + 0.24 * emEase) * (1.0 + st.hover * 0.055);
+        r.root.scale.set(baseS / Math.sqrt(squash), baseS * squash, baseS * flatZ);
+
+        // Angle Pip charmingly toward camera & fluttering butterfly
+        r.bodyPivot.rotation.set(flipX, -0.34 - roam * 0.28, Math.sin(t * 4.7) * 0.04 * (inTrick && trickP < 0.2 ? 3.5 : 1.0));
+        r.headPivot.rotation.set(
+          -0.14 - hopRaw * 0.12,
+          Math.sin(t * 1.45) * 0.28,
+          Math.sin(t * 1.1) * 0.16 // adorable curious fox head-tilt!
+        );
+        // Asynchronous perky ear twitches
+        r.earL.rotation.z = 0.28 + Math.sin(t * 3.2) * 0.08 + (Math.sin(t * 9.5) > 0.92 ? 0.18 : 0);
+        r.earR.rotation.z = -0.28 - Math.cos(t * 2.9) * 0.08 - (inTrick ? Math.sin(t * 24) * 0.18 : 0);
+        // Springy swishing fluffy tail & fluttering turquoise scarf
+        r.tailPivot.rotation.y = Math.sin(t * (inTrick ? 14.0 : 5.4)) * 0.42;
+        r.tailPivot.rotation.x = Math.cos(t * 2.7) * 0.12 - hopRaw * 0.2;
+        r.scarfTail.rotation.z = Math.sin(t * 4.6 - 0.6) * 0.22 + hopRaw * 0.35;
+        // Cute paddling fox paws mid-hop
+        r.pawFL.rotation.x = -hopRaw * 0.72;
+        r.pawFR.rotation.x = -hopRaw * 0.48 + Math.sin(t * 4.7) * 0.12;
+        r.pawBL.rotation.x = hopRaw * 0.52;
+        r.pawBR.rotation.x = hopRaw * 0.52;
+        updateBlink(st, dt, r.eyeL, r.eyeR, inTrick && trickP > 0.78);
+
+        // Dynamic AO contact shadow tracking Pip on the table
+        const hAbove = Math.max(0, r.root.position.y - tableY);
+        r.dynShadow.position.set(r.root.position.x, 0.019, r.root.position.z);
+        const shScale = Math.max(0.45, 1.0 - hAbove * 0.48) * e;
+        r.dynShadow.scale.set(shScale, shScale, 1);
+        r.dynShadow.material.opacity = Math.max(0, (0.54 - hAbove * 0.34) * e);
+
+        // Fluttering painted turquoise butterfly hovering teasingly near Pip's nose!
+        const bfX = 0.22 + Math.sin(t * 1.45) * 0.42;
+        const bfY = 1.24 + Math.sin(t * 2.9) * 0.16 + (inTrick ? 0.35 * Math.sin(trickP * Math.PI) : 0);
+        const bfZ = 1.48 + Math.cos(t * 1.45) * 0.26;
+        r.butterfly.position.set(bfX, bfY, bfZ);
+        r.butterfly.rotation.set(0.25, Math.atan2(Math.cos(t * 1.45) * 0.42, -Math.sin(t * 1.45) * 0.26), 0);
+        const flap = Math.sin(t * 22.0) * 0.85;
+        r.wingL.rotation.y = Math.PI - flap;
+        r.wingR.rotation.y = flap;
+        const bfS = e * 1.08;
+        r.butterfly.scale.set(bfS, bfS, bfS);
+
+        tmpVec.copy(r.root.position);
+        tmpVec.y += 0.42;
+        updateTrail(st.trail, st.anchor, tmpVec, 0.26, 0.22, t, e);
+      }
+
+      // ---- 3. Animate SUNNY (Blooming Marigold Spiral Sprite) ----
+      {
+        const st = charState.sunny;
+        const r = st.rig;
+        const e = st.emerge;
+        const trickP = st.trickT > 0 ? 1.0 - st.trickT / st.trickDur : 0.0;
+        const inTrick = st.trickT > 0;
+
+        const groove = Math.abs(Math.sin(t * 2.85));
+        const bounce = Math.pow(groove, 1.4) * 0.14;
+        const trickLift = inTrick && trickP > 0.24 ? Math.sin(((trickP - 0.24) / 0.76) * Math.PI) * 0.54 : 0.0;
+        livePos.set(1.98 + Math.sin(t * 1.42) * 0.11, 2.16 + bounce + trickLift + st.hover * 0.06, 0.74 + Math.cos(t * 1.42) * 0.06);
+
+        const emEase = easeOutBack(e);
+        const u = Math.min(Math.max(e, 0), 1);
+        ctrlPos.copy(st.anchor).lerp(livePos, 0.5);
+        ctrlPos.z += 0.66;
+        ctrlPos.y += 0.34;
+        const omt = 1 - u;
+        r.root.position.set(
+          omt * omt * st.anchor.x + 2 * omt * u * ctrlPos.x + u * u * livePos.x,
+          omt * omt * st.anchor.y + 2 * omt * u * ctrlPos.y + u * u * livePos.y,
+          omt * omt * st.anchor.z + 2 * omt * u * ctrlPos.z + u * u * livePos.z
+        );
+        r.root.visible = e > 0.04;
+        const flatZ = THREE.MathUtils.lerp(0.06, 1.0, Math.min(emEase, 1.12));
+        const baseS = (0.76 + 0.24 * emEase) * (1.0 + st.hover * 0.055);
+        let sq = 0.95 + groove * 0.11;
+        let budCurl = 0.0;
+        let pinSpin = 0.0;
+        if (inTrick) {
+          if (trickP < 0.26) {
+            // Curl petals inward like a cute sleeping marigold bud!
+            budCurl = Math.sin((trickP / 0.26) * Math.PI * 0.5) * 0.92;
+            sq = 0.86;
+          } else {
+            const p = (trickP - 0.26) / 0.74;
+            budCurl = Math.max(-0.22, (1.0 - easeOutBack(Math.min(p * 1.8, 1))) * 0.92);
+            pinSpin = easeInOutCubic(p) * Math.PI * 4.0;
+            sq = 1.0 + Math.sin(p * Math.PI) * 0.16;
+          }
+        }
+        r.root.scale.set(baseS / Math.sqrt(sq), baseS * sq, baseS * flatZ);
+
+        r.bodyPivot.rotation.set(
+          Math.sin(t * 2.85) * 0.06,
+          -0.34 + Math.sin(t * 1.42) * 0.18,
+          Math.sin(t * 2.85) * 0.12
+        );
+        r.frontPetals.rotation.z = t * 0.45 + pinSpin;
+        r.backPetals.rotation.z = -t * 0.62 - pinSpin * 1.25;
+        for (let i = 0; i < r.frontPivots.length; i++) {
+          r.frontPivots[i].rotation.y = -budCurl + Math.sin(t * 4.0 + i) * 0.05;
+          r.backPivots[i].rotation.y = -budCurl * 0.85 - Math.cos(t * 4.0 + i) * 0.05;
+        }
+        r.armL.rotation.z = Math.sin(t * 5.7) * 0.36 + (inTrick ? 0.55 : 0);
+        r.armR.rotation.z = -Math.sin(t * 5.7) * 0.36 - (inTrick ? 0.55 : 0);
+        r.legL.rotation.x = Math.sin(t * 5.7) * 0.34;
+        r.legR.rotation.x = -Math.sin(t * 5.7) * 0.34;
+        updateBlink(st, dt, r.eyeL, r.eyeR, inTrick && trickP > 0.24 && trickP < 0.85);
+        // Periodic cheeky wink when idle!
+        if (!inTrick && Math.sin(t * 0.75) > 0.94) {
+          r.eyeR.scale.y = 0.22;
+        }
+
+        // Bouncy juggling acrylic paint droplets around Sunny
+        const radBoost = inTrick && trickP > 0.25 ? Math.sin(((trickP - 0.25) / 0.75) * Math.PI) * 0.32 : 0.0;
+        r.juggled.forEach((drop, i) => {
+          const ph = -t * (inTrick ? 5.6 : 2.65) + (i * Math.PI * 2) / 3;
+          drop.position.set(
+            Math.cos(ph) * (0.50 + radBoost),
+            Math.sin(ph) * (0.44 + radBoost) + 0.04,
+            0.16 + Math.sin(ph * 2) * 0.14
+          );
+          drop.rotation.z = ph + Math.PI * 0.5;
+          const ds = e * (0.86 + 0.16 * Math.sin(t * 5.5 + i));
+          drop.scale.set(ds, ds, ds);
+        });
+
+        updateTrail(st.trail, st.anchor, r.root.position, 0.34, 0.14, t, e);
+      }
+
+      // ---- 4. Update Burst Sparkles & Marigold Petals ----
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          scene.remove(p.mesh);
+          p.mesh.material.dispose();
+          particles.splice(i, 1);
+          continue;
+        }
+        const frac = p.age / p.life;
+        p.vel.y -= (p.isPetal ? 2.4 : 1.85) * dt;
+        p.vel.multiplyScalar(1.0 - dt * 1.45);
+        p.mesh.position.addScaledVector(p.vel, dt);
+        if (p.mesh.position.y < 0.02) {
+          p.mesh.position.y = 0.02;
+          p.vel.y = Math.abs(p.vel.y) * 0.25;
+        }
+        if (p.isPetal) {
+          p.mesh.rotation.x += p.spin * dt;
+          p.mesh.rotation.z += p.spin * 0.6 * dt;
+        } else {
+          p.mesh.lookAt(camera.position);
+          p.mesh.rotation.z += p.spin * 0.35 * dt;
+        }
+        const fade = 1.0 - Math.pow(frac, 1.6);
+        p.mesh.material.opacity = fade;
+        const sc = p.baseScale * (0.35 + fade * 0.85);
+        p.mesh.scale.set(sc, sc, sc);
+      }
+
+      // Subtle garden breeze sway on distant bokeh foliage
+      gardenGroup.rotation.y = Math.sin(t * 0.08) * 0.015;
+
+      renderer.render(scene, camera);
+    }
+
+    // Subtle welcome hint after load
+    setTimeout(() => {
+      showToast('Tip: Click any painted doodle or pot for a trick!', 2800);
+    }, 900);
+
+    animate();
+  </script>
+</body>
+</html>

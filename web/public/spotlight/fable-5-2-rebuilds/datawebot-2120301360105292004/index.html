@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How GPS Finds You — 25-Second Animated Explainer</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg: #04070f;
+    --panel: #0b1222;
+    --panel-border: rgba(148, 179, 224, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --mint: #34d399;
+    --amber: #fbbf24;
+    --coral: #fb7185;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 25%, #0d172b 0%, #050912 65%, #02040a 100%);
+    color: var(--text);
+    font-family: 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+
+  .player-shell {
+    width: min(1240px, 100%, calc((100vh - 122px) * 16 / 9));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #060a14;
+    border: 1px solid rgba(148, 179, 224, 0.2);
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(56, 189, 248, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+  }
+
+  canvas#stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .controls {
+    background: rgba(11, 18, 34, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 14px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid rgba(148, 179, 224, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+  }
+
+  .btn:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn.primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(14, 165, 233, 0.18));
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #e0f2fe;
+    min-width: 82px;
+  }
+
+  .btn.active {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.48);
+    color: #a7f3d0;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .scrubber-area {
+    flex: 1;
+    position: relative;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .scrubber-track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 179, 224, 0.16);
+    overflow: visible;
+  }
+
+  .scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8 0%, #34d399 55%, #fbbf24 85%, #fb7185 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+  }
+
+  .scrubber-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 2.5px solid #38bdf8;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    pointer-events: none;
+    transition: transform 0.12s ease;
+  }
+
+  .scrubber-area:hover .scrubber-thumb {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  .chapter-tick {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: rgba(248, 250, 252, 0.35);
+    border-radius: 2px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .hover-tip {
+    position: absolute;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #e2e8f0;
+    font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .scrubber-area:hover .hover-tip {
+    opacity: 1;
+  }
+
+  .timecode {
+    font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    min-width: 108px;
+    text-align: right;
+    letter-spacing: 0.02em;
+  }
+
+  .chapters-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .chap-pill {
+    appearance: none;
+    border: 1px solid rgba(148, 179, 224, 0.12);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: all 0.18s ease;
+  }
+
+  .chap-pill:hover {
+    background: rgba(148, 179, 224, 0.1);
+    color: var(--text);
+  }
+
+  .chap-pill .num {
+    font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px;
+    color: #64748b;
+  }
+
+  .chap-pill.current {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #f8fafc;
+  }
+
+  .chap-pill.current .num {
+    color: #38bdf8;
+  }
+
+  @media (max-width: 720px) {
+    .app { padding: 10px; }
+    .chapters-bar { display: none; }
+    .btn .lbl { display: none; }
+    .btn.primary { min-width: 40px; }
+    .timecode { min-width: 92px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="player-shell">
+    <div class="stage-wrap" id="stageWrap" title="Click to Play / Pause">
+      <canvas id="stage"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="controls-row">
+        <button class="btn primary" id="btnPlay" aria-label="Play or Pause">
+          <svg id="iconPlay" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zm5 0h3v11H9z"/></svg>
+          <span class="lbl" id="lblPlay">Pause</span>
+        </button>
+
+        <button class="btn" id="btnRestart" aria-label="Restart" title="Restart (R)">
+          <svg viewBox="0 0 16 16"><path d="M8 2.5A5.5 5.5 0 1 0 13.4 9h-1.6A4 4 0 1 1 8 4a3.9 3.9 0 0 1 2.7 1.1L8.8 7H14V1.8l-1.9 1.9A5.48 5.48 0 0 0 8 2.5z"/></svg>
+        </button>
+
+        <div class="scrubber-area" id="scrubber" role="slider" aria-label="Timeline" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0">
+          <div class="scrubber-track" id="scrubberTrack">
+            <div class="scrubber-fill" id="scrubberFill"></div>
+            <div class="scrubber-thumb" id="scrubberThumb"></div>
+          </div>
+          <div class="hover-tip" id="hoverTip">00:00.0</div>
+        </div>
+
+        <div class="timecode" id="timecode">00:00.0 / 00:25.0</div>
+
+        <button class="btn" id="btnSound" aria-label="Toggle Sound" title="Procedural Audio (M)">
+          <svg id="iconSound" viewBox="0 0 16 16"><path d="M8 2.5 4.4 5.5H2v5h2.4L8 13.5v-11zm5.7 3.2-1.1-1.1L10.8 6.4 9 4.6 7.9 5.7l1.8 1.8-1.8 1.8 1.1 1.1 1.8-1.8 1.8 1.8 1.1-1.1-1.8-1.8 1.8-1.8z"/></svg>
+          <span class="lbl" id="lblSound">Audio Off</span>
+        </button>
+
+        <button class="btn" id="btnLoop" aria-label="Toggle Loop" title="Loop Playback (L)">
+          <svg viewBox="0 0 16 16"><path d="M11.5 2.5 14 5l-2.5 2.5V5.8H4.8A1.8 1.8 0 0 0 3 7.6v.9H1.5v-.9a3.3 3.3 0 0 1 3.3-3.3h6.7V2.5zm-7 11L2 11l2.5-2.5v1.7h6.7A1.8 1.8 0 0 0 13 8.4v-.9h1.5v.9a3.3 3.3 0 0 1-3.3 3.3H4.5v1.8z"/></svg>
+        </button>
+      </div>
+
+      <div class="chapters-bar" id="chaptersBar"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // CONSTANTS & CHAPTER METADATA (EXACT 25.0-SECOND EXPLAINER)
+  // =========================================================================
+  const W = 1280;
+  const H = 720;
+  const DURATION = 25.0;
+
+  const FONT_UI = "'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const FONT_MONO = "'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+
+  const COLORS = {
+    bg0: '#060a14',
+    bg1: '#0d1629',
+    ink: '#f8fafc',
+    muted: '#94a3b8',
+    dim: '#64748b',
+    cyan: '#38bdf8',
+    cyanBright: '#67e8f9',
+    mint: '#34d399',
+    amber: '#fbbf24',
+    coral: '#fb7185',
+    violet: '#a78bfa',
+    grid: 'rgba(148, 179, 224, 0.085)'
+  };
+
+  const CHAPTERS = [
+    { id: 1, start: 0.0,  end: 4.8,  label: 'The Signal',      tag: '01 · THE SIGNAL' },
+    { id: 2, start: 4.8,  end: 9.6,  label: 'Light-Speed Math', tag: '02 · SPEED OF LIGHT' },
+    { id: 3, start: 9.6,  end: 15.8, label: 'Trilateration',   tag: '03 · TRILATERATION' },
+    { id: 4, start: 15.8, end: 21.5, label: 'Relativity',      tag: '04 · RELATIVITY' },
+    { id: 5, start: 21.5, end: 25.0, label: 'Takeaway',        tag: '05 · SPACETIME' }
+  ];
+
+  const CAPTIONS = [
+    { start: 0.2,  end: 4.7,  text: 'How does your phone pinpoint you within 3 meters — from 20,200 km in space?' },
+    { start: 4.9,  end: 9.5,  text: 'Each satellite broadcasts an atomic timestamp. Light-speed delay gives your exact distance.' },
+    { start: 9.7,  end: 11.2, text: 'One satellite places you somewhere on a vast sphere of radius d₁.' },
+    { start: 11.2, end: 12.7, text: 'A second satellite overlaps the first — narrowing your location to two points.' },
+    { start: 12.7, end: 13.9, text: 'A third satellite intersects at one unique position on Earth.' },
+    { start: 13.9, end: 15.7, text: 'A fourth satellite cancels your phone’s clock drift — locking 3D coordinates and time.' },
+    { start: 15.9, end: 18.6, text: 'Orbiting fast slows satellite clocks by −7 µs/day, while weaker gravity speeds them up by +45 µs/day.' },
+    { start: 18.6, end: 21.4, text: 'Without Einstein’s +38 µs/day relativity correction, GPS would drift 11 km off target every single day.' },
+    { start: 21.6, end: 24.5, text: 'Four atomic clocks, light-speed geometry, and curved spacetime — all behind one blue dot.' },
+    { start: 24.5, end: 25.1, text: 'Explainer complete · Press R or click Play to replay.' }
+  ];
+
+  // =========================================================================
+  // MATH & EASING UTILITIES
+  // =========================================================================
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+  const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+  const easeInCubic = x => Math.pow(clamp(x, 0, 1), 3);
+  const easeInOutCubic = x => {
+    const c = clamp(x, 0, 1);
+    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+  };
+  const easeOutQuart = x => 1 - Math.pow(1 - clamp(x, 0, 1), 4);
+  const easeOutExpo = x => (x >= 1 ? 1 : x <= 0 ? 0 : 1 - Math.pow(2, -10 * x));
+  const easeOutBack = x => {
+    const c = clamp(x, 0, 1);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+  };
+
+  function bandAlpha(t, inStart, inEnd, outStart, outEnd) {
+    const fi = easeOutCubic(prog(t, inStart, inEnd));
+    const fo = 1 - easeInCubic(prog(t, outStart, outEnd));
+    return clamp(fi * fo, 0, 1);
+  }
+
+  function circleIntersections(x0, y0, r0, x1, y1, r1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const d = Math.hypot(dx, dy);
+    if (d > r0 + r1 || d < Math.abs(r0 - r1) || d === 0) return [];
+    const a = (r0 * r0 - r1 * r1 + d * d) / (2 * d);
+    const hSq = r0 * r0 - a * a;
+    if (hSq < 0) return [];
+    const h = Math.sqrt(hSq);
+    const xm = x0 + (a * dx) / d;
+    const ym = y0 + (a * dy) / d;
+    const rx = -(dy * h) / d;
+    const ry = (dx * h) / d;
+    return [
+      { x: xm + rx, y: ym + ry },
+      { x: xm - rx, y: ym - ry }
+    ];
+  }
+
+  // Deterministic PRNG for starfield & city blocks
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rand = mulberry32(202607);
+  const STARS = Array.from({ length: 170 }, () => ({
+    x: rand() * W,
+    y: rand() * H,
+    r: 0.5 + rand() * 1.45,
+    baseA: 0.18 + rand() * 0.62,
+    speed: 0.7 + rand() * 2.2,
+    phase: rand() * Math.PI * 2,
+    tint: rand() > 0.78 ? '#bae6fd' : rand() > 0.88 ? '#fde68a' : '#e2e8f0'
+  }));
+
+  // Stylized geographic continent outlines [lat, lon] in degrees
+  const CONTINENTS = [
+    // North America
+    [[64,-162],[70,-138],[63,-95],[58,-78],[47,-64],[41,-71],[31,-81],[25,-81],[29,-90],[20,-97],[14,-87],[19,-104],[32,-117],[48,-124],[58,-136],[60,-152]],
+    // Greenland
+    [[81,-36],[76,-20],[66,-36],[61,-45],[69,-54],[78,-62]],
+    // South America
+    [[11,-74],[10,-62],[1,-50],[-6,-35],[-16,-39],[-24,-46],[-36,-57],[-52,-69],[-53,-74],[-40,-73],[-20,-70],[-4,-81],[5,-77]],
+    // Europe
+    [[37,-9],[43,-9],[48,-4],[51,2],[55,8],[60,5],[69,18],[70,30],[60,30],[52,24],[45,14],[41,16],[43,5],[38,0]],
+    // Africa
+    [[35,-6],[37,10],[31,32],[21,37],[11,44],[11,51],[-2,41],[-14,40],[-26,33],[-34,24],[-34,18],[-20,13],[-5,11],[4,9],[6,-4],[15,-17],[28,-13]],
+    // Asia
+    [[41,28],[42,41],[37,48],[26,56],[22,60],[23,69],[10,76],[15,81],[22,90],[14,100],[2,103],[12,109],[22,114],[31,122],[40,124],[44,135],[55,137],[64,162],[70,175],[73,130],[71,90],[68,60],[55,55],[46,40]],
+    // Australia
+    [[-12,131],[-14,136],[-12,142],[-20,149],[-28,153],[-37,150],[-38,141],[-34,135],[-32,126],[-34,115],[-22,114],[-16,123]]
+  ];
+
+  // =========================================================================
+  // PROCEDURAL WEB AUDIO ENGINE (ZERO EXTERNAL ASSETS)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = false;
+      this.padGain = null;
+      this.padOscs = [];
+      this.lastTime = -1;
+      this.cues = [
+        { t: 0.15, fn: () => this.chime(523.25, 0.08, 0.55, 'sine') },
+        { t: 1.10, fn: () => this.whoosh(0.45, 220, 620, 0.05) },
+        { t: 2.35, fn: () => this.ping(880, 0.06, 0.25) },
+        { t: 4.85, fn: () => this.whoosh(0.35, 340, 180, 0.045) },
+        { t: 5.20, fn: () => this.ping(1046.5, 0.065, 0.24) },
+        { t: 5.95, fn: () => this.ping(1174.7, 0.055, 0.22) },
+        { t: 6.75, fn: () => this.ping(1318.5, 0.06, 0.25) },
+        { t: 7.35, fn: () => this.chime(659.25, 0.065, 0.45, 'triangle') },
+        { t: 9.75, fn: () => this.chime(392.00, 0.065, 0.42, 'sine') },
+        { t: 11.15, fn: () => this.chime(493.88, 0.07, 0.44, 'sine') },
+        { t: 12.65, fn: () => this.chime(587.33, 0.075, 0.48, 'sine') },
+        { t: 13.85, fn: () => this.ping(311.13, 0.06, 0.24) },
+        { t: 14.45, fn: () => this.chord([523.25, 659.25, 783.99, 987.77], 0.055, 0.7) },
+        { t: 15.90, fn: () => this.whoosh(0.4, 240, 520, 0.045) },
+        { t: 16.55, fn: () => this.ping(440, 0.055, 0.18) },
+        { t: 17.55, fn: () => this.ping(660, 0.055, 0.18) },
+        { t: 18.60, fn: () => this.chime(554.37, 0.06, 0.42, 'triangle') },
+        { t: 19.20, fn: () => this.ping(277.18, 0.06, 0.28) },
+        { t: 20.10, fn: () => this.chord([587.33, 739.99, 880.0, 1174.66], 0.06, 0.65) },
+        { t: 21.75, fn: () => this.chord([261.63, 392.0, 523.25, 659.25], 0.048, 1.35) }
+      ];
+    }
+
+    init() {
+      if (this.ctx) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+
+        // Warm subtle ambient harmonic pad
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 460;
+        filter.Q.value = 1.2;
+
+        this.padGain = this.ctx.createGain();
+        this.padGain.gain.value = 0.0001;
+        filter.connect(this.padGain);
+        this.padGain.connect(this.ctx.destination);
+
+        [130.81, 196.0, 246.94].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = i === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          osc.detune.value = (i - 1) * 4;
+          const g = this.ctx.createGain();
+          g.gain.value = i === 0 ? 0.55 : 0.22;
+          osc.connect(g);
+          g.connect(filter);
+          osc.start();
+          this.padOscs.push(osc);
+        });
+      } catch (_) {
+        this.ctx = null;
+      }
+    }
+
+    setEnabled(on, isPlaying) {
+      this.enabled = on;
+      if (on) {
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+      this.syncPad(isPlaying);
+    }
+
+    syncPad(isPlaying) {
+      if (!this.ctx || !this.padGain) return;
+      const now = this.ctx.currentTime;
+      const target = this.enabled && isPlaying ? 0.032 : 0.0001;
+      this.padGain.gain.cancelScheduledValues(now);
+      this.padGain.gain.setTargetAtTime(target, now, 0.14);
+    }
+
+    reset(t) {
+      this.lastTime = t;
+    }
+
+    update(t, isPlaying) {
+      this.syncPad(isPlaying);
+      if (!this.enabled || !isPlaying || !this.ctx || this.ctx.state !== 'running') {
+        this.lastTime = t;
+        return;
+      }
+      if (t >= this.lastTime && t - this.lastTime < 0.25) {
+        for (let i = 0; i < this.cues.length; i++) {
+          const c = this.cues[i];
+          if (this.lastTime < c.t && t >= c.t) {
+            c.fn();
+          }
+        }
+      }
+      this.lastTime = t;
+    }
+
+    ping(freq, vol, dur) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    chime(freq, vol, dur, type = 'sine') {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    chord(freqs, vol, dur) {
+      freqs.forEach((f, idx) => {
+        setTimeout(() => this.chime(f, vol / Math.sqrt(freqs.length), dur, idx === 0 ? 'triangle' : 'sine'), idx * 24);
+      });
+    }
+
+    whoosh(dur, fStart, fEnd, vol) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(fStart, now);
+      osc.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + dur * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+  }
+
+  // =========================================================================
+  // CANVAS PRIMITIVES & REUSABLE VISUAL ELEMENTS
+  // =========================================================================
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawGlassCard(ctx, x, y, w, h, r, borderCol = 'rgba(148, 179, 224, 0.22)', fillCol = 'rgba(10, 17, 32, 0.84)') {
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, r);
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = borderCol;
+    ctx.stroke();
+
+    // Subtle top sheen
+    ctx.clip();
+    const g = ctx.createLinearGradient(x, y, x, y + 60);
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.05)');
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, 60);
+    ctx.restore();
+  }
+
+  function drawBackground(ctx, t) {
+    // Deep studio cosmic radial backdrop
+    const bg = ctx.createRadialGradient(W * 0.56, H * 0.42, 40, W * 0.5, H * 0.5, W * 0.78);
+    bg.addColorStop(0, '#0f1c36');
+    bg.addColorStop(0.48, '#080e1d');
+    bg.addColorStop(1, '#04070f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Precision technical drafting grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.045)';
+    ctx.lineWidth = 1;
+    const step = 64;
+    ctx.beginPath();
+    for (let x = step; x < W; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+    }
+    for (let y = step; y < H; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+
+    // Subtle animated starfield
+    for (let i = 0; i < STARS.length; i++) {
+      const s = STARS[i];
+      const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+      const sx = (s.x - t * 2.2 * s.r + W * 4) % W;
+      ctx.globalAlpha = s.baseA * twinkle * 0.78;
+      ctx.fillStyle = s.tint;
+      ctx.beginPath();
+      ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Spherical 3D projection helper
+  function projectSphere(latDeg, lonDeg, rotRad, tiltRad = 0.24) {
+    const lat = (latDeg * Math.PI) / 180;
+    const lon = (lonDeg * Math.PI) / 180 + rotRad;
+    const x0 = Math.cos(lat) * Math.sin(lon);
+    const y0 = -Math.sin(lat);
+    const z0 = Math.cos(lat) * Math.cos(lon);
+    // Tilt toward viewer around X axis
+    const cosT = Math.cos(tiltRad);
+    const sinT = Math.sin(tiltRad);
+    const y = y0 * cosT - z0 * sinT;
+    const z = y0 * sinT + z0 * cosT;
+    return { x: x0, y, z };
+  }
+
+  function drawEarth(ctx, cx, cy, R, rotRad, alpha = 1, pinCfg = null) {
+    if (alpha <= 0.001 || R <= 1) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Outer atmosphere halo
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.42);
+    halo.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+    halo.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+    halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Clipped globe interior
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    const ocean = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.34, R * 0.1, cx, cy, R * 1.12);
+    ocean.addColorStop(0, '#133763');
+    ocean.addColorStop(0.55, '#0a1f3d');
+    ocean.addColorStop(1, '#040b18');
+    ctx.fillStyle = ocean;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // Lat/lon graticule lines
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 0.85;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 8) {
+        const p = projectSphere(lat, lon, rotRad);
+        if (p.z > 0) {
+          const px = cx + p.x * R;
+          const py = cy + p.y * R;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        } else {
+          started = false;
+        }
+      }
+      ctx.stroke();
+    }
+    for (let lon = 0; lon < 360; lon += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lat = -84; lat <= 84; lat += 8) {
+        const p = projectSphere(lat, lon, rotRad);
+        if (p.z > 0) {
+          const px = cx + p.x * R;
+          const py = cy + p.y * R;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        } else {
+          started = false;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Projected continents
+    for (let c = 0; c < CONTINENTS.length; c++) {
+      const poly = CONTINENTS[c];
+      let visibleCount = 0;
+      const pts = [];
+      for (let i = 0; i < poly.length; i++) {
+        const p = projectSphere(poly[i][0], poly[i][1], rotRad);
+        if (p.z > -0.05) visibleCount++;
+        // Clamp back-facing vertices subtly onto limb so polygons stay clean
+        const len = Math.hypot(p.x, p.y) || 1;
+        const clampedX = p.z < 0 ? p.x / len : p.x;
+        const clampedY = p.z < 0 ? p.y / len : p.y;
+        pts.push({ x: cx + clampedX * R, y: cy + clampedY * R, z: p.z });
+      }
+      if (visibleCount >= 3) {
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(30, 108, 128, 0.44)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(103, 232, 249, 0.52)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+
+    // Terminator night-side depth shadow
+    const shadow = ctx.createRadialGradient(cx - R * 0.42, cy - R * 0.36, R * 0.45, cx + R * 0.15, cy + R * 0.15, R * 1.18);
+    shadow.addColorStop(0, 'rgba(0,0,0,0)');
+    shadow.addColorStop(0.68, 'rgba(2, 6, 16, 0.16)');
+    shadow.addColorStop(1, 'rgba(2, 5, 14, 0.68)');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+
+    // Crisp rim outline
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.46)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Optional pulsing blue location pin on globe surface
+    let pinPos = null;
+    if (pinCfg) {
+      const p = projectSphere(pinCfg.lat, pinCfg.lon, rotRad);
+      if (p.z > 0.05) {
+        pinPos = { x: cx + p.x * R, y: cy + p.y * R };
+        const pulse = pinCfg.pulse || 0;
+        const ringR = 6 + ((pulse % 1) * 20);
+        const ringA = (1 - (pulse % 1)) * 0.8;
+        ctx.beginPath();
+        ctx.arc(pinPos.x, pinPos.y, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${ringA.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pinPos.x, pinPos.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pinPos.x, pinPos.y, 4.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+    return pinPos;
+  }
+
+  function drawSatelliteIcon(ctx, x, y, angle = 0, scale = 1, accent = COLORS.cyan, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+
+    // Subtle beacon glow
+    const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
+    glow.addColorStop(0, accent + '66');
+    glow.addColorStop(1, accent + '00');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solar panel struts
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-22, 0);
+    ctx.lineTo(22, 0);
+    ctx.stroke();
+
+    // Left & right solar wings
+    [-22, 8].forEach(px => {
+      ctx.fillStyle = '#0c4a6e';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(px, -5.5, 14, 11);
+      ctx.strokeRect(px, -5.5, 14, 11);
+      ctx.beginPath();
+      ctx.moveTo(px + 4.7, -5.5);
+      ctx.lineTo(px + 4.7, 5.5);
+      ctx.moveTo(px + 9.4, -5.5);
+      ctx.lineTo(px + 9.4, 5.5);
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px + 14, 0);
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    });
+
+    // Gold/metallic spacecraft bus
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-5.5, -5.5, 11, 11);
+    ctx.strokeRect(-5.5, -5.5, 11, 11);
+
+    // Dish facing +Y
+    ctx.beginPath();
+    ctx.arc(0, 8.5, 3.6, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Orbit helper in 3D rotated orbital plane
+  function evalOrbit3D(theta, rx, ry, tiltPlaneRad, rotZRad) {
+    const x0 = Math.cos(theta) * rx;
+    const y0 = Math.sin(theta) * ry;
+    const z0 = Math.sin(theta) * rx * Math.sin(tiltPlaneRad);
+    const cosR = Math.cos(rotZRad);
+    const sinR = Math.sin(rotZRad);
+    return {
+      x: x0 * cosR - y0 * sinR,
+      y: x0 * sinR + y0 * cosR,
+      z: z0
+    };
+  }
+
+  function drawOrbitalSystem(ctx, cx, cy, R, t, alpha, opts = {}) {
+    if (alpha <= 0.001) return null;
+    const orbitScale = opts.orbitScale || 1;
+    const satScale = opts.satScale || 0.82;
+    const drawBeamsToPin = !!opts.drawBeamsToPin;
+    const beamAlpha = opts.beamAlpha ?? 1;
+    const showSpaceRings = !!opts.showSpaceRings;
+
+    const orbits = [
+      { rx: R * 1.62 * orbitScale, ry: R * 0.56 * orbitScale, tilt: 0.9, rotZ: -0.46, speed: 0.55, phase: 0.35, color: COLORS.cyan },
+      { rx: R * 1.72 * orbitScale, ry: R * 0.62 * orbitScale, tilt: 0.9, rotZ: 0.52,  speed: -0.48, phase: 2.15, color: COLORS.mint },
+      { rx: R * 1.58 * orbitScale, ry: R * 0.58 * orbitScale, tilt: 0.9, rotZ: 1.48,  speed: 0.44, phase: 4.35, color: COLORS.amber },
+      { rx: R * 1.76 * orbitScale, ry: R * 0.66 * orbitScale, tilt: 0.9, rotZ: -1.28, speed: -0.41, phase: 5.45, color: COLORS.coral }
+    ];
+
+    const satPositions = orbits.map((o, i) => {
+      const th = o.phase + t * o.speed;
+      const p = evalOrbit3D(th, o.rx, o.ry, o.tilt, o.rotZ);
+      return { ...p, x: cx + p.x, y: cy + p.y, color: o.color, orbit: o, idx: i };
+    });
+
+    const drawOrbitHalf = (front) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      orbits.forEach((o, idx) => {
+        if (opts.orbitReveal != null) {
+          const rP = easeOutCubic(prog(opts.orbitReveal, idx * 0.14, idx * 0.14 + 0.58));
+          if (rP <= 0.01) return;
+          ctx.globalAlpha = alpha * rP;
+        }
+        ctx.beginPath();
+        let drawing = false;
+        const steps = 96;
+        for (let s = 0; s <= steps; s++) {
+          const th = (s / steps) * Math.PI * 2;
+          const p = evalOrbit3D(th, o.rx, o.ry, o.tilt, o.rotZ);
+          const isFront = p.z >= 0;
+          if (isFront === front) {
+            if (!drawing) { ctx.moveTo(cx + p.x, cy + p.y); drawing = true; }
+            else ctx.lineTo(cx + p.x, cy + p.y);
+          } else {
+            drawing = false;
+          }
+        }
+        ctx.strokeStyle = front ? o.color + '55' : o.color + '24';
+        ctx.lineWidth = front ? 1.4 : 1.0;
+        ctx.setLineDash(front ? [] : [4, 5]);
+        ctx.stroke();
+      });
+      ctx.restore();
+    };
+
+    // Subtle golden spacetime rings behind Earth (Act 5)
+    if (showSpaceRings) {
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.25;
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + R * 0.2, R * (1.25 + i * 0.42), R * (0.34 + i * 0.12), 0, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 2 ? COLORS.violet : COLORS.cyan;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 1. Back orbits & back satellites
+    drawOrbitHalf(false);
+    satPositions.filter(s => s.z < 0).forEach(s => {
+      const ang = Math.atan2(cy - s.y, cx - s.x) - Math.PI / 2;
+      drawSatelliteIcon(ctx, s.x, s.y, ang, satScale * 0.85, s.color, alpha * 0.72);
+    });
+
+    // 2. Earth globe
+    const pinPos = drawEarth(ctx, cx, cy, R, opts.rotRad ?? (0.5 + t * 0.18), alpha, opts.pinCfg);
+
+    // 3. Front orbits
+    drawOrbitHalf(true);
+
+    // 4. Optional converging radio beams from satellites to Earth pin
+    if (drawBeamsToPin && pinPos) {
+      ctx.save();
+      satPositions.forEach((s, idx) => {
+        const g = ctx.createLinearGradient(s.x, s.y, pinPos.x, pinPos.y);
+        g.addColorStop(0, s.color + 'bb');
+        g.addColorStop(1, s.color + '18');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = alpha * beamAlpha * 0.78;
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -t * 48;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(pinPos.x, pinPos.y);
+        ctx.stroke();
+
+        // Traveling signal pulse bead
+        const u = (t * 0.75 + idx * 0.25) % 1;
+        const bx = lerp(s.x, pinPos.x, u);
+        const by = lerp(s.y, pinPos.y, u);
+        ctx.setLineDash([]);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = alpha * beamAlpha;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // 5. Front satellites
+    satPositions.filter(s => s.z >= 0).forEach(s => {
+      const ang = Math.atan2(cy - s.y, cx - s.x) - Math.PI / 2;
+      drawSatelliteIcon(ctx, s.x, s.y, ang, satScale, s.color, alpha);
+    });
+
+    return { pinPos, satPositions };
+  }
+
+  // =========================================================================
+  // ACT 1: THE HOOK (0.0s – 4.8s)
+  // =========================================================================
+  function renderAct1(ctx, t) {
+    const a = bandAlpha(t, 0.0, 0.35, 4.35, 4.85);
+    if (a <= 0.001) return;
+
+    // Smooth camera reveal: blue dot starts centered, pulls out to reveal Earth & orbits on right
+    const zoomP = easeInOutCubic(prog(t, 0.45, 1.85));
+    const earthCx = lerp(W * 0.5, 895, zoomP);
+    const earthCy = lerp(H * 0.5, 352, zoomP);
+    const earthR = lerp(16, 134, easeOutQuart(prog(t, 0.35, 1.75)));
+    const globeAlpha = easeOutCubic(prog(t, 0.45, 1.35));
+
+    // Initial isolated blue dot before Earth materializes
+    if (t < 1.3) {
+      const dotA = a * (1 - easeOutCubic(prog(t, 0.75, 1.25)));
+      if (dotA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = dotA;
+        for (let k = 0; k < 2; k++) {
+          const p = (t * 1.15 + k * 0.5) % 1;
+          ctx.beginPath();
+          ctx.arc(earthCx, earthCy, 10 + p * 74, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - p) * 0.7})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(earthCx, earthCy, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3D Earth + Satellite Constellation
+    const orbitReveal = prog(t, 1.0, 2.5);
+    const beamP = easeOutCubic(prog(t, 2.15, 2.95));
+    const sys = drawOrbitalSystem(ctx, earthCx, earthCy, earthR, t, a * globeAlpha, {
+      orbitReveal,
+      rotRad: 1.55 + t * 0.12,
+      pinCfg: { lat: 24, lon: -96, pulse: t * 0.9 },
+      drawBeamsToPin: beamP > 0.01,
+      beamAlpha: beamP * 0.85
+    });
+
+    // Telemetry callout: 20,200 km leader from satellite to pin
+    const calloutP = easeOutCubic(prog(t, 2.35, 3.25));
+    if (calloutP > 0.01 && sys && sys.pinPos) {
+      const targetSat = sys.satPositions[0];
+      const mx = (sys.pinPos.x + targetSat.x) * 0.5;
+      const my = (sys.pinPos.y + targetSat.y) * 0.5;
+      const badgeX = clamp(mx + 38, 650, 1070);
+      const badgeY = clamp(my - 68, 104, 210);
+
+      ctx.save();
+      ctx.globalAlpha = a * calloutP;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(targetSat.x, targetSat.y);
+      ctx.lineTo(badgeX, badgeY + 18);
+      ctx.stroke();
+
+      drawGlassCard(ctx, badgeX - 10, badgeY - 12, 162, 46, 9, 'rgba(56, 189, 248, 0.52)');
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = `600 10.5px ${FONT_MONO}`;
+      ctx.fillText('ORBITAL ALTITUDE', badgeX + 4, badgeY + 5);
+      const kmVal = Math.round(lerp(0, 20200, easeOutExpo(prog(t, 2.4, 3.6))));
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = `700 17px ${FONT_MONO}`;
+      ctx.fillText(`${kmVal.toLocaleString()} km`, badgeX + 4, badgeY + 25);
+      ctx.restore();
+    }
+
+    // Left Editorial Typography Block
+    const titleP = easeOutCubic(prog(t, 0.95, 1.75));
+    const subP = easeOutCubic(prog(t, 1.45, 2.25));
+    const chipsP = easeOutCubic(prog(t, 2.15, 2.95));
+
+    ctx.save();
+    ctx.globalAlpha = a * titleP;
+    const tx = 78;
+    const slideY = (1 - titleP) * 26;
+
+    // Eyebrow pill
+    drawGlassCard(ctx, tx, 174 + slideY, 162, 28, 14, 'rgba(56, 189, 248, 0.42)', 'rgba(56, 189, 248, 0.12)');
+    ctx.fillStyle = COLORS.cyanBright;
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillText('01 · THE SIGNAL', tx + 16, 192 + slideY);
+
+    // Display headline
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `800 66px ${FONT_UI}`;
+    ctx.fillText('HOW GPS', tx, 272 + slideY);
+    const grad = ctx.createLinearGradient(tx, 290, tx + 380, 355);
+    grad.addColorStop(0, '#f8fafc');
+    grad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = grad;
+    ctx.fillText('FINDS YOU', tx, 342 + slideY);
+
+    // Accent bar
+    ctx.fillStyle = COLORS.cyan;
+    roundRectPath(ctx, tx, 366 + slideY, 82 * titleP, 4, 2);
+    ctx.fill();
+
+    // Subtitle
+    ctx.globalAlpha = a * subP;
+    const subSlide = (1 - subP) * 16;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = `400 20px ${FONT_UI}`;
+    ctx.fillText('Pinpointing your spot within 3 meters —', tx, 412 + subSlide);
+    ctx.fillText('using 31 atomic-clock satellites in orbit.', tx, 442 + subSlide);
+
+    // Stat chips
+    ctx.globalAlpha = a * chipsP;
+    const cSlide = (1 - chipsP) * 16;
+    const stats = [
+      { label: 'PRECISION', val: '± 3 m', col: COLORS.mint },
+      { label: 'SPEED', val: '14,000 km/h', col: COLORS.amber }
+    ];
+    stats.forEach((st, idx) => {
+      const cxCard = tx + idx * 204;
+      const cyCard = 482 + cSlide;
+      drawGlassCard(ctx, cxCard, cyCard, 188, 68, 10, st.col + '55');
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `600 10.5px ${FONT_MONO}`;
+      ctx.fillText(st.label, cxCard + 16, cyCard + 24);
+      ctx.fillStyle = st.col;
+      ctx.font = `700 22px ${FONT_MONO}`;
+      ctx.fillText(st.val, cxCard + 16, cyCard + 52);
+    });
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 2: LIGHT-SPEED TIMING (4.8s – 9.6s)
+  // =========================================================================
+  function renderAct2(ctx, t) {
+    const a = bandAlpha(t, 4.7, 5.15, 9.15, 9.65);
+    if (a <= 0.001) return;
+
+    const headP = easeOutCubic(prog(t, 4.85, 5.45));
+    const beamP = easeOutCubic(prog(t, 5.15, 7.15));
+    const cardP = easeOutCubic(prog(t, 5.55, 6.25));
+
+    ctx.save();
+    ctx.globalAlpha = a;
+
+    // Header
+    ctx.save();
+    ctx.globalAlpha = a * headP;
+    const hy = (1 - headP) * 14;
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('02 · SPEED OF LIGHT', 78, 102 + hy);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `800 38px ${FONT_UI}`;
+    ctx.fillText('TIMING A RADIO PULSE', 78, 145 + hy);
+    ctx.restore();
+
+    // Left Schematic Stage
+    const satX = 236;
+    const satY = 296;
+    const phoneX = 626;
+    const phoneY = 510;
+
+    // Curved Earth horizon beneath the phone
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(480, 1270, 770, Math.PI * 1.33, Math.PI * 1.66);
+    const horG = ctx.createLinearGradient(240, 495, 680, 620);
+    horG.addColorStop(0, 'rgba(56, 189, 248, 0.06)');
+    horG.addColorStop(0.55, 'rgba(56, 189, 248, 0.42)');
+    horG.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
+    ctx.strokeStyle = horG;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Subtle atmospheric glow above horizon
+    const atm = ctx.createRadialGradient(phoneX, phoneY + 30, 10, phoneX, phoneY + 30, 180);
+    atm.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+    atm.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = atm;
+    ctx.beginPath();
+    ctx.arc(phoneX, phoneY + 30, 180, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Radio beam path from Satellite to Phone
+    const dx = phoneX - satX;
+    const dy = phoneY - satY;
+    const beamLen = Math.hypot(dx, dy);
+    const beamAng = Math.atan2(dy, dx);
+    const tipX = lerp(satX, phoneX, beamP);
+    const tipY = lerp(satY, phoneY, beamP);
+
+    // Expanding electromagnetic wavefront arcs from satellite
+    ctx.save();
+    for (let w = 0; w < 5; w++) {
+      const wp = ((t - 5.05) * 0.65 + w * 0.2) % 1;
+      if (t < 5.05) continue;
+      const rad = 28 + wp * (beamLen - 40);
+      const wa = Math.sin(wp * Math.PI) * 0.55 * beamP;
+      ctx.beginPath();
+      ctx.arc(satX, satY, rad, beamAng - 0.26, beamAng + 0.26);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${wa.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Main light beam + live carrier sine wave overlay
+    ctx.beginPath();
+    ctx.moveTo(satX, satY);
+    ctx.lineTo(tipX, tipY);
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -t * 70;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Modulated radio sine pulse along beam
+    if (beamP > 0.04) {
+      ctx.save();
+      ctx.translate(satX, satY);
+      ctx.rotate(beamAng);
+      ctx.beginPath();
+      const segLen = beamLen * beamP;
+      for (let s = 0; s <= segLen; s += 3) {
+        const env = Math.sin((s / beamLen) * Math.PI);
+        const yOff = Math.sin(s * 0.14 - t * 18) * 10 * env;
+        if (s === 0) ctx.moveTo(s, yOff);
+        else ctx.lineTo(s, yOff);
+      }
+      ctx.strokeStyle = COLORS.cyanBright;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Leading photon packet
+    if (beamP > 0.02 && beamP < 0.995) {
+      const pg = ctx.createRadialGradient(tipX, tipY, 1, tipX, tipY, 18);
+      pg.addColorStop(0, '#ffffff');
+      pg.addColorStop(0.4, '#38bdf8');
+      pg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Morph hint at end of Act 2 (8.55s – 9.6s): compass radius sweeps out from satellite!
+    const sweepP = easeInOutCubic(prog(t, 8.55, 9.55));
+    if (sweepP > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a * sweepP * 0.65;
+      ctx.beginPath();
+      ctx.arc(satX, satY, beamLen * 0.42, beamAng, beamAng + sweepP * Math.PI * 1.65);
+      ctx.strokeStyle = COLORS.cyan;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Satellite + Atomic Clock badge
+    const satGlow = ctx.createRadialGradient(satX, satY, 10, satX, satY, 64);
+    satGlow.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+    satGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = satGlow;
+    ctx.beginPath();
+    ctx.arc(satX, satY, 64, 0, Math.PI * 2);
+    ctx.fill();
+    drawSatelliteIcon(ctx, satX, satY, beamAng - Math.PI / 2, 1.65, COLORS.cyan, a);
+
+    // Atomic clock dial card cleanly below satellite
+    drawGlassCard(ctx, 104, 386, 226, 76, 10, 'rgba(251, 191, 36, 0.48)');
+    const clockCx = 138;
+    const clockCy = 424;
+    ctx.beginPath();
+    ctx.arc(clockCx, clockCy, 19, 0, Math.PI * 2);
+    ctx.strokeStyle = COLORS.amber;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Spinning precision hand
+    const hAng = t * 6.5 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(clockCx, clockCy);
+    ctx.lineTo(clockCx + Math.cos(hAng) * 13, clockCy + Math.sin(hAng) * 13);
+    ctx.strokeStyle = '#fef3c7';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.amber;
+    ctx.font = `700 10.5px ${FONT_MONO}`;
+    ctx.fillText('ATOMIC CLOCK', 170, 412);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `600 14px ${FONT_MONO}`;
+    ctx.fillText('T₀ = 12:00:00.000', 170, 434);
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 10.5px ${FONT_MONO}`;
+    ctx.fillText('± 1 ns stability', 170, 451);
+
+    // Smartphone receiver icon on horizon
+    const arriveFlash = easeOutCubic(prog(t, 7.0, 7.5));
+    ctx.save();
+    ctx.translate(phoneX, phoneY);
+    if (arriveFlash > 0.01) {
+      const rRing = 18 + ((t * 1.4) % 1) * 44;
+      ctx.beginPath();
+      ctx.arc(0, 0, rRing, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${((1 - ((t * 1.4) % 1)) * 0.7 * arriveFlash).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    roundRectPath(ctx, -17, -29, 34, 58, 7);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = arriveFlash > 0.3 ? COLORS.mint : '#94a3b8';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    // Screen glow
+    roundRectPath(ctx, -13, -22, 26, 42, 3);
+    ctx.fillStyle = arriveFlash > 0.3 ? 'rgba(52, 211, 153, 0.22)' : 'rgba(56, 189, 248, 0.14)';
+    ctx.fill();
+    // Blue dot inside screen
+    ctx.beginPath();
+    ctx.arc(0, -1, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.cyan;
+    ctx.fill();
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `600 11px ${FONT_MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('RECEIVER', 0, 48);
+    ctx.fillStyle = arriveFlash > 0.3 ? COLORS.mint : COLORS.muted;
+    ctx.fillText(arriveFlash > 0.3 ? 'T₁ = +0.0674 s' : 'LISTENING…', 0, 64);
+    ctx.restore();
+
+    // Floating mid-beam travel-time pill
+    const dtVal = lerp(0, 0.0674, beamP);
+    drawGlassCard(ctx, 412, 322, 168, 52, 9, 'rgba(56, 189, 248, 0.45)');
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `600 10px ${FONT_MONO}`;
+    ctx.fillText('FLIGHT TIME (Δt)', 426, 340);
+    ctx.fillStyle = COLORS.cyanBright;
+    ctx.font = `700 18px ${FONT_MONO}`;
+    ctx.fillText(`${dtVal.toFixed(4)} s`, 426, 362);
+
+    // Right Equation Telemetry Card
+    ctx.save();
+    ctx.globalAlpha = a * cardP;
+    const cxCard = 758;
+    const cyCard = 178 + (1 - cardP) * 20;
+    const cw = 446;
+    const ch = 392;
+    drawGlassCard(ctx, cxCard, cyCard, cw, ch, 14, 'rgba(56, 189, 248, 0.34)');
+
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillText('DISTANCE FORMULA', cxCard + 28, cyCard + 34);
+
+    // Main formula: d = c × Δt
+    const eq1P = easeOutCubic(prog(t, 5.7, 6.2));
+    ctx.globalAlpha = a * cardP * eq1P;
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `700 44px ${FONT_MONO}`;
+    ctx.fillText('d = c × Δt', cxCard + 28, cyCard + 96);
+
+    // Substitution rows
+    const eq2P = easeOutCubic(prog(t, 6.25, 6.9));
+    ctx.globalAlpha = a * cardP * eq2P;
+    const rows = [
+      { sym: 'c',  name: 'Speed of light',    val: '299,792 km/s', col: COLORS.cyanBright },
+      { sym: 'Δt', name: 'Signal travel time', val: `${dtVal.toFixed(4)} s`, col: COLORS.amber }
+    ];
+    rows.forEach((r, idx) => {
+      const ry = cyCard + 132 + idx * 54;
+      drawGlassCard(ctx, cxCard + 24, ry, cw - 48, 42, 8, 'rgba(148, 179, 224, 0.14)', 'rgba(15, 23, 42, 0.72)');
+      ctx.fillStyle = r.col;
+      ctx.font = `700 16px ${FONT_MONO}`;
+      ctx.fillText(r.sym, cxCard + 38, ry + 26);
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `500 13.5px ${FONT_UI}`;
+      ctx.fillText(r.name, cxCard + 74, ry + 26);
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = `700 15px ${FONT_MONO}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(r.val, cxCard + cw - 38, ry + 26);
+      ctx.textAlign = 'left';
+    });
+
+    // Computed distance highlight box
+    const eq3P = easeOutBack(prog(t, 7.15, 7.75));
+    if (eq3P > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a * clamp(eq3P, 0, 1);
+      const ry = cyCard + 256;
+      drawGlassCard(ctx, cxCard + 24, ry, cw - 48, 72, 10, 'rgba(52, 211, 153, 0.62)', 'rgba(16, 185, 129, 0.13)');
+      ctx.fillStyle = COLORS.mint;
+      ctx.font = `700 11px ${FONT_MONO}`;
+      ctx.fillText('YOUR DISTANCE TO SATELLITE', cxCard + 40, ry + 24);
+      const kmDist = Math.round(lerp(0, 20206, easeOutCubic(prog(t, 7.15, 7.95))));
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = `800 30px ${FONT_MONO}`;
+      ctx.fillText(`d = ${kmDist.toLocaleString()} km`, cxCard + 40, ry + 57);
+      ctx.restore();
+    }
+
+    // Bottom precision warning insight
+    const noteP = easeOutCubic(prog(t, 7.85, 8.4));
+    ctx.globalAlpha = a * noteP;
+    ctx.fillStyle = COLORS.coral;
+    ctx.font = `600 12.5px ${FONT_MONO}`;
+    ctx.fillText('⚡ 1 µs timing error = 300 meters off target', cxCard + 28, cyCard + 362);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 3: TRILATERATION & 4TH SATELLITE CLOCK SYNC (9.6s – 15.8s)
+  // =========================================================================
+  function renderAct3(ctx, t) {
+    const a = bandAlpha(t, 9.45, 9.9, 15.35, 15.85);
+    if (a <= 0.001) return;
+
+    // Exact geometrically consistent coordinates inside radar frame (526..1204, 92..616)
+    const P = { x: 865, y: 395 };
+    const SATS = [
+      { x: 715, y: 290, color: COLORS.cyan,  label: 'SAT 1', start: 9.7,  end: 10.75 },
+      { x: 1025, y: 290, color: COLORS.mint, label: 'SAT 2', start: 11.1, end: 12.15 },
+      { x: 820, y: 545, color: COLORS.amber, label: 'SAT 3', start: 12.55, end: 13.55 },
+      { x: 1065, y: 485, color: COLORS.coral, label: 'SAT 4', start: 14.3, end: 15.1 }
+    ];
+    SATS.forEach(s => { s.r = Math.hypot(P.x - s.x, P.y - s.y); });
+
+    // Clock-drift demonstration: between 13.75s and 14.95s, show phone clock drift expanding radii, then S4 snaps it to 0!
+    const driftIn = easeOutCubic(prog(t, 13.75, 14.15));
+    const driftFix = easeOutBack(prog(t, 14.55, 15.25));
+    const biasPx = 19 * driftIn * (1 - clamp(driftFix, 0, 1));
+    const clockErrNs = Math.round(62 * driftIn * (1 - clamp(driftFix, 0, 1)));
+
+    ctx.save();
+    ctx.globalAlpha = a;
+
+    // Left Column Header
+    const headP = easeOutCubic(prog(t, 9.55, 10.05));
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('03 · TRILATERATION', 76, 102 + (1 - headP) * 10);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `800 36px ${FONT_UI}`;
+    ctx.fillText('INTERSECTING SPHERES', 76, 144 + (1 - headP) * 10);
+
+    // 4 Progressive Step Cards
+    const steps = [
+      { title: '1 SATELLITE', desc: 'You lie anywhere on a ring of radius d₁', col: COLORS.cyan, on: t >= 9.7, done: t >= 11.1 },
+      { title: '2 SATELLITES', desc: 'Overlap narrows location to 2 points', col: COLORS.mint, on: t >= 11.1, done: t >= 12.55 },
+      { title: '3 SATELLITES', desc: 'Circles converge on 1 unique spot', col: COLORS.amber, on: t >= 12.55, done: t >= 14.3 },
+      { title: '4TH SATELLITE', desc: 'Zeroes phone clock error (3D + Time)', col: COLORS.coral, on: t >= 13.85, done: t >= 15.15 }
+    ];
+
+    steps.forEach((st, idx) => {
+      const cy = 178 + idx * 102;
+      const isCurrent = st.on && !st.done;
+      const border = isCurrent ? st.col + 'cc' : st.done ? st.col + '48' : 'rgba(148, 179, 224, 0.14)';
+      const bg = isCurrent ? 'rgba(15, 28, 52, 0.94)' : 'rgba(10, 17, 32, 0.72)';
+      drawGlassCard(ctx, 76, cy, 412, 86, 11, border, bg);
+
+      // Left accent stripe
+      ctx.fillStyle = st.on ? st.col : 'rgba(148, 179, 224, 0.2)';
+      roundRectPath(ctx, 76, cy + 12, 4, 62, 2);
+      ctx.fill();
+
+      // Status dot or check
+      ctx.beginPath();
+      ctx.arc(104, cy + 31, 6, 0, Math.PI * 2);
+      ctx.fillStyle = st.on ? st.col : 'rgba(148, 179, 224, 0.22)';
+      ctx.fill();
+
+      ctx.fillStyle = st.on ? COLORS.ink : COLORS.dim;
+      ctx.font = `700 14px ${FONT_MONO}`;
+      ctx.fillText(st.title, 122, cy + 36);
+
+      ctx.fillStyle = st.on ? '#cbd5e1' : '#475569';
+      ctx.font = `400 13.5px ${FONT_UI}`;
+      ctx.fillText(st.desc, 122, cy + 62);
+    });
+
+    // Right Tactical Radar Viewport (clipped so large rings stay pristine)
+    const rx = 524, ry = 88, rw = 680, rh = 528;
+    drawGlassCard(ctx, rx, ry, rw, rh, 14, 'rgba(56, 189, 248, 0.28)', 'rgba(6, 11, 23, 0.92)');
+
+    ctx.save();
+    roundRectPath(ctx, rx, ry, rw, rh, 14);
+    ctx.clip();
+
+    // Subtle polar radar grid inside viewport
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.07)';
+    ctx.lineWidth = 1;
+    for (let rad = 75; rad <= 375; rad += 75) {
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(rx, P.y); ctx.lineTo(rx + rw, P.y);
+    ctx.moveTo(P.x, ry); ctx.lineTo(P.x, ry + rh);
+    ctx.stroke();
+
+    // Draw each satellite's sweeping distance circle
+    SATS.forEach((s, idx) => {
+      const p = easeOutCubic(prog(t, s.start, s.end));
+      if (p <= 0.001) return;
+      const curR = s.r + (idx < 3 ? biasPx : 0);
+
+      // Soft translucent ring fill
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, curR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+      ctx.strokeStyle = s.color + (idx === 3 ? 'dd' : 'b8');
+      ctx.lineWidth = idx === 3 ? 2.4 : 2.1;
+      ctx.stroke();
+
+      // Radial arm from satellite to sweep tip while drawing
+      if (p < 0.995) {
+        const ang = -Math.PI / 2 + Math.PI * 2 * p;
+        const ex = s.x + Math.cos(ang) * curR;
+        const ey = s.y + Math.sin(ang) * curR;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(ex, ey);
+        ctx.strokeStyle = s.color + '66';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+
+      // Satellite icon + label
+      const satAngle = Math.atan2(P.y - s.y, P.x - s.x) - Math.PI / 2;
+      drawSatelliteIcon(ctx, s.x, s.y, satAngle, 0.85, s.color, a);
+      ctx.fillStyle = s.color;
+      ctx.font = `700 11px ${FONT_MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(s.label, s.x, s.y - 22);
+      ctx.textAlign = 'left';
+    });
+
+    // Step 1 moving unknown cursor along Circle 1
+    if (t >= 10.35 && t < 11.45) {
+      const fade1 = bandAlpha(t, 10.35, 10.65, 11.15, 11.45);
+      const ang = 0.4 + (t - 10.35) * 1.65;
+      const ux = SATS[0].x + Math.cos(ang) * SATS[0].r;
+      const uy = SATS[0].y + Math.sin(ang) * SATS[0].r;
+      ctx.save();
+      ctx.globalAlpha = a * fade1;
+      ctx.beginPath();
+      ctx.arc(ux, uy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ux, uy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = COLORS.cyanBright;
+      ctx.font = `600 11px ${FONT_MONO}`;
+      ctx.fillText('WHERE?', ux + 12, uy + 4);
+      ctx.restore();
+    }
+
+    // Step 2: Exact 2 intersection points of S1 & S2
+    const pts12 = circleIntersections(SATS[0].x, SATS[0].y, SATS[0].r, SATS[1].x, SATS[1].y, SATS[1].r);
+    const inter2P = easeOutBack(prog(t, 11.85, 12.35));
+    const phantomOut = 1 - easeOutCubic(prog(t, 13.15, 13.6));
+    if (inter2P > 0.01 && pts12.length === 2) {
+      pts12.forEach(pt => {
+        const isTrue = Math.hypot(pt.x - P.x, pt.y - P.y) < 10;
+        const vis = isTrue ? clamp(inter2P, 0, 1) : clamp(inter2P, 0, 1) * phantomOut;
+        if (vis <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = a * vis;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 12 * vis, 0, Math.PI * 2);
+        ctx.strokeStyle = isTrue ? COLORS.mint : COLORS.amber;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = isTrue ? COLORS.mint : '#fde68a';
+        ctx.fill();
+
+        if (!isTrue) {
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `600 10.5px ${FONT_MONO}`;
+          ctx.fillText(t > 13.05 ? 'ELIMINATED' : 'CANDIDATE B', pt.x + 16, pt.y + 4);
+        } else if (t < 13.1) {
+          ctx.fillStyle = COLORS.mint;
+          ctx.font = `600 10.5px ${FONT_MONO}`;
+          ctx.fillText('CANDIDATE A', pt.x + 16, pt.y + 4);
+        }
+        ctx.restore();
+      });
+    }
+
+    // Uncertainty zone during clock drift (13.75s – 15.05s)
+    if (biasPx > 0.6) {
+      ctx.save();
+      ctx.globalAlpha = a * clamp(biasPx / 12, 0, 0.9);
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, biasPx * 1.45, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = COLORS.coral;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Final Locked Position Reticle at P (from Step 3 onward)
+    const lock3P = easeOutCubic(prog(t, 13.15, 13.6));
+    const lock4P = easeOutCubic(prog(t, 14.95, 15.4));
+    if (lock3P > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a * lock3P;
+      const isSynced = biasPx < 1.2 && t >= 14.95;
+      const col = biasPx > 2 ? COLORS.coral : isSynced ? COLORS.mint : COLORS.cyan;
+
+      // Pulse burst on final S4 sync
+      if (lock4P > 0.01 && lock4P < 0.98) {
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 12 + lock4P * 68, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - lock4P) * 0.85})`;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+
+      // Crosshair brackets
+      const br = 18 + biasPx * 0.6;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(P.x - br - 8, P.y); ctx.lineTo(P.x - br + 3, P.y);
+      ctx.moveTo(P.x + br - 3, P.y); ctx.lineTo(P.x + br + 8, P.y);
+      ctx.moveTo(P.x, P.y - br - 8); ctx.lineTo(P.x, P.y - br + 3);
+      ctx.moveTo(P.x, P.y + br - 3); ctx.lineTo(P.x, P.y + br + 8);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(P.x, P.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Coordinate callout tag
+      const tagText = biasPx > 2 ? 'CLOCK DRIFT!' : isSynced ? 'LOCKED · 3D + TIME' : 'POSITION FOUND';
+      drawGlassCard(ctx, P.x + 22, P.y - 16, 156, 30, 6, col + '99', 'rgba(7, 13, 27, 0.92)');
+      ctx.fillStyle = col;
+      ctx.font = `700 11px ${FONT_MONO}`;
+      ctx.fillText(tagText, P.x + 32, P.y + 3);
+      ctx.restore();
+    }
+
+    // Top-right HUD pill inside radar viewport: Receiver clock offset readout
+    drawGlassCard(ctx, rx + rw - 224, ry + 16, 208, 44, 8, (clockErrNs > 2 ? COLORS.coral : COLORS.mint) + '66', 'rgba(8, 15, 29, 0.9)');
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `600 9.5px ${FONT_MONO}`;
+    ctx.fillText('PHONE CLOCK OFFSET', rx + rw - 210, ry + 32);
+    ctx.fillStyle = clockErrNs > 2 ? COLORS.coral : COLORS.mint;
+    ctx.font = `700 14px ${FONT_MONO}`;
+    ctx.fillText(clockErrNs > 2 ? `+${clockErrNs} ns (DRIFT)` : '0.0 ns (SYNCED)', rx + rw - 210, ry + 50);
+
+    ctx.restore(); // end radar clip
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 4: EINSTEIN'S RELATIVITY TWIST (15.8s – 21.5s)
+  // =========================================================================
+  function renderAct4(ctx, t) {
+    const a = bandAlpha(t, 15.65, 16.1, 21.1, 21.6);
+    if (a <= 0.001) return;
+
+    const headP = easeOutCubic(prog(t, 15.75, 16.25));
+    const srP = easeOutCubic(prog(t, 16.45, 17.35));
+    const grP = easeOutCubic(prog(t, 17.35, 18.25));
+    const netP = easeOutBack(prog(t, 18.3, 18.85));
+
+    // Drift vs Relativity Correction phase
+    const relOn = t >= 20.1;
+    const driftGrow = easeInOutCubic(prog(t, 18.75, 19.95));
+    const snapBack = easeOutExpo(prog(t, 20.1, 20.85));
+    const curErrorKm = relOn ? lerp(11.4, 0.003, snapBack) : lerp(0, 11.4, driftGrow);
+
+    ctx.save();
+    ctx.globalAlpha = a;
+
+    // Header
+    ctx.fillStyle = COLORS.violet;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('04 · RELATIVITY CORRECTION', 76, 102 + (1 - headP) * 10);
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = `800 36px ${FONT_UI}`;
+    ctx.fillText("EINSTEIN'S +38 µs TWIST", 76, 144 + (1 - headP) * 10);
+
+    // ---------------------------------------------------------------------
+    // LEFT UPPER: 3D Spacetime Gravity Well Mesh
+    // ---------------------------------------------------------------------
+    const gx = 76, gy = 174, gw = 612, gh = 236;
+    drawGlassCard(ctx, gx, gy, gw, gh, 14, 'rgba(167, 139, 250, 0.34)', 'rgba(8, 12, 26, 0.9)');
+
+    ctx.save();
+    roundRectPath(ctx, gx, gy, gw, gh, 14);
+    ctx.clip();
+
+    const wellCx = gx + gw * 0.5;
+    const wellCy = gy + 114;
+
+    // Project 3D deformed gravity well grid
+    const wellPt = (u, v) => {
+      const r = Math.hypot(u, v);
+      const depth = -112 / (1 + r * r * 3.8);
+      const x = wellCx + u * 230;
+      const y = wellCy + v * 72 - depth * 0.88;
+      return { x, y, r };
+    };
+
+    ctx.lineWidth = 1.05;
+    for (let i = -5; i <= 5; i++) {
+      const v = i / 5;
+      ctx.beginPath();
+      for (let s = -24; s <= 24; s++) {
+        const u = s / 24;
+        const pt = wellPt(u, v);
+        if (s === -24) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = `rgba(167, 139, 250, ${(0.14 + (1 - Math.abs(v)) * 0.28).toFixed(3)})`;
+      ctx.stroke();
+
+      const u = i / 5;
+      ctx.beginPath();
+      for (let s = -24; s <= 24; s++) {
+        const vv = s / 24;
+        const pt = wellPt(u, vv);
+        if (s === -24) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = `rgba(139, 92, 246, ${(0.14 + (1 - Math.abs(u)) * 0.26).toFixed(3)})`;
+      ctx.stroke();
+    }
+
+    // Small Earth resting in the gravity well
+    drawEarth(ctx, wellCx, wellCy + 28, 34, 1.0 + t * 0.25, a);
+
+    // High-altitude satellite orbiting on flatter spacetime rim
+    const orbAng = t * 1.15 - 0.8;
+    const satGx = wellCx + Math.cos(orbAng) * 195;
+    const satGy = gy + 66 + Math.sin(orbAng) * 28;
+    ctx.beginPath();
+    ctx.ellipse(wellCx, gy + 66, 195, 28, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawSatelliteIcon(ctx, satGx, satGy, Math.atan2(wellCy - satGy, wellCx - satGx) - Math.PI / 2, 0.88, COLORS.amber, a);
+
+    // Callout labels inside gravity well card
+    ctx.fillStyle = COLORS.amber;
+    ctx.font = `700 10.5px ${FONT_MONO}`;
+    ctx.fillText('WEAKER GRAVITY · CLOCK RUNS FASTER', gx + 18, gy + 26);
+
+    ctx.fillStyle = COLORS.violet;
+    ctx.textAlign = 'right';
+    ctx.fillText('DEEPER WELL · SLOWER TIME', gx + gw - 18, gy + gh - 16);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // ---------------------------------------------------------------------
+    // LEFT LOWER: Relativistic Offset Breakdown Card
+    // ---------------------------------------------------------------------
+    const bx = 76, by = 426, bw = 612, bh = 190;
+    drawGlassCard(ctx, bx, by, bw, bh, 14, 'rgba(148, 179, 224, 0.24)');
+
+    const axisX = bx + 332; // Zero reference line for diverging bars
+    const pxPerUs = 4.6;
+
+    // Zero axis hairline
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(axisX, by + 20);
+    ctx.lineTo(axisX, by + 114);
+    ctx.stroke();
+
+    // Row 1: Special Relativity (-7 µs/day)
+    ctx.fillStyle = COLORS.coral;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('SPECIAL RELATIVITY', bx + 22, by + 38);
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `400 12px ${FONT_UI}`;
+    ctx.fillText('High speed (14,000 km/h)', bx + 22, by + 56);
+
+    const srW = 7 * pxPerUs * srP;
+    ctx.fillStyle = COLORS.coral;
+    roundRectPath(ctx, axisX - srW, by + 30, srW, 20, 4);
+    ctx.fill();
+    ctx.fillStyle = COLORS.coral;
+    ctx.font = `700 14px ${FONT_MONO}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`−${(7 * srP).toFixed(0)} µs/day`, axisX - srW - 10, by + 45);
+    ctx.textAlign = 'left';
+
+    // Row 2: General Relativity (+45 µs/day)
+    ctx.fillStyle = COLORS.amber;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('GENERAL RELATIVITY', bx + 22, by + 88);
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `400 12px ${FONT_UI}`;
+    ctx.fillText('Weaker gravity (20,200 km)', bx + 22, by + 106);
+
+    const grW = 45 * pxPerUs * grP;
+    ctx.fillStyle = COLORS.amber;
+    roundRectPath(ctx, axisX, by + 80, grW, 20, 4);
+    ctx.fill();
+    ctx.fillStyle = COLORS.amber;
+    ctx.font = `700 14px ${FONT_MONO}`;
+    ctx.fillText(`+${(45 * grP).toFixed(0)} µs/day`, axisX + grW + 10, by + 95);
+
+    // Net Result Strip
+    const netVis = clamp(netP, 0, 1);
+    if (netVis > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = a * netVis;
+      drawGlassCard(ctx, bx + 18, by + 126, bw - 36, 48, 9, 'rgba(56, 189, 248, 0.5)', 'rgba(56, 189, 248, 0.11)');
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = `700 13px ${FONT_MONO}`;
+      ctx.fillText('NET SATELLITE CLOCK OFFSET', bx + 34, by + 155);
+      ctx.fillStyle = COLORS.cyanBright;
+      ctx.font = `800 22px ${FONT_MONO}`;
+      ctx.textAlign = 'right';
+      ctx.fillText('+38 µs / day', bx + bw - 34, by + 158);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    // ---------------------------------------------------------------------
+    // RIGHT PANEL: Live City Drift Simulator
+    // ---------------------------------------------------------------------
+    const mx = 716, my = 174, mw = 488, mh = 442;
+    const mapBorder = relOn ? 'rgba(52, 211, 153, 0.58)' : 'rgba(251, 113, 133, 0.48)';
+    drawGlassCard(ctx, mx, my, mw, mh, 14, mapBorder, 'rgba(7, 13, 26, 0.94)');
+
+    // Top bar inside map card
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `700 11px ${FONT_MONO}`;
+    ctx.fillText('GROUND ACCURACY SIM', mx + 20, my + 32);
+
+    // Animated Relativity Toggle Pill
+    const togCol = relOn ? COLORS.mint : COLORS.coral;
+    drawGlassCard(ctx, mx + mw - 188, my + 13, 168, 30, 15, togCol + 'aa', togCol + '22');
+    ctx.beginPath();
+    ctx.arc(mx + mw - 170, my + 28, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = togCol;
+    ctx.fill();
+    ctx.fillStyle = relOn ? '#d1fae5' : '#ffe4e6';
+    ctx.font = `700 11px ${FONT_MONO}`;
+    ctx.fillText(relOn ? 'RELATIVITY: ON' : 'RELATIVITY: OFF', mx + mw - 157, my + 32);
+
+    // Clipped vector city map region
+    const vx = mx + 18, vy = my + 56, vw = mw - 36, vh = 286;
+    ctx.save();
+    roundRectPath(ctx, vx, vy, vw, vh, 10);
+    ctx.fillStyle = '#081020';
+    ctx.fill();
+    ctx.clip();
+
+    // River ribbon sweeping diagonally across city
+    ctx.beginPath();
+    ctx.moveTo(vx - 10, vy + 245);
+    ctx.bezierCurveTo(vx + 130, vy + 220, vx + 260, vy + 95, vx + vw + 15, vy + 64);
+    ctx.strokeStyle = 'rgba(14, 116, 144, 0.34)';
+    ctx.lineWidth = 34;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // City road grid
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.14)';
+    ctx.lineWidth = 1.2;
+    for (let x = vx + 34; x < vx + vw; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, vy); ctx.lineTo(x, vy + vh); ctx.stroke();
+    }
+    for (let y = vy + 30; y < vy + vh; y += 44) {
+      ctx.beginPath(); ctx.moveTo(vx, y); ctx.lineTo(vx + vw, y); ctx.stroke();
+    }
+    // Major avenues
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.28)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy + 162); ctx.lineTo(vx + vw, vy + 162);
+    ctx.moveTo(vx + 130, vy); ctx.lineTo(vx + 130, vy + vh);
+    ctx.stroke();
+
+    // True user location pin
+    const trueX = vx + 130;
+    const trueY = vy + 162;
+
+    // Drifting GPS reported pin
+    const driftFactor = curErrorKm / 11.4;
+    const gpsX = trueX + driftFactor * 238;
+    const gpsY = trueY - driftFactor * 96;
+
+    // Scale bar on map
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(vx + 16, vy + vh - 18);
+    ctx.lineTo(vx + 106, vy + vh - 18);
+    ctx.stroke();
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `600 10px ${FONT_MONO}`;
+    ctx.fillText('5 km', vx + 45, vy + vh - 24);
+
+    // Drift error vector & red halo when off-target
+    if (driftFactor > 0.015) {
+      ctx.beginPath();
+      ctx.moveTo(trueX, trueY);
+      ctx.lineTo(gpsX, gpsY);
+      ctx.strokeStyle = COLORS.coral;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Uncertainty circle around drifted dot
+      ctx.beginPath();
+      ctx.arc(gpsX, gpsY, 16 + driftFactor * 36, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 113, 133, 0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // Correction shockwave when Relativity switches ON
+    if (relOn && snapBack < 0.98) {
+      ctx.beginPath();
+      ctx.arc(trueX, trueY, 10 + snapBack * 130, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - snapBack) * 0.85})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // True location marker
+    ctx.beginPath();
+    ctx.arc(trueX, trueY, 10, 0, Math.PI * 2);
+    ctx.strokeStyle = COLORS.mint;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(trueX, trueY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.mint;
+    ctx.fill();
+    ctx.fillStyle = '#d1fae5';
+    ctx.font = `700 10.5px ${FONT_MONO}`;
+    ctx.fillText('TRUE LOCATION', trueX - 44, trueY + 28);
+
+    // Reported GPS marker
+    const pinCol = relOn && snapBack > 0.45 ? COLORS.cyan : COLORS.coral;
+    ctx.beginPath();
+    ctx.arc(gpsX, gpsY, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = pinCol;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    if (driftFactor > 0.15) {
+      ctx.fillStyle = '#ffe4e6';
+      ctx.font = `700 10.5px ${FONT_MONO}`;
+      ctx.fillText('UNCORRECTED GPS', gpsX - 58, gpsY - 16);
+    }
+
+    ctx.restore(); // end map clip
+
+    // Map border hairline
+    roundRectPath(ctx, vx, vy, vw, vh, 10);
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Bottom live error odometer
+    const odoY = my + 356;
+    drawGlassCard(ctx, vx, odoY, vw, 68, 10, togCol + '55', relOn ? 'rgba(16, 185, 129, 0.11)' : 'rgba(251, 113, 133, 0.1)');
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `700 10.5px ${FONT_MONO}`;
+    ctx.fillText(relOn ? 'CORRECTED POSITION ERROR' : 'DAILY POSITION DRIFT (24H)', vx + 16, odoY + 23);
+
+    ctx.fillStyle = relOn ? COLORS.mint : COLORS.coral;
+    ctx.font = `800 26px ${FONT_MONO}`;
+    const errLabel = curErrorKm < 0.05 ? '± 3 meters' : `${curErrorKm.toFixed(1)} km / day`;
+    ctx.fillText(errLabel, vx + 16, odoY + 54);
+
+    ctx.fillStyle = relOn ? '#a7f3d0' : '#fecdd3';
+    ctx.font = `600 12px ${FONT_MONO}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(relOn ? 'EINSTEIN SYNCED ✓' : 'OFF TARGET ⚠', vx + vw - 16, odoY + 46);
+    ctx.textAlign = 'left';
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 5: FINALE & SYNTHESIS (21.5s – 25.0s)
+  // =========================================================================
+  function renderAct5(ctx, t) {
+    const a = easeOutCubic(prog(t, 21.35, 22.0));
+    if (a <= 0.001) return;
+
+    const globeP = easeOutQuart(prog(t, 21.45, 22.4));
+    const titleP = easeOutCubic(prog(t, 22.0, 22.75));
+    const pillsP = easeOutCubic(prog(t, 22.55, 23.35));
+    const subP = easeOutCubic(prog(t, 23.1, 23.85));
+
+    ctx.save();
+    ctx.globalAlpha = a;
+
+    // Centered Hero Cosmic Emblem
+    const R = lerp(74, 96, globeP);
+    drawOrbitalSystem(ctx, W * 0.5, 250, R, t, a, {
+      orbitScale: 1.04,
+      satScale: 0.78,
+      rotRad: 1.15 + t * 0.14,
+      pinCfg: { lat: 20, lon: -78, pulse: t * 0.85 },
+      drawBeamsToPin: true,
+      beamAlpha: easeOutCubic(prog(t, 21.8, 22.6)),
+      showSpaceRings: true
+    });
+
+    // Centered Closing Typography Lockup
+    ctx.textAlign = 'center';
+
+    ctx.globalAlpha = a * titleP;
+    const ty = (1 - titleP) * 18;
+    ctx.fillStyle = COLORS.cyan;
+    ctx.font = `700 12px ${FONT_MONO}`;
+    ctx.fillText('EVERY TIME YOU CHECK YOUR MAP', W * 0.5, 434 + ty);
+
+    const tGrad = ctx.createLinearGradient(W * 0.5 - 320, 450, W * 0.5 + 320, 505);
+    tGrad.addColorStop(0, '#f8fafc');
+    tGrad.addColorStop(0.55, '#e0f2fe');
+    tGrad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = tGrad;
+    ctx.font = `800 52px ${FONT_UI}`;
+    ctx.fillText('SPACETIME IN YOUR POCKET', W * 0.5, 492 + ty);
+
+    // Three synthesis takeaway pills
+    const pillars = [
+      { num: '01', text: 'LIGHT-SPEED TIMING', col: COLORS.cyan },
+      { num: '02', text: '4-SAT TRILATERATION', col: COLORS.mint },
+      { num: '03', text: 'RELATIVISTIC PRECISION', col: COLORS.amber }
+    ];
+    const pillW = 248;
+    const pillGap = 18;
+    const totalW = pillW * 3 + pillGap * 2;
+    const startX = (W - totalW) * 0.5;
+
+    pillars.forEach((pl, idx) => {
+      const pItem = easeOutCubic(prog(t, 22.5 + idx * 0.16, 23.05 + idx * 0.16));
+      if (pItem <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = a * pItem;
+      const px = startX + idx * (pillW + pillGap);
+      const py = 524 + (1 - pItem) * 14;
+      drawGlassCard(ctx, px, py, pillW, 44, 22, pl.col + '66', 'rgba(10, 18, 36, 0.85)');
+      ctx.textAlign = 'left';
+      ctx.fillStyle = pl.col;
+      ctx.font = `700 12px ${FONT_MONO}`;
+      ctx.fillText(pl.num, px + 18, py + 27);
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = `600 12.5px ${FONT_MONO}`;
+      ctx.fillText(pl.text, px + 46, py + 27);
+      ctx.restore();
+    });
+
+    // Subtle final synthesis line
+    ctx.globalAlpha = a * subP * pillsP;
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `500 15px ${FONT_UI}`;
+    ctx.fillText('4 atomic clocks  ·  20,200 km orbit  ·  +38 µs/day Einstein correction  ·  ±3 m accuracy', W * 0.5, 604);
+
+    ctx.textAlign = 'left';
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // PERSISTENT CINEMA HUD & SYNCHRONIZED CAPTION STRIP
+  // =========================================================================
+  function getActiveChapter(t) {
+    for (let i = CHAPTERS.length - 1; i >= 0; i--) {
+      if (t >= CHAPTERS[i].start) return CHAPTERS[i];
+    }
+    return CHAPTERS[0];
+  }
+
+  function renderOverlayHUD(ctx, t) {
+    const chap = getActiveChapter(t);
+
+    // Top 2.5px live progress hairline
+    const pRatio = clamp(t / DURATION, 0, 1);
+    ctx.fillStyle = 'rgba(148, 179, 224, 0.12)';
+    ctx.fillRect(0, 0, W, 3);
+    const barG = ctx.createLinearGradient(0, 0, W, 0);
+    barG.addColorStop(0, COLORS.cyan);
+    barG.addColorStop(0.55, COLORS.mint);
+    barG.addColorStop(0.82, COLORS.amber);
+    barG.addColorStop(1, COLORS.coral);
+    ctx.fillStyle = barG;
+    ctx.fillRect(0, 0, W * pRatio, 3);
+
+    // Top subtle editorial metadata strip
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(82, 34, 4, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.cyan;
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+    ctx.font = `700 11px ${FONT_MONO}`;
+    ctx.fillText('GPS // 25-SECOND EXPLAINER', 96, 38);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(148, 179, 224, 0.78)';
+    ctx.fillText(`${chap.tag}   |   ${t.toFixed(1).padStart(4, '0')}s / 25.0s`, W - 76, 38);
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // Synchronized Bottom Narration Caption Bar
+    let activeCap = null;
+    for (let i = 0; i < CAPTIONS.length; i++) {
+      const c = CAPTIONS[i];
+      if (t >= c.start && t <= c.end) {
+        activeCap = c;
+        break;
+      }
+    }
+    if (activeCap) {
+      const fadeIn = easeOutCubic(prog(t, activeCap.start, activeCap.start + 0.22));
+      const fadeOut = activeCap.end > DURATION ? 1 : 1 - easeInCubic(prog(t, activeCap.end - 0.18, activeCap.end));
+      const ca = clamp(fadeIn * fadeOut, 0, 1);
+
+      ctx.save();
+      ctx.globalAlpha = ca;
+      ctx.font = `500 15.5px ${FONT_UI}`;
+      const textW = ctx.measureText(activeCap.text).width;
+      const boxW = Math.min(W - 120, textW + 46);
+      const boxX = (W - boxW) * 0.5;
+      const boxY = 654;
+
+      drawGlassCard(ctx, boxX, boxY, boxW, 40, 20, 'rgba(148, 179, 224, 0.22)', 'rgba(6, 11, 23, 0.84)');
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.fillText(activeCap.text, W * 0.5, boxY + 25.5);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    // Subtle cinema corner brackets
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 179, 224, 0.18)';
+    ctx.lineWidth = 1.2;
+    const m = 22, l = 14;
+    ctx.beginPath();
+    ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
+    ctx.moveTo(W - m - l, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + l);
+    ctx.moveTo(m, H - m - l); ctx.lineTo(m, H - m); ctx.lineTo(m + l, H - m);
+    ctx.moveTo(W - m - l, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - l);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // MASTER FRAME RENDERER (PURE FUNCTION OF t ∈ [0, 25])
+  // =========================================================================
+  function renderFrame(ctx, t) {
+    drawBackground(ctx, t);
+    renderAct1(ctx, t);
+    renderAct2(ctx, t);
+    renderAct3(ctx, t);
+    renderAct4(ctx, t);
+    renderAct5(ctx, t);
+    renderOverlayHUD(ctx, t);
+  }
+
+  // =========================================================================
+  // PLAYER CONTROLLER & DOM BINDING
+  // =========================================================================
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const btnPlay = document.getElementById('btnPlay');
+  const iconPlay = document.getElementById('iconPlay');
+  const lblPlay = document.getElementById('lblPlay');
+  const btnRestart = document.getElementById('btnRestart');
+  const btnSound = document.getElementById('btnSound');
+  const iconSound = document.getElementById('iconSound');
+  const lblSound = document.getElementById('lblSound');
+  const btnLoop = document.getElementById('btnLoop');
+  const scrubber = document.getElementById('scrubber');
+  const scrubberTrack = document.getElementById('scrubberTrack');
+  const scrubberFill = document.getElementById('scrubberFill');
+  const scrubberThumb = document.getElementById('scrubberThumb');
+  const hoverTip = document.getElementById('hoverTip');
+  const timecodeEl = document.getElementById('timecode');
+  const chaptersBar = document.getElementById('chaptersBar');
+
+  const sound = new SoundEngine();
+
+  let currentTime = 0;
+  let playing = true;
+  let looping = false;
+  let dragging = false;
+  let lastRaf = performance.now();
+
+  // Setup crisp HiDPI backing store
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderFrame(ctx, currentTime);
+  }
+
+  // Build chapter ticks & jump pills
+  const chapButtons = [];
+  CHAPTERS.forEach(c => {
+    if (c.start > 0) {
+      const tick = document.createElement('div');
+      tick.className = 'chapter-tick';
+      tick.style.left = `${(c.start / DURATION) * 100}%`;
+      scrubberTrack.appendChild(tick);
+    }
+    const btn = document.createElement('button');
+    btn.className = 'chap-pill';
+    btn.innerHTML = `<span class="num">0${c.id}</span><span>${c.label}</span>`;
+    btn.addEventListener('click', () => {
+      seekTo(c.start + 0.02);
+      if (!playing) setPlaying(true);
+    });
+    chaptersBar.appendChild(btn);
+    chapButtons.push({ btn, chapter: c });
+  });
+
+  function formatTime(sec) {
+    const s = clamp(sec, 0, DURATION);
+    const whole = Math.floor(s);
+    const tenths = Math.floor((s - whole) * 10);
+    return `00:${String(whole).padStart(2, '0')}.${tenths}`;
+  }
+
+  function updatePlayUI() {
+    if (playing) {
+      iconPlay.innerHTML = '<path d="M4 2.5h3v11H4zm5 0h3v11H9z"/>';
+      lblPlay.textContent = 'Pause';
+    } else if (currentTime >= DURATION - 0.05) {
+      iconPlay.innerHTML = '<path d="M8 2.5A5.5 5.5 0 1 0 13.4 9h-1.6A4 4 0 1 1 8 4a3.9 3.9 0 0 1 2.7 1.1L8.8 7H14V1.8l-1.9 1.9A5.48 5.48 0 0 0 8 2.5z"/>';
+      lblPlay.textContent = 'Replay';
+    } else {
+      iconPlay.innerHTML = '<path d="M4.2 2.4 13.2 8l-9 5.6V2.4z"/>';
+      lblPlay.textContent = 'Play';
+    }
+  }
+
+  function updateSoundUI() {
+    btnSound.classList.toggle('active', sound.enabled);
+    if (sound.enabled) {
+      iconSound.innerHTML = '<path d="M8 2.5 4.4 5.5H2v5h2.4L8 13.5v-11zm2.2 2.1-.9 1.1a3.2 3.2 0 0 1 0 4.6l.9 1.1a4.7 4.7 0 0 0 0-6.8zm2.1-2-.9 1.1a5.8 5.8 0 0 1 0 8.6l.9 1.1a7.3 7.3 0 0 0 0-10.8z"/>';
+      lblSound.textContent = 'Audio On';
+    } else {
+      iconSound.innerHTML = '<path d="M8 2.5 4.4 5.5H2v5h2.4L8 13.5v-11zm5.7 3.2-1.1-1.1L10.8 6.4 9 4.6 7.9 5.7l1.8 1.8-1.8 1.8 1.1 1.1 1.8-1.8 1.8 1.8 1.1-1.1-1.8-1.8 1.8-1.8z"/>';
+      lblSound.textContent = 'Audio Off';
+    }
+  }
+
+  function updateTimelineUI() {
+    const pct = (clamp(currentTime, 0, DURATION) / DURATION) * 100;
+    scrubberFill.style.width = `${pct}%`;
+    scrubberThumb.style.left = `${pct}%`;
+    scrubber.setAttribute('aria-valuenow', currentTime.toFixed(1));
+    timecodeEl.textContent = `${formatTime(currentTime)} / 00:25.0`;
+
+    const active = getActiveChapter(currentTime);
+    chapButtons.forEach(({ btn, chapter }) => {
+      btn.classList.toggle('current', chapter.id === active.id);
+    });
+  }
+
+  function setPlaying(next) {
+    if (next && currentTime >= DURATION - 0.05) {
+      currentTime = 0;
+      sound.reset(-0.01);
+    }
+    playing = next;
+    lastRaf = performance.now();
+    sound.syncPad(playing);
+    updatePlayUI();
+  }
+
+  function seekTo(sec) {
+    currentTime = clamp(sec, 0, DURATION);
+    sound.reset(currentTime);
+    updateTimelineUI();
+    updatePlayUI();
+    renderFrame(ctx, currentTime);
+  }
+
+  function togglePlay() {
+    setPlaying(!playing);
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  stageWrap.addEventListener('click', togglePlay);
+
+  btnRestart.addEventListener('click', () => {
+    currentTime = 0;
+    sound.reset(-0.01);
+    setPlaying(true);
+    updateTimelineUI();
+    renderFrame(ctx, currentTime);
+  });
+
+  btnSound.addEventListener('click', () => {
+    sound.setEnabled(!sound.enabled, playing);
+    updateSoundUI();
+  });
+
+  btnLoop.addEventListener('click', () => {
+    looping = !looping;
+    btnLoop.classList.toggle('active', looping);
+  });
+
+  // Interactive Pointer Scrubber
+  function timeFromPointer(clientX) {
+    const rect = scrubberTrack.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+    return { ratio, sec: ratio * DURATION };
+  }
+
+  scrubber.addEventListener('pointerdown', e => {
+    dragging = true;
+    scrubber.setPointerCapture(e.pointerId);
+    const { sec } = timeFromPointer(e.clientX);
+    seekTo(sec);
+  });
+
+  scrubber.addEventListener('pointermove', e => {
+    const { ratio, sec } = timeFromPointer(e.clientX);
+    hoverTip.style.left = `${ratio * 100}%`;
+    hoverTip.textContent = `${formatTime(sec)} · ${getActiveChapter(sec).label}`;
+    if (dragging) seekTo(sec);
+  });
+
+  scrubber.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    scrubber.releasePointerCapture(e.pointerId);
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.code === 'KeyR') {
+      seekTo(0);
+      setPlaying(true);
+    } else if (e.code === 'KeyM') {
+      sound.setEnabled(!sound.enabled, playing);
+      updateSoundUI();
+    } else if (e.code === 'KeyL') {
+      looping = !looping;
+      btnLoop.classList.toggle('active', looping);
+    } else if (e.code === 'ArrowRight') {
+      seekTo(currentTime + 1.0);
+    } else if (e.code === 'ArrowLeft') {
+      seekTo(currentTime - 1.0);
+    } else if (e.key >= '1' && e.key <= '5') {
+      const idx = parseInt(e.key, 10) - 1;
+      seekTo(CHAPTERS[idx].start + 0.02);
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Main deterministic animation loop
+  function tick(now) {
+    const dt = Math.min((now - lastRaf) / 1000, 0.05);
+    lastRaf = now;
+
+    if (playing && !dragging) {
+      currentTime += dt;
+      if (currentTime >= DURATION) {
+        if (looping) {
+          currentTime = currentTime % DURATION;
+          sound.reset(-0.01);
+        } else {
+          currentTime = DURATION;
+          playing = false;
+          sound.syncPad(false);
+          updatePlayUI();
+        }
+      }
+      sound.update(currentTime, playing);
+      updateTimelineUI();
+    }
+
+    renderFrame(ctx, currentTime);
+    requestAnimationFrame(tick);
+  }
+
+  // Boot
+  resizeCanvas();
+  updatePlayUI();
+  updateSoundUI();
+  updateTimelineUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

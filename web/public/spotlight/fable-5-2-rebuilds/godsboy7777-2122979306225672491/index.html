@@ -1,0 +1,3223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Suminagashi &amp; Ebru — Interactive Water Marbling Tray</title>
+<style>
+  :root {
+    --bg-deep: #171310;
+    --bg-warm: #271e17;
+    --panel: rgba(31, 24, 19, 0.88);
+    --panel-border: rgba(232, 198, 158, 0.14);
+    --panel-border-hi: rgba(232, 198, 158, 0.28);
+    --ink-text: #f3eadc;
+    --ink-muted: #b9a790;
+    --ink-dim: #867461;
+    --accent: #d48a46;
+    --accent-hi: #e8a462;
+    --vermilion: #c64b34;
+    --vermilion-hi: #da5b43;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 85% 75% at 50% 42%, #31251c 0%, #1e1712 58%, #130f0c 100%);
+    color: var(--ink-text);
+    font-family: var(--sans);
+    font-size: 13px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Subtle warm tabletop linen grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,244,225,0.018) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 4px);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    padding: 10px 16px 12px;
+    gap: 8px;
+  }
+
+  /* ── Top Header ─────────────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    flex-shrink: 0;
+    padding: 0 4px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-seal {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: linear-gradient(145deg, #cf4e37, #a43320);
+    box-shadow: inset 0 1px 1px rgba(255,220,200,0.35), 0 2px 6px rgba(0,0,0,0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    flex-shrink: 0;
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 700;
+    color: #f9efe2;
+    letter-spacing: -0.02em;
+  }
+
+  .brand h1 {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: #f6eee0;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--panel-border);
+    background: rgba(40, 31, 24, 0.82);
+    color: var(--ink-text);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease, box-shadow 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(58, 45, 35, 0.92);
+    border-color: var(--panel-border-hi);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.36;
+    cursor: default;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btn-demo.running {
+    border-color: rgba(232, 164, 98, 0.65);
+    background: rgba(164, 102, 44, 0.34);
+    color: #fce2c0;
+    box-shadow: 0 0 0 1px rgba(232, 164, 98, 0.2), 0 0 16px rgba(212, 138, 70, 0.22);
+  }
+
+  .btn-demo .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-hi);
+    display: none;
+  }
+
+  .btn-demo.running .pulse-dot {
+    display: inline-block;
+    animation: pulseDot 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--vermilion-hi), var(--vermilion));
+    border-color: rgba(255, 200, 180, 0.32);
+    color: #fff6ee;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255,235,220,0.28), 0 2px 8px rgba(0,0,0,0.35);
+    padding: 0 13px;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #e5674e, #d05139);
+    border-color: rgba(255, 220, 204, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255,235,220,0.35), 0 4px 14px rgba(198, 75, 52, 0.36);
+  }
+
+  /* ── Stage & Cedar Tray ─────────────────────────────────────── */
+  .stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+  }
+
+  .tray-shell {
+    position: relative;
+    border-radius: 7px;
+    box-shadow:
+      0 26px 64px rgba(0, 0, 0, 0.72),
+      0 10px 24px rgba(0, 0, 0, 0.48),
+      0 2px 4px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(40, 22, 10, 0.85);
+    transform-origin: center center;
+  }
+
+  #frameCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 7px;
+    pointer-events: none;
+  }
+
+  .basin {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #f3ead8;
+    box-shadow:
+      inset 0 2px 6px rgba(18, 9, 3, 0.55),
+      inset 0 0 0 1px rgba(26, 13, 5, 0.65);
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .basin canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #overlayCanvas {
+    pointer-events: none;
+  }
+
+  /* Washi paper pull ritual overlay */
+  .paper-pull {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 6;
+    transform-origin: 18% 12%;
+    will-change: transform, opacity;
+  }
+
+  .paper-sheet {
+    position: absolute;
+    inset: -1px;
+    background: #f6efe2;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+    overflow: hidden;
+  }
+
+  .paper-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0.32;
+    background-image:
+      repeating-linear-gradient(12deg, rgba(160,135,105,0.08) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(-78deg, rgba(130,108,82,0.06) 0 1px, transparent 1px 7px);
+  }
+
+  .paper-sheet img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    will-change: opacity, clip-path;
+  }
+
+  .paper-pull.active {
+    animation: paperRitual 1.75s cubic-bezier(0.26, 0.08, 0.2, 1) forwards;
+  }
+
+  .paper-pull.active .paper-sheet img {
+    animation: inkWick 1.75s ease-out forwards;
+  }
+
+  @keyframes paperRitual {
+    0%   { opacity: 0; transform: scale(1.06) translate(0, -18px) rotate(-0.8deg); }
+    22%  { opacity: 0.94; transform: scale(1) translate(0, 0) rotate(0deg); }
+    62%  { opacity: 1; transform: scale(1) translate(0, 0) rotate(0deg); }
+    100% { opacity: 0; transform: scale(0.92) translate(9%, -16%) rotate(3.4deg); }
+  }
+
+  @keyframes inkWick {
+    0%   { opacity: 0; filter: blur(3px); }
+    24%  { opacity: 0.06; filter: blur(2.5px); }
+    56%  { opacity: 0.97; filter: blur(0px); }
+    100% { opacity: 1; filter: blur(0px); }
+  }
+
+  /* Subtle floating demo status / hint pill */
+  .stage-toast {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(24, 18, 14, 0.88);
+    border: 1px solid rgba(232, 198, 158, 0.24);
+    color: #f4e9d8;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    white-space: nowrap;
+    z-index: 12;
+  }
+
+  .stage-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── Bottom Artisan Dock ────────────────────────────────────── */
+  .dock {
+    flex-shrink: 0;
+    align-self: center;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,238,216,0.06);
+    backdrop-filter: blur(14px);
+  }
+
+  .dock-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 26px;
+    background: rgba(232, 198, 158, 0.14);
+    flex-shrink: 0;
+  }
+
+  .tool-seg {
+    display: inline-flex;
+    background: rgba(16, 12, 9, 0.55);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(232, 198, 158, 0.1);
+    gap: 2px;
+  }
+
+  .tool-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .tool-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .tool-btn:hover {
+    color: var(--ink-text);
+    background: rgba(232, 198, 158, 0.08);
+  }
+
+  .tool-btn.active {
+    background: linear-gradient(180deg, rgba(212, 138, 70, 0.34), rgba(168, 98, 40, 0.3));
+    border-color: rgba(232, 164, 98, 0.5);
+    color: #fff3e3;
+    box-shadow: inset 0 1px 0 rgba(255, 228, 196, 0.22), 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  /* Contextual parameter control */
+  .param-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+
+  .param-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .param-val {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 22px;
+    text-align: right;
+  }
+
+  input[type="range"].slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 78px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(232, 198, 158, 0.2);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f2be85, #c67c3b);
+    border: 1.5px solid #2b1d12;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"].slider::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+  }
+
+  input[type="range"].slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f2be85, #c67c3b);
+    border: 1.5px solid #2b1d12;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    cursor: pointer;
+  }
+
+  .mini-pill {
+    display: inline-flex;
+    background: rgba(16, 12, 9, 0.55);
+    padding: 2px;
+    border-radius: 7px;
+    border: 1px solid rgba(232, 198, 158, 0.1);
+  }
+
+  .mini-pill button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .mini-pill button.active {
+    background: rgba(212, 138, 70, 0.3);
+    color: #fff3e3;
+  }
+
+  .mini-toggle {
+    appearance: none;
+    border: 1px solid rgba(232, 198, 158, 0.16);
+    background: rgba(16, 12, 9, 0.45);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .mini-toggle.active {
+    border-color: rgba(232, 164, 98, 0.5);
+    background: rgba(212, 138, 70, 0.25);
+    color: #fce2c0;
+  }
+
+  /* Palette Selector & Ceramic Ink Wells */
+  .palette-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(16, 12, 9, 0.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b9a790' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+    border: 1px solid rgba(232, 198, 158, 0.18);
+    color: var(--ink-text);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 25px 0 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.14s ease;
+  }
+
+  .palette-select:hover, .palette-select:focus {
+    border-color: rgba(232, 164, 98, 0.5);
+  }
+
+  .palette-select option {
+    background: #231a14;
+    color: #f3eadc;
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 240, 220, 0.22);
+    cursor: pointer;
+    padding: 0;
+    background: var(--sw);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.28),
+      inset 0 -2px 4px rgba(0,0,0,0.35),
+      0 2px 5px rgba(0,0,0,0.45);
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .swatch:hover {
+    transform: translateY(-1px) scale(1.08);
+    border-color: rgba(255, 244, 228, 0.6);
+  }
+
+  .swatch.active {
+    transform: scale(1.16);
+    border-color: #ffe8c8;
+    box-shadow:
+      0 0 0 2px rgba(212, 138, 70, 0.65),
+      inset 0 2px 3px rgba(255,255,255,0.3),
+      0 3px 8px rgba(0,0,0,0.55);
+  }
+
+  .swatch.is-clear::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(110, 95, 80, 0.62);
+  }
+
+  .swatch.is-clear.dark-bath::after {
+    border-color: rgba(220, 238, 235, 0.55);
+  }
+
+  .swatch.is-gold::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8d6 0%, rgba(255,244,180,0) 72%);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 980px) {
+    .brand-sub { display: none; }
+    .dock-sep { display: none; }
+    .dock { gap: 7px 10px; padding: 7px 10px; }
+  }
+
+  @media (max-width: 640px) {
+    .app { padding: 8px 8px 10px; gap: 6px; }
+    .brand h1 { font-size: 16px; }
+    .btn span.hide-sm { display: none; }
+    .tool-btn { padding: 0 8px; font-size: 11.5px; }
+    input[type="range"].slider { width: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">墨</div>
+      <h1>Suminagashi &amp; Ebru</h1>
+      <span class="brand-sub">Analytical Water Marbling</span>
+    </div>
+    <div class="actions">
+      <button id="demoBtn" class="btn btn-demo" title="Play guided auto-choreography demo (Space)">
+        <span class="pulse-dot"></span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 3.5l8 4.5-8 4.5V3.5z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span id="demoLabel">Auto Demo</span>
+      </button>
+      <button id="undoBtn" class="btn" title="Undo last stroke (Ctrl/Cmd+Z)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 6.5H10a3.5 3.5 0 1 1 0 7H7.5"/>
+          <path d="M6.5 4L3.8 6.5 6.5 9"/>
+        </svg>
+        <span class="hide-sm">Undo</span>
+      </button>
+      <button id="clearBtn" class="btn" title="Clear tray bath (undoable)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 4.5h10M6 4.5V3.2h4v1.3M5 4.5l.6 8.2h4.8l.6-8.2"/>
+        </svg>
+        <span class="hide-sm">Clear</span>
+      </button>
+      <button id="soundBtn" class="btn btn-icon" title="Toggle subtle water sounds" aria-label="Toggle water sounds">
+        <svg id="soundOnIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 6.2h2.7L8.5 3.5v9l-3.3-2.7H2.5V6.2z"/>
+          <path d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.9 3.8a5.9 5.9 0 0 1 0 8.4"/>
+        </svg>
+        <svg id="soundOffIcon" class="hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 6.2h2.7L8.5 3.5v9l-3.3-2.7H2.5V6.2z"/>
+          <path d="M11 6l3 4M14 6l-3 4"/>
+        </svg>
+      </button>
+      <button id="exportBtn" class="btn btn-primary" title="Pull high-resolution 1800×1200 archival PNG print">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2.5v7.5M5.2 7.4L8 10.2l2.8-2.8"/>
+          <path d="M3 11.2v1.6a.7.7 0 0 0 .7.7h8.6a.7.7 0 0 0 .7-.7v-1.6"/>
+        </svg>
+        <span>Pull Paper Print</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="tray-shell" id="trayShell">
+      <canvas id="frameCanvas"></canvas>
+      <div class="basin" id="basin">
+        <canvas id="marbleCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+        <div class="paper-pull" id="paperPull">
+          <div class="paper-sheet">
+            <img id="paperPullImg" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="dock" role="toolbar" aria-label="Marbling tools and palettes">
+    <div class="dock-group">
+      <div class="tool-seg" id="toolSeg">
+        <button class="tool-btn active" data-tool="drop" title="Drop Ink — click or hold to grow (1)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 2.4C6.2 5.2 3.8 7.6 3.8 10a4.2 4.2 0 1 0 8.4 0c0-2.4-2.4-4.8-4.2-7.6z"/>
+          </svg>
+          <span>Drop Ink</span>
+        </button>
+        <button class="tool-btn" data-tool="stylus" title="Single Stylus — drag to curl &amp; sculpt; hold Shift for full line (2)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 13l2.2-.6L12.8 4.8a1.1 1.1 0 0 0-1.6-1.6L3.6 10.8 3 13z"/>
+          </svg>
+          <span>Stylus</span>
+        </button>
+        <button class="tool-btn" data-tool="comb" title="Rake Comb — drag across tray for Nonpareil &amp; Gelgit waves (3)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2.5 4.2h11M3.8 4.2v7.6M6.6 4.2v7.6M9.4 4.2v7.6M12.2 4.2v7.6"/>
+          </svg>
+          <span>Rake Comb</span>
+        </button>
+        <button class="tool-btn" data-tool="vortex" title="Vortex Swirl — press &amp; hold to twist; Shift/right-click reverses (4)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M8 8a1.2 1.2 0 1 1 1.2-1.2A2.8 2.8 0 0 1 6.4 9.6a4.4 4.4 0 0 1-1.6-6.2A5.8 5.8 0 0 1 13.6 8a5.6 5.6 0 0 1-5.6 5.6"/>
+          </svg>
+          <span>Vortex Swirl</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <!-- Contextual parameters -->
+    <div class="dock-group param-box" id="paramDrop">
+      <span class="param-label">Size</span>
+      <input id="dropSize" class="slider" type="range" min="1" max="10" step="0.5" value="5" aria-label="Drop size">
+      <div class="mini-pill" title="Single drop or concentric Suminagashi rings (R)">
+        <button id="modeSingle" class="active" type="button">Single</button>
+        <button id="modeRings" type="button">Rings</button>
+      </div>
+      <button id="autoCycleBtn" class="mini-toggle active" type="button" title="Automatically cycle palette pigments on each drop">Auto</button>
+    </div>
+
+    <div class="dock-group param-box hidden" id="paramStylus">
+      <span class="param-label">Tip</span>
+      <input id="stylusSize" class="slider" type="range" min="1" max="10" step="0.5" value="4.5" aria-label="Stylus width">
+      <span class="param-val" id="stylusVal">Med</span>
+    </div>
+
+    <div class="dock-group param-box hidden" id="paramComb">
+      <span class="param-label">Tines</span>
+      <input id="combTines" class="slider" type="range" min="5" max="22" step="1" value="11" aria-label="Comb tine density">
+      <span class="param-val" id="combVal">11</span>
+    </div>
+
+    <div class="dock-group param-box hidden" id="paramVortex">
+      <span class="param-label">Radius</span>
+      <input id="vortexSize" class="slider" type="range" min="1" max="10" step="0.5" value="5" aria-label="Vortex radius">
+      <button id="vortexDirBtn" class="mini-toggle active" type="button" title="Toggle swirl direction (R or hold Shift)">CW ↻</button>
+    </div>
+
+    <div class="dock-sep"></div>
+
+    <div class="dock-group">
+      <select id="paletteSelect" class="palette-select" aria-label="Palette preset">
+        <option value="ebru">Classic Ebru</option>
+        <option value="suminagashi">Indigo Suminagashi</option>
+        <option value="sunset">Sunset Gold</option>
+        <option value="peacock">Emerald Peacock</option>
+      </select>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Pigment swatches"></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ── Constants & Curated Pigment Palettes ─────────────────────────
+  const TRAY_ASPECT = 1.5; // Classic 3:2 wooden marbling basin (tekne)
+  const OP_DROP = 1;
+  const OP_LINE = 2;
+  const OP_COMB = 3;
+  const OP_VORTEX = 4;
+  const OP_STYLUS = 5;
+
+  const PALETTES = {
+    ebru: {
+      name: 'Classic Ebru',
+      slug: 'classic-ebru',
+      darkBath: false,
+      base: '#f3ead8',
+      swatches: [
+        { name: 'Lahor Indigo',     hex: '#1d4b6e', meta: 0 },
+        { name: 'Madder Vermilion', hex: '#c43e2b', meta: 0 },
+        { name: 'Ochre Saffron',    hex: '#d99326', meta: 0 },
+        { name: 'Verdigris Teal',   hex: '#287a74', meta: 0 },
+        { name: 'Pomegranate Plum', hex: '#6c2c48', meta: 0 },
+        { name: 'Clear Size',       hex: '#f3ead8', meta: -1 }
+      ]
+    },
+    suminagashi: {
+      name: 'Indigo Suminagashi',
+      slug: 'indigo-suminagashi',
+      darkBath: false,
+      base: '#eef1f4',
+      swatches: [
+        { name: 'Sumi Carbon',   hex: '#141e2c', meta: 0 },
+        { name: 'Ai Indigo',     hex: '#214b7d', meta: 0 },
+        { name: 'Asagi Slate',   hex: '#4c7ba8', meta: 0 },
+        { name: 'Kasumi Mist',   hex: '#90b2cc', meta: 0 },
+        { name: 'Shu Vermilion', hex: '#c74f38', meta: 0 },
+        { name: 'Mizu Clear',    hex: '#eef1f4', meta: -1 }
+      ]
+    },
+    sunset: {
+      name: 'Sunset Gold',
+      slug: 'sunset-gold',
+      darkBath: false,
+      base: '#f7efe2',
+      swatches: [
+        { name: 'Persimmon Flame', hex: '#d6512f', meta: 0 },
+        { name: 'Kindei Gold',     hex: '#e0a22e', meta: 1 },
+        { name: 'Mulberry Dusk',   hex: '#9a2949', meta: 0 },
+        { name: 'Twilight Indigo', hex: '#283457', meta: 0 },
+        { name: 'Apricot Glow',    hex: '#ef8a55', meta: 0 },
+        { name: 'Clear Silk',      hex: '#f7efe2', meta: -1 }
+      ]
+    },
+    peacock: {
+      name: 'Emerald Peacock',
+      slug: 'emerald-peacock',
+      darkBath: true,
+      base: '#0d1f26',
+      swatches: [
+        { name: 'Imperial Emerald',  hex: '#149a79', meta: 0 },
+        { name: 'Peacock Turquoise', hex: '#29c6ba', meta: 0 },
+        { name: 'Antique Gold',      hex: '#dfb03f', meta: 1 },
+        { name: 'Sapphire Plume',    hex: '#1d5d91', meta: 0 },
+        { name: 'Pearl Ivory',       hex: '#d9eee5', meta: 0 },
+        { name: 'Obsidian Clear',    hex: '#0d1f26', meta: -1 }
+      ]
+    }
+  };
+
+  const PALETTE_KEYS = Object.keys(PALETTES);
+
+  function hexToRgb01(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function easeOutCubic(t) {
+    const u = 1 - clamp(t, 0, 1);
+    return 1 - u * u * u;
+  }
+
+  function easeInOutSine(t) {
+    return 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+  }
+
+  // Deterministic PRNG for exquisite, repeatable wood grain & seed composition
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ── DOM References ───────────────────────────────────────────────
+  const stageWrap    = document.getElementById('stageWrap');
+  const trayShell    = document.getElementById('trayShell');
+  const frameCanvas  = document.getElementById('frameCanvas');
+  const basinEl      = document.getElementById('basin');
+  const marbleCanvas = document.getElementById('marbleCanvas');
+  const overlayCanvas = document.getElementById('overlayCanvas');
+  const overlayCtx   = overlayCanvas.getContext('2d');
+  const paperPullEl  = document.getElementById('paperPull');
+  const paperPullImg = document.getElementById('paperPullImg');
+  const toastEl      = document.getElementById('toast');
+
+  const demoBtn      = document.getElementById('demoBtn');
+  const demoLabel    = document.getElementById('demoLabel');
+  const undoBtn      = document.getElementById('undoBtn');
+  const clearBtn     = document.getElementById('clearBtn');
+  const soundBtn     = document.getElementById('soundBtn');
+  const soundOnIcon  = document.getElementById('soundOnIcon');
+  const soundOffIcon = document.getElementById('soundOffIcon');
+  const exportBtn    = document.getElementById('exportBtn');
+
+  const toolBtns     = Array.from(document.querySelectorAll('.tool-btn'));
+  const paramDrop    = document.getElementById('paramDrop');
+  const paramStylus  = document.getElementById('paramStylus');
+  const paramComb    = document.getElementById('paramComb');
+  const paramVortex  = document.getElementById('paramVortex');
+  const dropSizeEl   = document.getElementById('dropSize');
+  const modeSingleEl = document.getElementById('modeSingle');
+  const modeRingsEl  = document.getElementById('modeRings');
+  const autoCycleBtn = document.getElementById('autoCycleBtn');
+  const stylusSizeEl = document.getElementById('stylusSize');
+  const stylusValEl  = document.getElementById('stylusVal');
+  const combTinesEl  = document.getElementById('combTines');
+  const combValEl    = document.getElementById('combVal');
+  const vortexSizeEl = document.getElementById('vortexSize');
+  const vortexDirBtn = document.getElementById('vortexDirBtn');
+  const paletteSelect = document.getElementById('paletteSelect');
+  const swatchesEl   = document.getElementById('swatches');
+
+  // ── Subtle Procedural Web Audio (Water Droplets & Paper Pull) ────
+  let audioCtx = null;
+  let soundEnabled = true;
+  let lastSwishAt = 0;
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playDropSound(sizeNorm = 0.5, stepIdx = 0) {
+    const ac = ensureAudio();
+    if (!ac || ac.state !== 'running') return;
+    try {
+      const now = ac.currentTime;
+      const semi = PENTA[Math.abs(stepIdx) % PENTA.length];
+      const baseF = (310 + (1 - clamp(sizeNorm, 0, 1)) * 140) * Math.pow(2, semi / 12);
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseF * 0.78, now);
+      osc.frequency.exponentialRampToValueAtTime(baseF * 1.48, now + 0.055);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.028, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    } catch (_) {}
+  }
+
+  function playWaterGlide(level = 0.5) {
+    const nowMs = performance.now();
+    if (nowMs - lastSwishAt < 180) return;
+    lastSwishAt = nowMs;
+    const ac = ensureAudio();
+    if (!ac || ac.state !== 'running') return;
+    try {
+      const dur = 0.14;
+      const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / ch.length);
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const filt = ac.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 380 + clamp(level, 0, 1) * 320;
+      filt.Q.value = 1.6;
+      const gain = ac.createGain();
+      gain.gain.value = 0.011 * clamp(level, 0.25, 1);
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(ac.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  function playPaperSound() {
+    const ac = ensureAudio();
+    if (!ac || ac.state !== 'running') return;
+    try {
+      const dur = 0.42;
+      const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) {
+        const env = Math.pow(Math.sin(Math.PI * i / ch.length), 0.7);
+        ch[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const filt = ac.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(900, ac.currentTime);
+      filt.frequency.exponentialRampToValueAtTime(1650, ac.currentTime + dur);
+      filt.Q.value = 0.9;
+      const gain = ac.createGain();
+      gain.gain.value = 0.018;
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(ac.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  // ── Toast Helper ─────────────────────────────────────────────────
+  let toastTimer = null;
+  function showToast(msg, duration = 2200) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+  }
+
+  // ── Application State & Op Stack ─────────────────────────────────
+  const state = {
+    tool: 'drop',          // 'drop' | 'stylus' | 'comb' | 'vortex'
+    paletteKey: 'ebru',
+    swatchIdx: 0,
+    dropSize: 5,           // 1..10
+    dropMode: 'single',    // 'single' | 'rings'
+    autoCycle: true,
+    stylusSize: 4.5,       // 1..10
+    combTines: 11,         // 5..22
+    vortexSize: 5,         // 1..10
+    vortexDir: 1,          // 1 CW, -1 CCW
+    basinW: 900,
+    basinH: 600,
+    dpr: 1,
+    maxOps: 1400,
+    dirtyRender: true,
+    needsHiRes: true,
+    isInteracting: false,
+    settleTimer: null,
+    demoIndex: 0,
+    demoActive: false,
+    demoName: '',
+    lastFrameMs: 8,
+    capacityWarned: false
+  };
+
+  // Analytical marbling op stack (each op stores normalized tray coords)
+  // Op schema: { type, a1, a2, a3, b0, b1, b2, b3, swatchIdx? }
+  let ops = [];
+  // Undo / redo stack stores deep snapshots of op slices only on clear, else simple counts!
+  let undoStack = []; // entries: { kind: 'count', prevCount } | { kind: 'full', prevOps, prevPalette }
+  let redoStack = [];
+  let dirtyTexMin = Infinity;
+  let dirtyTexMax = -1;
+
+  // Transient animated blooms (for smooth tap drops & concentric Suminagashi bursts)
+  const activeBlooms = []; // { opIndex, startR2, targetR2, elapsed, duration }
+  const scheduledRings = []; // { dueAt, x, y, targetR, swatchIdx, stepIdx }
+
+  // Live water-surface visual feedback (overlay canvas)
+  const ripples = [];      // { x, y, r, maxR, alpha, width, light }
+  const wakePts = [];      // { x, y, age, maxAge }
+  const pointer = {
+    inside: false,
+    down: false,
+    id: null,
+    x: 0, y: 0,
+    startX: 0, startY: 0,
+    lastX: 0, lastY: 0,
+    button: 0,
+    shift: false,
+    downAt: 0,
+    activeOpIdx: -1,
+    combDirLocked: false,
+    combMx: 1, combMy: 0,
+    combLastAlpha: 0,
+    vortexSign: 1,
+    prevOrbitAng: 0
+  };
+  let ghostTool = null; // animated indicator during Auto-Choreography Demo
+
+  function markOpDirty(idx) {
+    if (idx < dirtyTexMin) dirtyTexMin = idx;
+    if (idx > dirtyTexMax) dirtyTexMax = idx;
+    state.dirtyRender = true;
+    scheduleHiResSettle();
+  }
+
+  function markAllOpsDirty() {
+    dirtyTexMin = 0;
+    dirtyTexMax = Math.max(0, ops.length - 1);
+    state.dirtyRender = true;
+    scheduleHiResSettle();
+  }
+
+  function scheduleHiResSettle() {
+    state.needsHiRes = false;
+    if (state.settleTimer) clearTimeout(state.settleTimer);
+    state.settleTimer = setTimeout(() => {
+      if (!state.isInteracting && !state.demoActive && activeBlooms.length === 0 && scheduledRings.length === 0) {
+        state.needsHiRes = true;
+        state.dirtyRender = true;
+      }
+    }, 115);
+  }
+
+  function pushUndoMark(prevCount) {
+    undoStack.push({ kind: 'count', prevCount });
+    if (undoStack.length > 120) undoStack.shift();
+    redoStack.length = 0;
+    syncHistoryButtons();
+  }
+
+  function pushOp(op) {
+    if (ops.length >= state.maxOps) {
+      if (!state.capacityWarned) {
+        state.capacityWarned = true;
+        showToast('Tray capacity reached — pull a print or clear to start fresh', 3200);
+      }
+      return -1;
+    }
+    const idx = ops.length;
+    ops.push(op);
+    markOpDirty(idx);
+    return idx;
+  }
+
+  function makeDropOp(x, y, radius, swatchIdx) {
+    const pal = PALETTES[state.paletteKey];
+    const sw = pal.swatches[clamp(swatchIdx, 0, pal.swatches.length - 1)];
+    const [r, g, b] = hexToRgb01(sw.hex);
+    return {
+      type: OP_DROP,
+      a1: x, a2: y, a3: radius * radius,
+      b0: r, b1: g, b2: b, b3: sw.meta,
+      swatchIdx
+    };
+  }
+
+  function advanceColor(skipClear = true) {
+    const pal = PALETTES[state.paletteKey];
+    const count = skipClear ? pal.swatches.length - 1 : pal.swatches.length;
+    state.swatchIdx = (state.swatchIdx + 1) % count;
+    renderSwatches();
+  }
+
+  function recolorOpsToPalette(key) {
+    const pal = PALETTES[key];
+    for (let i = 0; i < ops.length; i++) {
+      const op = ops[i];
+      if (op.type === OP_DROP && typeof op.swatchIdx === 'number') {
+        const sw = pal.swatches[clamp(op.swatchIdx, 0, pal.swatches.length - 1)];
+        const [r, g, b] = hexToRgb01(sw.hex);
+        op.b0 = r; op.b1 = g; op.b2 = b; op.b3 = sw.meta;
+      }
+    }
+    basinEl.style.background = pal.base;
+    markAllOpsDirty();
+  }
+
+  function syncHistoryButtons() {
+    undoBtn.disabled = undoStack.length === 0;
+    clearBtn.disabled = ops.length === 0;
+  }
+
+  function performUndo() {
+    stopDemo(false);
+    activeBlooms.length = 0;
+    scheduledRings.length = 0;
+    if (undoStack.length === 0) return;
+    const entry = undoStack.pop();
+    if (entry.kind === 'count') {
+      const removed = ops.slice(entry.prevCount);
+      redoStack.push({ kind: 'append', ops: removed });
+      ops.length = entry.prevCount;
+    } else if (entry.kind === 'full') {
+      redoStack.push({ kind: 'full', ops: ops.map(o => ({ ...o })), paletteKey: state.paletteKey });
+      ops = entry.prevOps.map(o => ({ ...o }));
+      if (entry.prevPalette && PALETTES[entry.prevPalette]) {
+        state.paletteKey = entry.prevPalette;
+        paletteSelect.value = entry.prevPalette;
+        renderSwatches();
+        basinEl.style.background = PALETTES[state.paletteKey].base;
+      }
+    }
+    state.capacityWarned = false;
+    markAllOpsDirty();
+    syncHistoryButtons();
+  }
+
+  function performRedo() {
+    stopDemo(false);
+    if (redoStack.length === 0) return;
+    const entry = redoStack.pop();
+    if (entry.kind === 'append') {
+      undoStack.push({ kind: 'count', prevCount: ops.length });
+      for (const o of entry.ops) ops.push({ ...o });
+    } else if (entry.kind === 'full') {
+      undoStack.push({ kind: 'full', prevOps: ops.map(o => ({ ...o })), prevPalette: state.paletteKey });
+      ops = entry.ops.map(o => ({ ...o }));
+      state.paletteKey = entry.paletteKey;
+      paletteSelect.value = entry.paletteKey;
+      renderSwatches();
+      basinEl.style.background = PALETTES[state.paletteKey].base;
+    }
+    markAllOpsDirty();
+    syncHistoryButtons();
+  }
+
+  function performClear(saveUndo = true) {
+    stopDemo(false);
+    activeBlooms.length = 0;
+    scheduledRings.length = 0;
+    if (ops.length === 0) return;
+    if (saveUndo) {
+      undoStack.push({ kind: 'full', prevOps: ops.map(o => ({ ...o })), prevPalette: state.paletteKey });
+      if (undoStack.length > 120) undoStack.shift();
+      redoStack.length = 0;
+    }
+    ops.length = 0;
+    state.capacityWarned = false;
+    spawnRipple(0, 0, 1.4, 0.22, 1.5);
+    markAllOpsDirty();
+    syncHistoryButtons();
+  }
+
+  function spawnRipple(x, y, maxR = 0.26, alpha = 0.34, width = 1.2) {
+    if (ripples.length > 36) ripples.shift();
+    ripples.push({
+      x, y, r: 0.012, maxR, alpha, width,
+      light: PALETTES[state.paletteKey].darkBath
+    });
+  }
+
+  // ── WebGL2 Exact Analytical Inverse-Mapping Engine ───────────────
+  const VERT_SRC = `#version 300 es
+precision highp float;
+uniform float uFlipY;
+out vec2 vUv;
+void main() {
+  vec2 pos = vec2(
+    (gl_VertexID == 1) ? 3.0 : -1.0,
+    (gl_VertexID == 2) ? 3.0 : -1.0
+  );
+  gl_Position = vec4(pos, 0.0, 1.0);
+  float uvY = (uFlipY > 0.5) ? (pos.y * 0.5 + 0.5) : (0.5 - pos.y * 0.5);
+  vUv = vec2(pos.x * 0.5 + 0.5, uvY);
+}`;
+
+  const FRAG_SRC = `#version 300 es
+precision highp float;
+precision highp int;
+
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform sampler2D uOps;
+uniform int uOpCount;
+uniform float uAspect;
+uniform vec2 uPixelSize;
+uniform vec3 uBaseColor;
+uniform int uSamples;
+uniform float uLiveMode;
+uniform float uTime;
+
+const vec2 OFF2[2] = vec2[2](
+  vec2(-0.25, -0.25),
+  vec2( 0.25,  0.25)
+);
+
+const vec2 OFF4[4] = vec2[4](
+  vec2(-0.375, -0.125),
+  vec2( 0.125, -0.375),
+  vec2( 0.375,  0.125),
+  vec2(-0.125,  0.375)
+);
+
+const vec2 OFF8[8] = vec2[8](
+  vec2(-0.4375, -0.1875),
+  vec2(-0.3125,  0.3125),
+  vec2(-0.1875, -0.4375),
+  vec2(-0.0625,  0.0625),
+  vec2( 0.0625, -0.0625),
+  vec2( 0.1875,  0.4375),
+  vec2( 0.3125, -0.3125),
+  vec2( 0.4375,  0.1875)
+);
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// Divergence-free streamfunction stylus velocity: psi = w * exp(-u^2/(2*su^2)) / (1 + w^2/sw^2)
+vec2 stylusVel(vec2 rel, vec2 m, float invSw2, float invSu2) {
+  vec2 n = vec2(-m.y, m.x);
+  float u = dot(rel, m);
+  float w = dot(rel, n);
+  float g = exp(-0.5 * u * u * invSu2);
+  float w2 = w * w * invSw2;
+  float invS = 1.0 / (1.0 + w2);
+  float vu = g * (1.0 - w2) * invS * invS;
+  float vw = (u * w * invSu2) * g * invS;
+  return m * vu + n * vw;
+}
+
+vec3 evalSample(vec2 uv) {
+  vec2 p = (uv * 2.0 - 1.0) * vec2(uAspect, 1.0);
+  vec3 col = uBaseColor;
+  bool hit = false;
+  float hitNormR = 0.0;
+  float hitMeta = 0.0;
+  vec2 hitLocal = vec2(0.0);
+
+  for (int i = uOpCount - 1; i >= 0; i--) {
+    vec4 a = texelFetch(uOps, ivec2(0, i), 0);
+    int opType = int(a.x + 0.5);
+
+    if (opType == 1) {
+      // Exact area-preserving Lu / Jaffer ink drop push-out (det J = 1)
+      float r2 = a.w;
+      if (r2 <= 1e-9) continue;
+      vec2 d = p - a.yz;
+      float d2 = dot(d, d);
+      if (d2 <= r2) {
+        vec4 b = texelFetch(uOps, ivec2(1, i), 0);
+        col = b.rgb;
+        float invR = inversesqrt(r2);
+        hitNormR = sqrt(d2) * invR;
+        hitMeta = b.a;
+        hitLocal = d * invR;
+        hit = true;
+        break;
+      }
+      p = a.yz + d * sqrt(max(0.0, 1.0 - r2 / d2));
+    } else if (opType == 3) {
+      // Exact area-preserving periodic multi-tine comb rake (det J = 1)
+      float alpha = a.w;
+      if (abs(alpha) <= 1e-7) continue;
+      vec4 b = texelFetch(uOps, ivec2(1, i), 0);
+      vec2 m = b.xy;
+      vec2 n = vec2(-m.y, m.x);
+      float S = b.z;
+      float lam = b.w;
+      float halfS = 0.5 * S;
+      float q = dot(p - a.yz, n);
+      float dist = abs(mod(q + halfS, S) - halfS);
+      float k = halfS / lam;
+      float eDist = exp(-dist / lam);
+      float eRefl = exp(-(S - dist) / lam);
+      float eHalf = exp(-k);
+      float eFull = eHalf * eHalf;
+      float denom = max(1.0 + eFull - 2.0 * eHalf, 1e-6);
+      float prof = (eDist + eRefl - 2.0 * eHalf) / denom;
+      float meanProf = ((1.0 - eFull) / max(k, 1e-5) - 2.0 * eHalf) / denom;
+      p -= m * (alpha * (prof - meanProf));
+    } else if (opType == 4) {
+      // Exact area-preserving rotational vortex swirl (det J = 1)
+      float ang = a.w;
+      if (abs(ang) <= 1e-6) continue;
+      vec4 b = texelFetch(uOps, ivec2(1, i), 0);
+      float rad = b.x;
+      vec2 d = p - a.yz;
+      float t2 = dot(d, d) / (rad * rad);
+      if (t2 < 11.0) {
+        float s = sqrt(t2 + 0.04) - 0.2;
+        float th = -ang * exp(-1.75 * s - 0.18 * t2);
+        float cs = cos(th);
+        float sn = sin(th);
+        p = a.yz + vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+      }
+    } else if (opType == 5) {
+      // Divergence-free local single-stylus drag via inverse midpoint RK2
+      float ds = a.w;
+      if (abs(ds) <= 1e-7) continue;
+      vec4 b = texelFetch(uOps, ivec2(1, i), 0);
+      vec2 m = b.xy;
+      float sigW = b.z;
+      float sigU = b.w;
+      vec2 rel = p - a.yz;
+      float u = dot(rel, m);
+      if (abs(u) < 4.15 * sigU) {
+        float invSw2 = 1.0 / (sigW * sigW);
+        float invSu2 = 1.0 / (sigU * sigU);
+        vec2 k1 = stylusVel(rel, m, invSw2, invSu2);
+        vec2 k2 = stylusVel(rel - 0.5 * ds * k1, m, invSw2, invSu2);
+        p -= ds * k2;
+      }
+    } else if (opType == 2) {
+      // Exact area-preserving straight Lu / Jaffer single-line tine (det J = 1)
+      float alpha = a.w;
+      if (abs(alpha) <= 1e-7) continue;
+      vec4 b = texelFetch(uOps, ivec2(1, i), 0);
+      vec2 m = b.xy;
+      vec2 n = vec2(-m.y, m.x);
+      float dist = abs(dot(p - a.yz, n));
+      p -= m * (alpha * exp(-dist / b.z));
+    }
+  }
+
+  if (hit && hitMeta > -0.5) {
+    // Organic surfactant edge richness attached to physical drop boundary
+    float rim = smoothstep(0.74, 0.996, hitNormR);
+    float core = 1.0 - smoothstep(0.0, 0.56, hitNormR);
+    col *= (1.0 - 0.068 * rim + 0.022 * core);
+
+    // Subtle metallic gold mica sheen for kindei / antique gold ink wells
+    if (hitMeta > 0.5) {
+      float wave = 0.5 + 0.5 * sin(hitLocal.x * 6.0 - hitLocal.y * 5.2 + uv.x * 6.5 + uTime * 0.4 * uLiveMode);
+      float fleck = smoothstep(0.79, 0.985, hash12(floor(uv * vec2(780.0, 520.0)) + floor(hitLocal * 10.0)));
+      col += vec3(0.18, 0.14, 0.04) * (wave * 0.36 + fleck * 0.34);
+    }
+  }
+
+  return col;
+}
+
+void main() {
+  vec3 acc = vec3(0.0);
+  if (uSamples <= 1) {
+    acc = evalSample(vUv);
+  } else if (uSamples == 2) {
+    for (int s = 0; s < 2; s++) acc += evalSample(vUv + OFF2[s] * uPixelSize);
+    acc *= 0.5;
+  } else if (uSamples == 4) {
+    for (int s = 0; s < 4; s++) acc += evalSample(vUv + OFF4[s] * uPixelSize);
+    acc *= 0.25;
+  } else {
+    for (int s = 0; s < 8; s++) acc += evalSample(vUv + OFF8[s] * uPixelSize);
+    acc *= 0.125;
+  }
+
+  if (uLiveMode > 0.5) {
+    // Physical cedar-wall wet shadow & subtle studio daylight reflection
+    vec2 edge = min(vUv, 1.0 - vUv) * vec2(uAspect, 1.0);
+    float dEdge = min(edge.x, edge.y);
+    float wallAO = smoothstep(0.0, 0.052, dEdge);
+    float topSh = mix(0.92, 1.0, smoothstep(0.0, 0.085, vUv.y));
+    float leftSh = mix(0.94, 1.0, smoothstep(0.0, 0.065, vUv.x));
+    acc *= mix(0.84, 1.0, wallAO) * topSh * leftSh;
+
+    float brEdge = min(1.0 - vUv.x, 1.0 - vUv.y);
+    float lip = smoothstep(0.011, 0.0025, brEdge) * smoothstep(0.0, 0.0015, brEdge) * 0.055;
+    float sheenAxis = vUv.x * 0.84 + vUv.y * 0.54;
+    float sheen = exp(-pow((sheenAxis - 0.33) * 5.0, 2.0)) * 0.022
+                + exp(-pow((sheenAxis - 0.45) * 14.0, 2.0)) * 0.011;
+    acc += vec3(1.0, 0.985, 0.95) * (sheen + lip);
+
+    acc += (hash12(gl_FragCoord.xy) - 0.5) * 0.012;
+  }
+
+  fragColor = vec4(clamp(acc, 0.0, 1.0), 1.0);
+}`;
+
+  let gl = null;
+  let glProg = null;
+  let glVao = null;
+  let glOpTex = null;
+  let glLoc = null;
+  let opTexBuf = null;
+  let fallback2D = null;
+
+  function initWebGL2() {
+    try {
+      gl = marbleCanvas.getContext('webgl2', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'high-performance'
+      });
+      if (!gl) return false;
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      };
+
+      const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) return false;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.deleteProgram(prog);
+        return false;
+      }
+
+      glProg = prog;
+      glVao = gl.createVertexArray();
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+      state.maxOps = Math.min(1400, maxTex);
+      opTexBuf = new Float32Array(state.maxOps * 8);
+
+      glOpTex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glOpTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 2, state.maxOps, 0, gl.RGBA, gl.FLOAT, opTexBuf);
+
+      glLoc = {
+        uFlipY: gl.getUniformLocation(prog, 'uFlipY'),
+        uOps: gl.getUniformLocation(prog, 'uOps'),
+        uOpCount: gl.getUniformLocation(prog, 'uOpCount'),
+        uAspect: gl.getUniformLocation(prog, 'uAspect'),
+        uPixelSize: gl.getUniformLocation(prog, 'uPixelSize'),
+        uBaseColor: gl.getUniformLocation(prog, 'uBaseColor'),
+        uSamples: gl.getUniformLocation(prog, 'uSamples'),
+        uLiveMode: gl.getUniformLocation(prog, 'uLiveMode'),
+        uTime: gl.getUniformLocation(prog, 'uTime')
+      };
+
+      marbleCanvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+      });
+      marbleCanvas.addEventListener('webglcontextrestored', () => {
+        if (initWebGL2()) markAllOpsDirty();
+      });
+
+      return true;
+    } catch (_) {
+      gl = null;
+      return false;
+    }
+  }
+
+  function syncOpsToTexture() {
+    if (!gl || dirtyTexMax < dirtyTexMin || ops.length === 0) {
+      dirtyTexMin = Infinity;
+      dirtyTexMax = -1;
+      return;
+    }
+    const lo = clamp(dirtyTexMin, 0, ops.length - 1);
+    const hi = clamp(dirtyTexMax, lo, ops.length - 1);
+    for (let i = lo; i <= hi; i++) {
+      const o = ops[i];
+      const off = i * 8;
+      opTexBuf[off]     = o.type;
+      opTexBuf[off + 1] = o.a1;
+      opTexBuf[off + 2] = o.a2;
+      opTexBuf[off + 3] = o.a3;
+      opTexBuf[off + 4] = o.b0;
+      opTexBuf[off + 5] = o.b1;
+      opTexBuf[off + 6] = o.b2;
+      opTexBuf[off + 7] = o.b3;
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, glOpTex);
+    gl.texSubImage2D(
+      gl.TEXTURE_2D, 0, 0, lo, 2, hi - lo + 1,
+      gl.RGBA, gl.FLOAT, opTexBuf.subarray(lo * 8, (hi + 1) * 8)
+    );
+    dirtyTexMin = Infinity;
+    dirtyTexMax = -1;
+  }
+
+  function renderWebGL(w, h, samples, liveMode, flipY, timeSec) {
+    syncOpsToTexture();
+    const pal = PALETTES[state.paletteKey];
+    const [br, bg, bb] = hexToRgb01(pal.base);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(glProg);
+    gl.bindVertexArray(glVao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, glOpTex);
+    gl.uniform1i(glLoc.uOps, 0);
+    gl.uniform1i(glLoc.uOpCount, ops.length);
+    gl.uniform1f(glLoc.uAspect, TRAY_ASPECT);
+    gl.uniform2f(glLoc.uPixelSize, 1 / w, 1 / h);
+    gl.uniform3f(glLoc.uBaseColor, br, bg, bb);
+    gl.uniform1i(glLoc.uSamples, samples);
+    gl.uniform1f(glLoc.uLiveMode, liveMode ? 1.0 : 0.0);
+    gl.uniform1f(glLoc.uFlipY, flipY ? 1.0 : 0.0);
+    gl.uniform1f(glLoc.uTime, timeSec);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // ── Canvas 2D Adaptive Polygon Fallback (if WebGL2 unavailable) ──
+  function forwardTransformPt(x, y, o) {
+    if (o.type === OP_DROP) {
+      const dx = x - o.a1, dy = y - o.a2;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 1e-10) return [o.a1 + Math.sqrt(o.a3), o.a2];
+      const sc = Math.sqrt(1 + o.a3 / d2);
+      return [o.a1 + dx * sc, o.a2 + dy * sc];
+    }
+    if (o.type === OP_COMB) {
+      const mx = o.b0, my = o.b1, nx = -my, ny = mx;
+      const S = o.b2, lam = o.b3, halfS = 0.5 * S;
+      const q = (x - o.a1) * nx + (y - o.a2) * ny;
+      const modQ = (((q + halfS) % S) + S) % S - halfS;
+      const dist = Math.abs(modQ);
+      const k = halfS / lam;
+      const eH = Math.exp(-k), eF = eH * eH;
+      const denom = Math.max(1 + eF - 2 * eH, 1e-6);
+      const prof = (Math.exp(-dist / lam) + Math.exp(-(S - dist) / lam) - 2 * eH) / denom;
+      const meanP = ((1 - eF) / Math.max(k, 1e-5) - 2 * eH) / denom;
+      const d = o.a3 * (prof - meanP);
+      return [x + mx * d, y + my * d];
+    }
+    if (o.type === OP_VORTEX) {
+      const dx = x - o.a1, dy = y - o.a2, rad = o.b0;
+      const t2 = (dx * dx + dy * dy) / (rad * rad);
+      if (t2 >= 11) return [x, y];
+      const s = Math.sqrt(t2 + 0.04) - 0.2;
+      const th = o.a3 * Math.exp(-1.75 * s - 0.18 * t2);
+      const cs = Math.cos(th), sn = Math.sin(th);
+      return [o.a1 + dx * cs - dy * sn, o.a2 + dx * sn + dy * cs];
+    }
+    if (o.type === OP_STYLUS) {
+      const mx = o.b0, my = o.b1, nx = -my, ny = mx;
+      const invSw2 = 1 / (o.b2 * o.b2), invSu2 = 1 / (o.b3 * o.b3);
+      const vel = (rx, ry) => {
+        const u = rx * mx + ry * my, w = rx * nx + ry * ny;
+        const g = Math.exp(-0.5 * u * u * invSu2);
+        const w2 = w * w * invSw2, invS = 1 / (1 + w2);
+        const vu = g * (1 - w2) * invS * invS;
+        const vw = (u * w * invSu2) * g * invS;
+        return [mx * vu + nx * vw, my * vu + ny * vw];
+      };
+      const rx = x - o.a1, ry = y - o.a2;
+      if (Math.abs(rx * mx + ry * my) >= 4.15 * o.b3) return [x, y];
+      const [k1x, k1y] = vel(rx, ry);
+      const [k2x, k2y] = vel(rx + 0.5 * o.a3 * k1x, ry + 0.5 * o.a3 * k1y);
+      return [x + o.a3 * k2x, y + o.a3 * k2y];
+    }
+    if (o.type === OP_LINE) {
+      const mx = o.b0, my = o.b1, nx = -my, ny = mx;
+      const dist = Math.abs((x - o.a1) * nx + (y - o.a2) * ny);
+      const d = o.a3 * Math.exp(-dist / o.b2);
+      return [x + mx * d, y + my * d];
+    }
+    return [x, y];
+  }
+
+  function renderFallback2D(ctx, w, h) {
+    const pal = PALETTES[state.paletteKey];
+    ctx.fillStyle = pal.base;
+    ctx.fillRect(0, 0, w, h);
+    const shapes = [];
+    const maxSeg2 = 0.055 * 0.055;
+    for (let i = 0; i < ops.length; i++) {
+      const o = ops[i];
+      for (let s = 0; s < shapes.length; s++) {
+        const pts = shapes[s].pts;
+        const n = pts.length >> 1;
+        const out = [];
+        const canSub = n < 420;
+        let [px, py] = forwardTransformPt(pts[0], pts[1], o);
+        for (let k = 0; k < n; k++) {
+          const nk = (k + 1) % n;
+          const ax = pts[k * 2], ay = pts[k * 2 + 1];
+          const bx = pts[nk * 2], by = pts[nk * 2 + 1];
+          const [qx, qy] = forwardTransformPt(bx, by, o);
+          out.push(px, py);
+          if (canSub) {
+            const dx = qx - px, dy = qy - py;
+            if (dx * dx + dy * dy > maxSeg2) {
+              const [mx, my] = forwardTransformPt(0.5 * (ax + bx), 0.5 * (ay + by), o);
+              out.push(mx, my);
+            }
+          }
+          px = qx; py = qy;
+        }
+        shapes[s].pts = out;
+      }
+      if (o.type === OP_DROP && o.a3 > 1e-8) {
+        const r = Math.sqrt(o.a3);
+        const segs = 56;
+        const pts = [];
+        for (let k = 0; k < segs; k++) {
+          const a = (k / segs) * Math.PI * 2;
+          pts.push(o.a1 + Math.cos(a) * r, o.a2 + Math.sin(a) * r);
+        }
+        const css = `rgb(${Math.round(o.b0 * 255)},${Math.round(o.b1 * 255)},${Math.round(o.b2 * 255)})`;
+        shapes.push({ pts, css, meta: o.b3 });
+      }
+    }
+    const sx = w / (2 * TRAY_ASPECT), sy = h / 2;
+    for (let s = 0; s < shapes.length; s++) {
+      const { pts, css, meta } = shapes[s];
+      ctx.beginPath();
+      ctx.moveTo((pts[0] + TRAY_ASPECT) * sx, (pts[1] + 1) * sy);
+      for (let k = 2; k < pts.length; k += 2) {
+        ctx.lineTo((pts[k] + TRAY_ASPECT) * sx, (pts[k + 1] + 1) * sy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = css;
+      ctx.fill();
+      if (meta > -0.5) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // ── Procedural Mitered Warm Western Red Cedar Wooden Tray ────────
+  function drawCedarFrame(outerW, outerH, border, dpr) {
+    frameCanvas.width = Math.round(outerW * dpr);
+    frameCanvas.height = Math.round(outerH * dpr);
+    const ctx = frameCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, outerW, outerH);
+
+    // Helper: generate organic cedar grain strip along local X axis
+    function fillCedarBoard(len, thick, seed, lightShift) {
+      const rng = mulberry32(seed);
+      const base = ctx.createLinearGradient(0, 0, 0, thick);
+      const shift = (r, g, b, d) =>
+        `rgb(${clamp(r + d, 0, 255)|0},${clamp(g + d * 0.78, 0, 255)|0},${clamp(b + d * 0.56, 0, 255)|0})`;
+      base.addColorStop(0.0,  shift(178, 111, 63, lightShift + 10));
+      base.addColorStop(0.32, shift(154,  90, 48, lightShift));
+      base.addColorStop(0.72, shift(134,  75, 38, lightShift - 6));
+      base.addColorStop(1.0,  shift(112,  60, 29, lightShift - 14));
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, len, thick);
+
+      // Subtle warm amber & reddish heartwood bands
+      const bandCount = 26;
+      const p1 = rng() * 6.28, p2 = rng() * 6.28, f1 = 0.004 + rng() * 0.004;
+      for (let i = 0; i < bandCount; i++) {
+        const y0 = (i / bandCount) * thick + (rng() - 0.5) * 2.2;
+        const amp = 1.1 + rng() * 2.4;
+        const dark = rng() > 0.36;
+        ctx.beginPath();
+        for (let x = 0; x <= len; x += 14) {
+          const wave = Math.sin(x * f1 + p1 + i * 0.27) * amp
+                     + Math.sin(x * f1 * 2.7 + p2 + i * 0.6) * (amp * 0.38);
+          if (x === 0) ctx.moveTo(x, y0 + wave);
+          else ctx.lineTo(x, y0 + wave);
+        }
+        ctx.strokeStyle = dark
+          ? `rgba(58, 26, 9, ${0.08 + rng() * 0.14})`
+          : `rgba(226, 158, 96, ${0.06 + rng() * 0.10})`;
+        ctx.lineWidth = 0.7 + rng() * 1.6;
+        ctx.stroke();
+      }
+
+      // Fine cedar wood pores
+      ctx.fillStyle = 'rgba(42, 18, 6, 0.13)';
+      const pores = Math.floor(len * 0.22);
+      for (let i = 0; i < pores; i++) {
+        const px = rng() * len;
+        const py = rng() * thick;
+        ctx.fillRect(px, py, 3 + rng() * 9, 0.75);
+      }
+
+      // Delicate satin oil sheen across length
+      const sheen = ctx.createLinearGradient(0, 0, len, 0);
+      sheen.addColorStop(0, 'rgba(255, 224, 182, 0.08)');
+      sheen.addColorStop(0.35, 'rgba(255, 224, 182, 0.02)');
+      sheen.addColorStop(0.7, 'rgba(0, 0, 0, 0.04)');
+      sheen.addColorStop(1, 'rgba(0, 0, 0, 0.10)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, len, thick);
+    }
+
+    const W = outerW, H = outerH, B = border;
+
+    // Top mitered board (catches soft top-left studio daylight)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W - B, B); ctx.lineTo(B, B);
+    ctx.closePath(); ctx.clip();
+    fillCedarBoard(W, B, 101, 14);
+    ctx.restore();
+
+    // Bottom mitered board (warm deep shaded edge)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(B, H - B); ctx.lineTo(W - B, H - B); ctx.lineTo(W, H); ctx.lineTo(0, H);
+    ctx.closePath(); ctx.clip();
+    ctx.translate(0, H - B);
+    fillCedarBoard(W, B, 207, -14);
+    ctx.restore();
+
+    // Left mitered board (vertical grain, gentle warm highlight)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(B, B); ctx.lineTo(B, H - B); ctx.lineTo(0, H);
+    ctx.closePath(); ctx.clip();
+    ctx.translate(B, 0);
+    ctx.rotate(Math.PI / 2);
+    fillCedarBoard(H, B, 319, 6);
+    ctx.restore();
+
+    // Right mitered board (vertical grain, deeper tone)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W - B, H - B); ctx.lineTo(W - B, B);
+    ctx.closePath(); ctx.clip();
+    ctx.translate(W, 0);
+    ctx.rotate(Math.PI / 2);
+    fillCedarBoard(H, B, 433, -10);
+    ctx.restore();
+
+    // Outer chamfer highlight & shadow bevel
+    const bevel = Math.max(2, B * 0.14);
+    ctx.strokeStyle = 'rgba(255, 224, 184, 0.30)';
+    ctx.lineWidth = bevel;
+    ctx.beginPath();
+    ctx.moveTo(1, H - 1); ctx.lineTo(1, 1); ctx.lineTo(W - 1, 1);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(24, 10, 3, 0.48)';
+    ctx.lineWidth = bevel;
+    ctx.beginPath();
+    ctx.moveTo(W - 1, 1); ctx.lineTo(W - 1, H - 1); ctx.lineTo(1, H - 1);
+    ctx.stroke();
+
+    // Inner recessed wet cedar rabbet lip around the water
+    const rab = Math.max(3, Math.round(B * 0.18));
+    ctx.strokeStyle = 'rgba(38, 17, 6, 0.65)';
+    ctx.lineWidth = rab;
+    ctx.strokeRect(B - rab * 0.5, B - rab * 0.5, W - 2 * B + rab, H - 2 * B + rab);
+
+    // Highlight on bottom & right inner ledge (opposite top-left studio lamp)
+    ctx.strokeStyle = 'rgba(248, 200, 146, 0.34)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(B - rab, H - B + rab);
+    ctx.lineTo(W - B + rab, H - B + rab);
+    ctx.lineTo(W - B + rab, B - rab);
+    ctx.stroke();
+
+    // Crisp 45° miter join seams
+    ctx.strokeStyle = 'rgba(34, 14, 4, 0.58)';
+    ctx.lineWidth = 1;
+    const corners = [
+      [0, 0, B, B],
+      [W, 0, W - B, B],
+      [0, H, B, H - B],
+      [W, H, W - B, H - B]
+    ];
+    for (const [x1, y1, x2, y2] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Subtle inlaid satin brass corner splines (heirloom woodworking joinery)
+    if (B >= 16) {
+      const splineHalf = B * 0.24;
+      const drawSpline = (cx, cy, ang) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        const g = ctx.createLinearGradient(-splineHalf, -1.5, splineHalf, 1.5);
+        g.addColorStop(0, '#8d6931');
+        g.addColorStop(0.45, '#e8c77b');
+        g.addColorStop(1, '#9d7536');
+        ctx.fillStyle = g;
+        ctx.fillRect(-splineHalf, -1.4, splineHalf * 2, 2.8);
+        ctx.strokeStyle = 'rgba(34, 15, 4, 0.55)';
+        ctx.lineWidth = 0.6;
+        ctx.strokeRect(-splineHalf, -1.4, splineHalf * 2, 2.8);
+        ctx.restore();
+      };
+      const m = B * 0.46;
+      drawSpline(m, m, -Math.PI / 4);
+      drawSpline(W - m, m, Math.PI / 4);
+      drawSpline(m, H - m, Math.PI / 4);
+      drawSpline(W - m, H - m, -Math.PI / 4);
+    }
+  }
+
+  function resizeTray() {
+    const rect = stageWrap.getBoundingClientRect();
+    const availW = Math.max(260, rect.width - 16);
+    const availH = Math.max(180, rect.height - 10);
+    const border = clamp(Math.round(Math.min(availW, availH) * 0.042), 14, 32);
+
+    const maxInnerW = availW - border * 2;
+    const maxInnerH = availH - border * 2;
+    let innerW = Math.floor(Math.min(maxInnerW, maxInnerH * TRAY_ASPECT));
+    let innerH = Math.floor(innerW / TRAY_ASPECT);
+    innerW = Math.max(220, innerW);
+    innerH = Math.max(146, innerH);
+
+    const outerW = innerW + border * 2;
+    const outerH = innerH + border * 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    trayShell.style.width = outerW + 'px';
+    trayShell.style.height = outerH + 'px';
+    basinEl.style.left = border + 'px';
+    basinEl.style.top = border + 'px';
+    basinEl.style.width = innerW + 'px';
+    basinEl.style.height = innerH + 'px';
+
+    state.basinW = innerW;
+    state.basinH = innerH;
+    state.dpr = dpr;
+
+    marbleCanvas.width = Math.round(innerW * dpr);
+    marbleCanvas.height = Math.round(innerH * dpr);
+    overlayCanvas.width = Math.round(innerW * dpr);
+    overlayCanvas.height = Math.round(innerH * dpr);
+
+    drawCedarFrame(outerW, outerH, border, dpr);
+    state.needsHiRes = true;
+    state.dirtyRender = true;
+  }
+
+  // ── Coordinate Conversions ───────────────────────────────────────
+  function clientToTray(clientX, clientY) {
+    const r = basinEl.getBoundingClientRect();
+    const nx = (clientX - r.left) / r.width;
+    const ny = (clientY - r.top) / r.height;
+    return [
+      (nx * 2 - 1) * TRAY_ASPECT,
+      ny * 2 - 1
+    ];
+  }
+
+  function trayToPx(tx, ty) {
+    return [
+      ((tx / TRAY_ASPECT) * 0.5 + 0.5) * state.basinW,
+      (ty * 0.5 + 0.5) * state.basinH
+    ];
+  }
+
+  function getDropRadius() {
+    return 0.055 + (state.dropSize - 1) * 0.022;
+  }
+
+  function getStylusWidth() {
+    return 0.048 + (state.stylusSize - 1) * 0.017;
+  }
+
+  function getCombSpacing() {
+    return 2.0 / state.combTines;
+  }
+
+  function getVortexRadius() {
+    return 0.14 + (state.vortexSize - 1) * 0.044;
+  }
+
+  // ── Interactive Water-Surface Overlay (Ripples, Comb & Guides) ───
+  function renderOverlay(dt) {
+    const w = state.basinW, h = state.basinH, dpr = state.dpr;
+    const ctx = overlayCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const scalePx = h * 0.5;
+    const isDark = PALETTES[state.paletteKey].darkBath;
+
+    // 1. Expanding capillary water ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += dt * (0.48 + (rp.maxR - rp.r) * 2.1);
+      const t = rp.r / rp.maxR;
+      if (t >= 1) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const [px, py] = trayToPx(rp.x, rp.y);
+      const radPx = rp.r * scalePx;
+      const a = rp.alpha * (1 - t) * (1 - t);
+      ctx.beginPath();
+      ctx.arc(px, py, radPx, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.light
+        ? `rgba(220, 248, 244, ${a.toFixed(3)})`
+        : `rgba(255, 252, 245, ${(a * 1.15).toFixed(3)})`;
+      ctx.lineWidth = rp.width * (1 - t * 0.4);
+      ctx.stroke();
+
+      if (radPx > 5) {
+        ctx.beginPath();
+        ctx.arc(px, py, radPx - 1.3, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(30, 20, 12, ${(a * 0.24).toFixed(3)})`;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+    }
+
+    // 2. Delicate stylus wake ribbon
+    for (let i = wakePts.length - 1; i >= 0; i--) {
+      wakePts[i].age += dt;
+      if (wakePts[i].age >= wakePts[i].maxAge) wakePts.splice(i, 1);
+    }
+    if (wakePts.length > 1) {
+      for (let i = 1; i < wakePts.length; i++) {
+        const a = wakePts[i - 1], b = wakePts[i];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        if (dist > 0.25) continue;
+        const life = 1 - b.age / b.maxAge;
+        const [ax, ay] = trayToPx(a.x, a.y);
+        const [bx, by] = trayToPx(b.x, b.y);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = isDark
+          ? `rgba(220, 250, 245, ${(life * 0.26).toFixed(3)})`
+          : `rgba(255, 252, 246, ${(life * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 1.2 + (1 - life) * 2.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    }
+
+    // Helper: draw wooden-and-brass multi-tine marbling comb aligned to exact tooth rails
+    function drawCombBar(cx, cy, ox, oy, mx, my, spacing, active) {
+      const nx = -my, ny = mx;
+      const [px, py] = trayToPx(cx, cy);
+      const halfSpan = Math.hypot(w, h) * 0.6;
+      ctx.save();
+      ctx.translate(px, py);
+      const ang = Math.atan2(ny, nx);
+      ctx.rotate(ang);
+
+      // Subtle translucent cedar spine
+      const barH = active ? 8 : 5;
+      ctx.fillStyle = active ? 'rgba(138, 78, 38, 0.56)' : 'rgba(138, 78, 38, 0.22)';
+      ctx.fillRect(-halfSpan, -barH * 0.5, halfSpan * 2, barH);
+      ctx.strokeStyle = active ? 'rgba(245, 212, 168, 0.48)' : 'rgba(245, 212, 168, 0.20)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-halfSpan, -barH * 0.5);
+      ctx.lineTo(halfSpan, -barH * 0.5);
+      ctx.stroke();
+
+      // Exact brass needle pins aligned with mathematical tine cusps (q mod S == 0)
+      const qCenter = (cx - ox) * nx + (cy - oy) * ny;
+      const qRem = (((qCenter % spacing) + spacing) % spacing);
+      const spPx = spacing * scalePx;
+      const firstOff = -qRem * scalePx;
+      const startK = Math.floor((-halfSpan - firstOff) / spPx);
+      const endK = Math.ceil((halfSpan - firstOff) / spPx);
+      for (let k = startK; k <= endK; k++) {
+        const tx = firstOff + k * spPx;
+        ctx.beginPath();
+        ctx.arc(tx, 0, active ? 2.6 : 2.0, 0, Math.PI * 2);
+        ctx.fillStyle = active ? 'rgba(255, 226, 152, 0.92)' : 'rgba(245, 212, 140, 0.48)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(28, 14, 5, 0.55)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Auto-Choreography ghost instrument
+    if (ghostTool) {
+      if (ghostTool.kind === 'drop') {
+        const [gx, gy] = trayToPx(ghostTool.x, ghostTool.y);
+        ctx.beginPath();
+        ctx.arc(gx, gy, Math.max(4, ghostTool.r * scalePx), 0, Math.PI * 2);
+        ctx.strokeStyle = isDark ? 'rgba(255,244,216,0.55)' : 'rgba(40,26,16,0.34)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else if (ghostTool.kind === 'comb') {
+        drawCombBar(ghostTool.cx, ghostTool.cy, ghostTool.ox, ghostTool.oy,
+                    ghostTool.mx, ghostTool.my, ghostTool.spacing, true);
+      } else if (ghostTool.kind === 'stylus') {
+        const [gx, gy] = trayToPx(ghostTool.x, ghostTool.y);
+        ctx.beginPath();
+        ctx.arc(gx, gy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(246, 218, 168, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40, 20, 8, 0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else if (ghostTool.kind === 'vortex') {
+        drawVortexGuide(ctx, ghostTool.x, ghostTool.y, ghostTool.r, ghostTool.dir, scalePx, true, isDark);
+      }
+      return;
+    }
+
+    // 4. Interactive hover / active tool indicator
+    if (!pointer.inside && !pointer.down) return;
+    const [px, py] = trayToPx(pointer.x, pointer.y);
+
+    if (state.tool === 'drop') {
+      const sw = PALETTES[state.paletteKey].swatches[state.swatchIdx];
+      const rad = pointer.down && pointer.activeOpIdx >= 0
+        ? Math.sqrt(ops[pointer.activeOpIdx].a3) * scalePx
+        : getDropRadius() * scalePx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(5, rad), 0, Math.PI * 2);
+      ctx.strokeStyle = isDark ? 'rgba(255,248,232,0.45)' : 'rgba(32,20,12,0.34)';
+      ctx.setLineDash(pointer.down ? [] : [4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      if (state.dropMode === 'rings' && !pointer.down) {
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(3, rad * 0.56), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Small pigment bead at center
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = sw.hex;
+      ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.65)' : 'rgba(25,16,10,0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    } else if (state.tool === 'stylus') {
+      const rPx = getStylusWidth() * scalePx * 0.75;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, rPx, 0, Math.PI * 2);
+      ctx.strokeStyle = isDark ? 'rgba(235,250,248,0.28)' : 'rgba(32,20,12,0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py, pointer.down ? 3.5 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f3d19c';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(32,16,6,0.7)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    } else if (state.tool === 'comb') {
+      const sp = getCombSpacing();
+      if (pointer.down && pointer.combDirLocked) {
+        drawCombBar(pointer.x, pointer.y, pointer.startX, pointer.startY,
+                    pointer.combMx, pointer.combMy, sp, true);
+      } else {
+        drawCombBar(pointer.x, pointer.y, pointer.x, pointer.y, 1, 0, sp, false);
+      }
+    } else if (state.tool === 'vortex') {
+      const cx = pointer.down ? pointer.startX : pointer.x;
+      const cy = pointer.down ? pointer.startY : pointer.y;
+      const dir = pointer.down ? pointer.vortexSign : (pointer.shift ? -state.vortexDir : state.vortexDir);
+      drawVortexGuide(ctx, cx, cy, getVortexRadius(), dir, scalePx, pointer.down, isDark);
+    }
+  }
+
+  function drawVortexGuide(ctx, tx, ty, rad, dir, scalePx, active, isDark) {
+    const [px, py] = trayToPx(tx, ty);
+    const rPx = rad * scalePx;
+    const t = performance.now() * 0.0018 * dir;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(t);
+    ctx.strokeStyle = active
+      ? (isDark ? 'rgba(255, 232, 178, 0.72)' : 'rgba(42, 24, 12, 0.56)')
+      : (isDark ? 'rgba(235, 248, 244, 0.36)' : 'rgba(32, 20, 12, 0.28)');
+    ctx.lineWidth = active ? 1.4 : 1.1;
+    // Two delicate spiral arms
+    for (let arm = 0; arm < 2; arm++) {
+      ctx.beginPath();
+      const baseA = arm * Math.PI;
+      for (let i = 0; i <= 26; i++) {
+        const u = i / 26;
+        const a = baseA + u * Math.PI * 1.45 * dir;
+        const rr = rPx * (0.1 + 0.88 * u);
+        const sx = Math.cos(a) * rr, sy = Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? 'rgba(255,232,178,0.85)' : 'rgba(50,28,12,0.65)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ── Pointer Interactions (Mouse, Touch & Stylus) ─────────────────
+  function queueSuminagashiRings(x, y, baseR, startSwatch) {
+    const pal = PALETTES[state.paletteKey];
+    const clearIdx = pal.swatches.length - 1;
+    const now = performance.now();
+    const ringCount = 5;
+    const prevCount = ops.length;
+    pushUndoMark(prevCount);
+
+    for (let k = 0; k < ringCount; k++) {
+      const isClear = (k % 2 === 1);
+      const swIdx = isClear
+        ? clearIdx
+        : (startSwatch + (state.autoCycle ? Math.floor(k / 2) : 0)) % (pal.swatches.length - 1);
+      const frac = 1 - k * 0.14;
+      scheduledRings.push({
+        dueAt: now + k * 72,
+        x, y,
+        targetR: baseR * (0.72 * frac + 0.18),
+        swatchIdx: swIdx,
+        stepIdx: k
+      });
+    }
+    if (state.autoCycle) advanceColor(true);
+  }
+
+  basinEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  basinEl.addEventListener('pointerenter', (e) => {
+    const [tx, ty] = clientToTray(e.clientX, e.clientY);
+    pointer.inside = true;
+    pointer.x = tx;
+    pointer.y = ty;
+    pointer.shift = e.shiftKey;
+  });
+
+  basinEl.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+  });
+
+  basinEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.button !== 2) return;
+    e.preventDefault();
+    ensureAudio();
+    if (state.demoActive) stopDemo(true);
+
+    const [tx, ty] = clientToTray(e.clientX, e.clientY);
+    pointer.down = true;
+    pointer.inside = true;
+    pointer.id = e.pointerId;
+    pointer.button = e.button;
+    pointer.shift = e.shiftKey;
+    pointer.x = pointer.startX = pointer.lastX = tx;
+    pointer.y = pointer.startY = pointer.lastY = ty;
+    pointer.downAt = performance.now();
+    pointer.activeOpIdx = -1;
+    state.isInteracting = true;
+
+    try { basinEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const pal = PALETTES[state.paletteKey];
+
+    if (state.tool === 'drop') {
+      const isRightClear = e.button === 2;
+      if (state.dropMode === 'rings' && !isRightClear) {
+        queueSuminagashiRings(tx, ty, getDropRadius(), state.swatchIdx);
+        return;
+      }
+      const swIdx = isRightClear ? pal.swatches.length - 1 : state.swatchIdx;
+      const prevCount = ops.length;
+      const startR = Math.min(0.032, getDropRadius() * 0.42);
+      const idx = pushOp(makeDropOp(tx, ty, startR, swIdx));
+      if (idx >= 0) {
+        pushUndoMark(prevCount);
+        pointer.activeOpIdx = idx;
+        spawnRipple(tx, ty, getDropRadius() * 2.1 + 0.14, 0.36, 1.3);
+        playDropSound(state.dropSize / 10, swIdx);
+      }
+    } else if (state.tool === 'stylus') {
+      const prevCount = ops.length;
+      pushUndoMark(prevCount);
+      wakePts.push({ x: tx, y: ty, age: 0, maxAge: 0.55 });
+      if (e.shiftKey) {
+        // Straight full-tray Jaffer/Lu line tine
+        const idx = pushOp({
+          type: OP_LINE,
+          a1: tx, a2: ty, a3: 0,
+          b0: 1, b1: 0, b2: getStylusWidth() * 0.85, b3: 0
+        });
+        pointer.activeOpIdx = idx;
+      }
+    } else if (state.tool === 'comb') {
+      pointer.combDirLocked = false;
+      pointer.combLastAlpha = 0;
+      const prevCount = ops.length;
+      const sp = getCombSpacing();
+      const idx = pushOp({
+        type: OP_COMB,
+        a1: tx, a2: ty, a3: 0,
+        b0: 1, b1: 0, b2: sp, b3: sp * 0.19
+      });
+      if (idx >= 0) {
+        pushUndoMark(prevCount);
+        pointer.activeOpIdx = idx;
+      }
+    } else if (state.tool === 'vortex') {
+      const sign = (e.shiftKey || e.button === 2) ? -state.vortexDir : state.vortexDir;
+      pointer.vortexSign = sign;
+      pointer.prevOrbitAng = 0;
+      const prevCount = ops.length;
+      const idx = pushOp({
+        type: OP_VORTEX,
+        a1: tx, a2: ty, a3: 0,
+        b0: getVortexRadius(), b1: 0, b2: 0, b3: 0
+      });
+      if (idx >= 0) {
+        pushUndoMark(prevCount);
+        pointer.activeOpIdx = idx;
+        spawnRipple(tx, ty, getVortexRadius() * 1.15, 0.25, 1.1);
+      }
+    }
+  });
+
+  basinEl.addEventListener('pointermove', (e) => {
+    const [tx, ty] = clientToTray(e.clientX, e.clientY);
+    pointer.x = tx;
+    pointer.y = ty;
+    pointer.shift = e.shiftKey;
+    if (!pointer.down || e.pointerId !== pointer.id) return;
+
+    if (state.tool === 'stylus') {
+      if (pointer.activeOpIdx >= 0 && ops[pointer.activeOpIdx]?.type === OP_LINE) {
+        const dx = tx - pointer.startX, dy = ty - pointer.startY;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.008) {
+          const op = ops[pointer.activeOpIdx];
+          op.b0 = dx / len;
+          op.b1 = dy / len;
+          op.a3 = len * 1.15;
+          markOpDirty(pointer.activeOpIdx);
+          playWaterGlide(0.45);
+        }
+        return;
+      }
+      const dx = tx - pointer.lastX, dy = ty - pointer.lastY;
+      const dist = Math.hypot(dx, dy);
+      const sigW = getStylusWidth();
+      const sigU = sigW * 1.5;
+      const minStep = sigW * 0.14;
+      if (dist >= minStep) {
+        const mx = dx / dist, my = dy / dist;
+        const maxChunk = sigW * 0.26;
+        const steps = Math.min(20, Math.ceil(dist / maxChunk));
+        const chunkLen = dist / steps;
+        for (let s = 0; s < steps; s++) {
+          const cx = pointer.lastX + mx * (chunkLen * (s + 0.5));
+          const cy = pointer.lastY + my * (chunkLen * (s + 0.5));
+          const res = pushOp({
+            type: OP_STYLUS,
+            a1: cx, a2: cy, a3: chunkLen * 1.24,
+            b0: mx, b1: my, b2: sigW, b3: sigU
+          });
+          if (res < 0) break;
+        }
+        pointer.lastX = tx;
+        pointer.lastY = ty;
+        wakePts.push({ x: tx, y: ty, age: 0, maxAge: 0.55 });
+        if (wakePts.length > 60) wakePts.shift();
+        playWaterGlide(clamp(dist * 10, 0.2, 0.85));
+      }
+    } else if (state.tool === 'comb' && pointer.activeOpIdx >= 0) {
+      const dx = tx - pointer.startX, dy = ty - pointer.startY;
+      const len = Math.hypot(dx, dy);
+      if (!pointer.combDirLocked && len > 0.016) {
+        let ang = Math.atan2(dy, dx);
+        // Gentle ±10° magnetic snap to horizontal / vertical for effortless Nonpareil & Gelgit
+        const snapRad = 10 * Math.PI / 180;
+        const nearest = Math.round(ang / (Math.PI * 0.5)) * (Math.PI * 0.5);
+        if (Math.abs(ang - nearest) < snapRad) ang = nearest;
+        pointer.combMx = Math.cos(ang);
+        pointer.combMy = Math.sin(ang);
+        pointer.combDirLocked = true;
+        const op = ops[pointer.activeOpIdx];
+        op.b0 = pointer.combMx;
+        op.b1 = pointer.combMy;
+      }
+      if (pointer.combDirLocked) {
+        const proj = dx * pointer.combMx + dy * pointer.combMy;
+        const op = ops[pointer.activeOpIdx];
+        op.a3 = proj * 1.08;
+        markOpDirty(pointer.activeOpIdx);
+        if (Math.abs(op.a3 - pointer.combLastAlpha) > 0.08) {
+          pointer.combLastAlpha = op.a3;
+          playWaterGlide(0.65);
+        }
+      }
+    } else if (state.tool === 'vortex' && pointer.activeOpIdx >= 0) {
+      const dx = tx - pointer.startX, dy = ty - pointer.startY;
+      const r = Math.hypot(dx, dy);
+      if (r > 0.06) {
+        const ang = Math.atan2(dy, dx);
+        if (pointer.prevOrbitAng !== 0) {
+          let da = ang - pointer.prevOrbitAng;
+          if (da > Math.PI) da -= Math.PI * 2;
+          if (da < -Math.PI) da += Math.PI * 2;
+          ops[pointer.activeOpIdx].a3 += da * 0.65;
+          markOpDirty(pointer.activeOpIdx);
+        }
+        pointer.prevOrbitAng = ang;
+      }
+    }
+  });
+
+  function finishPointer(e) {
+    if (!pointer.down || (e && e.pointerId !== pointer.id)) return;
+    const heldMs = performance.now() - pointer.downAt;
+
+    if (state.tool === 'drop' && pointer.activeOpIdx >= 0 && pointer.activeOpIdx < ops.length) {
+      const op = ops[pointer.activeOpIdx];
+      const targetR = getDropRadius();
+      const targetR2 = targetR * targetR;
+      if (heldMs < 200 && op.a3 < targetR2) {
+        activeBlooms.push({
+          opIndex: pointer.activeOpIdx,
+          startR2: op.a3,
+          targetR2,
+          elapsed: 0,
+          duration: 0.17
+        });
+      }
+      if (state.autoCycle && pointer.button === 0) advanceColor(true);
+    } else if ((state.tool === 'comb' || state.tool === 'vortex') && pointer.activeOpIdx >= 0) {
+      const op = ops[pointer.activeOpIdx];
+      // Discard empty no-op click so undo stack stays crisp
+      if (op && Math.abs(op.a3) < 1e-4) {
+        ops.pop();
+        undoStack.pop();
+        syncHistoryButtons();
+      } else if (state.tool === 'comb') {
+        spawnRipple(pointer.x, pointer.y, 0.28, 0.22, 1.0);
+      }
+    } else if (state.tool === 'stylus') {
+      const lastMark = undoStack[undoStack.length - 1];
+      if (lastMark && lastMark.kind === 'count') {
+        if (ops.length === lastMark.prevCount) {
+          undoStack.pop();
+          syncHistoryButtons();
+        } else if (pointer.activeOpIdx >= 0 && ops[pointer.activeOpIdx]?.type === OP_LINE &&
+                   Math.abs(ops[pointer.activeOpIdx].a3) < 1e-4) {
+          ops.pop();
+          undoStack.pop();
+          syncHistoryButtons();
+        }
+      }
+    }
+
+    pointer.down = false;
+    pointer.activeOpIdx = -1;
+    pointer.combDirLocked = false;
+    state.isInteracting = false;
+    scheduleHiResSettle();
+  }
+
+  basinEl.addEventListener('pointerup', finishPointer);
+  basinEl.addEventListener('pointercancel', finishPointer);
+
+  // ── 4 Authentic Auto-Choreography Masterpiece Demos ──────────────
+  function buildChoreography(paletteKey) {
+    const steps = [];
+    const addDrop = (x, y, r, sw, dur = 0.14) =>
+      steps.push({ kind: 'drop', x, y, r, sw, dur });
+    const addComb = (ox, oy, angDeg, sp, alpha, dur = 0.72) =>
+      steps.push({ kind: 'comb', ox, oy, ang: angDeg * Math.PI / 180, sp, alpha, dur });
+    const addVortex = (x, y, rad, angle, dur = 0.85) =>
+      steps.push({ kind: 'vortex', x, y, rad, angle, dur });
+    const addStylus = (pts, sigW, dur = 0.52) =>
+      steps.push({ kind: 'stylus', pts, sigW, dur });
+    const addPause = (dur = 0.22) =>
+      steps.push({ kind: 'pause', dur });
+
+    if (paletteKey === 'ebru') {
+      // Ottoman Peacock & Tulips
+      const rng = mulberry32(4211);
+      for (let i = 0; i < 24; i++) {
+        const col = i % 6;
+        const gx = ((i % 6) / 5 - 0.5) * 2.35 + (rng() - 0.5) * 0.28;
+        const gy = (Math.floor(i / 6) / 3 - 0.5) * 1.48 + (rng() - 0.5) * 0.26;
+        const sw = col === 5 ? 5 : (i % 5);
+        addDrop(gx, gy, sw === 5 ? 0.14 : 0.17 + rng() * 0.12, sw, 0.085);
+      }
+      // Accent ring clusters
+      const hubs = [[-0.62, -0.22], [0.58, 0.24], [0.02, -0.04]];
+      for (const [hx, hy] of hubs) {
+        addDrop(hx, hy, 0.21, 0, 0.09);
+        addDrop(hx, hy, 0.15, 2, 0.08);
+        addDrop(hx, hy, 0.10, 1, 0.08);
+        addDrop(hx, hy, 0.055, 5, 0.07);
+      }
+      addPause(0.18);
+      // Gelgit horizontal back-and-forth comb
+      addComb(0, 0, 0, 0.26, 0.56, 0.68);
+      addComb(0, 0.13, 180, 0.26, 0.52, 0.68);
+      addPause(0.15);
+      // Fine Nonpareil vertical comb
+      addComb(0, 0, -90, 0.16, 0.44, 0.72);
+      addPause(0.18);
+      // Floating Turkish tulip / heart blossoms pulled with single stylus
+      const tulips = [
+        [-0.78, 0.26, 1, 2],
+        [-0.25, -0.06, 3, 2],
+        [ 0.28, 0.14, 1, 0],
+        [ 0.80, -0.18, 4, 2]
+      ];
+      for (const [tx, ty, c1, c2] of tulips) {
+        addDrop(tx, ty, 0.145, c1, 0.11);
+        addDrop(tx, ty, 0.092, c2, 0.09);
+        addDrop(tx, ty, 0.046, 5, 0.08);
+      }
+      addPause(0.12);
+      for (const [tx, ty] of tulips) {
+        addStylus([[tx, ty + 0.28], [tx, ty - 0.34]], 0.085, 0.36);
+      }
+      addVortex(-0.98, -0.46, 0.34, 3.6, 0.72);
+      addVortex( 0.98,  0.46, 0.34, -3.6, 0.72);
+      return { title: 'Classic Ebru · Ottoman Tulips', steps };
+    }
+
+    if (paletteKey === 'suminagashi') {
+      // Zen Pond Concentric Suminagashi Ripples & Wind Currents
+      const clusters = [
+        { x: -0.42, y: -0.06, rings: 12, base: 0.165, accent: 0 },
+        { x:  0.48, y:  0.10, rings: 11, base: 0.155, accent: 1 },
+        { x: -0.02, y: -0.46, rings: 8,  base: 0.125, accent: 2 },
+        { x:  0.04, y:  0.48, rings: 8,  base: 0.125, accent: 0 }
+      ];
+      for (const cl of clusters) {
+        for (let k = 0; k < cl.rings; k++) {
+          const clear = (k % 2 === 1);
+          let sw = clear ? 5 : ((cl.accent + (k >> 1)) % 4);
+          if (cl === clusters[0] && k === 8) sw = 4; // delicate Shu vermilion accent ring
+          if (cl === clusters[1] && k === 6) sw = 4;
+          const r = cl.base * (0.68 + 0.32 * (1 - k / cl.rings));
+          addDrop(cl.x, cl.y, r, sw, 0.065);
+        }
+      }
+      addPause(0.24);
+      // Meditative drifting wind-ripple stylus sweeps
+      addStylus([[-1.45, -0.35], [-0.45, -0.05], [0.55, -0.40], [1.45, -0.10]], 0.18, 0.78);
+      addStylus([[ 1.45,  0.34], [ 0.42,  0.08], [-0.52,  0.42], [-1.45,  0.14]], 0.17, 0.78);
+      addPause(0.18);
+      // Three asymmetric serene eddies
+      addVortex(-0.56,  0.18, 0.42,  3.8, 0.85);
+      addVortex( 0.52, -0.18, 0.44, -4.1, 0.85);
+      addVortex( 0.02,  0.02, 0.30,  2.7, 0.68);
+      return { title: 'Indigo Suminagashi · Zen Ripples', steps };
+    }
+
+    if (paletteKey === 'sunset') {
+      // Kintsugi Silk & French Shell (Şal) Spiral Lattice
+      const rng = mulberry32(8831);
+      for (let i = 0; i < 26; i++) {
+        const u = (i / 25) * 2 - 1;
+        const x = u * 1.25 + (rng() - 0.5) * 0.45;
+        const y = Math.sin(u * 3.1) * 0.55 + (rng() - 0.5) * 0.55;
+        const sw = i % 7 === 6 ? 5 : [0, 1, 2, 3, 4, 1][i % 6];
+        addDrop(x, y, 0.15 + rng() * 0.13, sw, 0.075);
+      }
+      addPause(0.16);
+      // Diagonal flowing silk comb passes
+      addComb(0, 0, 28, 0.21, 0.62, 0.68);
+      addComb(0, 0.105, -152, 0.21, 0.54, 0.68);
+      addComb(0, 0, -62, 0.18, 0.34, 0.62);
+      addPause(0.18);
+      // 3x2 alternating French Shell (Escargot) gilded vortices
+      const cols = [-0.88, 0.0, 0.88];
+      const rows = [-0.42, 0.42];
+      let sign = 1;
+      for (let r = 0; r < rows.length; r++) {
+        for (let c = 0; c < cols.length; c++) {
+          addVortex(cols[c], rows[r], 0.34, sign * 4.5, 0.55);
+          sign = -sign;
+        }
+        sign = -sign;
+      }
+      return { title: 'Sunset Gold · Kintsugi Shells', steps };
+    }
+
+    // Emerald Peacock · Midnight Plume
+    const rng = mulberry32(6073);
+    for (let r = -1; r <= 1; r++) {
+      for (let c = -2; c <= 2; c++) {
+        const cx = c * 0.52 + (rng() - 0.5) * 0.12;
+        const cy = r * 0.52 + (rng() - 0.5) * 0.12;
+        addDrop(cx, cy, 0.21, 3, 0.06);
+        addDrop(cx, cy, 0.155, 0, 0.055);
+        addDrop(cx, cy, 0.108, 1, 0.055);
+        addDrop(cx, cy, 0.066, 2, 0.05);
+        if ((c + r) % 2 === 0) addDrop(cx, cy, 0.036, 4, 0.045);
+      }
+    }
+    addPause(0.16);
+    addComb(0, 0, 0, 0.24, 0.56, 0.66);
+    addComb(0, 0.12, 180, 0.24, 0.52, 0.66);
+    addComb(0, 0, -90, 0.17, 0.46, 0.70);
+    addPause(0.16);
+    // Fanning peacock plume stylus arcs
+    for (let k = -2; k <= 2; k++) {
+      const fx = k * 0.38;
+      addStylus([[fx * 0.65, 0.82], [fx * 0.92, 0.05], [fx * 1.15, -0.78]], 0.105, 0.36);
+    }
+    addVortex(-0.46, -0.10, 0.34,  4.4, 0.68);
+    addVortex( 0.46, -0.10, 0.34, -4.4, 0.68);
+    return { title: 'Emerald Peacock · Midnight Plume', steps };
+  }
+
+  let demoRunner = null;
+
+  function startDemo() {
+    ensureAudio();
+    const key = PALETTE_KEYS[state.demoIndex % PALETTE_KEYS.length];
+    state.demoIndex = (state.demoIndex + 1) % PALETTE_KEYS.length;
+
+    // Save undo snapshot so user can always undo back to their painting!
+    if (ops.length > 0) {
+      undoStack.push({ kind: 'full', prevOps: ops.map(o => ({ ...o })), prevPalette: state.paletteKey });
+      redoStack.length = 0;
+    }
+
+    state.paletteKey = key;
+    paletteSelect.value = key;
+    basinEl.style.background = PALETTES[key].base;
+    renderSwatches();
+
+    ops.length = 0;
+    activeBlooms.length = 0;
+    scheduledRings.length = 0;
+    state.capacityWarned = false;
+    markAllOpsDirty();
+    syncHistoryButtons();
+
+    const choreo = buildChoreography(key);
+    demoRunner = {
+      steps: choreo.steps,
+      idx: 0,
+      t: 0,
+      opIdx: -1,
+      lastX: 0,
+      lastY: 0,
+      started: false
+    };
+    state.demoActive = true;
+    state.demoName = choreo.title;
+    demoBtn.classList.add('running');
+    demoLabel.textContent = 'Stop Demo';
+    showToast(`Choreography: ${choreo.title}`, 2800);
+  }
+
+  function stopDemo(showMsg = false) {
+    if (!state.demoActive) return;
+    state.demoActive = false;
+    demoRunner = null;
+    ghostTool = null;
+    demoBtn.classList.remove('running');
+    demoLabel.textContent = 'Auto Demo';
+    syncHistoryButtons();
+    scheduleHiResSettle();
+    if (showMsg) showToast('Demo paused — tray is yours to paint', 1800);
+  }
+
+  function evalPolyline(pts, u) {
+    const n = pts.length - 1;
+    const f = clamp(u, 0, 1) * n;
+    const i = Math.min(n - 1, Math.floor(f));
+    const t = f - i;
+    // Smooth Catmull-Rom-like quadratic blend when 3+ pts
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(n, i + 2)];
+    const t2 = t * t, t3 = t2 * t;
+    const cr = (v0, v1, v2, v3) =>
+      0.5 * ((2 * v1) + (-v0 + v2) * t + (2 * v0 - 5 * v1 + 4 * v2 - v3) * t2 + (-v0 + 3 * v1 - 3 * v2 + v3) * t3);
+    return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+  }
+
+  function stepDemo(dt) {
+    if (!state.demoActive || !demoRunner) return;
+    const dr = demoRunner;
+    if (dr.idx >= dr.steps.length) {
+      stopDemo(false);
+      showToast(`${state.demoName} complete — click again for next style`, 2600);
+      return;
+    }
+
+    const st = dr.steps[dr.idx];
+    if (!dr.started) {
+      dr.started = true;
+      dr.t = 0;
+      dr.opIdx = -1;
+      if (st.kind === 'drop') {
+        dr.opIdx = pushOp(makeDropOp(st.x, st.y, 0.005, st.sw));
+        spawnRipple(st.x, st.y, st.r * 1.9 + 0.1, 0.28, 1.0);
+        playDropSound(clamp(st.r / 0.28, 0, 1), st.sw + dr.idx);
+      } else if (st.kind === 'comb') {
+        const mx = Math.cos(st.ang), my = Math.sin(st.ang);
+        dr.opIdx = pushOp({
+          type: OP_COMB,
+          a1: st.ox, a2: st.oy, a3: 0,
+          b0: mx, b1: my, b2: st.sp, b3: st.sp * 0.19
+        });
+        playWaterGlide(0.55);
+      } else if (st.kind === 'vortex') {
+        dr.opIdx = pushOp({
+          type: OP_VORTEX,
+          a1: st.x, a2: st.y, a3: 0,
+          b0: st.rad, b1: 0, b2: 0, b3: 0
+        });
+        spawnRipple(st.x, st.y, st.rad * 1.1, 0.24, 1.0);
+      } else if (st.kind === 'stylus') {
+        dr.lastX = st.pts[0][0];
+        dr.lastY = st.pts[0][1];
+      }
+    }
+
+    dr.t += dt;
+    const u = clamp(dr.t / st.dur, 0, 1);
+
+    if (st.kind === 'drop' && dr.opIdx >= 0) {
+      const r = st.r * easeOutCubic(u);
+      ops[dr.opIdx].a3 = r * r;
+      markOpDirty(dr.opIdx);
+      ghostTool = { kind: 'drop', x: st.x, y: st.y, r };
+    } else if (st.kind === 'comb' && dr.opIdx >= 0) {
+      const e = easeInOutSine(u);
+      const mx = Math.cos(st.ang), my = Math.sin(st.ang);
+      ops[dr.opIdx].a3 = st.alpha * e;
+      markOpDirty(dr.opIdx);
+      const travel = (e * 2 - 1) * 1.12;
+      ghostTool = {
+        kind: 'comb',
+        cx: st.ox + mx * travel, cy: st.oy + my * travel,
+        ox: st.ox, oy: st.oy, mx, my, spacing: st.sp
+      };
+    } else if (st.kind === 'vortex' && dr.opIdx >= 0) {
+      const e = easeInOutSine(u);
+      ops[dr.opIdx].a3 = st.angle * e;
+      markOpDirty(dr.opIdx);
+      ghostTool = { kind: 'vortex', x: st.x, y: st.y, r: st.rad, dir: st.angle >= 0 ? 1 : -1 };
+    } else if (st.kind === 'stylus') {
+      const e = easeInOutSine(u);
+      const [nx, ny] = evalPolyline(st.pts, e);
+      const dx = nx - dr.lastX, dy = ny - dr.lastY;
+      const dist = Math.hypot(dx, dy);
+      const sigW = st.sigW, sigU = sigW * 1.5;
+      if (dist >= sigW * 0.14 || u >= 1) {
+        if (dist > 1e-4) {
+          const mx = dx / dist, my = dy / dist;
+          const chunks = Math.min(14, Math.max(1, Math.ceil(dist / (sigW * 0.25))));
+          const cl = dist / chunks;
+          for (let c = 0; c < chunks; c++) {
+            pushOp({
+              type: OP_STYLUS,
+              a1: dr.lastX + mx * cl * (c + 0.5),
+              a2: dr.lastY + my * cl * (c + 0.5),
+              a3: cl * 1.24,
+              b0: mx, b1: my, b2: sigW, b3: sigU
+            });
+          }
+          dr.lastX = nx; dr.lastY = ny;
+          wakePts.push({ x: nx, y: ny, age: 0, maxAge: 0.45 });
+        }
+      }
+      ghostTool = { kind: 'stylus', x: nx, y: ny };
+    } else if (st.kind === 'pause') {
+      ghostTool = null;
+    }
+
+    if (u >= 1) {
+      dr.idx++;
+      dr.started = false;
+      syncHistoryButtons();
+    }
+  }
+
+  // ── Seed Museum-Grade Initial Composition on First Frame ─────────
+  function seedInitialComposition() {
+    ops.length = 0;
+    undoStack.length = 0;
+    redoStack.length = 0;
+    state.paletteKey = 'ebru';
+    paletteSelect.value = 'ebru';
+    basinEl.style.background = PALETTES.ebru.base;
+
+    const rng = mulberry32(202612);
+    // Rich balanced Ottoman Battal stone bed
+    const bed = [
+      [-1.12, -0.64, 0.27, 0], [-0.52, -0.58, 0.25, 3], [0.10, -0.66, 0.26, 2],
+      [ 0.72, -0.54, 0.28, 0], [ 1.18, -0.52, 0.23, 1],
+      [-1.08,  0.04, 0.26, 2], [-0.46,  0.02, 0.29, 1], [0.16,  0.06, 0.27, 4],
+      [ 0.74,  0.08, 0.25, 3], [ 1.16,  0.14, 0.24, 2],
+      [-0.96,  0.60, 0.25, 4], [-0.36,  0.64, 0.24, 0], [0.28,  0.60, 0.27, 1],
+      [ 0.88,  0.62, 0.25, 2], [-0.08, -0.28, 0.21, 5], [0.48, -0.22, 0.19, 5]
+    ];
+    for (const [x, y, r, sw] of bed) {
+      ops.push(makeDropOp(x + (rng() - 0.5) * 0.08, y + (rng() - 0.5) * 0.08, r, sw));
+    }
+    // Crisp concentric focal eyes
+    const eyes = [
+      [-0.68, -0.18, [0, 2, 1, 5], 0.23],
+      [ 0.56,  0.16, [3, 5, 0, 2], 0.22],
+      [-0.04,  0.10, [4, 2, 5, 1], 0.20]
+    ];
+    for (const [ex, ey, cols, baseR] of eyes) {
+      cols.forEach((sw, k) => {
+        ops.push(makeDropOp(ex, ey, baseR * (1 - k * 0.22), sw));
+      });
+    }
+
+    // Gelgit horizontal comb pass (forward + half-tine reverse)
+    ops.push({ type: OP_COMB, a1: 0, a2: 0, a3: 0.52, b0: 1, b1: 0, b2: 0.28, b3: 0.28 * 0.19 });
+    ops.push({ type: OP_COMB, a1: 0, a2: 0.14, a3: 0.44, b0: -1, b1: 0, b2: 0.28, b3: 0.28 * 0.19 });
+    // Graceful vertical Nonpareil feather pass
+    ops.push({ type: OP_COMB, a1: 0, a2: 0, a3: 0.36, b0: 0, b1: -1, b2: 0.19, b3: 0.19 * 0.19 });
+
+    // Twin golden-ratio opposing spiral vortices
+    ops.push({ type: OP_VORTEX, a1: -0.58, a2: -0.12, a3:  3.9, b0: 0.38, b1: 0, b2: 0, b3: 0 });
+    ops.push({ type: OP_VORTEX, a1:  0.60, a2:  0.14, a3: -4.1, b0: 0.39, b1: 0, b2: 0, b3: 0 });
+
+    // Three floating Ebru tulip / heart accents pulled with local stylus
+    const blossoms = [
+      [-0.02, -0.02, 1, 2, 5, 0.155],
+      [-0.98,  0.34, 3, 2, 5, 0.118],
+      [ 0.96, -0.34, 1, 0, 5, 0.118]
+    ];
+    for (const [bx, by, c1, c2, c3, r] of blossoms) {
+      ops.push(makeDropOp(bx, by, r, c1));
+      ops.push(makeDropOp(bx, by, r * 0.64, c2));
+      ops.push(makeDropOp(bx, by, r * 0.34, c3));
+      const sigW = r * 0.62, sigU = sigW * 1.5;
+      const y0 = by + r * 1.85, y1 = by - r * 2.15;
+      const steps = 16;
+      const dl = (y0 - y1) / steps;
+      for (let s = 0; s < steps; s++) {
+        ops.push({
+          type: OP_STYLUS,
+          a1: bx, a2: y0 - dl * (s + 0.5), a3: dl * 1.24,
+          b0: 0, b1: -1, b2: sigW, b3: sigU
+        });
+      }
+    }
+
+    state.demoIndex = 1; // Next Auto Demo click debuts Indigo Suminagashi (then Sunset, Peacock, Ebru!)
+    markAllOpsDirty();
+    state.needsHiRes = true;
+    syncHistoryButtons();
+  }
+
+  // ── 1-Click "Pull Paper Print" Archival PNG Export ───────────────
+  let exporting = false;
+
+  function applyKozoPaperTexture(ctx, w, h, darkBath) {
+    const rng = mulberry32(99173);
+    ctx.save();
+    // Ultra-delicate natural kozo / cotton rag fibers (preserves razor-crisp pigment bands!)
+    ctx.globalAlpha = darkBath ? 0.045 : 0.06;
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < 650; i++) {
+      const x = rng() * w;
+      const y = rng() * h;
+      const len = 14 + rng() * 52;
+      const ang = (rng() - 0.5) * 0.45 + (rng() > 0.5 ? 0 : Math.PI * 0.5);
+      ctx.strokeStyle = rng() > 0.45
+        ? (darkBath ? '#dceae6' : '#8b7355')
+        : (darkBath ? '#050c0f' : '#ffffff');
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+    // Subtle laid-paper horizontal wire lines
+    ctx.globalAlpha = darkBath ? 0.018 : 0.024;
+    ctx.fillStyle = darkBath ? '#cde3de' : '#6c583e';
+    for (let y = 0; y < h; y += 5) {
+      ctx.fillRect(0, y, w, 1);
+    }
+    ctx.restore();
+  }
+
+  function pullPaperPrint() {
+    if (exporting) return;
+    exporting = true;
+    ensureAudio();
+    playPaperSound();
+
+    const expW = 1800, expH = 1200;
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = expW;
+    outCanvas.height = expH;
+    const outCtx = outCanvas.getContext('2d');
+
+    try {
+      if (gl && !gl.isContextLost()) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, expW, expH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+
+        const samples = ops.length > 260 ? 4 : 8;
+        renderWebGL(expW, expH, samples, false, true, performance.now() * 0.001);
+
+        const pixels = new Uint8Array(expW * expH * 4);
+        gl.readPixels(0, 0, expW, expH, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteFramebuffer(fbo);
+        gl.deleteTexture(tex);
+
+        const imgData = new ImageData(new Uint8ClampedArray(pixels.buffer), expW, expH);
+        outCtx.putImageData(imgData, 0, 0);
+      } else {
+        renderFallback2D(outCtx, expW, expH);
+      }
+
+      applyKozoPaperTexture(outCtx, expW, expH, PALETTES[state.paletteKey].darkBath);
+
+      const dataUrl = outCanvas.toDataURL('image/png');
+      const palSlug = PALETTES[state.paletteKey].slug;
+      const stamp = new Date().toISOString().replace(/[:.T]/g, '-').slice(0, 19);
+      const filename = `suminagashi-ebru-${palSlug}-${stamp}.png`;
+
+      // Trigger PNG download
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Play tactile Washi paper pull visual ritual
+      paperPullImg.src = dataUrl;
+      paperPullEl.classList.remove('active');
+      void paperPullEl.offsetWidth;
+      paperPullEl.classList.add('active');
+
+      showToast(`Paper print pulled · ${expW}×${expH} PNG saved`, 2800);
+      setTimeout(() => {
+        paperPullEl.classList.remove('active');
+        exporting = false;
+      }, 1780);
+    } catch (_) {
+      exporting = false;
+      showToast('Could not export print in this browser', 2400);
+    }
+  }
+
+  // ── UI Wiring ────────────────────────────────────────────────────
+  function renderSwatches() {
+    const pal = PALETTES[state.paletteKey];
+    swatchesEl.innerHTML = '';
+    pal.swatches.forEach((sw, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'swatch'
+        + (idx === state.swatchIdx ? ' active' : '')
+        + (sw.meta < 0 ? ' is-clear' + (pal.darkBath ? ' dark-bath' : '') : '')
+        + (sw.meta > 0 ? ' is-gold' : '');
+      btn.style.setProperty('--sw', sw.hex);
+      btn.title = sw.name + (sw.meta < 0 ? ' (Surfactant ring)' : sw.meta > 0 ? ' (Gold mica)' : '');
+      btn.setAttribute('aria-label', sw.name);
+      btn.setAttribute('aria-checked', idx === state.swatchIdx ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        state.swatchIdx = idx;
+        renderSwatches();
+        if (state.tool !== 'drop') setTool('drop');
+      });
+      swatchesEl.appendChild(btn);
+    });
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    toolBtns.forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    paramDrop.classList.toggle('hidden', tool !== 'drop');
+    paramStylus.classList.toggle('hidden', tool !== 'stylus');
+    paramComb.classList.toggle('hidden', tool !== 'comb');
+    paramVortex.classList.toggle('hidden', tool !== 'vortex');
+    basinEl.style.cursor = tool === 'comb' ? 'grab' : 'crosshair';
+  }
+
+  toolBtns.forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+
+  dropSizeEl.addEventListener('input', () => { state.dropSize = parseFloat(dropSizeEl.value); });
+
+  modeSingleEl.addEventListener('click', () => {
+    state.dropMode = 'single';
+    modeSingleEl.classList.add('active');
+    modeRingsEl.classList.remove('active');
+  });
+  modeRingsEl.addEventListener('click', () => {
+    state.dropMode = 'rings';
+    modeRingsEl.classList.add('active');
+    modeSingleEl.classList.remove('active');
+  });
+
+  autoCycleBtn.addEventListener('click', () => {
+    state.autoCycle = !state.autoCycle;
+    autoCycleBtn.classList.toggle('active', state.autoCycle);
+  });
+
+  stylusSizeEl.addEventListener('input', () => {
+    const v = parseFloat(stylusSizeEl.value);
+    state.stylusSize = v;
+    stylusValEl.textContent = v <= 3 ? 'Fine' : v <= 6.5 ? 'Med' : 'Wide';
+  });
+
+  combTinesEl.addEventListener('input', () => {
+    state.combTines = parseInt(combTinesEl.value, 10);
+    combValEl.textContent = String(state.combTines);
+  });
+
+  vortexSizeEl.addEventListener('input', () => {
+    state.vortexSize = parseFloat(vortexSizeEl.value);
+  });
+
+  function toggleVortexDir() {
+    state.vortexDir = -state.vortexDir;
+    vortexDirBtn.textContent = state.vortexDir > 0 ? 'CW ↻' : 'CCW ↺';
+    vortexDirBtn.classList.toggle('active', state.vortexDir > 0);
+  }
+  vortexDirBtn.addEventListener('click', toggleVortexDir);
+
+  paletteSelect.addEventListener('change', () => {
+    const key = paletteSelect.value;
+    if (!PALETTES[key]) return;
+    state.paletteKey = key;
+    state.swatchIdx = clamp(state.swatchIdx, 0, PALETTES[key].swatches.length - 1);
+    recolorOpsToPalette(key);
+    renderSwatches();
+    state.needsHiRes = true;
+    // Sync next Auto Demo to this chosen palette
+    const ki = PALETTE_KEYS.indexOf(key);
+    if (ki >= 0) state.demoIndex = ki;
+  });
+
+  demoBtn.addEventListener('click', () => {
+    if (state.demoActive) stopDemo(true);
+    else startDemo();
+  });
+
+  undoBtn.addEventListener('click', performUndo);
+  clearBtn.addEventListener('click', () => performClear(true));
+  exportBtn.addEventListener('click', pullPaperPrint);
+
+  soundBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundOnIcon.classList.toggle('hidden', !soundEnabled);
+    soundOffIcon.classList.toggle('hidden', soundEnabled);
+    if (soundEnabled) ensureAudio();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    const meta = e.metaKey || e.ctrlKey;
+    if (meta && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) performRedo();
+      else performUndo();
+      return;
+    }
+    if (meta && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      performRedo();
+      return;
+    }
+    if (e.key === '1') setTool('drop');
+    else if (e.key === '2') setTool('stylus');
+    else if (e.key === '3') setTool('comb');
+    else if (e.key === '4') setTool('vortex');
+    else if (e.key === 'r' || e.key === 'R') {
+      if (state.tool === 'drop') {
+        if (state.dropMode === 'single') modeRingsEl.click();
+        else modeSingleEl.click();
+      } else if (state.tool === 'vortex') {
+        toggleVortexDir();
+      }
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      if (state.demoActive) stopDemo(true);
+      else startDemo();
+    } else if (e.key === 'Shift') {
+      pointer.shift = true;
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') pointer.shift = false;
+  });
+
+  // ── Main Animation & Reactive Render Loop ────────────────────────
+  let prevNow = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) * 0.001));
+    prevNow = now;
+
+    // 1. Live hold-to-grow Drop Ink (steady incompressible area inflow!)
+    if (pointer.down && state.tool === 'drop' && pointer.activeOpIdx >= 0 && pointer.activeOpIdx < ops.length) {
+      const op = ops[pointer.activeOpIdx];
+      const flowRate = 0.042 + state.dropSize * 0.011;
+      const maxR2 = 0.44 * 0.44;
+      if (op.a3 < maxR2) {
+        op.a3 = Math.min(maxR2, op.a3 + flowRate * dt);
+        markOpDirty(pointer.activeOpIdx);
+      }
+    }
+
+    // 2. Live hold-to-twist Vortex Swirl
+    if (pointer.down && state.tool === 'vortex' && pointer.activeOpIdx >= 0 && pointer.activeOpIdx < ops.length) {
+      const op = ops[pointer.activeOpIdx];
+      const ramp = clamp((now - pointer.downAt) / 130, 0.25, 1);
+      op.a3 += pointer.vortexSign * 2.65 * ramp * dt;
+      markOpDirty(pointer.activeOpIdx);
+    }
+
+    // 3. Scheduled concentric Suminagashi burst drops
+    for (let i = scheduledRings.length - 1; i >= 0; i--) {
+      const sr = scheduledRings[i];
+      if (now >= sr.dueAt) {
+        scheduledRings.splice(i, 1);
+        const idx = pushOp(makeDropOp(sr.x, sr.y, 0.006, sr.swatchIdx));
+        if (idx >= 0) {
+          activeBlooms.push({
+            opIndex: idx,
+            startR2: 0.000036,
+            targetR2: sr.targetR * sr.targetR,
+            elapsed: 0,
+            duration: 0.16
+          });
+          spawnRipple(sr.x, sr.y, sr.targetR * 2.0 + 0.1, 0.26, 1.0);
+          playDropSound(clamp(sr.targetR / 0.24, 0, 1), sr.stepIdx);
+        }
+      }
+    }
+
+    // 4. Smooth expanding drop tap blooms
+    for (let i = activeBlooms.length - 1; i >= 0; i--) {
+      const bl = activeBlooms[i];
+      bl.elapsed += dt;
+      const u = clamp(bl.elapsed / bl.duration, 0, 1);
+      if (bl.opIndex < ops.length) {
+        const e = easeOutCubic(u);
+        ops[bl.opIndex].a3 = bl.startR2 + (bl.targetR2 - bl.startR2) * e;
+        markOpDirty(bl.opIndex);
+      }
+      if (u >= 1) activeBlooms.splice(i, 1);
+    }
+
+    // 5. Auto-Choreography Demo stepper
+    if (state.demoActive) stepDemo(dt);
+
+    // 6. Render marbling canvas only when dirty (zero wasted GPU when resting!)
+    if (state.dirtyRender) {
+      const t0 = performance.now();
+      const cw = marbleCanvas.width;
+      const ch = marbleCanvas.height;
+      if (gl && !gl.isContextLost()) {
+        const busy = state.isInteracting || state.demoActive || activeBlooms.length > 0 || scheduledRings.length > 0;
+        let samples = 4;
+        if (busy) {
+          samples = (ops.length < 150 && state.lastFrameMs < 13) ? 2 : 1;
+        } else if (!state.needsHiRes) {
+          samples = 2;
+        }
+        renderWebGL(cw, ch, samples, true, false, now * 0.001);
+      } else if (fallback2D) {
+        renderFallback2D(fallback2D, cw, ch);
+      }
+      state.lastFrameMs = performance.now() - t0;
+      state.dirtyRender = false;
+    }
+
+    // 7. Render lightweight water-surface ripples & tool overlay
+    renderOverlay(dt);
+
+    requestAnimationFrame(tick);
+  }
+
+  // ── Bootstrap ────────────────────────────────────────────────────
+  const hasGL = initWebGL2();
+  if (!hasGL) {
+    fallback2D = marbleCanvas.getContext('2d');
+  }
+
+  renderSwatches();
+  resizeTray();
+  seedInitialComposition();
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeTray()).observe(stageWrap);
+  }
+  window.addEventListener('resize', resizeTray);
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

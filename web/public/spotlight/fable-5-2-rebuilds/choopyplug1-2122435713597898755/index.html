@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ATELIER 3D — Product Photography Studio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --glass: rgba(14, 16, 21, 0.76);
+    --glass-hi: rgba(26, 30, 38, 0.84);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.22);
+    --text: #eef1f6;
+    --muted: #929aa8;
+    --accent: #f0b86e;
+    --accent-dim: rgba(240, 184, 110, 0.16);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #14171c; color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%; display: block;
+    cursor: grab;
+  }
+  #stage:active { cursor: grabbing; }
+
+  /* Subtle viewfinder crop marks (HTML overlay — excluded from PNG snapshot) */
+  .vf-corner {
+    position: fixed; width: 18px; height: 18px;
+    pointer-events: none; z-index: 4; opacity: 0.28;
+    transition: opacity 0.25s ease;
+  }
+  .vf-tl { top: 18px; left: 18px; border-top: 1px solid #fff; border-left: 1px solid #fff; }
+  .vf-tr { top: 18px; right: 18px; border-top: 1px solid #fff; border-right: 1px solid #fff; }
+  .vf-bl { bottom: 18px; left: 18px; border-bottom: 1px solid #fff; border-left: 1px solid #fff; }
+  .vf-br { bottom: 18px; right: 18px; border-bottom: 1px solid #fff; border-right: 1px solid #fff; }
+
+  /* Brand & Live EXIF badge */
+  .brand {
+    position: fixed; top: 26px; left: 28px; z-index: 10;
+    pointer-events: none;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .brand-row {
+    display: flex; align-items: center; gap: 9px;
+  }
+  .brand-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(240, 184, 110, 0.85);
+  }
+  .brand h1 {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.24em;
+    text-transform: uppercase; color: var(--text);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  }
+  .brand-sub {
+    font-size: 19px; font-weight: 500; letter-spacing: -0.015em;
+    color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.48);
+  }
+  .exif {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+    color: rgba(238, 241, 246, 0.72);
+    background: rgba(12, 14, 18, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 4px 9px; border-radius: 999px; width: fit-content;
+    margin-top: 2px;
+  }
+
+  /* Bottom Product Switcher Dock */
+  .dock {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(calc(-50% - 124px));
+    z-index: 12; display: flex; align-items: center; gap: 4px;
+    padding: 5px; border-radius: 14px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.panel-hidden .dock { transform: translateX(-50%); }
+  .dock-btn {
+    appearance: none; border: 1px solid transparent; background: transparent;
+    color: var(--muted); font-family: var(--sans); font-size: 12px; font-weight: 500;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+  .dock-btn .key {
+    font-family: var(--mono); font-size: 9.5px; opacity: 0.5;
+    padding: 1px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.14);
+  }
+  .dock-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .dock-btn.active {
+    color: #fff; background: var(--accent-dim);
+    border-color: rgba(240, 184, 110, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .dock-btn.active .key { color: var(--accent); border-color: rgba(240, 184, 110, 0.45); opacity: 1; }
+
+  /* Right Studio Control Panel */
+  .panel {
+    position: fixed; top: 22px; right: 22px; bottom: 22px; width: 274px;
+    z-index: 15; display: flex; flex-direction: column;
+    border-radius: 16px; background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+    overflow: hidden;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+  body.panel-hidden .panel {
+    transform: translateX(calc(100% + 28px));
+    opacity: 0; pointer-events: none;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px 11px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .icon-btn {
+    appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+    color: var(--muted); font-size: 11px; padding: 4px 8px; border-radius: 7px;
+    cursor: pointer; font-family: var(--sans); transition: all 0.16s ease;
+  }
+  .icon-btn:hover { color: #fff; border-color: var(--border-hi); background: rgba(255,255,255,0.1); }
+
+  .show-panel-btn {
+    position: fixed; top: 24px; right: 24px; z-index: 14;
+    appearance: none; border: 1px solid var(--border); background: var(--glass);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    color: var(--text); font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 8px 13px; border-radius: 10px;
+    cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease, background 0.16s ease;
+  }
+  body.panel-hidden .show-panel-btn { opacity: 1; pointer-events: auto; }
+  .show-panel-btn:hover { background: var(--glass-hi); }
+
+  .panel-body {
+    flex: 1; overflow-y: auto; padding: 12px 15px 14px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 4px; }
+
+  .sec { display: flex; flex-direction: column; gap: 9px; }
+  .sec-label {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 0.17em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .divider { height: 1px; background: var(--border); flex-shrink: 0; }
+
+  /* Preset Chips */
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .preset {
+    appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+    color: var(--muted); font-size: 10px; font-weight: 500;
+    padding: 5px 2px; border-radius: 7px; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .preset:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+  .preset.active {
+    color: var(--accent); border-color: rgba(240, 184, 110, 0.45);
+    background: var(--accent-dim);
+  }
+
+  /* Sliders */
+  .ctrl { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11.5px; color: rgba(238, 241, 246, 0.88);
+  }
+  .ctrl-val {
+    font-family: var(--mono); font-size: 10.5px; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"].kelvin-bar {
+    height: 6px;
+    background: linear-gradient(90deg, #ff9642 0%, #ffd2a1 28%, #fff8f0 48%, #e2eeff 72%, #9dc3ff 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; border: 2px solid #161920;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.28);
+    transition: transform 0.12s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; border: 2px solid #161920;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Backdrop Swatches */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .swatch {
+    appearance: none; border: 1.5px solid rgba(255,255,255,0.14);
+    height: 27px; border-radius: 8px; cursor: pointer; position: relative;
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .swatch:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
+  .swatch.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(240, 184, 110, 0.35);
+  }
+
+  /* Toggle Switch */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: rgba(238, 241, 246, 0.88);
+    cursor: pointer; padding: 2px 0;
+  }
+  .switch {
+    position: relative; width: 34px; height: 19px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-pill {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background 0.2s ease;
+  }
+  .slider-pill::before {
+    content: ""; position: absolute; left: 2px; top: 2px;
+    width: 13px; height: 13px; border-radius: 50%; background: #d6dbe4;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  }
+  .switch input:checked + .slider-pill {
+    background: rgba(240, 184, 110, 0.36); border-color: rgba(240, 184, 110, 0.6);
+  }
+  .switch input:checked + .slider-pill::before {
+    transform: translateX(15px); background: var(--accent);
+  }
+
+  /* Footer Action Area */
+  .panel-foot {
+    padding: 11px 15px 13px; border-top: 1px solid var(--border);
+    display: flex; gap: 7px; flex-shrink: 0;
+    background: rgba(8, 10, 14, 0.35);
+  }
+  .snap-btn {
+    flex: 1; appearance: none; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #f3c481, #e09c46);
+    color: #141210; font-family: var(--sans); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.02em; padding: 10px 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 6px 18px rgba(224, 156, 70, 0.32);
+    transition: transform 0.14s ease, filter 0.16s ease;
+  }
+  .snap-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .snap-btn:active { transform: translateY(0) scale(0.98); }
+  .reset-btn {
+    appearance: none; border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05); color: var(--text);
+    border-radius: 10px; padding: 0 11px; cursor: pointer;
+    font-size: 13px; transition: all 0.16s ease;
+  }
+  .reset-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--border-hi); }
+
+  /* Shutter Flash & Toast */
+  #flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 40; transition: opacity 0.22s ease-out;
+  }
+  #flash.pop { opacity: 0.72; transition: none; }
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(calc(-50% - 124px)) translateY(8px);
+    z-index: 30; padding: 7px 14px; border-radius: 999px;
+    background: rgba(14, 16, 21, 0.88); border: 1px solid rgba(240, 184, 110, 0.4);
+    color: #fff; font-family: var(--mono); font-size: 11px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #toast.show { opacity: 1; transform: translateX(calc(-50% - 124px)) translateY(0); }
+  body.panel-hidden #toast { transform: translateX(-50%) translateY(8px); }
+  body.panel-hidden #toast.show { transform: translateX(-50%) translateY(0); }
+
+  .hint {
+    position: fixed; bottom: 28px; left: 28px; z-index: 8;
+    font-size: 10.5px; color: rgba(238, 241, 246, 0.46);
+    letter-spacing: 0.04em; pointer-events: none;
+  }
+
+  @media (max-width: 900px) {
+    .dock { transform: translateX(-50%); bottom: 14px; max-width: calc(100vw - 24px); overflow-x: auto; }
+    .dock-btn .key, .hint { display: none; }
+    .panel { width: 256px; bottom: 72px; top: 14px; right: 14px; }
+    .brand { top: 14px; left: 16px; }
+    .brand-sub { font-size: 15px; }
+    #toast { transform: translateX(-50%) translateY(8px); }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="vf-corner vf-tl"></div>
+<div class="vf-corner vf-tr"></div>
+<div class="vf-corner vf-bl"></div>
+<div class="vf-corner vf-br"></div>
+
+<header class="brand">
+  <div class="brand-row">
+    <span class="brand-dot"></span>
+    <h1>Atelier · 3D Studio</h1>
+  </div>
+  <div class="brand-sub" id="hero-title">Rangefinder Camera</div>
+  <div class="exif" id="exif-readout">42mm · 5500K · KEY 3.2 · FILL 1.4 · RIM 2.4</div>
+</header>
+
+<div class="hint">Drag to orbit · Scroll to zoom · Keys 1–4 switch product</div>
+
+<nav class="dock" aria-label="Hero Products">
+  <button class="dock-btn active" data-product="camera"><span class="key">1</span>Camera</button>
+  <button class="dock-btn" data-product="watch"><span class="key">2</span>Chronograph</button>
+  <button class="dock-btn" data-product="perfume"><span class="key">3</span>Flacon</button>
+  <button class="dock-btn" data-product="espresso"><span class="key">4</span>Espresso</button>
+</nav>
+
+<button class="show-panel-btn" id="btn-show-panel">Studio Controls</button>
+
+<aside class="panel" aria-label="Studio Lighting and Camera Controls">
+  <div class="panel-head">
+    <span class="panel-title">Studio Console</span>
+    <button class="icon-btn" id="btn-hide-panel" title="Hide controls">Hide</button>
+  </div>
+
+  <div class="panel-body">
+    <div class="sec">
+      <div class="sec-label"><span>Lighting Presets</span></div>
+      <div class="presets">
+        <button class="preset active" data-preset="studio">Studio</button>
+        <button class="preset" data-preset="drama">Drama</button>
+        <button class="preset" data-preset="golden">Golden</button>
+        <button class="preset" data-preset="highkey">High Key</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sec">
+      <div class="sec-label"><span>Softbox Exposure</span></div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Key Light</span><span class="ctrl-val" id="val-key">3.20</span></div>
+        <input type="range" id="sl-key" min="0" max="5" step="0.05" value="3.2" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Fill Light</span><span class="ctrl-val" id="val-fill">1.40</span></div>
+        <input type="range" id="sl-fill" min="0" max="4" step="0.05" value="1.4" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Rim Stripbox</span><span class="ctrl-val" id="val-rim">2.40</span></div>
+        <input type="range" id="sl-rim" min="0" max="5" step="0.05" value="2.4" />
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Color Temp</span><span class="ctrl-val" id="val-kelvin">5500 K</span></div>
+        <input type="range" id="sl-kelvin" class="kelvin-bar" min="2500" max="10000" step="50" value="5500" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Softbox Elevation</span><span class="ctrl-val" id="val-elev">32°</span></div>
+        <input type="range" id="sl-elev" min="10" max="76" step="1" value="32" />
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Softbox Angle</span><span class="ctrl-val" id="val-angle">+52°</span></div>
+        <input type="range" id="sl-angle" min="-180" max="180" step="1" value="52" />
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sec">
+      <div class="sec-label"><span>Cyclorama Backdrop</span><span id="val-swatch" style="color:var(--text);letter-spacing:0.06em;">Slate</span></div>
+      <div class="swatches" id="swatch-grid"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sec">
+      <div class="sec-label"><span>Camera &amp; Stage</span></div>
+      <div class="ctrl">
+        <div class="ctrl-row"><span>Focal Length</span><span class="ctrl-val" id="val-focal">42 mm</span></div>
+        <input type="range" id="sl-focal" min="35" max="105" step="1" value="42" />
+      </div>
+      <label class="toggle-row">
+        <span>Turntable Spin</span>
+        <span class="switch"><input type="checkbox" id="tg-spin" /><span class="slider-pill"></span></span>
+      </label>
+      <label class="toggle-row">
+        <span>Visible Studio Rigs</span>
+        <span class="switch"><input type="checkbox" id="tg-rigs" checked /><span class="slider-pill"></span></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="panel-foot">
+    <button class="snap-btn" id="btn-snap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      Snapshot PNG
+    </button>
+    <button class="reset-btn" id="btn-reset" title="Reset camera framing">&#8634;</button>
+  </div>
+</aside>
+
+<div id="flash"></div>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const BACKDROPS = [
+  { name: 'Slate',     hex: '#464d59' },
+  { name: 'Mist',      hex: '#cfd4dc' },
+  { name: 'Paper',     hex: '#ebe8e1' },
+  { name: 'Sand',      hex: '#c7b59e' },
+  { name: 'Obsidian',  hex: '#16191f' },
+  { name: 'Cobalt',    hex: '#20344d' },
+  { name: 'Sage',      hex: '#6d7e71' },
+  { name: 'Burgundy',  hex: '#48202a' }
+];
+
+const PRESETS = {
+  studio:  { key: 3.2, fill: 1.4, rim: 2.4, kelvin: 5500, elev: 32, angle: 52 },
+  drama:   { key: 4.3, fill: 0.3, rim: 4.2, kelvin: 4900, elev: 24, angle: 78 },
+  golden:  { key: 3.9, fill: 1.1, rim: 3.3, kelvin: 3300, elev: 20, angle: 64 },
+  highkey: { key: 4.1, fill: 3.2, rim: 2.1, kelvin: 6200, elev: 46, angle: 36 }
+};
+
+const PRODUCT_META = {
+  camera:   { title: 'Rangefinder Camera',           shadowScale: [2.25, 1.45] },
+  watch:    { title: 'Mechanical Chronograph Watch', shadowScale: [1.35, 1.35] },
+  perfume:  { title: 'Faceted Perfume Flacon',       shadowScale: [1.28, 0.96] },
+  espresso: { title: 'Brushed Espresso Maker',       shadowScale: [1.75, 2.05] }
+};
+
+const state = {
+  product: 'camera',
+  key: 3.2,
+  fill: 1.4,
+  rim: 2.4,
+  kelvin: 5500,
+  elev: 32,
+  angle: 52,
+  focal: 42,
+  spin: false,
+  showRigs: true,
+  backdropIdx: 0
+};
+
+// ── Renderer & Scene ──────────────────────────────────────────────────────────
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  preserveDrawingBuffer: true,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+RectAreaLightUniformsLib.init();
+
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const scene = new THREE.Scene();
+const currentBackdrop = new THREE.Color(BACKDROPS[0].hex);
+const targetBackdrop = new THREE.Color(BACKDROPS[0].hex);
+const bgColor = currentBackdrop.clone().multiplyScalar(0.32);
+scene.background = bgColor.clone();
+scene.fog = new THREE.Fog(bgColor.clone(), 12, 27);
+
+// ── Camera & Controls ─────────────────────────────────────────────────────────
+function focalToFov(mm) {
+  return 2 * Math.atan(24 / (2 * mm)) * (180 / Math.PI);
+}
+const DEFAULT_CAM_POS = new THREE.Vector3(0.55, 1.42, 6.45);
+const DEFAULT_TARGET = new THREE.Vector3(0.36, 0.84, 0.0);
+
+const camera = new THREE.PerspectiveCamera(
+  focalToFov(state.focal),
+  window.innerWidth / window.innerHeight,
+  0.08,
+  60
+);
+camera.position.copy(DEFAULT_CAM_POS);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(DEFAULT_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.45;
+controls.maxDistance = 13.5;
+controls.maxPolarAngle = Math.PI * 0.492;
+controls.minPolarAngle = 0.08;
+controls.update();
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function kelvinToColor(k, target = new THREE.Color()) {
+  const temp = Math.max(1000, Math.min(40000, k)) / 100;
+  let r, g, b;
+  if (temp <= 66) {
+    r = 255;
+    g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+    b = temp <= 19 ? 0 : 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+  } else {
+    r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+    g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+    b = 255;
+  }
+  const cr = Math.max(0, Math.min(255, r)) / 255;
+  const cg = Math.max(0, Math.min(255, g)) / 255;
+  const cb = Math.max(0, Math.min(255, b)) / 255;
+  return target.setRGB(cr, cg, cb, THREE.SRGBColorSpace);
+}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+
+function finalizeTex(c, isColor = true, repX = 1, repY = 1) {
+  const tex = new THREE.CanvasTexture(c);
+  if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  if (repX !== 1 || repY !== 1) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repX, repY);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function setShadow(root, cast = true, receive = true) {
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = cast;
+      o.receiveShadow = receive;
+    }
+  });
+}
+
+function groundToFloor(obj) {
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj);
+  if (Number.isFinite(box.min.y)) {
+    obj.position.y -= box.min.y;
+  }
+}
+
+function alignCylinder(mesh, a, b) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = Math.max(0.001, dir.length());
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+}
+
+// ── Procedural Studio PMREM Environment ───────────────────────────────────────
+function buildStudioEnvironment() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x0b0d11);
+
+  const addPanel = (w, h, colorHex, intensity, px, py, pz, lx = 0, ly = 0, lz = 0) => {
+    const col = new THREE.Color(colorHex).multiplyScalar(intensity);
+    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(px, py, pz);
+    m.lookAt(lx, ly, lz);
+    env.add(m);
+  };
+
+  // High-contrast studio diffusion strips & dark negative fill cards for sharp metallic reflections
+  addPanel(14, 7, 0xffffff, 2.8, 0, 8.5, 0, 0, 0, 0);
+  addPanel(6.5, 5.2, 0xfff5e8, 3.2, 7.5, 4.2, 5.0, 0, 0.8, 0);
+  addPanel(5.0, 8.0, 0xe8f1ff, 2.0, -8.0, 3.2, 3.5, 0, 0.8, 0);
+  addPanel(2.4, 9.0, 0xffffff, 3.4, -5.2, 4.2, -7.2, 0, 0.8, 0);
+  addPanel(2.4, 7.0, 0xfff0dd, 2.6, 5.8, 3.5, -7.0, 0, 0.8, 0);
+  addPanel(18, 18, 0x262a32, 0.65, 0, -4.5, 0, 0, 0, 0);
+  // Crisp dark reflection flags
+  addPanel(3.5, 9, 0x040507, 1.0, 4.2, 2.5, 7.5, 0, 1, 0);
+  addPanel(3.5, 9, 0x040507, 1.0, -4.2, 2.5, 7.5, 0, 1, 0);
+
+  const rt = pmrem.fromScene(env, 0.035);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildStudioEnvironment();
+scene.environmentIntensity = 0.55;
+
+// ── Procedural Textures ───────────────────────────────────────────────────────
+const textures = (() => {
+  // 1. Fine Brushed Metal
+  const brC = makeCanvas(512, 512);
+  const brX = brC.getContext('2d');
+  brX.fillStyle = '#888';
+  brX.fillRect(0, 0, 512, 512);
+  let seed = 1337;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 4200; i++) {
+    const y = rnd() * 512;
+    const x = rnd() * 512;
+    const len = 60 + rnd() * 260;
+    const v = Math.floor(102 + (rnd() - 0.5) * 90);
+    brX.strokeStyle = `rgba(${v},${v},${v},0.35)`;
+    brX.lineWidth = 0.6 + rnd() * 1.1;
+    brX.beginPath();
+    brX.moveTo(x - len * 0.5, y);
+    brX.lineTo(x + len * 0.5, y);
+    brX.stroke();
+  }
+  const brushed = finalizeTex(brC, false, 2, 2);
+
+  // 2. Vulcanite Leatherette Grain
+  const ltC = makeCanvas(256, 256);
+  const ltX = ltC.getContext('2d');
+  ltX.fillStyle = '#383838';
+  ltX.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 5) {
+    for (let x = 0; x < 256; x += 5) {
+      const ox = (y % 10 === 0 ? 0 : 2.5) + (rnd() - 0.5) * 2.0;
+      const oy = (rnd() - 0.5) * 2.0;
+      const r = 1.7 + rnd() * 1.05;
+      const g = ltX.createRadialGradient(x + ox - 0.4, y + oy - 0.4, 0.2, x + ox, y + oy, r);
+      const hi = Math.floor(175 + rnd() * 65);
+      g.addColorStop(0, `rgb(${hi},${hi},${hi})`);
+      g.addColorStop(0.75, 'rgb(95,95,95)');
+      g.addColorStop(1, 'rgb(28,28,28)');
+      ltX.fillStyle = g;
+      ltX.beginPath();
+      ltX.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+      ltX.fill();
+    }
+  }
+  const leather = finalizeTex(ltC, false, 5, 3);
+
+  // 3. Machined Knurling
+  const knC = makeCanvas(256, 64);
+  const knX = knC.getContext('2d');
+  knX.fillStyle = '#404040';
+  knX.fillRect(0, 0, 256, 64);
+  for (let x = 0; x < 256; x += 4) {
+    const gr = knX.createLinearGradient(x, 0, x + 4, 0);
+    gr.addColorStop(0, '#222');
+    gr.addColorStop(0.5, '#f0f0f0');
+    gr.addColorStop(1, '#222');
+    knX.fillStyle = gr;
+    knX.fillRect(x, 0, 4, 64);
+  }
+  const knurl = finalizeTex(knC, false, 3, 1);
+
+  // 4. Matte Seamless Paper Grain
+  const ppC = makeCanvas(256, 256);
+  const ppX = ppC.getContext('2d');
+  const img = ppX.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor(124 + (rnd() - 0.5) * 34);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ppX.putImageData(img, 0, 0);
+  const paper = finalizeTex(ppC, false, 20, 20);
+
+  // 5. Soft Radial Floor Contact Shadow
+  const shC = makeCanvas(256, 256);
+  const shX = shC.getContext('2d');
+  const sg = shX.createRadialGradient(128, 128, 14, 128, 128, 126);
+  sg.addColorStop(0, 'rgba(0,0,0,0.58)');
+  sg.addColorStop(0.42, 'rgba(0,0,0,0.28)');
+  sg.addColorStop(0.76, 'rgba(0,0,0,0.07)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  shX.fillStyle = sg;
+  shX.fillRect(0, 0, 256, 256);
+  const contactShadow = finalizeTex(shC, true);
+
+  // 6. Rich Walnut Wood
+  const wdC = makeCanvas(512, 256);
+  const wdX = wdC.getContext('2d');
+  wdX.fillStyle = '#432515';
+  wdX.fillRect(0, 0, 512, 256);
+  for (let y = 0; y < 256; y++) {
+    const wave = Math.sin(y * 0.14) * 14 + Math.sin(y * 0.045) * 28;
+    const tone = (Math.sin((y + wave * 0.32) * 0.34) + 1) * 0.5;
+    const r = Math.floor(42 + tone * 52);
+    const g = Math.floor(21 + tone * 30);
+    const b = Math.floor(11 + tone * 16);
+    wdX.fillStyle = `rgb(${r},${g},${b})`;
+    wdX.fillRect(0, y, 512, 1.5);
+  }
+  for (let i = 0; i < 600; i++) {
+    wdX.fillStyle = `rgba(18,8,3,${0.12 + rnd() * 0.18})`;
+    wdX.fillRect(rnd() * 512, rnd() * 256, 25 + rnd() * 80, 0.9);
+  }
+  const walnut = finalizeTex(wdC, true, 1, 1);
+
+  // 7. Camera Lens Barrel Markings
+  const lbC = makeCanvas(1024, 192);
+  const lbX = lbC.getContext('2d');
+  lbX.fillStyle = '#14161a';
+  lbX.fillRect(0, 0, 1024, 192);
+  lbX.fillStyle = '#e7e9ee';
+  lbX.textAlign = 'center';
+  lbX.textBaseline = 'middle';
+  lbX.font = '600 22px -apple-system, sans-serif';
+  const stops = ['16', '11', '8', '5.6', '4', '2.8', '2', '1.4'];
+  stops.forEach((s, i) => {
+    const x = 315 + i * 56;
+    lbX.fillStyle = s === '1.4' ? '#e24938' : '#eceef2';
+    lbX.fillText(s, x, 48);
+    lbX.fillRect(x - 1, 68, 2, 12);
+  });
+  lbX.fillStyle = '#e24938';
+  lbX.beginPath();
+  lbX.arc(512, 102, 5, 0, Math.PI * 2);
+  lbX.fill();
+  const dists = ['0.7', '0.9', '1.2', '1.5', '2', '3', '5', '10', '∞'];
+  lbX.font = '500 18px -apple-system, sans-serif';
+  dists.forEach((d, i) => {
+    const x = 285 + i * 56;
+    lbX.fillStyle = '#f0b86e';
+    lbX.fillText(d, x, 148);
+    lbX.fillStyle = '#d8dce3';
+    lbX.fillRect(x - 1, 120, 2, 10);
+  });
+  const lensBarrel = finalizeTex(lbC, true);
+
+  // 8. Camera Shutter Dial
+  const sdC = makeCanvas(512, 512);
+  const sdX = sdC.getContext('2d');
+  sdX.fillStyle = '#191c21';
+  sdX.fillRect(0, 0, 512, 512);
+  sdX.strokeStyle = 'rgba(255,255,255,0.14)';
+  sdX.lineWidth = 3;
+  sdX.beginPath(); sdX.arc(256, 256, 232, 0, Math.PI * 2); sdX.stroke();
+  const speeds = ['A', '4000', '2000', '1000', '500', '250', '125', '60', '30', '15', '8', '4', '2', '1', 'B'];
+  speeds.forEach((sp, i) => {
+    const a = (i / speeds.length) * Math.PI * 2 - Math.PI / 2;
+    sdX.save();
+    sdX.translate(256 + Math.cos(a) * 168, 256 + Math.sin(a) * 168);
+    sdX.rotate(a + Math.PI / 2);
+    sdX.fillStyle = sp === 'A' ? '#e8493a' : (sp === 'B' ? '#f0b86e' : '#edf0f5');
+    sdX.font = '700 28px -apple-system, sans-serif';
+    sdX.textAlign = 'center'; sdX.textBaseline = 'middle';
+    sdX.fillText(sp, 0, 0);
+    sdX.restore();
+  });
+  const shutterDial = finalizeTex(sdC, true);
+
+  // 9. Camera Front Red Badge
+  const rbC = makeCanvas(256, 256);
+  const rbX = rbC.getContext('2d');
+  const rg = rbX.createRadialGradient(108, 92, 12, 128, 128, 128);
+  rg.addColorStop(0, '#e3342c');
+  rg.addColorStop(1, '#9f1512');
+  rbX.fillStyle = rg;
+  rbX.fillRect(0, 0, 256, 256);
+  rbX.fillStyle = '#ffffff';
+  rbX.font = 'italic 700 108px Georgia, serif';
+  rbX.textAlign = 'center'; rbX.textBaseline = 'middle';
+  rbX.fillText('M', 128, 134);
+  const redBadge = finalizeTex(rbC, true);
+
+  // 10. Front Lens Trim Ring
+  const lrC = makeCanvas(512, 512);
+  const lrX = lrC.getContext('2d');
+  lrX.fillStyle = '#0e1013';
+  lrX.fillRect(0, 0, 512, 512);
+  const ringText = 'SUMMILUX-M  1:1.4/50  ASPH.   •   E46   •   WETZLAR   •   ';
+  lrX.fillStyle = '#dfe3ea';
+  lrX.font = '600 17px -apple-system, sans-serif';
+  lrX.textAlign = 'center'; lrX.textBaseline = 'middle';
+  for (let i = 0; i < ringText.length; i++) {
+    const a = (i / ringText.length) * Math.PI * 2 - Math.PI * 0.85;
+    lrX.save();
+    lrX.translate(256 + Math.cos(a) * 206, 256 + Math.sin(a) * 206);
+    lrX.rotate(a + Math.PI / 2);
+    lrX.fillText(ringText[i], 0, 0);
+    lrX.restore();
+  }
+  const lensRing = finalizeTex(lrC, true);
+
+  // 11. Chronograph Watch Dial (1024x1024)
+  const wdDial = makeCanvas(1024, 1024);
+  const dx = wdDial.getContext('2d');
+  const cx = 512, cy = 512, R = 496;
+  const sun = dx.createRadialGradient(cx, cy - 110, 30, cx, cy, R);
+  sun.addColorStop(0, '#1e324d');
+  sun.addColorStop(0.55, '#101c2d');
+  sun.addColorStop(1, '#080e18');
+  dx.fillStyle = sun;
+  dx.fillRect(0, 0, 1024, 1024);
+  // Subtle sunburst sheen rays
+  for (let i = 0; i < 360; i++) {
+    const a = (i * Math.PI) / 180;
+    const al = 0.015 + 0.03 * Math.pow(Math.cos(a * 2 - 0.6), 2);
+    dx.strokeStyle = `rgba(170,205,245,${al})`;
+    dx.lineWidth = 2;
+    dx.beginPath();
+    dx.moveTo(cx, cy);
+    dx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    dx.stroke();
+  }
+  // Minute / fifth-second track
+  for (let i = 0; i < 300; i++) {
+    const a = (i / 300) * Math.PI * 2 - Math.PI / 2;
+    const isMin = i % 5 === 0;
+    const isHr = i % 25 === 0;
+    const r0 = isHr ? R - 46 : (isMin ? R - 32 : R - 20);
+    dx.strokeStyle = isMin ? 'rgba(235,240,248,0.88)' : 'rgba(195,208,225,0.45)';
+    dx.lineWidth = isHr ? 3.5 : (isMin ? 2.2 : 1.1);
+    dx.beginPath();
+    dx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    dx.lineTo(cx + Math.cos(a) * (R - 8), cy + Math.sin(a) * (R - 8));
+    dx.stroke();
+  }
+  // Numerals at minute track
+  dx.fillStyle = 'rgba(220,228,240,0.72)';
+  dx.font = '600 18px -apple-system, sans-serif';
+  dx.textAlign = 'center'; dx.textBaseline = 'middle';
+  for (let m = 5; m <= 60; m += 5) {
+    const a = (m / 60) * Math.PI * 2 - Math.PI / 2;
+    dx.fillText(String(m).padStart(2, '0'), cx + Math.cos(a) * (R - 58), cy + Math.sin(a) * (R - 58));
+  }
+  // Brand typography
+  dx.fillStyle = '#e7edf5';
+  dx.font = '600 32px Georgia, serif';
+  dx.fillText('CHRONOMÈTRE', cx, cy - 166);
+  dx.fillStyle = '#d9b578';
+  dx.font = '600 19px -apple-system, sans-serif';
+  dx.fillText('G E N È V E  ·  A U T O M A T I C', cx, cy - 130);
+  dx.fillStyle = 'rgba(220,228,240,0.6)';
+  dx.font = '500 14px -apple-system, sans-serif';
+  dx.fillText('SWISS   MADE', cx, cy + 432);
+
+  // 3 Guilloche Sub-dials
+  const drawSub = (sx, sy, sr, labels, major) => {
+    dx.save();
+    const sg2 = dx.createRadialGradient(sx, sy, 4, sx, sy, sr);
+    sg2.addColorStop(0, '#0a121f');
+    sg2.addColorStop(1, '#142236');
+    dx.fillStyle = sg2;
+    dx.beginPath(); dx.arc(sx, sy, sr, 0, Math.PI * 2); dx.fill();
+    for (let rr = 14; rr < sr - 6; rr += 5) {
+      dx.strokeStyle = 'rgba(180,205,235,0.08)';
+      dx.lineWidth = 1;
+      dx.beginPath(); dx.arc(sx, sy, rr, 0, Math.PI * 2); dx.stroke();
+    }
+    for (let i = 0; i < major * 2; i++) {
+      const a = (i / (major * 2)) * Math.PI * 2 - Math.PI / 2;
+      const big = i % 2 === 0;
+      dx.strokeStyle = big ? 'rgba(235,240,248,0.85)' : 'rgba(190,205,225,0.45)';
+      dx.lineWidth = big ? 2.4 : 1.3;
+      dx.beginPath();
+      dx.moveTo(sx + Math.cos(a) * (sr - (big ? 20 : 12)), sy + Math.sin(a) * (sr - (big ? 20 : 12)));
+      dx.lineTo(sx + Math.cos(a) * (sr - 4), sy + Math.sin(a) * (sr - 4));
+      dx.stroke();
+    }
+    dx.fillStyle = '#e5ebf4';
+    dx.font = '600 22px -apple-system, sans-serif';
+    dx.textAlign = 'center'; dx.textBaseline = 'middle';
+    labels.forEach((lbl, idx) => {
+      const a = (idx / labels.length) * Math.PI * 2 - Math.PI / 2;
+      dx.fillText(lbl, sx + Math.cos(a) * (sr - 38), sy + Math.sin(a) * (sr - 38));
+    });
+    dx.restore();
+  };
+  const subDist = 0.46 * R, subRad = 0.21 * R;
+  drawSub(cx + subDist, cy, subRad, ['30', '10', '20'], 15);
+  drawSub(cx, cy + subDist, subRad, ['12', '3', '6', '9'], 12);
+  drawSub(cx - subDist, cy, subRad, ['60', '15', '30', '45'], 12);
+
+  // Date window at 4:30
+  const dwx = cx + 0.62 * R * Math.SQRT1_2;
+  const dwy = cy + 0.62 * R * Math.SQRT1_2;
+  dx.fillStyle = '#090c12';
+  rrect(dx, dwx - 30, dwy - 22, 60, 44, 5);
+  dx.fill();
+  dx.strokeStyle = '#c8d1de'; dx.lineWidth = 3; dx.stroke();
+  dx.fillStyle = '#f5f7fa';
+  dx.font = '700 29px -apple-system, sans-serif';
+  dx.fillText('07', dwx, dwy + 1);
+  const watchDial = finalizeTex(wdDial, true);
+
+  // 12. Tachymeter Ceramic Bezel
+  const tzC = makeCanvas(1024, 1024);
+  const tx = tzC.getContext('2d');
+  tx.fillStyle = '#0c0f14';
+  tx.fillRect(0, 0, 1024, 1024);
+  const tachy = [
+    [60, 0], [500, 7.2], [400, 9], [350, 10.3], [300, 12], [240, 15], [200, 18],
+    [180, 20], [160, 22.5], [150, 24], [140, 25.7], [130, 27.7], [120, 30],
+    [110, 32.7], [100, 36], [90, 40], [85, 42.3], [80, 45], [75, 48], [70, 51.4], [65, 55.4]
+  ];
+  tx.fillStyle = '#eceff5';
+  tx.font = '700 22px -apple-system, sans-serif';
+  tx.textAlign = 'center'; tx.textBaseline = 'middle';
+  tachy.forEach(([val, sec]) => {
+    const a = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    tx.save();
+    tx.translate(512 + Math.cos(a) * 452, 512 + Math.sin(a) * 452);
+    tx.rotate(a + Math.PI / 2);
+    tx.fillText(String(val), 0, 0);
+    tx.restore();
+    tx.beginPath();
+    tx.arc(512 + Math.cos(a) * 424, 512 + Math.sin(a) * 424, 3.2, 0, Math.PI * 2);
+    tx.fill();
+  });
+  const tLbl = 'TACHYMETRE';
+  tx.fillStyle = '#d9b578';
+  tx.font = '700 17px -apple-system, sans-serif';
+  for (let i = 0; i < tLbl.length; i++) {
+    const a = ((1.7 + i * 0.42) / 60) * Math.PI * 2 - Math.PI / 2;
+    tx.save();
+    tx.translate(512 + Math.cos(a) * 452, 512 + Math.sin(a) * 452);
+    tx.rotate(a + Math.PI / 2);
+    tx.fillText(tLbl[i], 0, 0);
+    tx.restore();
+  }
+  const watchBezel = finalizeTex(tzC, true);
+
+  // 13. Perfume Couture Cotton Label
+  const pfC = makeCanvas(768, 820);
+  const px = pfC.getContext('2d');
+  px.fillStyle = '#f5f0e6';
+  px.fillRect(0, 0, 768, 820);
+  for (let i = 0; i < 3200; i++) {
+    px.fillStyle = `rgba(170,155,132,${rnd() * 0.14})`;
+    px.fillRect(rnd() * 768, rnd() * 820, 2 + rnd() * 8, 1);
+  }
+  px.strokeStyle = '#b9934c';
+  px.lineWidth = 5;
+  px.strokeRect(34, 34, 700, 752);
+  px.lineWidth = 1.6;
+  px.strokeRect(48, 48, 672, 724);
+
+  px.fillStyle = '#1b1815';
+  px.textAlign = 'center';
+  px.font = '500 28px Georgia, serif';
+  px.fillText('M A I S O N   L U M I È R E', 384, 152);
+  px.strokeStyle = '#b9934c'; px.lineWidth = 2;
+  px.beginPath(); px.moveTo(270, 192); px.lineTo(498, 192); px.stroke();
+
+  px.fillStyle = '#8b6a2c';
+  px.font = 'italic 400 42px Georgia, serif';
+  px.fillText('N° 04', 384, 286);
+
+  px.fillStyle = '#141210';
+  px.font = '700 68px Georgia, serif';
+  px.fillText('AMBRE', 384, 396);
+  px.font = '400 56px Georgia, serif';
+  px.fillText('SOLAIRE', 384, 468);
+
+  px.beginPath(); px.moveTo(298, 528); px.lineTo(470, 528); px.stroke();
+  px.fillStyle = '#3c352d';
+  px.font = '500 22px -apple-system, sans-serif';
+  px.fillText('EXTRAIT DE PARFUM', 384, 588);
+  px.fillStyle = '#6c6255';
+  px.font = '400 18px Georgia, serif';
+  px.fillText('PARIS   ·   GRASSE', 384, 650);
+  px.font = '500 16px -apple-system, sans-serif';
+  px.fillText('100 ML   e   3.4 FL. OZ.', 384, 720);
+  const perfumeLabel = finalizeTex(pfC, true);
+
+  // 14. Espresso Analog Pressure Gauge
+  const makeGaugeTex = (title, maxVal, optStart, optEnd, unit) => {
+    const gc = makeCanvas(512, 512);
+    const gx = gc.getContext('2d');
+    const gg = gx.createRadialGradient(256, 232, 30, 256, 256, 248);
+    gg.addColorStop(0, '#f8f4ea');
+    gg.addColorStop(1, '#dfd6c4');
+    gx.fillStyle = gg;
+    gx.fillRect(0, 0, 512, 512);
+    const startA = Math.PI * 0.78;
+    const sweepA = Math.PI * 1.44;
+    // Optimal band arc
+    gx.strokeStyle = '#3b7a57';
+    gx.lineWidth = 22;
+    gx.beginPath();
+    gx.arc(256, 256, 178, startA + (optStart / maxVal) * sweepA, startA + (optEnd / maxVal) * sweepA);
+    gx.stroke();
+    // Red over-pressure arc
+    gx.strokeStyle = '#b9382e';
+    gx.lineWidth = 14;
+    gx.beginPath();
+    gx.arc(256, 256, 178, startA + ((maxVal * 0.82) / maxVal) * sweepA, startA + sweepA);
+    gx.stroke();
+    const steps = maxVal <= 4 ? maxVal * 5 : maxVal * 2;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const a = startA + t * sweepA;
+      const maj = maxVal <= 4 ? i % 5 === 0 : i % 4 === 0;
+      gx.strokeStyle = '#1b1d22';
+      gx.lineWidth = maj ? 5 : 2.2;
+      gx.beginPath();
+      gx.moveTo(256 + Math.cos(a) * (maj ? 154 : 168), 256 + Math.sin(a) * (maj ? 154 : 168));
+      gx.lineTo(256 + Math.cos(a) * 196, 256 + Math.sin(a) * 196);
+      gx.stroke();
+      if (maj) {
+        const val = Math.round(t * maxVal);
+        gx.fillStyle = '#181a1f';
+        gx.font = '700 30px -apple-system, sans-serif';
+        gx.textAlign = 'center'; gx.textBaseline = 'middle';
+        gx.fillText(String(val), 256 + Math.cos(a) * 124, 256 + Math.sin(a) * 124);
+      }
+    }
+    gx.fillStyle = '#2a2723';
+    gx.font = '700 22px Georgia, serif';
+    gx.textAlign = 'center';
+    gx.fillText(title, 256, 336);
+    gx.font = '600 18px -apple-system, sans-serif';
+    gx.fillStyle = '#645c50';
+    gx.fillText(unit, 256, 368);
+    return finalizeTex(gc, true);
+  };
+  const brewGauge = makeGaugeTex('VERONA', 16, 8, 11, 'BREW · BAR');
+  const steamGauge = makeGaugeTex('VERONA', 3, 1.1, 1.6, 'STEAM · BAR');
+
+  // 15. Drip Tray Slotted Grate Texture
+  const grC = makeCanvas(512, 256);
+  const grX = grC.getContext('2d');
+  grX.fillStyle = '#c8cdd5';
+  grX.fillRect(0, 0, 512, 256);
+  grX.fillStyle = '#0e1014';
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 18; col++) {
+      const x = 22 + col * 26.2;
+      const y = 26 + row * 36;
+      rrect(grX, x, y, 14, 22, 6);
+      grX.fill();
+    }
+  }
+  const dripGrate = finalizeTex(grC, true);
+
+  return {
+    brushed, leather, knurl, paper, contactShadow, walnut,
+    lensBarrel, shutterDial, redBadge, lensRing,
+    watchDial, watchBezel, perfumeLabel,
+    brewGauge, steamGauge, dripGrate
+  };
+})();
+
+// ── Shared Material Library ───────────────────────────────────────────────────
+const mats = {
+  standBlack: new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.56, metalness: 0.35 }),
+  standChrome: new THREE.MeshStandardMaterial({ color: 0xd8dde6, roughness: 0.16, metalness: 0.96 }),
+  softboxFabric: new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.88, metalness: 0.04, side: THREE.DoubleSide }),
+  softboxTrim: new THREE.MeshStandardMaterial({ color: 0x8e95a3, roughness: 0.38, metalness: 0.65 }),
+  strobeBody: new THREE.MeshStandardMaterial({ color: 0x20242c, roughness: 0.42, metalness: 0.62 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xdab774, roughness: 0.22, metalness: 0.94, bumpMap: textures.brushed, bumpScale: 0.002 }),
+  satinSilver: new THREE.MeshStandardMaterial({
+    color: 0xdce0e7, roughness: 0.23, metalness: 0.93,
+    roughnessMap: textures.brushed, bumpMap: textures.brushed, bumpScale: 0.003
+  }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xf0f3f8, roughness: 0.06, metalness: 0.99 }),
+  darkAnodized: new THREE.MeshStandardMaterial({ color: 0x181b21, roughness: 0.32, metalness: 0.82 }),
+  knurlMetal: new THREE.MeshStandardMaterial({
+    color: 0x1c2026, roughness: 0.36, metalness: 0.85,
+    bumpMap: textures.knurl, bumpScale: 0.015
+  }),
+  knurlSilver: new THREE.MeshStandardMaterial({
+    color: 0xd5dae2, roughness: 0.26, metalness: 0.94,
+    bumpMap: textures.knurl, bumpScale: 0.014
+  }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x111316, roughness: 0.86, metalness: 0.02 }),
+  leatherette: new THREE.MeshStandardMaterial({
+    color: 0x17191d, roughness: 0.72, metalness: 0.05,
+    bumpMap: textures.leather, bumpScale: 0.014, roughnessMap: textures.leather
+  }),
+  walnut: new THREE.MeshPhysicalMaterial({
+    map: textures.walnut, roughness: 0.34, metalness: 0.02,
+    clearcoat: 0.42, clearcoatRoughness: 0.28,
+    bumpMap: textures.walnut, bumpScale: 0.006
+  }),
+  obsidian: new THREE.MeshPhysicalMaterial({
+    color: 0x101217, roughness: 0.14, metalness: 0.08,
+    clearcoat: 0.92, clearcoatRoughness: 0.06
+  }),
+  matteObsidian: new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.65, metalness: 0.12 }),
+  porcelain: new THREE.MeshPhysicalMaterial({
+    color: 0xf2eee5, roughness: 0.18, metalness: 0.0,
+    clearcoat: 0.82, clearcoatRoughness: 0.08
+  })
+};
+
+// ── Seamless Infinity Cyclorama Stage ─────────────────────────────────────────
+function createCyclorama() {
+  const group = new THREE.Group();
+  const halfW = 14;
+  const floorFront = 11.5;
+  const coveStartZ = -2.45;
+  const radius = 3.15;
+  const wallTopY = 12.5;
+
+  const profile = [];
+  const floorSegs = 22;
+  for (let i = 0; i < floorSegs; i++) {
+    const t = i / floorSegs;
+    profile.push({ y: 0, z: floorFront + (coveStartZ - floorFront) * t, ny: 1, nz: 0 });
+  }
+  const coveSegs = 38;
+  for (let i = 0; i <= coveSegs; i++) {
+    const th = (i / coveSegs) * (Math.PI * 0.5);
+    profile.push({
+      y: radius - radius * Math.cos(th),
+      z: coveStartZ - radius * Math.sin(th),
+      ny: Math.cos(th),
+      nz: Math.sin(th)
+    });
+  }
+  const wallSegs = 12;
+  for (let i = 1; i <= wallSegs; i++) {
+    const t = i / wallSegs;
+    profile.push({
+      y: radius + (wallTopY - radius) * t,
+      z: coveStartZ - radius,
+      ny: 0,
+      nz: 1
+    });
+  }
+
+  const nx = 32;
+  const cols = nx + 1;
+  const rows = profile.length;
+  const pos = new Float32Array(cols * rows * 3);
+  const norm = new Float32Array(cols * rows * 3);
+  const uvs = new Float32Array(cols * rows * 2);
+  const idx = [];
+
+  for (let j = 0; j < rows; j++) {
+    const p = profile[j];
+    const v = j / (rows - 1);
+    for (let i = 0; i < cols; i++) {
+      const u = i / nx;
+      const x = -halfW + u * halfW * 2;
+      const k = (j * cols + i) * 3;
+      pos[k] = x; pos[k + 1] = p.y; pos[k + 2] = p.z;
+      norm[k] = 0; norm[k + 1] = p.ny; norm[k + 2] = p.nz;
+      const uk = (j * cols + i) * 2;
+      uvs[uk] = u; uvs[uk + 1] = v;
+    }
+  }
+  for (let j = 0; j < rows - 1; j++) {
+    for (let i = 0; i < nx; i++) {
+      const a = j * cols + i;
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+
+  const cycMat = new THREE.MeshStandardMaterial({
+    color: currentBackdrop.clone(),
+    roughness: 0.88,
+    metalness: 0.02,
+    bumpMap: textures.paper,
+    bumpScale: 0.0025,
+    side: THREE.DoubleSide
+  });
+  const cyc = new THREE.Mesh(geo, cycMat);
+  cyc.receiveShadow = true;
+  group.add(cyc);
+
+  // Subtle architectural overhead lighting grid rails (gives studio loft authenticity when orbiting)
+  const trussMat = new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.55, metalness: 0.7 });
+  const barGeo = new THREE.CylinderGeometry(0.032, 0.032, 11.5, 10);
+  barGeo.rotateZ(Math.PI / 2);
+  [-1.9, 0.2, 2.3].forEach((z) => {
+    const b = new THREE.Mesh(barGeo, trussMat);
+    b.position.set(0, 4.95, z);
+    group.add(b);
+  });
+  const crossGeo = new THREE.CylinderGeometry(0.026, 0.026, 4.8, 8);
+  crossGeo.rotateX(Math.PI / 2);
+  [-4.4, 0, 4.4].forEach((x) => {
+    const c = new THREE.Mesh(crossGeo, trussMat);
+    c.position.set(x, 4.95, 0.2);
+    group.add(c);
+  });
+
+  // Subtle turntable laser ring marker (only visible while spinning)
+  const ringGeo = new THREE.RingGeometry(1.18, 1.196, 96);
+  ringGeo.rotateX(-Math.PI / 2);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.0, depthWrite: false
+  });
+  const turnRing = new THREE.Mesh(ringGeo, ringMat);
+  turnRing.position.set(0, 0.003, 0);
+  group.add(turnRing);
+
+  return { group, cycMat, turnRing, ringMat };
+}
+const cyclorama = createCyclorama();
+scene.add(cyclorama.group);
+
+// ── Softbox Diffuser ShaderMaterial ───────────────────────────────────────────
+function createDiffuserMaterial(gridCols, gridRows) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(1, 1, 1) },
+      uIntensity: { value: 1.5 },
+      uGrid: { value: new THREE.Vector2(gridCols, gridRows) }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uIntensity;
+      uniform vec2 uGrid;
+      varying vec2 vUv;
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float dist2 = dot(p * vec2(0.88, 0.92), p * vec2(0.88, 0.92));
+        float hotspot = 0.56 + 0.62 * exp(-dist2 * 1.85);
+        float edge = smoothstep(1.02, 0.78, max(abs(p.x), abs(p.y)));
+        float weave = 0.96 + 0.04 * sin(vUv.x * 190.0) * sin(vUv.y * 190.0);
+        vec2 cell = fract(vUv * uGrid);
+        float gx = smoothstep(0.0, 0.055, cell.x) * smoothstep(0.0, 0.055, 1.0 - cell.x);
+        float gy = smoothstep(0.0, 0.055, cell.y) * smoothstep(0.0, 0.055, 1.0 - cell.y);
+        float gridMask = mix(0.32, 1.0, gx * gy);
+        float lum = (0.04 + uIntensity * 0.78) * hotspot * (0.45 + 0.55 * edge) * weave * gridMask;
+        vec3 col = uColor * lum;
+        // Soft core compression toward luminous studio white
+        col = mix(col, vec3(length(col) * 0.62), smoothstep(1.1, 2.8, lum) * 0.35);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: THREE.FrontSide
+  });
+}
+
+// ── Physical 3D Studio Softbox Rig Builder ────────────────────────────────────
+function buildSoftboxHead(w, h, depth, gridCols, gridRows) {
+  const head = new THREE.Group();
+  const hw = w * 0.5, hh = h * 0.5;
+  const rw = Math.min(0.16, hw * 0.55), rh = Math.min(0.16, hh * 0.55);
+
+  // Glowing diffuser shader front (faces +Z)
+  const diffMat = createDiffuserMaterial(gridCols, gridRows);
+  const diff = new THREE.Mesh(new THREE.PlaneGeometry(w, h), diffMat);
+  diff.position.set(0, 0, 0.004);
+  head.add(diff);
+
+  // Recessed black fabric lip / hood front bezel
+  const lipD = 0.075, lipT = 0.022;
+  const topLip = new THREE.Mesh(new THREE.BoxGeometry(w + lipT * 2, lipT, lipD), mats.softboxFabric);
+  topLip.position.set(0, hh + lipT * 0.5, lipD * 0.45);
+  const botLip = topLip.clone();
+  botLip.position.set(0, -(hh + lipT * 0.5), lipD * 0.45);
+  const leftLip = new THREE.Mesh(new THREE.BoxGeometry(lipT, h, lipD), mats.softboxFabric);
+  leftLip.position.set(-(hw + lipT * 0.5), 0, lipD * 0.45);
+  const rightLip = leftLip.clone();
+  rightLip.position.set(hw + lipT * 0.5, 0, lipD * 0.45);
+  head.add(topLip, botLip, leftLip, rightLip);
+
+  // Physical egg-crate grid louvers
+  const louverD = 0.052;
+  for (let i = 1; i < gridCols; i++) {
+    const x = -hw + (i / gridCols) * w;
+    const s = new THREE.Mesh(new THREE.BoxGeometry(0.008, h, louverD), mats.softboxFabric);
+    s.position.set(x, 0, louverD * 0.5 + 0.005);
+    head.add(s);
+  }
+  for (let j = 1; j < gridRows; j++) {
+    const y = -hh + (j / gridRows) * h;
+    const s = new THREE.Mesh(new THREE.BoxGeometry(w, 0.008, louverD), mats.softboxFabric);
+    s.position.set(0, y, louverD * 0.5 + 0.005);
+    head.add(s);
+  }
+
+  // Tapered ballistic-nylon softbox rear pyramid
+  const hoodPos = new Float32Array([
+    -hw,  hh, 0,   hw,  hh, 0,   rw,  rh, -depth,  -rw,  rh, -depth, // top
+     hw, -hh, 0,  -hw, -hh, 0,  -rw, -rh, -depth,   rw, -rh, -depth, // bottom
+    -hw, -hh, 0,  -hw,  hh, 0,  -rw,  rh, -depth,  -rw, -rh, -depth, // left
+     hw,  hh, 0,   hw, -hh, 0,   rw, -rh, -depth,   rw,  rh, -depth  // right
+  ]);
+  const hoodIdx = [
+    0,1,2, 0,2,3,  4,5,6, 4,6,7,  8,9,10, 8,10,11,  12,13,14, 12,14,15
+  ];
+  const hoodGeo = new THREE.BufferGeometry();
+  hoodGeo.setAttribute('position', new THREE.BufferAttribute(hoodPos, 3));
+  hoodGeo.setIndex(hoodIdx);
+  hoodGeo.computeVertexNormals();
+  head.add(new THREE.Mesh(hoodGeo, mats.softboxFabric));
+
+  // Corner tension rods (silver accent seams)
+  const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+  const rodGeo = new THREE.CylinderGeometry(0.008, 0.008, 1, 6);
+  corners.forEach(([sx, sy]) => {
+    const rod = new THREE.Mesh(rodGeo, mats.softboxTrim);
+    alignCylinder(rod, new THREE.Vector3(sx * hw, sy * hh, 0), new THREE.Vector3(sx * rw, sy * rh, -depth));
+    head.add(rod);
+  });
+
+  // Speedring + Strobe Monolight head
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.08, 24), mats.strobeBody);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(0, 0, -depth - 0.035);
+  head.add(ring);
+
+  const mono = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.30, 24), mats.strobeBody);
+  mono.rotation.x = Math.PI / 2;
+  mono.position.set(0, 0, -depth - 0.21);
+  head.add(mono);
+
+  // Copper/gold brand accent ring on strobe housing
+  const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.127, 0.008, 8, 28), mats.brass);
+  accentRing.position.set(0, 0, -depth - 0.14);
+  head.add(accentRing);
+
+  // Cooling fins
+  for (let i = 0; i < 4; i++) {
+    const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.132, 0.011, 20), mats.standBlack);
+    fin.rotation.x = Math.PI / 2;
+    fin.position.set(0, 0, -depth - 0.20 - i * 0.034);
+    head.add(fin);
+  }
+
+  // Tiny glowing OLED status readout on back of strobe
+  const oled = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.085, 0.042),
+    new THREE.MeshBasicMaterial({ color: 0x56d8ff })
+  );
+  oled.rotation.y = Math.PI;
+  oled.position.set(0, 0.02, -depth - 0.362);
+  head.add(oled);
+
+  // Tilt U-bracket yoke
+  const yokeZ = -depth - 0.22;
+  const sideGeo = new THREE.BoxGeometry(0.018, 0.21, 0.034);
+  const yL = new THREE.Mesh(sideGeo, mats.standBlack);
+  yL.position.set(-0.148, -0.09, yokeZ);
+  const yR = yL.clone();
+  yR.position.set(0.148, -0.09, yokeZ);
+  const yBot = new THREE.Mesh(new THREE.BoxGeometry(0.314, 0.022, 0.042), mats.standBlack);
+  yBot.position.set(0, -0.19, yokeZ);
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 12), mats.rubber);
+  knob.rotation.z = Math.PI / 2;
+  knob.position.set(0.17, 0, yokeZ);
+  head.add(yL, yR, yBot, knob);
+
+  const mountLocal = new THREE.Vector3(0, -0.205, yokeZ);
+  return { head, diffMat, mountLocal };
+}
+
+function buildTripodBase(radius = 0.56) {
+  const base = new THREE.Group();
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.14, 16), mats.standBlack);
+  hub.position.set(0, 0.21, 0);
+  const lowHub = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.06, 16), mats.standBlack);
+  lowHub.position.set(0, 0.08, 0);
+  base.add(hub, lowHub);
+
+  const legGeo = new THREE.CylinderGeometry(0.015, 0.015, 1, 10);
+  const strutGeo = new THREE.CylinderGeometry(0.009, 0.009, 1, 8);
+  const footGeo = new THREE.CylinderGeometry(0.026, 0.030, 0.026, 12);
+
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    const fx = Math.cos(a) * radius;
+    const fz = Math.sin(a) * radius;
+    const leg = new THREE.Mesh(legGeo, mats.standBlack);
+    alignCylinder(leg, new THREE.Vector3(0, 0.24, 0), new THREE.Vector3(fx, 0.02, fz));
+    const strut = new THREE.Mesh(strutGeo, mats.standChrome);
+    alignCylinder(strut, new THREE.Vector3(0, 0.08, 0), new THREE.Vector3(fx * 0.62, 0.10, fz * 0.62));
+    const foot = new THREE.Mesh(footGeo, mats.rubber);
+    foot.position.set(fx, 0.013, fz);
+    base.add(leg, strut, foot);
+  }
+  return base;
+}
+
+function createStandingSoftbox({ w, h, depth, gridCols, gridRows }) {
+  const group = new THREE.Group();
+  const { head, diffMat, mountLocal } = buildSoftboxHead(w, h, depth, gridCols, gridRows);
+  group.add(head);
+
+  const base = buildTripodBase(0.54);
+  group.add(base);
+
+  const lowerTube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1, 14), mats.standBlack);
+  const upperTube = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1, 12), mats.standChrome);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.065, 14), mats.standBlack);
+  const gripArm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 10), mats.standChrome);
+  const knuckleA = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.044, 16), mats.standBlack);
+  knuckleA.rotation.z = Math.PI / 2;
+  const knuckleB = knuckleA.clone();
+  group.add(lowerTube, upperTube, collar, gripArm, knuckleA, knuckleB);
+
+  // Subtle floor power cable
+  const cableMat = new THREE.MeshStandardMaterial({ color: 0x0d0f12, roughness: 0.78, metalness: 0.05 });
+  let cableMesh = null;
+
+  const updatePose = (pos, target) => {
+    head.position.copy(pos);
+    head.lookAt(target);
+    head.updateMatrixWorld(true);
+    const mw = head.localToWorld(mountLocal.clone());
+
+    const radial = new THREE.Vector3(mw.x, 0, mw.z);
+    if (radial.lengthSq() < 0.001) radial.set(1, 0, 0);
+    radial.normalize();
+
+    const sx = mw.x + radial.x * 0.24;
+    // Clamp stand base forward of the curved cove start (z = -2.45) so feet stay 100% flat on y = 0
+    const sz = Math.max(-1.92, mw.z + radial.z * 0.24);
+    const topY = Math.max(0.85, mw.y);
+    const midY = Math.min(topY - 0.15, 0.92);
+
+    base.position.set(sx, 0, sz);
+    base.rotation.y = Math.atan2(sx, sz);
+
+    alignCylinder(lowerTube, new THREE.Vector3(sx, 0.14, sz), new THREE.Vector3(sx, midY, sz));
+    collar.position.set(sx, midY, sz);
+    alignCylinder(upperTube, new THREE.Vector3(sx, midY, sz), new THREE.Vector3(sx, topY, sz));
+    knuckleA.position.set(sx, topY, sz);
+    knuckleB.position.copy(mw);
+    alignCylinder(gripArm, new THREE.Vector3(sx, topY, sz), mw);
+
+    if (!cableMesh) {
+      const cCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.22, 0),
+        new THREE.Vector3(0.32, 0.012, 0.18),
+        new THREE.Vector3(0.85, 0.012, 0.05),
+        new THREE.Vector3(1.55, 0.012, 0.42)
+      ]);
+      cableMesh = new THREE.Mesh(new THREE.TubeGeometry(cCurve, 18, 0.009, 6, false), cableMat);
+      group.add(cableMesh);
+    }
+    cableMesh.position.set(sx, 0, sz);
+    cableMesh.rotation.y = Math.atan2(sz, sx);
+  };
+
+  return { group, head, diffMat, updatePose };
+}
+
+function createOverheadBoomRig() {
+  const group = new THREE.Group();
+  const basePos = new THREE.Vector3(-2.65, 0, -1.78);
+  const base = buildTripodBase(0.68);
+  base.position.copy(basePos);
+  group.add(base);
+
+  const pivotY = 2.86;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, pivotY - 0.12, 16), mats.standBlack);
+  mast.position.set(basePos.x, (pivotY + 0.12) * 0.5, basePos.z);
+  const mastChrome = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.7, 12), mats.standChrome);
+  mastChrome.position.set(basePos.x, pivotY - 0.35, basePos.z);
+  group.add(mast, mastChrome);
+
+  const pivotClamp = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.09, 18), mats.standBlack);
+  pivotClamp.rotation.x = Math.PI / 2;
+  pivotClamp.position.set(basePos.x, pivotY, basePos.z);
+  group.add(pivotClamp);
+
+  const tailPos = new THREE.Vector3(-3.78, 2.58, -2.18);
+  const tipPos = new THREE.Vector3(0.02, 2.94, 0.08);
+  const boomTube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, 1, 14), mats.standChrome);
+  alignCylinder(boomTube, tailPos, tipPos);
+  group.add(boomTube);
+
+  // Cast-iron counterweight + studio sandbag
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.22, 18), mats.standBlack);
+  alignCylinder(cw, tailPos.clone().lerp(tipPos, 0.02), tailPos.clone().lerp(tipPos, 0.08));
+  cw.scale.set(1, 1, 1);
+  cw.position.copy(tailPos).lerp(tipPos, 0.05);
+  const cwAccent = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.008, 8, 20), mats.brass);
+  cwAccent.position.copy(cw.position);
+  cwAccent.quaternion.copy(cw.quaternion);
+  cwAccent.rotateX(Math.PI / 2);
+  group.add(cw, cwAccent);
+
+  // Suspended overhead silk softbox bank
+  const { head, diffMat } = buildSoftboxHead(2.15, 1.25, 0.28, 5, 3);
+  head.position.set(0.0, 2.52, 0.08);
+  head.lookAt(0, 0.45, 0.35);
+  group.add(head);
+
+  // Vertical drop-pin connecting boom tip to overhead softbox rear
+  const dropPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 10), mats.standBlack);
+  alignCylinder(dropPin, tipPos, new THREE.Vector3(0.0, 2.74, 0.05));
+  group.add(dropPin);
+
+  return { group, head, diffMat };
+}
+
+// ── Studio Lights & Rigs Assembly ─────────────────────────────────────────────
+const rigsGroup = new THREE.Group();
+scene.add(rigsGroup);
+
+const keyRig  = createStandingSoftbox({ w: 1.55, h: 1.12, depth: 0.38, gridCols: 4, gridRows: 3 });
+const fillRig = createStandingSoftbox({ w: 1.22, h: 1.62, depth: 0.36, gridCols: 3, gridRows: 4 });
+const rimRig  = createStandingSoftbox({ w: 0.56, h: 1.75, depth: 0.30, gridCols: 2, gridRows: 5 });
+const boomRig = createOverheadBoomRig();
+rigsGroup.add(keyRig.group, fillRig.group, rimRig.group, boomRig.group);
+
+const heroCenter = new THREE.Vector3(0, 0.72, 0);
+
+// Physical rectangular area lights (yield crisp studio softbox catchlights on metal/glass/crystal)
+const keyRect  = new THREE.RectAreaLight(0xffffff, 7.5, 1.55, 1.12);
+const fillRect = new THREE.RectAreaLight(0xeef4ff, 3.2, 1.22, 1.62);
+const rimRect  = new THREE.RectAreaLight(0xffffff, 6.8, 0.56, 1.75);
+const overRect = new THREE.RectAreaLight(0xffffff, 2.6, 2.15, 1.25);
+overRect.position.set(0.0, 2.48, 0.09);
+overRect.lookAt(0, 0.45, 0.35);
+scene.add(keyRect, fillRect, rimRect, overRect);
+
+// Paired shadow-casting SpotLights for crisp grounded shadows
+function makeShadowSpot(mapSize, angle, penumbra, radius) {
+  const s = new THREE.SpotLight(0xffffff, 10, 18, angle, penumbra, 1.55);
+  s.castShadow = true;
+  s.shadow.mapSize.set(mapSize, mapSize);
+  s.shadow.camera.near = 0.8;
+  s.shadow.camera.far = 14;
+  s.shadow.bias = -0.00025;
+  s.shadow.normalBias = 0.015;
+  s.shadow.radius = radius;
+  s.target.position.copy(heroCenter);
+  scene.add(s, s.target);
+  return s;
+}
+const keySpot  = makeShadowSpot(2048, Math.PI / 3.0, 0.88, 4.2);
+const rimSpot  = makeShadowSpot(1024, Math.PI / 3.4, 0.90, 5.0);
+const overSpot = makeShadowSpot(1024, Math.PI / 2.6, 0.95, 6.0);
+overSpot.position.set(0, 2.95, 0.15);
+
+// Gentle studio bounce fill so black anodized shadows retain micro-texture
+const hemiLight = new THREE.HemisphereLight(0xeef2f8, 0x262930, 0.38);
+scene.add(hemiLight);
+
+// ── Perfume Floor Caustic ShaderMaterial ──────────────────────────────────────
+const causticMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uColor: { value: new THREE.Color(0xffbd59) },
+    uIntensity: { value: 0.7 },
+    uDir: { value: new THREE.Vector2(-0.7, -0.7) },
+    uTime: { value: 0 }
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor;
+    uniform float uIntensity;
+    uniform vec2 uDir;
+    uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      vec2 p = (vUv * 2.0 - 1.0) * 1.35;
+      vec2 d = normalize(uDir + vec2(0.0001));
+      vec2 n = vec2(-d.y, d.x);
+      float along = dot(p, d);
+      float across = dot(p, n);
+      float mask = smoothstep(-0.05, 0.25, along) * smoothstep(1.28, 0.22, along);
+      float spread = 0.28 + max(0.0, along) * 0.42;
+      float widthMask = exp(-pow(across / spread, 2.0) * 2.6);
+      float rays = 0.52 + 0.48 * sin(across * 22.0 + sin(along * 7.0) * 1.4 + uTime * 0.25);
+      float facet = 0.65 + 0.35 * cos(across * 39.0 - along * 11.0);
+      float c = mask * widthMask * (0.45 + 0.55 * rays * facet);
+      // Delicate amber-to-gold dispersion tint
+      vec3 tint = uColor * vec3(1.12, 0.94 + 0.08 * rays, 0.62 + 0.18 * facet);
+      gl_FragColor = vec4(tint * c * uIntensity * 0.62, c * uIntensity * 0.55);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+const causticPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), causticMat);
+causticPlane.rotation.x = -Math.PI / 2;
+causticPlane.position.set(0, 0.0022, 0);
+causticPlane.visible = false;
+scene.add(causticPlane);
+
+// ── Lighting Update Engine ────────────────────────────────────────────────────
+const tmpKeyCol = new THREE.Color();
+const tmpFillCol = new THREE.Color();
+const tmpRimCol = new THREE.Color();
+const tmpOverCol = new THREE.Color();
+
+function updateLighting() {
+  kelvinToColor(state.kelvin, tmpKeyCol);
+  // Subtle realistic cool offset on fill (+650K) and neutral-crisp rim (+350K)
+  kelvinToColor(Math.min(10000, state.kelvin + 650), tmpFillCol);
+  kelvinToColor(Math.min(10000, state.kelvin + 350), tmpRimCol);
+  kelvinToColor(Math.min(10000, state.kelvin + 250), tmpOverCol);
+
+  const el = THREE.MathUtils.degToRad(state.elev);
+  const azKey = THREE.MathUtils.degToRad(state.angle);
+  const azFill = THREE.MathUtils.degToRad(state.angle - 108);
+  const azRim = THREE.MathUtils.degToRad(state.angle - 186);
+
+  const placeOnOrbit = (r, az, elevRad, minY) => {
+    const ch = Math.cos(elevRad);
+    return new THREE.Vector3(
+      Math.sin(az) * r * ch,
+      Math.max(minY, heroCenter.y + Math.sin(elevRad) * r),
+      Math.cos(az) * r * ch
+    );
+  };
+
+  const pKey  = placeOnOrbit(3.05, azKey,  el, 0.85);
+  const pFill = placeOnOrbit(3.15, azFill, Math.max(0.18, el * 0.72), 0.96);
+  const pRim  = placeOnOrbit(2.55, azRim,  Math.min(1.18, el * 0.92 + 0.14), 1.05);
+  // Keep rim softbox cleanly inside the seamless back wall
+  pRim.z = Math.max(-2.15, pRim.z);
+
+  keyRig.updatePose(pKey, heroCenter);
+  fillRig.updatePose(pFill, heroCenter);
+  rimRig.updatePose(pRim, heroCenter);
+
+  const nudge = (p) => p.clone().add(heroCenter.clone().sub(p).normalize().multiplyScalar(0.06));
+  keyRect.position.copy(nudge(pKey));
+  keyRect.lookAt(heroCenter);
+  fillRect.position.copy(nudge(pFill));
+  fillRect.lookAt(heroCenter);
+  rimRect.position.copy(nudge(pRim));
+  rimRect.lookAt(heroCenter);
+
+  keyRect.color.copy(tmpKeyCol);
+  fillRect.color.copy(tmpFillCol);
+  rimRect.color.copy(tmpRimCol);
+  overRect.color.copy(tmpOverCol);
+
+  keyRect.intensity  = state.key * 2.55;
+  fillRect.intensity = state.fill * 1.95;
+  rimRect.intensity  = state.rim * 3.1;
+  const overFactor = 0.25 + (state.key * 0.16 + state.fill * 0.18);
+  overRect.intensity = overFactor * 2.2;
+
+  keySpot.position.copy(pKey);
+  keySpot.color.copy(tmpKeyCol);
+  keySpot.intensity = state.key * 8.2;
+
+  rimSpot.position.copy(pRim);
+  rimSpot.color.copy(tmpRimCol);
+  rimSpot.intensity = state.rim * 6.8;
+
+  overSpot.color.copy(tmpOverCol);
+  overSpot.intensity = overFactor * 4.5;
+
+  // Update ShaderMaterial uniforms strictly via .value
+  keyRig.diffMat.uniforms.uColor.value.copy(tmpKeyCol);
+  keyRig.diffMat.uniforms.uIntensity.value = state.key * 0.95;
+  fillRig.diffMat.uniforms.uColor.value.copy(tmpFillCol);
+  fillRig.diffMat.uniforms.uIntensity.value = state.fill * 0.88;
+  rimRig.diffMat.uniforms.uColor.value.copy(tmpRimCol);
+  rimRig.diffMat.uniforms.uIntensity.value = state.rim * 0.95;
+  boomRig.diffMat.uniforms.uColor.value.copy(tmpOverCol);
+  boomRig.diffMat.uniforms.uIntensity.value = overFactor * 1.25;
+
+  // Dynamic environment & caustic response
+  const energy = Math.min(1.15, (state.key + state.fill * 0.7 + state.rim * 0.6) / 5.5);
+  scene.environmentIntensity = 0.08 + 0.54 * energy;
+  hemiLight.intensity = 0.08 + 0.34 * energy;
+  hemiLight.color.copy(tmpFillCol);
+
+  causticMat.uniforms.uColor.value.copy(tmpKeyCol).lerp(new THREE.Color(0xffa732), 0.72);
+  causticMat.uniforms.uIntensity.value = Math.min(1.4, state.key * 0.34);
+  causticMat.uniforms.uDir.value.set(-pKey.x, -pKey.z);
+
+  rigsGroup.visible = state.showRigs;
+}
+
+// ── HERO PRODUCT 1: Rangefinder Camera ────────────────────────────────────────
+function buildRangefinderCamera() {
+  const root = new THREE.Group();
+
+  // Stadium horizontal cross-section helper
+  const makeStadium = (halfStraight, r) => {
+    const s = new THREE.Shape();
+    s.absarc(-halfStraight, 0, r, Math.PI * 0.5, Math.PI * 1.5, false);
+    s.lineTo(halfStraight, -r);
+    s.absarc(halfStraight, 0, r, -Math.PI * 0.5, Math.PI * 0.5, false);
+    s.closePath();
+    return s;
+  };
+
+  // Main vulcanite leatherette body
+  const bodyGeo = new THREE.ExtrudeGeometry(makeStadium(0.62, 0.24), {
+    depth: 0.66, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 3, curveSegments: 28
+  });
+  bodyGeo.rotateX(-Math.PI / 2);
+  const body = new THREE.Mesh(bodyGeo, mats.leatherette);
+  body.position.set(0, 0.13, 0);
+  root.add(body);
+
+  // Satin brushed silver top brass plate
+  const topGeo = new THREE.ExtrudeGeometry(makeStadium(0.625, 0.248), {
+    depth: 0.23, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 4, curveSegments: 28
+  });
+  topGeo.rotateX(-Math.PI / 2);
+  const topPlate = new THREE.Mesh(topGeo, mats.satinSilver);
+  topPlate.position.set(0, 0.80, 0);
+  root.add(topPlate);
+
+  // Satin brushed silver base plate + micro feet pads
+  const botGeo = new THREE.ExtrudeGeometry(makeStadium(0.625, 0.248), {
+    depth: 0.09, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 3, curveSegments: 28
+  });
+  botGeo.rotateX(-Math.PI / 2);
+  const botPlate = new THREE.Mesh(botGeo, mats.satinSilver);
+  botPlate.position.set(0, 0.025, 0);
+  root.add(botPlate);
+
+  [-0.58, 0.58].forEach((x) => {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.012, 16), mats.rubber);
+    pad.position.set(x, 0.006, 0);
+    root.add(pad);
+  });
+
+  // Viewfinder / Rangefinder optical windows (front top plate, z ≈ +0.266)
+  const arGlass = new THREE.MeshPhysicalMaterial({
+    color: 0x0a1520, roughness: 0.02, metalness: 0.12,
+    clearcoat: 1.0, clearcoatRoughness: 0.01,
+    iridescence: 0.95, iridescenceIOR: 1.36
+  });
+  const addWindow = (x, y, w, h, frosted = false) => {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.032, h + 0.032, 0.024), mats.chrome);
+    frame.position.set(x, y, 0.262);
+    const paneMat = frosted
+      ? new THREE.MeshPhysicalMaterial({ color: 0xd8dfe8, roughness: 0.42, metalness: 0.05, clearcoat: 0.8, bumpMap: textures.knurl, bumpScale: 0.006 })
+      : arGlass;
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.028), paneMat);
+    pane.position.set(x, y, 0.263);
+    root.add(frame, pane);
+  };
+  addWindow(-0.46, 0.915, 0.21, 0.135, false); // main brightline viewfinder
+  addWindow(-0.08, 0.915, 0.25, 0.115, true);  // fluted frameline illuminator
+  addWindow(0.36, 0.915, 0.09, 0.09, false);   // rangefinder telemeter window
+
+  // Iconic circular red badge
+  const badgeRim = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.018, 28), mats.chrome);
+  badgeRim.rotation.x = Math.PI / 2;
+  badgeRim.position.set(0.56, 0.915, 0.265);
+  const badgeFace = new THREE.Mesh(
+    new THREE.CircleGeometry(0.064, 28),
+    new THREE.MeshPhysicalMaterial({ map: textures.redBadge, roughness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.05 })
+  );
+  badgeFace.position.set(0.56, 0.915, 0.275);
+  root.add(badgeRim, badgeFace);
+
+  // Frame-preview lever & lens release button
+  const levBase = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.028, 16), mats.chrome);
+  levBase.rotation.x = Math.PI / 2;
+  levBase.position.set(-0.56, 0.62, 0.262);
+  const levArm = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.16, 0.018), mats.satinSilver);
+  levArm.position.set(-0.585, 0.54, 0.274);
+  levArm.rotation.z = -0.18;
+  const levTip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 0.024), mats.darkAnodized);
+  levTip.position.set(-0.598, 0.48, 0.278);
+  levTip.rotation.z = -0.18;
+  root.add(levBase, levArm, levTip);
+
+  const relGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.024, 18), mats.chrome);
+  relGuard.rotation.x = Math.PI / 2;
+  relGuard.position.set(0.45, 0.54, 0.26);
+  const relBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.042, 16), mats.satinSilver);
+  relBtn.rotation.x = Math.PI / 2;
+  relBtn.position.set(0.45, 0.54, 0.268);
+  root.add(relGuard, relBtn);
+
+  // ── 50mm f/1.4 Multi-Barrel Prime Lens ──
+  const lens = new THREE.Group();
+  lens.position.set(0.02, 0.49, 0.25);
+  root.add(lens);
+
+  const addRing = (rFront, rBack, len, zCenter, mat, segs = 48) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rFront, rBack, len, segs), mat);
+    m.rotation.x = Math.PI / 2;
+    m.position.set(0, 0, zCenter);
+    lens.add(m);
+    return m;
+  };
+  addRing(0.365, 0.375, 0.055, 0.028, mats.chrome);          // bayonet mount flange
+  const redDot = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 12), new THREE.MeshStandardMaterial({ color: 0xd9251d, roughness: 0.25 }));
+  redDot.position.set(0, 0.368, 0.03);
+  lens.add(redDot);
+
+  addRing(0.34, 0.348, 0.09, 0.095, mats.satinSilver);       // chrome DOF collar
+  const barrelTexMat = new THREE.MeshStandardMaterial({ map: textures.lensBarrel, roughness: 0.30, metalness: 0.72 });
+  addRing(0.326, 0.326, 0.22, 0.24, barrelTexMat);           // engraved distance & aperture scale
+  addRing(0.352, 0.352, 0.14, 0.23, mats.knurlMetal);        // focus ring band (narrow inset)
+  // Scalloped grip ridges on focus ring
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.125), mats.darkAnodized);
+    rib.position.set(Math.cos(a) * 0.352, Math.sin(a) * 0.352, 0.23);
+    rib.rotation.z = a;
+    lens.add(rib);
+  }
+  // Ergonomic focusing tab underneath
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.055), mats.darkAnodized);
+  tab.position.set(0.08, -0.37, 0.23);
+  tab.rotation.z = 0.22;
+  lens.add(tab);
+
+  addRing(0.315, 0.328, 0.13, 0.40, barrelTexMat);           // aperture barrel
+  // Click-stop aperture grip ribs
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.055), mats.darkAnodized);
+    rib.position.set(Math.cos(a) * 0.324, Math.sin(a) * 0.324, 0.44);
+    rib.rotation.z = a;
+    lens.add(rib);
+  }
+  addRing(0.332, 0.322, 0.09, 0.51, mats.darkAnodized);      // front hood mount ring
+
+  // Sculpted machined hollow lens hood collar
+  const hoodOuter = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.355, 0.334, 0.16, 48, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.28, metalness: 0.84, side: THREE.DoubleSide })
+  );
+  hoodOuter.rotation.x = Math.PI / 2;
+  hoodOuter.position.set(0, 0, 0.625);
+  lens.add(hoodOuter);
+  const hoodLip = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.011, 10, 48), mats.satinSilver);
+  hoodLip.position.set(0, 0, 0.703);
+  lens.add(hoodLip);
+
+  // Front engraved lens trim ring
+  const trimRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.215, 0.318, 48),
+    new THREE.MeshStandardMaterial({ map: textures.lensRing, roughness: 0.32, metalness: 0.5 })
+  );
+  trimRing.position.set(0, 0, 0.556);
+  lens.add(trimRing);
+
+  // Deep internal matte black baffle + 9-blade iris diaphragm
+  const cavity = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.18, 0.24, 36),
+    new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.95, metalness: 0.0 })
+  );
+  cavity.rotation.x = Math.PI / 2;
+  cavity.position.set(0, 0, 0.43);
+  lens.add(cavity);
+
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0x171a20, roughness: 0.52, metalness: 0.65 });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.065, 0.006), bladeMat);
+    bl.position.set(Math.cos(a) * 0.135, Math.sin(a) * 0.135, 0.44 + i * 0.0008);
+    bl.rotation.z = a + 0.55;
+    lens.add(bl);
+  }
+
+  // Multi-coated spherical convex optical glass elements (emerald/violet AR catchlights)
+  const frontGlass = new THREE.Mesh(
+    new THREE.SphereGeometry(0.36, 40, 24, 0, Math.PI * 2, 0, 0.65),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x0b1f1e, transparent: true, opacity: 0.42,
+      roughness: 0.015, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.01,
+      iridescence: 1.0, iridescenceIOR: 1.38, iridescenceThicknessRange: [180, 480],
+      reflectivity: 1.0
+    })
+  );
+  frontGlass.rotation.x = Math.PI / 2;
+  frontGlass.position.set(0, 0, 0.27);
+  lens.add(frontGlass);
+
+  const innerGlass = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 32, 18, 0, Math.PI * 2, 0, 0.58),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x201036, transparent: true, opacity: 0.36,
+      roughness: 0.02, metalness: 0.1, iridescence: 1.0, iridescenceIOR: 1.48,
+      iridescenceThicknessRange: [300, 620]
+    })
+  );
+  innerGlass.rotation.x = Math.PI / 2;
+  innerGlass.position.set(0, 0, 0.25);
+  lens.add(innerGlass);
+
+  // ── Top Deck Mechanical Controls (y = 1.052) ──
+  const ty = 1.052;
+  // Hot shoe accessory mount
+  const shoeBase = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.028, 0.22), mats.chrome);
+  shoeBase.position.set(0, ty + 0.014, -0.01);
+  const shoeInset = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.18), mats.darkAnodized);
+  shoeInset.position.set(0, ty + 0.015, 0.0);
+  const syncPin = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.036, 12), mats.brass);
+  syncPin.position.set(0, ty + 0.016, 0.01);
+  root.add(shoeBase, shoeInset, syncPin);
+
+  // Shutter speed dial
+  const sDial = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.128, 0.078, 32), mats.knurlMetal);
+  sDial.position.set(-0.32, ty + 0.039, 0.01);
+  const sDialTop = new THREE.Mesh(
+    new THREE.CircleGeometry(0.118, 32),
+    new THREE.MeshStandardMaterial({ map: textures.shutterDial, roughness: 0.28, metalness: 0.55 })
+  );
+  sDialTop.rotation.x = -Math.PI / 2;
+  sDialTop.position.set(-0.32, ty + 0.079, 0.01);
+  root.add(sDial, sDialTop);
+
+  // Film advance lever + shutter release button + red anodized collar
+  const advHub = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.115, 0.068, 28), mats.satinSilver);
+  advHub.position.set(-0.59, ty + 0.034, -0.01);
+  const advCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.074, 0.055, 24), mats.chrome);
+  advCollar.position.set(-0.59, ty + 0.085, -0.01);
+  const redRelease = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.048, 0.044, 0.034, 24),
+    new THREE.MeshPhysicalMaterial({ color: 0xc9241b, roughness: 0.22, metalness: 0.72, clearcoat: 0.8 })
+  );
+  redRelease.position.set(-0.59, ty + 0.122, -0.01);
+  const advShape = new THREE.Shape();
+  advShape.moveTo(0, -0.025);
+  advShape.quadraticCurveTo(-0.22, -0.02, -0.30, -0.14);
+  advShape.lineTo(-0.26, -0.18);
+  advShape.quadraticCurveTo(-0.18, -0.07, 0, -0.07);
+  advShape.closePath();
+  const advArmGeo = new THREE.ExtrudeGeometry(advShape, { depth: 0.024, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 2 });
+  advArmGeo.rotateX(Math.PI / 2);
+  const advArm = new THREE.Mesh(advArmGeo, mats.satinSilver);
+  advArm.position.set(-0.59, ty + 0.068, -0.02);
+  root.add(advHub, advCollar, redRelease, advArm);
+
+  // Classic angled film rewind crank (right shoulder from front view -> +X)
+  const rwGroup = new THREE.Group();
+  rwGroup.position.set(0.62, ty + 0.04, 0.0);
+  rwGroup.rotation.z = -0.32;
+  const rwDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.112, 0.11, 28), mats.knurlSilver);
+  const rwCap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.016, 28), mats.satinSilver);
+  rwCap.position.set(0, 0.06, 0);
+  const rwCrank = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.032), mats.chrome);
+  rwCrank.position.set(0.04, 0.072, 0);
+  const rwKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.018, 0.042, 12), mats.chrome);
+  rwKnob.position.set(0.088, 0.09, 0);
+  rwGroup.add(rwDrum, rwCap, rwCrank, rwKnob);
+  root.add(rwGroup);
+
+  // Side chrome strap lugs & triangular rings
+  [-0.875, 0.875].forEach((x) => {
+    const lug = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.045, 14), mats.chrome);
+    lug.rotation.z = Math.PI / 2;
+    lug.position.set(x, 0.86, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.009, 8, 20), mats.standChrome);
+    ring.position.set(x + Math.sign(x) * 0.036, 0.83, 0);
+    ring.rotation.y = Math.PI / 2;
+    root.add(lug, ring);
+  });
+
+  // Rear viewfinder eyepiece & sapphire LCD screen (for 360° orbit inspection)
+  const lcdBezel = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.56, 0.025), mats.darkAnodized);
+  lcdBezel.position.set(0.08, 0.47, -0.258);
+  const lcdScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.49), arGlass);
+  lcdScreen.rotation.y = Math.PI;
+  lcdScreen.position.set(0.08, 0.47, -0.272);
+  root.add(lcdBezel, lcdScreen);
+
+  const eyeRim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.055, 24), mats.rubber);
+  eyeRim.rotation.x = Math.PI / 2;
+  eyeRim.position.set(-0.46, 0.915, -0.268);
+  const eyeGlass = new THREE.Mesh(new THREE.CircleGeometry(0.058, 22), arGlass);
+  eyeGlass.rotation.y = Math.PI;
+  eyeGlass.position.set(-0.46, 0.915, -0.297);
+  root.add(eyeRim, eyeGlass);
+
+  [-0.14, 0.0, 0.14].forEach((dy) => {
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.022, 16), mats.darkAnodized);
+    btn.rotation.x = Math.PI / 2;
+    btn.position.set(-0.44, 0.47 + dy, -0.262);
+    root.add(btn);
+  });
+
+  // Heroic slight 3/4 stance
+  root.rotation.y = -0.34;
+  root.scale.set(1.06, 1.06, 1.06);
+  setShadow(root, true, true);
+  groundToFloor(root);
+  return { root };
+}
+
+// ── HERO PRODUCT 2: Mechanical Chronograph Watch ──────────────────────────────
+function buildChronographWatch() {
+  const root = new THREE.Group();
+
+  // Minimalist luxury horological display stand (grounded at y = 0)
+  const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.50, 0.068, 48), mats.obsidian);
+  standBase.position.set(0, 0.034, -0.10);
+  const standTrim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.008, 10, 64), mats.brass);
+  standTrim.rotation.x = Math.PI / 2;
+  standTrim.position.set(0, 0.066, -0.10);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.44, 20), mats.brass);
+  stem.position.set(0, 0.25, -0.18);
+  stem.rotation.x = -0.18;
+  root.add(standBase, standTrim, stem);
+
+  // Tilted watch assembly
+  const head = new THREE.Group();
+  head.position.set(0, 0.86, 0.18);
+  head.rotation.x = -0.28;
+  root.add(head);
+
+  // Inner matte obsidian C-cushion holding bracelet taut
+  const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.29, 40), mats.matteObsidian);
+  cushion.rotation.z = Math.PI / 2;
+  cushion.scale.set(1, 1.06, 1.38);
+  cushion.position.set(0, 0, -0.44);
+  head.add(cushion);
+
+  // Precision-turned stainless steel case (LatheGeometry around Y -> rotateX π/2)
+  const casePts = [
+    new THREE.Vector2(0.42, -0.115),
+    new THREE.Vector2(0.47, -0.095),
+    new THREE.Vector2(0.51, -0.035),
+    new THREE.Vector2(0.515, 0.035),
+    new THREE.Vector2(0.505, 0.075),
+    new THREE.Vector2(0.495, 0.105),
+    new THREE.Vector2(0.44, 0.108),
+    new THREE.Vector2(0.432, 0.055)
+  ];
+  const caseGeo = new THREE.LatheGeometry(casePts, 64);
+  caseGeo.rotateX(Math.PI / 2);
+  head.add(new THREE.Mesh(caseGeo, mats.satinSilver));
+
+  // Mirror-polished bezel lip
+  const bezelLip = new THREE.Mesh(new THREE.TorusGeometry(0.498, 0.015, 14, 64), mats.chrome);
+  bezelLip.position.set(0, 0, 0.098);
+  head.add(bezelLip);
+
+  // Glossy ceramic tachymeter bezel insert
+  const bezelInsert = new THREE.Mesh(
+    new THREE.RingGeometry(0.415, 0.494, 64),
+    new THREE.MeshPhysicalMaterial({
+      map: textures.watchBezel, roughness: 0.08, metalness: 0.15,
+      clearcoat: 1.0, clearcoatRoughness: 0.03
+    })
+  );
+  bezelInsert.position.set(0, 0, 0.109);
+  head.add(bezelInsert);
+
+  // Inner polished rehaut chapter wall
+  const rehaut = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.418, 0.412, 0.058, 64, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xd0d6e0, roughness: 0.14, metalness: 0.95, side: THREE.BackSide })
+  );
+  rehaut.rotation.x = Math.PI / 2;
+  rehaut.position.set(0, 0, 0.08);
+  head.add(rehaut);
+
+  // Sunburst Chronograph Dial
+  const dialR = 0.415;
+  const dialZ = 0.054;
+  const dial = new THREE.Mesh(
+    new THREE.CircleGeometry(dialR, 64),
+    new THREE.MeshStandardMaterial({ map: textures.watchDial, roughness: 0.30, metalness: 0.48 })
+  );
+  dial.position.set(0, 0, dialZ);
+  head.add(dial);
+
+  // 3D Applied Faceted Hour Baton Indices + Super-LumiNova inlays
+  const lumeMat = new THREE.MeshStandardMaterial({
+    color: 0xeaf7f0, emissive: 0x3b7a6c, emissiveIntensity: 0.18, roughness: 0.35
+  });
+  for (let h = 0; h < 12; h++) {
+    if (h === 3 || h === 6 || h === 9) continue; // clear for 3 sub-dials
+    const a = -(h / 12) * Math.PI * 2 + Math.PI / 2;
+    const is12 = h === 0;
+    const rPos = dialR * 0.775;
+    const makeBaton = (offset) => {
+      const g = new THREE.Group();
+      g.position.set(Math.cos(a) * rPos - Math.sin(a) * offset, Math.sin(a) * rPos + Math.cos(a) * offset, dialZ + 0.008);
+      g.rotation.z = a - Math.PI / 2;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(is12 ? 0.019 : 0.025, 0.072, 0.012), mats.chrome);
+      const l = new THREE.Mesh(new THREE.BoxGeometry(is12 ? 0.009 : 0.012, 0.054, 0.014), lumeMat);
+      g.add(b, l);
+      head.add(g);
+    };
+    if (is12) { makeBaton(-0.015); makeBaton(0.015); }
+    else makeBaton(0);
+  }
+
+  // 3D Metallic Sub-dial Chapter Rings & Live Sub-dial Hands
+  const subDist = 0.46 * dialR;
+  const subR = 0.21 * dialR;
+  const makeSubHand = (sx, sy) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(subR, 0.006, 8, 36), mats.chrome);
+    ring.position.set(sx, sy, dialZ + 0.005);
+    head.add(ring);
+    const piv = new THREE.Group();
+    piv.position.set(sx, sy, dialZ + 0.012);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.008, subR * 0.82, 0.005), mats.chrome);
+    blade.position.set(0, subR * 0.30, 0);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.009, 12), mats.chrome);
+    cap.rotation.x = Math.PI / 2;
+    piv.add(blade, cap);
+    head.add(piv);
+    return piv;
+  };
+  const subMinHand = makeSubHand(subDist, 0);
+  const subHrHand  = makeSubHand(0, -subDist);
+  const subSecHand = makeSubHand(-subDist, 0);
+
+  // Main Faceted Hour, Minute & Crimson-Tipped Chrono Seconds Hands
+  const hourPivot = new THREE.Group();
+  hourPivot.position.set(0, 0, dialZ + 0.018);
+  const hrBlade = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.25, 0.008), mats.chrome);
+  hrBlade.position.set(0, 0.095, 0);
+  const hrLume = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.14, 0.010), lumeMat);
+  hrLume.position.set(0, 0.115, 0);
+  hourPivot.add(hrBlade, hrLume);
+
+  const minPivot = new THREE.Group();
+  minPivot.position.set(0, 0, dialZ + 0.028);
+  const mnBlade = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.365, 0.007), mats.chrome);
+  mnBlade.position.set(0, 0.152, 0);
+  const mnLume = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.21, 0.009), lumeMat);
+  mnLume.position.set(0, 0.175, 0);
+  minPivot.add(mnBlade, mnLume);
+
+  const secPivot = new THREE.Group();
+  secPivot.position.set(0, 0, dialZ + 0.038);
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xde2e26, roughness: 0.25, metalness: 0.3 });
+  const scNeedle = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.44, 0.005), mats.chrome);
+  scNeedle.position.set(0, 0.135, 0);
+  const scTip = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.095, 0.006), redMat);
+  scTip.position.set(0, 0.33, 0);
+  const scTail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.006, 14), mats.chrome);
+  scTail.rotation.x = Math.PI / 2;
+  scTail.position.set(0, -0.075, 0);
+  const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.018, 18), mats.chrome);
+  pinion.rotation.x = Math.PI / 2;
+  secPivot.add(scNeedle, scTip, scTail, pinion);
+  head.add(hourPivot, minPivot, secPivot);
+
+  // Domed Box Sapphire Crystal (reflective transparent layer keeps 1024px dial razor sharp!)
+  const crystal = new THREE.Mesh(
+    new THREE.SphereGeometry(0.88, 48, 24, 0, Math.PI * 2, 0, 0.50),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xeef6ff, transparent: true, opacity: 0.17,
+      roughness: 0.012, metalness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.01,
+      iridescence: 0.42, iridescenceIOR: 1.38,
+      depthWrite: false
+    })
+  );
+  crystal.rotation.x = Math.PI / 2;
+  crystal.position.set(0, 0, -0.665);
+  head.add(crystal);
+
+  // Exhibition Sapphire Caseback with visible oscillating gold rotor & ruby jewels
+  const backRing = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.045, 12, 48), mats.satinSilver);
+  backRing.position.set(0, 0, -0.105);
+  const movPlate = new THREE.Mesh(
+    new THREE.CircleGeometry(0.38, 40),
+    new THREE.MeshStandardMaterial({ color: 0x9aa2b0, roughness: 0.25, metalness: 0.9, bumpMap: textures.brushed, bumpScale: 0.005 })
+  );
+  movPlate.rotation.y = Math.PI;
+  movPlate.position.set(0, 0, -0.085);
+  head.add(backRing, movPlate);
+
+  const rotorPivot = new THREE.Group();
+  rotorPivot.position.set(0, 0, -0.098);
+  const rotor = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.34, 0.34, 0.014, 32, 1, false, 0, Math.PI),
+    mats.brass
+  );
+  rotor.rotation.x = Math.PI / 2;
+  rotorPivot.add(rotor);
+  head.add(rotorPivot);
+
+  const rubyMat = new THREE.MeshPhysicalMaterial({ color: 0xe01658, roughness: 0.08, clearcoat: 1.0 });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const jw = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 12), rubyMat);
+    jw.rotation.x = Math.PI / 2;
+    jw.position.set(Math.cos(a) * 0.21, Math.sin(a) * 0.21, -0.09);
+    head.add(jw);
+  }
+
+  // 4 Sculpted Curved Lugs
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.24, 0.13), mats.satinSilver);
+    lug.position.set(sx * 0.225, sy * 0.49, -0.028);
+    lug.rotation.z = sx * sy * 0.14;
+    lug.rotation.x = sy * 0.26;
+    head.add(lug);
+  });
+
+  // Fluted Winding Crown (3 o'clock) + Crown Guards + Twin Pump Pushers (2 & 4 o'clock)
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.085, 28), mats.knurlSilver);
+  crown.rotation.z = Math.PI / 2;
+  crown.position.set(0.555, 0, 0.0);
+  const crownCap = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.072, 0.018, 28), mats.chrome);
+  crownCap.rotation.z = Math.PI / 2;
+  crownCap.position.set(0.60, 0, 0.0);
+  head.add(crown, crownCap);
+
+  [-0.10, 0.10].forEach((gy) => {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.068, 0.095), mats.chrome);
+    g.position.set(0.51, gy, 0);
+    head.add(g);
+  });
+
+  [0.52, -0.52].forEach((ang) => {
+    const pg = new THREE.Group();
+    pg.rotation.z = ang;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.05, 0.055, 18), mats.chrome);
+    collar.rotation.z = Math.PI / 2;
+    collar.position.set(0.52, 0, 0.005);
+    const stemP = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.055, 18), mats.satinSilver);
+    stemP.rotation.z = Math.PI / 2;
+    stemP.position.set(0.56, 0, 0.005);
+    const capP = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.048, 0.036, 22), mats.chrome);
+    capP.rotation.z = Math.PI / 2;
+    capP.position.set(0.595, 0, 0.005);
+    pg.add(collar, stemP, capP);
+    if (ang > 0) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.006, 8, 18), redMat);
+      band.rotation.y = Math.PI / 2;
+      band.position.set(0.558, 0, 0.005);
+      pg.add(band);
+    }
+    head.add(pg);
+  });
+
+  // Articulated 3-Link Stainless Steel Bracelet wrapping the oval wrist curve
+  const ry = 0.56, rz = 0.44, zOff = -0.44;
+  const linkCount = 22;
+  const tStart = 0.66, tEnd = Math.PI * 2 - 0.66;
+  for (let i = 0; i < linkCount; i++) {
+    const t = tStart + ((i + 0.5) / linkCount) * (tEnd - tStart);
+    const y = Math.sin(t) * ry;
+    const z = zOff + Math.cos(t) * rz;
+    const dy = Math.cos(t) * ry;
+    const dz = -Math.sin(t) * rz;
+    // Slight realistic taper from lugs (0.38) to clasp (0.31)
+    const taper = 1.0 - 0.18 * Math.sin(((i + 0.5) / linkCount) * Math.PI);
+    const lg = new THREE.Group();
+    lg.position.set(0, y, z);
+    lg.rotation.x = Math.atan2(dz, dy);
+    const outW = 0.125 * taper, midW = 0.115 * taper, lLen = 0.126, lThk = 0.046;
+    const leftL = new THREE.Mesh(new THREE.BoxGeometry(outW, lLen, lThk), mats.satinSilver);
+    leftL.position.set(-(midW * 0.5 + outW * 0.5 + 0.005), 0, 0);
+    const rightL = leftL.clone();
+    rightL.position.x = -leftL.position.x;
+    const midL = new THREE.Mesh(new THREE.BoxGeometry(midW, lLen * 1.02, lThk * 1.08), mats.chrome);
+    lg.add(leftL, rightL, midL);
+    head.add(lg);
+  }
+  // Milled deployment clasp at back
+  const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.068), mats.satinSilver);
+  clasp.position.set(0, 0, zOff - rz - 0.01);
+  head.add(clasp);
+
+  root.rotation.y = -0.26;
+  setShadow(root, true, true);
+  groundToFloor(root);
+
+  const update = (elapsed) => {
+    // Classic iconic 10:10 symmetry at t = 0, live gliding chronograph hands thereafter
+    const baseSec = 10 * 3600 + 9 * 60 + 36 + elapsed;
+    const sec = baseSec % 60;
+    const min = (baseSec / 60) % 60;
+    const hr  = (baseSec / 3600) % 12;
+    secPivot.rotation.z = -(sec / 60) * Math.PI * 2;
+    minPivot.rotation.z = -(min / 60) * Math.PI * 2;
+    hourPivot.rotation.z = -(hr / 12) * Math.PI * 2;
+    subSecHand.rotation.z = -((elapsed * 1.0 + 18) / 60) * Math.PI * 2;
+    subMinHand.rotation.z = -((elapsed / 60 + 7) / 30) * Math.PI * 2;
+    subHrHand.rotation.z  = -(hr / 12) * Math.PI * 2;
+    rotorPivot.rotation.z = Math.sin(elapsed * 0.9) * 0.45 - 0.8;
+  };
+  update(0);
+  return { root, update };
+}
+
+// ── HERO PRODUCT 3: Faceted Perfume Flacon ────────────────────────────────────
+function buildPerfumeFlacon() {
+  const root = new THREE.Group();
+
+  const makeOctagon = (w, d, c) => {
+    const s = new THREE.Shape();
+    s.moveTo(-w + c, -d);
+    s.lineTo( w - c, -d);
+    s.lineTo( w, -d + c);
+    s.lineTo( w,  d - c);
+    s.lineTo( w - c,  d);
+    s.lineTo(-w + c,  d);
+    s.lineTo(-w,  d - c);
+    s.lineTo(-w, -d + c);
+    s.closePath();
+    return s;
+  };
+
+  // Heavy-base outer faceted crystal prism (MeshPhysicalMaterial real transmission & IOR)
+  const crystalMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transmission: 0.93,
+    transparent: false,
+    opacity: 1,
+    ior: 1.54,
+    thickness: 1.35,
+    roughness: 0.022,
+    metalness: 0.0,
+    specularIntensity: 1.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.015,
+    attenuationColor: new THREE.Color(0xffe6bf),
+    attenuationDistance: 2.6,
+    envMapIntensity: 1.35
+  });
+
+  const outerGeo = new THREE.ExtrudeGeometry(makeOctagon(0.45, 0.255, 0.135), {
+    depth: 0.96, bevelEnabled: true, bevelThickness: 0.068, bevelSize: 0.048, bevelSegments: 2
+  });
+  outerGeo.rotateX(-Math.PI / 2);
+  const outerBottle = new THREE.Mesh(outerGeo, crystalMat);
+  outerBottle.position.set(0, 0.068, 0);
+  outerBottle.castShadow = true;
+  outerBottle.receiveShadow = false;
+  root.add(outerBottle);
+
+  // Stepped bevel crystal shoulder plate
+  const shGeo = new THREE.ExtrudeGeometry(makeOctagon(0.32, 0.175, 0.095), {
+    depth: 0.07, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.024, bevelSegments: 2
+  });
+  shGeo.rotateX(-Math.PI / 2);
+  const shoulder = new THREE.Mesh(shGeo, crystalMat);
+  shoulder.position.set(0, 1.06, 0);
+  root.add(shoulder);
+
+  // Inner warm golden-amber parfum liquid volume (opaque so it refracts & magnifies cleanly inside transmission buffer!)
+  const amberMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd9801c,
+    emissive: 0x4f2002,
+    emissiveIntensity: 0.42,
+    roughness: 0.055,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    reflectivity: 0.95
+  });
+  const liqGeo = new THREE.ExtrudeGeometry(makeOctagon(0.385, 0.195, 0.105), {
+    depth: 0.69, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 2
+  });
+  liqGeo.rotateX(-Math.PI / 2);
+  const liquid = new THREE.Mesh(liqGeo, amberMat);
+  liquid.position.set(0, 0.21, 0);
+  root.add(liquid);
+
+  // Shimmering bright gold liquid meniscus plane
+  const menMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffc66d, emissive: 0x703906, emissiveIntensity: 0.45,
+    roughness: 0.04, metalness: 0.45
+  });
+  const menGeo = new THREE.ShapeGeometry(makeOctagon(0.39, 0.20, 0.108));
+  menGeo.rotateX(-Math.PI / 2);
+  const meniscus = new THREE.Mesh(menGeo, menMat);
+  meniscus.position.set(0, 0.923, 0);
+  root.add(meniscus);
+
+  // Curved glass/ivory internal dip tube
+  const tubeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 1.18, 0),
+    new THREE.Vector3(0.01, 0.85, 0.0),
+    new THREE.Vector3(0.08, 0.50, 0.01),
+    new THREE.Vector3(0.24, 0.21, 0.04)
+  ]);
+  const dipTube = new THREE.Mesh(
+    new THREE.TubeGeometry(tubeCurve, 22, 0.012, 10, false),
+    new THREE.MeshStandardMaterial({ color: 0xf7e6c4, roughness: 0.25, metalness: 0.15 })
+  );
+  root.add(dipTube);
+
+  // Recessed chamfered champagne-gold base plinth mirror reflection accent
+  const baseFoilGeo = new THREE.ShapeGeometry(makeOctagon(0.37, 0.18, 0.10));
+  baseFoilGeo.rotateX(-Math.PI / 2);
+  const baseFoil = new THREE.Mesh(baseFoilGeo, mats.brass);
+  baseFoil.position.set(0, 0.02, 0);
+  root.add(baseFoil);
+
+  // Front Couture Textured Cotton Label (mounted flush on z = +0.255 + 0.048 = +0.303)
+  const frontZ = 0.303;
+  const labelFrame = new THREE.Mesh(new THREE.BoxGeometry(0.555, 0.595, 0.009), mats.brass);
+  labelFrame.position.set(0, 0.57, frontZ + 0.003);
+  const labelPaper = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.535, 0.575),
+    new THREE.MeshStandardMaterial({ map: textures.perfumeLabel, roughness: 0.86, metalness: 0.02 })
+  );
+  labelPaper.position.set(0, 0.57, frontZ + 0.0085);
+  root.add(labelFrame, labelPaper);
+
+  // Turned Champagne-Gold Atomizer Collar & Neck
+  const neckPts = [
+    new THREE.Vector2(0.155, 0.00),
+    new THREE.Vector2(0.155, 0.035),
+    new THREE.Vector2(0.132, 0.055),
+    new THREE.Vector2(0.132, 0.145),
+    new THREE.Vector2(0.112, 0.165),
+    new THREE.Vector2(0.112, 0.195),
+    new THREE.Vector2(0.088, 0.195)
+  ];
+  const neck = new THREE.Mesh(new THREE.LatheGeometry(neckPts, 40), mats.brass);
+  neck.position.set(0, 1.155, 0);
+  root.add(neck);
+
+  // Wrapped black silk couture cord around neck + hanging stamped gold medallion
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0x101215, roughness: 0.85, metalness: 0.02 });
+  [1.205, 1.226].forEach((cy) => {
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.011, 10, 36), cordMat);
+    loop.rotation.x = Math.PI / 2;
+    loop.position.set(0, cy, 0);
+    root.add(loop);
+  });
+  const cordDrop = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.17, 8), cordMat);
+  cordDrop.position.set(0.095, 1.125, 0.135);
+  cordDrop.rotation.z = 0.24;
+  cordDrop.rotation.x = 0.34;
+  const medal = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.011, 24), mats.brass);
+  medal.rotation.x = Math.PI / 2;
+  medal.position.set(0.118, 1.045, 0.178);
+  medal.rotation.y = 0.22;
+  root.add(cordDrop, medal);
+
+  // Monolithic Architectural Faceted Obsidian & Gold Cap
+  const capGeo = new THREE.ExtrudeGeometry(makeOctagon(0.205, 0.155, 0.068), {
+    depth: 0.31, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 2
+  });
+  capGeo.rotateX(-Math.PI / 2);
+  const cap = new THREE.Mesh(capGeo, mats.obsidian);
+  cap.position.set(0, 1.32, 0);
+  cap.castShadow = true;
+  root.add(cap);
+
+  // Gold horizontal inlay collar & crown crest on cap
+  const capBand = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(makeOctagon(0.214, 0.164, 0.072), { depth: 0.028, bevelEnabled: false }).rotateX(-Math.PI / 2),
+    mats.brass
+  );
+  capBand.position.set(0, 1.345, 0);
+  const capTopMed = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(makeOctagon(0.155, 0.112, 0.048), { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }).rotateX(-Math.PI / 2),
+    mats.brass
+  );
+  capTopMed.position.set(0, 1.652, 0);
+  root.add(capBand, capTopMed);
+
+  // Subtle decorative companion brushed-brass geometric edge ribs on cap corners
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx, sz]) => {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.305, 0.016), mats.brass);
+    rib.position.set(sx * 0.188, 1.48, sz * 0.138);
+    rib.rotation.y = Math.PI / 4;
+    root.add(rib);
+  });
+
+  root.rotation.y = -0.32;
+  root.scale.set(0.95, 0.95, 0.95);
+  groundToFloor(root);
+  return { root };
+}
+
+// ── HERO PRODUCT 4: Brushed Espresso Maker ────────────────────────────────────
+function buildEspressoMaker() {
+  const root = new THREE.Group();
+
+  const makeRoundRect = (w, d, r) => {
+    const hw = w * 0.5, hd = d * 0.5;
+    const s = new THREE.Shape();
+    s.moveTo(-hw + r, -hd);
+    s.lineTo( hw - r, -hd);
+    s.quadraticCurveTo(hw, -hd, hw, -hd + r);
+    s.lineTo( hw, hd - r);
+    s.quadraticCurveTo(hw, hd, hw - r, hd);
+    s.lineTo(-hw + r, hd);
+    s.quadraticCurveTo(-hw, hd, -hw, hd - r);
+    s.lineTo(-hw, -hd + r);
+    s.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+    return s;
+  };
+
+  // 4 Turned Satin-Chrome Adjustable Leveling Feet (y = 0 .. 0.065)
+  [[-0.41, -0.50], [0.41, -0.50], [-0.41, 0.16], [0.41, 0.16]].forEach(([fx, fz]) => {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.068, 0.016, 20), mats.rubber);
+    pad.position.set(fx, 0.008, fz);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, 0.052, 20), mats.chrome);
+    foot.position.set(fx, 0.042, fz);
+    root.add(pad, foot);
+  });
+
+  // Main Brushed 304 Stainless Steel Chassis (z: -0.62 .. +0.26, y: 0.065 .. 1.24)
+  const chassisGeo = new THREE.ExtrudeGeometry(makeRoundRect(1.04, 0.86, 0.045), {
+    depth: 1.14, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 3
+  });
+  chassisGeo.rotateX(-Math.PI / 2);
+  const chassis = new THREE.Mesh(chassisGeo, mats.satinSilver);
+  chassis.position.set(0, 0.082, -0.18);
+  root.add(chassis);
+
+  // Decorative Recessed Side Dark Walnut Architectural Cheek Panels
+  [-0.538, 0.538].forEach((sx) => {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.96, 0.68), mats.walnut);
+    panel.position.set(sx, 0.66, -0.19);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.014, 1.00, 0.72), mats.darkAnodized);
+    frame.position.set(sx - Math.sign(sx) * 0.005, 0.66, -0.19);
+    root.add(frame, panel);
+  });
+
+  // Upper Cup Warmer Deck + Perforated Inset + Chrome U-Guard Rail
+  const warmerInset = new THREE.Mesh(
+    new THREE.BoxGeometry(0.86, 0.012, 0.68),
+    new THREE.MeshStandardMaterial({ map: textures.dripGrate, roughness: 0.25, metalness: 0.88 })
+  );
+  warmerInset.position.set(0, 1.245, -0.18);
+  root.add(warmerInset);
+
+  const railCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.46, 1.345,  0.19),
+    new THREE.Vector3(-0.46, 1.345, -0.55),
+    new THREE.Vector3( 0.0,  1.345, -0.56),
+    new THREE.Vector3( 0.46, 1.345, -0.55),
+    new THREE.Vector3( 0.46, 1.345,  0.19)
+  ], false, 'catmullrom', 0.14);
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 44, 0.013, 10, false), mats.chrome));
+  [[-0.46, 0.18], [-0.46, -0.54], [0.0, -0.55], [0.46, -0.54], [0.46, 0.18]].forEach(([px, pz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.11, 12), mats.chrome);
+    post.position.set(px, 1.295, pz);
+    root.add(post);
+  });
+
+  // Upside-down stacked porcelain warming cup on top deck
+  const topCup = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.095, 0.115, 28), mats.porcelain);
+  topCup.position.set(0.24, 1.308, -0.26);
+  const topCupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.010, 8, 18, Math.PI * 1.2), mats.porcelain);
+  topCupHandle.position.set(0.32, 1.31, -0.26);
+  topCupHandle.rotation.z = -Math.PI * 0.6;
+  root.add(topCup, topCupHandle);
+
+  // Mirror-Polished Front Faceplate Insert (z = +0.268)
+  const frontZ = 0.266;
+  const facePlate = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.014), mats.chrome);
+  facePlate.position.set(0, 0.72, frontZ);
+  root.add(facePlate);
+
+  // Dual Vintage Analog Pressure Gauges (Brew 0-16 BAR & Steam 0-3 BAR)
+  const addGauge = (gx, gy, tex, needleAngle) => {
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.016, 14, 40), mats.chrome);
+    bezel.position.set(gx, gy, frontZ + 0.016);
+    const dialM = new THREE.Mesh(
+      new THREE.CircleGeometry(0.098, 36),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.05 })
+    );
+    dialM.position.set(gx, gy, frontZ + 0.014);
+    const needle = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.072, 0.004), new THREE.MeshStandardMaterial({ color: 0xb8241c }));
+    needle.position.set(gx, gy, frontZ + 0.019);
+    needle.rotation.z = needleAngle;
+    const nPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 12), mats.darkAnodized);
+    nPivot.rotation.x = Math.PI / 2;
+    nPivot.position.set(gx, gy, frontZ + 0.021);
+    const glass = new THREE.Mesh(
+      new THREE.CircleGeometry(0.10, 32),
+      new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.02, clearcoat: 1.0, depthWrite: false })
+    );
+    glass.position.set(gx, gy, frontZ + 0.027);
+    root.add(bezel, dialM, needle, nPivot, glass);
+  };
+  addGauge(-0.28, 1.02, textures.brewGauge, -0.18);  // hovering around 9 bar ideal!
+  addGauge( 0.28, 1.02, textures.steamGauge, 0.25);  // hovering around 1.3 bar ideal!
+
+  // Classic Chrome Bat-Handle Toggle Switches + Warm Amber Pilot Jewels
+  const amberGlow = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff7b1c, emissiveIntensity: 1.8, roughness: 0.15 });
+  [-0.31, 0.31].forEach((sx, idx) => {
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.022, 6), mats.chrome);
+    nut.rotation.x = Math.PI / 2;
+    nut.position.set(sx, 0.44, frontZ + 0.014);
+    const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.006, 0.072, 12), mats.chrome);
+    bat.position.set(sx, 0.452, frontZ + 0.048);
+    bat.rotation.x = idx === 0 ? 1.15 : 1.75;
+    const lampRim = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 8, 18), mats.chrome);
+    lampRim.position.set(sx, 0.515, frontZ + 0.012);
+    const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.015, 14, 14), amberGlow);
+    jewel.position.set(sx, 0.515, frontZ + 0.012);
+    root.add(nut, bat, lampRim, jewel);
+  });
+
+  // Signature Mirror-Chrome E61 Thermosyphon Brew Group Head
+  const grpMount = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.18), mats.chrome);
+  grpMount.position.set(0, 0.74, frontZ + 0.09);
+  root.add(grpMount);
+  [[-0.085, 0.84], [0.085, 0.84], [-0.085, 0.64], [0.085, 0.64]].forEach(([bx, by]) => {
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.016, 6), mats.satinSilver);
+    bolt.rotation.x = Math.PI / 2;
+    bolt.position.set(bx, by, frontZ + 0.018);
+    root.add(bolt);
+  });
+
+  const e61Pts = [
+    new THREE.Vector2(0.115, 0.00),
+    new THREE.Vector2(0.136, 0.025),
+    new THREE.Vector2(0.136, 0.105),
+    new THREE.Vector2(0.112, 0.145),
+    new THREE.Vector2(0.095, 0.245),
+    new THREE.Vector2(0.106, 0.275),
+    new THREE.Vector2(0.082, 0.325),
+    new THREE.Vector2(0.056, 0.345),
+    new THREE.Vector2(0.002, 0.348)
+  ];
+  const e61Bell = new THREE.Mesh(new THREE.LatheGeometry(e61Pts, 44), mats.chrome);
+  e61Bell.position.set(0, 0.585, frontZ + 0.25);
+  root.add(e61Bell);
+
+  // Side Mechanical Cam Brew Lever with Turned Walnut Teardrop Grip
+  const camHub = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.075, 20), mats.chrome);
+  camHub.rotation.z = Math.PI / 2;
+  camHub.position.set(0.142, 0.75, frontZ + 0.24);
+  const camRod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.16, 10), mats.chrome);
+  camRod.position.set(0.17, 0.68, frontZ + 0.26);
+  camRod.rotation.x = 0.24;
+  const camKnob = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.055, 8, 16), mats.walnut);
+  camKnob.position.set(0.17, 0.59, frontZ + 0.282);
+  camKnob.rotation.x = 0.24;
+  root.add(camHub, camRod, camKnob);
+
+  // Prosumer Locked Portafilter with Dual Curved Spouts & Turned Walnut Handle
+  const pfGroup = new THREE.Group();
+  pfGroup.position.set(0, 0.56, frontZ + 0.25);
+  pfGroup.rotation.y = 0.16;
+  const pfBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.106, 0.092, 40), mats.chrome);
+  pfBasket.position.set(0, -0.015, 0);
+  const pfStem = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.048, 16), mats.chrome);
+  pfStem.position.set(0, -0.078, 0);
+  [-1, 1].forEach((sx) => {
+    const spCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.088, 0),
+      new THREE.Vector3(sx * 0.042, -0.092, 0),
+      new THREE.Vector3(sx * 0.054, -0.122, 0)
+    ]);
+    pfGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spCurve, 12, 0.012, 10, false), mats.chrome));
+  });
+  const pfCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.11, 20), mats.chrome);
+  pfCollar.rotation.x = Math.PI / 2 + 0.14;
+  pfCollar.position.set(0, -0.012, 0.16);
+
+  const handlePts = [
+    new THREE.Vector2(0.002, 0.0),
+    new THREE.Vector2(0.030, 0.01),
+    new THREE.Vector2(0.038, 0.10),
+    new THREE.Vector2(0.047, 0.28),
+    new THREE.Vector2(0.044, 0.35),
+    new THREE.Vector2(0.002, 0.37)
+  ];
+  const pfHandle = new THREE.Mesh(new THREE.LatheGeometry(handlePts, 28), mats.walnut);
+  pfHandle.rotation.x = Math.PI / 2 + 0.14;
+  pfHandle.position.set(0, -0.018, 0.205);
+  const pfPommel = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.043, 0.022, 24), mats.chrome);
+  pfPommel.rotation.x = Math.PI / 2 + 0.14;
+  pfPommel.position.set(0, -0.068, 0.562);
+  pfGroup.add(pfBasket, pfStem, pfCollar, pfHandle, pfPommel);
+  root.add(pfGroup);
+
+  // Rotary Walnut Steam & Hot Water Knobs + Articulated Wands
+  [-0.33, 0.33].forEach((kx) => {
+    const kBase = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.055, 20), mats.chrome);
+    kBase.rotation.x = Math.PI / 2;
+    kBase.position.set(kx, 0.80, frontZ + 0.032);
+    const kWood = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.068, 28), mats.walnut);
+    kWood.rotation.x = Math.PI / 2;
+    kWood.position.set(kx, 0.80, frontZ + 0.088);
+    const kCap = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.008, 22), mats.brass);
+    kCap.rotation.x = Math.PI / 2;
+    kCap.position.set(kx, 0.80, frontZ + 0.123);
+    root.add(kBase, kWood, kCap);
+  });
+
+  // Left articulated steam wand with anti-burn rubber sleeve
+  const steamCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.34, 0.72, frontZ + 0.03),
+    new THREE.Vector3(-0.38, 0.65, frontZ + 0.12),
+    new THREE.Vector3(-0.36, 0.44, frontZ + 0.21),
+    new THREE.Vector3(-0.33, 0.34, frontZ + 0.27)
+  ]);
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(steamCurve, 28, 0.011, 12, false), mats.chrome));
+  const gripSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.085, 14), mats.rubber);
+  gripSleeve.position.set(-0.372, 0.56, frontZ + 0.16);
+  gripSleeve.rotation.x = 0.42;
+  const steamTip = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.034, 14), mats.chrome);
+  steamTip.position.set(-0.326, 0.33, frontZ + 0.276);
+  steamTip.rotation.x = 0.55;
+  root.add(gripSleeve, steamTip);
+
+  // Right hot water tap wand
+  const waterCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.34, 0.72, frontZ + 0.03),
+    new THREE.Vector3(0.37, 0.64, frontZ + 0.13),
+    new THREE.Vector3(0.35, 0.49, frontZ + 0.18)
+  ]);
+  root.add(new THREE.Mesh(new THREE.TubeGeometry(waterCurve, 20, 0.011, 12, false), mats.chrome));
+  const waterNoz = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.036, 16), mats.chrome);
+  waterNoz.position.set(0.35, 0.48, frontZ + 0.182);
+  root.add(waterNoz);
+
+  // Protruding Stainless Steel Perforated Drip Tray (z: +0.25 .. +0.76, y: 0.068 .. 0.265)
+  const trayGeo = new THREE.ExtrudeGeometry(makeRoundRect(1.02, 0.50, 0.035), {
+    depth: 0.175, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2
+  });
+  trayGeo.rotateX(-Math.PI / 2);
+  const tray = new THREE.Mesh(trayGeo, mats.satinSilver);
+  tray.position.set(0, 0.08, 0.50);
+  const grate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.94, 0.012, 0.43),
+    new THREE.MeshStandardMaterial({ map: textures.dripGrate, roughness: 0.22, metalness: 0.90 })
+  );
+  grate.position.set(0, 0.264, 0.505);
+  root.add(tray, grate);
+
+  // Sculpted Porcelain Espresso Demitasse Cup with Golden Crema directly under dual spouts
+  const cupPts = [
+    new THREE.Vector2(0.002, 0.00),
+    new THREE.Vector2(0.062, 0.00),
+    new THREE.Vector2(0.086, 0.055),
+    new THREE.Vector2(0.098, 0.135),
+    new THREE.Vector2(0.088, 0.135),
+    new THREE.Vector2(0.075, 0.035),
+    new THREE.Vector2(0.002, 0.025)
+  ];
+  const cup = new THREE.Mesh(new THREE.LatheGeometry(cupPts, 36), mats.porcelain);
+  cup.position.set(0, 0.271, frontZ + 0.25);
+  const ear = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.010, 10, 20, Math.PI * 1.25), mats.porcelain);
+  ear.position.set(-0.092, 0.345, frontZ + 0.25);
+  ear.rotation.z = Math.PI * 0.42;
+  const crema = new THREE.Mesh(
+    new THREE.CircleGeometry(0.084, 30),
+    new THREE.MeshPhysicalMaterial({ color: 0x8f4d1e, roughness: 0.16, clearcoat: 0.85, clearcoatRoughness: 0.12 })
+  );
+  crema.rotation.x = -Math.PI / 2;
+  crema.position.set(0, 0.382, frontZ + 0.25);
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.095, 0.014, 36), mats.porcelain);
+  saucer.position.set(0, 0.273, frontZ + 0.25);
+  cup.position.y = 0.28;
+  ear.position.y = 0.354;
+  crema.position.y = 0.391;
+  root.add(saucer, cup, ear, crema);
+
+  root.rotation.y = -0.36;
+  root.scale.set(1.03, 1.03, 1.03);
+  setShadow(root, true, true);
+  groundToFloor(root);
+  return { root };
+}
+
+// ── Turntable & Hero Product Mounting ─────────────────────────────────────────
+const turntable = new THREE.Group();
+scene.add(turntable);
+
+// Soft procedural contact AO shadow disc underneath active hero
+const contactMat = new THREE.MeshBasicMaterial({
+  map: textures.contactShadow, transparent: true, opacity: 0.72, depthWrite: false
+});
+const contactDisc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), contactMat);
+contactDisc.rotation.x = -Math.PI / 2;
+contactDisc.position.set(0, 0.0015, 0);
+turntable.add(contactDisc);
+
+const products = {
+  camera:   buildRangefinderCamera(),
+  watch:    buildChronographWatch(),
+  perfume:  buildPerfumeFlacon(),
+  espresso: buildEspressoMaker()
+};
+
+Object.entries(products).forEach(([id, entry]) => {
+  entry.root.visible = id === state.product;
+  turntable.add(entry.root);
+});
+
+let switchAnim = 1.0;
+function selectProduct(id) {
+  if (!products[id]) return;
+  state.product = id;
+  Object.entries(products).forEach(([k, entry]) => {
+    entry.root.visible = k === id;
+  });
+  const meta = PRODUCT_META[id];
+  document.getElementById('hero-title').textContent = meta.title;
+  contactDisc.scale.set(meta.shadowScale[0], meta.shadowScale[1], 1);
+  causticPlane.visible = id === 'perfume';
+  turntable.rotation.y = 0;
+  switchAnim = 0.0;
+
+  document.querySelectorAll('.dock-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.product === id);
+  });
+}
+contactDisc.scale.set(...PRODUCT_META.camera.shadowScale, 1);
+
+// ── UI Wiring ─────────────────────────────────────────────────────────────────
+const elKey    = document.getElementById('sl-key');
+const elFill   = document.getElementById('sl-fill');
+const elRim    = document.getElementById('sl-rim');
+const elKelvin = document.getElementById('sl-kelvin');
+const elElev   = document.getElementById('sl-elev');
+const elAngle  = document.getElementById('sl-angle');
+const elFocal  = document.getElementById('sl-focal');
+const elSpin   = document.getElementById('tg-spin');
+const elRigs   = document.getElementById('tg-rigs');
+const elExif   = document.getElementById('exif-readout');
+
+function syncUIReadouts() {
+  document.getElementById('val-key').textContent = state.key.toFixed(2);
+  document.getElementById('val-fill').textContent = state.fill.toFixed(2);
+  document.getElementById('val-rim').textContent = state.rim.toFixed(2);
+  document.getElementById('val-kelvin').textContent = `${state.kelvin} K`;
+  document.getElementById('val-elev').textContent = `${state.elev}°`;
+  const sign = state.angle > 0 ? '+' : '';
+  document.getElementById('val-angle').textContent = `${sign}${state.angle}°`;
+  document.getElementById('val-focal').textContent = `${state.focal} mm`;
+  elExif.textContent = `${state.focal}mm · ${state.kelvin}K · KEY ${state.key.toFixed(1)} · FILL ${state.fill.toFixed(1)} · RIM ${state.rim.toFixed(1)}`;
+}
+
+function clearActivePreset() {
+  document.querySelectorAll('.preset').forEach((p) => p.classList.remove('active'));
+}
+
+elKey.addEventListener('input', () => { state.key = parseFloat(elKey.value); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+elFill.addEventListener('input', () => { state.fill = parseFloat(elFill.value); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+elRim.addEventListener('input', () => { state.rim = parseFloat(elRim.value); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+elKelvin.addEventListener('input', () => { state.kelvin = parseInt(elKelvin.value, 10); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+elElev.addEventListener('input', () => { state.elev = parseInt(elElev.value, 10); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+elAngle.addEventListener('input', () => { state.angle = parseInt(elAngle.value, 10); clearActivePreset(); syncUIReadouts(); updateLighting(); });
+
+elFocal.addEventListener('input', () => {
+  state.focal = parseInt(elFocal.value, 10);
+  camera.fov = focalToFov(state.focal);
+  camera.updateProjectionMatrix();
+  syncUIReadouts();
+});
+
+elSpin.addEventListener('change', () => { state.spin = elSpin.checked; });
+elRigs.addEventListener('change', () => { state.showRigs = elRigs.checked; updateLighting(); });
+
+// Lighting presets
+document.querySelectorAll('.preset').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    state.key = p.key; state.fill = p.fill; state.rim = p.rim;
+    state.kelvin = p.kelvin; state.elev = p.elev; state.angle = p.angle;
+    elKey.value = p.key; elFill.value = p.fill; elRim.value = p.rim;
+    elKelvin.value = p.kelvin; elElev.value = p.elev; elAngle.value = p.angle;
+    document.querySelectorAll('.preset').forEach((x) => x.classList.toggle('active', x === btn));
+    syncUIReadouts();
+    updateLighting();
+  });
+});
+
+// Product switcher dock & keyboard shortcuts 1–4
+document.querySelectorAll('.dock-btn').forEach((btn) => {
+  btn.addEventListener('click', () => selectProduct(btn.dataset.product));
+});
+const keyMap = { '1': 'camera', '2': 'watch', '3': 'perfume', '4': 'espresso' };
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (keyMap[e.key]) selectProduct(keyMap[e.key]);
+});
+
+// Backdrop swatches
+const swatchGrid = document.getElementById('swatch-grid');
+const swatchLabel = document.getElementById('val-swatch');
+BACKDROPS.forEach((b, idx) => {
+  const s = document.createElement('button');
+  s.className = 'swatch' + (idx === state.backdropIdx ? ' active' : '');
+  s.style.background = `linear-gradient(145deg, ${b.hex}, ${b.hex})`;
+  s.title = b.name;
+  s.setAttribute('aria-label', `${b.name} backdrop`);
+  s.addEventListener('click', () => {
+    state.backdropIdx = idx;
+    targetBackdrop.set(b.hex);
+    swatchLabel.textContent = b.name;
+    swatchGrid.querySelectorAll('.swatch').forEach((el, i) => el.classList.toggle('active', i === idx));
+  });
+  swatchGrid.appendChild(s);
+});
+
+// Panel collapse toggle
+document.getElementById('btn-hide-panel').addEventListener('click', () => document.body.classList.add('panel-hidden'));
+document.getElementById('btn-show-panel').addEventListener('click', () => document.body.classList.remove('panel-hidden'));
+
+// Reset camera framing (smooth interpolation)
+let resettingCam = false;
+document.getElementById('btn-reset').addEventListener('click', () => {
+  state.focal = 42;
+  elFocal.value = 42;
+  camera.fov = focalToFov(42);
+  camera.updateProjectionMatrix();
+  syncUIReadouts();
+  resettingCam = true;
+});
+controls.addEventListener('start', () => { resettingCam = false; });
+
+// 1-Click Snapshot PNG Download
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+document.getElementById('btn-snap').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const filename = `atelier-${state.product}-${state.focal}mm-${state.kelvin}K.png`;
+  const trigger = (url, revoke = false) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+  if (canvas.toBlob) {
+    canvas.toBlob((blob) => {
+      if (blob) trigger(URL.createObjectURL(blob), true);
+      else trigger(canvas.toDataURL('image/png'));
+    }, 'image/png');
+  } else {
+    trigger(canvas.toDataURL('image/png'));
+  }
+  const fl = document.getElementById('flash');
+  fl.classList.add('pop');
+  requestAnimationFrame(() => requestAnimationFrame(() => fl.classList.remove('pop')));
+  showToast(`Saved ${filename}`);
+});
+
+// Resize handler
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Initial sync
+syncUIReadouts();
+updateLighting();
+
+// ── Render Loop ───────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
+
+  // Smooth backdrop & outer studio atmosphere transition
+  currentBackdrop.lerp(targetBackdrop, Math.min(1, dt * 6.5));
+  cyclorama.cycMat.color.copy(currentBackdrop);
+  bgColor.copy(currentBackdrop).multiplyScalar(0.32);
+  scene.background.copy(bgColor);
+  scene.fog.color.copy(bgColor);
+
+  // Subtle floor turntable ring opacity fade
+  const targetRingOp = state.spin ? 0.16 : 0.0;
+  cyclorama.ringMat.opacity += (targetRingOp - cyclorama.ringMat.opacity) * Math.min(1, dt * 7);
+
+  // Smooth turntable spin
+  if (state.spin) {
+    turntable.rotation.y += dt * 0.42;
+  }
+
+  // Smooth micro entrance animation on product switch
+  if (switchAnim < 1.0) {
+    switchAnim = Math.min(1.0, switchAnim + dt * 4.2);
+    const ease = 1 - Math.pow(1 - switchAnim, 3);
+    const s = 0.94 + 0.06 * ease;
+    turntable.scale.set(s, s, s);
+  } else {
+    turntable.scale.set(1, 1, 1);
+  }
+
+  // Smooth camera reset lerp
+  if (resettingCam) {
+    const k = Math.min(1, dt * 6.5);
+    camera.position.lerp(DEFAULT_CAM_POS, k);
+    controls.target.lerp(DEFAULT_TARGET, k);
+    if (camera.position.distanceTo(DEFAULT_CAM_POS) < 0.01 && controls.target.distanceTo(DEFAULT_TARGET) < 0.01) {
+      camera.position.copy(DEFAULT_CAM_POS);
+      controls.target.copy(DEFAULT_TARGET);
+      resettingCam = false;
+    }
+  }
+
+  // Live chronograph movement
+  if (state.product === 'watch') {
+    products.watch.update(elapsed);
+  }
+
+  // Subtle shimmer inside perfume caustic shader
+  if (causticPlane.visible) {
+    causticMat.uniforms.uTime.value = elapsed;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
