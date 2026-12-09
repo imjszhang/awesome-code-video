@@ -64,7 +64,10 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.deepEqual([...featuredGalleryIds],FEATURED_GALLERY);
  assert.deepEqual([...featuredIds],FEATURED_FALLBACK);
  assert.equal(collections.length,6);
- for(const collection of collections)assert.deepEqual(collection.ids,COLLECTION_ORDER[collection.id]);
+ for(const collection of collections){
+  assert.deepEqual([...collection.featuredIds],COLLECTION_ORDER[collection.id]);
+  assert.deepEqual(collection.ids.slice(0,COLLECTION_ORDER[collection.id].length),COLLECTION_ORDER[collection.id]);
+ }
  const home=renderToString(React.createElement(App,{path:'/'}));
  const library=renderToString(React.createElement(App,{path:'/library/'}));
  const projectIndex=renderToString(React.createElement(App,{path:'/projects/'}));
@@ -90,7 +93,7 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.doesNotMatch(library,/\b984\b|\b986\b|\b989\b|\b992\b|\b994\b|\b997\b|\b998\b|\b1001\b/);
  assert.doesNotMatch(projectIndex,/\/previews\/freelancer-/);
  assert.doesNotMatch(library,/\/previews\/freelancer-/);
- assert.match(library,/<b>313<\/b> resources/);
+ assert.match(library.replace(/<!--[\s\S]*?-->/g,''),/<b>222<\/b> video cases/);
  assert.equal(projectIndex.includes('Freelancer Templates'),false);
  assert.equal(direct.includes(sample.name),false);
  assert.equal(project.includes('Freelancer Templates'),false);
@@ -147,7 +150,7 @@ test('library filters split films from scenes and read stored completeness field
  assert.equal(tagField.includes('disabled'),false);
  assert.match(library,/<input[^>]*disabled[^>]*aria-describedby="package-filter-note"/);
  assert.doesNotMatch(library,/<option[^>]*>Film \(/);
- assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,resources.length);
+ assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,222);
  const about=renderToString(React.createElement(App,{path:'/about/'}));
  assert.ok(about.indexOf('kind-group-copy-core')<about.indexOf('kind-group-copy-reference'));
  assert.match(about,/These groups are not new catalog sections/);
@@ -396,7 +399,10 @@ test('gallery cards retain complete previews and featured covers without autopla
  const library=renderToString(React.createElement(App,{path:'/library/'}));
  // Browse cards rest on stills; playback belongs to the homepage gallery and the resource page.
  assert.equal(library.includes('<video'),false);
- assert.match(library,/EDITORIAL COVER/);
+ assert.equal(library.includes('EDITORIAL COVER'),false,'default video-case library view contains only motion previews with stills');
+ const toolsHtml=renderToString(React.createElement(App,{path:'/tools/'}));
+ assert.equal(toolsHtml.includes('<video'),false);
+ assert.match(toolsHtml,/EDITORIAL COVER/);
  const detail=renderToString(React.createElement(App,{path:'/resources/pretext/'}));
  assert.equal(detail.includes('<video'),false);
  assert.doesNotMatch(detail.match(/<figure class="detail-art">([\s\S]*?)<\/figure>/)![1],/<img\b/);
@@ -683,8 +689,12 @@ test('browse cards show the reviewed still, labelled, and keep the editorial cov
  for(const base of ['/','/gallery/']){
   const href=(path='')=>base+path;
   const library=renderToString(React.createElement(App,{path:`${base}library/`,base}));
-  const cards=[...library.matchAll(/<article class="resource-card" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
-  assert.equal(cards.length,resources.length);
+  const toolsPage=renderToString(React.createElement(App,{path:`${base}tools/`,base}));
+  const libraryCards=[...library.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  const toolsCards=[...toolsPage.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  assert.equal(libraryCards.length,222);
+  assert.equal(toolsCards.length,46);
+  const cards=[...libraryCards,...toolsCards];
   let editorial=0;
   for(const [,id,card] of cards){
    const resource=resources.find(r=>r.id===id)!;
@@ -718,7 +728,8 @@ test('browse cards show the reviewed still, labelled, and keep the editorial cov
   }
   const reviewedWithoutStill=resources.filter(r=>!coverStill(r,href)&&!resolvePreview(r).degraded).map(r=>r.id);
   assert.deepEqual(reviewedWithoutStill,['herk-edit-kit','cinetic','motionswift','mg-styles-15','anidoodle','claude-code-video-toolkit','remocn','uberscene','soundkit','brag','autocast']);
-  assert.equal(editorial,resources.filter(r=>resolvePreview(r).degraded).length+reviewedWithoutStill.length);
+  const visibleIds=new Set(cards.map(([,id])=>id));
+  assert.equal(editorial,resources.filter(r=>visibleIds.has(r.id)&&(resolvePreview(r).degraded||reviewedWithoutStill.includes(r.id))).length);
   assert.ok(editorial>0&&editorial<20,'only resources without a reviewed preview keep an editorial cover');
  }
  // A playable video with no poster has no still to show: it must not fall back to the video URL.
@@ -727,8 +738,8 @@ test('browse cards show the reviewed still, labelled, and keep the editorial cov
  assert.equal(coverStill({...ink,preview:undefined},(path='')=>'/'+path),null);
  // Editorial title cards carry the resource's own name, so they do not repeat.
  const fallbacks=resources.filter(r=>resolvePreview(r).degraded);
- const library=renderToString(React.createElement(App,{path:'/library/'}));
- const titles=[...library.matchAll(/<div class="type-word" data-fit="[a-z]+">([^<]+)<\/div>/g)].map(match=>match[1]);
+ const toolsMarkup=renderToString(React.createElement(App,{path:'/tools/'}));
+ const titles=[...toolsMarkup.matchAll(/<div class="type-word" data-fit="[a-z]+">([^<]+)<\/div>/g)].map(match=>match[1]);
  assert.ok(titles.length>1);
  assert.equal(new Set(titles).size,titles.length);
  const allowedTitles=new Set([...fallbacks.map(r=>escapeHtml(r.name)),escapeHtml('herk-edit-kit'),escapeHtml('cinetic'),escapeHtml('motionswift'),escapeHtml('mg-styles-15'),escapeHtml('anidoodle'),escapeHtml('Claude Code Video Toolkit'),escapeHtml('Remocn'),escapeHtml('uberscene'),escapeHtml('SoundKit'),escapeHtml('brag'),escapeHtml('Autocast')]);
@@ -777,7 +788,7 @@ test('a resource page plays its own upstream demo under the gallery rules and cr
 });
 
 test('every page shares one shell: the same header, a marked current section and no theme switch',()=>{
- const pages:[string,string|null][]=[['/',null],['/library/','Library'],['/resources/ink-press/','Library'],['/collections/','Use cases'],['/collections/explainers/','Use cases'],['/projects/','Projects'],['/projects/video-shotcraft/','Projects'],['/about/','About'],['/saved/',null],['/missing/',null]];
+ const pages:[string,string|null][]=[['/',null],['/library/','Library'],['/resources/ink-press/','Library'],['/tools/','Tools'],['/resources/remotion/','Tools'],['/collections/','Use cases'],['/collections/explainers/','Use cases'],['/projects/','Projects'],['/projects/video-shotcraft/','Projects'],['/about/','About'],['/saved/',null],['/missing/',null]];
  for(const [path,current] of pages){
   const html=renderToString(React.createElement(App,{path}));
   const header=html.match(/<header class="site-header">([\s\S]*?)<\/header>/)?.[1];
@@ -788,12 +799,12 @@ test('every page shares one shell: the same header, a marked current section and
   const marked=[...header.matchAll(/<a aria-current="(page|true)" href="[^"]*">([^<]+)<\/a>/g)].map(match=>match[2]);
   assert.deepEqual(marked,current?[current]:[],path);
   // The exact page says "page"; a page beneath a section marks that section without claiming to be it.
-  if(current)assert.match(header,new RegExp(`aria-current="${['/library/','/collections/','/projects/','/about/'].includes(path)?'page':'true'}"`),path);
+  if(current)assert.match(header,new RegExp(`aria-current="${['/library/','/tools/','/collections/','/projects/','/about/'].includes(path)?'page':'true'}"`),path);
   assert.equal(/class="saved-nav" aria-current="page"/.test(header),path==='/saved/',path);
   assert.equal(/\bhome-site\b/.test(html),path==='/',path);
  }
  const library=renderToString(React.createElement(App,{path:'/library/'}));
- assert.equal([...library.matchAll(/<div class="art-frame"><a class="art-link"[^>]*tabindex="-1" aria-hidden="true">/g)].length,resources.length,'library covers are decorative links inside the shared frame');
+ assert.equal([...library.matchAll(/<div class="art-frame"><a class="art-link"[^>]*tabindex="-1" aria-hidden="true">/g)].length,222,'default video-case library covers are decorative links inside the shared frame');
  const projectsPage=renderToString(React.createElement(App,{path:'/projects/'})).replace(/<!--[\s\S]*?-->/g,'');
  assert.doesNotMatch(projectsPage,/>1 resources</);
  assert.match(projectsPage,/>1 resource</);

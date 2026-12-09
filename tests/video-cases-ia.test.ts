@@ -1,0 +1,224 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React, {act} from 'react';
+import {renderToString} from 'react-dom/server';
+import {JSDOM} from 'jsdom';
+import {App} from '../web/src/App';
+import {createAnalytics, type AnalyticsRuntime} from '../web/src/analytics';
+import {
+  allPaths,
+  casesForTool,
+  collections,
+  durationBucket,
+  filterResources,
+  generativePromptDetails,
+  hasMotionPreview,
+  homeGalleryItems,
+  isCore,
+  isReference,
+  libraryViewCount,
+  licenseText,
+  pageMeta,
+  resources,
+  reusabilityLevel,
+  routeForPath,
+  toolsForCase,
+  videoOrientation,
+} from '../web/src/model';
+import {pageSeoHead} from '../web/src/seo';
+
+function maxProjectCountInSlice(list: readonly {project_id: string}[], limit: number): number {
+  const counts = new Map<string, number>();
+  let max = 0;
+  for (const item of list.slice(0, limit)) {
+    const next = (counts.get(item.project_id) ?? 0) + 1;
+    counts.set(item.project_id, next);
+    if (next > max) max = next;
+  }
+  return max;
+}
+
+test('library views partition the 313 public resources cleanly with 100% motion purity in default video cases', () => {
+  const cases = filterResources({view: 'cases'});
+  const films = filterResources({view: 'films'});
+  const clips = filterResources({view: 'clips'});
+  const stills = filterResources({view: 'stills'});
+  const tools = filterResources({view: 'tools'});
+  const all = filterResources({view: 'all'});
+
+  assert.equal(all.length, 313);
+  assert.equal(cases.length, 222);
+  assert.equal(films.length, 82);
+  assert.equal(clips.length, 140);
+  assert.equal(stills.length, 45);
+  assert.equal(tools.length, 46);
+  assert.equal(films.length + clips.length, cases.length);
+  assert.equal(cases.length + stills.length + tools.length, all.length);
+  assert.equal(libraryViewCount('cases'), 222);
+
+  // Every default video case carries a direct video, verified YouTube embed, or multi-frame animation (>= 98% target).
+  assert.ok(cases.every(r => isCore(r) && hasMotionPreview(r)));
+  // Static-preview core resources (D1) stay demoted into stills and remain routable.
+  assert.ok(stills.every(r => isCore(r) && !hasMotionPreview(r)));
+  assert.equal(stills.filter(r => r.project_id === 'swiftclip').length, 32);
+  assert.equal(stills.filter(r => r.project_id === 'remotion').length, 11);
+  assert.ok(stills.some(r => r.id === 'anatomy-ripple-tank'));
+  assert.ok(stills.some(r => r.id === 'amicro-line-reveal'));
+  for (const r of stills) assert.equal(routeForPath(`/resources/${r.id}/`).type, 'resource');
+  assert.ok(tools.every(isReference));
+});
+
+test('anti-flood project interleaving caps single-project repetition to <= 2 in the first 12 cards', () => {
+  assert.ok(maxProjectCountInSlice(filterResources({view: 'cases'}), 12) <= 1);
+  assert.ok(maxProjectCountInSlice(filterResources({view: 'films'}), 12) <= 2);
+  assert.ok(maxProjectCountInSlice(filterResources({view: 'clips'}), 12) <= 2);
+  assert.ok(maxProjectCountInSlice(homeGalleryItems(), 12) <= 2);
+});
+
+test('six use-case collections cover >= 85% of public core resources and motion video cases while keeping curated starters pinned', () => {
+  const core = resources.filter(isCore);
+  const motion = core.filter(hasMotionPreview);
+  const coveredCore = new Set<string>();
+  const coveredMotion = new Set<string>();
+  for (const c of collections) {
+    assert.equal(new Set(c.ids).size, c.ids.length, `no duplicates in ${c.id}`);
+    assert.deepEqual(c.ids.slice(0, c.featuredIds.length), [...c.featuredIds], `featured starters pinned in ${c.id}`);
+    for (const id of c.ids) {
+      const r = resources.find(item => item.id === id);
+      assert.ok(r, `valid resource ${id}`);
+      if (isCore(r)) coveredCore.add(id);
+      if (isCore(r) && hasMotionPreview(r)) coveredMotion.add(id);
+    }
+  }
+  assert.ok(coveredCore.size / core.length >= 0.85, `core coverage ${coveredCore.size}/${core.length}`);
+  assert.ok(coveredMotion.size / motion.length >= 0.85, `motion coverage ${coveredMotion.size}/${motion.length}`);
+});
+
+test('new creator filters (frame, duration, reuse, sort) filter accurately and pass analytics validation', () => {
+  const portrait = filterResources({view: 'cases', frame: 'portrait'});
+  assert.ok(portrait.length > 0 && portrait.every(r => videoOrientation(r) === 'portrait'));
+  const square = filterResources({view: 'cases', frame: 'square'});
+  assert.ok(square.length > 0 && square.every(r => videoOrientation(r) === 'square'));
+
+  for (const bucket of ['short', 'medium', 'feature', 'long'] as const) {
+    const matched = filterResources({view: 'cases', duration: bucket});
+    assert.ok(matched.length > 0, `bucket ${bucket} has results`);
+    assert.ok(matched.every(r => durationBucket(r) === bucket), bucket);
+  }
+
+  for (const reuse of ['code', 'style', 'tool', 'workflow'] as const) {
+    const matched = filterResources({reuse});
+    assert.ok(matched.length > 0, `reuse ${reuse} has results`);
+    assert.ok(matched.every(r => reusabilityLevel(r) === reuse), reuse);
+  }
+
+  const longest = filterResources({view: 'films', sort: 'longest'});
+  const shortest = filterResources({view: 'films', sort: 'shortest'});
+  assert.notEqual(longest[0].id, shortest[0].id);
+
+  const commands: unknown[][] = [];
+  const runtime: AnalyticsRuntime = {
+    href: () => 'https://awesomecodevideo.com/library/',
+    referrer: () => '',
+    readConsent: () => 'granted',
+    writeConsent: () => {},
+    command: (...args) => { commands.push(args); },
+    loadTag: () => {},
+    removeTag: () => {},
+    setDisabled: () => {},
+    reload: () => {},
+    listenForConsent: () => () => {},
+  };
+  const analytics = createAnalytics({enabled: 'true', measurementId: 'G-TEST123456', production: true}, runtime);
+  analytics.initializeAnalytics();
+  analytics.trackEvent('filter_resources', {filter_name: 'view', filter_value: 'films', result_count: 82});
+  analytics.trackEvent('filter_resources', {filter_name: 'frame', filter_value: 'portrait', result_count: portrait.length});
+  analytics.trackEvent('filter_resources', {filter_name: 'duration', filter_value: 'feature', result_count: 60});
+  analytics.trackEvent('filter_resources', {filter_name: 'reuse', filter_value: 'style', result_count: 46});
+  analytics.trackEvent('filter_resources', {filter_name: 'sort', filter_value: 'project', result_count: 222});
+  const sent = commands.filter(c => c[0] === 'event' && c[1] === 'filter_resources');
+  assert.equal(sent.length, 5);
+});
+
+test('dedicated /tools/ hub renders all 46 supporting resources with canonical SEO and case counts', () => {
+  assert.ok(allPaths().includes('tools/'));
+  assert.deepEqual(routeForPath('/tools/'), {type: 'tools'});
+  const meta = pageMeta({type: 'tools'});
+  assert.match(meta.title, /Tools, Workflows & Prompts/);
+  const head = pageSeoHead({type: 'tools'}, {site: new URL('https://awesomecodevideo.com'), base: '/', path: 'tools/', indexable: true});
+  assert.match(head, /<link rel="canonical" href="https:\/\/awesomecodevideo\.com\/tools\/"/);
+  assert.match(head, /BreadcrumbList/);
+  const html = renderToString(React.createElement(App, {path: '/tools/'}));
+  assert.equal([...html.matchAll(/<article class="resource-card/g)].length, 46);
+  assert.match(html, /class="card-cases-link"/);
+});
+
+test('detail pages render top-level license, tag links, generative prompts (D3), and bidirectional tool<->case links', () => {
+  const prompts = resources.filter(r => r.kind === 'generative_prompt');
+  assert.equal(prompts.length, 10);
+  for (const r of resources) {
+    assert.ok(licenseText(r).length > 0, `top-level license on ${r.id}`);
+  }
+  for (const p of prompts) {
+    assert.equal(casesForTool(p).length, 0, `${p.id} prompt should not list stack cases`);
+    const details = generativePromptDetails(p);
+    assert.ok(details, p.id);
+    const html = renderToString(React.createElement(App, {path: `/resources/${p.id}/`}));
+    assert.match(html, /id="prompt"/, p.id);
+    assert.match(html, /class="prompt-block"/, p.id);
+    assert.match(html, /Copy prompt/, p.id);
+    for (const model of details.suggestedModels) assert.ok(html.includes(model), `${p.id} missing ${model}`);
+    assert.equal((html.match(/data-primary-resource=/g) || []).length, 1, p.id);
+    const cardIds = [...html.matchAll(/data-resource-id="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(cardIds).size, cardIds.length, `${p.id} has no duplicate cards`);
+  }
+  const remotionCards = [...renderToString(React.createElement(App, {path: '/resources/remotion/'})).matchAll(/data-resource-id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(remotionCards).size, remotionCards.length, 'remotion detail has no duplicate cards');
+  const ink = resources.find(r => r.id === 'ink-press')!;
+  assert.ok(toolsForCase(ink).some(t => t.id === 'remotion'));
+  const inkHtml = renderToString(React.createElement(App, {path: '/resources/ink-press/'}));
+  assert.match(inkHtml, /Code \/ resource license/);
+  assert.match(inkHtml, /Apache-2\.0/);
+  assert.match(inkHtml, /href="\/library\/\?stack=remotion"/);
+  assert.match(inkHtml, /href="\/library\/\?genre=product-demo"/);
+  assert.match(inkHtml, /href="\/resources\/remotion\/"/);
+
+  const remotion = resources.find(r => r.id === 'remotion')!;
+  assert.ok(casesForTool(remotion).length > 50);
+  const remotionHtml = renderToString(React.createElement(App, {path: '/resources/remotion/'}));
+  assert.match(remotionHtml, /id="built-with-this"/);
+  assert.match(remotionHtml, /Video cases using this stack/);
+});
+
+test('library supports switching views, grouped source-pack folding, and copying generative prompts in DOM', async () => {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url: 'https://awesomecodevideo.com/library/?view=cases&sort=project'});
+  const values = {window: dom.window, document: dom.window.document, location: dom.window.location, history: dom.window.history, localStorage: dom.window.localStorage, navigator: dom.window.navigator, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true};
+  const prev = new Map(Object.keys(values).map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, v] of Object.entries(values)) Object.defineProperty(globalThis, k, {value: v, writable: true, configurable: true});
+  const {createRoot} = await import('react-dom/client');
+  const root = createRoot(dom.window.document.getElementById('root')!);
+  try {
+    await act(async () => { root.render(React.createElement(App, {path: '/library/'})); });
+    assert.ok(dom.window.document.querySelectorAll('.pack-group').length >= 10);
+    assert.ok(dom.window.document.querySelectorAll('details.pack-overflow').length >= 5);
+    const stillsTab = dom.window.document.querySelector('[data-library-view="stills"]') as HTMLButtonElement;
+    await act(async () => { stillsTab.click(); });
+    assert.equal(dom.window.document.querySelector('.results-toolbar b')?.textContent, '45');
+    assert.match(dom.window.location.search, /view=stills/);
+    const casesTab = dom.window.document.querySelector('[data-library-view="cases"]') as HTMLButtonElement;
+    await act(async () => { casesTab.click(); });
+    const genreBox = dom.window.document.querySelector('input[name="genre"][value="product-demo"]') as HTMLInputElement;
+    await act(async () => { genreBox.click(); });
+    assert.match(dom.window.location.search, /view=cases/, 'explicit view=cases kept in URL when filter is active');
+    assert.match(dom.window.location.search, /genre=product-demo/);
+    const tablist = dom.window.document.querySelector('[role="tablist"]')!;
+    assert.equal(tablist.querySelector('a'), null, 'tablist contains only tab controls');
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    for (const [k, d] of prev) {
+      if (d) Object.defineProperty(globalThis, k, d);
+      else Reflect.deleteProperty(globalThis, k);
+    }
+  }
+});

@@ -26,6 +26,9 @@ export function pageStructuredData(route:Route,site:URL,base='/'):StructuredNode
    {name:resource.name,path:`resources/${resource.id}/`}
   ])];
  }
+ if(route.type==='tools'){
+  return [breadcrumbs([{name:'Home',path:''},{name:'Tools & workflows',path:'tools/'}])];
+ }
  if(route.type==='project'){
   const project=projects.find(item=>item.id===route.id)!;
   return [breadcrumbs([{name:'Projects',path:'projects/'},{name:project.name,path:`projects/${project.id}/`}])];

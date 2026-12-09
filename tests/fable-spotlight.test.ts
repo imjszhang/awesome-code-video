@@ -95,8 +95,8 @@ test('homepage spotlight shows the latest 24 posts between the stats row and Fea
   assert.ok(heroAt >= 0 && signalAt > heroAt && spotlightAt > signalAt && featuredAt > spotlightAt && exploreAt > featuredAt);
   const section = spotlightSection(home);
   const homeMeta = pageMeta(routeForPath('/'));
-  assert.equal(homeMeta.title, 'Awesome Code Video — AI + Code Video Resources');
-  assert.equal(homeMeta.description, 'Discover curated videos, tools, open-source projects, shot recipes and visual styles for making videos with AI and code, with original sources and reuse notes.');
+  assert.equal(homeMeta.title, 'Awesome Code Video — AI + Code Video Cases & Resources');
+  assert.equal(homeMeta.description, 'Watch curated AI + code video cases first — complete films, visual styles, shot recipes, and supporting tools — linked to original source code and reuse notes.');
   assert.doesNotMatch(homeMeta.title, /Claude|Fable|Opus/);
   assert.doesNotMatch(homeMeta.description, /Claude|Fable|Opus/);
   assert.doesNotMatch(homeMeta.description, /\b118\b|curated Awesome index/);

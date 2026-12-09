@@ -79,7 +79,7 @@ test('research route is public, trailing-slash, and outside primary navigation',
   assert.doesNotMatch(head, /VideoObject|SearchAction/);
   const html = renderToString(React.createElement(App, {path}));
   const nav = html.slice(html.indexOf('id="site-navigation"'), html.indexOf('</nav>', html.indexOf('id="site-navigation"')));
-  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/library/', '/collections/', '/projects/', '/about/']);
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]), ['/library/', '/collections/', '/tools/', '/projects/', '/about/']);
   assert.doesNotMatch(nav, /spotlight\/fable-5-2/);
 });
 
