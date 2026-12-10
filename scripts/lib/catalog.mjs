@@ -125,27 +125,92 @@ export function urlIdentity(input, projects = []) {
   return normalized;
 }
 
+const CASE_TIERS = Object.freeze(['curated', 'rebuild', 'repo', 'community']);
+const CASE_KINDS = Object.freeze(['film', 'scene', 'preset', 'shot', 'style', 'showcase', 'interactive-rebuild', 'repo-case']);
+const CASE_ORIGINS = Object.freeze(['catalog', 'fable-5-2']);
+const CASE_FRAMES = Object.freeze(['landscape', 'portrait', 'square', 'unknown']);
+const CASE_PLAYBACKS = Object.freeze(['direct', 'no-referrer-fetch', 'embed', 'iframe', 'still']);
+
+export function caseToResourceShape(item) {
+  const res = {
+    id: item.id,
+    project_id: item.deliverables?.project_id,
+    name: item.title,
+    kind: item.kind,
+    section: item.section,
+    url: item.deliverables?.source_url,
+    description: item.summary,
+    license: item.license,
+    evidence_ids: item.evidence_ids,
+    review: item.review,
+    readme_listed: item.readme_listed,
+  };
+  if (item.editorial_note) res.editorial_note = item.editorial_note;
+  if (item.attribution) res.attribution = item.attribution;
+  if (item.tags) {
+    const t = {};
+    if (Array.isArray(item.tags.stack) && item.tags.stack.length) t.stack = item.tags.stack;
+    if (Array.isArray(item.tags.genre) && item.tags.genre.length) t.genre = item.tags.genre;
+    if (Object.keys(t).length) res.tags = t;
+  }
+  const m = item.media;
+  if (m && m.kind && m.kind !== 'none' && m.url && m.license && m.attribution && m.source && m.checked_at) {
+    const p = {
+      kind: m.kind,
+      url: m.url,
+      license: m.license,
+      attribution: m.attribution,
+      redistributable: m.redistributable,
+      source: m.source,
+      checked_at: m.checked_at,
+    };
+    if (m.poster) p.poster = m.poster;
+    res.preview = p;
+  }
+  return res;
+}
+
+async function readOptionalJsonFile(filePath) {
+  try { return JSON.parse(await fs.readFile(filePath, 'utf8')); }
+  catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 export async function loadCatalog(root) {
-  // data/fable-52-gallery.json is a standalone spotlight. Append posts only
-  // there. Do not load it into projects, resources, evidence, or candidates.
-  // data/fable-52-research-repos.json is the same kind of isolated file:
-  // repositories cited by those posts. Do not load it into the catalog.
-  // data/fable-52-research-post-metrics.json is public X metrics for that
-  // research page only. Do not load it into the catalog.
-  // data/fable-52-research-classification.json is the locked category and
-  // tag list for that page. Do not load it into the catalog.
-  // data/fable-52-prompt-rebuilds.json is local code rebuilds for the Fable 5.2
-  // projects page. Do not load it into the catalog.
-  const files = { projects: 'data/projects.json', resources: 'data/resources.json', evidence: 'data/evidence.json', candidates: 'research/candidates.json' };
-  const catalog = {};
-  await Promise.all(Object.entries(files).map(async ([key, file]) => {
-    let parsed;
-    try { parsed = JSON.parse(await fs.readFile(path.join(root, file), 'utf8')); }
-    catch (error) { throw new Error(`Cannot read ${file}: ${error.message}`); }
-    if (!Array.isArray(parsed)) throw new Error(`${file} must contain a JSON array.`);
-    catalog[key] = parsed;
-  }));
-  return catalog;
+  const [projects, evidence, candidates, casesDoc, toolsDoc, isolatedDoc, legacyResources] = await Promise.all([
+    fs.readFile(path.join(root, 'data/projects.json'), 'utf8').then(JSON.parse),
+    fs.readFile(path.join(root, 'data/evidence.json'), 'utf8').then(JSON.parse),
+    fs.readFile(path.join(root, 'research/candidates.json'), 'utf8').then(JSON.parse),
+    readOptionalJsonFile(path.join(root, 'data/cases.json')),
+    readOptionalJsonFile(path.join(root, 'data/tools.json')),
+    readOptionalJsonFile(path.join(root, 'data/isolated-archive.json')),
+    readOptionalJsonFile(path.join(root, 'data/resources.json')),
+  ]);
+  for (const [label, val] of [['data/projects.json', projects], ['data/evidence.json', evidence], ['research/candidates.json', candidates]]) {
+    if (!Array.isArray(val)) throw new Error(`${label} must contain a JSON array.`);
+  }
+  if (casesDoc && !Array.isArray(casesDoc.items)) throw new Error('data/cases.json must contain an items array.');
+  if (toolsDoc && !Array.isArray(toolsDoc)) throw new Error('data/tools.json must contain a JSON array.');
+
+  if (casesDoc || toolsDoc || isolatedDoc) {
+    const unifiedCases = casesDoc?.items ?? [];
+    const curatedCases = unifiedCases.filter(item => item?.tier === 'curated' || item?.origin === 'catalog').map(caseToResourceShape);
+    const tools = toolsDoc ?? [];
+    const isolatedRecords = isolatedDoc?.records ?? [];
+    return {
+      projects,
+      resources: [...curatedCases, ...tools, ...isolatedRecords],
+      unifiedCases,
+      tools,
+      isolatedRecords,
+      evidence,
+      candidates,
+    };
+  }
+  if (!Array.isArray(legacyResources)) throw new Error('Missing data/cases.json + data/tools.json (or data/resources.json) catalog files.');
+  return { projects, resources: legacyResources, evidence, candidates };
 }
 
 function normalizedSection(value) { return String(value ?? '').toLowerCase().replaceAll(' ', '-'); }
@@ -386,7 +451,98 @@ export function validateCatalog(catalog) {
       if (previous !== candidate.status || candidate.history.at(-1).at !== candidate.updated_at) errors.push(`${label}: history does not match current status/update time.`);
     }
   }
-  return { ok: !errors.length, errors, warnings, counts: Object.fromEntries(arrays.map(key => [key, catalog[key].length])) };
+  if (Array.isArray(catalog.unifiedCases)) {
+    const caseIds = new Map();
+    const primaryRepos = new Map();
+    for (const c of catalog.unifiedCases) {
+      if (!c || typeof c !== 'object' || Array.isArray(c)) {
+        errors.push('unifiedCases: every record must be an object.');
+        continue;
+      }
+      const label = `case ${c.id ?? '(missing id)'}`;
+      if (!TEXT(c.id)) { errors.push('unifiedCases: missing id.'); continue; }
+      if (caseIds.has(c.id)) errors.push(`unifiedCases: duplicate id ${c.id}.`);
+      caseIds.set(c.id, c);
+      if (!CASE_TIERS.includes(c.tier)) errors.push(`${label}: invalid tier ${c.tier}.`);
+      if (!CASE_KINDS.includes(c.kind)) errors.push(`${label}: invalid kind ${c.kind}.`);
+      if (!CASE_ORIGINS.includes(c.origin)) errors.push(`${label}: invalid origin ${c.origin}.`);
+      if (typeof c.readme_listed !== 'boolean' || c.readme_listed !== (c.tier === 'curated')) {
+        errors.push(`${label}: readme_listed must equal (tier === 'curated').`);
+      }
+      if (!TEXT(c.title)) errors.push(`${label}: title is required.`);
+      if (!TEXT(c.summary)) errors.push(`${label}: summary is required.`);
+      if (c.deliverables?.project_id === 'freelancer-templates') {
+        errors.push(`${label}: isolated project freelancer-templates must not appear in data/cases.json.`);
+      }
+      if (Object.hasOwn(c, 'prompt') || Object.hasOwn(c.deliverables?.social_post ?? {}, 'prompt')) {
+        errors.push(`${label}: raw prompt text is not permitted on unified case records.`);
+      }
+      // Controlled stack & genre tags (genre must be non-empty on every case)
+      if (!c.tags || typeof c.tags !== 'object' || Array.isArray(c.tags)) {
+        errors.push(`${label}: tags object is required.`);
+      } else {
+        if (!Array.isArray(c.tags.genre) || !c.tags.genre.length) {
+          errors.push(`${label}: tags.genre must be a nonempty array.`);
+        } else {
+          if (new Set(c.tags.genre).size !== c.tags.genre.length) errors.push(`${label}: tags.genre contains duplicate values.`);
+          for (const g of c.tags.genre) {
+            if (!RESOURCE_TAG_VALUES.genre.includes(g)) errors.push(`${label}: tags.genre value ${g} is outside the controlled vocabulary.`);
+          }
+        }
+        if (Object.hasOwn(c.tags, 'stack')) {
+          if (!Array.isArray(c.tags.stack) || !c.tags.stack.length) errors.push(`${label}: tags.stack must be omitted or nonempty.`);
+          else {
+            if (new Set(c.tags.stack).size !== c.tags.stack.length) errors.push(`${label}: tags.stack contains duplicate values.`);
+            for (const s of c.tags.stack) {
+              if (!RESOURCE_TAG_VALUES.stack.includes(s)) errors.push(`${label}: tags.stack value ${s} is outside the controlled vocabulary.`);
+            }
+          }
+        }
+        if (c.origin === 'catalog' && tagTreeHas(c.tags, FORBIDDEN_RESOURCE_TAG)) {
+          errors.push(`${label}: catalog case tags must not contain ${FORBIDDEN_RESOURCE_TAG}.`);
+        }
+      }
+      // Media checks
+      if (!c.media || typeof c.media !== 'object') errors.push(`${label}: media object is required.`);
+      else {
+        if (!CASE_PLAYBACKS.includes(c.media.playback)) errors.push(`${label}: invalid media.playback ${c.media.playback}.`);
+        if (!CASE_FRAMES.includes(c.media.frame)) errors.push(`${label}: invalid media.frame ${c.media.frame}.`);
+        if (typeof c.media.has_motion !== 'boolean') errors.push(`${label}: media.has_motion must be a boolean.`);
+        if (typeof c.media.redistributable !== 'boolean') errors.push(`${label}: media.redistributable must be a boolean.`);
+        if (c.media.poster != null) {
+          const validPoster = typeof c.media.poster === 'string' && (
+            /^\/(?:previews|spotlight\/fable-5-2|spotlight\/fable-5-2-rebuilds)\//.test(c.media.poster) && !c.media.poster.includes('..')
+            || c.media.poster.startsWith('https://')
+          );
+          if (!validPoster) errors.push(`${label}: unsafe media.poster ${c.media.poster}.`);
+        }
+      }
+      if (c.tier !== 'curated') {
+        if (c.review?.level !== 'community-indexed' || c.review?.render_tested !== false) {
+          errors.push(`${label}: non-curated case must keep review.level=community-indexed and render_tested=false.`);
+        }
+        const rb = c.deliverables?.rebuild;
+        if (rb) {
+          if (!TEXT(rb.slug) || !['html', 'mp4', 'svg', 'lilypond'].includes(rb.kind)) errors.push(`${label}: invalid deliverables.rebuild.`);
+          if (!String(rb.entry_url ?? '').startsWith('/spotlight/fable-5-2-rebuilds/')) errors.push(`${label}: rebuild.entry_url must live under /spotlight/fable-5-2-rebuilds/.`);
+        }
+        const rp = c.deliverables?.repo;
+        if (rp) {
+          if (!TEXT(rp.repo) || !TEXT(rp.repo_url) || !TEXT(rp.license_status)) errors.push(`${label}: invalid deliverables.repo.`);
+          if (rp.primary === true) {
+            const key = rp.repo.toLowerCase();
+            if (primaryRepos.has(key)) errors.push(`${label}: duplicate primary repo ${key} (already on ${primaryRepos.get(key)}).`);
+            primaryRepos.set(key, c.id);
+          }
+        }
+      }
+    }
+  }
+  const counts = Object.fromEntries(arrays.map(key => [key, catalog[key].length]));
+  if (Array.isArray(catalog.unifiedCases)) counts.unifiedCases = catalog.unifiedCases.length;
+  if (Array.isArray(catalog.tools)) counts.tools = catalog.tools.length;
+  if (Array.isArray(catalog.isolatedRecords)) counts.isolatedRecords = catalog.isolatedRecords.length;
+  return { ok: !errors.length, errors, warnings, counts };
 }
 
 function enrichMatches(result, catalog) {

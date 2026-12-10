@@ -8,7 +8,7 @@ import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlig
 import {curatedProjectFor,fableResearch,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchCategoryCounts,researchClassification,researchDisplayRepos,researchExampleItem,researchGalleryItem,researchLicense,researchMatchesFilters,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,researchTagCounts,researchTagLabel,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {fablePromptRebuilds,fableRebuilds,formatRebuildFileSize,rebuildBasisLabel,rebuildByPostId,rebuildCategoryCounts,rebuildCategoryLabel,rebuildDuration,rebuildKindCounts,rebuildKindLabel,rebuildMatchesFilters,rebuildOriginalItem,rebuildTagCounts,rebuildTagLabel,type FablePromptRebuild} from './fablePromptRebuilds';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
-import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,type LibraryViewId,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
+import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,unifiedCases,unifiedCaseById,unifiedLibraryTabs,unifiedViewCount,UNIFIED_VIEW_IDS,UNIFIED_SORT_OPTIONS,unifiedTagVocabulary,unifiedTagSelection,unifiedTagQueryValue,unifiedReuseOptions,filterUnifiedCases,formatCaseDuration,casePackKey,caseTierLabel,LIBRARY_PAGE_SIZE,type UnifiedCase,type UnifiedLibraryViewId,type LibraryViewId,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
 export type SiteMeasurement={trackEvent:typeof trackEvent;getAnalyticsConsent:typeof getAnalyticsConsent;subscribeAnalytics:typeof subscribeAnalytics};
 const defaultMeasurement:SiteMeasurement={trackEvent,getAnalyticsConsent,subscribeAnalytics};
@@ -739,18 +739,133 @@ function GroupedPackGrid({items,href,saved,onSave}:{items:Resource[],href:(path?
   </section>;
  })}</div>;
 }
-type LibraryFilterState = {q:string,view:LibraryViewId,kind:string,project:string,use:string,sort:string,video:string,prompt:string,license:string,redistributable:string,stack:string,genre:string,frame:string,duration:string,reuse:string};
-const emptyLibraryFilters: LibraryFilterState = {q:'',view:'cases',kind:'',project:'',use:'',sort:'curated',video:'',prompt:'',license:'',redistributable:'',stack:'',genre:'',frame:'',duration:'',reuse:''};
+/** Unified modal for rebuilds, cited open-source repos, and community cases opened from /library/. */
+function UnifiedCaseModal({item,href,onClose}:{item:UnifiedCase,href:(path?:string)=>string,onClose:()=>void}){
+ const frame=item.media.frame==='portrait'||item.media.frame==='square'?item.media.frame:'landscape';
+ const poster=item.media.poster?(item.media.poster.startsWith('/')?href(item.media.poster.slice(1)):item.media.poster):'';
+ const rb=item.deliverables.rebuild;
+ const rp=item.deliverables.repo;
+ const sp=item.deliverables.social_post;
+ const mediaUrl=item.media.url?(item.media.url.startsWith('/')?href(item.media.url.slice(1)):item.media.url):'';
+ const canPlayVideo=Boolean(mediaUrl&&(item.media.kind==='video'||item.media.playback==='no-referrer-fetch'||item.media.playback==='direct'));
+ const closeButton=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{
+  function onKey(event:KeyboardEvent){if(event.key==='Escape')onClose();}
+  window.addEventListener('keydown',onKey);
+  closeButton.current?.focus();
+  return()=>window.removeEventListener('keydown',onKey);
+ },[onClose]);
+ const licensePending=rp&&/unreviewed|待确认|未另审/i.test(rp.license_status);
+ return <div className="spotlight-modal" onClick={onClose}>
+  <div className="spotlight-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="unified-case-modal-title" data-case-modal={item.id} data-frame={frame} onClick={event=>event.stopPropagation()}>
+   <button ref={closeButton} type="button" className="spotlight-modal-close" aria-label="Close" onClick={onClose}>Close</button>
+   {(poster||canPlayVideo)&&<div className="spotlight-modal-stage">
+    {poster?<img className="preview-media preview-poster" src={poster} alt=""/>:null}
+    {canPlayVideo?<SpotlightModalVideo url={mediaUrl} poster={poster}/>:null}
+   </div>}
+   <div className="spotlight-modal-copy">
+    <p className="card-kicker">{`${caseTierLabel(item)}${sp?` · @${sp.author}`:''}`}</p>
+    <h2 id="unified-case-modal-title">{item.title}</h2>
+    {sp?.created_at_shanghai&&<p><time dateTime={item.created_at}>{sp.created_at_shanghai}</time></p>}
+    <p className="spotlight-modal-text">{item.summary}</p>
+    {sp?.text&&sp.text!==item.summary&&<p className="spotlight-modal-text unified-modal-post-text">{sp.text}</p>}
+    {rp&&<div className="unified-modal-repo-meta">
+     <p><strong>Repository:</strong> <External href={rp.repo_url}>{rp.repo}</External></p>
+     <p><strong>License status:</strong> {licensePending?'License unreviewed — verify terms in upstream repository.':rp.license_status}</p>
+    </div>}
+    <div className="spotlight-modal-actions">
+     {rb&&rb.kind!=='mp4'?<a className="button primary" href={href(rb.entry_url.slice(1))} target="_blank" rel="noopener noreferrer">{rb.kind==='lilypond'?'Open LilyPond score':'Launch interactive rebuild'}<Arrow/></a>:null}
+     {rb?.source_url&&rb.source_url!==rb.entry_url?<a href={href(rb.source_url.slice(1))} target="_blank" rel="noopener noreferrer">{`Source script (${rb.source_files[0]||'code'})`}<Arrow/></a>:null}
+     {rp?<External href={rp.repo_url}>{`Open ${rp.repo}`}</External>:null}
+     {item.deliverables.project_id?<a href={href(`projects/${item.deliverables.project_id}/`)}>Curated project page<Arrow/></a>:null}
+     {sp?<External href={sp.url}>{`Original post by @${sp.author}`}</External>:null}
+    </div>
+   </div>
+  </div>
+ </div>;
+}
+
+function UnifiedCaseCard({item,href,saved,onSave,onOpenCase}:{item:UnifiedCase,href:(path?:string)=>string,saved:boolean,onSave:(id:string)=>void,onOpenCase:(id:string)=>void}){
+ if(item.tier==='curated'){
+  const r=resources.find(res=>res.id===item.id);
+  if(r)return <ResourceCard resource={r} href={href} saved={saved} onSave={onSave}/>;
+ }
+ const poster=item.media.poster?(item.media.poster.startsWith('/')?href(item.media.poster.slice(1)):item.media.poster):null;
+ const clock=formatCaseDuration(item);
+ const rb=item.deliverables.rebuild;
+ const rp=item.deliverables.repo;
+ const sp=item.deliverables.social_post;
+ const caption=rb?'LIVE REBUILD':rp?(poster?'OPEN-SOURCE REPO':'REPO CASE'):'COMMUNITY DEMO';
+ const footerOwner=rp?rp.repo:sp?`@${sp.author}`:'Community showcase';
+ const footerBadge=rb?`${rb.kind.toUpperCase()} rebuild`:rp?(/unreviewed|待确认|未另审/i.test(rp.license_status)?'License unreviewed':'Check repo license'):item.media.frame==='portrait'?'9:16 Showcase':item.media.frame==='square'?'1:1 Showcase':'Showcase';
+ const previewTags=[...(item.tags.stack??[]).slice(0,2),...item.tags.genre.slice(0,1)];
+ return <article className="resource-card unified-case-card" data-case-id={item.id} data-case-tier={item.tier}>
+  <div className="art-frame">
+   <button type="button" className="art-link unified-art-btn" aria-label={`Open case: ${item.title}`} onClick={()=>onOpenCase(item.id)}>
+    {poster?<img className="preview-media preview-poster" src={poster} alt="" loading="lazy" decoding="async"/>:<div className="visual visual-dark" aria-hidden="true"><div className="wire-box"><div/><div/><div/></div><span className="dark-label">{rp?rp.repo:'OPEN SOURCE'}</span></div>}
+   </button>
+   <span className="art-caption">{caption}</span>
+  </div>
+  <div className="card-body">
+   <div className="card-kicker">
+    <span className="card-meta"><span>{caseTierLabel(item)}</span>{clock?<span className="card-spec">{clock}</span>:null}</span>
+   </div>
+   <h3><button type="button" className="unified-open-title" onClick={()=>onOpenCase(item.id)}>{item.title}<Arrow/></button></h3>
+   <p>{item.summary}</p>
+   {previewTags.length>0&&<div className="card-tag-row" aria-label="Case tags">{previewTags.map(t=><span className="card-tag-chip" key={t}>{formatTagLabel(t)}</span>)}</div>}
+   <div className="card-foot"><span>{footerOwner}</span><span className="card-reuse-badge">{footerBadge}</span></div>
+  </div>
+ </article>;
+}
+
+function UnifiedCardGrid({items,href,saved,onSave,onOpenCase}:{items:UnifiedCase[],href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,onOpenCase:(id:string)=>void}){
+ return <div className="card-grid">{items.map(item=><UnifiedCaseCard key={item.id} item={item} href={href} saved={saved.includes(item.id)} onSave={onSave} onOpenCase={onOpenCase}/>)}</div>;
+}
+
+function UnifiedGroupedPackGrid({items,limit,href,saved,onSave,onOpenCase}:{items:UnifiedCase[],limit:number,href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,onOpenCase:(id:string)=>void}){
+ const groups=new Map<string,{label:string,projectId?:string,repoUrl?:string,items:UnifiedCase[]}>();
+ for(const item of items){
+  const key=casePackKey(item);
+  let g=groups.get(key);
+  if(!g){
+   const proj=item.deliverables.project_id?projects.find(p=>p.id===item.deliverables.project_id):undefined;
+   const label=proj?.name??item.deliverables.repo?.repo??(item.deliverables.social_post?`@${item.deliverables.social_post.author}`:item.title);
+   g={label,projectId:proj?.id,repoUrl:item.deliverables.repo?.repo_url,items:[]};
+   groups.set(key,g);
+  }
+  g.items.push(item);
+ }
+ const entries=[...groups.entries()].sort((a,b)=>b[1].items.length-a[1].items.length||a[1].label.localeCompare(b[1].label)).slice(0,limit);
+ return <div className="pack-groups">{entries.map(([key,group])=>{
+  const previewItems=group.items.slice(0,3);
+  const overflow=group.items.slice(3);
+  return <section className="pack-group" key={key} data-pack-project={group.projectId??key}>
+   <header className="pack-group-head">
+    <div><h3>{group.projectId?<a href={href(`projects/${group.projectId}/`)}>{group.label}<Arrow/></a>:group.repoUrl?<External href={group.repoUrl}>{group.label}</External>:<span>{group.label}</span>}</h3><span className="pack-group-count">{group.items.length} {group.items.length===1?'case':'cases'}</span></div>
+    {group.projectId&&<a className="pack-group-link" href={href(`library/?project=${group.projectId}`)}>Filter project ↗</a>}
+   </header>
+   <UnifiedCardGrid items={previewItems} href={href} saved={saved} onSave={onSave} onOpenCase={onOpenCase}/>
+   {overflow.length>0&&<details className="pack-overflow"><summary>Show {overflow.length} more from {group.label}</summary><UnifiedCardGrid items={overflow} href={href} saved={saved} onSave={onSave} onOpenCase={onOpenCase}/></details>}
+  </section>;
+ })}</div>;
+}
+
+type LibraryFilterState = {q:string,view:string,origin:string,kind:string,project:string,use:string,sort:string,video:string,prompt:string,license:string,redistributable:string,stack:string,genre:string,frame:string,duration:string,reuse:string};
+const emptyLibraryFilters: LibraryFilterState = {q:'',view:'all',origin:'',kind:'',project:'',use:'',sort:'featured',video:'',prompt:'',license:'',redistributable:'',stack:'',genre:'',frame:'',duration:'',reuse:''};
 const referenceKindSet = new Set(['workflow','generative_prompt','framework','tool','collection']);
+const legacyResourceOnlyView = (f: LibraryFilterState) => f.view==='tools'||referenceKindSet.has(f.kind)||f.prompt==='1'||f.reuse==='tool'||f.reuse==='workflow'||f.video==='1'||f.license==='1';
+
 function libraryFiltersFromSearch(search:string): LibraryFilterState {
  const p=new URLSearchParams(search);
  const flag=(key:string)=>p.get(key)==='1'?'1':'';
- const tags=(group:TagFilterGroup)=>tagQueryValue(group,p.getAll(group).join(','));
+ const tags=(group:TagFilterGroup)=>unifiedTagQueryValue(group,p.getAll(group).join(','));
  const q=p.get('q')||'';
  const kind=p.get('kind')||'';
  const project=p.get('project')||'';
  const use=p.get('use')||'';
  const prompt=flag('prompt');
+ const rawOrigin=p.get('origin')||'';
+ const origin=rawOrigin==='catalog'||rawOrigin==='fable-5-2'?rawOrigin:'';
  const stack=tags('stack');
  const genre=tags('genre');
  const rawFrame=p.get('frame')||'';
@@ -758,23 +873,27 @@ function libraryFiltersFromSearch(search:string): LibraryFilterState {
  const rawDuration=p.get('duration')||'';
  const duration=rawDuration==='short'||rawDuration==='medium'||rawDuration==='feature'||rawDuration==='long'?rawDuration:'';
  const rawReuse=p.get('reuse')||'';
- const reuse=rawReuse==='code'||rawReuse==='style'||rawReuse==='tool'||rawReuse==='workflow'?rawReuse:'';
- const rawSort=p.get('sort')||'curated';
- const sort=SORT_OPTIONS.some(o=>o.id===rawSort)?rawSort:'curated';
+ const reuse=['code','rebuild','repo','style','redistributable','tool','workflow'].includes(rawReuse)?rawReuse:'';
+ const rawSort=p.get('sort')||'featured';
+ const sort=UNIFIED_SORT_OPTIONS.some(o=>o.id===rawSort)?rawSort:(rawSort==='curated'?'featured':'featured');
  const rawView=p.get('view')||'';
- let view:LibraryViewId='cases';
- if(LIBRARY_VIEW_IDS.has(rawView))view=rawView as LibraryViewId;
- else if(referenceKindSet.has(kind)||prompt==='1'||reuse==='tool'||reuse==='workflow')view='tools';
- else if(q||kind||project||use||stack||genre)view='all';
- return {q,view,kind,project,use,sort,video:flag('video'),prompt,license:flag('license'),redistributable:flag('redistributable'),stack,genre,frame,duration,reuse};
+ let view='all';
+ if(rawView==='tools'||referenceKindSet.has(kind)||prompt==='1'||reuse==='tool'||reuse==='workflow')view='tools';
+ else if(rawView==='cases')view='curated';
+ else if(UNIFIED_VIEW_IDS.has(rawView))view=rawView;
+ return {q,view,origin,kind,project,use,sort,video:flag('video'),prompt,license:flag('license'),redistributable:flag('redistributable'),stack,genre,frame,duration,reuse};
 }
+
 function Library({href,saved,onSave,measurement}:PageProps){
  const {trackEvent,getAnalyticsConsent,subscribeAnalytics}=measurement;
  const [filters,setFilters]=useState(emptyLibraryFilters);
+ const [visibleCount,setVisibleCount]=useState(LIBRARY_PAGE_SIZE);
+ const [openCaseId,setOpenCaseId]=useState<string|null>(null);
  useEffect(()=>{
   function sync(){
    const next=libraryFiltersFromSearch(location.search);
    setFilters(next);
+   setVisibleCount(LIBRARY_PAGE_SIZE);
    const params=new URLSearchParams(location.search);
    let changed=false;
    for(const key of ['source','method','fable-5-2'])if(params.has(key)){params.delete(key);changed=true;}
@@ -790,73 +909,84 @@ function Library({href,saved,onSave,measurement}:PageProps){
  const searchTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const lastSearch=useRef<string|null>(null);
  useEffect(()=>{const unsubscribe=subscribeAnalytics(()=>{if(getAnalyticsConsent()!=='granted'&&searchTimer.current){clearTimeout(searchTimer.current);searchTimer.current=null;}});return()=>{unsubscribe();if(searchTimer.current)clearTimeout(searchTimer.current);};},[]);
+ function countResultsFor(next:LibraryFilterState){
+  return legacyResourceOnlyView(next)?filterResources({...next,sort:next.sort==='featured'?'curated':next.sort}).length:filterUnifiedCases(next).length;
+ }
  function recordSearch(next:LibraryFilterState){
   if(searchTimer.current){clearTimeout(searchTimer.current);searchTimer.current=null;}
   if(getAnalyticsConsent()!=='granted')return;
   const signature=JSON.stringify(next);
   if(signature===lastSearch.current)return;
   lastSearch.current=signature;
-  trackEvent('search_results_view',{result_count:filterResources(next).length,query_length:next.q.length,has_query:Boolean(next.q.trim())});
+  trackEvent('search_results_view',{result_count:countResultsFor(next),query_length:next.q.length,has_query:Boolean(next.q.trim())});
  }
  function pushState(next:LibraryFilterState){
   const p=new URLSearchParams();
-  const hasImplicitAllFilter=Boolean(next.q||next.kind||next.project||next.use||next.stack||next.genre);
   Object.entries(next).forEach(([k,v])=>{
    if(!v)return;
-   if(k==='sort'&&v==='curated')return;
-   if(k==='view'&&v==='cases'&&!hasImplicitAllFilter)return;
+   if(k==='sort'&&v==='featured')return;
+   if(k==='view'&&v==='all')return;
    p.set(k,v);
   });
   history.replaceState(null,'',href('library/')+(p.size?'?'+p:''));
  }
  function change(key:keyof LibraryFilterState,value:string){
   const next:LibraryFilterState={...filters,[key]:value} as LibraryFilterState;
-  // Auto-switch view when the user picks a filter exclusive to tools or core so they never hit a dead end.
-  if(key==='kind'&&value){
-   if(referenceKindSet.has(value)&&next.view!=='tools'&&next.view!=='all')next.view='tools';
-   else if(!referenceKindSet.has(value)&&next.view==='tools')next.view='all';
-  }
-  if(key==='prompt'&&value==='1'&&next.view!=='tools'&&next.view!=='all')next.view='tools';
-  if(key==='reuse'&&(value==='tool'||value==='workflow')&&next.view!=='tools'&&next.view!=='all')next.view='tools';
-  if(key==='reuse'&&(value==='code'||value==='style')&&next.view==='tools')next.view='cases';
-  if(key==='view'){
-   if(value==='tools'&&next.kind&&!referenceKindSet.has(next.kind))next.kind='';
-   if(value!=='tools'&&value!=='all'&&next.kind&&referenceKindSet.has(next.kind))next.kind='';
-  }
+  if(key==='kind'&&value&&referenceKindSet.has(value))next.view='tools';
+  if(key==='kind'&&value&&!referenceKindSet.has(value)&&next.view==='tools')next.view='all';
+  if(key==='view'&&value!=='tools'&&next.kind&&referenceKindSet.has(next.kind))next.kind='';
   setFilters(next);
+  setVisibleCount(LIBRARY_PAGE_SIZE);
   pushState(next);
   if(searchTimer.current){clearTimeout(searchTimer.current);searchTimer.current=null;}
   if(key==='q'){
    if(getAnalyticsConsent()==='granted')searchTimer.current=setTimeout(()=>recordSearch(next),600);
-  }else trackEvent('filter_resources',{filter_name:key,filter_value:value,result_count:filterResources(next).length});
+  }else trackEvent('filter_resources',{filter_name:key,filter_value:value,result_count:countResultsFor(next)});
  }
  function toggleTag(group:TagFilterGroup,value:string){
-  const current=tagSelection(group,filters[group]);
+  const current=unifiedTagSelection(group,filters[group]);
   const nextValues=current.includes(value)?current.filter(item=>item!==value):[...current,value];
-  change(group,tagQueryValue(group,nextValues.join(',')));
+  change(group,unifiedTagQueryValue(group,nextValues.join(',')));
  }
- function clear(){if(searchTimer.current){clearTimeout(searchTimer.current);searchTimer.current=null;}lastSearch.current=null;setFilters(emptyLibraryFilters);history.replaceState(null,'',href('library/'));trackEvent('filter_resources',{filter_name:'reset',filter_value:'',result_count:filterResources(emptyLibraryFilters).length});}
- const result=filterResources(filters);
- const allMatchesCount=filters.view==='all'?result.length:filterResources({...filters,view:'all'}).length;
- const extraOutsideView=allMatchesCount-result.length;
- const activeViewMeta=libraryViews.find(v=>v.id===filters.view)??libraryViews[0];
- const unitLabel=filters.view==='cases'||filters.view==='films'||filters.view==='clips'?'video cases':filters.view==='stills'?'still-preview templates':filters.view==='tools'?'tools & prompts':'resources';
+ function clear(){if(searchTimer.current){clearTimeout(searchTimer.current);searchTimer.current=null;}lastSearch.current=null;setFilters(emptyLibraryFilters);setVisibleCount(LIBRARY_PAGE_SIZE);history.replaceState(null,'',href('library/'));trackEvent('filter_resources',{filter_name:'reset',filter_value:'',result_count:unifiedCases.length});}
+
+ const isToolsMode=legacyResourceOnlyView(filters);
+ const resourceResult=isToolsMode?filterResources({...filters,sort:filters.sort==='featured'?'curated':filters.sort}):[];
+ const unifiedResult=isToolsMode?[]:filterUnifiedCases(filters);
+ const isPackSort=!isToolsMode&&filters.sort==='project';
+ const packKeysCount=isPackSort?new Set(unifiedResult.map(casePackKey)).size:0;
+ const visiblePackLimit=Math.max(12,Math.floor(visibleCount/3));
+ const shownPackCount=isPackSort?Math.min(visiblePackLimit,packKeysCount):0;
+ const totalResultCount=isToolsMode?resourceResult.length:unifiedResult.length;
+ const pagedUnified=unifiedResult.slice(0,visibleCount);
+ const remainingUnified=isPackSort?(packKeysCount-shownPackCount):(unifiedResult.length-pagedUnified.length);
+ const activeViewMeta=unifiedLibraryTabs.find(v=>v.id===filters.view)??{id:filters.view,label:filters.view==='tools'?'Tools & prompts':'Video cases',summary:'Supporting frameworks, tools, workflows, generative prompts, and curated reference lists.'};
+ const allMatchesCount=filters.view==='all'?unifiedResult.length:filterUnifiedCases({...filters,view:'all'}).length;
+ const extraOutsideView=isToolsMode?0:allMatchesCount-unifiedResult.length;
+ const unitLabel=isToolsMode?'tools & prompts':filters.view==='stills'?'still-preview cases':filters.view==='rebuilds'?'live rebuilds':filters.view==='repos'?'open-source repos':'video cases';
+ const openCase=openCaseId?(unifiedCaseById.get(openCaseId)??null):null;
+ const catalogOriginCount=unifiedCases.filter(c=>c.origin==='catalog').length;
+ const communityOriginCount=unifiedCases.filter(c=>c.origin==='fable-5-2').length;
+
  return <>
-  <Intro label="VIDEO CASE LIBRARY" title="Watch first, then reuse the code." text="Start with playable video cases — complete films, visual styles, shot recipes, scenes, and map animations — interleaved across source projects so no single template pack dominates the shelf. Static-preview templates and supporting tools stay one click away."/>
+  <Intro label="UNIFIED VIDEO CASE LIBRARY" title="Watch first, then inspect or reuse the code." text={`All ${unifiedCases.length.toLocaleString('en-US')} deduplicated public video cases in one unified library — combining ${libraryViewCount('cases')} curated playable demos, ${unifiedViewCount('rebuilds')} clean-room interactive rebuilds, ${unifiedViewCount('repos')} cited open-source GitHub repos, and ${unifiedViewCount('community').toLocaleString('en-US')} community showcases.`}/>
   <div className="library-views-bar">
    <div className="library-views" role="tablist" aria-label="Library view">
-    {libraryViews.map(v=><button key={v.id} type="button" role="tab" data-library-view={v.id} aria-selected={filters.view===v.id} className="research-tab" onClick={()=>change('view',v.id)}>{v.label} <span>{libraryViewCount(v.id)}</span></button>)}
+    {unifiedLibraryTabs.map(v=><button key={v.id} type="button" role="tab" data-library-view={v.id} aria-selected={filters.view===v.id} className="research-tab" onClick={()=>change('view',v.id)}>{v.label} <span>{unifiedViewCount(v.id)}</span></button>)}
    </div>
-   <a className="library-tools-shortcut" href={href('tools/')}>Open tools hub <Arrow/></a>
+   <a className="library-tools-shortcut" href={href('tools/')}>Open tools hub ({libraryViewCount('tools')}) <Arrow/></a>
   </div>
   <p className="library-view-summary">{activeViewMeta.summary}</p>
   <div className="library-layout">
    <aside className="filters">
-    <div className="filter-heading"><h2>FILTER THE INDEX</h2><button onClick={clear}>Reset</button></div>
-    <nav className="kind-nav" aria-label="Resource type">
-     <button type="button" className="kind-all" aria-pressed={filters.kind===''} onClick={()=>change('kind','')}>All types <span>{resources.length}</span></button>
-     {kindGroups.map(group=><div key={group.id} className={`kind-group kind-group-${group.id}`}><h3>{group.name}</h3><ul>{group.kinds.map(kind=><li key={kind.id}><button type="button" aria-pressed={filters.kind===kind.id} onClick={()=>change('kind',filters.kind===kind.id?'':kind.id)}>{kind.label}<span>{kindCount(kind.id)}</span></button></li>)}</ul></div>)}
-    </nav>
+    <div className="filter-heading"><h2>FILTER CASES</h2><button onClick={clear}>Reset</button></div>
+    <label>Source origin
+     <select aria-label="Filter by source origin" value={filters.origin} onChange={e=>change('origin',e.target.value)}>
+      <option value="">All sources ({unifiedCases.length})</option>
+      <option value="catalog">Curated index ({catalogOriginCount})</option>
+      <option value="fable-5-2">Community spotlight ({communityOriginCount})</option>
+     </select>
+    </label>
     <label>Frame aspect
      <select aria-label="Filter by frame aspect" value={filters.frame} onChange={e=>change('frame',e.target.value)}>
       <option value="">Any aspect</option>
@@ -869,27 +999,31 @@ function Library({href,saved,onSave,measurement}:PageProps){
       {durationBuckets.map(bucket=><option key={bucket.id} value={bucket.id}>{bucket.label}</option>)}
      </select>
     </label>
-    <label>Reusability
+    <label>Deliverable &amp; reuse
      <select aria-label="Filter by reusability" value={filters.reuse} onChange={e=>change('reuse',e.target.value)}>
-      <option value="">Any reusability</option>
-      {reusabilityLevels.map(level=><option key={level.id} value={level.id}>{level.label}</option>)}
+      <option value="">Any deliverable</option>
+      {unifiedReuseOptions.map(level=><option key={level.id} value={level.id}>{level.label}</option>)}
      </select>
     </label>
-    <fieldset className="filter-checks"><legend>Completeness</legend>{completenessFilters.map(item=><label key={item.id}><input type="checkbox" checked={filters[item.id]==='1'} onChange={()=>change(item.id,filters[item.id]==='1'?'':'1')}/><span>{item.name}</span><span className="filter-count">{resources.filter(resource=>matchesCompleteness(resource,item.id)).length}</span></label>)}<label className="filter-inactive"><input type="checkbox" disabled checked={false} onChange={()=>{}} aria-describedby="package-filter-note"/><span>{projectPackageFilter.name}</span><small id="package-filter-note">{projectPackageFilter.reason}</small></label></fieldset>
-    <fieldset className="filter-tags"><legend>Tags</legend><p className="tag-filter-note" id="tag-filter-note">Optional stack and genre tags. Some resources have none. Filtering does not change the catalog.</p>{tagFilterVocabulary.groups.map(group=><div className={`tag-group tag-group-${group.id}`} key={group.id}><h3>{group.label}</h3><ul>{group.options.map(option=><li key={option.value}><label><input type="checkbox" name={group.id} value={option.value} checked={tagSelection(group.id,filters[group.id]).includes(option.value)} onChange={()=>toggleTag(group.id,option.value)}/><span>{formatTagLabel(option.value)}</span><span className="filter-count">{option.count}</span></label></li>)}</ul></div>)}</fieldset>
-    <label>What are you making?<select value={filters.use} onChange={e=>change('use',e.target.value)}><option value="">All use cases</option>{collections.map(c=><option key={c.id} value={c.id}>{c.name} ({c.ids.length})</option>)}</select></label>
-    <label>Source project<select value={filters.project} onChange={e=>change('project',e.target.value)}><option value="">All projects</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    <div className="filter-note"><span>GOOD TO KNOW</span><p>Video cases opens with the {libraryViewCount('cases')} core entries that carry a direct video, YouTube embed, or multi-frame animation. Core templates with only a static thumbnail ({libraryViewCount('stills')}) stay in Still previews. Frameworks, motion tools, workflows, prompts, and related lists ({libraryViewCount('tools')}) also live on <a href={href('tools/')}>Tools &amp; workflows</a>.</p><p>Films and scenes are separate filters. Stack and genre tags are optional, and some resources have none. Filtering does not change the catalog itself.</p><a href={href('about/')}>Read the selection guide →</a></div>
+    <fieldset className="filter-tags"><legend>Tags</legend><p className="tag-filter-note" id="tag-filter-note">Controlled stack and genre vocabulary across all {unifiedCases.length.toLocaleString('en-US')} cases.</p>{unifiedTagVocabulary.groups.map(group=><div className={`tag-group tag-group-${group.id}`} key={group.id}><h3>{group.label}</h3><ul>{group.options.map(option=><li key={option.value}><label><input type="checkbox" name={group.id} value={option.value} checked={unifiedTagSelection(group.id,filters[group.id]).includes(option.value)} onChange={()=>toggleTag(group.id,option.value)}/><span>{formatTagLabel(option.value)}</span><span className="filter-count">{option.count}</span></label></li>)}</ul></div>)}</fieldset>
+    <label>What are you making?<select value={filters.use} onChange={e=>change('use',e.target.value)}><option value="">All use cases</option>{collections.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    <label>Curated project<select value={filters.project} onChange={e=>change('project',e.target.value)}><option value="">All curated projects</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <fieldset className="filter-checks"><legend>Inventory notes</legend><label className="filter-inactive"><input type="checkbox" disabled checked={false} onChange={()=>{}} aria-describedby="package-filter-note"/><span>{projectPackageFilter.name}</span><small id="package-filter-note">{projectPackageFilter.reason}</small></label></fieldset>
+    <div className="filter-note"><span>TRANSPARENCY</span><p>Curated entries ({catalogOriginCount}) are source-reviewed with verified license metadata. Cited community GitHub repos are labeled honestly where licenses remain unreviewed.</p><a href={href('tools/')}>Browse {libraryViewCount('tools')} tools &amp; prompts →</a></div>
    </aside>
    <div className="library-results">
-    <form className="search-box" onSubmit={e=>{e.preventDefault();recordSearch(filters);}} role="search"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="m13 13 5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg><input type="search" aria-label="Search resources" placeholder="Try paper, maps, captions, Remotion…" value={filters.q} onChange={e=>change('q',e.target.value)}/></form>
-    <div className="results-toolbar"><p aria-live="polite"><b>{result.length}</b> {unitLabel}{filters.q?` for “${filters.q}”`:''}</p><label>Sort<select aria-label="Sort resources" value={filters.sort} onChange={e=>change('sort',e.target.value)}>{SORT_OPTIONS.map(option=><option key={option.id} value={option.id}>{option.id==='curated'&&filters.q?'Relevance':option.label}</option>)}</select></label></div>
-    {extraOutsideView>0&&(filters.q||filters.kind||filters.project||filters.stack||filters.genre||filters.use)&&<p className="view-overflow-banner"><span>{extraOutsideView} more matching {extraOutsideView===1?'entry lives':'entries live'} outside <strong>{activeViewMeta.label}</strong> (still previews or tools).</span> <button type="button" className="text-button inline-link-btn" onClick={()=>change('view','all')}>Show all {allMatchesCount} matches →</button></p>}
-    {result.length?(filters.sort==='project'?<GroupedPackGrid items={result} href={href} saved={saved} onSave={onSave}/>:<CardGrid items={result} href={href} saved={saved} onSave={onSave} showCaseCounts={filters.view==='tools'}/>):<div className="empty"><strong>No matching frames.</strong><p>{extraOutsideView>0?`${extraOutsideView} matching entries exist in other views (still previews or tools).`:'Try a broader search or remove a filter.'}</p><div className="empty-actions">{extraOutsideView>0&&<button type="button" className="button primary" onClick={()=>change('view','all')}>Show all {allMatchesCount} matches ↗</button>}<button type="button" className="button" onClick={clear}>Clear all filters ↗</button></div></div>}
-    {filters.view!=='all'&&<div className="library-crosslinks"><p>Also in the {resources.length}-resource public catalog:</p><div><a href={href('library/?view=stills')}>Still-preview templates ({libraryViewCount('stills')}) <Arrow/></a><a href={href('tools/')}>Tools, workflows &amp; prompts ({libraryViewCount('tools')}) <Arrow/></a><a href={href('library/?view=all')}>View all {resources.length} resources <Arrow/></a></div></div>}
-    <noscript>Enable JavaScript to switch tabs and use live filters. Browse all <a href={href('tools/')}>supporting tools &amp; prompts</a> or <a href={href('projects/')}>source projects</a> directly.</noscript>
+    <form className="search-box" onSubmit={e=>{e.preventDefault();recordSearch(filters);}} role="search"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="m13 13 5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg><input type="search" aria-label="Search video cases" placeholder="Try shader, Three.js, map, rebuild, creator…" value={filters.q} onChange={e=>change('q',e.target.value)}/></form>
+    <div className="results-toolbar"><p aria-live="polite"><b>{totalResultCount.toLocaleString('en-US')}</b> {unitLabel}{filters.q?` for “${filters.q}”`:''}</p><label>Sort<select aria-label="Sort video cases" value={filters.sort} onChange={e=>change('sort',e.target.value)}>{UNIFIED_SORT_OPTIONS.map(option=><option key={option.id} value={option.id}>{option.id==='featured'&&filters.q?'Relevance':option.label}</option>)}</select></label></div>
+    {extraOutsideView>0&&(filters.q||filters.origin||filters.project||filters.stack||filters.genre||filters.use)&&<p className="view-overflow-banner"><span>{extraOutsideView.toLocaleString('en-US')} more matching {extraOutsideView===1?'case lives':'cases live'} outside <strong>{activeViewMeta.label}</strong>.</span> <button type="button" className="text-button inline-link-btn" onClick={()=>change('view','all')}>Show all {allMatchesCount.toLocaleString('en-US')} matches →</button></p>}
+    {totalResultCount?(isToolsMode?<CardGrid items={resourceResult} href={href} saved={saved} onSave={onSave} showCaseCounts/>:isPackSort?<UnifiedGroupedPackGrid items={unifiedResult} limit={visiblePackLimit} href={href} saved={saved} onSave={onSave} onOpenCase={id=>setOpenCaseId(id)}/>:<UnifiedCardGrid items={pagedUnified} href={href} saved={saved} onSave={onSave} onOpenCase={id=>setOpenCaseId(id)}/>):<div className="empty"><strong>No matching video cases.</strong><p>{extraOutsideView>0?`${extraOutsideView} matching cases exist across other tabs.`:'Try a broader search or remove a filter.'}</p><div className="empty-actions">{extraOutsideView>0&&<button type="button" className="button primary" onClick={()=>change('view','all')}>Show all {allMatchesCount} matches ↗</button>}<button type="button" className="button" onClick={clear}>Clear all filters ↗</button></div></div>}
+    {!isToolsMode&&unifiedResult.length>0&&<div className="gallery-pagination">
+     <p className="gallery-progress" role="status" aria-live="polite" aria-atomic="true">{isPackSort?`Showing ${shownPackCount.toLocaleString('en-US')} of ${packKeysCount.toLocaleString('en-US')} source packs`:`Showing ${pagedUnified.length.toLocaleString('en-US')} of ${unifiedResult.length.toLocaleString('en-US')} cases`}</p>
+     {remainingUnified>0?<button type="button" className="button gallery-load-more" onClick={()=>setVisibleCount(c=>c+LIBRARY_PAGE_SIZE)}>{isPackSort?`Load ${Math.min(12,remainingUnified)} more packs`:`Load ${Math.min(LIBRARY_PAGE_SIZE,remainingUnified)} more cases`} <span aria-hidden="true">↓</span></button>:<p className="gallery-complete">All {unifiedResult.length.toLocaleString('en-US')} matching cases shown</p>}
+    </div>}
+    <noscript>Enable JavaScript to load additional pages and interactive filters, or browse all <a href={href('tools/')}>supporting tools &amp; prompts</a> and <a href={href('projects/')}>curated source projects</a>.</noscript>
    </div>
   </div>
+  {openCase?<UnifiedCaseModal item={openCase} href={href} onClose={()=>setOpenCaseId(null)}/>:null}
  </>;
 }
 const toolSections = [
@@ -966,7 +1100,7 @@ export function App({path,base='/',measurement=defaultMeasurement}:{path:string,
     <h1 id="home-title"><span className="hero-code">AI + code<i>.</i></span><span className="hero-video">Video cases.</span></h1>
     <p className="brand-hero-description">Watch real videos made with AI and code first — complete films, visual styles, shot recipes, and live demos — then open the original source, license notes, and supporting tools to make them your own.</p>
     <div className="hero-actions">
-     <a className="button primary" href={href('library/')}>Explore {libraryViewCount('cases')} video cases <Arrow/></a>
+     <a className="button primary" href={href('library/')}>Explore {unifiedCases.length.toLocaleString('en-US')} video cases <Arrow/></a>
      <a className="button secondary" href={href('collections/')}>By use case</a>
      <a className="button secondary" href={href('tools/')}>Tools &amp; prompts</a>
     </div>

@@ -3,10 +3,20 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
+import {caseToResourceShape} from '../scripts/lib/catalog.mjs';
+
 const root = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, root));
-const resources = JSON.parse(read('data/resources.json'));
-const captures = JSON.parse(read('data/preview-posters.json'));
+const casesDoc = JSON.parse(read('data/cases.json'));
+const tools = JSON.parse(read('data/tools.json'));
+const archive = JSON.parse(read('data/isolated-archive.json'));
+const provenance = JSON.parse(read('data/media-provenance.json'));
+const resources = [
+  ...casesDoc.items.filter(c => c.tier === 'curated').map(caseToResourceShape),
+  ...tools,
+  ...archive.records,
+];
+const captures = [...provenance.video_posters, ...archive.poster_provenance];
 const bundledPoster = poster => typeof poster === 'string' && poster.startsWith('/previews/');
 
 /** Batch L hotlinks upstream media and does not vendor a cover file. */
@@ -69,8 +79,8 @@ test('every bundled MP4 has a real, traceable WebP poster', () => {
 });
 
 test('every gallery preview has a bundled cover or an explicit hotlink', () => {
-  const images = JSON.parse(read('data/image-preview-posters.json'));
-  const pages = JSON.parse(read('data/page-preview-posters.json'));
+  const images = provenance.image_posters;
+  const pages = provenance.page_posters;
   const all = [...captures, ...images, ...pages];
   const previews = resources.filter(r => r.preview);
   const bundled = previews.filter(r => bundledPoster(r.preview.poster));

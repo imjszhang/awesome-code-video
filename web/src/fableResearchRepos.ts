@@ -1,13 +1,10 @@
-import research from '../../data/fable-52-research-repos.json';
-import metricsFile from '../../data/fable-52-research-post-metrics.json';
-import classificationFile from '../../data/fable-52-research-classification.json';
+import {casesSources, unifiedCases} from './cases';
 import {fableSpotlight, FABLE_SPOTLIGHT_PATH, type FableSpotlightItem} from './fableSpotlight';
 
 /**
- * GitHub projects shared or cited in public Fable 5.2 posts.
- * This file stays outside the curated catalog. Do not merge it into
- * data/resources.json, data/evidence.json, data/projects.json, either README,
- * or catalog counts. The page lists repositories only: no prompt text.
+ * GitHub projects shared or cited in public Fable 5.2 posts, derived from the
+ * unified data/cases.json store (where deliverables.repo.primary === true marks
+ * each of the 122 unique repositories).
  */
 export type FableResearchPost = {
   id: string;
@@ -47,8 +44,34 @@ export type FableResearchCollection = {
   repos: FableResearchRepo[];
 };
 
-export const fableResearch = research as FableResearchCollection;
-export const fableResearchRepos = fableResearch.repos;
+const primaryRepoCases = unifiedCases.filter(c => c.deliverables.repo?.primary === true);
+
+export const fableResearchRepos: FableResearchRepo[] = primaryRepoCases.map(c => {
+  const rp = c.deliverables.repo!;
+  return {
+    repo: rp.repo,
+    repo_url: rp.repo_url,
+    cited_urls: rp.cited_urls ?? [rp.repo_url],
+    subtree_urls: rp.subtree_urls ?? [],
+    post_count: rp.post_count ?? (rp.posts?.length || 1),
+    authors: rp.authors ?? [],
+    license_status: rp.license_status,
+    author_shared: rp.author_shared,
+    example_post: rp.example_post ?? c.deliverables.social_post?.url ?? '',
+    posts: rp.posts ?? [],
+  };
+});
+
+export const fableResearch: FableResearchCollection = {
+  title: casesSources.fable_research.title,
+  exported_at_shanghai: casesSources.fable_research.exported_at_shanghai,
+  ledger_updated_at_shanghai: casesSources.fable_research.ledger_updated_at_shanghai,
+  source_gallery_posts: casesSources.fable_research.source_gallery_posts,
+  unique_repo_count: casesSources.fable_research.unique_repo_count,
+  citing_post_count: casesSources.fable_research.citing_post_count,
+  notes: casesSources.fable_research.notes,
+  repos: fableResearchRepos,
+};
 export const FABLE_RESEARCH_PROJECTS_PATH = `${FABLE_SPOTLIGHT_PATH}projects/`;
 export const FABLE_RESEARCH_PROJECTS_HEADING = 'Projects found in these posts';
 /** Search title for the research-repo page. These rows stay outside the curated index. */
@@ -230,8 +253,47 @@ type ResearchMetricsFile = {
   repos: ResearchMetricsRecord[];
 };
 
-/** Public X snapshot for this page only. Not a curated catalog entry. */
-export const fableResearchMetrics = metricsFile as ResearchMetricsFile;
+const derivedMetricsPosts: ResearchMetricsPost[] = [];
+const derivedMetricsRepos: ResearchMetricsRecord[] = [];
+const derivedClassRows: ResearchClassRow[] = [];
+
+for (const c of primaryRepoCases) {
+  const rp = c.deliverables.repo!;
+  for (const post of rp.posts ?? []) {
+    if (post.metrics && typeof post.metrics.view_count === 'number' && typeof post.metrics.like_count === 'number') {
+      derivedMetricsPosts.push({id: post.id, metrics: {view_count: post.metrics.view_count, like_count: post.metrics.like_count}});
+    }
+  }
+  if (rp.metrics) {
+    derivedMetricsRepos.push({
+      repo: rp.repo,
+      post_count: rp.post_count ?? (rp.posts?.length || 1),
+      fetched_post_count: rp.metrics.fetched_post_count,
+      totals: {
+        view_count: rp.metrics.totals?.view_count ?? 0,
+        like_count: rp.metrics.totals?.like_count ?? 0,
+      },
+      missing_ids: rp.metrics.missing_ids ?? [],
+    });
+  }
+  if (rp.classification) {
+    derivedClassRows.push({
+      repo: rp.repo,
+      repo_url: rp.repo_url,
+      example_post: rp.example_post ? {id: rp.example_post.match(/\/status\/(\d+)/)?.[1] ?? '', url: rp.example_post} : undefined,
+      category: rp.classification.category,
+      category_label: rp.classification.category_label,
+      tags: rp.classification.tags,
+    });
+  }
+}
+
+/** Public X snapshot derived from data/cases.json. Not a curated catalog entry. */
+export const fableResearchMetrics: ResearchMetricsFile = {
+  metadata: casesSources.fable_research.metrics_metadata,
+  posts: derivedMetricsPosts,
+  repos: derivedMetricsRepos,
+};
 const metricsPostById = new Map(fableResearchMetrics.posts.map(post => [post.id, post]));
 
 type ResearchClassRow = {
@@ -249,8 +311,15 @@ type ResearchClassificationFile = {
   repos: ResearchClassRow[];
 };
 
-/** Locked categories for this page only. Internal notes stay off the cards. */
-export const fableResearchClassification = classificationFile as ResearchClassificationFile;
+/** Locked categories derived from data/cases.json. */
+export const fableResearchClassification: ResearchClassificationFile = {
+  vocabulary_version: 'pm-v1-locked-2026-12-03',
+  vocabulary: {
+    categories: casesSources.fable_research.classification_vocabulary.categories,
+    tags: casesSources.fable_research.classification_vocabulary.tags.map(t => typeof t === 'string' ? t : t.slug),
+  },
+  repos: derivedClassRows,
+};
 const classByRepo = new Map(fableResearchClassification.repos.map(row => [row.repo, row]));
 
 const researchTagLabels: Record<string, string> = {

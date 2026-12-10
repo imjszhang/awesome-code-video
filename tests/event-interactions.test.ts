@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {App,GalleryCard,type SiteMeasurement} from '../web/src/App';
 import {createAnalytics,type AnalyticsRuntime} from '../web/src/analytics';
 import {fableSpotlightItems} from '../web/src/fableSpotlight';
-import {filterResources,resources} from '../web/src/model';
+import {filterResources,filterUnifiedCases,LIBRARY_PAGE_SIZE,resources} from '../web/src/model';
 
 async function mount(path:string,render:(measurement:SiteMeasurement)=>React.ReactNode){
  const dom=new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>',{url:'https://awesomecodevideo.com'+path});
@@ -71,7 +71,7 @@ test('search hydrates silently, commits once, and cancels pending work on withdr
   assert.equal(h.events('search_results_view').length,0);
   const type=async(value:string)=>{await act(async()=>{Object.getOwnPropertyDescriptor(h.dom.window.HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new h.dom.window.Event('input',{bubbles:true}));});};
   await type('maps');
-  assert.equal(h.dom.window.document.querySelector('.results-toolbar b')!.textContent,String(filterResources({q:'maps'}).length));
+  assert.equal(h.dom.window.document.querySelector('.results-toolbar b')!.textContent,filterUnifiedCases({q:'maps'}).length.toLocaleString('en-US'));
   await act(async()=>{h.dom.window.document.querySelector('form[role=search]')!.dispatchEvent(new h.dom.window.Event('submit',{bubbles:true,cancelable:true}));});
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,650));});
   assert.equal(h.events('search_results_view').length,1,'Enter cancels the pending debounce');
@@ -92,8 +92,8 @@ test('library tag query keeps untagged resources out only after a real stack or 
  try{
   const doc=h.dom.window.document;
   const count=()=>doc.querySelector('.results-toolbar b')!.textContent;
-  const expected=filterResources({stack:'threejs,html',genre:'explainer'});
-  assert.equal(count(),String(expected.length));
+  const expected=filterUnifiedCases({stack:'threejs,html',genre:'explainer'});
+  assert.equal(count(),expected.length.toLocaleString('en-US'));
   assert.equal(h.dom.window.location.search.includes('fable-5-2'),false);
   assert.equal(h.dom.window.location.search.includes('source='),false);
   assert.equal(h.dom.window.location.search.includes('method='),false);
@@ -105,11 +105,12 @@ test('library tag query keeps untagged resources out only after a real stack or 
   assert.equal(doc.querySelector('input[value="fable-5-2"]'),null);
   assert.equal(doc.querySelector('input[value="source"]'),null);
   assert.equal(doc.querySelector('input[value="method"]'),null);
-  assert.equal(doc.querySelector('input[value="blender"]'),null);
+  assert.ok(doc.querySelector('input[name="stack"][value="blender"]'),'unified library offers blender stack filter');
   assert.equal((doc.querySelector('input[aria-describedby="package-filter-note"]') as HTMLInputElement).disabled,true);
-  assert.deepEqual([...doc.querySelectorAll('[data-resource-id]')].map(node=>node.getAttribute('data-resource-id')),expected.map(resource=>resource.id));
+  const renderedIds=[...doc.querySelectorAll('.library-results article')].map(node=>node.getAttribute('data-resource-id')||node.getAttribute('data-case-id'));
+  assert.deepEqual(renderedIds,expected.slice(0,LIBRARY_PAGE_SIZE).map(item=>item.id));
   await act(async()=>{box('genre','explainer').click();});
-  assert.equal(count(),String(filterResources({stack:'threejs,html'}).length));
+  assert.equal(count(),filterUnifiedCases({stack:'threejs,html'}).length.toLocaleString('en-US'));
   assert.equal(h.dom.window.location.search.includes('genre='),false);
   const genreEvents=h.events('filter_resources').map(event=>event[2] as {filter_name?:string,filter_value?:string});
   assert.equal(genreEvents.some(event=>event.filter_name==='genre'&&event.filter_value===''),true);

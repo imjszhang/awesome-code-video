@@ -13,8 +13,8 @@ import subprocess
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-GALLERY = ROOT / 'data/fable-52-gallery.json'
-MANIFEST = ROOT / 'data/fable-52-posters.json'
+CASES = ROOT / 'data/cases.json'
+PROVENANCE = ROOT / 'data/media-provenance.json'
 CACHE = ROOT / '.cache/fable-posters'
 OUT = ROOT / 'web/public/spotlight/fable-5-2'
 
@@ -54,8 +54,15 @@ def capture(item: dict) -> dict:
 
 
 def main() -> None:
-    gallery = json.loads(GALLERY.read_text())
-    items = gallery['items']
+    cases_doc = json.loads(CASES.read_text())
+    provenance = json.loads(PROVENANCE.read_text()) if PROVENANCE.exists() else {}
+    existing_by_id = {str(r['id']): r for r in provenance.get('fable_posters', [])}
+    items = [
+        {'id': c['deliverables']['social_post']['id'], 'preview': existing_by_id.get(str(c['deliverables']['social_post']['id']), {}).get('source_url', '')}
+        for c in cases_doc['items']
+        if c.get('origin') == 'fable-5-2' and c.get('deliverables', {}).get('social_post') and c.get('media', {}).get('poster', '').startswith('/spotlight/fable-5-2/')
+    ]
+    items = [it for it in items if it['preview']]
     failed = []
     records = {}
     with ThreadPoolExecutor(max_workers=12) as pool:
@@ -69,10 +76,10 @@ def main() -> None:
             except Exception as error:
                 failed.append(item['id'])
                 print('FAILED', item['id'], str(error), flush=True)
-    ordered = [records[item['id']] for item in items if item['id'] in records]
-    MANIFEST.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + '\n')
-    print('Completed', len(ordered), '/', len(items), flush=True)
-    if failed or len(ordered) != len(items):
+    provenance['fable_posters'] = [records.get(item['id'], existing_by_id[item['id']]) for item in items]
+    PROVENANCE.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + '\n')
+    print('Completed', len(records), '/', len(items), flush=True)
+    if failed or len(records) != len(items):
         raise SystemExit(1)
 
 

@@ -32,7 +32,7 @@ function spotlightSection(html: string) {
   return html.slice(start, end);
 }
 
-test('standalone gallery keeps every post and stays out of the catalog files', () => {
+test('standalone gallery keeps every post in unified cases while curated catalog stays isolated', () => {
   const items = fableSpotlightItems();
   assert.equal(fableSpotlight.item_count, 2812);
   assert.equal(items.length, 2812);
@@ -47,21 +47,31 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
   }
   const missingPreview = items.filter(item => !item.preview).map(item => item.id);
   assert.deepEqual(missingPreview, []);
+  const provenance = JSON.parse(read('data/media-provenance.json')) as {
+    fable_posters: {id: string; source_url: string; source_sha256: string; poster: string; poster_sha256: string; still_note?: string}[];
+  };
+  const stills = new Map(provenance.fable_posters.map(record => [record.id, record]));
+  assert.equal(stills.size, 2812);
   for (const item of items) {
     assert.equal(new URL(item.url).hostname, 'x.com', item.id);
     assert.equal(new URL(item.video_url).hostname, 'video.twimg.com', item.id);
-    if (item.preview) assert.equal(new URL(item.preview).hostname, 'pbs.twimg.com', item.id);
+    const still = stills.get(item.id);
+    assert.ok(still, item.id);
+    assert.equal(new URL(still.source_url).hostname, 'pbs.twimg.com', item.id);
+    assert.equal(still.poster, `/spotlight/fable-5-2/${item.id}.webp`);
+    assert.equal(existsSync(new URL(`../web/public${still.poster}`, import.meta.url)), true, item.id);
+    assert.equal(spotlightStill(item, path => `/${path}`), still.poster);
     assert.equal(item.url.includes('/status/'), true, item.id);
   }
-  const catalogFiles = ['data/resources.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
-  const catalogText = catalogFiles.map(file => read(file)).join('\n');
+  const casesDoc = JSON.parse(read('data/cases.json')) as {items: {id: string; tier: string; readme_listed: boolean}[]};
+  const curatedCasesText = JSON.stringify(casesDoc.items.filter(c => c.tier === 'curated'));
+  const catalogFiles = ['data/tools.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
+  const catalogText = `${curatedCasesText}\n${catalogFiles.map(file => read(file)).join('\n')}`;
   for (const item of items) {
     assert.equal(catalogText.includes(item.url), false, item.url);
     assert.equal(catalogText.includes(item.id), false, item.id);
   }
-  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-gallery.json'), true);
-  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-research-repos.json'), true);
-  assert.equal(read('scripts/lib/catalog.mjs').includes('data/fable-52-prompt-rebuilds.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('data/cases.json'), true);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-gallery'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-repos'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-prompt-rebuilds'), false);
@@ -70,18 +80,7 @@ test('standalone gallery keeps every post and stays out of the catalog files', (
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-prompt-rebuilds'), false);
   const posters = readdirSync(new URL('../web/public/previews', import.meta.url));
   for (const item of items) assert.equal(posters.some(name => name.includes(item.id)), false, item.id);
-  const stills = new Map(fableSpotlightPosters.map(record => [record.id, record]));
-  const withPreview = items.filter(item => item.preview);
-  assert.equal(withPreview.length, 2812);
-  assert.equal(stills.size, withPreview.length);
-  for (const item of withPreview) {
-    const still = stills.get(item.id);
-    assert.ok(still, item.id);
-    assert.equal(still.source_url, item.preview);
-    assert.equal(still.poster, `/spotlight/fable-5-2/${item.id}.webp`);
-    assert.equal(existsSync(new URL(`../web/public${still.poster}`, import.meta.url)), true, item.id);
-    assert.equal(spotlightStill(item, path => `/${path}`), still.poster);
-  }
+  assert.equal(fableSpotlightPosters.length, 2812);
   assert.equal(spotlightStill({id: 'missing-post', preview: 'https://pbs.twimg.com/a.jpg'}), 'https://pbs.twimg.com/a.jpg');
 });
 
@@ -161,8 +160,11 @@ test('homepage spotlight shows the latest 24 posts between the stats row and Fea
   assert.ok(latest.some(item => spotlightFrame(item) === 'landscape'));
   assert.doesNotMatch(section, /\/previews\//);
   const signal = home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  const inventory = JSON.parse(read('data/resources.json')) as {id: string}[];
-  assert.equal(inventory.length, 1001, 'full inventory still includes isolated records');
+  const casesDoc = JSON.parse(read('data/cases.json')) as {items: {id: string; tier: string}[]};
+  const tools = JSON.parse(read('data/tools.json')) as {id: string}[];
+  const archive = JSON.parse(read('data/isolated-archive.json')) as {records: {id: string}[]};
+  const inventory = [...casesDoc.items.filter(c => c.tier === 'curated'), ...tools, ...archive.records];
+  assert.equal(inventory.length, 1001, 'full curated+tool+isolated inventory stays exact');
   assert.equal(resources.length, 313, 'public catalog stays at the isolated display count');
   assert.equal(kindCount('film', 'scene'), 104);
   assert.equal(kindCount('shot', 'preset'), 117);

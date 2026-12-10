@@ -24,26 +24,26 @@ function card(html: string, repo: string) {
   return html.slice(start, html.indexOf('</article>', start));
 }
 
-test('research repos stay isolated from the curated catalog files', () => {
-  assert.equal(fableResearch.unique_repo_count, 123);
-  assert.equal(fableResearchRepos.length, 123);
+test('research repos stay deduplicated in cases.json and outside curated catalog files', () => {
+  assert.equal(fableResearch.unique_repo_count, 122);
+  assert.equal(fableResearchRepos.length, 122);
   assert.equal(researchDisplayRepos().length, 122);
   assert.equal(fableResearchClassification.vocabulary_version, 'pm-v1-locked-2026-12-03');
   assert.equal(fableResearch.citing_post_count, 160);
   assert.equal(fableResearch.source_gallery_posts, 2812);
   assert.equal(fableResearch.ledger_updated_at_shanghai, '2026-12-03 02:06');
   assert.equal(fableResearch.exported_at_shanghai, '2026-12-03 16:21');
-  assert.deepEqual(researchAttributionCounts(), {author_shared: 113, mixed: 5, mentioned_only: 5});
-  assert.equal(new Set(fableResearchRepos.map(repo => repo.example_post)).size, 123);
+  assert.deepEqual(researchAttributionCounts(), {author_shared: 112, mixed: 5, mentioned_only: 5});
+  assert.equal(new Set(fableResearchRepos.map(repo => repo.example_post)).size, 122);
   assert.equal(fableResearchRepos.reduce((sum, repo) => sum + repo.posts.length, 0), 160);
-  const catalogFiles = ['data/resources.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
-  const catalogText = catalogFiles.map(file => read(file)).join('\n');
+  const casesDoc = JSON.parse(read('data/cases.json')) as {items: {id: string; tier: string}[]};
+  const curatedText = JSON.stringify(casesDoc.items.filter(c => c.tier === 'curated'));
+  const catalogFiles = ['data/tools.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
+  const catalogText = `${curatedText}\n${catalogFiles.map(file => read(file)).join('\n')}`;
   assert.equal(catalogText.includes('fable-52-research-repos'), false);
   assert.equal(catalogText.includes('voyager-so/vork'), false);
   assert.equal(catalogText.includes('fable-52-research-post-metrics'), false);
-  assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-repos.json'), true);
-  assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-post-metrics.json'), true);
-  assert.equal(read('scripts/lib/catalog.mjs').includes('fable-52-research-classification.json'), true);
+  assert.equal(read('scripts/lib/catalog.mjs').includes('data/cases.json'), true);
   assert.equal(catalogText.includes('fable-52-research-classification'), false);
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-classification'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-classification'), false);
@@ -254,7 +254,8 @@ test('research page lists every repository without prompt text or curated-index 
   assert.equal(gardenMetrics.available && gardenMetrics.unavailablePosts, 1);
   assert.match(card(html, 'Noniv/abyssal-garden'), /722,910 views/);
   assert.match(card(html, 'Noniv/abyssal-garden'), /1 post unavailable/);
-  const posters = JSON.parse(read('data/fable-52-posters.json')) as {id: string; source_url: string; poster_sha256: string; still_note?: string}[];
+  const provenance = JSON.parse(read('data/media-provenance.json')) as {fable_posters: {id: string; source_url: string; poster_sha256: string; still_note?: string}[]};
+  const posters = provenance.fable_posters;
   const replaced = {
     '2122118751797887406': ['ea6f6e38cdeb51ebe8e352f9b4805674d23bffc6a1295bda3c7427dead6afe10', 23856, 'https://pbs.twimg.com/amplify_video_thumb/2122118131581943808/img/arxzKvKEaPrtEyPY.jpg'],
     '2123134630366785818': ['09a976aa1d95334e69f4b1d720b23a5dcfe00f1b69d5ed6d9bc72e85f3680e5c', 8882, 'https://pbs.twimg.com/amplify_video_thumb/2123133064754634752/img/o2X1UYfV_5eFNsNL.jpg'],
@@ -269,8 +270,11 @@ test('research page lists every repository without prompt text or curated-index 
     assert.equal(bytes.length, size);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
   }
-  const gallery = JSON.parse(read('data/fable-52-gallery.json')) as {items: {id: string; created_at_utc: string}[]};
-  const film = [...gallery.items].sort((a, b) => Date.parse(b.created_at_utc) - Date.parse(a.created_at_utc) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+  const casesData = JSON.parse(read('data/cases.json')) as {items: {id: string; created_at: string; media: {poster?: string}; deliverables: {social_post?: {id: string; created_at_utc: string}}}[]};
+  const film = casesData.items
+    .filter(item => item.media?.poster?.startsWith('/spotlight/fable-5-2/') && item.deliverables?.social_post)
+    .map(item => item.deliverables.social_post!)
+    .sort((a, b) => Date.parse(b.created_at_utc) - Date.parse(a.created_at_utc) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   assert.deepEqual(fableSpotlightItems().map(item => item.id), film.map(item => item.id));
   const css = read('web/src/styles.css');
   assert.match(css, /\.research-repo-layout \{[^}]*grid-template-columns: 160px minmax\(0, 1fr\)/);
@@ -441,8 +445,10 @@ test('prompt rebuilds stay isolated, ship complete local assets, and support dua
     rebuildKindCounts().map(entry => [entry.kind, entry.count]),
     [['html', 46], ['mp4', 34], ['svg', 2], ['lilypond', 2]],
   );
-  const catalogFiles = ['data/resources.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
-  const catalogText = catalogFiles.map(file => read(file)).join('\n');
+  const casesDoc = JSON.parse(read('data/cases.json')) as {items: {tier: string}[]};
+  const curatedText = JSON.stringify(casesDoc.items.filter(c => c.tier === 'curated'));
+  const catalogFiles = ['data/tools.json', 'data/evidence.json', 'data/projects.json', 'README.md', 'README.zh-CN.md'];
+  const catalogText = `${curatedText}\n${catalogFiles.map(file => read(file)).join('\n')}`;
   assert.equal(catalogText.includes('fable-52-prompt-rebuilds'), false);
   const galleryIds = new Set(fableSpotlightItems().map(item => item.id));
   let matchedGallery = 0;

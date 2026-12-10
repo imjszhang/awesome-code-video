@@ -1,11 +1,10 @@
-import rebuildsFile from '../../data/fable-52-prompt-rebuilds.json';
+import {casesSources, unifiedCases} from './cases';
 import {researchCategories, researchGalleryItem, researchTagLabel} from './fableResearchRepos';
 import type {FableSpotlightItem, SpotlightFrame} from './fableSpotlight';
 
 /**
  * Clean-room local code rebuilds created from public Fable 5.2 prompts or post
- * descriptions. Kept outside data/resources.json, data/projects.json, and
- * data/fable-52-research-repos.json so attribution stays unambiguous.
+ * descriptions, derived from the unified data/cases.json store.
  */
 export type FablePromptRebuildKind = 'html' | 'mp4' | 'svg' | 'lilypond';
 export type FablePromptRebuildBasis = 'full-prompt' | 'prompt-excerpt' | 'post-description';
@@ -45,8 +44,46 @@ export type FablePromptRebuildsCollection = {
   rebuilds: FablePromptRebuild[];
 };
 
-export const fablePromptRebuilds = rebuildsFile as FablePromptRebuildsCollection;
-export const fableRebuilds = fablePromptRebuilds.rebuilds;
+export const fableRebuilds: FablePromptRebuild[] = unifiedCases
+  .filter(c => Boolean(c.deliverables.rebuild))
+  .map(c => {
+    const rb = c.deliverables.rebuild!;
+    const sp = c.deliverables.social_post!;
+    return {
+      slug: rb.slug,
+      post_id: sp.id,
+      post_url: sp.url,
+      author: sp.author,
+      author_name: sp.author_name,
+      created_at_utc: sp.created_at_utc,
+      created_at_shanghai: sp.created_at_shanghai,
+      likes: sp.likes,
+      kind: rb.kind,
+      basis: rb.basis,
+      title: rb.title,
+      summary: rb.summary,
+      category: rb.category,
+      tags: rb.tags,
+      entry_url: rb.entry_url,
+      source_url: rb.source_url,
+      source_files: rb.source_files,
+      poster: rb.poster,
+      frame: rb.frame,
+      width: rb.width,
+      height: rb.height,
+      duration_sec: rb.duration_sec,
+      file_bytes: rb.file_bytes,
+    };
+  });
+
+export const fablePromptRebuilds: FablePromptRebuildsCollection = {
+  title: casesSources.fable_rebuilds.title,
+  exported_at_shanghai: casesSources.fable_rebuilds.exported_at_shanghai,
+  source_gallery_posts: casesSources.fable_rebuilds.source_gallery_posts,
+  rebuild_count: fableRebuilds.length,
+  notes: casesSources.fable_rebuilds.notes,
+  rebuilds: fableRebuilds,
+};
 
 const rebuildByPostMap = new Map(fableRebuilds.map(item => [item.post_id, item]));
 const categoryLabelBySlug = new Map(researchCategories().map(cat => [cat.slug, cat.label]));

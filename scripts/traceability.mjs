@@ -9,17 +9,56 @@ import { runTraceabilityCheck } from 'js-traceability/validation';
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceId = /^S-(?:CV|GVP)-\d{3}$/;
 
+async function readOptionalJson(filePath) {
+  try { return JSON.parse(await readFile(filePath, 'utf8')); }
+  catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function caseToTraceabilityRecord(item) {
+  return {
+    id: item.id,
+    project_id: item.deliverables?.project_id,
+    evidence_ids: item.evidence_ids,
+    review: item.review,
+    sourceFile: 'data/cases.json',
+  };
+}
+
 /** Check references without changing the catalog or keeping a generated index. */
 export async function checkTraceability({ root = defaultRoot, temporaryParent = os.tmpdir() } = {}) {
-  const [projects, resources, evidence] = await Promise.all(
-    ['projects', 'resources', 'evidence'].map(async (name) => {
-      const value = JSON.parse(await readFile(path.join(root, 'data', `${name}.json`), 'utf8'));
-      if (!Array.isArray(value) || value.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
-        throw new Error(`data/${name}.json must contain an array of objects.`);
-      }
-      return value;
-    }),
-  );
+  const [projects, evidence, casesDoc, toolsDoc, isolatedDoc] = await Promise.all([
+    readFile(path.join(root, 'data/projects.json'), 'utf8').then(JSON.parse),
+    readFile(path.join(root, 'data/evidence.json'), 'utf8').then(JSON.parse),
+    readOptionalJson(path.join(root, 'data/cases.json')),
+    readOptionalJson(path.join(root, 'data/tools.json')),
+    readOptionalJson(path.join(root, 'data/isolated-archive.json')),
+  ]);
+  for (const [name, value] of [['projects', projects], ['evidence', evidence]]) {
+    if (!Array.isArray(value) || value.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
+      throw new Error(`data/${name}.json must contain an array of objects.`);
+    }
+  }
+  let resources;
+  let resourceSourceLabel = 'data/cases.json+data/tools.json';
+  if (casesDoc || toolsDoc || isolatedDoc) {
+    const casesList = casesDoc ? (Array.isArray(casesDoc.items) ? casesDoc.items : []) : [];
+    if (casesDoc && !Array.isArray(casesDoc.items)) throw new Error('data/cases.json must contain an items array.');
+    if (toolsDoc && !Array.isArray(toolsDoc)) throw new Error('data/tools.json must contain an array of objects.');
+    const curated = casesList.filter((item) => item?.tier === 'curated' || item?.origin === 'catalog').map(caseToTraceabilityRecord);
+    const tools = (toolsDoc ?? []).map((row) => ({ ...row, sourceFile: 'data/tools.json' }));
+    const isolated = (isolatedDoc?.records ?? []).map((row) => ({ ...row, sourceFile: 'data/isolated-archive.json' }));
+    resources = [...curated, ...tools, ...isolated];
+  } else {
+    const legacy = JSON.parse(await readFile(path.join(root, 'data/resources.json'), 'utf8'));
+    if (!Array.isArray(legacy) || legacy.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
+      throw new Error('data/resources.json must contain an array of objects.');
+    }
+    resources = legacy.map((row) => ({ ...row, sourceFile: 'data/resources.json' }));
+    resourceSourceLabel = 'data/resources.json';
+  }
   const errors = [];
   const warnings = [];
   const projectIds = new Set(projects.map((project) => project.id));
@@ -31,24 +70,25 @@ export async function checkTraceability({ root = defaultRoot, temporaryParent = 
     if (!projectIds.has(item.project_id)) addError('data/evidence.json', index, `${item.id} refers to an unknown project: ${item.project_id}.`);
   }
   for (const [index, resource] of resources.entries()) {
-    if (!projectIds.has(resource.project_id)) addError('data/resources.json', index, `${resource.id} refers to an unknown project: ${resource.project_id}.`);
+    const src = resource.sourceFile ?? resourceSourceLabel;
+    if (!projectIds.has(resource.project_id)) addError(src, index, `${resource.id} refers to an unknown project: ${resource.project_id}.`);
     if (!Array.isArray(resource.evidence_ids)) {
-      addError('data/resources.json', index, `${resource.id} evidence_ids must be an array.`);
+      addError(src, index, `${resource.id} evidence_ids must be an array.`);
       continue;
     }
-    if (new Set(resource.evidence_ids).size !== resource.evidence_ids.length) addError('data/resources.json', index, `${resource.id} repeats an evidence ID.`);
+    if (new Set(resource.evidence_ids).size !== resource.evidence_ids.length) addError(src, index, `${resource.id} repeats an evidence ID.`);
     for (const id of resource.evidence_ids) {
       if (typeof id !== 'string' || !sourceId.test(id)) {
-        addError('data/resources.json', index, `${resource.id} has an invalid evidence reference: ${String(id)}.`);
+        addError(src, index, `${resource.id} has an invalid evidence reference: ${String(id)}.`);
         continue;
       }
       const item = byEvidence.get(id);
       // Undefined IDs and empty references are checked by js-traceability below.
       if (!item) continue;
-      if (item.project_id !== resource.project_id) addError('data/resources.json', index, `${resource.id} references ${id} from another project (${item.project_id}).`);
+      if (item.project_id !== resource.project_id) addError(src, index, `${resource.id} references ${id} from another project (${item.project_id}).`);
       // The package's CSV audit checks ID integrity, not source verification state.
-      if (item.status !== 'reviewed') addError('data/resources.json', index, `${resource.id} references ${id}, whose status is ${item.status}; reviewed evidence is required.`);
-      if (item.reliability === 'low') warnings.push({ engine: 'catalog', file: 'data/resources.json', index, message: `${resource.id} references low-reliability evidence ${id}; review whether it supports the description.` });
+      if (item.status !== 'reviewed') addError(src, index, `${resource.id} references ${id}, whose status is ${item.status}; reviewed evidence is required.`);
+      if (item.reliability === 'low') warnings.push({ engine: 'catalog', file: src, index, message: `${resource.id} references low-reliability evidence ${id}; review whether it supports the description.` });
     }
   }
 
@@ -115,7 +155,7 @@ function remapIssue(issue) {
   const sourceIndex = issue.file === 'source-index.md';
   return {
     engine: 'js-traceability',
-    file: sourceIndex ? 'data/evidence.json' : 'data/resources.json',
+    file: sourceIndex ? 'data/evidence.json' : 'data/cases.json+data/tools.json',
     index: Number.isInteger(issue.line) ? Math.max(0, issue.line - (sourceIndex ? 3 : 2)) : null,
     message: issue.message,
   };

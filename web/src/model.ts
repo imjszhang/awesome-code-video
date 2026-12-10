@@ -1,34 +1,95 @@
 import projectData from '../../data/projects.json';
-import resourceData from '../../data/resources.json';
 import evidenceData from '../../data/evidence.json';
-import videoFormatEvidence from '../../data/video-format-evidence.json';
-import videoPosters from '../../data/preview-posters.json';
-import imagePosters from '../../data/image-preview-posters.json';
 import MiniSearch from 'minisearch';
+import { curatedCaseById, curatedCases, toolsInventory, unifiedCases, casePackKey, caseEngagementScore, type UnifiedCase } from './cases';
 import { FABLE_SPOTLIGHT_ID, FABLE_SPOTLIGHT_PAGE_DESCRIPTION, FABLE_SPOTLIGHT_PAGE_TITLE, FABLE_SPOTLIGHT_PATH } from './fableSpotlight';
 import { FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH } from './fableResearchRepos';
 import { isCompletePreview, resolvePreview, type ResourcePreview } from './preview';
 
 /**
- * Public-display isolation. Must match data/public-display-isolation.json.
- * The inventory files stay complete; public pages, search, and routes use the filtered lists.
+ * Public-display isolation. Must match data/isolated-archive.json.
+ * The curated resources index and unified cases exclude isolated freelancer-templates rows.
  */
 export const isolatedProjectId = 'freelancer-templates';
 const isIsolatedRecord = (record: {project_id?: string}) => record.project_id === isolatedProjectId;
-const publicResourceData = resourceData.filter(record => !isIsolatedRecord(record));
-const isolatedResourceIds = new Set(resourceData.filter(isIsolatedRecord).map(record => record.id));
-const publicVideoPosters = videoPosters.filter(poster => !isolatedResourceIds.has(poster.resource_id));
 
 export type { PreviewCaption, PreviewKind, ResolvedPreview, ResourcePreview } from './preview';
 export { previewCaption, previewMode, previewPlayable, previewPoster, previewUrl, resolvePreview } from './preview';
+export type { UnifiedCase } from './cases';
+export { curatedCases, unifiedCases, unifiedCaseById, LIBRARY_PAGE_SIZE, casePackKey, caseTierLabel } from './cases';
 
-export const projects = projectData.filter(project => project.id !== isolatedProjectId && publicResourceData.some(resource => resource.project_id === project.id));
-type CatalogResource = Omit<(typeof resourceData)[number], 'preview'>;
-export type Resource = CatalogResource & { preview?: ResourcePreview };
-function readResource(record: (typeof resourceData)[number]): Resource {
+type RawCatalogResource = {
+ id: string;
+ project_id: string;
+ name: string;
+ kind: string;
+ section: string;
+ url: string;
+ description: string;
+ license?: string;
+ attribution?: string;
+ editorial_note?: string;
+ evidence_ids: string[];
+ review: { level: string; reviewed_at: string; render_tested: boolean };
+ tags?: { stack?: string[]; genre?: string[] };
+ preview?: unknown;
+ readme_listed?: boolean;
+ media_meta?: { width?: number; height?: number; frame?: VideoOrientation; duration_sec?: number; animated?: boolean };
+ prompt?: string;
+ suggestedModels?: string[];
+ negativePrompt?: string;
+ aspectRatio?: string;
+ durationHint?: string;
+ prompt_policy?: string;
+};
+
+export type Resource = Omit<RawCatalogResource, 'preview'> & { preview?: ResourcePreview };
+
+function caseToResource(c: UnifiedCase): RawCatalogResource {
+ const m = c.media;
+ const hasPreview = m.kind !== 'none' && Boolean(m.url) && Boolean(m.license) && Boolean(m.attribution) && Boolean(m.source) && Boolean(m.checked_at);
+ const preview = hasPreview ? {
+  kind: m.kind,
+  url: m.url,
+  ...(m.poster ? { poster: m.poster } : {}),
+  license: m.license,
+  attribution: m.attribution,
+  redistributable: m.redistributable,
+  source: m.source,
+  checked_at: m.checked_at,
+ } : undefined;
+ const rawTags: { stack?: string[]; genre?: string[] } = {};
+ if (c.tags.stack?.length) rawTags.stack = c.tags.stack;
+ if (c.tags.genre.length) rawTags.genre = c.tags.genre;
+ return {
+  id: c.id,
+  project_id: c.deliverables.project_id!,
+  name: c.title,
+  kind: c.kind,
+  section: c.section ?? 'Film and Scene Templates',
+  url: c.deliverables.source_url ?? '',
+  description: c.summary,
+  license: c.license,
+  ...(c.attribution ? { attribution: c.attribution } : {}),
+  ...(c.editorial_note ? { editorial_note: c.editorial_note } : {}),
+  evidence_ids: c.evidence_ids ?? [],
+  review: c.review,
+  ...(Object.keys(rawTags).length ? { tags: rawTags } : {}),
+  ...(preview ? { preview } : {}),
+  readme_listed: c.readme_listed,
+ };
+}
+
+function readResource(record: RawCatalogResource): Resource {
  const { preview, ...rest } = record;
  return isCompletePreview(preview) ? { ...rest, preview } : rest;
 }
+
+const publicResourceData: RawCatalogResource[] = [
+ ...curatedCases.map(caseToResource),
+ ...(toolsInventory as unknown as RawCatalogResource[]).filter(record => !isIsolatedRecord(record)),
+];
+export const projects = projectData.filter(project => project.id !== isolatedProjectId && publicResourceData.some(resource => resource.project_id === project.id));
 export const resources: Resource[] = publicResourceData.map(readResource);
 export const evidence = evidenceData.filter(item => item.project_id !== isolatedProjectId);
 export const repo = 'https://github.com/imjszhang/awesome-code-video';
@@ -74,44 +135,65 @@ export const kindGuides: Record<string, string> = {
  generative_prompt:'A copy-paste text-to-video or image-to-video prompt with an upstream model label. It is not an editable render project, and the model name is not a compatibility guarantee.'
 };
 
-/** Only known animated images belong in the animation section and motion-case view. */
-const animatedPreviewUrls = new Set(imagePosters.filter(p => p.frame_count > 1).map(p => p.source_url));
+/** True when a resource has a direct video file, verified YouTube embed, or multi-frame animation. */
 export function isYouTubePreview(resource: Resource): boolean {
  const preview = resolvePreview(resource);
  if (preview.mode !== 'embed' || !preview.url) return false;
  const url = new URL(preview.url);
  return ['www.youtube.com', 'youtube.com'].includes(url.hostname) && /^\/embed\/[\w-]{11}$/.test(url.pathname);
 }
-/** True when a resource has a direct video file, verified YouTube embed, or multi-frame animation. */
 export function hasMotionPreview(resource: Resource): boolean {
+ const unified = curatedCaseById.get(resource.id);
+ if (unified) return unified.media.has_motion;
  const preview = resolvePreview(resource);
  if (preview.degraded) return false;
  if (preview.playable || isYouTubePreview(resource)) return true;
- return preview.mode === 'thumb_link' && Boolean(preview.url && animatedPreviewUrls.has(preview.url));
+ return preview.mode === 'thumb_link' && Boolean(resource.media_meta?.animated);
 }
 
 export type VideoOrientation = 'landscape' | 'portrait' | 'square' | 'unknown';
-/** Match the measured media URL so replaced previews cannot inherit stale dimensions. */
+const toolPreviewUrlById = new Map((toolsInventory as readonly {id: string; preview?: {url?: string}}[]).map(t => [t.id, t.preview?.url]));
+function matchesStoredPreviewUrl(resource: Resource): boolean {
+ const currentUrl = resource.preview?.url;
+ if (!currentUrl) return false;
+ const unified = curatedCaseById.get(resource.id);
+ if (unified) return unified.media.url === currentUrl;
+ return toolPreviewUrlById.get(resource.id) === currentUrl;
+}
+/** Frame aspect ratio read directly from unified cases or tool media_meta when URL matches. */
 export function videoOrientation(resource: Resource): VideoOrientation {
- const metadata = publicVideoPosters.find(p => p.resource_id === resource.id && p.source_url === resource.preview?.url);
- const evidenceRow = videoFormatEvidence.find(p => p.resource_id === resource.id && p.preview_url === resource.preview?.url);
- const width = metadata?.source_width ?? evidenceRow?.composition_width;
- const height = metadata?.source_height ?? evidenceRow?.composition_height;
- if (!width || !height || width <= 0 || height <= 0) return 'unknown';
- return width > height ? 'landscape' : width < height ? 'portrait' : 'square';
+ if (!matchesStoredPreviewUrl(resource)) return 'unknown';
+ const unified = curatedCaseById.get(resource.id);
+ if (unified) return unified.media.frame;
+ const meta = resource.media_meta;
+ if (meta?.frame) return meta.frame;
+ if (meta?.width && meta?.height && meta.width > 0 && meta.height > 0) {
+  return meta.width > meta.height ? 'landscape' : meta.width < meta.height ? 'portrait' : 'square';
+ }
+ return 'unknown';
 }
 export function measuredDurationSeconds(resource: Resource): number | null {
- const metadata = publicVideoPosters.find(p => p.resource_id === resource.id && p.source_url === resource.preview?.url);
- return metadata && Number.isFinite(metadata.duration_seconds) && metadata.duration_seconds > 0 ? metadata.duration_seconds : null;
+ if (!matchesStoredPreviewUrl(resource)) return null;
+ const unified = curatedCaseById.get(resource.id);
+ if (unified) return typeof unified.media.duration_sec === 'number' && unified.media.duration_sec > 0 ? unified.media.duration_sec : null;
+ const dur = resource.media_meta?.duration_sec;
+ return typeof dur === 'number' && Number.isFinite(dur) && dur > 0 ? dur : null;
 }
-/** Measured facts about a playable preview file: running time and frame size. Empty when unmeasured. */
+/** Measured facts about a playable preview file: running time and frame size. Empty when unmeasured or URL replaced. */
 export function previewSpecs(resource: Resource): string[] {
- const metadata = publicVideoPosters.find(p => p.resource_id === resource.id && p.source_url === resource.preview?.url);
- if (!metadata) return [];
+ if (!matchesStoredPreviewUrl(resource)) return [];
+ const preview = resolvePreview(resource);
+ if (preview.mode !== 'video') return [];
+ const unified = curatedCaseById.get(resource.id);
+ const width = unified?.media.width ?? resource.media_meta?.width;
+ const height = unified?.media.height ?? resource.media_meta?.height;
+ const dur = unified?.media.duration_sec ?? resource.media_meta?.duration_sec;
  const specs: string[] = [];
- const seconds = Math.round(metadata.duration_seconds);
- if (seconds > 0) specs.push(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
- if (metadata.source_width > 0 && metadata.source_height > 0) specs.push(`${metadata.source_width}×${metadata.source_height}`);
+ if (typeof dur === 'number' && dur > 0) {
+  const seconds = Math.round(dur);
+  if (seconds > 0) specs.push(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
+ }
+ if (width && height && width > 0 && height > 0) specs.push(`${width}×${height}`);
  return specs;
 }
 
@@ -288,8 +370,10 @@ export function homePreviewGroups(list: readonly Resource[] = resources) {
  const groups: {videos: Resource[]; animations: Resource[]; other: Resource[]} = {videos: [], animations: [], other: []};
  for (const resource of homePreviewItems(list)) {
   const preview = resolvePreview(resource);
+  const unified = curatedCaseById.get(resource.id);
+  const isAnim = preview.mode === 'thumb_link' && (unified ? unified.media.has_motion : Boolean(resource.media_meta?.animated));
   if (preview.playable || isYouTubePreview(resource)) groups.videos.push(resource);
-  else if (preview.mode === 'thumb_link' && preview.url && animatedPreviewUrls.has(preview.url)) groups.animations.push(resource);
+  else if (isAnim) groups.animations.push(resource);
   else groups.other.push(resource);
  }
  groups.videos = interleaveByProject(groups.videos);
@@ -461,7 +545,7 @@ export const tagFilterVocabulary: TagFilterVocabulary = {
 };
 export function formatTagLabel(value: string): string {
  const labels: Record<string, string> = {
-  remotion:'Remotion',hyperframes:'HyperFrames','motion-canvas':'Motion Canvas',revideo:'Revideo','theatre-js':'Theatre.js',threejs:'Three.js',html:'HTML / Canvas',python:'Python',manim:'Manim',
+  remotion:'Remotion',hyperframes:'HyperFrames','motion-canvas':'Motion Canvas',revideo:'Revideo','theatre-js':'Theatre.js',blender:'Blender',unreal:'Unreal',unity:'Unity',threejs:'Three.js',html:'HTML / Canvas',python:'Python',manim:'Manim',
   'short-film':'Short film',game:'Game & retro',interactive:'Interactive',explainer:'Explainer','music-video':'Music & audio','motion-graphics':'Motion graphics',simulation:'Simulation & 3D','product-demo':'Product demo','data-story':'Data story','maps-travel':'Maps & travel',typography:'Typography',
  };
  return labels[value] ?? value;
@@ -481,7 +565,7 @@ export function isListedTagFilter(group: TagFilterGroup, value: string): boolean
  if (value === '') return true;
  const parts = value.split(',');
  if (parts.some(part => part.length === 0) || new Set(parts).size !== parts.length) return false;
- const allowed = new Set(tagFilterVocabulary.groups.find(item => item.id === group)?.options.map(option => option.value));
+ const allowed = new Set(unifiedTagVocabulary.groups.find(item => item.id === group)?.options.map(option => option.value));
  return parts.every(part => allowed.has(part));
 }
 function matchesTagGroup(resource: Resource, group: TagFilterGroup, raw: string): boolean {
@@ -534,6 +618,230 @@ export function filterResources({q='',view='',kind='',project='',use='',sort='cu
  return out;
 }
 
+/* ============================================================================
+ * Unified Video Case Library API (3,100 deduplicated cases from data/cases.json)
+ * ============================================================================ */
+
+export type UnifiedLibraryViewId = 'all' | 'curated' | 'rebuilds' | 'repos' | 'community' | 'stills' | 'films' | 'clips';
+export const unifiedLibraryTabs: readonly {id: UnifiedLibraryViewId; label: string; summary: string}[] = [
+ {id:'all',label:'All cases',summary:'Every deduplicated public video case in one searchable shelf: curated source templates, interactive clean-room rebuilds, cited open-source repositories, and community showcases.'},
+ {id:'curated',label:'Curated source',summary:'Core reviewed templates, films, styles, shot recipes, and map presets with playable video, YouTube, or multi-frame previews.'},
+ {id:'rebuilds',label:'Live rebuilds',summary:'Clean-room local interactive HTML, MP4, SVG, and LilyPond rebuilds you can run or inspect right here.'},
+ {id:'repos',label:'Open-source repos',summary:'Unique open-source repositories cited across community showcases (licenses marked honestly where still unreviewed).'},
+ {id:'community',label:'Community feed',summary:'Creator video showcases indexed from public community posts with playable modal playback and original post links.'},
+ {id:'stills',label:'Still previews',summary:'Core curated templates whose reviewed upstream preview is a static thumbnail or editorial cover.'},
+];
+export const UNIFIED_VIEW_IDS = new Set<string>(['all','curated','rebuilds','repos','community','stills','films','clips']);
+
+export function matchesUnifiedView(c: UnifiedCase, view: UnifiedLibraryViewId): boolean {
+ if (view === 'all') return true;
+ if (view === 'curated') return c.tier === 'curated' && c.media.has_motion;
+ if (view === 'films') return c.tier === 'curated' && (c.kind === 'film' || c.kind === 'style') && c.media.has_motion;
+ if (view === 'clips') return c.tier === 'curated' && (c.kind === 'scene' || c.kind === 'shot' || c.kind === 'preset') && c.media.has_motion;
+ if (view === 'rebuilds') return Boolean(c.deliverables.rebuild);
+ if (view === 'repos') return c.deliverables.repo?.primary === true;
+ if (view === 'community') return Boolean(c.deliverables.social_post && c.media.poster?.startsWith('/spotlight/fable-5-2/'));
+ return c.tier === 'curated' && !c.media.has_motion;
+}
+export function unifiedViewCount(view: UnifiedLibraryViewId): number {
+ return unifiedCases.filter(c => matchesUnifiedView(c, view)).length;
+}
+
+export const UNIFIED_SORT_OPTIONS = [
+ {id:'featured',label:'Featured & diverse'},
+ {id:'newest',label:'Newest first'},
+ {id:'popular',label:'Most popular'},
+ {id:'project',label:'Grouped by source pack'},
+ {id:'longest',label:'Duration: longest first'},
+ {id:'shortest',label:'Duration: shortest first'},
+ {id:'name',label:'Name A–Z'},
+] as const;
+export type UnifiedSortId = (typeof UNIFIED_SORT_OPTIONS)[number]['id'];
+
+const projectNameById = new Map(projectData.map(p => [p.id, p.name]));
+const unifiedCaseSearch = new MiniSearch({
+ fields:['title','summary','project','author','repoName','topics','tagsText'],
+ storeFields:['id'],
+ searchOptions:{prefix:true,fuzzy:0.15,boost:{title:3,repoName:2.5,topics:2,tagsText:1.5}},
+});
+unifiedCaseSearch.addAll(unifiedCases.map(c => {
+ const projName = c.deliverables.project_id ? (projectNameById.get(c.deliverables.project_id) ?? '') : '';
+ const topicNames = c.tier === 'curated' ? collections.filter(col => col.ids.includes(c.id)).map(col => col.name).join(' ') : '';
+ return {
+  id:c.id,
+  title:c.title,
+  summary:c.summary,
+  project:projName,
+  author:c.deliverables.social_post?.author ?? '',
+  repoName:c.deliverables.repo?.repo ?? '',
+  topics:topicNames,
+  tagsText:[...(c.tags.stack ?? []), ...c.tags.genre, ...(c.tags.extra ?? [])].join(' '),
+ };
+}));
+
+function caseTagList(c: UnifiedCase, group: TagFilterGroup): string[] {
+ const values = c.tags[group];
+ if (!Array.isArray(values)) return [];
+ const allowed = new Set<string>(tagFilterAllowlist[group]);
+ return values.filter(v => allowed.has(v));
+}
+
+export const unifiedTagVocabulary: TagFilterVocabulary = {
+ status:'ready',
+ groups:tagFilterGroups.map(group => ({
+  id:group.id,
+  label:group.label,
+  options:tagFilterAllowlist[group.id].flatMap(value => {
+   const count = unifiedCases.filter(c => caseTagList(c, group.id).includes(value)).length;
+   return count > 0 ? [{value, count}] : [];
+  }),
+ })),
+};
+
+export function unifiedTagSelection(group: TagFilterGroup, raw: string): string[] {
+ const allowed = unifiedTagVocabulary.groups.find(item => item.id === group)?.options.map(option => option.value) ?? [];
+ const requested = new Set(raw.split(',').map(part => part.trim()).filter(part => part.length > 0));
+ return allowed.filter(value => requested.has(value));
+}
+export function unifiedTagQueryValue(group: TagFilterGroup, raw: string): string {
+ return unifiedTagSelection(group, raw).join(',');
+}
+export function caseDurationBucket(c: UnifiedCase): DurationBucketId | null {
+ const d = c.media.duration_sec;
+ if (typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return null;
+ if (d < 5) return 'short';
+ if (d < 15) return 'medium';
+ if (d <= 60) return 'feature';
+ return 'long';
+}
+export type UnifiedReuseFilter = 'code' | 'rebuild' | 'repo' | 'style' | 'redistributable';
+export const unifiedReuseOptions: readonly {id: UnifiedReuseFilter; label: string}[] = [
+ {id:'code',label:'Editable code or repo'},
+ {id:'rebuild',label:'Interactive rebuild'},
+ {id:'repo',label:'Open-source GitHub repo'},
+ {id:'style',label:'Style specification'},
+ {id:'redistributable',label:'Redistributable preview'},
+];
+export function matchesUnifiedReuse(c: UnifiedCase, reuse: string): boolean {
+ if (!reuse) return true;
+ if (reuse === 'code') return (c.tier === 'curated' && c.kind !== 'style') || Boolean(c.deliverables.rebuild) || Boolean(c.deliverables.repo);
+ if (reuse === 'rebuild') return Boolean(c.deliverables.rebuild);
+ if (reuse === 'repo') return Boolean(c.deliverables.repo);
+ if (reuse === 'style') return c.kind === 'style';
+ if (reuse === 'redistributable') return c.media.redistributable === true;
+ return true;
+}
+
+const caseOrderIndex = new Map<string, number>(unifiedCases.map((c, i) => [c.id, i]));
+export function interleaveUnifiedCases(list: readonly UnifiedCase[]): UnifiedCase[] {
+ if (list.length <= 1) return [...list];
+ const tierRank = (c: UnifiedCase) => {
+  if (featuredPriority.has(c.id)) return 0;
+  if (c.tier === 'curated' && c.media.has_motion) return 1;
+  if (c.tier === 'rebuild') return 2;
+  if (c.deliverables.repo?.primary && c.media.has_motion) return 3;
+  if (c.media.has_motion) return 4;
+  return 5;
+ };
+ // Band A: priority showcase (curated motion + live rebuilds + primary motion repos), interleaved across packs/authors
+ // Band B: community feed & secondary repos with motion, sorted by engagement then recency
+ // Band C: static still previews & non-motion standalone repos
+ const bandA: UnifiedCase[] = [];
+ const bandB: UnifiedCase[] = [];
+ const bandC: UnifiedCase[] = [];
+ for (const c of list) {
+  const rank = tierRank(c);
+  if (rank <= 3) bandA.push(c);
+  else if (rank === 4) bandB.push(c);
+  else bandC.push(c);
+ }
+ // Within Band A, sort first by curated featuredIds, then build separate pack queues per tier so top cards show curated + rebuilds + repos together
+ const sortA = (a: UnifiedCase, b: UnifiedCase) => {
+  const fa = featuredPriority.get(a.id) ?? 999;
+  const fb = featuredPriority.get(b.id) ?? 999;
+  if (fa !== fb) return fa - fb;
+  const ea = caseEngagementScore(a);
+  const eb = caseEngagementScore(b);
+  if (ea !== eb && (a.tier !== 'curated' || b.tier !== 'curated')) return eb - ea;
+  return (caseOrderIndex.get(a.id) ?? 0) - (caseOrderIndex.get(b.id) ?? 0);
+ };
+ const queues = new Map<string, UnifiedCase[]>();
+ for (const item of [...bandA].sort(sortA)) {
+  const key = casePackKey(item);
+  const bucket = queues.get(key);
+  if (bucket) bucket.push(item);
+  else queues.set(key, [item]);
+ }
+ // Mix queues across curated/rebuild/repo round-robin (order queues by best item tier & engagement)
+ const bucketList = [...queues.values()].sort((q1, q2) => {
+  const r1 = tierRank(q1[0]);
+  const r2 = tierRank(q2[0]);
+  if (r1 !== r2 && (r1 === 0 || r2 === 0)) return r1 - r2;
+  return 0;
+ });
+ // Interleave 1 curated pack, 1 rebuild/repo pack when non-featured rounds start
+ const curatedQueues = bucketList.filter(q => q[0].tier === 'curated');
+ const fableQueues = bucketList.filter(q => q[0].tier !== 'curated');
+ const interleavedBuckets: UnifiedCase[][] = [];
+ const maxLen = Math.max(curatedQueues.length, fableQueues.length);
+ for (let i = 0; i < maxLen; i++) {
+  if (i < curatedQueues.length) interleavedBuckets.push(curatedQueues[i]);
+  if (i < fableQueues.length) interleavedBuckets.push(fableQueues[i]);
+ }
+ const outA: UnifiedCase[] = [];
+ let round = 0;
+ while (outA.length < bandA.length) {
+  for (const q of interleavedBuckets) {
+   if (round < q.length) outA.push(q[round]);
+  }
+  round += 1;
+ }
+ bandB.sort((a, b) => caseEngagementScore(b) - caseEngagementScore(a) || b.created_at.localeCompare(a.created_at));
+ bandC.sort((a, b) => (a.tier === 'curated' ? 0 : 1) - (b.tier === 'curated' ? 0 : 1) || (caseOrderIndex.get(a.id) ?? 0) - (caseOrderIndex.get(b.id) ?? 0));
+ return [...outA, ...bandB, ...bandC];
+}
+
+export function filterUnifiedCases({q='',view='',kind='',project='',use='',origin='',sort='featured',stack='',genre='',frame='',duration='',reuse=''}:Record<string,string> = {}): UnifiedCase[] {
+ const matches = q.trim() ? unifiedCaseSearch.search(q.trim()) : null;
+ const scores = new Map(matches?.map((r, i) => [r.id, i]));
+ const rawView = view === 'cases' ? 'curated' : view;
+ const activeView: UnifiedLibraryViewId = UNIFIED_VIEW_IDS.has(rawView) ? (rawView as UnifiedLibraryViewId) : 'all';
+ const validFrame = frame === 'landscape' || frame === 'portrait' || frame === 'square' ? frame : '';
+ const validDuration = duration === 'short' || duration === 'medium' || duration === 'feature' || duration === 'long' ? duration : '';
+ const validOrigin = origin === 'catalog' || origin === 'fable-5-2' ? origin : '';
+ const selectedCol = use ? collections.find(c => c.id === use) : undefined;
+ const selStack = unifiedTagSelection('stack', stack);
+ const selGenre = unifiedTagSelection('genre', genre);
+ let out = unifiedCases.filter(c =>
+  (!matches || scores.has(c.id)) &&
+  matchesUnifiedView(c, activeView) &&
+  (!kind || c.kind === kind) &&
+  (!project || c.deliverables.project_id === project) &&
+  (!selectedCol || selectedCol.ids.includes(c.id) || (c.tier !== 'curated' && c.tags.genre.some(g => selectedCol.genres.includes(g)))) &&
+  (!validOrigin || c.origin === validOrigin) &&
+  (selStack.length === 0 || selStack.some(v => caseTagList(c, 'stack').includes(v))) &&
+  (selGenre.length === 0 || selGenre.some(v => caseTagList(c, 'genre').includes(v))) &&
+  (!validFrame || c.media.frame === validFrame) &&
+  (!validDuration || caseDurationBucket(c) === validDuration) &&
+  matchesUnifiedReuse(c, reuse)
+ );
+ if (sort === 'name') out = [...out].sort((a, b) => a.title.localeCompare(b.title));
+ else if (sort === 'newest') out = [...out].sort((a, b) => b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id));
+ else if (sort === 'popular') out = [...out].sort((a, b) => caseEngagementScore(b) - caseEngagementScore(a) || (a.tier === 'curated' ? -1 : 1) - (b.tier === 'curated' ? -1 : 1) || a.title.localeCompare(b.title));
+ else if (sort === 'longest') out = [...out].sort((a, b) => (b.media.duration_sec ?? -1) - (a.media.duration_sec ?? -1) || a.title.localeCompare(b.title));
+ else if (sort === 'shortest') out = [...out].sort((a, b) => (a.media.duration_sec ?? Number.POSITIVE_INFINITY) - (b.media.duration_sec ?? Number.POSITIVE_INFINITY) || a.title.localeCompare(b.title));
+ else if (matches && sort === 'featured') out = [...out].sort((a, b) => scores.get(a.id)! - scores.get(b.id)!);
+ else if (sort === 'featured') out = interleaveUnifiedCases(out);
+ return out;
+}
+
+export function formatCaseDuration(c: UnifiedCase): string | null {
+ const d = c.media.duration_sec;
+ if (typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return null;
+ const s = Math.max(1, Math.round(d));
+ return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 export type Route = {type:'home'|'library'|'tools'|'projects'|'collections'|'about'|'saved'|'notfound'} | {type:'resource'|'project'|'collection'|'spotlight'|'spotlight-projects',id:string};
 export function routeForPath(path:string,base='/'):Route {
  if(!path.startsWith(base)) return {type:'notfound'};
@@ -560,7 +868,7 @@ export function pageMeta(route:Route){
  const names:Record<string,string>={home:'Awesome Code Video — AI + Code Video Cases & Resources',library:'Explore Video Cases | Awesome Code Video',tools:'Tools, Workflows & Prompts | Awesome Code Video',projects:'Source Projects | Awesome Code Video',collections:'Video Use Cases | Awesome Code Video',about:'Why We Built This | Awesome Code Video',saved:'Your Saved Resources | Awesome Code Video',notfound:'Page Not Found | Awesome Code Video'};
  const descriptions:Record<string,string>={
   home:'Watch curated AI + code video cases first — complete films, visual styles, shot recipes, and supporting tools — linked to original source code and reuse notes.',
-  library:'Browse playable video cases made with AI and code: complete films, visual styles, shot recipes, scenes, and map animations filtered by genre, frame, duration, stack, and reusability.',
+  library:`Browse ${unifiedCases.length} deduplicated video cases made with AI and code: curated templates, interactive clean-room rebuilds, cited open-source repositories, and community showcases filtered by genre, frame, duration, stack, and reusability.`,
   tools:'Supporting frameworks, renderers, motion design libraries, agent production workflows, generative video prompts, and related lists behind the curated video cases.',
   projects:'Explore the creators and projects behind the catalog, from video frameworks to reusable scenes, with reviewed links to each original source.',
   collections:'Browse curated video cases for product demos, explainers, maps, data stories, captions, and playful films. Start with the kind of video you want to make.',

@@ -7,15 +7,18 @@ import {App} from '../web/src/App';
 import {createAnalytics, type AnalyticsRuntime} from '../web/src/analytics';
 import {
   allPaths,
+  casePackKey,
   casesForTool,
   collections,
   durationBucket,
   filterResources,
+  filterUnifiedCases,
   generativePromptDetails,
   hasMotionPreview,
   homeGalleryItems,
   isCore,
   isReference,
+  LIBRARY_PAGE_SIZE,
   libraryViewCount,
   licenseText,
   pageMeta,
@@ -23,6 +26,8 @@ import {
   reusabilityLevel,
   routeForPath,
   toolsForCase,
+  unifiedCases,
+  unifiedViewCount,
   videoOrientation,
 } from '../web/src/model';
 import {pageSeoHead} from '../web/src/seo';
@@ -190,7 +195,22 @@ test('detail pages render top-level license, tag links, generative prompts (D3),
   assert.match(remotionHtml, /Video cases using this stack/);
 });
 
-test('library supports switching views, grouped source-pack folding, and copying generative prompts in DOM', async () => {
+test('unified /library/ defaults to all 3,100 cases, supports 36-card pagination, grouped packs, and modal preview in DOM', async () => {
+  assert.equal(unifiedCases.length, 3100);
+  assert.equal(unifiedViewCount('all'), 3100);
+  assert.equal(unifiedViewCount('curated'), 222);
+  assert.equal(unifiedViewCount('rebuilds'), 84);
+  assert.equal(unifiedViewCount('repos'), 122);
+  assert.equal(unifiedViewCount('community'), 2812);
+  assert.equal(unifiedViewCount('stills'), 45);
+  assert.equal(filterUnifiedCases({}).length, 3100);
+  const top12Packs = new Map<string, number>();
+  for (const c of filterUnifiedCases({}).slice(0, 12)) {
+    const key = casePackKey(c);
+    top12Packs.set(key, (top12Packs.get(key) ?? 0) + 1);
+  }
+  assert.ok(Math.max(...top12Packs.values()) <= 2, 'Featured & diverse caps single pack/author repetition in first 12');
+
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url: 'https://awesomecodevideo.com/library/?view=cases&sort=project'});
   const values = {window: dom.window, document: dom.window.document, location: dom.window.location, history: dom.window.history, localStorage: dom.window.localStorage, navigator: dom.window.navigator, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true};
   const prev = new Map(Object.keys(values).map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
@@ -200,16 +220,33 @@ test('library supports switching views, grouped source-pack folding, and copying
   try {
     await act(async () => { root.render(React.createElement(App, {path: '/library/'})); });
     assert.ok(dom.window.document.querySelectorAll('.pack-group').length >= 10);
-    assert.ok(dom.window.document.querySelectorAll('details.pack-overflow').length >= 5);
+    assert.ok(dom.window.document.querySelectorAll('details.pack-overflow').length >= 3);
     const stillsTab = dom.window.document.querySelector('[data-library-view="stills"]') as HTMLButtonElement;
     await act(async () => { stillsTab.click(); });
     assert.equal(dom.window.document.querySelector('.results-toolbar b')?.textContent, '45');
     assert.match(dom.window.location.search, /view=stills/);
-    const casesTab = dom.window.document.querySelector('[data-library-view="cases"]') as HTMLButtonElement;
-    await act(async () => { casesTab.click(); });
+    const allTab = dom.window.document.querySelector('[data-library-view="all"]') as HTMLButtonElement;
+    await act(async () => { allTab.click(); });
+    const sortSelect = dom.window.document.querySelector('select[aria-label="Sort video cases"]') as HTMLSelectElement;
+    await act(async () => { sortSelect.value = 'featured'; sortSelect.dispatchEvent(new dom.window.Event('change', {bubbles: true})); });
+    assert.equal(dom.window.document.querySelectorAll('.library-results article').length, LIBRARY_PAGE_SIZE);
+    const loadMoreBtn = dom.window.document.querySelector('.gallery-load-more') as HTMLButtonElement;
+    await act(async () => { loadMoreBtn.click(); });
+    assert.equal(dom.window.document.querySelectorAll('.library-results article').length, LIBRARY_PAGE_SIZE * 2);
+    const rebuildsTab = dom.window.document.querySelector('[data-library-view="rebuilds"]') as HTMLButtonElement;
+    await act(async () => { rebuildsTab.click(); });
+    assert.equal(dom.window.document.querySelector('.results-toolbar b')?.textContent, '84');
+    const firstModalBtn = dom.window.document.querySelector('.unified-open-title') as HTMLButtonElement;
+    await act(async () => { firstModalBtn.click(); });
+    assert.ok(dom.window.document.querySelector('[data-case-modal]'), 'clicking a unified rebuild/repo/community card opens UnifiedCaseModal');
+    const closeModalBtn = dom.window.document.querySelector('.spotlight-modal-close') as HTMLButtonElement;
+    await act(async () => { closeModalBtn.click(); });
+    assert.equal(dom.window.document.querySelector('[data-case-modal]'), null);
+    const curatedTab = dom.window.document.querySelector('[data-library-view="curated"]') as HTMLButtonElement;
+    await act(async () => { curatedTab.click(); });
     const genreBox = dom.window.document.querySelector('input[name="genre"][value="product-demo"]') as HTMLInputElement;
     await act(async () => { genreBox.click(); });
-    assert.match(dom.window.location.search, /view=cases/, 'explicit view=cases kept in URL when filter is active');
+    assert.match(dom.window.location.search, /view=curated/);
     assert.match(dom.window.location.search, /genre=product-demo/);
     const tablist = dom.window.document.querySelector('[role="tablist"]')!;
     assert.equal(tablist.querySelector('a'), null, 'tablist contains only tab controls');
