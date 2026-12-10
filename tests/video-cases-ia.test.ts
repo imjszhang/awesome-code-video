@@ -315,6 +315,26 @@ test('homepage compact hero, Fable-style masonry wall, viewport loop previews, a
       assert.equal(el.closest<HTMLElement>('.masonry-col')!.dataset.col, col, `card ${id} stays in column ${col}`);
     }
 
+    // Approaching the bottom sentinel auto-loads the next 24 cards without stealing focus.
+    const sentinel = doc.querySelector<HTMLElement>('[data-masonry-sentinel="active"]')!;
+    const focusedBefore = doc.activeElement;
+    let baseSentinelTop = 900;
+    sentinel.getBoundingClientRect = () => {
+      const top = baseSentinelTop + Math.max(0, doc.querySelectorAll('.masonry-card').length - 48) * 80;
+      return {left: 0, top, width: 1000, height: 48, right: 1000, bottom: top + 48, x: 0, y: top, toJSON: () => ({})};
+    };
+    await act(async () => {
+      dom.window.dispatchEvent(new dom.window.Event('scroll'));
+      await new Promise(r => setTimeout(r, 30));
+    });
+    assert.equal(doc.querySelectorAll('.masonry-card').length, 72, 'scrolling near the bottom auto-loads the next batch');
+    assert.equal(doc.activeElement, focusedBefore, 'scroll-triggered auto-load does not move keyboard focus');
+    baseSentinelTop = 5000;
+    for (const [id, col] of beforeCol) {
+      const el = [...doc.querySelectorAll<HTMLElement>('.masonry-card')].find(n => n.dataset.caseId === id)!;
+      assert.equal(el.closest<HTMLElement>('.masonry-col')!.dataset.col, col, `card ${id} stays in column ${col} after auto-load`);
+    }
+
     // Trigger viewport recalculation and verify capped 6-slot muted autoplay without autoplay attr.
     positionCards(doc);
     await act(async () => {

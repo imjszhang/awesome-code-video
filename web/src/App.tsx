@@ -589,6 +589,7 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
  const {trackEvent}=measurement;
  const tabs=useRef(new Map<GalleryCategory,HTMLButtonElement>());
  const wallRef=useRef<HTMLDivElement>(null);
+ const sentinelRef=useRef<HTMLDivElement>(null);
  const revealCaseId=useRef<string|null>(null);
  const [browse,setBrowse]=useState(createGalleryBrowseState);
  const [frame,setFrame]=useState<HomeMasonryFrame>('all');
@@ -650,8 +651,55 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
  }
  const activeItems=homeMasonryCases(browse.activeCategory,frame);
  const visibleCount=browse.visibleCounts[browse.activeCategory];
+ const shownCount=Math.min(visibleCount,activeItems.length);
+ const hasMore=shownCount<activeItems.length;
  const openCase=openCaseId?(unifiedCaseById.get(openCaseId)??null):null;
- const previews=useSpotlightPreviews(openCase===null,`${browse.activeCategory}:${frame}:${Math.min(visibleCount,activeItems.length)}:${columns}`);
+ const loadMoreBatch=useCallback((moveFocus:boolean)=>{
+  const total=activeItems.length;
+  const currentShown=Math.min(visibleCount,total);
+  if(currentShown>=total)return;
+  if(moveFocus)revealCaseId.current=activeItems[currentShown]?.id??null;
+  setBrowse(current=>loadMoreGalleryItems(current,total));
+  trackEvent('gallery_load_more',{category:browse.activeCategory,visible_count:Math.min(currentShown+GALLERY_BATCH_SIZE,total),placement:'home_gallery'});
+ },[activeItems,browse.activeCategory,trackEvent,visibleCount]);
+ useEffect(()=>{
+  if(!hasMore||openCase!==null)return;
+  const node=sentinelRef.current;
+  if(!node)return;
+  let triggered=false;
+  let frameId=0;
+  const trigger=()=>{
+   if(triggered)return;
+   triggered=true;
+   frameId=typeof requestAnimationFrame==='function'
+    ?requestAnimationFrame(()=>loadMoreBatch(false))
+    :window.setTimeout(()=>loadMoreBatch(false),0);
+  };
+  const checkNearBottom=()=>{
+   const rect=node.getBoundingClientRect();
+   if(rect.width===0&&rect.height===0)return;
+   if(rect.top<=window.innerHeight+900)trigger();
+  };
+  const observer=typeof IntersectionObserver==='undefined'
+   ?null
+   :new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting))trigger();
+   },{rootMargin:'900px 0px'});
+  observer?.observe(node);
+  window.addEventListener('scroll',checkNearBottom,{passive:true});
+  window.addEventListener('resize',checkNearBottom,{passive:true});
+  checkNearBottom();
+  return()=>{
+   observer?.disconnect();
+   window.removeEventListener('scroll',checkNearBottom);
+   window.removeEventListener('resize',checkNearBottom);
+   if(frameId){
+    if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(frameId);
+    else window.clearTimeout(frameId);
+   }
+  };
+ },[hasMore,openCase,browse.activeCategory,frame,shownCount,columns,loadMoreBatch]);
+ const previews=useSpotlightPreviews(openCase===null,`${browse.activeCategory}:${frame}:${shownCount}:${columns}`);
  return <section className="motion-index home-wall-stage" id="explore" aria-label="Unified video case wall">
   <div className="wall-toolbar">
    <div className="gallery-navigation" role="tablist" aria-label="Browse video case categories">
@@ -683,9 +731,9 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
       {col.map(item=><MasonryCaseCard key={item.id} item={item} href={href} active={openCase===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={setOpenCaseId}/>)}
      </div>)}
     </div>
-    <div className="gallery-pagination">
-     <p className="gallery-progress" role="status" aria-live="polite" aria-atomic="true">Showing {visible.length.toLocaleString('en-US')} of {activeItems.length.toLocaleString('en-US')} {tab.unit}</p>
-     {remaining>0?<button type="button" className="button gallery-load-more" onClick={()=>{revealCaseId.current=activeItems[visible.length]?.id??null;setBrowse(current=>loadMoreGalleryItems(current,activeItems.length));trackEvent('gallery_load_more',{category:tab.id,visible_count:Math.min(visible.length+GALLERY_BATCH_SIZE,activeItems.length),placement:'home_gallery'});}}>Load {Math.min(GALLERY_BATCH_SIZE,remaining)} more <span aria-hidden="true">↓</span></button>:<p className="gallery-complete">All {activeItems.length.toLocaleString('en-US')} {tab.unit} shown</p>}
+    <div className="gallery-pagination" ref={sentinelRef} data-masonry-sentinel={remaining>0?'active':'done'}>
+     <p className="gallery-progress" role="status" aria-live="polite" aria-atomic="true">{remaining>0?<span className="wall-stream-dot" aria-hidden="true"/>:null}Showing {visible.length.toLocaleString('en-US')} of {activeItems.length.toLocaleString('en-US')} {tab.unit}{remaining>0?' · Auto-loads as you scroll':''}</p>
+     {remaining>0?<button type="button" className="button gallery-load-more" onClick={()=>loadMoreBatch(true)}>Load {Math.min(GALLERY_BATCH_SIZE,remaining)} more <span aria-hidden="true">↓</span></button>:<p className="gallery-complete">All {activeItems.length.toLocaleString('en-US')} {tab.unit} shown</p>}
     </div>
    </section>;
   })}
