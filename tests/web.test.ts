@@ -1,9 +1,10 @@
+import {existsSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToString} from 'react-dom/server';
 import {App,GalleryCard,coverStill} from '../web/src/App';
-import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems} from '../web/src/galleryBrowsing';
+import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,distributeMasonryColumns,resolveGalleryHash,selectGalleryCategory,loadMoreGalleryItems} from '../web/src/galleryBrowsing';
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type PreviewMedia} from '../web/src/galleryPlayback';
 import isolatedArchive from '../data/isolated-archive.json';
 import projectData from '../data/projects.json';
@@ -11,7 +12,7 @@ import {isolationRule} from '../scripts/lib/public-display.mjs';
 import {RESOURCE_TAG_VALUES} from '../scripts/lib/catalog.mjs';
 import {CHART_TOTAL} from '../web/src/heroReel';
 import {FABLE_SPOTLIGHT_PATH,fableSpotlightHomeItems,fableSpotlightItems} from '../web/src/fableSpotlight';
-import {allPaths,resources,projects,collections,filterResources,filterUnifiedCases,unifiedCases,unifiedTagVocabulary,LIBRARY_PAGE_SIZE,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,kindNames,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterAllowlist,tagFilterVocabulary,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
+import {allPaths,resources,projects,collections,filterResources,filterUnifiedCases,homeMasonryCases,unifiedCases,unifiedTagVocabulary,LIBRARY_PAGE_SIZE,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,kindNames,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterAllowlist,tagFilterVocabulary,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
 
 function renderGalleryCard(resource:Resource,base='/') {
  return renderToString(React.createElement(GalleryCard,{
@@ -496,7 +497,10 @@ test('playable gallery cards can start muted and other preview kinds stay unchan
   }
  }
  assert.equal(html.includes('<iframe'),false);
- assert.match(renderToString(React.createElement(App,{path:'/'})),/Click to play · Starts muted/);
+ const homeHtml=renderToString(React.createElement(App,{path:'/'}));
+ assert.equal(homeHtml.includes('class="masonry-wall"'),true);
+ assert.equal(homeHtml.includes('preview-play'),false);
+ assert.equal([...homeHtml.matchAll(/<video\b/g)].length,0);
  const library=renderToString(React.createElement(App,{path:'/library/'}));
  assert.equal(library.includes('preview-play'),false);
  const detail=renderToString(React.createElement(App,{path:'/resources/pretext/'}));
@@ -614,7 +618,11 @@ test('all pages render server-side without browser APIs and internal links resol
  const paths=allPaths();const valid=new Set(paths.map(p=>'/preview/'+p));
  for(const path of paths){const html=renderToString(React.createElement(App,{path:'/preview/'+path,base:'/preview/'}));
  assert(html.includes('<h1'),path);
- for(const match of html.matchAll(/<a\b[^>]*href="(\/preview\/[^"?#]*)/g))assert(valid.has(match[1]),`Broken link ${match[1]} on ${path}`);
+ for(const match of html.matchAll(/<a\b[^>]*href="(\/preview\/[^"?#]*)/g)){
+  const target=match[1];
+  const isPublicRebuild=target.startsWith('/preview/spotlight/fable-5-2-rebuilds/')&&existsSync(new URL('../web/public/'+target.slice('/preview/'.length),import.meta.url));
+  assert(valid.has(target)||isPublicRebuild,`Broken link ${target} on ${path}`);
+ }
  }
  assert.equal(projects.length,new Set(projects.map(p=>p.id)).size);
 });
@@ -664,12 +672,10 @@ test('homepage hero has a code-only static fallback and stays separate from reso
   const home=renderToString(React.createElement(App,{path:base,base}));
   assert.match(home,/class="[^"]*\bhome-site\b[^"]*"/);
   assert.match(home,/id="explore"/);
-  assert.match(home,/id="featured"/);
-  assert.match(home,/href="(?:\/gallery\/)?#explore"/);
+  assert.equal(home.includes('id="featured"'),false);
   const signalAt=home.indexOf('collection-signal');
-  const featuredAt=home.indexOf('id="featured"');
   const exploreAt=home.indexOf('id="explore"');
-  assert.ok(signalAt>=0 && featuredAt>signalAt && exploreAt>featuredAt,'featured sits between collection-signal and #explore');
+  assert.ok(signalAt>=0 && exploreAt>signalAt,'#explore sits directly after collection-signal');
   const hero=home.match(/<section\b[^>]*class="brand-hero"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero,'homepage includes its hero');
   const canvas=hero.match(/<canvas\b[^>]*>/)?.[0];
@@ -836,19 +842,23 @@ test('homepage reel is server-rendered at rest with labelled, initially disabled
  assert.match(hero,/<div class="reel-code" aria-hidden="true">/);
 });
 
-test('homepage explains the three starting points with live catalog counts',()=>{
+test('homepage bottom rail links all use cases and live catalog kind counts',()=>{
  for(const base of ['/','/gallery/']){
   const home=renderToString(React.createElement(App,{path:base,base})).replace(/<!--[\s\S]*?-->/g,'');
-  const section=home.match(/<section\b[^>]*class="start-paths"[^>]*>([\s\S]*?)<\/section>/)?.[1];
-  assert.ok(section,'ways to start section');
-  assert.ok(home.indexOf('class="start-paths"')>home.indexOf('id="explore"')&&home.indexOf('class="start-paths"')>home.indexOf('class="use-case-band"'));
-  assert.equal([...section.matchAll(/<li\b[^>]*class="start-card"/g)].length,3);
+  const section=home.match(/<section\b[^>]*class="home-bottom-rail[^"]*"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(section,'streamlined bottom rail section');
+  assert.ok(home.indexOf('class="home-bottom-rail')>home.indexOf('id="explore"'));
+  assert.equal([...section.matchAll(/class="bottom-rail-pill"/g)].length,collections.length);
+  for(const col of collections){
+   assert.match(section,new RegExp(`href="${base}collections/${col.id}/"`),col.id);
+  }
   for(const kind of ['film','scene','shot','preset','style']){
    const count=resources.filter(r=>r.kind===kind).length;
    assert.ok(count>0,kind);
    assert.equal(kindCount(kind),count);
    assert.match(section,new RegExp(`<a href="${base}library/\\?kind=${kind}">${count} `),kind);
   }
+  assert.match(section,new RegExp(`href="${base}about/"`));
   assert.equal(kindCount('film','scene'),kindCount('film')+kindCount('scene'));
   const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
   for(const count of ['3,100','267','84','122','46'])assert.match(signal,new RegExp(`<b>${count}</b>`));
@@ -869,7 +879,7 @@ test('gallery cards show measured running time and frame size only for the measu
  assert.doesNotMatch(renderGalleryCard(unmeasured),/card-spec/);
 });
 
-test('homepage tabs expose totals and mount only the first video batch',()=>{
+test('homepage masonry tabs expose unified totals and mount only the first mixed-ratio batch',()=>{
  const groups=homePreviewGroups();
  const videoFiles=groups.videos.filter(r=>r.preview?.kind==='video');
  const pageEmbeds=groups.videos.filter(r=>r.preview?.kind==='embed');
@@ -880,27 +890,26 @@ test('homepage tabs expose totals and mount only the first video batch',()=>{
  const all=Object.values(groups).flat();
  assert.equal(new Set(all.map(r=>r.id)).size,all.length);
  assert.deepEqual(new Set(all.map(r=>r.id)),new Set(homePreviewItems().map(r=>r.id)));
+ const wallAll=homeMasonryCases('all','all');
+ assert.equal(wallAll.length,unifiedCases.length);
+ assert.equal(new Set(wallAll.map(c=>c.id)).size,unifiedCases.length,'homeMasonryCases preserves every case without duplicates');
+ const firstBatch=wallAll.slice(0,GALLERY_BATCH_SIZE);
+ const firstFrames=new Set(firstBatch.map(c=>c.media.frame));
+ for(const f of ['landscape','portrait','square'] as const)assert.ok(firstFrames.has(f),`first masonry batch includes ${f}`);
+ const firstTiers=new Set(firstBatch.map(c=>c.deliverables.rebuild?'rebuild':c.tier));
+ for(const t of ['curated','rebuild','repo','community'] as const)assert.ok(firstTiers.has(t),`first masonry batch includes ${t}`);
+ assert.equal(firstBatch.every(c=>Boolean(c.media.poster)),true,'first masonry batch renders visual stills only');
  const html=renderToString(React.createElement(App,{path:'/'}));
- const landscape=groups.videos.filter(r=>videoOrientation(r)==='landscape');
- const firstBatch=landscape.slice(0,GALLERY_BATCH_SIZE);
- const firstIds=new Set(firstBatch.map(r=>r.id));
  const tabs=[...html.matchAll(/<button\b([^>]*role="tab"[^>]*)>([\s\S]*?)<\/button>/g)];
  assert.equal(tabs.length,6);
- const labels=['Video gallery','Live rebuilds','Open-source repos','Community feed','Animated examples','Other resources'];
- const counts=[
-  groups.videos.length,
-  84,
-  122,
-  2812,
-  groups.animations.length,
-  groups.other.length,
- ];
+ const labels=['All','Curated','Live rebuilds','Open-source','Community','Stills & guides'];
+ const counts=[3100,222,84,122,2812,45];
  for(const [index,id] of GALLERY_CATEGORY_IDS.entries()){
   const tab=tabs[index];
   assert.match(tab[1],new RegExp(`aria-controls="${id}"`));
   assert.match(tab[1],new RegExp(`aria-selected="${index===0}"`));
   assert.match(tab[1],new RegExp(`tabindex="${index===0?0:-1}"`));
-  assert(tab[2].includes(labels[index]));
+  assert(tab[2].replace(/&amp;/g,'&').includes(labels[index]));
   assert.match(tab[2],new RegExp(`<span[^>]*>${counts[index].toLocaleString('en-US').replace(/,/g,'(?:,|<!-- -->)?')}</span>`));
   const tabId=tab[1].match(/\bid="([^"]+)"/)![1];
   const panel=html.match(new RegExp(`<section\\b([^>]*\\bid="${id}"[^>]*)>([\\s\\S]*?)</section>`));
@@ -909,20 +918,18 @@ test('homepage tabs expose totals and mount only the first video batch',()=>{
   assert.match(panel[1],new RegExp(`aria-labelledby="${tabId}"`));
   if(index===0){
    assert.doesNotMatch(panel[1],/\bhidden(?:=|\s|$)/);
-   assert.equal([...panel[2].matchAll(/class="resource-card gallery-card"/g)].length,firstBatch.length);
-   assert.equal([...panel[2].matchAll(/<video\b/g)].length,firstBatch.filter(previewPlayable).length);
+   assert.equal([...panel[2].matchAll(/class="masonry-col"/g)].length,4);
+   assert.equal([...panel[2].matchAll(/class="masonry-card spotlight-card"/g)].length,GALLERY_BATCH_SIZE);
+   assert.equal([...panel[2].matchAll(/<video\b/g)].length,0,'SSR defers video playback until viewport entry');
   }else{
    assert.match(panel[1],/\bhidden(?:=|\s|$)/);
    assert.doesNotMatch(panel[2],/<(?:article|video|img)\b/);
   }
  }
- const featuredOnHome=new Set(featuredGalleryItems().map(resource=>resource.id));
- for(const resource of resources)assert.equal(html.includes(`href="/resources/${resource.id}/"`),firstIds.has(resource.id)||featuredOnHome.has(resource.id),resource.id);
- assert.match(html,/id="featured"/);
- assert.match(html,/Selected work\. Original sources\./);
- assert.equal([...html.matchAll(/class="resource-card gallery-card"/g)].length,firstBatch.length+featuredGalleryItems().length);
- assert.match(html.replace(/<!--[\s\S]*?-->/g,''),new RegExp(`Showing ${firstBatch.length} of ${landscape.length} videos`));
- assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Load 12 more/);
+ assert.equal(html.includes('id="featured"'),false);
+ assert.equal(html.includes('class="use-case-band"'),false);
+ assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Showing 24 of 3,100 video cases/);
+ assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Load 24 more/);
  assert.match(html,/<noscript>[\s\S]*href="\/library\/"[\s\S]*<\/noscript>/);
  const youtube=groups.videos.find(r=>r.preview?.kind==='embed')!;
  const spoof={...youtube,preview:{...youtube.preview!,url:'https://www.youtube.com.example.org/embed/H5GETOP7ivs'}};
@@ -931,38 +938,46 @@ test('homepage tabs expose totals and mount only the first video batch',()=>{
  assert.equal(homeGalleryItems([{...featured,preview:undefined}]).length,0);
 });
 
-test('gallery browsing preserves each category batch and caps the last load',()=>{
- assert.equal(GALLERY_BATCH_SIZE,12);
+test('gallery browsing preserves each category batch, caps the last load, and keeps masonry columns append-stable',()=>{
+ assert.equal(GALLERY_BATCH_SIZE,24);
  const initial=createGalleryBrowseState();
- assert.equal(initial.activeCategory,'video-gallery');
- assert.deepEqual(initial.visibleCounts,{'video-gallery':12,'live-rebuilds':12,'open-source-repos':12,'community-feed':12,'animated-examples':12,'other-resources':12});
- assert.equal(selectGalleryCategory(initial,'video-gallery'),initial);
- const videos=loadMoreGalleryItems(initial,92);
- assert.equal(videos.visibleCounts['video-gallery'],24);
- assert.equal(initial.visibleCounts['video-gallery'],12,'previous state stays immutable');
- const animations=selectGalleryCategory(videos,'animated-examples');
- assert.equal(animations.visibleCounts['animated-examples'],12);
- const moreAnimations=loadMoreGalleryItems(animations,47);
- assert.equal(moreAnimations.visibleCounts['animated-examples'],24);
- const backToVideos=selectGalleryCategory(moreAnimations,'video-gallery');
- assert.equal(backToVideos.visibleCounts['video-gallery'],24);
- assert.equal(backToVideos.visibleCounts['animated-examples'],24);
- const other=selectGalleryCategory(backToVideos,'other-resources');
- const lastOther=loadMoreGalleryItems(other,13);
- assert.equal(lastOther.visibleCounts['other-resources'],13);
- assert.equal(lastOther.visibleCounts['video-gallery'],24);
- assert.equal(lastOther.visibleCounts['animated-examples'],24);
- assert.equal(loadMoreGalleryItems(lastOther,13),lastOther,'completed categories do not add duplicates');
- assert.equal(loadMoreGalleryItems(lastOther,5),lastOther,'loading does not reduce an existing batch');
- let completeVideos=selectGalleryCategory(lastOther,'video-gallery');
- const sizes=[completeVideos.visibleCounts['video-gallery']];
- for(let batch=0;batch<6;batch++){
-  completeVideos=loadMoreGalleryItems(completeVideos,92);
-  sizes.push(completeVideos.visibleCounts['video-gallery']);
+ assert.equal(initial.activeCategory,'all');
+ assert.deepEqual(initial.visibleCounts,{all:24,curated:24,rebuilds:24,repos:24,community:24,stills:24});
+ assert.equal(resolveGalleryHash('#video-gallery'),'curated');
+ assert.equal(resolveGalleryHash('#community-feed'),'community');
+ assert.equal(resolveGalleryHash('#rebuilds'),'rebuilds');
+ assert.equal(selectGalleryCategory(initial,'all'),initial);
+ const expandedAll=loadMoreGalleryItems(initial,92);
+ assert.equal(expandedAll.visibleCounts.all,48);
+ assert.equal(initial.visibleCounts.all,24,'previous state stays immutable');
+ const rebuilds=selectGalleryCategory(expandedAll,'rebuilds');
+ assert.equal(rebuilds.visibleCounts.rebuilds,24);
+ const moreRebuilds=loadMoreGalleryItems(rebuilds,84);
+ assert.equal(moreRebuilds.visibleCounts.rebuilds,48);
+ const backToAll=selectGalleryCategory(moreRebuilds,'all');
+ assert.equal(backToAll.visibleCounts.all,48);
+ assert.equal(backToAll.visibleCounts.rebuilds,48);
+ const stills=selectGalleryCategory(backToAll,'stills');
+ const lastStills=loadMoreGalleryItems(stills,30);
+ assert.equal(lastStills.visibleCounts.stills,30);
+ assert.equal(loadMoreGalleryItems(lastStills,30),lastStills,'completed categories do not add duplicates');
+ assert.equal(loadMoreGalleryItems(lastStills,10),lastStills,'loading does not reduce an existing batch');
+ let complete=selectGalleryCategory(lastStills,'all');
+ const sizes=[complete.visibleCounts.all];
+ for(let batch=0;batch<3;batch++){
+  complete=loadMoreGalleryItems(complete,100);
+  sizes.push(complete.visibleCounts.all);
  }
- assert.deepEqual(sizes,[24,36,48,60,72,84,92]);
- assert.equal(loadMoreGalleryItems(completeVideos,92),completeVideos);
- assert.equal(selectGalleryCategory(completeVideos,'other-resources').visibleCounts['other-resources'],13);
+ assert.deepEqual(sizes,[48,72,96,100]);
+ assert.equal(loadMoreGalleryItems(complete,100),complete);
+ const sample48=homeMasonryCases('all','all').slice(0,48);
+ const cols24=distributeMasonryColumns(sample48.slice(0,24),4);
+ const cols48=distributeMasonryColumns(sample48,4);
+ assert.equal(cols24.flat().length,24);
+ assert.equal(cols48.flat().length,48);
+ for(let c=0;c<4;c++){
+  assert.deepEqual(cols48[c].slice(0,cols24[c].length).map(i=>i.id),cols24[c].map(i=>i.id),`column ${c} keeps existing cards pinned on load more`);
+ }
 });
 
 
@@ -986,6 +1001,4 @@ test('reviewed YouTube projects are landscape without classifying replacement UR
  }
  const unmeasured=homeGalleryItems().filter(r=>videoOrientation(r)==='unknown');
  assert.deepEqual(unmeasured.map(r=>r.id),['herk-edit-kit','cinetic','motionswift','claude-code-video-toolkit','remocn','uberscene','soundkit','brag','autocast']);
- const html=renderToString(React.createElement(App,{path:'/'}));
- assert.match(html,/Unconfirmed format<!-- --> <span>9<\/span>/);
 });

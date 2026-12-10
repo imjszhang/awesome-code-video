@@ -3,12 +3,12 @@ import {HeroMotion} from './HeroMotion';
 import {PrivacyChoices} from './PrivacyChoices';
 import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacement} from './analytics';
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
-import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems,type GalleryCategory} from './galleryBrowsing';
-import {fableSpotlight,fableSpotlightBlocks,fableSpotlightHomeItems,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
+import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,caseAspectRatio,createGalleryBrowseState,distributeMasonryColumns,loadMoreGalleryItems,masonryColumnCountForWidth,resolveGalleryHash,selectGalleryCategory,type GalleryCategory} from './galleryBrowsing';
+import {fableSpotlight,fableSpotlightBlocks,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
 import {curatedProjectFor,fableResearch,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchCategoryCounts,researchClassification,researchDisplayRepos,researchExampleItem,researchGalleryItem,researchLicense,researchMatchesFilters,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,researchTagCounts,researchTagLabel,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {fablePromptRebuilds,fableRebuilds,formatRebuildFileSize,rebuildBasisLabel,rebuildByPostId,rebuildCategoryCounts,rebuildCategoryLabel,rebuildDuration,rebuildKindCounts,rebuildKindLabel,rebuildMatchesFilters,rebuildOriginalItem,rebuildTagCounts,rebuildTagLabel,type FablePromptRebuild} from './fablePromptRebuilds';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
-import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homePreviewGroups,featuredGalleryItems,previewSpecs,kindCount,videoOrientation,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,unifiedCases,unifiedCaseById,unifiedLibraryTabs,unifiedViewCount,UNIFIED_VIEW_IDS,UNIFIED_SORT_OPTIONS,unifiedTagVocabulary,unifiedTagSelection,unifiedTagQueryValue,unifiedReuseOptions,filterUnifiedCases,formatCaseDuration,casePackKey,caseTierLabel,LIBRARY_PAGE_SIZE,type UnifiedCase,type UnifiedLibraryViewId,type LibraryViewId,type VideoOrientation,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
+import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homeMasonryCases,previewSpecs,kindCount,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,unifiedCases,unifiedCaseById,unifiedLibraryTabs,unifiedViewCount,UNIFIED_VIEW_IDS,UNIFIED_SORT_OPTIONS,unifiedTagVocabulary,unifiedTagSelection,unifiedTagQueryValue,unifiedReuseOptions,filterUnifiedCases,formatCaseDuration,casePackKey,caseTierLabel,LIBRARY_PAGE_SIZE,type UnifiedCase,type UnifiedLibraryViewId,type LibraryViewId,type HomeMasonryFrame,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
 export type SiteMeasurement={trackEvent:typeof trackEvent;getAnalyticsConsent:typeof getAnalyticsConsent;subscribeAnalytics:typeof subscribeAnalytics};
 const defaultMeasurement:SiteMeasurement={trackEvent,getAnalyticsConsent,subscribeAnalytics};
@@ -160,37 +160,6 @@ function useHomePlayback():HomePlaybackControls{
  return {playback,onVideo,onPlayback,toggle,resetPlayback};
 }
 
-function FeaturedGallery({href,saved,onSave,measurement,playback}:{href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,measurement:SiteMeasurement,playback:HomePlaybackControls}){
- const items=featuredGalleryItems();
- const track=useRef<HTMLDivElement>(null);
- if(!items.length)return null;
- function step(direction:1|-1){
-  const node=track.current;
-  if(!node)return;
-  const first=node.firstElementChild?.getBoundingClientRect().width;
-  const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  node.scrollBy({left:direction*(first?(first+24)*2:node.clientWidth*.8),behavior:calm?'auto':'smooth'});
- }
- return <section className="featured-gallery" id="featured" aria-labelledby="featured-title">
-  <header className="featured-heading">
-   <div>
-    <p className="eyebrow">Featured</p>
-    <h2 id="featured-title">Selected work. Original sources.</h2>
-   </div>
-   <div className="featured-tools">
-    <a href="#explore">Browse the full index <Arrow/></a>
-    <div className="featured-steps">
-     <button type="button" aria-label="Scroll featured demos back" onClick={()=>step(-1)}><span aria-hidden="true">←</span></button>
-     <button type="button" aria-label="Scroll featured demos forward" onClick={()=>step(1)}><span aria-hidden="true">→</span></button>
-    </div>
-   </div>
-  </header>
-  <div className="featured-track" role="list" ref={track}>
-   {items.map(resource=><div key={resource.id} className="featured-item" role="listitem"><GalleryCard resource={resource} href={href} saved={saved.includes(resource.id)} onSave={onSave} activeId={playback.playback.activeId} playing={playback.playback.playing} onToggle={playback.toggle} onPlayback={playback.onPlayback} onVideo={playback.onVideo} measurement={measurement} placement="home_featured"/></div>)}
-  </div>
- </section>;
-}
-
 function SpotlightModal({item,href,onClose}:{item:FableSpotlightItem,href:(path?:string)=>string,onClose:()=>void}){
  const frame=spotlightFrame(item);
  const still=spotlightStill(item,href)||'';
@@ -292,26 +261,6 @@ function SpotlightFrames({items,href,heading}:{items:FableSpotlightItem[],href:(
   </section>)}
   {open?<SpotlightModal item={open} href={href} onClose={close}/>:null}
  </>;
-}
-
-function FableSpotlightHome({href}:{href:(path?:string)=>string}){
- const items=fableSpotlightHomeItems();
- if(!items.length)return null;
- return <section className="fable-spotlight" id="fable-5-2" aria-labelledby="fable-spotlight-title">
-  <header className="featured-heading">
-   <div>
-    <p className="eyebrow">{fableSpotlight.eyebrow}</p>
-    <h2 id="fable-spotlight-title">{FABLE_SPOTLIGHT_HEADING}</h2>
-    <p className="fable-spotlight-copy">See what creators are exploring with AI and code, then follow their original posts for the process they share. {fableSpotlight.description}</p>
-   </div>
-   <div className="featured-tools">
-    <a href={href(FABLE_SPOTLIGHT_PATH)}>{`All ${fableSpotlightItems().length} posts `}<Arrow/></a>
-    <a className="fable-research-link" href={href(FABLE_RESEARCH_PROJECTS_PATH)}>{`${researchDisplayRepos().length} projects found in these posts `}<Arrow/></a>
-    <a className="fable-research-link" href={href(`${FABLE_RESEARCH_PROJECTS_PATH}#rebuilds`)}>{`${fableRebuilds.length} prompt rebuilds `}<Arrow/></a>
-   </div>
-  </header>
-  <SpotlightFrames items={items} href={href} heading="h3"/>
- </section>;
 }
 
 function FableSpotlightPage({href}:{href:(path?:string)=>string}){
@@ -576,23 +525,88 @@ function FableResearchProjectsPage({href}:{href:(path?:string)=>string}){
  </>;
 }
 
-function HomeGallery({href,saved,onSave,measurement,playback}:{href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,measurement:SiteMeasurement,playback:HomePlaybackControls}){
+const projectNameById=new Map(projects.map(p=>[p.id,p.name]));
+const HOME_MASONRY_TABS:{id:GalleryCategory,label:string,unit:string}[]=[
+ {id:'all',label:'All',unit:'video cases'},
+ {id:'curated',label:'Curated',unit:'curated cases'},
+ {id:'rebuilds',label:'Live rebuilds',unit:'live rebuilds'},
+ {id:'repos',label:'Open-source',unit:'repositories'},
+ {id:'community',label:'Community',unit:'community cases'},
+ {id:'stills',label:'Stills & guides',unit:'stills & guides'},
+];
+const HOME_FRAME_OPTIONS:{id:HomeMasonryFrame,label:string}[]=[
+ {id:'all',label:'All'},
+ {id:'landscape',label:'16:9'},
+ {id:'portrait',label:'9:16'},
+ {id:'square',label:'1:1'},
+];
+const HOME_KIND_SHORTCUTS=[
+ {id:'film',unit:'films'},
+ {id:'scene',unit:'scenes'},
+ {id:'shot',unit:'shot recipes'},
+ {id:'preset',unit:'map presets'},
+ {id:'style',unit:'visual styles'},
+] as const;
+
+function MasonryCaseCard({item,href,active,bind,onFail,onOpen}:{item:UnifiedCase,href:(path?:string)=>string,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void,onOpen:(id:string)=>void}){
+ const frame=item.media.frame==='portrait'||item.media.frame==='square'?item.media.frame:'landscape';
+ const ratio=Number(caseAspectRatio(item).toFixed(4));
+ const poster=item.media.poster?(item.media.poster.startsWith('/')?href(item.media.poster.slice(1)):item.media.poster):'';
+ const mediaUrl=item.media.url?(item.media.url.startsWith('/')?href(item.media.url.slice(1)):item.media.url):'';
+ const playbackMode=item.media.playback==='direct'?'direct':'no-referrer-fetch';
+ const canAutoplay=Boolean(mediaUrl&&item.media.kind==='video'&&(item.media.playback==='direct'||item.media.playback==='no-referrer-fetch'));
+ const rb=item.deliverables.rebuild;
+ const rp=item.deliverables.repo;
+ const sp=item.deliverables.social_post;
+ const clock=formatCaseDuration(item);
+ const owner=sp?`@${sp.author}`:rp?(rp.repo.split('/')[1]||rp.repo):(item.deliverables.project_id?(projectNameById.get(item.deliverables.project_id)??'Curated'):'Live rebuild');
+ const tierBadge=rb?'REBUILD':rp?'REPO':item.tier==='curated'?'SOURCE':null;
+ const rawExcerpt=sp?.text?spotlightExcerpt(sp.text):item.summary;
+ const excerpt=rawExcerpt&&rawExcerpt.trim().toLowerCase()!==item.title.trim().toLowerCase()?rawExcerpt:'';
+ const root=useCallback((node:HTMLElement|null)=>bind(item.id,node),[bind,item.id]);
+ return <article ref={root} className="masonry-card spotlight-card" data-case-id={item.id} data-case-tier={item.tier} data-frame={frame}>
+  <div className="art-frame">
+   <button type="button" className="art-link" style={{aspectRatio:String(ratio)}} aria-label={`Open preview: ${item.title}`} onClick={()=>onOpen(item.id)}>
+    {poster?<img className="preview-media preview-poster" src={poster} alt="" loading="lazy" decoding="async"/>:<span className="masonry-fallback" aria-hidden="true">{owner}</span>}
+    {active&&canAutoplay?<SpotlightLoopVideo url={mediaUrl} poster={poster} playback={playbackMode} onFail={()=>onFail(item.id)}/>:null}
+   </button>
+   {tierBadge?<span className={`masonry-tier-badge is-${item.tier}`}>{tierBadge}</span>:null}
+   {rb&&rb.kind!=='mp4'?<a className="art-caption" href={href(rb.entry_url.slice(1))} target="_blank" rel="noopener noreferrer">{`Launch ${rb.kind.toUpperCase()}`}</a>
+    :rp?<a className="art-caption" href={rp.repo_url} target="_blank" rel="noopener noreferrer">GitHub</a>
+    :item.tier==='curated'?<a className="art-caption" href={href(`resources/${item.id}/`)}>Source &amp; guide</a>
+    :sp?<a className="art-caption" href={sp.url} target="_blank" rel="noopener noreferrer">Original post</a>
+    :null}
+  </div>
+  <div className="card-body">
+   <p className="card-kicker"><span className="card-meta"><span>{owner}</span>{clock?<span className="card-spec">{clock}</span>:null}</span></p>
+   <h3><button type="button" className="spotlight-open" onClick={()=>onOpen(item.id)}><span>{item.title}</span><Arrow/></button></h3>
+   {excerpt?<p className="masonry-excerpt">{excerpt}</p>:null}
+  </div>
+ </article>;
+}
+
+function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measurement:SiteMeasurement}){
  const {trackEvent}=measurement;
- const {resetPlayback,playback:playbackState,onVideo,onPlayback,toggle}=playback;
  const tabs=useRef(new Map<GalleryCategory,HTMLButtonElement>());
- const grid=useRef<HTMLDivElement>(null);
- const revealIndex=useRef<number|null>(null);
+ const wallRef=useRef<HTMLDivElement>(null);
+ const revealCaseId=useRef<string|null>(null);
  const [browse,setBrowse]=useState(createGalleryBrowseState);
- const [orientation,setOrientation]=useState<VideoOrientation>('landscape');
+ const [frame,setFrame]=useState<HomeMasonryFrame>('all');
+ const [columns,setColumns]=useState(4);
  const [openCaseId,setOpenCaseId]=useState<string|null>(null);
  const activate=useCallback((category:GalleryCategory)=>{
-  resetPlayback();
-  revealIndex.current=null;
+  revealCaseId.current=null;
   setBrowse(current=>selectGalleryCategory(current,category));
- },[resetPlayback]);
+ },[]);
+ useEffect(()=>{
+  const syncColumns=()=>setColumns(masonryColumnCountForWidth(window.innerWidth));
+  syncColumns();
+  window.addEventListener('resize',syncColumns,{passive:true});
+  return()=>window.removeEventListener('resize',syncColumns);
+ },[]);
  useEffect(()=>{
   function syncHash(){
-   const category=GALLERY_CATEGORY_IDS.find(id=>`#${id}`===window.location.hash);
+   const category=resolveGalleryHash(window.location.hash);
    if(category)activate(category);
   }
   syncHash();
@@ -600,18 +614,30 @@ function HomeGallery({href,saved,onSave,measurement,playback}:{href:(path?:strin
   return()=>window.removeEventListener('hashchange',syncHash);
  },[activate]);
  useEffect(()=>{
-  if(revealIndex.current===null)return;
-  const firstNew=grid.current?.children[revealIndex.current] as HTMLElement|undefined;
-  revealIndex.current=null;
-  // Continue from the newly appended row instead of skipping it on the next Tab press.
-  firstNew?.querySelector<HTMLElement>('h3 a, h3 button')?.focus({preventScroll:true});
-  firstNew?.scrollIntoView({block:'start'});
+  const targetId=revealCaseId.current;
+  if(!targetId)return;
+  revealCaseId.current=null;
+  const cards=wallRef.current?.querySelectorAll<HTMLElement>('[data-case-id]');
+  if(!cards)return;
+  for(const card of cards){
+   if(card.dataset.caseId===targetId){
+    card.querySelector<HTMLElement>('h3 button, h3 a')?.focus({preventScroll:true});
+    break;
+   }
+  }
  },[browse]);
  function selectTab(category:GalleryCategory){
   if(category===browse.activeCategory)return;
   activate(category);
+  setFrame('all');
   trackEvent('gallery_category_select',{category,placement:'home_gallery'});
   history.replaceState(history.state,'',`#${category}`);
+ }
+ function selectFrame(nextFrame:HomeMasonryFrame){
+  if(nextFrame===frame)return;
+  revealCaseId.current=null;
+  setFrame(nextFrame);
+  setBrowse(current=>({...current,visibleCounts:{...current.visibleCounts,[current.activeCategory]:GALLERY_BATCH_SIZE}}));
  }
  function handleTabKey(event:React.KeyboardEvent<HTMLButtonElement>,index:number){
   const last=GALLERY_CATEGORY_IDS.length-1;
@@ -622,94 +648,71 @@ function HomeGallery({href,saved,onSave,measurement,playback}:{href:(path?:strin
   tabs.current.get(category)?.focus({preventScroll:true});
   selectTab(category);
  }
- const groups=homePreviewGroups();
- const allRebuilds=filterUnifiedCases({view:'rebuilds',sort:'featured'});
- const allRepos=filterUnifiedCases({view:'repos',sort:'popular'});
- const allCommunity=filterUnifiedCases({view:'community',sort:'newest'});
- const communityOrientation:VideoOrientation=orientation==='unknown'?'landscape':orientation;
- const orientations = [{id:'landscape',label:'Landscape'}, {id:'portrait',label:'Portrait'}, {id:'square',label:'Square'}, {id:'unknown',label:'Unconfirmed format'}] as const;
- const communityOrientations = orientations.filter(o=>o.id!=='unknown');
- type GallerySectionDef =
-  | {id:'video-gallery'|'animated-examples'|'other-resources',label:string,tabCount:number,unit:string,mode:'resource',items:Resource[],description:string,format:string}
-  | {id:'live-rebuilds'|'open-source-repos'|'community-feed',label:string,tabCount:number,unit:string,mode:'unified',items:UnifiedCase[],description:string,format:string};
- const sections: GallerySectionDef[] = [
-  {id:'video-gallery',label:'Video gallery',tabCount:groups.videos.length,unit:'videos',mode:'resource',items:groups.videos.filter(resource=>videoOrientation(resource)===orientation),description:'Curated editable work with upstream video files and YouTube demos. Click Play on any card to watch inline.',format:'Click to play · Starts muted'},
-  {id:'live-rebuilds',label:'Live rebuilds',tabCount:allRebuilds.length,unit:'live rebuilds',mode:'unified',items:allRebuilds,description:'Clean-room local interactive HTML, MP4, SVG, and score rebuilds you can play or launch immediately.',format:'Play MP4 or launch interactive HTML'},
-  {id:'open-source-repos',label:'Open-source repos',tabCount:allRepos.length,unit:'repositories',mode:'unified',items:allRepos,description:'Unique GitHub repositories cited in community code-video showcases. Check each repo before reusing unreviewed code.',format:'Video modal + GitHub link'},
-  {id:'community-feed',label:'Community feed',tabCount:allCommunity.length,unit:'community cases',mode:'unified',items:allCommunity.filter(c=>c.media.frame===communityOrientation),description:'Newest public AI + code video showcases indexed from creator posts. Open any frame for inline playback and source links.',format:'Playable modal · Source linked'},
-  {id:'animated-examples',label:'Animated examples',tabCount:groups.animations.length,unit:'animated examples',mode:'resource',items:groups.animations,description:'Small studies in motion. Open an animation to see how the idea comes together.',format:'GIF & animated WebP'},
-  {id:'other-resources',label:'Other resources',tabCount:groups.other.length,unit:'resources',mode:'resource',items:groups.other,description:'Visual starting points, templates and tools. Follow a frame back to its creator.',format:'Images & project pages'},
- ];
+ const activeItems=homeMasonryCases(browse.activeCategory,frame);
+ const visibleCount=browse.visibleCounts[browse.activeCategory];
  const openCase=openCaseId?(unifiedCaseById.get(openCaseId)??null):null;
- return <>
-  <div className="gallery-navigation" role="tablist" aria-label="Browse media types">
-   {sections.map((section,index)=><button key={section.id} type="button" role="tab" id={`${section.id}-tab`} aria-controls={section.id} aria-selected={browse.activeCategory===section.id} tabIndex={browse.activeCategory===section.id?0:-1} ref={node=>{if(node)tabs.current.set(section.id,node);else tabs.current.delete(section.id);}} onClick={()=>selectTab(section.id)} onKeyDown={event=>handleTabKey(event,index)}>{section.label} <span>{section.tabCount.toLocaleString('en-US')}</span></button>)}
+ const previews=useSpotlightPreviews(openCase===null,`${browse.activeCategory}:${frame}:${Math.min(visibleCount,activeItems.length)}:${columns}`);
+ return <section className="motion-index home-wall-stage" id="explore" aria-label="Unified video case wall">
+  <div className="wall-toolbar">
+   <div className="gallery-navigation" role="tablist" aria-label="Browse video case categories">
+    {HOME_MASONRY_TABS.map((tab,index)=>{
+     const total=unifiedViewCount(tab.id);
+     const selected=browse.activeCategory===tab.id;
+     return <button key={tab.id} type="button" role="tab" className="wall-tab" id={`${tab.id}-tab`} aria-controls={tab.id} aria-selected={selected} tabIndex={selected?0:-1} ref={node=>{if(node)tabs.current.set(tab.id,node);else tabs.current.delete(tab.id);}} onClick={()=>selectTab(tab.id)} onKeyDown={event=>handleTabKey(event,index)}>{tab.label} <span>{total.toLocaleString('en-US')}</span></button>;
+    })}
+   </div>
+   <div className="wall-toolbar-end">
+    <div className="wall-frame-group" role="group" aria-label="Filter by frame orientation">
+     {HOME_FRAME_OPTIONS.map(option=>{
+      const count=option.id==='all'?unifiedViewCount(browse.activeCategory):homeMasonryCases(browse.activeCategory,option.id).length;
+      return <button key={option.id} type="button" data-frame-filter={option.id} aria-pressed={frame===option.id} disabled={option.id!=='all'&&count===0} onClick={()=>selectFrame(option.id)}>{option.label}</button>;
+     })}
+    </div>
+    <a className="wall-library-link" href={href('library/')}>Full library <Arrow/></a>
+   </div>
   </div>
-  {sections.map(section=>{
-   const active=browse.activeCategory===section.id;
-   const visible=section.items.slice(0,browse.visibleCounts[section.id]);
-   const remaining=section.items.length-visible.length;
-   const gridOrientation=section.id==='video-gallery'?orientation:section.id==='community-feed'?communityOrientation:'';
-   return <section key={section.id} id={section.id} className="section home-gallery" role="tabpanel" aria-labelledby={`${section.id}-tab`} hidden={!active} tabIndex={active?0:-1}>
-    {active&&<>
-     {section.id==='video-gallery'&&<div className="gallery-orientations" role="group" aria-label="Video orientation">{orientations.filter(option=>groups.videos.some(resource=>videoOrientation(resource)===option.id)).map(option=><button key={option.id} type="button" aria-pressed={orientation===option.id} onClick={()=>{activate('video-gallery');setOrientation(option.id);setBrowse(current=>({...current,visibleCounts:{...current.visibleCounts,'video-gallery':GALLERY_BATCH_SIZE}}));}}>{option.label} <span>{groups.videos.filter(resource=>videoOrientation(resource)===option.id).length}</span></button>)}</div>}
-     {section.id==='community-feed'&&<div className="gallery-orientations" role="group" aria-label="Video orientation">{communityOrientations.map(option=><button key={option.id} type="button" aria-pressed={communityOrientation===option.id} onClick={()=>{activate('community-feed');setOrientation(option.id);setBrowse(current=>({...current,visibleCounts:{...current.visibleCounts,'community-feed':GALLERY_BATCH_SIZE}}));}}>{option.label} <span>{allCommunity.filter(c=>c.media.frame===option.id).length.toLocaleString('en-US')}</span></button>)}</div>}
-     <div className="gallery-context"><p className="gallery-lead">{section.description}</p><span className="gallery-format">{section.format}</span></div>
-     <div className={`card-grid ${gridOrientation?`gallery-${gridOrientation}`:''}`} ref={grid}>
-      {section.mode==='resource'
-       ?(visible as Resource[]).map(resource=><GalleryCard key={resource.id} resource={resource} href={href} saved={saved.includes(resource.id)} onSave={onSave} activeId={playbackState.activeId} playing={playbackState.playing} onToggle={toggle} onPlayback={onPlayback} onVideo={onVideo} measurement={measurement} placement="home_gallery"/>)
-       :(visible as UnifiedCase[]).map(item=><UnifiedCaseCard key={item.id} item={item} href={href} saved={saved.includes(item.id)} onSave={onSave} onOpenCase={id=>setOpenCaseId(id)}/>)}
-     </div>
-     <div className="gallery-pagination">
-      <p className="gallery-progress" role="status" aria-live="polite" aria-atomic="true">Showing {visible.length} of {section.items.length.toLocaleString('en-US')} {section.unit}</p>
-      {remaining>0?<button type="button" className="button gallery-load-more" onClick={()=>{revealIndex.current=visible.length;setBrowse(current=>loadMoreGalleryItems(current,section.items.length));trackEvent('gallery_load_more',{category:section.id,visible_count:Math.min(visible.length+GALLERY_BATCH_SIZE,section.items.length),placement:'home_gallery'});}}>Load {Math.min(GALLERY_BATCH_SIZE,remaining)} more <span aria-hidden="true">↓</span></button>:<p className="gallery-complete">All {section.items.length.toLocaleString('en-US')} {section.unit} shown</p>}
-     </div>
-    </>}
+  {HOME_MASONRY_TABS.map(tab=>{
+   const active=browse.activeCategory===tab.id;
+   if(!active)return <section key={tab.id} id={tab.id} className="home-gallery" role="tabpanel" aria-labelledby={`${tab.id}-tab`} hidden tabIndex={-1}/>;
+   const visible=activeItems.slice(0,visibleCount);
+   const remaining=activeItems.length-visible.length;
+   const packed=distributeMasonryColumns(visible,columns);
+   return <section key={tab.id} id={tab.id} className="home-gallery" role="tabpanel" aria-labelledby={`${tab.id}-tab`} tabIndex={0}>
+    <div className="masonry-wall" data-columns={columns} style={{'--masonry-cols':columns} as React.CSSProperties} ref={wallRef}>
+     {packed.map((col,colIndex)=><div key={colIndex} className="masonry-col" data-col={colIndex}>
+      {col.map(item=><MasonryCaseCard key={item.id} item={item} href={href} active={openCase===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={setOpenCaseId}/>)}
+     </div>)}
+    </div>
+    <div className="gallery-pagination">
+     <p className="gallery-progress" role="status" aria-live="polite" aria-atomic="true">Showing {visible.length.toLocaleString('en-US')} of {activeItems.length.toLocaleString('en-US')} {tab.unit}</p>
+     {remaining>0?<button type="button" className="button gallery-load-more" onClick={()=>{revealCaseId.current=activeItems[visible.length]?.id??null;setBrowse(current=>loadMoreGalleryItems(current,activeItems.length));trackEvent('gallery_load_more',{category:tab.id,visible_count:Math.min(visible.length+GALLERY_BATCH_SIZE,activeItems.length),placement:'home_gallery'});}}>Load {Math.min(GALLERY_BATCH_SIZE,remaining)} more <span aria-hidden="true">↓</span></button>:<p className="gallery-complete">All {activeItems.length.toLocaleString('en-US')} {tab.unit} shown</p>}
+    </div>
    </section>;
   })}
   {openCase?<UnifiedCaseModal item={openCase} href={href} onClose={()=>setOpenCaseId(null)}/>:null}
-  <noscript><p className="gallery-lead">Enable JavaScript to switch categories and load more previews, or <a href={href('library/')}>browse all {unifiedCases.length.toLocaleString('en-US')} cases in the library</a>.</p></noscript>
- </>;
-}
-
-/** The catalog's three kinds of starting point, and how much of the film each one already builds. */
-const startPaths=[
- {id:'film',name:'Films & scenes',title:'Start from a finished cut.',text:'Source projects for complete films or individual scenes, with existing structure and timing. Films and scenes are separate library filters. Check the project instructions and what content you will need to replace.',built:[true,true,true,true,true],status:'Timeline: complete',links:[{kind:'film',unit:'films'},{kind:'scene',unit:'scenes'}]},
- {id:'shot',name:'Shot recipes',title:'Try one good move.',text:'References for reveals, camera moves and animated charts. Find an implementation you can adapt and integrate into your own video.',built:[false,false,true,false,false],status:'Timeline: one shot',links:[{kind:'shot',unit:'shot recipes'},{kind:'preset',unit:'map presets'}]},
- {id:'style',name:'Visual styles',title:'Choose a look.',text:'Guides to color, typography and motion. Use them as references for your own scenes or share them with an AI coding assistant.',built:[false,false,false,false,false],status:'Timeline: yours to build',links:[{kind:'style',unit:'visual styles'}]},
-];
-function StartPaths({href}:{href:(path?:string)=>string}){
- return <section className="start-paths" id="start" aria-labelledby="start-title">
-  <header className="start-heading">
-   <div><p className="eyebrow">Reusable resources</p><h2 id="start-title">Choose your starting point.</h2></div>
-   <p>Explore editable projects, individual shots and visual style guides. Follow the original source and reuse notes to understand what each resource offers and what you will need to adapt.</p>
-  </header>
-  <ol className="start-grid">
-   {startPaths.map((path,index)=><li key={path.id} className="start-card">
-    <p className="start-kind"><span>{String(index+1).padStart(2,'0')}</span>{path.name}</p>
-    <svg className="start-timeline" viewBox="0 0 220 22" aria-hidden="true" focusable="false">{path.built.map((built,at)=><rect key={at} className={built?'is-built':undefined} x={at*45+.75} y=".75" width="38.5" height="20.5" rx="3"/>)}</svg>
-    <p className="start-status">{path.status}</p>
-    <h3>{path.title}</h3>
-    <p className="start-text">{path.text}</p>
-    <p className="start-links">{path.links.map(link=><a key={link.kind} href={href(`library/?kind=${link.kind}`)}>{kindCount(link.kind)} {link.unit} <Arrow/></a>)}</p>
-   </li>)}
-  </ol>
+  <noscript><p className="gallery-lead masonry-noscript">Enable JavaScript to live-preview, filter, and load more cases, or <a href={href('library/')}>browse all {unifiedCases.length.toLocaleString('en-US')} cases in the library</a>.</p></noscript>
  </section>;
 }
 
-function HomeMediaSections({href,saved,onSave,measurement,playback}:{href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,measurement:SiteMeasurement,playback:HomePlaybackControls}){
- return <>
-  <FeaturedGallery href={href} saved={saved} onSave={onSave} measurement={measurement} playback={playback}/>
-  <section className="motion-index" id="explore" aria-labelledby="index-title">
-   <header className="index-heading"><div><p className="eyebrow">The unified video wall</p><h2 id="index-title">Watch &amp; explore all video cases.</h2></div><a href={href('library/')}>Search &amp; filter all {unifiedCases.length.toLocaleString('en-US')} cases <Arrow/></a></header>
-   <HomeGallery href={href} saved={saved} onSave={onSave} measurement={measurement} playback={playback}/>
-  </section>
- </>;
-}
-
-function HomeSpotlightAndMedia({href,saved,onSave,measurement}:{href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,measurement:SiteMeasurement}){
- const playback=useHomePlayback();
- return <HomeMediaSections href={href} saved={saved} onSave={onSave} measurement={measurement} playback={playback}/>;
+function HomeBottomRail({href}:{href:(path?:string)=>string}){
+ return <section className="home-bottom-rail home-wall-stage" aria-label="Explore by category">
+  <div className="bottom-rail-inner">
+   <div className="bottom-rail-row">
+    <span className="bottom-rail-label">Use cases</span>
+    <div className="bottom-rail-pills">
+     {collections.map(c=><a key={c.id} className="bottom-rail-pill" href={href(`collections/${c.id}/`)}>{c.name} <span>{c.ids.length}</span></a>)}
+    </div>
+   </div>
+   <div className="bottom-rail-meta">
+    <div className="bottom-rail-links">
+     {HOME_KIND_SHORTCUTS.map(kind=><a key={kind.id} href={href(`library/?kind=${kind.id}`)}>{kindCount(kind.id)} {kind.unit}</a>)}
+     <a href={href('tools/')}>Tools &amp; prompts</a>
+     <a href={href('projects/')}>Source projects</a>
+    </div>
+    <a className="bottom-rail-about" href={href('about/')}>Why we collect <Arrow/></a>
+   </div>
+  </div>
+ </section>;
 }
 
 type PageProps={href:(path?:string)=>string,saved:string[],onSave:(id:string)=>void,measurement:SiteMeasurement};
@@ -763,7 +766,8 @@ function UnifiedCaseModal({item,href,onClose}:{item:UnifiedCase,href:(path?:stri
  const rp=item.deliverables.repo;
  const sp=item.deliverables.social_post;
  const mediaUrl=item.media.url?(item.media.url.startsWith('/')?href(item.media.url.slice(1)):item.media.url):'';
- const canPlayVideo=Boolean(mediaUrl&&(item.media.kind==='video'||item.media.playback==='no-referrer-fetch'||item.media.playback==='direct'));
+ const playbackMode=item.media.playback==='direct'?'direct':'no-referrer-fetch';
+ const canPlayVideo=Boolean(mediaUrl&&item.media.kind==='video'&&(item.media.playback==='no-referrer-fetch'||item.media.playback==='direct'));
  const closeButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
   function onKey(event:KeyboardEvent){if(event.key==='Escape')onClose();}
@@ -777,7 +781,7 @@ function UnifiedCaseModal({item,href,onClose}:{item:UnifiedCase,href:(path?:stri
    <button ref={closeButton} type="button" className="spotlight-modal-close" aria-label="Close" onClick={onClose}>Close</button>
    {(poster||canPlayVideo)&&<div className="spotlight-modal-stage">
     {poster?<img className="preview-media preview-poster" src={poster} alt=""/>:null}
-    {canPlayVideo?<SpotlightModalVideo url={mediaUrl} poster={poster}/>:null}
+    {canPlayVideo?<SpotlightModalVideo url={mediaUrl} poster={poster} playback={playbackMode}/>:null}
    </div>}
    <div className="spotlight-modal-copy">
     <p className="card-kicker">{`${caseTierLabel(item)}${sp?` · @${sp.author}`:''}`}</p>
@@ -791,6 +795,8 @@ function UnifiedCaseModal({item,href,onClose}:{item:UnifiedCase,href:(path?:stri
     </div>}
     <div className="spotlight-modal-actions">
      {rb&&rb.kind!=='mp4'?<a className="button primary" href={href(rb.entry_url.slice(1))} target="_blank" rel="noopener noreferrer">{rb.kind==='lilypond'?'Open LilyPond score':'Launch interactive rebuild'}<Arrow/></a>:null}
+     {item.tier==='curated'?<a className="button primary" href={href(`resources/${item.id}/`)}>Full detail &amp; reuse notes<Arrow/></a>:null}
+     {item.tier==='curated'&&item.deliverables.source_url?<External href={item.deliverables.source_url}>{item.media.kind==='embed'?'Watch on YouTube':'Open original source'}</External>:null}
      {rb?.source_url&&rb.source_url!==rb.entry_url?<a href={href(rb.source_url.slice(1))} target="_blank" rel="noopener noreferrer">{`Source script (${rb.source_files[0]||'code'})`}<Arrow/></a>:null}
      {rp?<External href={rp.repo_url}>{`Open ${rp.repo}`}</External>:null}
      {item.deliverables.project_id?<a href={href(`projects/${item.deliverables.project_id}/`)}>Curated project page<Arrow/></a>:null}
@@ -1112,17 +1118,12 @@ export function App({path,base='/',measurement=defaultMeasurement}:{path:string,
  if(route.type==='home')content=<>
   <section className="brand-hero" aria-labelledby="home-title">
    <div className="brand-hero-copy">
-    <p className="eyebrow">An open video case library</p>
+    <p className="eyebrow">An open video case wall</p>
     <h1 id="home-title"><span className="hero-code">AI + code<i>.</i></span><span className="hero-video">Video cases.</span></h1>
-    <p className="brand-hero-description">Watch real videos made with AI and code first — curated films, interactive clean-room rebuilds, open-source repositories, and community showcases — then open the code and make them your own.</p>
-    <div className="hero-actions">
-     <a className="button primary" href={href('library/')}>Explore {unifiedCases.length.toLocaleString('en-US')} video cases <Arrow/></a>
-     <a className="button secondary" href={href('collections/')}>By use case</a>
-     <a className="button secondary" href={href('tools/')}>Tools &amp; prompts</a>
-    </div>
+    <p className="brand-hero-description">{unifiedCases.length.toLocaleString('en-US')} real videos built with AI and code — curated sources, interactive rebuilds, open-source repos, and community demos. Scroll to preview live, click any frame for source.</p>
     <form className="hero-search" role="search" action={href('library/')} method="get">
      <input type="search" name="q" aria-label="Search video cases" placeholder="Search Remotion, Three.js, shader, rebuild…"/>
-     <button type="submit" className="button">Search</button>
+     <button type="submit" className="button primary">Search</button>
     </form>
     <div className="hero-quick-tags" aria-label="Popular filters">
      <a href={href('library/?view=rebuilds')}>Live rebuilds</a>
@@ -1131,16 +1132,16 @@ export function App({path,base='/',measurement=defaultMeasurement}:{path:string,
      <a href={href('library/?stack=threejs')}>Three.js</a>
      <a href={href('library/?stack=blender')}>Blender</a>
      <a href={href('library/?genre=product-demo')}>Product demo</a>
+     <a href={href('tools/')}>Tools &amp; prompts</a>
     </div>
    </div>
    <figure className="brand-hero-art">
     <HeroMotion/>
-    <figcaption>A six-second loop, drawn in your browser one frame at a time. No video file. Drag the playhead.</figcaption>
+    <figcaption>Six-second browser canvas loop — drawn frame by frame, no video file. Drag the playhead.</figcaption>
    </figure>
   </section>
-  <div className="home-content">
   <section className="collection-signal" aria-label="The collection in numbers">
-   <ul className="signal-stats">
+   <ul className="signal-stats home-wall-stage">
     <li><a className="signal-link" href={href('library/')}><b>{unifiedCases.length.toLocaleString('en-US')}</b><span>video cases</span></a></li>
     <li><a className="signal-link" href={href('library/?view=curated')}><b>{unifiedViewCount('curated')+unifiedViewCount('stills')}</b><span>curated source</span></a></li>
     <li><a className="signal-link" href={href('library/?view=rebuilds')}><b>{unifiedViewCount('rebuilds')}</b><span>live rebuilds</span></a></li>
@@ -1148,21 +1149,8 @@ export function App({path,base='/',measurement=defaultMeasurement}:{path:string,
     <li><a className="signal-link" href={href('tools/')}><b>{libraryViewCount('tools')}</b><span>tools &amp; prompts</span></a></li>
    </ul>
   </section>
-  <HomeSpotlightAndMedia href={href} saved={saved} onSave={toggleSave} measurement={measurement}/>
-  <section className="use-case-band" aria-labelledby="use-case-title">
-   <div className="use-case-intro"><div><p className="eyebrow">A direction for every idea</p><h2 id="use-case-title">Start with a story.</h2></div><p>Introduce a product, explain an idea or tell a travel story. Pick what you want to make, then explore a starting point.</p></div>
-   <CollectionCards/>
-  </section>
-  <StartPaths href={href}/>
-  <section className="editorial-note" aria-labelledby="editorial-title">
-   <div className="editorial-lead"><p className="eyebrow">Collected with context</p><h2 id="editorial-title">Good resources.<br/>A place to begin.</h2><a href={href('about/')}>Why we built this <Arrow/></a></div>
-   <ol className="editorial-points">
-    <li><b>Find resources worth exploring</b><p>Browse selected work, tools, projects and visual styles in one place. Explore by resource type or by the kind of video you want to make.</p></li>
-    <li><b>Follow the original source</b><p>Go from a preview to its creator, project or documentation. See the code and production methods they have chosen to share.</p></li>
-    <li><b>Understand what you can reuse</b><p>Read what a resource offers, what needs adapting and what has been reviewed. Take a useful starting point into your own tools or AI workflow.</p></li>
-   </ol>
-  </section>
-  </div>
+  <HomeMasonryWall href={href} measurement={measurement}/>
+  <HomeBottomRail href={href}/>
  </>;
 else if(route.type==='library')content=<Library {...page}/>;
  else if(route.type==='tools')content=<ToolsPage {...page}/>;

@@ -260,36 +260,108 @@ test('unified /library/ defaults to all 3,100 cases, supports 36-card pagination
   }
 });
 
-test('homepage hero search, clickable signal ruler, and 6-tab unified video wall work interactively in DOM', async () => {
+test('homepage compact hero, Fable-style masonry wall, viewport loop previews, and modal work in DOM', async () => {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url: 'https://awesomecodevideo.com/'});
-  const values = {window: dom.window, document: dom.window.document, location: dom.window.location, history: dom.window.history, localStorage: dom.window.localStorage, navigator: dom.window.navigator, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true};
+  Object.defineProperty(dom.window, 'innerWidth', {value: 1280, configurable: true});
+  Object.defineProperty(dom.window, 'innerHeight', {value: 800, configurable: true});
+  const fetchedUrls: string[] = [];
+  const fakeFetch = async (input: string | URL | Request) => {
+    fetchedUrls.push(String(input));
+    return {ok: true, status: 200, blob: async () => new Blob(['mp4'], {type: 'video/mp4'})} as Response;
+  };
+  let blobSeq = 0;
+  const origCreateObj = URL.createObjectURL;
+  const origRevokeObj = URL.revokeObjectURL;
+  URL.createObjectURL = () => `blob:test-masonry-${++blobSeq}`;
+  URL.revokeObjectURL = () => {};
+  const proto = dom.window.HTMLMediaElement.prototype as unknown as {play: () => Promise<void>; pause: () => void; load: () => void};
+  proto.play = () => Promise.resolve();
+  proto.pause = () => {};
+  proto.load = () => {};
+  const values = {window: dom.window, document: dom.window.document, location: dom.window.location, history: dom.window.history, localStorage: dom.window.localStorage, navigator: dom.window.navigator, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, fetch: fakeFetch, IS_REACT_ACT_ENVIRONMENT: true};
   const prev = new Map(Object.keys(values).map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
   for (const [k, v] of Object.entries(values)) Object.defineProperty(globalThis, k, {value: v, writable: true, configurable: true});
   const {createRoot} = await import('react-dom/client');
   const root = createRoot(dom.window.document.getElementById('root')!);
+  const positionCards = (doc: Document) => {
+    const cards = [...doc.querySelectorAll<HTMLElement>('.masonry-card')];
+    cards.forEach((card, i) => {
+      const top = i < 8 ? 100 + i * 60 : 5000;
+      card.getBoundingClientRect = () => ({left: 100, top, width: 280, height: 180, right: 380, bottom: top + 180, x: 100, y: top, toJSON: () => ({})});
+    });
+  };
   try {
     await act(async () => { root.render(React.createElement(App, {path: '/'})); });
     const doc = dom.window.document;
     assert.ok(doc.querySelector('form.hero-search[action="/library/"] input[name="q"]'));
-    assert.ok(doc.querySelectorAll('.hero-quick-tags a').length >= 5);
+    assert.ok(doc.querySelectorAll('.hero-quick-tags a').length >= 6);
     assert.equal(doc.querySelectorAll('.signal-stats a.signal-link').length, 5);
     assert.equal(doc.querySelector('.fable-spotlight'), null);
-    const rebuildsTab = doc.getElementById('live-rebuilds-tab') as HTMLButtonElement;
+    assert.equal(doc.getElementById('featured'), null);
+    assert.equal(doc.querySelector('.masonry-wall')?.getAttribute('data-columns'), '4');
+    assert.equal(doc.querySelectorAll('.masonry-card').length, 24);
+    assert.equal(doc.querySelectorAll('.bottom-rail-pill').length, 6);
+
+    // Record initial column index for all 24 cards, then Load 24 more and confirm zero relocation.
+    const beforeCol = new Map<string, string>();
+    for (const card of doc.querySelectorAll<HTMLElement>('.masonry-card')) {
+      beforeCol.set(card.dataset.caseId!, card.closest<HTMLElement>('.masonry-col')!.dataset.col!);
+    }
+    const loadMore = doc.querySelector<HTMLButtonElement>('.gallery-load-more')!;
+    await act(async () => { loadMore.click(); });
+    assert.equal(doc.querySelectorAll('.masonry-card').length, 48);
+    for (const [id, col] of beforeCol) {
+      const el = [...doc.querySelectorAll<HTMLElement>('.masonry-card')].find(n => n.dataset.caseId === id)!;
+      assert.equal(el.closest<HTMLElement>('.masonry-col')!.dataset.col, col, `card ${id} stays in column ${col}`);
+    }
+
+    // Trigger viewport recalculation and verify capped 6-slot muted autoplay without autoplay attr.
+    positionCards(doc);
+    await act(async () => {
+      dom.window.dispatchEvent(new dom.window.Event('scroll'));
+      await new Promise(r => setTimeout(r, 15));
+    });
+    const activeVideos = [...doc.querySelectorAll<HTMLVideoElement>('.masonry-card video')];
+    assert.equal(activeVideos.length, 6, 'caps viewport-centered looping previews at 6');
+    for (const v of activeVideos) {
+      assert.equal(v.hasAttribute('playsinline'), true);
+      assert.equal(v.hasAttribute('autoplay'), false);
+    }
+
+    // Direct curated MP4s attach directly without calling no-referrer fetch.
+    const curatedTab = doc.getElementById('curated-tab') as HTMLButtonElement;
+    await act(async () => { curatedTab.click(); });
+    fetchedUrls.length = 0;
+    positionCards(doc);
+    await act(async () => {
+      dom.window.dispatchEvent(new dom.window.Event('scroll'));
+      await new Promise(r => setTimeout(r, 15));
+    });
+    assert.equal(fetchedUrls.length, 0, 'direct curated videos do not trigger blob fetch');
+    assert.ok(doc.querySelectorAll('.masonry-card video[src^="http"]').length > 0);
+    const curatedOpener = doc.querySelector<HTMLButtonElement>('#curated .masonry-card .spotlight-open')!;
+    await act(async () => { curatedOpener.click(); });
+    assert.ok(doc.querySelector('[data-case-modal] a[href^="/resources/"]'), 'curated modal links to full resource page');
+    assert.equal(doc.querySelectorAll('.masonry-card video').length, 0, 'background loops pause while modal is open');
+    await act(async () => { doc.querySelector<HTMLButtonElement>('.spotlight-modal-close')!.click(); });
+    assert.equal(doc.querySelector('[data-case-modal]'), null);
+
+    // Filter tabs and aspect ratio filter toggle cleanly.
+    const portraitBtn = doc.querySelector<HTMLButtonElement>('[data-frame-filter="portrait"]')!;
+    await act(async () => { portraitBtn.click(); });
+    assert.equal(portraitBtn.getAttribute('aria-pressed'), 'true');
+    const renderedFrames = new Set([...doc.querySelectorAll<HTMLElement>('.masonry-card')].map(n => n.dataset.frame));
+    assert.deepEqual([...renderedFrames], ['portrait']);
+
+    const rebuildsTab = doc.getElementById('rebuilds-tab') as HTMLButtonElement;
     await act(async () => { rebuildsTab.click(); });
     assert.equal(rebuildsTab.getAttribute('aria-selected'), 'true');
-    assert.equal(doc.querySelectorAll('#live-rebuilds article[data-case-tier="rebuild"]').length, 12);
-    const opener = doc.querySelector('#live-rebuilds .unified-open-title') as HTMLButtonElement;
-    await act(async () => { opener.click(); });
-    assert.ok(doc.querySelector('[data-case-modal]'));
-    await act(async () => { (doc.querySelector('.spotlight-modal-close') as HTMLButtonElement).click(); });
-    assert.equal(doc.querySelector('[data-case-modal]'), null);
-    const communityTab = doc.getElementById('community-feed-tab') as HTMLButtonElement;
-    await act(async () => { communityTab.click(); });
-    assert.equal(communityTab.getAttribute('aria-selected'), 'true');
-    assert.ok(doc.querySelectorAll('#community-feed [role="group"] button').length === 3);
+    assert.equal(doc.querySelectorAll('#rebuilds .masonry-card').length, 24);
   } finally {
     await act(async () => root.unmount());
     dom.window.close();
+    URL.createObjectURL = origCreateObj;
+    URL.revokeObjectURL = origRevokeObj;
     for (const [k, d] of prev) {
       if (d) Object.defineProperty(globalThis, k, d);
       else Reflect.deleteProperty(globalThis, k);

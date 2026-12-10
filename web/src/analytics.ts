@@ -2,7 +2,7 @@ import {allPaths,collections,evidence,galleryLinks,isListedTagFilter,kindNames,L
 
 export type AnalyticsConsent = 'unknown' | 'granted' | 'denied';
 export type AnalyticsPlacement = 'home_gallery' | 'home_featured' | 'home_spotlight' | 'spotlight' | 'library' | 'tools' | 'collection' | 'project' | 'saved' | 'resource_detail' | 'header' | 'footer' | 'about' | 'hero' | 'source_panel' | 'review_sources' | 'gallery_preview';
-type Category = 'video-gallery' | 'live-rebuilds' | 'open-source-repos' | 'community-feed' | 'animated-examples' | 'other-resources';
+type Category = 'all' | 'curated' | 'rebuilds' | 'repos' | 'community' | 'stills';
 type ResourceParameters = {resource_id:string;resource_kind?:string;project_id?:string;placement?:AnalyticsPlacement;destination_domain?:string};
 export interface AnalyticsEvents {
   open_resource:ResourceParameters;
@@ -24,7 +24,7 @@ export const ANALYTICS_CONSENT_KEY = 'acv:analytics-consent';
 export const ANALYTICS_DENIED_COOKIE = 'acv_analytics_denied';
 const defaultOrigin = 'https://awesomecodevideo.com';
 const placements = new Set<AnalyticsPlacement>(['home_gallery','home_featured','home_spotlight','spotlight','library','tools','collection','project','saved','resource_detail','header','footer','about','hero','source_panel','review_sources','gallery_preview']);
-const categories = new Set<Category>(['video-gallery','live-rebuilds','open-source-repos','community-feed','animated-examples','other-resources']);
+const categories = new Set<Category>(['all','curated','rebuilds','repos','community','stills']);
 const resourceById = new Map(resources.map(resource=>[resource.id,resource]));
 const projectIds = new Set(projects.map(project=>project.id));
 const collectionIds = new Set(collections.map(collection=>collection.id));

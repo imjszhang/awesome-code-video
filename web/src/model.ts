@@ -835,6 +835,112 @@ export function filterUnifiedCases({q='',view='',kind='',project='',use='',origi
  return out;
 }
 
+export type HomeMasonryView = 'all' | 'curated' | 'rebuilds' | 'repos' | 'community' | 'stills';
+export type HomeMasonryFrame = 'all' | 'landscape' | 'portrait' | 'square';
+
+function diversifyByPack(items: readonly UnifiedCase[]): UnifiedCase[] {
+ const queues = new Map<string, UnifiedCase[]>();
+ for (const item of items) {
+  const key = casePackKey(item);
+  const list = queues.get(key);
+  if (list) list.push(item);
+  else queues.set(key, [item]);
+ }
+ const buckets = [...queues.values()];
+ const out: UnifiedCase[] = [];
+ for (let round = 0; out.length < items.length; round++) {
+  for (const bucket of buckets) {
+   if (round < bucket.length) out.push(bucket[round]);
+  }
+ }
+ return out;
+}
+
+function weaveMasonryFrames(items: readonly UnifiedCase[]): UnifiedCase[] {
+ const buckets: Record<'landscape' | 'portrait' | 'square', UnifiedCase[]> = {landscape: [], portrait: [], square: []};
+ for (const item of items) {
+  const frame = item.media.frame === 'portrait' || item.media.frame === 'square' ? item.media.frame : 'landscape';
+  buckets[frame].push(item);
+ }
+ const offsets = {landscape: 0, portrait: 0, square: 0};
+ const rhythm: readonly ('landscape' | 'portrait' | 'square')[] = ['landscape', 'portrait', 'landscape', 'square', 'portrait', 'landscape'];
+ const out: UnifiedCase[] = [];
+ while (out.length < items.length) {
+  let progressed = false;
+  for (const slot of rhythm) {
+   const list = buckets[slot];
+   if (offsets[slot] < list.length) {
+    out.push(list[offsets[slot]++]);
+    progressed = true;
+   }
+  }
+  if (!progressed) break;
+ }
+ return out;
+}
+
+const homeMasonryCache = new Map<string, readonly UnifiedCase[]>();
+
+/**
+ * Unified feed order for the homepage Fable-style mixed-ratio masonry wall.
+ * Prioritizes postered autoplay-capable videos first, preserves every matching case
+ * with zero duplicates, weaves across all four tiers on the flagship `all` view,
+ * and interleaves landscape, portrait, and square frames when `frame === 'all'`.
+ */
+export function homeMasonryCases(view: HomeMasonryView = 'all', frame: HomeMasonryFrame = 'all'): UnifiedCase[] {
+ const cacheKey = `${view}:${frame}`;
+ const cached = homeMasonryCache.get(cacheKey);
+ if (cached) return [...cached];
+ const sort = view === 'community' ? 'newest' : view === 'repos' ? 'popular' : 'featured';
+ const base = filterUnifiedCases({view, frame: frame === 'all' ? '' : frame, sort});
+ const playable: UnifiedCase[] = [];
+ const otherPostered: UnifiedCase[] = [];
+ const unpostered: UnifiedCase[] = [];
+ for (const item of base) {
+  const hasPoster = Boolean(item.media.poster);
+  const canLoop = hasPoster && item.media.kind === 'video' && Boolean(item.media.url) && (item.media.playback === 'direct' || item.media.playback === 'no-referrer-fetch');
+  if (canLoop) playable.push(item);
+  else if (hasPoster) otherPostered.push(item);
+  else unpostered.push(item);
+ }
+ let orderedPlayable = playable;
+ if (view === 'all' && frame === 'all') {
+  const tiers: Record<'curated' | 'rebuild' | 'repo' | 'community', UnifiedCase[]> = {curated: [], rebuild: [], repo: [], community: []};
+  for (const item of playable) {
+   if (item.tier === 'curated') tiers.curated.push(item);
+   else if (item.deliverables.rebuild || item.tier === 'rebuild') tiers.rebuild.push(item);
+   else if (item.tier === 'repo') tiers.repo.push(item);
+   else tiers.community.push(item);
+  }
+  const queues = {
+   curated: diversifyByPack(tiers.curated),
+   rebuild: diversifyByPack(tiers.rebuild),
+   repo: diversifyByPack(tiers.repo),
+   community: diversifyByPack(tiers.community),
+  };
+  const offsets = {curated: 0, rebuild: 0, repo: 0, community: 0};
+  const tierRhythm: readonly ('curated' | 'rebuild' | 'repo' | 'community')[] = ['curated', 'community', 'rebuild', 'repo', 'community', 'curated', 'community', 'repo'];
+  const tierMixed: UnifiedCase[] = [];
+  while (tierMixed.length < playable.length) {
+   let progressed = false;
+   for (const key of tierRhythm) {
+    const list = queues[key];
+    if (offsets[key] < list.length) {
+     tierMixed.push(list[offsets[key]++]);
+     progressed = true;
+    }
+   }
+   if (!progressed) break;
+  }
+  orderedPlayable = weaveMasonryFrames(tierMixed);
+ } else if (frame === 'all') {
+  orderedPlayable = weaveMasonryFrames(playable);
+ }
+ const result = [...orderedPlayable, ...otherPostered, ...unpostered];
+ homeMasonryCache.set(cacheKey, result);
+ return [...result];
+}
+
 export function formatCaseDuration(c: UnifiedCase): string | null {
  const d = c.media.duration_sec;
  if (typeof d !== 'number' || !Number.isFinite(d) || d <= 0) return null;

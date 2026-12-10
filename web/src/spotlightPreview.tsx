@@ -84,7 +84,9 @@ export function releaseSpotlightMedia(video: SpotlightMedia) {
   try { video.load(); } catch { /* The element may already be detached. */ }
 }
 
-type PreviewVideoProps = {url: string; poster: string};
+export type SpotlightPlaybackMode = 'direct' | 'no-referrer-fetch';
+
+type PreviewVideoProps = {url: string; poster: string; playback?: SpotlightPlaybackMode};
 
 function usePreviewElement() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -116,15 +118,15 @@ async function fetchSpotlightObjectUrl(url: string, signal: AbortSignal) {
 }
 
 /** Muted looping card preview. Unmounting, or a failed play()/load, leaves the still in place. */
-export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {onFail: () => void}) {
+export function SpotlightLoopVideo({url, poster, playback = 'no-referrer-fetch', onFail}: PreviewVideoProps & {onFail: () => void}) {
   const {ref, bind} = usePreviewElement();
   const fail = useRef(onFail);
   fail.current = onFail;
-  const external = isExternalPreviewUrl(url);
-  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (external ? undefined : url));
+  const needsBlobFetch = isExternalPreviewUrl(url) && playback === 'no-referrer-fetch';
+  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (needsBlobFetch ? undefined : url));
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (!external) {
+    if (!needsBlobFetch) {
       setObjectUrl(url);
       return;
     }
@@ -145,7 +147,7 @@ export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {o
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [url, external]);
+  }, [url, needsBlobFetch]);
   useEffect(() => {
     const node = ref.current;
     if (!node || !objectUrl) return;
@@ -178,14 +180,14 @@ export function SpotlightLoopVideo({url, poster, onFail}: PreviewVideoProps & {o
  * One in-page player for the open post. Controls stay available so the viewer
  * can unmute. A network or decode error removes the player and leaves the still.
  */
-export function SpotlightModalVideo({url, poster}: PreviewVideoProps) {
+export function SpotlightModalVideo({url, poster, playback = 'no-referrer-fetch'}: PreviewVideoProps) {
   const {ref, bind} = usePreviewElement();
-  const external = isExternalPreviewUrl(url);
-  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (external ? undefined : url));
+  const needsBlobFetch = isExternalPreviewUrl(url) && playback === 'no-referrer-fetch';
+  const [objectUrl, setObjectUrl] = useState<string | undefined>(() => (needsBlobFetch ? undefined : url));
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (!external) {
+    if (!needsBlobFetch) {
       setObjectUrl(url);
       return;
     }
@@ -206,7 +208,7 @@ export function SpotlightModalVideo({url, poster}: PreviewVideoProps) {
       controller.abort();
       if (created) URL.revokeObjectURL(created);
     };
-  }, [url, external]);
+  }, [url, needsBlobFetch]);
   useEffect(() => {
     const node = ref.current;
     if (!node || !objectUrl) return;
@@ -234,7 +236,7 @@ export function SpotlightModalVideo({url, poster}: PreviewVideoProps) {
   return <video ref={bind} className={`preview-media preview-player${shown ? ' is-armed' : ''}`} src={objectUrl} poster={poster || undefined} controls muted playsInline preload="none" referrerPolicy="no-referrer"/>;
 }
 
-export function useSpotlightPreviews(enabled: boolean) {
+export function useSpotlightPreviews(enabled: boolean, layoutKey?: string) {
   const nodes = useRef(new Map<string, HTMLElement>());
   const blocked = useRef(new Set<string>());
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -287,7 +289,7 @@ export function useSpotlightPreviews(enabled: boolean) {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [enabled, recompute]);
+  }, [enabled, layoutKey, recompute]);
 
   const bind = useCallback((id: string, node: HTMLElement | null) => {
     const previous = nodes.current.get(id);

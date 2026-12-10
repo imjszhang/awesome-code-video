@@ -88,11 +88,14 @@ test('homepage uses unified showcase without duplicating standalone Fable spotli
   const home = renderToString(React.createElement(App, {path: '/'})).replace(/<!--[\s\S]*?-->/g, '');
   const heroAt = home.indexOf('brand-hero');
   const signalAt = home.indexOf('collection-signal');
-  const featuredAt = home.indexOf('id="featured"');
   const exploreAt = home.indexOf('id="explore"');
-  const useCaseAt = home.indexOf('use-case-band');
-  assert.ok(heroAt >= 0 && signalAt > heroAt && featuredAt > signalAt && exploreAt > featuredAt && useCaseAt > exploreAt);
+  const masonryAt = home.indexOf('class="masonry-wall"');
+  const bottomRailAt = home.indexOf('class="home-bottom-rail');
+  assert.ok(heroAt >= 0 && signalAt > heroAt && exploreAt > signalAt && masonryAt > exploreAt && bottomRailAt > masonryAt);
   assert.equal(home.includes('class="fable-spotlight"'), false, 'Fable spotlight no longer duplicates on homepage');
+  assert.equal(home.includes('id="featured"'), false, 'duplicate Featured carousel removed from masonry homepage');
+  assert.equal([...home.matchAll(/<video\b/g)].length, 0, 'homepage SSR HTML defers video mounts until viewport entry');
+  assert.equal([...home.matchAll(/\bautoplay\b/gi)].length, 0, 'homepage SSR HTML never sets autoplay attribute');
   const homeMeta = pageMeta(routeForPath('/'));
   assert.equal(homeMeta.title, 'Awesome Code Video — AI + Code Video Cases & Resources');
   assert.equal(homeMeta.description, 'Watch curated AI + code video cases first — complete films, visual styles, shot recipes, and supporting tools — linked to original source code and reuse notes.');
