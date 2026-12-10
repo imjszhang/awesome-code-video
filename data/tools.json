@@ -1,0 +1,1823 @@
+[
+  {
+    "id": "hyperframes",
+    "project_id": "hyperframes",
+    "name": "HyperFrames",
+    "kind": "framework",
+    "url": "https://github.com/heygen-com/hyperframes",
+    "section": "Frameworks and Renderers",
+    "description": "HTML-based video composition and rendering for browser-oriented motion design and agent-authored scenes.",
+    "evidence_ids": [
+      "S-CV-031",
+      "S-CV-056",
+      "S-CV-098"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "preview": {
+      "kind": "video",
+      "url": "https://static.heygen.ai/hyperframes-oss/docs/images/showcase/journey-introduction-v5-v2.mp4",
+      "license": "Unconfirmed",
+      "attribution": "HeyGen / HyperFrames (https://github.com/heygen-com/hyperframes)",
+      "redistributable": false,
+      "source": "S-CV-098 https://static.heygen.ai/hyperframes-oss/docs/images/showcase/journey-introduction-v5-v2.mp4",
+      "checked_at": "2026-10-27",
+      "poster": "/previews/hyperframes.webp"
+    },
+    "license": "Apache-2.0",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1280,
+      "height": 720,
+      "frame": "landscape",
+      "duration_sec": 56.0
+    }
+  },
+  {
+    "id": "remotion",
+    "project_id": "remotion",
+    "name": "Remotion",
+    "kind": "framework",
+    "url": "https://github.com/remotion-dev/remotion",
+    "section": "Frameworks and Renderers",
+    "description": "React-based video composition and rendering for parameterized templates, product films, and data-driven videos; consult its [commercial licensing terms](https://www.remotion.dev/docs/license).",
+    "evidence_ids": [
+      "S-CV-032",
+      "S-CV-039"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "license": "Remotion License (Free for eligible entities; Company License required otherwise)",
+    "readme_listed": true
+  },
+  {
+    "id": "motion-canvas",
+    "project_id": "motion-canvas",
+    "name": "Motion Canvas",
+    "kind": "framework",
+    "url": "https://motioncanvas.io/",
+    "section": "Frameworks and Renderers",
+    "description": "TypeScript animation with a visual preview workflow for explanatory videos and synchronized motion.",
+    "evidence_ids": [
+      "S-CV-033",
+      "S-CV-109",
+      "S-CV-110"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "motion-canvas"
+      ],
+      "genre": [
+        "explainer",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "preview": {
+      "kind": "embed",
+      "url": "https://www.youtube.com/embed/H5GETOP7ivs",
+      "license": "Unconfirmed",
+      "attribution": "Motion Canvas / aarthificial (https://github.com/motion-canvas/motion-canvas)",
+      "redistributable": false,
+      "source": "S-CV-110 https://www.youtube.com/embed/H5GETOP7ivs — official OSS announcement linked from motion-canvas/examples README",
+      "checked_at": "2026-10-27",
+      "poster": "/previews/motion-canvas.webp"
+    },
+    "license": "MIT",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1920,
+      "height": 1080,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "manim-community",
+    "project_id": "manim-community",
+    "name": "Manim Community",
+    "kind": "framework",
+    "url": "https://www.manim.community/",
+    "section": "Frameworks and Renderers",
+    "description": "Python animation for mathematical diagrams, scientific explanations, and technical teaching.",
+    "evidence_ids": [
+      "S-CV-034",
+      "S-CV-073"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "manim",
+        "python"
+      ],
+      "genre": [
+        "explainer",
+        "simulation"
+      ]
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "preview": {
+      "kind": "embed",
+      "url": "https://www.manim.community/",
+      "license": "Unconfirmed",
+      "attribution": "Manim Community (https://www.manim.community/)",
+      "redistributable": false,
+      "source": "S-CV-073 https://www.manim.community/. Upstream asks to link to the site video rather than treat a demo as a curated film. Site demo ownership is unconfirmed, so redistributable is false. The page returned HTML on 2026-10-27; no demo mp4 was copied. This is not a local render test.",
+      "checked_at": "2026-10-27",
+      "poster": "/previews/manim-community.webp"
+    },
+    "license": "Unconfirmed (review upstream repository)",
+    "readme_listed": true
+  },
+  {
+    "id": "guizang-product-video-skill",
+    "project_id": "guizang-product-video-skill",
+    "name": "guizang-product-video-skill",
+    "kind": "workflow",
+    "url": "https://github.com/op7418/guizang-product-video-skill",
+    "section": "Production Workflows",
+    "description": "Product-specific promotional video workflow that builds on real interface components, branding, typography, and a composed timeline. Suitable when the visual direction should come from the product rather than a fixed template.",
+    "evidence_ids": [
+      "S-CV-035"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "license": "Unconfirmed (review upstream repository)",
+    "tags": {
+      "genre": [
+        "product-demo"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "awesome-video-as-code",
+    "project_id": "awesome-video-as-code",
+    "name": "Awesome Video as Code",
+    "kind": "collection",
+    "url": "https://github.com/voidforall/awesome-video-as-code",
+    "section": "Related Lists",
+    "description": "Broader coverage of agent-directed tools, production workflows, showcases, and research.",
+    "evidence_ids": [
+      "S-CV-037",
+      "S-CV-096"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/voidforall/awesome-video-as-code/main/assets/trailer.mp4",
+      "license": "CC0-1.0",
+      "attribution": "voidforall / Awesome Video as Code (https://github.com/voidforall/awesome-video-as-code)",
+      "redistributable": true,
+      "source": "S-CV-096 https://raw.githubusercontent.com/voidforall/awesome-video-as-code/main/assets/trailer.mp4",
+      "checked_at": "2026-10-27",
+      "poster": "/previews/awesome-video-as-code.webp"
+    },
+    "license": "CC0-1.0",
+    "tags": {
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "readme_listed": true,
+    "media_meta": {
+      "width": 2560,
+      "height": 1440,
+      "frame": "landscape",
+      "duration_sec": 21.0
+    }
+  },
+  {
+    "id": "awesome-video-skills",
+    "project_id": "awesome-video-skills",
+    "name": "Awesome Video Skills",
+    "kind": "collection",
+    "url": "https://github.com/AaronAust1n/awesome-video-skills",
+    "section": "Related Lists",
+    "description": "Broader coverage of video-making tools, frameworks, skills, and automation workflows.",
+    "evidence_ids": [
+      "S-CV-038"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees.",
+    "license": "Unconfirmed (review upstream repository)",
+    "tags": {
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "llm-explain",
+    "project_id": "llm-explain",
+    "name": "llm-explain",
+    "kind": "workflow",
+    "url": "https://github.com/Gohanwu42/llm-explain",
+    "section": "Production Workflows",
+    "description": "Explainer workflow with an optional Python and FFmpeg assembler that combines local still images, narration, and captions into an MP4 with a synchronized SRT file. Useful for narrated concept slides; supply the images and audio yourself and adapt the storyboard.",
+    "evidence_ids": [
+      "S-CV-044",
+      "S-CV-047"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "python"
+      ],
+      "genre": [
+        "explainer"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments. Source inspection does not establish rendering quality.",
+    "license": "MIT",
+    "readme_listed": true
+  },
+  {
+    "id": "remotion-agent-skills",
+    "project_id": "remotion-skills",
+    "name": "Remotion Agent Skills",
+    "kind": "workflow",
+    "url": "https://github.com/remotion-dev/skills",
+    "section": "Production Workflows",
+    "description": "Official agent guidance for creating, previewing, and rendering Remotion videos, with topic-specific references for captions, maps, and multimedia. Useful for building custom React video workflows; choose your own visual direction and consult Remotion licensing terms.",
+    "evidence_ids": [
+      "S-CV-045"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments. Source inspection does not establish rendering quality.",
+    "license": "Unconfirmed (review upstream repository)",
+    "readme_listed": true
+  },
+  {
+    "id": "six-layer-film-prompt",
+    "project_id": "six-layer-film-prompt",
+    "name": "Six-Layer Film Production Prompt",
+    "kind": "workflow",
+    "url": "https://mp.weixin.qq.com/s/Ridr4JQc6eWOoYfkNfPAgQ",
+    "section": "Production Workflows",
+    "description": "A Chinese article with a complete reusable production prompt covering deliverables, creative choices, technical constraints, visual rules, a central idea, and review iterations. Useful for briefing agent-made explainers or product films; replace the topic, format, and creative direction. It supplies instructions rather than a fixed visual style or executable template.",
+    "evidence_ids": [
+      "S-CV-053"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "editorial_note": "Video use cases are curator suggestions. No installation, visual quality test or render test performed.",
+    "license": "Author terms (article; no open-source license stated)",
+    "tags": {
+      "genre": [
+        "short-film"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "pretext",
+    "project_id": "pretext",
+    "name": "Pretext",
+    "kind": "tool",
+    "url": "https://github.com/chenglou/pretext",
+    "section": "Motion Design Tools",
+    "description": "JavaScript/TypeScript text measurement and multiline layout for animated titles, captions, and text cards. Reuse cached measurements, line widths, and wrapping with DOM, Canvas, or SVG; load the intended fonts and add your own animation timeline and video renderer.",
+    "evidence_ids": [
+      "S-CV-065"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-27",
+      "render_tested": false
+    },
+    "editorial_note": "Video use cases are curator assessments. This is a text layout library; animation, fitting policies and rendering must be integrated by the caller.",
+    "license": "MIT",
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "typography"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "html-video",
+    "project_id": "html-video",
+    "name": "html-video",
+    "kind": "framework",
+    "url": "https://github.com/nexu-io/html-video",
+    "section": "Frameworks and Renderers",
+    "description": "HTML-to-local-MP4 layer for coding agents, with a template gallery and one render-adapter interface. The shipped engine is HyperFrames (headless Chromium and FFmpeg); Remotion, Motion Canvas, Revideo, and Manim adapters are documented as roadmap only and do not render here. The repository is Apache-2.0 and documents 21 templates; this catalog adds the framework entry, six NOTICE-marked originals, seven NOTICE-named HyperFrames forks (Swiss Grid, Kinetic Type, Warm Grain, Decision Tree, Vignelli, Play Mode, and Product Promo), Bold Poster, Bold Signal, Creative Voltage, and Electric Studio (Apache-2.0, with MIT frontend-slides provenance, and not HyperFrames forks), and Build Minimal and Takram Organic (Apache-2.0, distilled from MIT-licensed huashu-design, and not HyperFrames forks). Other HyperFrames example forks stay out. The preview is the repository hero PNG (thumb link), hotlinked under Apache-2.0. Source-reviewed on 2026-10-28; not render-tested.",
+    "evidence_ids": [
+      "S-CV-122",
+      "S-CV-126"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested styles and use cases are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested. Only the HyperFrames engine is described as shipped.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/nexu-io/html-video/main/docs/assets/hero.png",
+      "license": "Apache-2.0",
+      "attribution": "nexu-io/html-video",
+      "redistributable": true,
+      "source": "S-CV-126 https://raw.githubusercontent.com/nexu-io/html-video/main/docs/assets/hero.png. HEAD on 2026-10-28: 200 image/png, Content-Length 1401732. Hotlink only; not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/html-video.webp"
+    },
+    "license": "Apache-2.0",
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-decade-glow-up",
+    "project_id": "open-design",
+    "name": "A Decade of Refinement Glow-Up",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/a-decade-of-refinement-glow-up.json",
+    "section": "Generative Video Prompts",
+    "description": "Copy-paste Seedance 2.0 prompt for a 15-second identity-locked glow-up, from a plain 2016 street look to a Dubai rooftop in a black suit. Useful as a reference-image transformation brief. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Maverick | AI (https://x.com/RizwanAly07/status/2048948726623056366). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "Create a 15-second ultra-realistic cinematic transformation video using the exact same man from the uploaded reference image. Maintain perfect face consistency, same hairstyle, facial features, identity, and body proportions throughout. No face change. Concept: “2026 is the new 2016” nostalgia-to-luxury glow-up. Scene 1: 2016 version — simple casual clothes, basic hairstyle, walking alone on a normal street, warm nostalgic colors, old Instagram aesthetic, simple life, no luxury. Scene 2: Flashback cuts — old bike ride, cheap café alone, late-night dreams, city lights, silent ambition in his eyes. Scene 3: Strong transition — speed-ramp effect, screen crack cinematic transition, time shifts from 2016 to 2026, luxury watch appears, black suit transformation begins. Scene 4: 2026 version — walking confidently in Dubai downtown, luxury black suit, sunglasses, expensive watch, black luxury car behind him, people turn and stare. Scene 5: Hero shot — rooftop skyline at sunset, slow motion, wind moving, camera rotating around him, strong eye contact, main character energy. Final scene: cinematic ending with the feeling “Same Man. Different Era.” Style: hyper-realistic, Netflix-level production, luxury transformation, dramatic lighting, viral Instagram reel style, strong masculine aura, editorial fashion visuals, 4K ultra realism, emotional and powerful storytelling.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "15s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-002",
+      "S-GVP-012"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. durationHint 15s is the prompt body's \"15-second\" length. The JSON has no duration field.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d2d6d15cbc6ef4d4d4c8c9a7de7007d7/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-012 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d2d6d15cbc6ef4d4d4c8c9a7de7007d7/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 33140 bytes, sha256 ddb0c1106b5f03e5564638f1acba992cdcc956153db8bac0200e819c08e38c77. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d2d6d15cbc6ef4d4d4c8c9a7de7007d7/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-decade-glow-up.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-anim-transfer-cam-track",
+    "project_id": "open-design",
+    "name": "Animation transfer and camera tracking prompt",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/animation-transfer-and-camera-tracking-prompt.json",
+    "section": "Generative Video Prompts",
+    "description": "Short Seedance 2.0 prompt that copies a referenced walk onto a character while the camera stays locked. Useful for motion transfer without a new angle. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Olivio Sarikas (https://x.com/OlivioSarikas/status/2049093762077630628). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "apply the walking animation of @anim exactly as it is to @char7. the camera tracks the character exactly in place, camera angle does not change",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-003",
+      "S-GVP-013"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "motion-graphics",
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/089e7cd70d20131d6d1b44741520eaee/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-013 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/089e7cd70d20131d6d1b44741520eaee/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 51155 bytes, sha256 81910255e3ae8641f21ff6b6fa5db6180095414ab05993f733600972c38307cc. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/089e7cd70d20131d6d1b44741520eaee/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-anim-transfer-cam-track.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-beat-synced-outfit-dance",
+    "project_id": "open-design",
+    "name": "Beat-Synced Outfit Transformation Dance",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/beat-synced-outfit-transformation-dance.json",
+    "section": "Generative Video Prompts",
+    "description": "Seedance 2.0 prompt for a beat-synced outfit change in the middle of a reference dance, then the second character finishes the steps. Useful for image-referenced dance edits. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Kashberg (https://x.com/Kashberg_0/status/2049074008730247669). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "Have the character from Image 1 perform the dance based on the breakdown in Image 3. During the performance, include a beat-synced transformation into the character from Image 2. After the transformation, the character from Image 2 continues and completes the remaining dance steps from Image 3. Emphasize precise beat matching with the music",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-004",
+      "S-GVP-014"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "music-video"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://pbs.twimg.com/media/HG_FqHJboAA5vAe.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-014 https://pbs.twimg.com/media/HG_FqHJboAA5vAe.jpg. Byte-range and full download on 2026-10-28: JPEG, 190877 bytes, sha256 0d91d115685c650acd1ac3a20b48a88a29fec1a7e3a67fe8f93d923766d04a3b. The JSON has no previewVideoUrl. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-beat-synced-outfit-dance.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-character-intro-mogra",
+    "project_id": "open-design",
+    "name": "Character Intro Motion Graphics Sequence",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/character-intro-motion-graphics-sequence.json",
+    "section": "Generative Video Prompts",
+    "description": "Timed Seedance 2.0 prompt that brings in three reference characters with UI callouts and a final team title. Useful for stylized character-lineup opens. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author KANA (https://x.com/KanaWorks_AI/status/2049281443956974029). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "Based on the three characters in the reference images. High definition, Unreal Engine rendering, cinematic quality, candy-colored palette, Japanese-style aesthetics, artistic, with strong sense of rhythm.\n\n0–2s: Empty scene, a small dot at the center, thin-line UI frame, subtle particles. Text: “STATUS: STANDBY” “SYSTEM: INIT”.\n\n2–4s: The fox on the left from image2 appears, riding a hovering skateboard, waves toward the camera. Curved motion trails behind. Text: “ID: 01” “CODENAME: RED” “ROLE: TACTICIAN”.\n\n4–6s: The rabbit on the right from image1 appears, swings a carrot weapon and takes a combat stance. Circular motion trails. Text: “ID: 02” “CODENAME: KANA” “ROLE: EXECUTIONER” “WEAPON: CARROT”.\n\n6–8s: The corgi from image3 appears, looks left and right, showing a simple, friendly smile. Concentric circle UI under its feet. Text: “ID: 03” “CODENAME: Arthur” “ROLE: COMMANDER”.\n\n8–15s: The three characters align horizontally, from left to right: FIREBIRD, SAGE, MAD RABBIT. Snap alignment, unified circular platform beneath. Text: “SYSTEM SYNC COMPLETE” “UNIT READY”. Add UI overlay to each character: tracking frames, data bars, simplified charts. Text: “TRACKING” “ANALYSIS” “LOCKED”.\n\nLarge title “CHAOS UNIT” appears, breaking into geometric fragments that expand outward. Text: “SYSTEM ERROR” “DATA BREAK”. The fragments then reassemble into “CHAOS UNIT”, centered layout with subtle circular guide lines. Text: “REBUILD COMPLETE” “SYSTEM ONLINE” “KANAWORKS_AI”.\n\nFinal frame: “CHAOS UNIT” at the top, the three characters standing side by side below, with a clean circular platform at the bottom. Text: “STATUS: LOCKED” “UNIT: ACTIVE”.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "15s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-005",
+      "S-GVP-015"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. durationHint 15s follows the prompt timeline, which ends in an 8–15s team shot. The JSON has no duration field.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d7697b00e2a3cb0ecb91273a772eda39/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-015 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d7697b00e2a3cb0ecb91273a772eda39/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 4640 bytes, sha256 b8114ed6b1752217b813d3712efb337ac91edb8d3f50763b1bfdd522763ef8fd. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/d7697b00e2a3cb0ecb91273a772eda39/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-character-intro-mogra.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-route-navigation-guide",
+    "project_id": "open-design",
+    "name": "Cinematic Route Navigation Guide",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/cinematic-route-navigation-guide.json",
+    "section": "Generative Video Prompts",
+    "description": "Seedance 2.0 prompt for a 5-second walking route guide with one recurring guide and a Street View start frame. Scene number and next direction are placeholders. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Michael Guo (https://x.com/Michaelzsguo/status/2048966649982669053). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "Create a 5-second cinematic route-guide clip for a walking navigation video.\n\nContinuity:\nThis is scene {N} of 5 in a route from North Avenue MARTA Station to Coda Tech Square in Atlanta.\nThe guide is the same stylish female tour guide in every scene: black sunglasses, sleeveless cream belted dress, brown leather belt, tour lanyard, small shoulder bag, brown hair tied back, confident warm expression.\nShe appears on the sidewalk or plaza only, never in traffic lanes.\n\nScene role:\n{route_step}\n\nStarting frame:\nUse the supplied Street View image as the real-world location reference. Preserve the recognizable street layout, building massing, sidewalk direction, signage, and lighting.\n\nAction:\nThe guide is already in frame, slightly ahead of the viewer. She turns toward the camera, gestures toward the next walking direction, then begins to lead the viewer forward.\n\nCamera:\nSmooth handheld walking pace, slight forward push-in, no jumpy zooms, no orbit. Keep horizon stable. The final second should frame the direction of the next scene so the edit can cut naturally.\n\nEnd frame:\nEnd with the camera facing {next_direction_or_landmark}, with the guide near the edge of frame pointing forward.\n\nRestrictions:\nDo not invent a different city, indoor location, parking lot, or tourist group. Do not place the guide in the road. Do not block crosswalks, street signs, building entrances, or the Coda facade.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "5s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-006",
+      "S-GVP-016"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "maps-travel",
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. durationHint 5s is the prompt body's \"5-second\" clip length. The JSON has no duration field.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/49a08d9ecf7257120711ce6d7b158073/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-016 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/49a08d9ecf7257120711ce6d7b158073/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 47088 bytes, sha256 42dd675b61bd344aa2c25efb035f59a51134427dc55b56b19165b19b2a597ca9. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/49a08d9ecf7257120711ce6d7b158073/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-route-navigation-guide.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-street-racing-cinematic",
+    "project_id": "open-design",
+    "name": "Cinematic Street Racing Sequence for Seedance 2",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/cinematic-street-racing-sequence-for-seedance-2.json",
+    "section": "Generative Video Prompts",
+    "description": "Multi-shot Seedance 2.0 prompt for a night street race: driver close-ups, a nitrous hit, and low exterior speed shots on wet neon streets. Useful as a cinematic chase brief. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Pierrick Chevallier | IA (https://x.com/CharaspowerAI/status/2039651574297792688). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "cinematic street racing sequence at night, a focused driver inside a high-performance car grips the steering wheel, intense eye focus, city lights reflecting on windshield, tension building before sudden acceleration\n\ncamera: rapid multi-angle system with seamless transitions, interior close-up → over-the-shoulder → exterior tracking → low ground shots, ultra dynamic camera movement, whip pans + speed ramp transitions + motion blur masking cuts, continuous flow illusion\n\n(0-2s) interior close-up on driver, hand tightens on gear shift, subtle breathing, dashboard lights glowing\n(2-4s) over-the-shoulder shot, road ahead stretching into neon-lit city, engine vibration building\n(4-6s) extreme close-up on finger pressing NOS button, instant ignition reaction\n(6-8s) explosive acceleration, camera snaps to exterior side tracking shot, car launches forward with violent speed surge\n(8-10s) ultra low ground shot near asphalt, wheels spinning at extreme velocity, environment streaking past\n(10-12s) high-speed chase through tight streets, sharp turns, camera whip pans between angles, reflections and light trails enhancing speed\n\nDense urban night environment, wet asphalt reflecting neon lights, tunnel passages, street lights streaking, high-speed city atmosphere\nUltra realistic, fast and furious inspired energy, photorealistic lighting, intense motion blur, high contrast neon reflections, cinematic depth of field, extreme sense of speed, fluid transitions, no distortion, no stretching",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "12s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-007",
+      "S-GVP-017"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. durationHint 12s follows the prompt's last beat, labeled (10-12s). The JSON has no duration field.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/3a7fb0a6d706b9f568479bb720ce1ad4/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-017 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/3a7fb0a6d706b9f568479bb720ce1ad4/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 24799 bytes, sha256 1dd83ffebc5cd2785b3bd0b2479f91cdc18f537b345875ca5b6880f02594e3b1. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/3a7fb0a6d706b9f568479bb720ce1ad4/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-street-racing-cinematic.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-modern-rural-healing",
+    "project_id": "open-design",
+    "name": "Modern Rural Aesthetics Healing Short Film Video Prompt",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/modern-rural-aesthetics-healing-short-film-video-prompt.json",
+    "section": "Generative Video Prompts",
+    "description": "Three-shot Seedance 2.0 prompt for a bright farmhouse cooking short: a morning harvest, knife work, and a quiet meal. Useful for calm food and lifestyle clips. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author John (https://x.com/johnAGI168/status/2021818021354848258). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "[Style]\nModern Rural Aesthetics, Cinematic Commercial quality, shot with Sony A7S3/cinema camera, 4K/8K ultra-clear, Extreme Macro, natural transparent lighting, healing ASMR, no historical costume drama feel.\n\n[Scene]\nA well-maintained modern farmhouse open kitchen, background is a lush vegetable garden, bright sunshine.\n\n[Character]\nModern Rural Creator, black long hair casually tied up with a wooden hairpin, wearing a dark blue comfortable linen outfit, clear makeup, focused and peaceful eyes.\n\n[Shot Details]\n[00:00-00:05] Shot 1: Morning Harvest (The Freshness)\nVisuals: High-definition close-up. Morning sunlight hits the plants with side backlighting.\nAction: The Creator's bare hands (long, clean fingers) pick a bright red tomato with glistening dew drops from the vine.\nDetails: Extremely sharp focus, clearly showing the fuzz on the tomato surface and the trajectory of sliding water droplets. Background is blurred high-quality green.\n\n[00:05-00:10] Shot 2: Extreme Craftsmanship (The Craft)\nVisuals: Indoor stove area, full of life but spotless.\nAction: The Creator is cutting vegetables, movements are skilled and precise (non-performance nature).\nDetails: Macro lens captures the moment the knife blade slices through the ingredients, juice splattering. Then switches to the orange flame flickering in the earthen stove, light and shadow are warm and real.\n\n[00:10-00:15] Shot 3: Tranquil Time (The Moment)\nVisuals: Full shot/Medium shot.\nAction: A delicate home-cooked dish is placed on the wooden long table in the yard. The Creator sits down quietly, gently tidies a stray hair, and picks up a bite of food.\nAtmosphere: Steam slowly rises against the backlight, the scene is so quiet you can almost hear the wind, showcasing the ultimate sense of relaxation modern people yearn for.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "15s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-008",
+      "S-GVP-018"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. durationHint 15s follows the prompt's shot list, which runs from 00:00 to 00:15. The JSON has no duration field.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/ce508b28e505ffce07247e2ab036d6f1/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-018 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/ce508b28e505ffce07247e2ab036d6f1/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 30936 bytes, sha256 0213159c749b2399c408e475a576471f9bc57137b893dbb9c09f808d347bfe47. previewVideoUrl https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/releases/download/videos/288.mp4 returned HTTP 206 with an MP4 ftyp header, but it is not an Open Design host, so the catalog preview stays the thumbnail. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-modern-rural-healing.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-nightclub-flyer-atmos",
+    "project_id": "open-design",
+    "name": "Nightclub Flyer Atmospheric Animation",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/nightclub-flyer-atmospheric-animation.json",
+    "section": "Generative Video Prompts",
+    "description": "Seedance 2.0 prompt that keeps a nightclub-flyer subject and type locked while smoke, rim light, and sparkles move. The JSON aspect field is 16:9; the prompt body also says 4:5. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Nash Deen (https://x.com/DeenNash_Fu/status/2048912067361452121). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "Hyper-detailed nightclub event flyer, a Black woman with sleek long braids and bold red lipstick photographed in a confident chin-up power pose looking directly at camera, wearing a fitted black blazer with gold chain, dramatic red rim light from behind creating glowing edge, harder key light from front-left. Subject cut out over deep oxblood-red textured background with heavy film grain and subtle smoke haze. Behind her the massive display word \"FRIDAY\" in tall condensed slab serif, cream-white with grungy distressed edges, partially occluded by her shoulders and hair. Secondary script tagline \"the night belongs to you\" in elegant gold cursive. Bottom info block: \"NOV 14 · 10PM · DOORS AT 9 · UPTOWN CLT\". Scattered accents: small gold sparkle stars, one circled date stamp, thin gold scribble line. Palette strictly oxblood red, cream-white, gold, deep black. Warm cinematic grade. 4:5 vertical, 2048x2560, club poster quality. Negative: smooth AI skin, generic stock, watermarks. Animate only the background and atmospheric elements — subject, typography, and outfit remain completely locked. Slow rolling smoke haze drifts horizontally across the lower third of the frame behind her, low-opacity, dreamy. Red rim light behind her subtly pulses brighter then dimmer once over 5 seconds, like a slow heartbeat. Tiny gold sparkle particles float upward slowly from bottom edge. Film grain flickers naturally. Cream \"FRIDAY\" letters behind her have an almost imperceptible texture shimmer. Camera fully locked off, no pan, no zoom. 24fps, 5 seconds, cinematic nightclub mood. Negative: subject moving, face changing, lips moving, hands deforming, text warping.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "durationHint": "5s",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-009",
+      "S-GVP-019"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "music-video",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. aspectRatio uses the JSON aspect field 16:9. The prompt body also says 4:5. durationHint 5s is the prompt body's \"5 seconds\" atmospheric move. The JSON has no duration field. aspectRatio stays 16:9 from the JSON aspect field; the prompt body also says 4:5.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/ac4aa8dd242046f292eab0e1333692ef/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-019 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/ac4aa8dd242046f292eab0e1333692ef/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 55608 bytes, sha256 f190f05b8f7984469b68614f8af9481c738bba5b2dec02ba0616d6c9ee545895. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/ac4aa8dd242046f292eab0e1333692ef/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-nightclub-flyer-atmos.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-toaster-rocket-jumpscare",
+    "project_id": "open-design",
+    "name": "Toaster Rocket Jumpscare",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/toaster-rocket-jumpscare.json",
+    "section": "Generative Video Prompts",
+    "description": "Seedance 2.0 prompt for a handheld kitchen jumpscare when a toaster launches bread at the ceiling. The upstream prompt field repeats that paragraph twice, and this entry keeps both copies. Prompt text is CC BY 4.0 from YouMind OpenLab, license https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE, mirrored in Open Design. Author Marin (https://x.com/MarinMethod/status/2049140113343394003). The model label is upstream only. Preview is the upstream thumbnail. Not render-tested.",
+    "prompt": "A realistic shot of an old man in a cozy kitchen being jumpscared when his toaster launches the bread five feet into the air like a rocket. Handheld \"home video\" style capturing his genuine look of shock and the bread hitting the ceiling.A realistic shot of an old man in a cozy kitchen being jumpscared when his toaster launches the bread five feet into the air like a rocket. Handheld \"home video\" style capturing his genuine look of shock and the bread hitting the ceiling.",
+    "prompt_policy": "full",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "aspectRatio": "16:9",
+    "license": "CC-BY-4.0",
+    "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-GVP-001",
+      "S-GVP-010",
+      "S-GVP-020"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. The upstream prompt field repeats one paragraph twice; the catalog keeps that text.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/fbf9f399fd8f4905a62661966d937ba8/thumbnails/thumbnail.jpg",
+      "license": "CC-BY-4.0",
+      "attribution": "YouMind OpenLab (https://github.com/YouMind-OpenLab/awesome-seedance-2-prompts/blob/main/LICENSE); mirrored by Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-020 https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/fbf9f399fd8f4905a62661966d937ba8/thumbnails/thumbnail.jpg. Byte-range and full download on 2026-10-28: JPEG, 43044 bytes, sha256 e5d24c975b54b065c48c06dcc5a4353bdcb48e3d61615b3e59b3c1ced6a50bef. previewVideoUrl https://customer-qs6wnyfuv0gcybzj.cloudflarestream.com/fbf9f399fd8f4905a62661966d937ba8/downloads/default.mp4 returned HTTP 404 text/plain on 2026-10-28 and is not the catalog preview. A local WebP still is bundled for the gallery. The upstream image was not redistributed as a catalog file. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-toaster-rocket-jumpscare.webp"
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "gvp-desk-hologram-ar",
+    "project_id": "open-design",
+    "name": "Desk Hologram AR on Real Workspace",
+    "kind": "generative_prompt",
+    "url": "https://github.com/nexu-io/open-design/blob/main/prompt-templates/video/video-seedance-desk-hologram-ar-realdesk.json",
+    "section": "Generative Video Prompts",
+    "description": "Apache-2.0 Seedance 2.0 prompt for a vertical desk-hologram clip: a holographic figure on a real developer keyboard, locked as a still and then animated in one take of about 15 seconds. The source prompt is 3877 characters, so this entry stores the opening paragraph and the labeled negative list. Open Design / nexu-io (https://github.com/nexu-io/open-design). The model label is upstream only. Preview is the Open Design hosted MP4. Not render-tested.",
+    "prompt": "Two-phase production workflow for a ~15 second vertical desk-hologram AR clip (9:16, Seedance 2.0). Phase A locks the still; Phase B animates it. Use the same hero design in both phases.",
+    "prompt_policy": "summary_link",
+    "suggestedModels": [
+      "seedance-2.0"
+    ],
+    "negativePrompt": "no copyrighted character names, no branded movie references, no anime cel-shading, no thick white sticker outline, no studio-sweep clean desk, no duplicated hero, no warped monitor UI text, no garbled glyphs on screen, no watermark, no on-screen captions, no jump cuts, no explosion, no blood, no extra limbs, no broken keyboard geometry, no weightless bow, no plastic toy look",
+    "aspectRatio": "9:16",
+    "durationHint": "15s",
+    "license": "Apache-2.0",
+    "attribution": "Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+    "evidence_ids": [
+      "S-CV-127",
+      "S-GVP-011",
+      "S-GVP-021"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-10-28",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "interactive",
+        "simulation"
+      ]
+    },
+    "editorial_note": "Suggested models are upstream labels, not a platform endorsement. Preview media is linked, not copied. Not render-tested. prompt_policy is summary_link because the source prompt is 3877 characters. The stored prompt is the opening paragraph. negativePrompt is the labeled negative list in that file. suggestedModels lists only the JSON model field seedance-2.0; the prompt also names an image-edit step that is not added here. durationHint 15s follows the prompt's \"~15 second\" clip. The JSON has no duration field.",
+    "preview": {
+      "kind": "video",
+      "url": "https://repo-assets.open-design.ai/resources/videos/prompt-templates/video-seedance-desk-hologram-ar-realdesk.mp4",
+      "license": "Apache-2.0",
+      "attribution": "Open Design / nexu-io (https://github.com/nexu-io/open-design)",
+      "redistributable": false,
+      "source": "S-GVP-021 https://repo-assets.open-design.ai/resources/videos/prompt-templates/video-seedance-desk-hologram-ar-realdesk.mp4. Range request on 2026-10-28: HTTP 206 video/mp4, Content-Range total 8983605 bytes, ftyp isom. Host is repo-assets.open-design.ai. previewImageUrl https://repo-assets.open-design.ai/resources/images/prompt-templates/video-seedance-desk-hologram-ar-realdesk-poster.jpg also returned a JPEG and is not the catalog preview. A local WebP frame is bundled. The MP4 was not copied into this repository. redistributable is false. Not a local render test.",
+      "checked_at": "2026-10-28",
+      "poster": "/previews/gvp-desk-hologram-ar.webp"
+    },
+    "readme_listed": true,
+    "media_meta": {
+      "width": 720,
+      "height": 1280,
+      "frame": "portrait",
+      "duration_sec": 15.093
+    }
+  },
+  {
+    "id": "huashu-art-motion",
+    "project_id": "huashu-art-motion",
+    "name": "huashu-art-motion",
+    "kind": "workflow",
+    "url": "https://github.com/alchaincyf/huashu-art-motion",
+    "section": "Production Workflows",
+    "description": "Agent skill for art-style motion and explainer grammars: style recipe cards, parameterized clip specs, long-scroll demos, and QA/delivery scripts that assemble code-drawn scenes (plus optional AI character frames). Useful when you need reusable art-motion / narration-clip workflows rather than a single Remotion template.",
+    "evidence_ids": [
+      "S-CV-193"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-02",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "explainer",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested.",
+    "preview": {
+      "kind": "video",
+      "url": "https://github.com/alchaincyf/huashu-art-motion/releases/download/v1.0.0/art-motion-35-styles.mp4",
+      "license": "MIT",
+      "attribution": "alchaincyf / 花叔 (https://github.com/alchaincyf/huashu-art-motion) — release asset art-motion-35-styles.mp4 (v1.0.0); silent 35-style sample reel",
+      "redistributable": true,
+      "source": "S-CV-193 https://github.com/alchaincyf/huashu-art-motion/releases/download/v1.0.0/art-motion-35-styles.mp4. Releases v1.0.0 art-motion-35-styles.mp4; HEAD follow→200 + ftyp isom on 2026-11-02 Asia/Shanghai; Content-Length=52372805. MIT (repo SPDX); silent 35-style sample reel. Hotlink only; not copied into this repository. Not a local render test. Upstream OD/open-design relationship recorded only in S-CV-193 notes — not in public README blurb.",
+      "checked_at": "2026-11-02",
+      "poster": "/previews/huashu-art-motion.webp"
+    },
+    "license": "MIT",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1920,
+      "height": 1080,
+      "frame": "landscape",
+      "duration_sec": 41.25
+    }
+  },
+  {
+    "id": "huashu-motion",
+    "project_id": "huashu-motion",
+    "name": "huashu-motion",
+    "kind": "workflow",
+    "url": "https://github.com/alchaincyf/huashu-motion",
+    "section": "Production Workflows",
+    "description": "Agent skill for product-launch films from the same author as huashu-art-motion, listed beside it as a separate workflow: HTML, GSAP, Canvas, and Three.js scenes with local music, reused through templates, the om CLI, examples, and skills/huashu-motion/SKILL.md. Own code is MIT (Copyright (c) 2026 Huashu). Bundled GSAP 3.14.2 is under the GSAP Standard License (https://gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30), which allows commercial use at no charge except visual animation builders that compete with Webflow; the vendored GSAP-LICENSE.html still contains an older no-charge / end-user-fee summary. three.js r186 is MIT, and the fonts are SIL OFL 1.1. The \"Douzi Huashu\" character in runtime/clip/lib/toon.js and the storytime/demo films is not under MIT and is for demos only. om voice may download Kokoro / whisper.cpp models on first use under those models' licenses; they are not redistributed in that repository. The README and the source post say it is currently mainly tested on macOS. Needs Node 22 or newer, Chrome, Chromium, or Edge, and FFmpeg. Films longer than 4 seconds include a 1.2-second Made with huashu-motion signature unless data-om-signature is set to off. Source-reviewed on 2026-11-12 at 0272906902c33c796a81637545905ea7f2b81c5a, the commit after the v0.4.0 tag; npm latest is not this review. Not render-tested. The preview hotlinks the v0.2.0 launch MP4 only, and redistributability is unconfirmed.",
+    "evidence_ids": [
+      "S-CV-229"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-12",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "html",
+        "threejs"
+      ],
+      "genre": [
+        "product-demo",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested. Launch-film redistributability remains unconfirmed, so preview.redistributable is false. The author's ¥1.95 / 22-second cost figure is an upstream claim and was not curator-tested. The reviewed source is commit 0272906902c33c796a81637545905ea7f2b81c5a; the v0.4.0 tag points at ba273ab50c60d02ce2daeb97aa82f14aebe7f0a7, and npm latest was not treated as the reviewed version.",
+    "preview": {
+      "kind": "video",
+      "url": "https://github.com/alchaincyf/huashu-motion/releases/download/v0.2.0/huashu-motion-launch.mp4",
+      "license": "Own code MIT (Copyright (c) 2026 Huashu); GSAP 3.14.2 under the GSAP Standard License (https://gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30; commercial use at no charge except Webflow-competing visual animation builders; vendored GSAP-LICENSE.html still has an older no-charge / end-user-fee summary); three.js r186 MIT; fonts SIL OFL 1.1; \"Douzi Huashu\" character is demo-only and not under MIT; launch MP4 redistributability unconfirmed",
+      "attribution": "alchaincyf / 花叔 (https://github.com/alchaincyf/huashu-motion) — release asset huashu-motion-launch.mp4 (v0.2.0); author launch film. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-229 https://github.com/alchaincyf/huashu-motion/releases/download/v0.2.0/huashu-motion-launch.mp4. Pinned to release v0.2.0 huashu-motion-launch.mp4; HEAD follow→200, Content-Length=31128161, ftyp isom, ffprobe H.264 1920x1080 duration 53.200s on 2026-11-12 Asia/Shanghai. Do not use /releases/latest: v0.4.0 has no assets and https://github.com/alchaincyf/huashu-motion/releases/latest/download/huashu-motion-launch.mp4 returned 404 on 2026-11-12. grok-bot-fan-film.mp4 and claude-duet-fan-film-en.mp4 are not official previews and are not linked. Hotlink only; not copied into this repository. Poster is the pinned hero.gif hotlink, also not copied. Redistributability is unconfirmed, so redistributable is false. Not a local render test. Reviewed source tip is 0272906902c33c796a81637545905ea7f2b81c5a, one commit after v0.4.0 tag ba273ab50c60d02ce2daeb97aa82f14aebe7f0a7; npm latest was not the reviewed version.",
+      "checked_at": "2026-11-12",
+      "poster": "https://raw.githubusercontent.com/alchaincyf/huashu-motion/0272906902c33c796a81637545905ea7f2b81c5a/docs/media/hero.gif"
+    },
+    "license": "MIT (code); GSAP Standard License, fonts SIL OFL 1.1, demo character excluded",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1920,
+      "height": 1080,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "story-to-handdrawn-video",
+    "project_id": "story-to-handdrawn-video",
+    "name": "story-to-handdrawn-video",
+    "kind": "workflow",
+    "url": "https://github.com/gnipbao/story-to-handdrawn-video",
+    "section": "Production Workflows",
+    "description": "Agent skill plus Remotion renderer that turns Chinese story copy or ordered images into a 3:4 silent hand-drawn diary-comic picture track (page-flip or layered draw-on). Includes a large style library and optional hosted style gallery.",
+    "evidence_ids": [
+      "S-CV-194"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-02",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "short-film",
+        "explainer"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested.",
+    "preview": {
+      "kind": "video",
+      "url": "https://github.com/gnipbao/story-to-handdrawn-video/raw/refs/heads/main/examples/style-showcase/handdrawn-styles-75-page-flip-45s-bgm.mp4",
+      "license": "MIT (picture track) + CC-BY-4.0 (BGM)",
+      "attribution": "gnipbao / story-to-handdrawn-video (https://github.com/gnipbao/story-to-handdrawn-video); BGM “Carefree” — Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License https://creativecommons.org/licenses/by/4.0/",
+      "redistributable": true,
+      "source": "S-CV-194 https://github.com/gnipbao/story-to-handdrawn-video/raw/refs/heads/main/examples/style-showcase/handdrawn-styles-75-page-flip-45s-bgm.mp4. HEAD follow→200 + ftyp isom on 2026-11-02 Asia/Shanghai; Content-Length=19838667. Picture track MIT; BGM “Carefree” — Kevin MacLeod, CC BY 4.0 (see examples/style-showcase/BGM_CREDITS.md). Hotlink only; not copied. Not a local render test.",
+      "checked_at": "2026-11-02",
+      "poster": "/previews/story-to-handdrawn-video.webp"
+    },
+    "license": "MIT (code); BGM CC-BY-4.0",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1080,
+      "height": 1440,
+      "frame": "portrait",
+      "duration_sec": 45.0
+    }
+  },
+  {
+    "id": "edulab",
+    "project_id": "edulab",
+    "name": "edulab",
+    "kind": "workflow",
+    "url": "https://github.com/wy51ai/edulab",
+    "section": "Production Workflows",
+    "description": "Education agent-skill pack that turns academic problems into interactive lesson pages and narrated explainer videos (math / physics / chemistry video skills with browser preview first, optional MP4 export via Playwright + FFmpeg).",
+    "evidence_ids": [
+      "S-CV-195"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-02",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "explainer",
+        "interactive"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/wy51ai/edulab/master/edu-solid-geometry.gif",
+      "license": "Apache-2.0",
+      "attribution": "wy51ai / edulab (https://github.com/wy51ai/edulab)",
+      "redistributable": true,
+      "source": "S-CV-195 https://raw.githubusercontent.com/wy51ai/edulab/master/edu-solid-geometry.gif. HEAD 200 GIF89a on 2026-11-02 Asia/Shanghai; Content-Length=11382687. Apache-2.0. Motion GIF for edu-solid-geometry lesson skill; no stable redistributable MP4 for video skills at write time. Do not use edu-chem-reaction.gif (404). kind=thumb_link (GIF rule). Hotlink only; not copied. Not a local render test.",
+      "checked_at": "2026-11-02",
+      "poster": "/previews/edulab.webp"
+    },
+    "license": "Apache-2.0",
+    "readme_listed": true,
+    "media_meta": {
+      "animated": true
+    }
+  },
+  {
+    "id": "ai-video-factory",
+    "project_id": "ai-video-factory",
+    "name": "AI-Video-Factory",
+    "kind": "workflow",
+    "url": "https://github.com/ersinkoc/AI-Video-Factory",
+    "section": "Production Workflows",
+    "description": "Local bilingual Studio and Remotion monorepo that turns one topic into a multilingual video through Claude agents, a CLI, and a pipeline with vector, still, mixed, and animated modes. The catalog preview is one silent technical style-pack sample of about 8 seconds (isometric); paper-cutout and risograph are additional hotlinks in the evidence note, and these samples are not narrated episodes. The rest of the upstream style-pack library is not split into catalog items. Own code is MIT (Copyright (c) 2026 Ersin KOÇ). Remotion 4.0.539 is free for individuals, non-profits, and for-profits with up to 3 employees; larger companies need a Remotion company license, as the upstream README License section states. gsap@3.15.0 is under the GSAP Standard License (https://gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30), which allows commercial use at no charge except no-code visual animation builders that compete with Webflow. three.js 0.187.0, pixi.js 8.22.0, and paper.js 0.16.0 are MIT. Typography loaded through @fontsource is not automatically redistributable under the code MIT. Still, mixed, and animated modes, and paid voice, follow fal, Google, and ElevenLabs terms. Wikimedia and Commons references keep their original licenses, and Cliopatria and Seshat map borders are CC BY 4.0. The upstream README says vector mode can run without paid media APIs; that claim was not render-checked. Other modes need keys, and empty providers stay disabled. The Studio has no login and binds to the local machine. Runtime is Node 24 or newer, pnpm 11, FFmpeg, and Claude access. Source-reviewed on 2026-11-13 at commit 36da91cee49d56e26eed8f91eb9ea657cffb2d73 (package version 0.5.1, the merge after v0.5.1 tag commit 48e5ba7543a48d3fddc47340773689f716435a8b), not at /releases/latest and not on a floating default branch. Not render-tested. Redistribution of the style-sample MP4s is still pending confirmation.",
+    "evidence_ids": [
+      "S-CV-230"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-13",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "explainer",
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested. Style-sample MP4 redistributability remains unconfirmed, so preview.redistributable is false. The primary preview is the pinned isometric.mp4; paper-cutout.mp4 and risograph.mp4 are additional hotlinks recorded on S-CV-230. These are silent technical style-pack samples, not narrated episodes. The reviewed source is commit 36da91cee49d56e26eed8f91eb9ea657cffb2d73 (package 0.5.1), the merge after v0.5.1 tag commit 48e5ba7543a48d3fddc47340773689f716435a8b. /releases/latest was not used (v0.5.1 has empty assets). The third-party X promo GIF was not used.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/ersinkoc/AI-Video-Factory/36da91cee49d56e26eed8f91eb9ea657cffb2d73/apps/studio/public/style-previews/isometric.mp4",
+      "license": "Own code MIT (Copyright (c) 2026 Ersin KOÇ); Remotion 4.0.539 free for individuals, non-profits, and for-profits with up to 3 employees, company license required above that; gsap@3.15.0 GSAP Standard License (https://gsap.com/standard-license, effective 2025-04-30, last modified 2025-05-30; commercial use at no charge except Webflow-competing no-code visual animation builders); three.js 0.187.0, pixi.js 8.22.0, paper.js 0.16.0 MIT; @fontsource typography not automatically redistributable under the code MIT; still/mixed/animated modes and paid voice subject to fal / Google / ElevenLabs terms; Wikimedia/Commons keep original licenses; Cliopatria/Seshat map borders CC BY 4.0; style-sample MP4 redistributability unconfirmed",
+      "attribution": "ersinkoc / Ersin KOÇ (https://github.com/ersinkoc/AI-Video-Factory) — pinned-tip style sample isometric.mp4 (36da91cee49d56e26eed8f91eb9ea657cffb2d73); silent about-8-second technical style-pack sample, not a narrated episode. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-230 https://raw.githubusercontent.com/ersinkoc/AI-Video-Factory/36da91cee49d56e26eed8f91eb9ea657cffb2d73/apps/studio/public/style-previews/isometric.mp4. Pinned to reviewed tip 36da91cee49d56e26eed8f91eb9ea657cffb2d73 (package 0.5.1, merge after v0.5.1 tag commit 48e5ba7543a48d3fddc47340773689f716435a8b). HEAD follow→200, 424288 bytes, sha256 885c26a0d18a50bcc648cc69be0e4745a1407afa2be31e78aacd0fd12b1880d9, ftyp isom, ffprobe H.264 1920x1080 30 fps 240 frames duration 8.000s, AAC silent (mean/max -91.0 dB) on 2026-11-13. Additional hotlinks, not separate previews: paper-cutout.mp4 (799158 bytes, sha256 9edb1995c311d3e06ccffaeaf87d07f3a5072aee51dcef6bdd7c8dc502d3f498) and risograph.mp4 (2359479 bytes, sha256 3a17e34c3b87197682bf8de8fdba0943ea7c6fa7618d21162cec38d82f3a895a) at the same pin. Poster hotlinks isometric.jpg (17928 bytes) at the same pin and was not copied. Do not use /releases/latest: v0.5.1 has empty assets. Do not use the third-party X promo GIF. These are silent technical style-pack samples, not narrated episodes. The 64 style packs are not catalog items. Hotlink only; not copied into this repository. Redistributability is unconfirmed, so redistributable is false. Not a local render test.",
+      "checked_at": "2026-11-13",
+      "poster": "https://raw.githubusercontent.com/ersinkoc/AI-Video-Factory/36da91cee49d56e26eed8f91eb9ea657cffb2d73/apps/studio/public/style-previews/isometric.jpg"
+    },
+    "license": "MIT (code); Remotion and GSAP terms separate",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1920,
+      "height": 1080,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "openfilm",
+    "project_id": "openfilm",
+    "name": "OpenFilm",
+    "kind": "framework",
+    "url": "https://github.com/openfilm/openfilm",
+    "section": "Frameworks and Renderers",
+    "description": "Open-source film framework in which a film is a folder with film.html, shots are web pages drawn with frame(t), and Studio is a local Chromium editor. It officially does not depend on Remotion or HyperFrames. Reuse the format, CLI, Studio, and desktop app. The format, CLI, Studio, and desktop app are MIT. The OpenFilm name and logo are trademarks (TRADEMARK.md) and are not covered by MIT. Library media in packages/openfilm/library/ is dedicated CC0 1.0, except Fluent Emoji stickers, which are MIT and require the notice to be kept. Studio bundles Inter (SIL OFL 1.1), React (MIT), and Lucide (ISC). Optional generated voice, music, image, and video through user-connected services (ElevenLabs, OpenAI, Google, OpenRouter, fal, and others) stay under those services' terms. The catalog preview is a short CC0 effect-library sample (confetti), not a launch film; the bloom sample is a backup hotlink in the evidence note, not this preview. Needs Node 22.2 or newer and FFmpeg; the first run downloads a headless Chromium. Source-reviewed on 2026-11-16 at 0bc08008d933af7d42ef73a53cae384e2f54e6eb. npm latest and /releases/latest are not this review. Not render-tested. The preview is a hotlink only, and redistributability is unconfirmed.",
+    "evidence_ids": [
+      "S-CV-231"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-16",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "short-film",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested. The primary preview is the pinned confetti effect-library sample; bloom is a backup hotlink on S-CV-231 and is not the catalog preview. The sample is a short CC0 library clip, not a launch film. The library LICENSE.md declares CC0 1.0, but redistributability remains unconfirmed, so preview.redistributable is false. The poster hotlinks docs/openfilm.webp at the same pin and was not frame-reviewed. npm latest and /releases/latest were not the reviewed version. The completeness trio is not marked complete.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/openfilm/openfilm/0bc08008d933af7d42ef73a53cae384e2f54e6eb/packages/openfilm/library/effects/confetti/preview.mp4",
+      "license": "Format, CLI, Studio, and desktop app MIT; OpenFilm name and logo are trademarks (TRADEMARK.md) and are not covered by MIT; packages/openfilm/library/ media dedicated CC0 1.0 except Fluent Emoji stickers (MIT, notice required); Studio bundles Inter SIL OFL 1.1, React MIT, Lucide ISC; optional generated voice, music, image, and video via ElevenLabs, OpenAI, Google, OpenRouter, fal, and similar user-connected services stay under those terms; effect-sample redistributability unconfirmed",
+      "attribution": "OpenFilm contributors (https://github.com/openfilm/openfilm) — pinned effect-library sample packages/openfilm/library/effects/confetti/preview.mp4 (0bc08008d933af7d42ef73a53cae384e2f54e6eb); short CC0 library sample, not a launch film. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-231 https://raw.githubusercontent.com/openfilm/openfilm/0bc08008d933af7d42ef73a53cae384e2f54e6eb/packages/openfilm/library/effects/confetti/preview.mp4. Pinned to reviewed tip 0bc08008d933af7d42ef73a53cae384e2f54e6eb (2026-11-15T03:38:27Z, Docs: add a Japanese README (#457); package version at that tip still 0.3.2). 47548 bytes, sha256 9e9a5c679a7bfaa416b459b4f7ec34c5afb9eda873fb4be677621f8507e856ef. The 2026-11-16 review recorded a container check: H.264, yuv420p, 320x180, 2.000s, 30 fps, no audio. This is a short CC0 effect-library sample, not a launch film. Backup hotlink only, not this preview: https://raw.githubusercontent.com/openfilm/openfilm/0bc08008d933af7d42ef73a53cae384e2f54e6eb/packages/openfilm/library/effects/bloom/preview.mp4 (13246 bytes, sha256 cec3520e3cf08bba9551aab7773273113c4c2355ae13a0f44cf4fcfaaa30050d). Poster hotlinks https://raw.githubusercontent.com/openfilm/openfilm/0bc08008d933af7d42ef73a53cae384e2f54e6eb/docs/openfilm.webp (7125832 bytes) at the same pin and was not copied or frame-reviewed. Do not use /releases/latest, desktop installers, the YouTube launch film, or openfilm/examples media. The library LICENSE.md declares CC0 1.0. Hotlink only; not copied into this repository. Redistributability is unconfirmed, so redistributable is false. Not a local render test and not a visual playback review.",
+      "checked_at": "2026-11-16",
+      "poster": "https://raw.githubusercontent.com/openfilm/openfilm/0bc08008d933af7d42ef73a53cae384e2f54e6eb/docs/openfilm.webp"
+    },
+    "license": "MIT (code); library media CC0-1.0; trademarks excluded",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 320,
+      "height": 180,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "design-agent",
+    "project_id": "design-agent",
+    "name": "design-agent",
+    "kind": "workflow",
+    "url": "https://github.com/langchain-ai/design-agent",
+    "section": "Production Workflows",
+    "description": "LangChain open-source design / Content Studio agent that takes a team Slack brief and returns on-brand images, slides, charts, and motion. This is a design agent, not a reusable film project package. Video is produced in HyperFrames, which is already in this catalog; this entry does not replace that HyperFrames entry and is not a duplicate of it. Own code in this repository is Apache-2.0. HyperFrames agent skills are vendored unmodified from heygen-com/hyperframes v0.8.169 at 7735338b49ed6e11c227b0710da3bd35c3366b9c (Apache-2.0; license copy at licenses/hyperframes-LICENSE.txt). The HyperFrames CLI is installed in the sandbox image and is not vendored in this repository. GSAP is installed in the sandbox image and is not vendored here; it is under the GSAP Standard no-charge license (https://gsap.com/standard-license) and must be disclosed separately. Fonts in fonts/ are SIL OFL 1.1. The catalog preview hotlinks the in-repo explainer MP4 at the reviewed commit, not a GitHub user-attachment and not a raw/main URL. Source-reviewed on 2026-11-16 at a389e53c6d16b8139c233d7c666cda1255e30cb1. That review recorded default branch main still at this commit; pushed_at 2026-11-15T01:46:39Z came from other branches and is not the reviewed version. Not render-tested. Redistribution of the explainer is unconfirmed.",
+    "evidence_ids": [
+      "S-CV-232"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-16",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "product-demo",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. Preview media was linked, not copied, and this entry was not render-tested. This is a design / Content Studio agent, not a reusable film project package, and it does not replace the cataloged HyperFrames entry. Explainer redistributability remains unconfirmed, so preview.redistributable is false. The primary preview is the pinned design-agent-explainer.mp4. The poster hotlinks docs/assets/readme/hero.png at the same pin and was not visually reviewed. GitHub user-attachments and raw/main were not used. The completeness trio is not marked complete.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/langchain-ai/design-agent/a389e53c6d16b8139c233d7c666cda1255e30cb1/docs/assets/readme/design-agent-explainer.mp4",
+      "license": "This repository Apache-2.0; HyperFrames agent skills vendored unmodified from heygen-com/hyperframes v0.8.169 / 7735338b49ed6e11c227b0710da3bd35c3366b9c (Apache-2.0, licenses/hyperframes-LICENSE.txt); HyperFrames CLI installed in the sandbox image and not vendored here; GSAP installed in the sandbox image and not vendored here (GSAP Standard no-charge license, https://gsap.com/standard-license); fonts in fonts/ SIL OFL 1.1; explainer redistributability unconfirmed",
+      "attribution": "LangChain (https://github.com/langchain-ai/design-agent) — pinned explainer docs/assets/readme/design-agent-explainer.mp4 (a389e53c6d16b8139c233d7c666cda1255e30cb1); design / Content Studio explainer, not a reusable film package. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-232 https://raw.githubusercontent.com/langchain-ai/design-agent/a389e53c6d16b8139c233d7c666cda1255e30cb1/docs/assets/readme/design-agent-explainer.mp4. Pinned to reviewed tip a389e53c6d16b8139c233d7c666cda1255e30cb1 (2026-11-11T04:03:01Z, Build(deps): Bump pydantic-settings from 2.16.1 to 2.16.2 (#58)). On 2026-11-16 default branch main was still this commit; pushed_at 2026-11-15T01:46:39Z came from other branches. 9340967 bytes, sha256 530b09628109714e5d9f6116451209e50af69d8aa08b6917c467173b096f62e8. The 2026-11-16 review recorded a container check: H.264 + AAC, 1280x720, 30 fps, video 111.667s, audio 111.633s, 48 kHz stereo. Poster hotlinks https://raw.githubusercontent.com/langchain-ai/design-agent/a389e53c6d16b8139c233d7c666cda1255e30cb1/docs/assets/readme/hero.png (304089 bytes) at the same pin and was not copied or visually reviewed. Do not use GitHub user-attachments or raw/main. Hotlink only; not copied into this repository. Redistributability is unconfirmed, so redistributable is false. Not a local render test and not a visual playback review.",
+      "checked_at": "2026-11-16",
+      "poster": "https://raw.githubusercontent.com/langchain-ai/design-agent/a389e53c6d16b8139c233d7c666cda1255e30cb1/docs/assets/readme/hero.png"
+    },
+    "license": "Apache-2.0 (code); GSAP and fonts separate",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1280,
+      "height": 720,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "herk-edit-kit",
+    "project_id": "herk-edit-kit",
+    "name": "herk-edit-kit",
+    "kind": "workflow",
+    "url": "https://github.com/nateherkai/herk-edit-kit",
+    "section": "Production Workflows",
+    "description": "Codex and Claude Code video-editing kit built on HyperFrames, formerly a HyperFrames Student Kit style workflow. This is a single workflow entry: reuse the kit's skills, two scene templates, and the local demo; do not split the 15 skills, two templates, or 406 draft cards into more catalog resources. HyperFrames is already in this catalog and is not replaced by this entry. The license is not clean MIT: the LICENSE body is MIT (Copyright 2026 Nate Herk) with an AIS brand-assets exception, GitHub SPDX is Other / NOASSERTION, HyperFrames is Apache-2.0, and GSAP is under the GreenSock Standard License. AIS branding and example content are not reusable assets. Source-reviewed on 2026-11-17 at 10511e5af86fc47756ea89803b397422e2d89284. The catalog preview hotlinks the README motion showreel; it was not copied into this repository. Not render-tested.",
+    "evidence_ids": [
+      "S-CV-233"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-17",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "product-demo",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License details are in S-CV-233.",
+    "preview": {
+      "kind": "video",
+      "url": "https://github.com/user-attachments/assets/056b46e9-7379-4e71-b825-20fb9f8e9555",
+      "license": "Not clean MIT: LICENSE body is MIT (Copyright 2026 Nate Herk) with an AIS brand-assets exception; GitHub SPDX Other / NOASSERTION; HyperFrames Apache-2.0; GSAP under the GreenSock Standard License. Showreel redistributability unconfirmed.",
+      "attribution": "Nate Herk (https://github.com/nateherkai/herk-edit-kit). README motion showreel hotlink. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-233 https://github.com/user-attachments/assets/056b46e9-7379-4e71-b825-20fb9f8e9555. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-17"
+    },
+    "license": "MIT with AIS brand-assets exception; HyperFrames and GSAP separate",
+    "readme_listed": true
+  },
+  {
+    "id": "snapcn",
+    "project_id": "snapcn",
+    "name": "snapcn",
+    "kind": "tool",
+    "url": "https://github.com/shadcn-labs/snapcn",
+    "section": "Motion Design Tools",
+    "description": "Remotion component library installed through the shadcn CLI, for product-demo motion in a user's own Remotion project. This is a single tool entry and is not split into films or scenes by component. The public component count remains unconfirmed. The repository is MIT (Copyright Sri Nath (snap-cn)). This project is distinct from Remocn/remocn and is not an alias of it. Source-reviewed on 2026-11-17 at 18b973d7592adf2099a4d5cc2d8970862a4e1172. The catalog preview hotlinks https://media.snapcn.dev/site/hero.gif; it was not copied into this repository. Not render-tested.",
+    "evidence_ids": [
+      "S-CV-234"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-17",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "product-demo",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License and Remocn details are in S-CV-234.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://media.snapcn.dev/site/hero.gif",
+      "license": "Repository MIT (Copyright Sri Nath (snap-cn)). hero.gif redistributability unconfirmed.",
+      "attribution": "Sri Nath / shadcn-labs (https://github.com/shadcn-labs/snapcn; https://snapcn.dev). Site hero GIF hotlink. Redistributability unconfirmed.",
+      "redistributable": false,
+      "source": "S-CV-234 https://media.snapcn.dev/site/hero.gif. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-17"
+    },
+    "license": "MIT",
+    "readme_listed": true
+  },
+  {
+    "id": "openmotion",
+    "project_id": "openmotion",
+    "name": "openmotion",
+    "kind": "framework",
+    "url": "https://github.com/nexu-io/openmotion",
+    "section": "Frameworks and Renderers",
+    "description": "Open-source agentic video studio from nexu-io, renamed from nexu-io/html-anything, with the old app on the legacy branch. One framework entry for a local pipeline that imports a HyperFrames project ZIP and exports a film. Distinct from catalog project open-motion (jsongo/open-motion only) and from cataloged html-video and open-design. The license is not clean Apache-2.0: root LICENSE is Apache-2.0 with an unfilled copyright placeholder; studio/LICENSE is Apache-2.0, Copyright 2026 HeyGen, Inc., on a HyperFrames 0.9.7 foundation; third-party templates, media, fonts, and GSAP/GreenSock keep their own terms. OpenDesign Plus, Pro, and Max are an account entitlement, not a precondition for using this code. The catalog preview hotlinks an official CDN GIF and was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-235"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-18",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split, relationship, and preview notes are in S-CV-235.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://releases.open-design.ai/open-motion/media/sha256/f4a30a4a3b2dbc5c43df68837bebb284d204a1408394e248d7df339154914917.gif",
+      "license": "Not clean Apache-2.0. Root LICENSE is Apache-2.0 with placeholder copyright Copyright [yyyy] [name of copyright owner]. studio/LICENSE is Apache-2.0, Copyright 2026 HeyGen, Inc. (HyperFrames 0.9.7). Third-party templates, media, fonts, and GSAP/GreenSock keep their own terms. Showcase brand references are not cleared for redistribution.",
+      "attribution": "nexu-io (https://github.com/nexu-io/openmotion; https://open-design.ai/motion/). Official CDN GIF hotlink. Redistributability left false because the showcase includes third-party brand references.",
+      "redistributable": false,
+      "source": "S-CV-235 https://releases.open-design.ai/open-motion/media/sha256/f4a30a4a3b2dbc5c43df68837bebb284d204a1408394e248d7df339154914917.gif. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-18"
+    },
+    "license": "Apache-2.0 (root and studio); third-party media and GSAP separate",
+    "readme_listed": true
+  },
+  {
+    "id": "cinetic",
+    "project_id": "cinetic",
+    "name": "cinetic",
+    "kind": "workflow",
+    "url": "https://github.com/Leonxlnx/cinetic",
+    "section": "Production Workflows",
+    "description": "Coding-agent workflow that writes a script and exports a short film in Remotion or GSAP, with copy checks. This is a single workflow entry. The root license is MIT; Remotion's terms and GSAP/GreenSock terms still apply. Media-branch demos are an older snapshot relative to the main 1.5 line, so the completeness trio is incomplete. The catalog preview hotlinks muted ledgerly-feature-loop.mp4 on the media branch; it was not copied into this repository. The media-branch README has a demo MIT statement; underlying music and font rights remain unverified. Not render-tested.",
+    "evidence_ids": [
+      "S-CV-236"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-18",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "short-film",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-236.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/Leonxlnx/cinetic/152fab492546749ca368a20353808cd8d7b2c630/ledgerly-feature-loop.mp4",
+      "license": "Root repository MIT. Remotion terms and GSAP/GreenSock terms still apply. Media-branch README states a demo MIT license; underlying music and font rights are unverified.",
+      "attribution": "Leonxlnx (https://github.com/Leonxlnx/cinetic). Muted hotlink of ledgerly-feature-loop.mp4 on the media branch. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-236 https://raw.githubusercontent.com/Leonxlnx/cinetic/152fab492546749ca368a20353808cd8d7b2c630/ledgerly-feature-loop.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-18"
+    },
+    "license": "MIT (code); Remotion and GSAP terms separate",
+    "readme_listed": true
+  },
+  {
+    "id": "claude-animation-skills",
+    "project_id": "claude-animation-skills",
+    "name": "claude-animation-skills",
+    "kind": "workflow",
+    "url": "https://github.com/artemnovitckii/claude-animation-skills",
+    "section": "Production Workflows",
+    "description": "One workflow entry for this Claude animation skill kit; do not split it into separate skills. /zach-3d-films is an alias of /zach-d-films, so there are 10 unique commands, not 11. The license is not clean MIT: GitHub SPDX is Other / NOASSERTION, the LICENSE body is MIT (Copyright 2026 Artem Novitckii), and kit/fonts are SIL OFL 1.1. HyperFrames and GSAP/GreenSock are fetched at install and are not MIT-licensed by this repository. Kurzgesagt, Dan Koe, Minecraft, and Zack D. Films are aesthetic references only; the README already disclaims affiliation with Zack D. Films. The catalog preview hotlinks docs/skills.jpg; it was not copied into this repository. A third-party claim of a successful run is not this catalog's render test. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-237"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-18",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split, brand-name, and preview notes are in S-CV-237.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/86f70106c9aeae1334184467da5776c533ada3bc/docs/skills.jpg",
+      "license": "Not clean MIT. GitHub SPDX is Other / NOASSERTION. LICENSE body is MIT (Copyright 2026 Artem Novitckii) and kit/fonts are SIL OFL 1.1. HyperFrames and GSAP/GreenSock are fetched at install and are not MIT-licensed by this repository. Contact-sheet redistributability left false.",
+      "attribution": "Artem Novitckii (https://github.com/artemnovitckii/claude-animation-skills; https://novitckii.com/resources/animation-skills/). Contact-sheet JPEG hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-237 https://raw.githubusercontent.com/artemnovitckii/claude-animation-skills/86f70106c9aeae1334184467da5776c533ada3bc/docs/skills.jpg. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-18"
+    },
+    "license": "MIT (code); fonts SIL OFL 1.1; HyperFrames and GSAP separate",
+    "readme_listed": true
+  },
+  {
+    "id": "motlab",
+    "project_id": "motlab",
+    "name": "motlab",
+    "kind": "framework",
+    "url": "https://github.com/staryone/motlab",
+    "section": "Frameworks and Renderers",
+    "description": "Open-source video-as-code engine from staryone. Each scene is a canvas page with one renderAt(t) function, exported to MP4 in headless Chrome with WebCodecs, and played in a review viewer. This is a single framework entry for the engine, the viewer, and the bundled motlab and motlab-assets skills; do not split those skills into separate entries. It is not a Remotion or HyperFrames plugin. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Stanyslaus Hary (motlab); Mediabunny, pulled at install, is MPL-2.0; optional scene libraries keep their own terms, including p5.js (LGPL-2.1) and GSAP/GreenSock. An author claim that it is faster than Remotion and HyperFrames is one scene on one Windows laptop, not a verified catalog result. The catalog preview hotlinks the official in-repo demo.avif; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-238"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-19",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split, benchmark, and preview notes are in S-CV-238.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/staryone/motlab/9a44f752fc25e4016dd1a7632fdcb332111638c2/assets/demo.avif",
+      "license": "Not clean MIT. Root LICENSE is MIT, Copyright 2026 Stanyslaus Hary (motlab). Mediabunny, pulled at install, is MPL-2.0. Optional scene libraries keep their own terms, including p5.js (LGPL-2.1) and GSAP/GreenSock. Demo redistributability left false.",
+      "attribution": "staryone (https://github.com/staryone/motlab). Official in-repo demo.avif hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-238 https://raw.githubusercontent.com/staryone/motlab/9a44f752fc25e4016dd1a7632fdcb332111638c2/assets/demo.avif. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-19"
+    },
+    "license": "MIT (code); Mediabunny MPL-2.0 and optional libraries separate",
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "claude-animation-base",
+    "project_id": "claude-animation-base",
+    "name": "claude-animation-base",
+    "kind": "workflow",
+    "url": "https://github.com/JohnHeibel/ClaudeAnimationBase",
+    "section": "Production Workflows",
+    "description": "One workflow entry for this p5.js and p5.brush starter kit for hand-painted cartoon animation with a coding agent; do not split it into separate scenes or skills. It is a more general base extracted from the author's finished film repository PDoomVideo, and it must stay a separate catalog entry from that film and from the cataloged workflow claude-animation-skills. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 John Heibel; p5.js is LGPL-2.1; p5.brush is MIT. Clawd is the character in the kit; this catalog has not confirmed affiliation or permission to use the character. The catalog preview hotlinks docs/emotions.webp; it was not copied into this repository. The repository has no official committed MP4. ANIMATION_GUIDE.md does not complete the completeness trio. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-239"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-19",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split, character, and relationship notes are in S-CV-239.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/JohnHeibel/ClaudeAnimationBase/0ac8bf2b31942376cb6b8c4074715595d512acd2/docs/emotions.webp",
+      "license": "Not clean MIT. Root LICENSE is MIT, Copyright 2026 John Heibel. p5.js is LGPL-2.1. p5.brush is MIT. Character-use permission is unconfirmed. Emotions-sheet redistributability left false.",
+      "attribution": "John Heibel (https://github.com/JohnHeibel/ClaudeAnimationBase). docs/emotions.webp hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-239 https://raw.githubusercontent.com/JohnHeibel/ClaudeAnimationBase/0ac8bf2b31942376cb6b8c4074715595d512acd2/docs/emotions.webp. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-19"
+    },
+    "license": "MIT (code); p5.js LGPL-2.1 separate",
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "short-film"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "motionswift",
+    "project_id": "motionswift",
+    "name": "motionswift",
+    "kind": "framework",
+    "url": "https://github.com/rxtech-lab/MotionSwift",
+    "section": "Frameworks and Renderers",
+    "description": "Native Remotion-compatible renderer and editor from rxtech-lab, built with Swift, Skia, and Metal for macOS 14 and iOS 17. This is a single framework entry; do not split the bundled agent skill into a separate entry. It is not the cataloged Remotion project, and it is not a Remotion template pack. The authors say full Remotion compatibility is not there yet; this catalog records a documented subset, not a verified claim of 100% compatibility. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 MotionSwift contributors; third-party dependencies and bundled tools keep their own terms, including Yoga, Sparkle, Skia, tsgo, esbuild, and ffmpeg; Remotion's terms still apply and are not relicensed by this repository. The catalog preview hotlinks the official in-repo motionswift.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-240"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-19",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split, compatibility, and preview notes are in S-CV-240.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/rxtech-lab/MotionSwift/d5cd21c80f3b8ec435ae350f6f8a80b495ebbb38/docs/images/rendering/motionswift.mp4",
+      "license": "Not clean MIT. Root LICENSE is MIT, Copyright 2026 MotionSwift contributors. Yoga, Sparkle, Skia, tsgo, esbuild, and ffmpeg keep their own terms. Remotion's terms still apply and are not relicensed by this repository. Preview redistributability left false.",
+      "attribution": "rxtech-lab (https://github.com/rxtech-lab/MotionSwift). Muted hotlink of the official in-repo motionswift.mp4. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-240 https://raw.githubusercontent.com/rxtech-lab/MotionSwift/d5cd21c80f3b8ec435ae350f6f8a80b495ebbb38/docs/images/rendering/motionswift.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-19"
+    },
+    "license": "MIT (code); Remotion and bundled libraries separate",
+    "readme_listed": true
+  },
+  {
+    "id": "mg-styles-15",
+    "project_id": "mg-styles-15",
+    "name": "mg-styles-15",
+    "kind": "collection",
+    "url": "https://github.com/Vincentwei1021/mg-styles-15",
+    "section": "Related Lists",
+    "description": "Fifteen motion-design films, one style each, from Vincentwei1021, with the prompt and source for every film. Pictures are drawn in code (SVG, Canvas, WebGL, and Three.js; the 3D film also uses Blender), and soundtracks are synthesized in the repository. This is one collection entry for the 15-style pack; do not split it into fifteen style or film entries, and do not merge it into the cataloged Remotion shot templates from the same author at video-shotcraft. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Vincentwei1021; instrument samples (VCSL), the HDRI, the paper texture, photos, and Natural Earth map data in the HUD film are CC0 or public domain; highlight.min.js is BSD-3-Clause; glyph outlines from OFL fonts stay under the SIL Open Font License; font files are not in the repository and keep their own terms. The catalog preview hotlinks the official in-repo flat-vector MP4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-241"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-23",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "threejs",
+        "html"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-241.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/Vincentwei1021/mg-styles-15/46fd009ff0988be7ab1d9a64dfe14e501c6c2521/videos/01-flat-vector.mp4",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Vincentwei1021. Instrument samples (VCSL), the HDRI, the paper texture, photos, and Natural Earth map data in the HUD film are CC0 or public domain. site/vendor/highlight.min.js is BSD-3-Clause. Glyph outlines in demos/04-3d-render/assets/mesh/ and demos/08-morph/glyphs.json stay under the SIL Open Font License. Font files are not in the repository and keep their own terms.",
+      "attribution": "Vincentwei1021 (https://github.com/Vincentwei1021/mg-styles-15). Official in-repo flat-vector MP4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-241 https://raw.githubusercontent.com/Vincentwei1021/mg-styles-15/46fd009ff0988be7ab1d9a64dfe14e501c6c2521/videos/01-flat-vector.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-23"
+    },
+    "license": "MIT (code); third-party media and fonts separate",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1920,
+      "height": 1080,
+      "frame": "landscape"
+    }
+  },
+  {
+    "id": "anidoodle",
+    "project_id": "anidoodle",
+    "name": "anidoodle",
+    "kind": "workflow",
+    "url": "https://github.com/alexgreensh/anidoodle",
+    "section": "Production Workflows",
+    "description": "One workflow entry for anidoodle from alexgreensh, a kit that writes illustrations, loops, and films as code, with a bundled engine and skill; do not split the 32 styles or the engine into separate entries. Marks and scores are written as functions, and four backends share one art core (Playwright, an HTML player, Remotion, and HyperFrames); this catalog does not treat that as a verified compatibility result. The license is Apache-2.0, Copyright 2026 Alex Greenshpun, and is not a complete grant by itself: an optional sound pack is installed from outside the repository (VCSL recordings are CC0; OpenAIR room impulses are CC BY 4.0 and need attribution); a van Gogh reference image in the repository is public domain and is not covered by the Apache license. An author claim that every render is identical is not a verified catalog result. The catalog preview hotlinks the official in-repo Mechanical Lepidoptera MP4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-242"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-23",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion",
+        "hyperframes",
+        "html"
+      ],
+      "genre": [
+        "short-film",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-242.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/alexgreensh/anidoodle/4ae27d2c281fcfd01bce87ab13dc5ad4df81a795/assets/mechanical-lepidoptera.mp4",
+      "license": "Apache-2.0, Copyright 2026 Alex Greenshpun, is not a complete grant by itself. An optional sound pack is not in the repository and is installed by skills/anidoodle/engine/tools/soundfetch.mjs (VCSL recordings are CC0 1.0; OpenAIR / University of York Audio Lab room impulses are CC BY 4.0 and redistribution must carry attribution). skills/anidoodle/engine/assets/refs/vangogh-almond-blossom.jpg is a public-domain reproduction of van Gogh's Almond Blossom (1890) and is not covered by the Apache grant.",
+      "attribution": "Alex Greenshpun (https://github.com/alexgreensh/anidoodle; https://alexgreenshpun.com). Official in-repo Mechanical Lepidoptera MP4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-242 https://raw.githubusercontent.com/alexgreensh/anidoodle/4ae27d2c281fcfd01bce87ab13dc5ad4df81a795/assets/mechanical-lepidoptera.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-23"
+    },
+    "license": "Apache-2.0 (code); optional audio and reference assets separate",
+    "readme_listed": true,
+    "media_meta": {
+      "width": 1080,
+      "height": 1080,
+      "frame": "square"
+    }
+  },
+  {
+    "id": "claude-code-video-toolkit",
+    "project_id": "claude-code-video-toolkit",
+    "name": "Claude Code Video Toolkit",
+    "kind": "workflow",
+    "url": "https://github.com/digitalsamba/claude-code-video-toolkit",
+    "section": "Production Workflows",
+    "description": "One workflow entry for Digital Samba's Claude Code video toolkit: it writes the script, voice, pictures, and a Remotion or MoviePy render from a prompt or a template. This single entry covers the templates, skills, and Python tools together; do not split the skills into separate entries, and do not merge it into the cataloged Remotion or Claude animation workflows. The license is not clean MIT: the root LICENSE is MIT, Copyright 2024 Digital Samba; Remotion's company terms still apply and are not relicensed by this repository; ElevenLabs and other cloud, model, and account services keep their own terms; optional Blender keeps its terms. An author-measured cost for a 90-second film is not a verified catalog result. The catalog preview hotlinks the official in-repo made-with.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-243"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-25",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion",
+        "python"
+      ],
+      "genre": [
+        "explainer",
+        "short-film"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-243.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/digitalsamba/claude-code-video-toolkit/0dbebf625f19d5b078a4f4aae71cc038ef6a4a70/site/media/made-with.mp4",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2024 Digital Samba. Remotion company terms still apply if used to compose or export and are not relicensed by this repository. ElevenLabs and other cloud, model, and account services keep their own terms. Optional Blender keeps its terms. Preview redistributability left false.",
+      "attribution": "Digital Samba (https://github.com/digitalsamba/claude-code-video-toolkit; https://digitalsamba.github.io/claude-code-video-toolkit/). Official in-repo made-with.mp4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-243 https://raw.githubusercontent.com/digitalsamba/claude-code-video-toolkit/0dbebf625f19d5b078a4f4aae71cc038ef6a4a70/site/media/made-with.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-25"
+    },
+    "license": "MIT (code); Remotion and third-party terms separate",
+    "readme_listed": true
+  },
+  {
+    "id": "remocn",
+    "project_id": "remocn",
+    "name": "Remocn",
+    "kind": "tool",
+    "url": "https://github.com/Remocn/remocn",
+    "section": "Motion Design Tools",
+    "description": "One tool entry for Remocn, a Remotion component registry with a Claude Code plugin, agent skill, and MCP server that plans a storyboard and installs components into a Remotion project. Do not split the component registry into many film entries, and do not merge this into the cataloged snapcn tool. Remotion is a prerequisite. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Remocn; Remotion's company terms still apply and are not relicensed by this repository; bundled Fontsource fonts keep their own terms. The catalog preview hotlinks the official in-repo tidepool-remocn.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-244"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-25",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "product-demo",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-244.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/Remocn/remocn/b8ba8c384c2cd6e93eb83df1fbbdb23f640873c1/public/videos/plugin-test/tidepool-remocn.mp4",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Remocn. Remotion company terms still apply and are not relicensed by this repository. Bundled Fontsource fonts keep their own terms. Preview redistributability left false.",
+      "attribution": "Remocn (https://github.com/Remocn/remocn; https://remocn.dev). Official in-repo tidepool-remocn.mp4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-244 https://raw.githubusercontent.com/Remocn/remocn/b8ba8c384c2cd6e93eb83df1fbbdb23f640873c1/public/videos/plugin-test/tidepool-remocn.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-25"
+    },
+    "license": "MIT (code); Remotion and fonts separate",
+    "readme_listed": true
+  },
+  {
+    "id": "uberscene",
+    "project_id": "uberscene",
+    "name": "uberscene",
+    "kind": "framework",
+    "url": "https://github.com/prefix-tree/uberscene",
+    "section": "Frameworks and Renderers",
+    "description": "One framework entry for uberscene from prefix-tree: a TSX file is the video, played and edited in the browser, and exported through headless Chrome by default. This catalog does not treat a no-FFmpeg path or experimental native codecs as a verified default. Do not merge it into Remotion, HyperFrames, html-video, motlab, or openmotion. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Bohdan Snisar; native codecs come from craft-libs (MIT OR Apache-2.0); loudness code is adapted from HyperFrames (Copyright 2026 HeyGen, Inc., Apache-2.0). Whether GSAP is a runtime dependency is not confirmed in this review. The catalog preview hotlinks the official in-repo product.webm; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-245"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-25",
+      "render_tested": false
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-245.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/prefix-tree/uberscene/2717df7669ba557a0078386d003fd48aacd90daf/docs/public/playground/product.webm",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Bohdan Snisar. Native codecs come from craft-libs (MIT OR Apache-2.0). Loudness code is adapted from HyperFrames, Copyright 2026 HeyGen, Inc., Apache-2.0. This is not a HyperFrames distribution. Whether GSAP is a runtime dependency is not confirmed. Preview redistributability left false.",
+      "attribution": "Bohdan Snisar / prefix-tree (https://github.com/prefix-tree/uberscene; https://uberscene.prefixtree.xyz/). Official in-repo product.webm hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-245 https://raw.githubusercontent.com/prefix-tree/uberscene/2717df7669ba557a0078386d003fd48aacd90daf/docs/public/playground/product.webm. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-25"
+    },
+    "license": "MIT (code); third-party codecs and HyperFrames adaptation separate",
+    "tags": {
+      "stack": [
+        "html"
+      ],
+      "genre": [
+        "motion-graphics"
+      ]
+    },
+    "readme_listed": true
+  },
+  {
+    "id": "soundkit",
+    "project_id": "soundkit",
+    "name": "SoundKit",
+    "kind": "tool",
+    "url": "https://github.com/soundza/soundkit",
+    "section": "Motion Design Tools",
+    "description": "One tool entry for Soundza's SoundKit, a Remotion sound registry installed with the shadcn CLI, plus a skill for frame-accurate placement. Do not split the 250 sounds into separate entries, and do not merge this into snapcn or remocn. The license is not clean MIT and is not all CC0: the code is MIT, Copyright 2026 Soundza; the 250 in-repo sounds (225 effects and 25 music beds) are CC0 1.0; sounds the skill downloads from the wider Soundza library use the Soundza License, not CC0; Remotion's company terms still apply. An author claim that hits land within one frame is not a verified catalog result. The catalog preview hotlinks the official in-repo soundkit-demo.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-246"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-25",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "music-video",
+        "motion-graphics"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-246.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/soundza/soundkit/3fcbafa6af0c4baa652e811a3348a4b9e585d079/assets/soundkit-demo.mp4",
+      "license": "Not clean MIT and not all CC0. Root LICENSE is standard MIT, Copyright (c) 2026 Soundza, covering code only. The 250 in-repo sounds (225 effects and 25 music beds) are CC0 1.0, including Soundza's edits. Sounds the skill downloads from the wider Soundza library use the Soundza License (https://soundza.com/license), which is not CC0. Remotion company terms still apply. The demo MP4 is not separately declared redistributable in LICENSE-AUDIO. Preview redistributability left false.",
+      "attribution": "Soundza (https://github.com/soundza/soundkit; https://soundza.com/soundkit). Official in-repo soundkit-demo.mp4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-246 https://raw.githubusercontent.com/soundza/soundkit/3fcbafa6af0c4baa652e811a3348a4b9e585d079/assets/soundkit-demo.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-25"
+    },
+    "license": "MIT (code); in-repo audio CC0-1.0; Remotion and Soundza library terms separate",
+    "readme_listed": true
+  },
+  {
+    "id": "brag",
+    "project_id": "brag",
+    "name": "brag",
+    "kind": "workflow",
+    "url": "https://github.com/latent-spaces/brag",
+    "section": "Production Workflows",
+    "description": "One workflow entry for brag, a Claude skill that turns a just-finished project into a short release video with motion, music, and share copy. The classic path hands a brief to the HyperFrames CLI; a slimmer path can run without HyperFrames. Do not merge this into the cataloged HyperFrames entry, or into other video workflow skills. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Shunit Haviv Hakimi; music from ende.app is CC BY 4.0 and needs attribution for commercial use; Kenney sound effects keep their own terms; HyperFrames terms still apply on the classic path and are not relicensed by this repository. The catalog preview hotlinks the official site brag-about-brag.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-247"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-26",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "hyperframes"
+      ],
+      "genre": [
+        "product-demo"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-247.",
+    "preview": {
+      "kind": "video",
+      "url": "https://latent-spaces.github.io/brag/assets/brag-about-brag.mp4",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Shunit Haviv Hakimi. Music from ende.app (Happy Beats / Business Moves) is CC BY 4.0 and commercial use needs attribution. Kenney sound effects keep their own terms. HyperFrames terms still apply on the classic path and are not relicensed by this repository. Preview redistributability left false.",
+      "attribution": "Shunit Haviv Hakimi / latent-spaces (https://github.com/latent-spaces/brag; https://latent-spaces.github.io/brag/; https://letsbrag.app/). Official site brag-about-brag.mp4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-247 https://latent-spaces.github.io/brag/assets/brag-about-brag.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-26"
+    },
+    "license": "MIT (code); third-party audio and HyperFrames terms separate",
+    "readme_listed": true
+  },
+  {
+    "id": "tutorials-kit",
+    "project_id": "tutorials-kit",
+    "name": "Tutorials Kit",
+    "kind": "workflow",
+    "url": "https://github.com/Side-Products/tutorials-kit",
+    "section": "Production Workflows",
+    "description": "One workflow entry for Tutorials Kit, which records browser steps with Playwright and renders a narrated tutorial video with Remotion, plus screenshots and docs. Do not merge this into autocast or into other Remotion workflow entries. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Side-Products and Tutorials Kit contributors; Remotion's company terms still apply and are not relicensed by this repository; Playwright, FFmpeg, and optional voice services keep their own terms. The catalog preview hotlinks the official in-repo tutorials-kit-demo.gif, which is silent; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-248"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-26",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "explainer",
+        "product-demo"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-248.",
+    "preview": {
+      "kind": "thumb_link",
+      "url": "https://raw.githubusercontent.com/Side-Products/tutorials-kit/49a25ce01a1489eca44d18c388a2448634fd3a12/docs/assets/tutorials-kit-demo.gif",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Side-Products and Tutorials Kit contributors. Remotion company terms still apply and commercial use may need a separate purchase; they are not relicensed by this repository. Playwright, Sharp, FFmpeg, and optional OpenAI-compatible and ElevenLabs voice services keep their own terms. Faceless examples do not grant third-party brand, music, or voice rights. GIF redistributability left false.",
+      "attribution": "Side-Products (https://github.com/Side-Products/tutorials-kit). Official in-repo tutorials-kit-demo.gif hotlink. The GIF is silent. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-248 https://raw.githubusercontent.com/Side-Products/tutorials-kit/49a25ce01a1489eca44d18c388a2448634fd3a12/docs/assets/tutorials-kit-demo.gif. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-26"
+    },
+    "license": "MIT (code); Remotion and third-party terms separate",
+    "readme_listed": true
+  },
+  {
+    "id": "autocast",
+    "project_id": "autocast",
+    "name": "Autocast",
+    "kind": "workflow",
+    "url": "https://github.com/nikhil-r0/autocast",
+    "section": "Production Workflows",
+    "description": "One workflow entry for Autocast, which verifies a real browser flow and then renders a product demo video with Playwright, Remotion, and optional Gemini or voice services. Do not merge this into tutorials-kit or into other Remotion workflow entries. The license is not clean MIT: the root LICENSE is MIT, Copyright 2026 Autocast AI contributors; Remotion's company terms still apply and are not relicensed by this repository; Playwright, Kane, Gemini, and optional voice services keep their own terms. Author claims about a verification or proof chain are not verified catalog results. The catalog preview hotlinks the official in-repo sample-demo.mp4; it was not copied into this repository. Not render-tested. The completeness trio is incomplete.",
+    "evidence_ids": [
+      "S-CV-249"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-11-26",
+      "render_tested": false
+    },
+    "tags": {
+      "stack": [
+        "remotion"
+      ],
+      "genre": [
+        "product-demo"
+      ]
+    },
+    "editorial_note": "Suggested video uses are curator assessments, not upstream guarantees. The preview was hotlinked, not copied, and this entry was not render-tested. License-split and preview notes are in S-CV-249.",
+    "preview": {
+      "kind": "video",
+      "url": "https://raw.githubusercontent.com/nikhil-r0/autocast/e3a89b28cdaa59b93bcc0ff847478d398956f571/examples/output/sample-demo.mp4",
+      "license": "Not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Autocast AI contributors. Remotion company terms still apply and are not relicensed by this repository. Playwright, Kane CLI / LambdaTest hosted-report terms, Google Gemini, and ElevenLabs keep their own terms. Preview redistributability left false.",
+      "attribution": "nikhil-r0 (https://github.com/nikhil-r0/autocast). Official in-repo sample-demo.mp4 hotlink. Redistributability left false.",
+      "redistributable": false,
+      "source": "S-CV-249 https://raw.githubusercontent.com/nikhil-r0/autocast/e3a89b28cdaa59b93bcc0ff847478d398956f571/examples/output/sample-demo.mp4. Hotlink only; not copied into this repository. Not a local render test.",
+      "checked_at": "2026-11-26"
+    },
+    "license": "MIT (code); Remotion and third-party terms separate",
+    "readme_listed": true
+  }
+]

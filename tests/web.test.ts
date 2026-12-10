@@ -5,13 +5,13 @@ import {renderToString} from 'react-dom/server';
 import {App,GalleryCard,coverStill} from '../web/src/App';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,createGalleryBrowseState,selectGalleryCategory,loadMoreGalleryItems} from '../web/src/galleryBrowsing';
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type PreviewMedia} from '../web/src/galleryPlayback';
-import resourceData from '../data/resources.json';
+import isolatedArchive from '../data/isolated-archive.json';
 import projectData from '../data/projects.json';
 import {isolationRule} from '../scripts/lib/public-display.mjs';
 import {RESOURCE_TAG_VALUES} from '../scripts/lib/catalog.mjs';
 import {CHART_TOTAL} from '../web/src/heroReel';
 import {FABLE_SPOTLIGHT_PATH,fableSpotlightHomeItems,fableSpotlightItems} from '../web/src/fableSpotlight';
-import {allPaths,resources,projects,collections,filterResources,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,kindNames,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterAllowlist,tagFilterVocabulary,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
+import {allPaths,resources,projects,collections,filterResources,filterUnifiedCases,unifiedCases,unifiedTagVocabulary,LIBRARY_PAGE_SIZE,routeForPath,pageMeta,coreCount,isCore,isolatedProjectId,featuredIds,featuredGalleryIds,featuredGalleryItems,homeGalleryItems,homePreviewItems,homePreviewGroups,videoOrientation,previewSpecs,kindCount,kindNames,kindGroups,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterAllowlist,tagFilterVocabulary,isYouTubePreview,previewCaption,previewMode,previewPlayable,previewPoster,previewUrl,resolvePreview,type Resource} from '../web/src/model';
 
 function renderGalleryCard(resource:Resource,base='/') {
  return renderToString(React.createElement(GalleryCard,{
@@ -39,11 +39,13 @@ const COLLECTION_ORDER: Record<string,string[]> = {
 };
 
 test('public surfaces omit the isolated freelancer-templates inventory',()=>{
- const isolated=resourceData.filter(resource=>resource.project_id===isolationRule.resource_project_id);
+ const isolated=isolatedArchive.records;
  assert.equal(isolationRule.resource_project_id,isolatedProjectId);
  assert.equal(isolated.length,688);
- assert.equal(resourceData.length,1001);
+ assert.equal(resources.length+isolated.length,1001);
  assert.equal(resources.length,313);
+ assert.equal(unifiedCases.length,3100);
+ assert.equal(unifiedCases.some(c=>c.deliverables.project_id===isolatedProjectId),false);
  assert.equal(resources.filter(resource=>resource.preview).length,305);
  assert.equal(resources.filter(resource=>resource.preview?.kind==='video').length,228);
  assert.equal(resources.filter(resource=>resource.preview?.kind==='thumb_link').length,71);
@@ -93,7 +95,7 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.doesNotMatch(library,/\b984\b|\b986\b|\b989\b|\b992\b|\b994\b|\b997\b|\b998\b|\b1001\b/);
  assert.doesNotMatch(projectIndex,/\/previews\/freelancer-/);
  assert.doesNotMatch(library,/\/previews\/freelancer-/);
- assert.match(library.replace(/<!--[\s\S]*?-->/g,''),/<b>222<\/b> video cases/);
+ assert.match(library.replace(/<!--[\s\S]*?-->/g,''),/<b>3,100<\/b> video cases/);
  assert.equal(projectIndex.includes('Freelancer Templates'),false);
  assert.equal(direct.includes(sample.name),false);
  assert.equal(project.includes('Freelancer Templates'),false);
@@ -135,22 +137,25 @@ test('library filters split films from scenes and read stored completeness field
  assert.equal(projectPackageFilter.active,false);
  assert.equal(tagFilterVocabulary.status,'ready');
  const library=renderToString(React.createElement(App,{path:'/library/'}));
- assert.ok(library.indexOf('kind-group-core')<library.indexOf('kind-group-reference'));
- assert.match(library,/Films<span>37<\/span>/);
- assert.match(library,/Scenes<span>67<\/span>/);
- assert.match(library,/Map animation presets<span>6<\/span>/);
- assert.match(library,/Shot recipes<span>111<\/span>/);
- assert.match(library,/Visual styles<span>46<\/span>/);
- assert.match(library,/Optional stack and genre tags\. Some resources have none\. Filtering does not change the catalog\./);
- assert.match(library,/Stack and genre tags are optional, and some resources have none\. Filtering does not change the catalog itself\./);
- assert.doesNotMatch(library,/Waiting for the controlled vocabulary/);
- assert.doesNotMatch(library,/Tags stay off/);
- assert.match(library,/No project-package field is stored/);
+ const cleanLibrary=library.replace(/<!--[\s\S]*?-->/g,'');
+ const toolsPage=renderToString(React.createElement(App,{path:'/tools/'}));
+ assert.equal(unifiedTagVocabulary.status,'ready');
+ assert.match(cleanLibrary,/Curated source <span>222<\/span>/);
+ assert.match(cleanLibrary,/Live rebuilds <span>84<\/span>/);
+ assert.match(cleanLibrary,/Open-source repos <span>122<\/span>/);
+ assert.match(cleanLibrary,/Community feed <span>2812<\/span>/);
+ assert.match(cleanLibrary,/Still previews <span>45<\/span>/);
+ assert.match(cleanLibrary,/Controlled stack and genre vocabulary across all 3,100 cases\./);
+ assert.doesNotMatch(cleanLibrary,/Waiting for the controlled vocabulary/);
+ assert.doesNotMatch(cleanLibrary,/Tags stay off/);
+ assert.match(cleanLibrary,/No project-package field is stored/);
  const tagField=library.slice(library.indexOf('<fieldset class="filter-tags"'),library.indexOf('</fieldset>',library.indexOf('<fieldset class="filter-tags"')));
  assert.equal(tagField.includes('disabled'),false);
  assert.match(library,/<input[^>]*disabled[^>]*aria-describedby="package-filter-note"/);
  assert.doesNotMatch(library,/<option[^>]*>Film \(/);
- assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,222);
+ assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,LIBRARY_PAGE_SIZE);
+ assert.equal(filterUnifiedCases({}).length,3100);
+ assert.match(toolsPage,/Tools, workflows &amp; prompts\./);
  const about=renderToString(React.createElement(App,{path:'/about/'}));
  assert.ok(about.indexOf('kind-group-copy-core')<about.indexOf('kind-group-copy-reference'));
  assert.match(about,/These groups are not new catalog sections/);
@@ -219,9 +224,9 @@ test('library tag filters list used public stack and genre values only',()=>{
  const library=renderToString(React.createElement(App,{path:'/library/'}));
  const tagField=library.slice(library.indexOf('class="filter-tags"'),library.indexOf('What are you making?'));
  const controls=[...tagField.matchAll(/name="(stack|genre)" value="([^"]+)"[\s\S]*?<span class="filter-count">(\d+)<\/span>/g)].map(match=>[match[1],match[2],Number(match[3])]);
- assert.deepEqual(controls,tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>[group.id,option.value,option.count])));
+ assert.deepEqual(controls,unifiedTagVocabulary.groups.flatMap(group=>group.options.map(option=>[group.id,option.value,option.count])));
  assert.doesNotMatch(tagField,/fable-5-2|value="source"|value="method"|name="source"|name="method"|disabled/);
- assert.doesNotMatch(library,/fable-5-2/);
+ assert.match(library,/aria-label="Filter by source origin"/);
  const home=renderToString(React.createElement(App,{path:'/'}));
  const spotlightStart=home.indexOf('class="fable-spotlight"');
  const spotlightEnd=home.indexOf('id="featured"');
@@ -690,11 +695,13 @@ test('browse cards show the reviewed still, labelled, and keep the editorial cov
   const href=(path='')=>base+path;
   const library=renderToString(React.createElement(App,{path:`${base}library/`,base}));
   const toolsPage=renderToString(React.createElement(App,{path:`${base}tools/`,base}));
-  const libraryCards=[...library.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  const libraryCards=[...library.matchAll(/<article class="resource-card[^"]*"[^>]* (?:data-resource-id|data-case-id)="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  const resourceCardsInLibrary=[...library.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
   const toolsCards=[...toolsPage.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
-  assert.equal(libraryCards.length,222);
+  assert.equal(libraryCards.length,LIBRARY_PAGE_SIZE);
+  assert.ok(resourceCardsInLibrary.length>0);
   assert.equal(toolsCards.length,46);
-  const cards=[...libraryCards,...toolsCards];
+  const cards=[...resourceCardsInLibrary,...toolsCards];
   let editorial=0;
   for(const [,id,card] of cards){
    const resource=resources.find(r=>r.id===id)!;
@@ -804,7 +811,9 @@ test('every page shares one shell: the same header, a marked current section and
   assert.equal(/\bhome-site\b/.test(html),path==='/',path);
  }
  const library=renderToString(React.createElement(App,{path:'/library/'}));
- assert.equal([...library.matchAll(/<div class="art-frame"><a class="art-link"[^>]*tabindex="-1" aria-hidden="true">/g)].length,222,'default video-case library covers are decorative links inside the shared frame');
+ const artCount=[...library.matchAll(/<div class="art-frame">/g)].length;
+ assert.equal(artCount,LIBRARY_PAGE_SIZE,'default library SSR renders 36 paginated video case cards');
+ assert.ok([...library.matchAll(/<div class="art-frame"><a class="art-link"[^>]*tabindex="-1" aria-hidden="true">/g)].length>0,'curated covers in library are decorative links inside the shared frame');
  const projectsPage=renderToString(React.createElement(App,{path:'/projects/'})).replace(/<!--[\s\S]*?-->/g,'');
  assert.doesNotMatch(projectsPage,/>1 resources</);
  assert.match(projectsPage,/>1 resource</);

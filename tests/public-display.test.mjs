@@ -10,11 +10,23 @@ import {
 } from '../scripts/lib/public-display.mjs';
 import { assertPublicDist, stripIsolatedPosters } from '../scripts/lib/public-dist.mjs';
 
+import {caseToResourceShape} from '../scripts/lib/catalog.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
+const loadFullCuratedAndIsolated = () => {
+  const casesDoc = readJson('data/cases.json');
+  const tools = readJson('data/tools.json');
+  const archive = readJson('data/isolated-archive.json');
+  return [
+    ...casesDoc.items.filter((item) => item.tier === 'curated').map(caseToResourceShape),
+    ...tools,
+    ...archive.records,
+  ];
+};
 
 test('the isolation rule selects the retained freelancer-templates inventory', () => {
-  const resources = readJson('data/resources.json');
+  const resources = loadFullCuratedAndIsolated();
   const projects = readJson('data/projects.json');
   const isolated = resources.filter(isIsolatedResource);
   const visible = publicResources(resources);
@@ -47,16 +59,16 @@ test('the isolation rule selects the retained freelancer-templates inventory', (
   assert.equal(isolatedPosterBasenames(resources).length, 688);
 });
 
-test('catalog modules shipped to the site drop isolated rows and keep the repository file intact', () => {
-  const resources = readJson('data/resources.json');
-  const filtered = JSON.parse(filterCatalogModule('data/resources.json', JSON.stringify(resources)));
-  assert.equal(filtered.length, 313);
-  assert.equal(filtered.some(isIsolatedResource), false);
-  assert.equal(resources.filter(isIsolatedResource).length, 688);
-  const posters = readJson('data/preview-posters.json');
-  const publicPosters = JSON.parse(filterCatalogModule('/repo/data/preview-posters.json', JSON.stringify(posters)));
-  assert.equal(publicPosters.some((poster) => String(poster.resource_id).startsWith('freelancer-')), false);
-  assert.equal(posters.filter((poster) => String(poster.resource_id).startsWith('freelancer-')).length, 688);
+test('catalog modules shipped to the site drop isolated rows and forbid archive/provenance imports', () => {
+  const tools = readJson('data/tools.json');
+  const filteredTools = JSON.parse(filterCatalogModule('data/tools.json', JSON.stringify(tools)));
+  assert.equal(filteredTools.length, 46);
+  assert.equal(filteredTools.some(isIsolatedResource), false);
+  const projects = readJson('data/projects.json');
+  const filteredProjects = JSON.parse(filterCatalogModule('data/projects.json', JSON.stringify(projects)));
+  assert.equal(filteredProjects.some((p) => p.id === 'freelancer-templates'), false);
+  assert.throws(() => filterCatalogModule('/repo/data/isolated-archive.json', '{}'), /must not import/);
+  assert.throws(() => filterCatalogModule('/repo/data/media-provenance.json', '{}'), /must not import/);
   const wrapped = filterCatalogModule('evidence.json', 'export default [{"id":"S-CV-074","project_id":"freelancer-templates"},{"id":"S-CV-001","project_id":"ink"}]\n');
   assert.match(wrapped, /^export default /);
   assert.deepEqual(JSON.parse(wrapped.replace(/^export default\s*/, '')), [{ id: 'S-CV-001', project_id: 'ink' }]);
@@ -100,9 +112,9 @@ test('dist isolation removes copied posters and rejects leftover pages, search d
   }
 });
 
-test('public READMEs list the public index and leave the 688 records in data', async () => {
-  const resources = readJson('data/resources.json');
-  const isolatedUrls = new Set(resources.filter(isIsolatedResource).map((resource) => resource.url));
+test('public READMEs list the public index and leave the 688 records in isolated-archive', async () => {
+  const archive = readJson('data/isolated-archive.json');
+  const isolatedUrls = new Set(archive.records.map((resource) => resource.url));
   const [english, chinese] = await Promise.all([
     readFile(path.join(root, 'README.md'), 'utf8'),
     readFile(path.join(root, 'README.zh-CN.md'), 'utf8'),
@@ -113,5 +125,5 @@ test('public READMEs list the public index and leave the 688 records in data', a
   }
   assert.match(english, /contains 267 reusable/);
   assert.match(chinese, /首批 267 个可复用单元：104 个成片或场景工程、6 个地图镜头、111 个镜头配方、46 个风格文件/);
-  assert.equal(resources.filter(isIsolatedResource).length, 688);
+  assert.equal(archive.records.length, 688);
 });

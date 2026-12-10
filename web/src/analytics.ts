@@ -1,4 +1,4 @@
-import {allPaths,collections,evidence,galleryLinks,isListedTagFilter,kindNames,LIBRARY_VIEW_IDS,pageMeta,projects,repo,resources,routeForPath} from './model';
+import {allPaths,collections,evidence,galleryLinks,isListedTagFilter,kindNames,LIBRARY_VIEW_IDS,pageMeta,projects,repo,resources,routeForPath,UNIFIED_SORT_OPTIONS,UNIFIED_VIEW_IDS,unifiedCases} from './model';
 
 export type AnalyticsConsent = 'unknown' | 'granted' | 'denied';
 export type AnalyticsPlacement = 'home_gallery' | 'home_featured' | 'home_spotlight' | 'spotlight' | 'library' | 'tools' | 'collection' | 'project' | 'saved' | 'resource_detail' | 'header' | 'footer' | 'about' | 'hero' | 'source_panel' | 'review_sources' | 'gallery_preview';
@@ -17,7 +17,7 @@ export interface AnalyticsEvents {
   gallery_category_select:{category:Category;placement?:AnalyticsPlacement};
   gallery_load_more:{category:Category;visible_count:number;placement?:AnalyticsPlacement};
   search_results_view:{result_count:number;query_length:number;has_query?:boolean;placement?:AnalyticsPlacement};
-  filter_resources:{filter_name:'view'|'kind'|'project'|'use'|'sort'|'reset'|'video'|'prompt'|'license'|'redistributable'|'stack'|'genre'|'frame'|'duration'|'reuse';filter_value?:string;result_count?:number;has_query?:boolean;placement?:AnalyticsPlacement};
+  filter_resources:{filter_name:'view'|'kind'|'project'|'use'|'origin'|'sort'|'reset'|'video'|'prompt'|'license'|'redistributable'|'stack'|'genre'|'frame'|'duration'|'reuse';filter_value?:string;result_count?:number;has_query?:boolean;placement?:AnalyticsPlacement};
 }
 export type AnalyticsAvailability = {available:boolean;reason:'ready'|'disabled'|'invalid_measurement_id'|'unapproved_origin'|'unavailable'};
 export const ANALYTICS_CONSENT_KEY = 'acv:analytics-consent';
@@ -96,11 +96,11 @@ function eventParameters(name:keyof AnalyticsEvents,input:unknown):Record<string
     output.category=raw.category;
     if(name==='gallery_load_more'){
       if(typeof raw.visible_count!=='number'||!Number.isFinite(raw.visible_count)||raw.visible_count<0)return null;
-      output.visible_count=Math.min(resources.length,Math.floor(raw.visible_count));
+      output.visible_count=Math.min(unifiedCases.length,Math.floor(raw.visible_count));
     }
   } else if(name==='search_results_view'){
     if(typeof raw.result_count!=='number'||!Number.isFinite(raw.result_count)||raw.result_count<0||typeof raw.query_length!=='number'||!Number.isFinite(raw.query_length)||raw.query_length<0)return null;
-    output.result_count=Math.min(resources.length,Math.floor(raw.result_count));
+    output.result_count=Math.min(unifiedCases.length,Math.floor(raw.result_count));
     output.query_length=Math.min(200,Math.floor(raw.query_length));
     output.has_query=raw.query_length>0;
   } else if(name==='filter_resources'){
@@ -108,11 +108,11 @@ function eventParameters(name:keyof AnalyticsEvents,input:unknown):Record<string
     if(typeof value!=='string')return null;
     const completeness = filter==='video'||filter==='prompt'||filter==='license'||filter==='redistributable';
     const tagGroup = filter==='stack'||filter==='genre'?filter:null;
-    const valid = filter==='view'?(value===''||LIBRARY_VIEW_IDS.has(value)):filter==='kind'?(value===''||Object.hasOwn(kindNames,value)):filter==='project'?(value===''||projectIds.has(value)):filter==='use'?(value===''||collectionIds.has(value)):filter==='frame'?(value===''||['landscape','portrait','square'].includes(value)):filter==='duration'?(value===''||['short','medium','feature','long'].includes(value)):filter==='reuse'?(value===''||['code','style','tool','workflow'].includes(value)):filter==='sort'?['curated','project','longest','shortest','name'].includes(value):filter==='reset'?value==='':completeness?value===''||value==='1':tagGroup?isListedTagFilter(tagGroup,value):false;
+    const valid = filter==='view'?(value===''||LIBRARY_VIEW_IDS.has(value)||UNIFIED_VIEW_IDS.has(value)):filter==='kind'?(value===''||Object.hasOwn(kindNames,value)||['showcase','interactive-rebuild','repo-case'].includes(value)):filter==='project'?(value===''||projectIds.has(value)):filter==='use'?(value===''||collectionIds.has(value)):filter==='origin'?(value===''||value==='catalog'||value==='fable-5-2'):filter==='frame'?(value===''||['landscape','portrait','square'].includes(value)):filter==='duration'?(value===''||['short','medium','feature','long'].includes(value)):filter==='reuse'?(value===''||['code','rebuild','repo','style','redistributable','tool','workflow'].includes(value)):filter==='sort'?(UNIFIED_SORT_OPTIONS.some(o=>o.id===value)||value==='curated'):filter==='reset'?value==='':completeness?value===''||value==='1':tagGroup?isListedTagFilter(tagGroup,value):false;
     if(!valid||typeof filter!=='string')return null;
     output.filter_name=filter;
     output.filter_value=value;
-    if(typeof raw.result_count==='number'&&Number.isFinite(raw.result_count)&&raw.result_count>=0)output.result_count=Math.min(resources.length,Math.floor(raw.result_count));
+    if(typeof raw.result_count==='number'&&Number.isFinite(raw.result_count)&&raw.result_count>=0)output.result_count=Math.min(unifiedCases.length,Math.floor(raw.result_count));
     if(typeof raw.has_query==='boolean')output.has_query=raw.has_query;
   } else {return null;}
   if(typeof raw.destination_domain==='string'&&knownDomains.has(raw.destination_domain.toLowerCase()))output.destination_domain=raw.destination_domain.toLowerCase();

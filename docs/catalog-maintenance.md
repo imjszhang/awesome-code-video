@@ -4,20 +4,19 @@
 
 The public READMEs remain manually curated. A small local catalog makes prior research searchable, keeps projects distinct from their reusable examples, and checks evidence references before changes are published. No database server, credentials, video renderer, or background task is needed.
 
-## Three Layers
+## Unified Six-File Architecture (`data/`)
 
 | File | Identity | What it stores |
 | --- | --- | --- |
-| `data/projects.json` | Stable project ID; GitHub numeric repository ID where available | Official repository, known alternate URLs, names, and default branch. |
-| `data/resources.json` | Stable resource ID | A specific film, scene, preset, shot, style, framework, tool, workflow, generative prompt, or related list; its project, English description, and evidence references. |
-| `data/evidence.json` | `S-CV-NNN` or `S-GVP-NNN` | A source URL, what was inspected, review date, source status, and limitations. Generative video prompts use `S-GVP-NNN`. |
+| `data/cases.json` | Stable case ID (`items[]`) | All 3,100 deduplicated public video cases under the `UnifiedCase` schema: curated templates (`tier: "curated"`, `readme_listed: true`, 267 entries), interactive/MP4 clean-room rebuilds (`tier: "rebuild"`, 84 entries), cited open-source GitHub repositories (`tier: "repo"`, 154 cases / 122 unique primary repos), and community showcases (`tier: "community"`, 2,595 entries). Source provenance headers stay in `sources`. |
+| `data/tools.json` | Stable tool/resource ID | All 46 curated supporting frameworks, motion design tools, production workflows, generative video prompts, and related lists (`readme_listed: true`). |
+| `data/projects.json` | Stable project ID; GitHub numeric repository ID where available | Official repository, known alternate URLs, names, and default branch for curated catalog projects. |
+| `data/evidence.json` | `S-CV-NNN` or `S-GVP-NNN` | Source URLs, inspection notes, review date, source status, and limitations. Generative video prompts use `S-GVP-NNN`. |
+| `data/media-provenance.json` | Resource ID or Fable post ID | Heavy SHA-256 checksums, downloaded source byte ranges, capture timestamps, frame counts, composition format evidence, and replacement still notes. Kept out of the client JS bundle. |
+| `data/isolated-archive.json` | `resource_project_id` + archived IDs | The public-display isolation rule plus the 688 retained `freelancer-templates` records and their 688 poster provenance entries. Kept out of READMEs, client JS bundles, and built HTML/sitemap. |
 | `research/candidates.json` | Generated candidate ID | Discovery URLs, optional resolved resource URLs, and prior decisions, including rejected and deferred candidates. |
 
-`data/fable-52-gallery.json` is not one of these layers. It feeds the public Fable 5.2 spotlight only. Append posts to that file. Do not copy them into the project, resource, or evidence files, and do not add them to either README or to catalog counts. `npm run check` does not require those posts to appear in the index.
-
-`data/fable-52-research-repos.json` is the same kind of standalone file. It lists repositories cited in those posts for `/spotlight/fable-5-2/projects/`. It is not a curated catalog entry. Do not load it in the catalog, README, or traceability checks, and do not copy those repositories into `data/projects.json`.
-
-`data/fable-52-prompt-rebuilds.json` is also an isolated standalone file for `/spotlight/fable-5-2/projects/`. It records the 84 clean-room local code rebuilds hosted under `/spotlight/fable-5-2-rebuilds/` so creators can launch demos or inspect rebuilt sources without mixing them into the curated catalog or cited third-party repositories.
+Within `data/cases.json`, `readme_listed: true` strictly identifies curated catalog cases (`tier === "curated"`), while community showcases, clean-room rebuilds, and cited third-party repos keep `readme_listed: false`, `review.render_tested: false`, and honest license statuses (`Unreviewed (see repo)` where unreviewed). `npm run check` validates the entire unified schema in `data/cases.json` while keeping `README.md` / `README.zh-CN.md` and `js-traceability` focused on curated `readme_listed: true` items, `data/tools.json`, and `data/isolated-archive.json`.
 
 The initial migration contains 13 projects, 38 listed resources, and 40 evidence records. Thirty resources are the main reusable examples; four frameworks, two workflows, and two related lists are supporting entries. The candidate queue starts empty rather than inventing a research history for existing entries.
 
@@ -84,14 +83,12 @@ The first-edition references preserve the source/documentation review dated 2026
 
 ## Controlled tags
 
-A resource in `data/resources.json` may include an optional `tags` object. Omit the field when neither group applies. Do not write an empty object or an empty array. This field is only for the main index. Do not add it to `data/fable-52-gallery.json`, and do not copy spotlight posts into the index to give them tags.
-
-Allowed keys are only `stack` and `genre`. Do not write `source`, `method`, or any other key. Each present key is a nonempty array of unique strings from this vocabulary:
+Curated entries in `data/cases.json` and `data/tools.json` use optional controlled `tags` (`stack` and `genre`), while all non-curated cases in `data/cases.json` carry non-empty `tags.genre` (and optional `tags.stack`) from the same controlled vocabulary (with raw discovery labels stored separately in `tags.extra`). Allowed keys for the controlled vocabulary are only `stack` and `genre`:
 
 - `stack`: `remotion`, `hyperframes`, `motion-canvas`, `revideo`, `theatre-js`, `blender`, `unreal`, `unity`, `threejs`, `html`, `python`, `manim`
 - `genre`: `short-film`, `game`, `interactive`, `explainer`, `music-video`, `motion-graphics`, `simulation`, `product-demo`, `data-story`, `maps-travel`, `typography`
 
-`fable-5-2` is not a catalog tag. It stays on the separate Fable spotlight and must not appear anywhere under `tags` in `data/resources.json`. A resource with no `tags` field is valid. `catalog:check` does not require every resource to be tagged. The library filter lists a value only when a public resource uses it, and only for `stack` and `genre`. Several values in one group match any of them; both groups together must match. The Fable 5.2 spotlight does not use this filter. Filtering does not change catalog membership.
+`fable-5-2` is not a catalog tag and must never appear inside `tags` on curated `origin: "catalog"` records. Filtering does not alter curated catalog membership or README counts.
 
 ## Preview Media
 
@@ -109,7 +106,7 @@ A resource may include an optional `preview` object when an upstream file or pag
 }
 ```
 
-`kind` is `video` for a direct video file, `embed` for an upstream page, or `thumb_link` for an image such as an animated GIF or WebP. `poster` is an optional HTTPS image URL or bundled `/previews/<resource-id>.webp` frame capture, and must be omitted when unknown. Bundled captures have provenance in `data/preview-posters.json`. `redistributable` is a boolean. `true` is only for a direct `video` or `thumb_link` image whose upstream terms allow redistribution; uncertain or noncommercial media stays `false`. `source` records the evidence id and upstream URL, including open questions. `checked_at` is the review date. A `preview` does not change `review.render_tested`: linking a file is not a local render test. When a new media URL is the evidence, add a reviewed `preview-media` record instead of marking an unverified link as reviewed. The website reads the same object through `web/src/preview.ts`. A missing or invalid preview stays an editorial cover and is not described as a render.
+`kind` is `video` for a direct video file, `embed` for an upstream page, or `thumb_link` for an image such as an animated GIF or WebP. `poster` is an optional HTTPS image URL or bundled `/previews/<resource-id>.webp` frame capture, and must be omitted when unknown. Bundled captures have full provenance in `data/media-provenance.json`. `redistributable` is a boolean. `true` is only for a direct `video` or `thumb_link` image whose upstream terms allow redistribution; uncertain or noncommercial media stays `false`. `source` records the evidence id and upstream URL, including open questions. `checked_at` is the review date. A `preview` does not change `review.render_tested`: linking a file is not a local render test. When a new media URL is the evidence, add a reviewed `preview-media` record instead of marking an unverified link as reviewed. The website reads the same object through `web/src/preview.ts`. A missing or invalid preview stays an editorial cover and is not described as a render.
 
 ## Generative Video Prompts
 
@@ -117,7 +114,7 @@ A resource may include an optional `preview` object when an upstream file or pag
 
 ## Public display isolation
 
-`data/public-display-isolation.json` records a public-display rule, not a change to the inclusion policy in [Selection and Review Notes](selection.md). A resource is isolated when its `project_id` is `freelancer-templates`, the catalog project for `linda-mhmd/freelancer-templates.org` and `https://freelancer-templates.org/`. On the 2026-11-10 inventory that rule is 688 film resources. Their records, evidence, and derived WebP posters stay in `data/` and `web/public/previews/`.
+`data/isolated-archive.json` records the public-display isolation rule plus the 688 retained `freelancer-templates` records and their 688 poster provenance entries (not a change to the inclusion policy in [Selection and Review Notes](selection.md)). A resource is isolated when its `project_id` is `freelancer-templates`, the catalog project for `linda-mhmd/freelancer-templates.org` and `https://freelancer-templates.org/`. On the retained inventory that rule matches 688 film resources. Their records, evidence, and derived WebP posters (`web/public/previews/freelancer-*.webp`) stay in `data/isolated-archive.json`, `data/evidence.json`, and `web/public/previews/`, and Vite blocks importing `data/isolated-archive.json` or `data/media-provenance.json` into client bundles.
 
 Public READMEs, the website, search, resource routes, the project page `/projects/freelancer-templates/`, the sitemap, and `dist/data/catalog.json` use the remaining public index. The build deletes those poster files from `dist` after Vite copies `web/public`. Introductory counts use the public core set (film, scene, preset, shot, and style). The Chinese introduction also states the public film/scene, map-preset, shot, and style counts. `readme:check` compares both READMEs with that public index and still requires every public resource to be listed. It does not require isolated records to appear, and it rejects a README entry for an isolated resource.
 

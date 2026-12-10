@@ -50,11 +50,12 @@ export function readEntries(markdown, language = 'en') {
 
 export function auditReadmes({ resources, english, chinese }) {
   const errors = [];
-  if (!Array.isArray(resources)) return { errors: ['data/resources.json must contain an array.'], summary: {} };
-  const listed = resources.filter((resource) => !isIsolatedResource(resource));
-  const isolatedCount = resources.length - listed.length;
+  if (!Array.isArray(resources)) return { errors: ['README resources inventory must be an array.'], summary: {} };
+  const listed = resources.filter((resource) => !isIsolatedResource(resource) && resource?.readme_listed !== false);
+  const isolatedCount = resources.filter((resource) => isIsolatedResource(resource)).length;
+  const readmeInventory = resources.filter((resource) => isIsolatedResource(resource) || resource?.readme_listed !== false);
   const byUrl = new Map();
-  for (const resource of resources) {
+  for (const resource of readmeInventory) {
     if (!resource || typeof resource.url !== 'string') {
       errors.push('Every catalog resource needs a URL before README consistency can be checked.');
       continue;
@@ -75,7 +76,7 @@ export function auditReadmes({ resources, english, chinese }) {
       if (seen.get(entry.url) > 1) errors.push(`${location}: Duplicate resource entry: ${entry.url}`);
       const resource = byUrl.get(entry.url);
       if (!resource) {
-        errors.push(`${location}: Entry is not in data/resources.json: ${entry.url}`);
+        errors.push(`${location}: Entry is not in curated README inventory (data/cases.json + data/tools.json): ${entry.url}`);
         continue;
       }
       if (isIsolatedResource(resource)) {
@@ -120,12 +121,45 @@ export function auditReadmes({ resources, english, chinese }) {
   };
 }
 
+function caseToReadmeResource(item) {
+  return {
+    id: item.id,
+    project_id: item.deliverables?.project_id,
+    name: item.title,
+    kind: item.kind,
+    section: item.section,
+    url: item.deliverables?.source_url,
+    description: item.summary,
+    readme_listed: item.readme_listed,
+  };
+}
+
+async function readOptionalJson(filePath) {
+  try { return JSON.parse(await fs.readFile(filePath, 'utf8')); }
+  catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
 export async function checkReadmes(root) {
-  const [resources, english, chinese] = await Promise.all([
-    fs.readFile(path.join(root, 'data/resources.json'), 'utf8').then(JSON.parse),
+  const [casesDoc, toolsDoc, isolatedDoc, legacyResources, english, chinese] = await Promise.all([
+    readOptionalJson(path.join(root, 'data/cases.json')),
+    readOptionalJson(path.join(root, 'data/tools.json')),
+    readOptionalJson(path.join(root, 'data/isolated-archive.json')),
+    readOptionalJson(path.join(root, 'data/resources.json')),
     fs.readFile(path.join(root, 'README.md'), 'utf8'),
     fs.readFile(path.join(root, 'README.zh-CN.md'), 'utf8'),
   ]);
+  let resources;
+  if (casesDoc || toolsDoc) {
+    const curatedCases = (casesDoc?.items ?? []).filter((item) => item?.readme_listed === true || item?.tier === 'curated').map(caseToReadmeResource);
+    const tools = Array.isArray(toolsDoc) ? toolsDoc : [];
+    const isolated = Array.isArray(isolatedDoc?.records) ? isolatedDoc.records : [];
+    resources = [...curatedCases, ...tools, ...isolated];
+  } else {
+    resources = legacyResources;
+  }
   return auditReadmes({ resources, english, chinese });
 }
 

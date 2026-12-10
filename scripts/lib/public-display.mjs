@@ -3,13 +3,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const rulePath = path.join(root, 'data/public-display-isolation.json');
+const archivePath = path.join(root, 'data/isolated-archive.json');
 
+const archiveData = JSON.parse(readFileSync(archivePath, 'utf8'));
 /** Public-display rule. Inventory files stay complete; public renderers omit this project. */
-export const isolationRule = Object.freeze(JSON.parse(readFileSync(rulePath, 'utf8')));
+export const isolationRule = Object.freeze({
+  purpose: archiveData.purpose,
+  resource_project_id: archiveData.resource_project_id,
+  selection_rule: archiveData.selection_rule,
+});
+export const isolatedRecords = Object.freeze(Array.isArray(archiveData.records) ? archiveData.records : []);
+export const isolatedPosterProvenance = Object.freeze(Array.isArray(archiveData.poster_provenance) ? archiveData.poster_provenance : []);
 
 if (isolationRule.purpose !== 'public-display-isolation' || typeof isolationRule.resource_project_id !== 'string' || !isolationRule.resource_project_id) {
-  throw new Error('data/public-display-isolation.json must name a resource_project_id for public-display isolation.');
+  throw new Error('data/isolated-archive.json must name a resource_project_id for public-display isolation.');
 }
 
 export const CORE_KINDS = new Set(['film', 'scene', 'preset', 'shot', 'style']);
@@ -60,8 +67,7 @@ export function isolatedPosterBasenames(resources) {
 let isolatedIds;
 function isolatedResourceIds() {
   if (!isolatedIds) {
-    const resources = JSON.parse(readFileSync(path.join(root, 'data/resources.json'), 'utf8'));
-    isolatedIds = new Set(resources.filter(isIsolatedResource).map((resource) => resource.id));
+    isolatedIds = new Set(isolatedRecords.map((resource) => resource.id));
   }
   return isolatedIds;
 }
@@ -80,16 +86,23 @@ function parseJsonModule(code) {
  */
 export function filterCatalogModule(filename, code) {
   const name = path.basename(String(filename).split('?')[0]);
-  if (!['resources.json', 'projects.json', 'evidence.json', 'preview-posters.json'].includes(name)) return null;
+  if (name === 'isolated-archive.json' || name === 'media-provenance.json') {
+    throw new Error(`Client bundle must not import internal archive/provenance file ${name}.`);
+  }
+  if (!['projects.json', 'evidence.json', 'tools.json', 'cases.json'].includes(name)) return null;
   let parsed;
   try { parsed = parseJsonModule(code); }
   catch { return null; }
+  if (name === 'cases.json' && parsed.value && typeof parsed.value === 'object' && Array.isArray(parsed.value.items)) {
+    const filteredItems = parsed.value.items.filter((row) => row?.deliverables?.project_id !== isolationRule.resource_project_id);
+    const json = JSON.stringify({ ...parsed.value, items: filteredItems });
+    return parsed.asModule ? `export default ${json}\n` : json;
+  }
   if (!Array.isArray(parsed.value)) return null;
   let rows = parsed.value;
-  if (name === 'resources.json') rows = rows.filter((row) => !isIsolatedResource(row));
+  if (name === 'tools.json') rows = rows.filter((row) => !isIsolatedResource(row));
   else if (name === 'projects.json') rows = rows.filter((row) => !isIsolatedProject(row));
   else if (name === 'evidence.json') rows = rows.filter((row) => row?.project_id !== isolationRule.resource_project_id);
-  else rows = rows.filter((row) => !isolatedResourceIds().has(row?.resource_id));
   const json = JSON.stringify(rows);
   return parsed.asModule ? `export default ${json}\n` : json;
 }

@@ -118,6 +118,58 @@ def generate(resource, at=None, direct=False):
                 poster_sha256=hashlib.sha256(poster.read_bytes()).hexdigest(),
                 license=preview['license'], attribution=preview['attribution'])
 
+def load_video_targets(only_ids=None):
+    cases_path = ROOT / 'data/cases.json'
+    tools_path = ROOT / 'data/tools.json'
+    iso_path = ROOT / 'data/isolated-archive.json'
+    cases_doc = json.loads(cases_path.read_text())
+    tools = json.loads(tools_path.read_text())
+    iso_doc = json.loads(iso_path.read_text())
+
+    targets = []
+    # Curated cases live in cases.json (tier == 'curated')
+    for c in cases_doc['items']:
+        if c.get('tier') != 'curated':
+            continue
+        m = c.get('media', {})
+        if m.get('kind') == 'video' and str(m.get('url', '')).split('?')[0].lower().endswith('.mp4'):
+            if not only_ids or c['id'] in only_ids:
+                targets.append({
+                    'id': c['id'],
+                    'preview': {
+                        'kind': 'video',
+                        'url': m['url'],
+                        'license': m.get('license', c.get('license', '')),
+                        'attribution': m.get('attribution', c.get('attribution', '')),
+                    },
+                    '_set_poster': lambda p, obj=m: obj.__setitem__('poster', p),
+                    '_is_isolated': False,
+                })
+    # Tools live in tools.json
+    for r in tools:
+        p = r.get('preview', {})
+        if p.get('kind') == 'video' and str(p.get('url', '')).split('?')[0].lower().endswith('.mp4'):
+            if not only_ids or r['id'] in only_ids:
+                targets.append({
+                    'id': r['id'],
+                    'preview': p,
+                    '_set_poster': lambda post, obj=p: obj.__setitem__('poster', post),
+                    '_is_isolated': False,
+                })
+    # Isolated records live in isolated-archive.json
+    for r in iso_doc.get('records', []):
+        p = r.get('preview', {})
+        if p.get('kind') == 'video' and str(p.get('url', '')).split('?')[0].lower().endswith('.mp4'):
+            if not only_ids or r['id'] in only_ids:
+                targets.append({
+                    'id': r['id'],
+                    'preview': p,
+                    '_set_poster': lambda post, obj=p: obj.__setitem__('poster', post),
+                    '_is_isolated': True,
+                })
+    return cases_path, cases_doc, tools_path, tools, iso_path, iso_doc, targets
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--id', action='append', help='Resource to regenerate (repeatable)')
@@ -126,20 +178,18 @@ def main():
     args = parser.parse_args()
     if args.at is not None and (not args.id or len(args.id) != 1):
         parser.error('--at requires exactly one --id')
-    resources_path = ROOT / 'data/resources.json'
-    resources = json.loads(resources_path.read_text())
-    targets = [r for r in resources if r.get('preview', {}).get('kind') == 'video'
-               and r['preview']['url'].split('?')[0].lower().endswith('.mp4')
-               and (not args.id or r['id'] in args.id)]
+    cases_path, cases_doc, tools_path, tools, iso_path, iso_doc, targets = load_video_targets(args.id)
     if args.id and set(args.id) != {r['id'] for r in targets}:
         parser.error('Unknown MP4 resource id')
-    manifest_path = ROOT / 'data/preview-posters.json'
-    records = {r['resource_id']: r for r in json.loads(manifest_path.read_text())} if manifest_path.exists() else {}
+    prov_path = ROOT / 'data/media-provenance.json'
+    prov = json.loads(prov_path.read_text()) if prov_path.exists() else {}
+    pub_records = {r['resource_id']: r for r in prov.get('video_posters', [])}
+    iso_records = {r['resource_id']: r for r in iso_doc.get('poster_provenance', [])}
     failed = []
     with ThreadPoolExecutor(max_workers=16) as pool:
         jobs = {}
         for resource in targets:
-            previous = records.get(resource['id'], {})
+            previous = (iso_records if resource['_is_isolated'] else pub_records).get(resource['id'], {})
             timestamp = args.at
             if timestamp is None and previous.get('source_url') == resource['preview']['url']:
                 timestamp = previous['timestamp_seconds']
@@ -148,15 +198,22 @@ def main():
             resource = jobs[job]
             try:
                 record = job.result()
-                records[resource['id']] = record
-                resource['preview']['poster'] = record['poster']
+                if resource['_is_isolated']:
+                    iso_records[resource['id']] = record
+                else:
+                    pub_records[resource['id']] = record
+                resource['_set_poster'](record['poster'])
                 print('OK', resource['id'], record['timestamp_seconds'], flush=True)
             except Exception as error:
                 failed.append(resource['id'])
                 detail = error.stderr.decode(errors='replace')[-500:] if isinstance(error, subprocess.CalledProcessError) else str(error)
                 print('FAILED', resource['id'], detail, flush=True)
-    manifest_path.write_text(json.dumps(sorted(records.values(), key=lambda r: r['resource_id']), ensure_ascii=False, indent=2) + '\n')
-    resources_path.write_text(json.dumps(resources, ensure_ascii=False, indent=2) + '\n')
+    prov['video_posters'] = sorted(pub_records.values(), key=lambda r: r['resource_id'])
+    iso_doc['poster_provenance'] = sorted(iso_records.values(), key=lambda r: r['resource_id'])
+    prov_path.write_text(json.dumps(prov, ensure_ascii=False, indent=2) + '\n')
+    cases_path.write_text(json.dumps(cases_doc, ensure_ascii=False, indent=2) + '\n')
+    tools_path.write_text(json.dumps(tools, ensure_ascii=False, indent=2) + '\n')
+    iso_path.write_text(json.dumps(iso_doc, ensure_ascii=False, indent=2) + '\n')
     print(f'Generated {len(targets)-len(failed)}/{len(targets)} posters', flush=True)
     if failed:
         raise SystemExit(1)

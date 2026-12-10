@@ -1,15 +1,9 @@
-import gallery from '../../data/fable-52-gallery.json';
-import posters from '../../data/fable-52-posters.json';
+import {casesSources, unifiedCases} from './cases';
 
 /**
- * Public Fable 5.2 posts, kept outside the curated catalog.
- * Append new posts to data/fable-52-gallery.json only. Do not merge this
- * file into data/resources.json, data/evidence.json, data/projects.json,
- * data/collections.json, or the README index, and do not add these posts
- * to catalog counts. Cards use a bundled still from
- * data/fable-52-posters.json. Visible cards stream a muted looping preview
- * from the original video URL after they enter the viewport. The file is
- * not copied into this repository.
+ * Public Fable 5.2 posts derived from the unified data/cases.json store.
+ * Cards use a bundled still (/spotlight/fable-5-2/<id>.webp); provenance & SHA-256
+ * hashes live in data/media-provenance.json outside the client bundle.
  */
 export type FableSpotlightItem = {
   id: string;
@@ -39,7 +33,45 @@ export type FableSpotlightCollection = {
   items: FableSpotlightItem[];
 };
 
-export const fableSpotlight = gallery as FableSpotlightCollection;
+export type FableSpotlightPoster = {
+  id: string;
+  source_url: string;
+  source_sha256: string;
+  poster: string;
+  poster_sha256: string;
+  /** Present when a blank official thumb was replaced by a later frame of the same video. */
+  still_note?: string;
+};
+
+const galleryCases = unifiedCases.filter(
+  c => c.origin === 'fable-5-2' && Boolean(c.deliverables.social_post) && Boolean(c.media.poster?.startsWith('/spotlight/fable-5-2/')),
+);
+
+const gallerySpotlightItems: FableSpotlightItem[] = galleryCases.map(c => {
+  const sp = c.deliverables.social_post!;
+  return {
+    id: sp.id,
+    url: sp.url,
+    author: sp.author,
+    author_name: sp.author_name,
+    created_at_utc: sp.created_at_utc,
+    created_at_shanghai: sp.created_at_shanghai,
+    likes: sp.likes,
+    text: sp.text ?? '',
+    has_video: true,
+    video_url: c.media.url ?? '',
+    preview: c.media.poster ?? '',
+    duration_ms: typeof c.media.duration_sec === 'number' ? Math.round(c.media.duration_sec * 1000) : 0,
+    why: sp.why ?? c.summary,
+    tags: c.tags.extra ?? [],
+  };
+});
+
+export const fableSpotlight: FableSpotlightCollection = {
+  ...casesSources.fable_spotlight,
+  item_count: gallerySpotlightItems.length,
+  items: gallerySpotlightItems,
+};
 export const FABLE_SPOTLIGHT_ID = 'fable-5-2';
 export const FABLE_SPOTLIGHT_PATH = `spotlight/${FABLE_SPOTLIGHT_ID}/`;
 /** Visible heading. The gallery record keeps its short title. */
@@ -52,17 +84,14 @@ export const FABLE_SPOTLIGHT_PAGE_TITLE = 'Claude Fable 5.2 Code Videos | Awesom
  */
 export const FABLE_SPOTLIGHT_PAGE_DESCRIPTION = 'Claude Fable 5.2 code videos from public posts, especially code, HTML, and Blender pipelines. These posts are not yet in the curated main index. Stills stay on this site. Muted previews loop after a card enters the viewport; the original post stays linked.';
 
-export type FableSpotlightPoster = {
-  id: string;
-  source_url: string;
-  source_sha256: string;
-  poster: string;
-  poster_sha256: string;
-  /** Present when a blank official thumb was replaced by a later frame of the same video. */
-  still_note?: string;
-};
-
-export const fableSpotlightPosters = posters as FableSpotlightPoster[];
+export const fableSpotlightPosters: FableSpotlightPoster[] = galleryCases.map(c => ({
+  id: c.deliverables.social_post!.id,
+  source_url: '',
+  source_sha256: '',
+  poster: c.media.poster!,
+  poster_sha256: '',
+  ...(c.media.still_note ? {still_note: c.media.still_note} : {}),
+}));
 const posterById = new Map(fableSpotlightPosters.map(record => [record.id, record]));
 
 /** Bundled still when one has been generated; otherwise the upstream preview. */
