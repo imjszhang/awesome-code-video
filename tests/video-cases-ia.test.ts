@@ -259,3 +259,40 @@ test('unified /library/ defaults to all 3,100 cases, supports 36-card pagination
     }
   }
 });
+
+test('homepage hero search, clickable signal ruler, and 6-tab unified video wall work interactively in DOM', async () => {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url: 'https://awesomecodevideo.com/'});
+  const values = {window: dom.window, document: dom.window.document, location: dom.window.location, history: dom.window.history, localStorage: dom.window.localStorage, navigator: dom.window.navigator, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true};
+  const prev = new Map(Object.keys(values).map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, v] of Object.entries(values)) Object.defineProperty(globalThis, k, {value: v, writable: true, configurable: true});
+  const {createRoot} = await import('react-dom/client');
+  const root = createRoot(dom.window.document.getElementById('root')!);
+  try {
+    await act(async () => { root.render(React.createElement(App, {path: '/'})); });
+    const doc = dom.window.document;
+    assert.ok(doc.querySelector('form.hero-search[action="/library/"] input[name="q"]'));
+    assert.ok(doc.querySelectorAll('.hero-quick-tags a').length >= 5);
+    assert.equal(doc.querySelectorAll('.signal-stats a.signal-link').length, 5);
+    assert.equal(doc.querySelector('.fable-spotlight'), null);
+    const rebuildsTab = doc.getElementById('live-rebuilds-tab') as HTMLButtonElement;
+    await act(async () => { rebuildsTab.click(); });
+    assert.equal(rebuildsTab.getAttribute('aria-selected'), 'true');
+    assert.equal(doc.querySelectorAll('#live-rebuilds article[data-case-tier="rebuild"]').length, 12);
+    const opener = doc.querySelector('#live-rebuilds .unified-open-title') as HTMLButtonElement;
+    await act(async () => { opener.click(); });
+    assert.ok(doc.querySelector('[data-case-modal]'));
+    await act(async () => { (doc.querySelector('.spotlight-modal-close') as HTMLButtonElement).click(); });
+    assert.equal(doc.querySelector('[data-case-modal]'), null);
+    const communityTab = doc.getElementById('community-feed-tab') as HTMLButtonElement;
+    await act(async () => { communityTab.click(); });
+    assert.equal(communityTab.getAttribute('aria-selected'), 'true');
+    assert.ok(doc.querySelectorAll('#community-feed [role="group"] button').length === 3);
+  } finally {
+    await act(async () => root.unmount());
+    dom.window.close();
+    for (const [k, d] of prev) {
+      if (d) Object.defineProperty(globalThis, k, d);
+      else Reflect.deleteProperty(globalThis, k);
+    }
+  }
+});

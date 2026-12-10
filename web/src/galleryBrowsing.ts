@@ -1,5 +1,5 @@
 export const GALLERY_BATCH_SIZE = 12;
-export const GALLERY_CATEGORY_IDS = ['video-gallery', 'animated-examples', 'other-resources'] as const;
+export const GALLERY_CATEGORY_IDS = ['video-gallery', 'live-rebuilds', 'open-source-repos', 'community-feed', 'animated-examples', 'other-resources'] as const;
 export type GalleryCategory = typeof GALLERY_CATEGORY_IDS[number];
 
 export type GalleryBrowseState = {
@@ -12,6 +12,9 @@ export function createGalleryBrowseState(): GalleryBrowseState {
     activeCategory: 'video-gallery',
     visibleCounts: {
       'video-gallery': GALLERY_BATCH_SIZE,
+      'live-rebuilds': GALLERY_BATCH_SIZE,
+      'open-source-repos': GALLERY_BATCH_SIZE,
+      'community-feed': GALLERY_BATCH_SIZE,
       'animated-examples': GALLERY_BATCH_SIZE,
       'other-resources': GALLERY_BATCH_SIZE,
     },

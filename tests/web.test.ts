@@ -80,11 +80,11 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
   assert.equal(html.includes('freelancer-templates.org'),false);
   assert.equal(html.includes('linda-mhmd/freelancer-templates'),false);
  }
- assert.match(home,/<b>313<\/b><span>curated resources<\/span>/);
- assert.match(home,/<b>104<\/b><span>films &amp; scenes<\/span>/);
- assert.match(home,/<b>117<\/b><span>shots &amp; presets<\/span>/);
- assert.match(home,/<b>46<\/b><span>visual styles<\/span>/);
- assert.match(home,/<b>54<\/b><span>source projects<\/span>/);
+ assert.match(home,/<b>3,100<\/b><span>video cases<\/span>/);
+ assert.match(home,/<b>267<\/b><span>curated source<\/span>/);
+ assert.match(home,/<b>84<\/b><span>live rebuilds<\/span>/);
+ assert.match(home,/<b>122<\/b><span>open-source repos<\/span>/);
+ assert.match(home,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
  assert.equal(projects.length,54);
  assert.equal(kindCount('workflow'),19);
  assert.equal(kindCount('framework'),10);
@@ -162,9 +162,11 @@ test('library filters split films from scenes and read stored completeness field
  assert.match(about,/The README still lists films and scenes together/);
  const home=renderToString(React.createElement(App,{path:'/'})).replace(/<!--[\s\S]*?-->/g,'');
  const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
- assert.match(signal,/<b>313<\/b><span>curated resources<\/span>/);
- assert.match(signal,/<b>104<\/b><span>films &amp; scenes<\/span>/);
- assert.match(signal,/<b>54<\/b><span>source projects<\/span>/);
+ assert.match(signal,/<b>3,100<\/b><span>video cases<\/span>/);
+ assert.match(signal,/<b>267<\/b><span>curated source<\/span>/);
+ assert.match(signal,/<b>84<\/b><span>live rebuilds<\/span>/);
+ assert.match(signal,/<b>122<\/b><span>open-source repos<\/span>/);
+ assert.match(signal,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
  assert.doesNotMatch(signal,/<b>296<\/b>/);
  assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
  assert.match(home,/href="\/library\/\?kind=film">37 /);
@@ -228,11 +230,7 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.doesNotMatch(tagField,/fable-5-2|value="source"|value="method"|name="source"|name="method"|disabled/);
  assert.match(library,/aria-label="Filter by source origin"/);
  const home=renderToString(React.createElement(App,{path:'/'}));
- const spotlightStart=home.indexOf('class="fable-spotlight"');
- const spotlightEnd=home.indexOf('id="featured"');
- const teaser=home.slice(spotlightStart,spotlightEnd);
- assert.equal([...teaser.matchAll(/data-spotlight-id="/g)].length,fableSpotlightHomeItems().length);
- assert.doesNotMatch(teaser,/filter-tags|tag-group|name="stack"|name="genre"/);
+ assert.equal(home.includes('class="fable-spotlight"'),false);
  assert.doesNotMatch(home,/class="filter-tags"/);
  const spotlight=renderToString(React.createElement(App,{path:`/${FABLE_SPOTLIGHT_PATH}`}));
  assert.equal([...spotlight.matchAll(/data-spotlight-id="/g)].length,fableSpotlightItems().length);
@@ -843,7 +841,7 @@ test('homepage explains the three starting points with live catalog counts',()=>
   const home=renderToString(React.createElement(App,{path:base,base})).replace(/<!--[\s\S]*?-->/g,'');
   const section=home.match(/<section\b[^>]*class="start-paths"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section,'ways to start section');
-  assert.ok(home.indexOf('class="start-paths"')>home.indexOf('id="featured"')&&home.indexOf('class="start-paths"')<home.indexOf('id="explore"'));
+  assert.ok(home.indexOf('class="start-paths"')>home.indexOf('id="explore"')&&home.indexOf('class="start-paths"')>home.indexOf('class="use-case-band"'));
   assert.equal([...section.matchAll(/<li\b[^>]*class="start-card"/g)].length,3);
   for(const kind of ['film','scene','shot','preset','style']){
    const count=resources.filter(r=>r.kind===kind).length;
@@ -853,7 +851,7 @@ test('homepage explains the three starting points with live catalog counts',()=>
   }
   assert.equal(kindCount('film','scene'),kindCount('film')+kindCount('scene'));
   const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  for(const count of [resources.length,kindCount('film','scene'),kindCount('shot','preset'),kindCount('style'),projects.length])assert.match(signal,new RegExp(`<b>${count}</b>`));
+  for(const count of ['3,100','267','84','122','46'])assert.match(signal,new RegExp(`<b>${count}</b>`));
  }
 });
 
@@ -887,16 +885,23 @@ test('homepage tabs expose totals and mount only the first video batch',()=>{
  const firstBatch=landscape.slice(0,GALLERY_BATCH_SIZE);
  const firstIds=new Set(firstBatch.map(r=>r.id));
  const tabs=[...html.matchAll(/<button\b([^>]*role="tab"[^>]*)>([\s\S]*?)<\/button>/g)];
- assert.equal(tabs.length,3);
- const labels=['Video gallery','Animated examples','Other resources'];
- const items=[groups.videos,groups.animations,groups.other];
+ assert.equal(tabs.length,6);
+ const labels=['Video gallery','Live rebuilds','Open-source repos','Community feed','Animated examples','Other resources'];
+ const counts=[
+  groups.videos.length,
+  84,
+  122,
+  2812,
+  groups.animations.length,
+  groups.other.length,
+ ];
  for(const [index,id] of GALLERY_CATEGORY_IDS.entries()){
   const tab=tabs[index];
   assert.match(tab[1],new RegExp(`aria-controls="${id}"`));
   assert.match(tab[1],new RegExp(`aria-selected="${index===0}"`));
   assert.match(tab[1],new RegExp(`tabindex="${index===0?0:-1}"`));
   assert(tab[2].includes(labels[index]));
-  assert.match(tab[2],new RegExp(`<span[^>]*>${items[index].length}</span>`));
+  assert.match(tab[2],new RegExp(`<span[^>]*>${counts[index].toLocaleString('en-US').replace(/,/g,'(?:,|<!-- -->)?')}</span>`));
   const tabId=tab[1].match(/\bid="([^"]+)"/)![1];
   const panel=html.match(new RegExp(`<section\\b([^>]*\\bid="${id}"[^>]*)>([\\s\\S]*?)</section>`));
   assert.ok(panel,id);
@@ -930,7 +935,7 @@ test('gallery browsing preserves each category batch and caps the last load',()=
  assert.equal(GALLERY_BATCH_SIZE,12);
  const initial=createGalleryBrowseState();
  assert.equal(initial.activeCategory,'video-gallery');
- assert.deepEqual(initial.visibleCounts,{'video-gallery':12,'animated-examples':12,'other-resources':12});
+ assert.deepEqual(initial.visibleCounts,{'video-gallery':12,'live-rebuilds':12,'open-source-repos':12,'community-feed':12,'animated-examples':12,'other-resources':12});
  assert.equal(selectGalleryCategory(initial,'video-gallery'),initial);
  const videos=loadMoreGalleryItems(initial,92);
  assert.equal(videos.visibleCounts['video-gallery'],24);

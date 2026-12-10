@@ -286,25 +286,18 @@ test('research page lists every repository without prompt text or curated-index 
   assert.doesNotMatch(css, /\.research-[\w-]+[^{]*\{[^}]*white-space:\s*nowrap/);
 });
 
-test('spotlight and homepage keep the film list and the curated counts', () => {
-  const home = renderToString(React.createElement(App, {path: '/'}));
+test('spotlight and homepage keep the film list and unified homepage counts', () => {
+  const home = renderToString(React.createElement(App, {path: '/'})).replace(/<!--[\s\S]*?-->/g, '');
   const signal = home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  assert.match(signal, /<b>313<\/b><span>curated resources<\/span>/);
-  assert.match(signal, /<b>104<\/b><span>films &amp; scenes<\/span>/);
-  assert.match(signal, /<b>117<\/b><span>shots &amp; presets<\/span>/);
-  assert.match(signal, /<b>46<\/b><span>visual styles<\/span>/);
-  assert.match(signal, /<b>54<\/b><span>source projects<\/span>/);
+  assert.match(signal, /<b>3,100<\/b><span>video cases<\/span>/);
+  assert.match(signal, /<b>267<\/b><span>curated source<\/span>/);
+  assert.match(signal, /<b>84<\/b><span>live rebuilds<\/span>/);
+  assert.match(signal, /<b>122<\/b><span>open-source repos<\/span>/);
+  assert.match(signal, /<b>46<\/b><span>tools &amp; prompts<\/span>/);
+  assert.equal(home.includes('class="fable-spotlight"'), false, 'homepage does not duplicate standalone Fable spotlight');
   assert.equal(kindCount('film', 'scene'), 104);
   assert.equal(kindCount('shot', 'preset'), 117);
   assert.equal(kindCount('style'), 46);
-  const spotlightStart = home.indexOf('class="fable-spotlight"');
-  const spotlightEnd = home.indexOf('id="featured"');
-  const section = home.slice(spotlightStart, spotlightEnd);
-  assert.match(section, new RegExp(`All ${fableSpotlightItems().length} posts`));
-  assert.match(section, new RegExp(`href="/${FABLE_RESEARCH_PROJECTS_PATH}"`));
-  assert.match(section, /122 projects found in these posts/);
-  assert.equal([...section.matchAll(/data-spotlight-id="/g)].length, 24);
-  assert.doesNotMatch(section, /data-research-repo=/);
   const nav = home.slice(home.indexOf('id="site-navigation"'), home.indexOf('</nav>', home.indexOf('id="site-navigation"')));
   assert.doesNotMatch(nav, /spotlight\/fable-5-2/);
   const films = renderToString(React.createElement(App, {path: `/${FABLE_SPOTLIGHT_PATH}`}));

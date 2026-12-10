@@ -84,47 +84,25 @@ test('standalone gallery keeps every post in unified cases while curated catalog
   assert.equal(spotlightStill({id: 'missing-post', preview: 'https://pbs.twimg.com/a.jpg'}), 'https://pbs.twimg.com/a.jpg');
 });
 
-test('homepage spotlight shows the latest 24 posts between the stats row and Featured', () => {
-  const home = renderToString(React.createElement(App, {path: '/'}));
+test('homepage uses unified showcase without duplicating standalone Fable spotlight block', () => {
+  const home = renderToString(React.createElement(App, {path: '/'})).replace(/<!--[\s\S]*?-->/g, '');
   const heroAt = home.indexOf('brand-hero');
   const signalAt = home.indexOf('collection-signal');
-  const spotlightAt = home.indexOf('class="fable-spotlight"');
   const featuredAt = home.indexOf('id="featured"');
   const exploreAt = home.indexOf('id="explore"');
-  assert.ok(heroAt >= 0 && signalAt > heroAt && spotlightAt > signalAt && featuredAt > spotlightAt && exploreAt > featuredAt);
-  const section = spotlightSection(home);
+  const useCaseAt = home.indexOf('use-case-band');
+  assert.ok(heroAt >= 0 && signalAt > heroAt && featuredAt > signalAt && exploreAt > featuredAt && useCaseAt > exploreAt);
+  assert.equal(home.includes('class="fable-spotlight"'), false, 'Fable spotlight no longer duplicates on homepage');
   const homeMeta = pageMeta(routeForPath('/'));
   assert.equal(homeMeta.title, 'Awesome Code Video — AI + Code Video Cases & Resources');
   assert.equal(homeMeta.description, 'Watch curated AI + code video cases first — complete films, visual styles, shot recipes, and supporting tools — linked to original source code and reuse notes.');
   assert.doesNotMatch(homeMeta.title, /Claude|Fable|Opus/);
   assert.doesNotMatch(homeMeta.description, /Claude|Fable|Opus/);
   assert.doesNotMatch(homeMeta.description, /\b118\b|curated Awesome index/);
-  assert.match(section, /Now trending/);
-  assert.match(section, /<h2 id="fable-spotlight-title">Claude Fable 5\.2<\/h2>/);
-  assert.match(section, /Public posts of code videos made with Claude Fable 5\.2/);
-  assert.match(section, /not yet in the curated main index/);
-  assert.match(section, /Muted previews loop after a card enters the viewport/);
-  assert.match(section, new RegExp(`href="/${FABLE_SPOTLIGHT_PATH}"`));
-  assert.match(section, new RegExp(`All ${fableSpotlightItems().length} posts`));
-  assert.doesNotMatch(section, forbiddenCopy);
-  assert.doesNotMatch(section, /href="[^"]*\/resources\//);
-  assert.doesNotMatch(section, /Render tested|Source reviewed|Editorial cover|reuse brief/i);
-  const cards = [...section.matchAll(/data-spotlight-id="(\d+)"/g)].map(match => match[1]);
-  const latest = fableSpotlightHomeItems();
-  assert.equal(homeLimit, 24);
-  const blocks = fableSpotlightBlocks(latest);
-  assert.deepEqual(cards, blocks.flatMap(block => block.items.map(item => item.id)));
-  assert.equal(cards.includes(fableSpotlightItems()[24].id), false);
-  assert.equal(cards.length, latest.length);
-  assert.match(section, /class="fable-spotlight-grid"/);
-  assert.doesNotMatch(section, /featured-track|Scroll Fable 5\.2 posts/);
-  const rendered = frameSections(section);
+  const spotlightPage = renderToString(React.createElement(App, {path: `/${FABLE_SPOTLIGHT_PATH}`}));
+  const rendered = frameSections(spotlightPage);
+  const blocks = fableSpotlightBlocks(fableSpotlightItems());
   assert.deepEqual(rendered.map(block => block.frame), blocks.map(block => block.frame));
-  for (const block of rendered) {
-    assert.equal(block.ids.length, blocks.find(item => item.frame === block.frame)!.items.length);
-    assert.ok(block.frames.every(frame => frame === block.frame), block.frame);
-    assert.match(block.frame === 'landscape' ? section : section, new RegExp(`>${block.frame === 'landscape' ? 'Landscape' : block.frame === 'portrait' ? 'Portrait' : 'Square'}<`));
-  }
   const css = read('web/src/styles.css');
   assert.match(css, /\.fable-frame\[data-frame='landscape'\] \.art-link \{ aspect-ratio: 16 \/ 9; \}/);
   assert.match(css, /\.fable-frame\[data-frame='portrait'\] \.art-link \{ aspect-ratio: 9 \/ 16; \}/);
@@ -139,26 +117,7 @@ test('homepage spotlight shows the latest 24 posts between the stats row and Fea
   assert.match(css, /\.spotlight-modal-stage \.preview-poster \{[^}]*object-fit: cover;/);
   const mixed = fableSpotlightItems().slice(0, 2).map((item, index) => ({...item, video_url: index === 0 ? 'https://video.twimg.com/vid/avc1/1920x1080/a.mp4' : 'https://video.twimg.com/vid/avc1/1080x1920/a.mp4'}));
   assert.deepEqual(fableSpotlightBlocks(mixed).map(block => block.frame), ['landscape', 'portrait']);
-  for (const item of latest) {
-    const card = section.slice(section.indexOf(`data-spotlight-id="${item.id}"`), section.indexOf(`data-spotlight-id="${item.id}"`) + 4000);
-    assert.match(card, /<button\b[^>]*class="art-link"/);
-    assert.doesNotMatch(card, /<a\b[^>]*class="art-link"/);
-    assert.match(card, new RegExp(`aria-label="Open preview by ${item.author_name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
-    assert.match(card, new RegExp(`href="${item.url}"`));
-    assert.match(card, /<a\b[^>]*class="art-caption"[^>]*>Original post<\/a>/);
-    assert.match(card, /target="_blank"/);
-    assert.match(card, /rel="noopener noreferrer"/);
-    assert.match(card, /class="spotlight-open"/);
-    assert.match(card, /<img\b[^>]*class="preview-media preview-poster"[^>]*loading="lazy"/);
-    assert.match(card, new RegExp(`src="/spotlight/fable-5-2/${item.id}\\.webp"`));
-    assert.doesNotMatch(card, /<video\b|class="preview-play"|video\.twimg\.com|\bautoplay\b/i);
-    assert.match(card, new RegExp(`data-frame="${spotlightFrame(item)}"`));
-  }
-  assert.equal([...section.matchAll(/<video\b/g)].length, 0, 'first paint paints stills and does not mount preview players');
-  assert.doesNotMatch(section, /video\.twimg\.com|class="preview-play"|\bautoplay\b/i);
-  assert.ok(latest.some(item => spotlightFrame(item) === 'portrait'));
-  assert.ok(latest.some(item => spotlightFrame(item) === 'landscape'));
-  assert.doesNotMatch(section, /\/previews\//);
+  assert.equal(homeLimit, 24);
   const signal = home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
   const casesDoc = JSON.parse(read('data/cases.json')) as {items: {id: string; tier: string}[]};
   const tools = JSON.parse(read('data/tools.json')) as {id: string}[];
@@ -173,11 +132,11 @@ test('homepage spotlight shows the latest 24 posts between the stats row and Fea
   assert.equal(kindCount('framework'), 10);
   assert.equal(kindCount('tool'), 4);
   assert.equal(projects.length, 54);
-  assert.match(signal, /<b>313<\/b><span>curated resources<\/span>/);
-  assert.match(signal, /<b>104<\/b><span>films &amp; scenes<\/span>/);
-  assert.match(signal, /<b>117<\/b><span>shots &amp; presets<\/span>/);
-  assert.match(signal, /<b>46<\/b><span>visual styles<\/span>/);
-  assert.match(signal, /<b>54<\/b><span>source projects<\/span>/);
+  assert.match(signal, /<b>3,100<\/b><span>video cases<\/span>/);
+  assert.match(signal, /<b>267<\/b><span>curated source<\/span>/);
+  assert.match(signal, /<b>84<\/b><span>live rebuilds<\/span>/);
+  assert.match(signal, /<b>122<\/b><span>open-source repos<\/span>/);
+  assert.match(signal, /<b>46<\/b><span>tools &amp; prompts<\/span>/);
   assert.doesNotMatch(signal, /<b>984<\/b>|<b>986<\/b>|<b>989<\/b>|<b>992<\/b>|<b>994<\/b>|<b>997<\/b>|<b>998<\/b>|<b>1001<\/b>|<b>410<\/b>|<b>1098<\/b>/);
   const spotlightIds = new Set(fableSpotlightItems().map(item => item.id));
   assert.equal(inventory.some(record => spotlightIds.has(record.id)), false);
@@ -271,7 +230,7 @@ function mediaBox(rect: {left: number; top: number; width: number; height: numbe
 function placeSpotlightCards(dom: JSDOM, layout: ReadonlyMap<string, {top: number}>) {
   const viewport = {width: dom.window.innerWidth, height: dom.window.innerHeight};
   const candidates: SpotlightPreviewCandidate[] = [];
-  for (const card of dom.window.document.querySelectorAll<HTMLElement>('.fable-spotlight .spotlight-card')) {
+  for (const card of dom.window.document.querySelectorAll<HTMLElement>('.spotlight-index .spotlight-card')) {
     const id = card.getAttribute('data-spotlight-id') ?? '';
     const placed = layout.get(id);
     const rect = placed ? {left: 40, top: placed.top, width: 160, height: 120} : {left: 0, top: 5000, width: 160, height: 120};
@@ -328,7 +287,7 @@ function installPreviewFetch(rejectUrl = '') {
 }
 
 function previewSources(dom: JSDOM) {
-  return [...dom.window.document.querySelectorAll('.fable-spotlight video')].map(video => video.getAttribute('src') || '');
+  return [...dom.window.document.querySelectorAll('.spotlight-index video')].map(video => video.getAttribute('src') || '');
 }
 
 test('spotlight preview selection prefers the center and releases a file URL', () => {
@@ -362,16 +321,16 @@ test('spotlight preview selection prefers the center and releases a file URL', (
 });
 
 test('spotlight cards keep the original post link and do not mount a player before viewport entry', async () => {
-  await withApp('/', async dom => {
-    const section = dom.window.document.querySelector('.fable-spotlight')!;
+  await withApp(`/${FABLE_SPOTLIGHT_PATH}`, async dom => {
+    const section = dom.window.document.querySelector('.spotlight-index')!;
     assert.equal(section.querySelector('video'), null);
     assert.equal(section.querySelector('.preview-play'), null);
     assert.equal(section.innerHTML.includes('video.twimg.com'), false);
-    const cards = [...section.querySelectorAll('.spotlight-card')];
-    const latest = fableSpotlightHomeItems();
-    assert.equal(cards.length, latest.length);
+    const cards = [...section.querySelectorAll('.spotlight-card')].slice(0, 24);
+    const allItems = fableSpotlightItems();
+    assert.equal(cards.length, 24);
     for (const card of cards) {
-      const item = latest.find(entry => entry.id === card.getAttribute('data-spotlight-id'));
+      const item = allItems.find(entry => entry.id === card.getAttribute('data-spotlight-id'));
       assert.ok(item);
       const link = card.querySelector('a.art-caption');
       assert.equal(link?.getAttribute('href'), item.url);
@@ -388,11 +347,11 @@ test('spotlight cards keep the original post link and do not mount a player befo
 test('visible spotlight cards attach a capped muted loop and release it outside the viewport', async () => {
   const preview = installPreviewFetch();
   try {
-  await withApp('/', async dom => {
+  await withApp(`/${FABLE_SPOTLIGHT_PATH}`, async dom => {
     Object.defineProperty(dom.window, 'innerWidth', {configurable: true, value: 800});
     Object.defineProperty(dom.window, 'innerHeight', {configurable: true, value: 800});
     const paused = stubSpotlightMedia(dom);
-    const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.fable-spotlight .spotlight-card')];
+    const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.spotlight-index .spotlight-card')].slice(0, 24);
     const visible = cards.slice(0, 8).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 30 + index * 80}] as const);
     const candidates = placeSpotlightCards(dom, new Map(visible));
     await settleViewport(dom);
@@ -403,7 +362,7 @@ test('visible spotlight cards attach a capped muted loop and release it outside 
     for (const id of expected) {
       const card = dom.window.document.querySelector(`[data-spotlight-id="${id}"]`)!;
       const video = card.querySelector('video')!;
-      const item = fableSpotlightHomeItems().find(entry => entry.id === id)!;
+      const item = fableSpotlightItems().find(entry => entry.id === id)!;
       assert.match(video.getAttribute('src') || '', /^blob:spotlight-/);
       assert.equal(preview.calls.some(call => call.url === item.video_url && call.referrerPolicy === 'no-referrer'), true);
       assert.equal(video.getAttribute('referrerpolicy'), 'no-referrer');
@@ -426,12 +385,12 @@ test('visible spotlight cards attach a capped muted loop and release it outside 
       assert.equal(paused.includes(src), true, src);
     }
     for (const [id] of idle) assert.equal(dom.window.document.querySelector(`[data-spotlight-id="${id}"] video`)?.getAttribute('poster'), `/spotlight/fable-5-2/${id}.webp`);
-    const cover = dom.window.document.querySelector('.fable-spotlight button.art-link')!;
+    const cover = dom.window.document.querySelector('.spotlight-index button.art-link')!;
     await act(async () => {
       cover.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
       for (let step = 0; step < 6; step += 1) await new Promise(resolve => setTimeout(resolve, 0));
     });
-    assert.equal(dom.window.document.querySelectorAll('.fable-spotlight .spotlight-card video[src]').length, 0, 'opening the viewer releases card previews');
+    assert.equal(dom.window.document.querySelectorAll('.spotlight-index .spotlight-card video[src]').length, 0, 'opening the viewer releases card previews');
     assert.equal(dom.window.document.querySelector('[role="dialog"] video')?.getAttribute('referrerpolicy'), 'no-referrer');
     assert.match(dom.window.document.querySelector('[role="dialog"] video')?.getAttribute('src') || '', /^blob:spotlight-/);
   });
@@ -441,38 +400,38 @@ test('visible spotlight cards attach a capped muted loop and release it outside 
 test('a rejected spotlight preview leaves the still and gives the slot to the next card', async () => {
   let restore = () => {};
   try {
-  await withApp('/', async dom => {
+  await withApp(`/${FABLE_SPOTLIGHT_PATH}`, async dom => {
     Object.defineProperty(dom.window, 'innerWidth', {configurable: true, value: 800});
     Object.defineProperty(dom.window, 'innerHeight', {configurable: true, value: 800});
     stubSpotlightMedia(dom);
-    const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.fable-spotlight .spotlight-card')];
+    const cards = [...dom.window.document.querySelectorAll<HTMLElement>('.spotlight-index .spotlight-card')].slice(0, 24);
     const visible = cards.slice(0, 8).map((card, index) => [card.getAttribute('data-spotlight-id')!, {top: 30 + index * 80}] as const);
     const candidates = placeSpotlightCards(dom, new Map(visible));
     const failId = selectSpotlightPreviews(candidates)[0];
-    const failItem = fableSpotlightHomeItems().find(entry => entry.id === failId)!;
+    const failItem = fableSpotlightItems().find(entry => entry.id === failId)!;
     restore = installPreviewFetch(failItem.video_url).restore;
     await settleViewport(dom);
     const expected = selectSpotlightPreviews(candidates, SPOTLIGHT_PREVIEW_CAP, new Set([failId]));
-    const playing = [...dom.window.document.querySelectorAll('.fable-spotlight .spotlight-card')].flatMap(card => card.querySelector('video[src]') ? [card.getAttribute('data-spotlight-id')] : []);
+    const playing = [...dom.window.document.querySelectorAll('.spotlight-index .spotlight-card')].slice(0, 24).flatMap(card => card.querySelector('video[src]') ? [card.getAttribute('data-spotlight-id')] : []);
     assert.deepEqual(playing.sort(), [...expected].sort());
     assert.equal(playing.includes(failId), false);
     const failed = dom.window.document.querySelector(`[data-spotlight-id="${failId}"]`)!;
     assert.equal(failed.querySelector('video'), null);
     assert.equal(failed.querySelector('img')?.getAttribute('src'), `/spotlight/fable-5-2/${failId}.webp`);
-    assert.equal(dom.window.document.querySelectorAll('.fable-spotlight .spotlight-card video[src]').length, SPOTLIGHT_PREVIEW_CAP);
+    assert.equal(dom.window.document.querySelectorAll('.spotlight-index .spotlight-card video[src]').length, SPOTLIGHT_PREVIEW_CAP);
   });
   } finally { restore(); }
 });
 
 test('a Fable card opens a same-page viewer and plays the video there', async () => {
-  const item = fableSpotlightBlocks(fableSpotlightHomeItems())[0].items[0];
+  const item = fableSpotlightBlocks(fableSpotlightItems())[0].items[0];
   const preview = installPreviewFetch();
   try {
-  await withApp('/', async dom => {
+  await withApp(`/${FABLE_SPOTLIGHT_PATH}`, async dom => {
     stubSpotlightMedia(dom);
     const stayed = dom.window.location.href;
     assert.equal(dom.window.document.querySelector('[role="dialog"]'), null);
-    const cover = dom.window.document.querySelector('.fable-spotlight button.art-link')!;
+    const cover = dom.window.document.querySelector('.spotlight-index button.art-link')!;
     await act(async () => {
       cover.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
       for (let step = 0; step < 6; step += 1) await new Promise(resolve => setTimeout(resolve, 0));
@@ -490,7 +449,7 @@ test('a Fable card opens a same-page viewer and plays the video there', async ()
     assert.equal(video.hasAttribute('autoplay'), false);
     assert.equal(video.getAttribute('poster'), `/spotlight/fable-5-2/${item.id}.webp`);
     assert.equal(dialog.querySelector('img')?.getAttribute('src'), `/spotlight/fable-5-2/${item.id}.webp`);
-    assert.equal(dom.window.document.querySelectorAll('.fable-spotlight .spotlight-card video').length, 0);
+    assert.equal(dom.window.document.querySelectorAll('.spotlight-index .spotlight-card video').length, 0);
     assert.ok((dialog.textContent ?? '').includes(item.author_name));
     assert.ok((dialog.textContent ?? '').includes(item.created_at_shanghai));
     assert.ok((dialog.textContent ?? '').includes(item.text.split('\n')[0].slice(0, 40)));
@@ -500,7 +459,7 @@ test('a Fable card opens a same-page viewer and plays the video there', async ()
     assert.match(source.textContent ?? '', /Original post/);
     await act(async () => {dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', {key: 'Escape'}));});
     assert.equal(dom.window.document.querySelector('[role="dialog"]'), null);
-    const opener = dom.window.document.querySelector('.fable-spotlight .spotlight-open')!;
+    const opener = dom.window.document.querySelector('.spotlight-index .spotlight-open')!;
     await act(async () => {
       opener.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}));
       for (let step = 0; step < 6; step += 1) await new Promise(resolve => setTimeout(resolve, 0));
