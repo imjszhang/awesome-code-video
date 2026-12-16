@@ -4,7 +4,7 @@
 
 不写入 `data/cases.json`，也不进入公开网站索引或 `data/isolated-archive.json`。
 
-- `gpt-6-3-astra-x-collection.json`：结构化收藏。含已收录条目、待处理队列，以及去重和已见记录。当前快照取自 2026-12-15 00:00（Asia/Shanghai）。
+- `gpt-6-3-astra-x-collection.json`：结构化收藏。含已收录条目、待处理队列，以及去重和已见记录。当前快照取自 2026-12-16 06:00（Asia/Shanghai）。
 - `gpt-6-3-astra-x-collection.md`：同一收藏的可读清单。
 
 之后的每日更新应增量追加新收录条目，并保留已有历史与待处理队列。不要整份覆盖，以免丢掉旧记录或待处理项。
