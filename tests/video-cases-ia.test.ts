@@ -43,7 +43,7 @@ function maxProjectCountInSlice(list: readonly {project_id: string}[], limit: nu
   return max;
 }
 
-test('library views partition the 313 public resources cleanly with 100% motion purity in default video cases', () => {
+test('library views partition the 314 public resources cleanly with 100% motion purity in default video cases', () => {
   const cases = filterResources({view: 'cases'});
   const films = filterResources({view: 'films'});
   const clips = filterResources({view: 'clips'});
@@ -51,12 +51,12 @@ test('library views partition the 313 public resources cleanly with 100% motion 
   const tools = filterResources({view: 'tools'});
   const all = filterResources({view: 'all'});
 
-  assert.equal(all.length, 313);
+  assert.equal(all.length, 314);
   assert.equal(cases.length, 222);
   assert.equal(films.length, 82);
   assert.equal(clips.length, 140);
   assert.equal(stills.length, 45);
-  assert.equal(tools.length, 46);
+  assert.equal(tools.length, 47);
   assert.equal(films.length + clips.length, cases.length);
   assert.equal(cases.length + stills.length + tools.length, all.length);
   assert.equal(libraryViewCount('cases'), 222);
@@ -145,7 +145,7 @@ test('new creator filters (frame, duration, reuse, sort) filter accurately and p
   assert.equal(sent.length, 5);
 });
 
-test('dedicated /tools/ hub renders all 46 supporting resources with canonical SEO and case counts', () => {
+test('dedicated /tools/ hub renders all 47 supporting resources with canonical SEO and case counts', () => {
   assert.ok(allPaths().includes('tools/'));
   assert.deepEqual(routeForPath('/tools/'), {type: 'tools'});
   const meta = pageMeta({type: 'tools'});
@@ -154,7 +154,7 @@ test('dedicated /tools/ hub renders all 46 supporting resources with canonical S
   assert.match(head, /<link rel="canonical" href="https:\/\/awesomecodevideo\.com\/tools\/"/);
   assert.match(head, /BreadcrumbList/);
   const html = renderToString(React.createElement(App, {path: '/tools/'}));
-  assert.equal([...html.matchAll(/<article class="resource-card/g)].length, 46);
+  assert.equal([...html.matchAll(/<article class="resource-card/g)].length, 47);
   assert.match(html, /class="card-cases-link"/);
 });
 

@@ -43,8 +43,8 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  const isolated=isolatedArchive.records;
  assert.equal(isolationRule.resource_project_id,isolatedProjectId);
  assert.equal(isolated.length,688);
- assert.equal(resources.length+isolated.length,1001);
- assert.equal(resources.length,313);
+ assert.equal(resources.length+isolated.length,1002);
+ assert.equal(resources.length,314);
  assert.equal(unifiedCases.length,3100);
  assert.equal(unifiedCases.some(c=>c.deliverables.project_id===isolatedProjectId),false);
  assert.equal(resources.filter(resource=>resource.preview).length,305);
@@ -85,9 +85,9 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.match(home,/<b>267<\/b><span>curated source<\/span>/);
  assert.match(home,/<b>84<\/b><span>live rebuilds<\/span>/);
  assert.match(home,/<b>122<\/b><span>open-source repos<\/span>/);
- assert.match(home,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
- assert.equal(projects.length,54);
- assert.equal(kindCount('workflow'),19);
+ assert.match(home,/<b>47<\/b><span>tools &amp; prompts<\/span>/);
+ assert.equal(projects.length,55);
+ assert.equal(kindCount('workflow'),20);
  assert.equal(kindCount('framework'),10);
  assert.equal(kindCount('tool'),4);
  assert.equal(homeGalleryItems().filter(resource=>resource.preview?.kind==='video').length,228);
@@ -109,8 +109,8 @@ test('every public resource and project has exactly one stable route',()=>{
  for(const c of collections)for(const id of c.ids)assert(resources.some(r=>r.id===id),`Unknown collection resource ${id}`);
 });
 test('library filters split films from scenes and read stored completeness fields',()=>{
- assert.equal(resources.length,313);
- assert.equal(projects.length,54);
+ assert.equal(resources.length,314);
+ assert.equal(projects.length,55);
  assert.equal(coreCount,267);
  assert.equal(kindCount('film'),37);
  assert.equal(kindCount('scene'),67);
@@ -167,7 +167,7 @@ test('library filters split films from scenes and read stored completeness field
  assert.match(signal,/<b>267<\/b><span>curated source<\/span>/);
  assert.match(signal,/<b>84<\/b><span>live rebuilds<\/span>/);
  assert.match(signal,/<b>122<\/b><span>open-source repos<\/span>/);
- assert.match(signal,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
+ assert.match(signal,/<b>47<\/b><span>tools &amp; prompts<\/span>/);
  assert.doesNotMatch(signal,/<b>296<\/b>/);
  assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
  assert.match(home,/href="\/library\/\?kind=film">37 /);
@@ -179,19 +179,19 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.deepEqual(tagFilterVocabulary.groups.map(group=>group.id),['stack','genre']);
  const tagged=resources.filter(resource=>resource.tags);
  const untagged=resources.filter(resource=>!resource.tags);
- assert.equal(tagged.length,313);
+ assert.equal(tagged.length,314);
  assert.equal(untagged.length,0);
  assert.equal(resources.filter(resource=>resource.tags?.stack?.length).length,228);
- assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,313);
+ assert.equal(resources.filter(resource=>resource.tags?.genre?.length).length,314);
  assert.equal(resources.filter(resource=>resource.tags?.stack?.length&&resource.tags?.genre?.length).length,228);
  const open=filterResources();
- assert.equal(open.length,313);
+ assert.equal(open.length,314);
  assert.ok(open.some(resource=>resource.id==='map-motion-globe-to-location'&&!resource.tags?.stack?.length));
  assert.deepEqual(tagFilterVocabulary.groups[0].options.map(option=>[option.value,option.count]),[
   ['remotion',156],['hyperframes',41],['motion-canvas',5],['revideo',2],['theatre-js',1],['threejs',3],['html',23],['python',4],['manim',1],
  ]);
  assert.deepEqual(tagFilterVocabulary.groups[1].options.map(option=>[option.value,option.count]),[
-  ['short-film',49],['game',10],['interactive',12],['explainer',62],['music-video',10],['motion-graphics',154],['simulation',25],['product-demo',77],['data-story',32],['maps-travel',10],['typography',59],
+  ['short-film',49],['game',10],['interactive',12],['explainer',62],['music-video',10],['motion-graphics',154],['simulation',25],['product-demo',78],['data-story',32],['maps-travel',10],['typography',59],
  ]);
  const offered=new Set(tagFilterVocabulary.groups.flatMap(group=>group.options.map(option=>option.value)));
  for(const rejected of ['source','method','fable-5-2','blender','unreal','unity'])assert.equal(offered.has(rejected),false,rejected);
@@ -221,7 +221,7 @@ test('library tag filters list used public stack and genre values only',()=>{
  assert.ok(remotionFilms.every(resource=>resource.kind==='film'&&resource.tags?.stack?.includes('remotion')&&matchesCompleteness(resource,'video')));
  assert.deepEqual(filterResources({stack:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
  assert.deepEqual(filterResources({stack:'source,method',genre:'fable-5-2'}).map(resource=>resource.id),resources.map(resource=>resource.id));
- assert.deepEqual(filterResources({stack:'blender,unreal,unity'}).length,313);
+ assert.deepEqual(filterResources({stack:'blender,unreal,unity'}).length,314);
  assert.deepEqual(filterResources({stack:'remotion,fable-5-2'}).map(resource=>resource.id),filterResources({stack:'remotion'}).map(resource=>resource.id));
  assert.equal(filterResources({package:'1',stack:'remotion'}).length,filterResources({stack:'remotion'}).length);
  const library=renderToString(React.createElement(App,{path:'/library/'}));
@@ -704,7 +704,7 @@ test('browse cards show the reviewed still, labelled, and keep the editorial cov
   const toolsCards=[...toolsPage.matchAll(/<article class="resource-card[^"]*" data-resource-id="([^"]+)">([\s\S]*?)<\/article>/g)];
   assert.equal(libraryCards.length,LIBRARY_PAGE_SIZE);
   assert.ok(resourceCardsInLibrary.length>0);
-  assert.equal(toolsCards.length,46);
+  assert.equal(toolsCards.length,47);
   const cards=[...resourceCardsInLibrary,...toolsCards];
   let editorial=0;
   for(const [,id,card] of cards){
@@ -861,7 +861,7 @@ test('homepage bottom rail links all use cases and live catalog kind counts',()=
   assert.match(section,new RegExp(`href="${base}about/"`));
   assert.equal(kindCount('film','scene'),kindCount('film')+kindCount('scene'));
   const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  for(const count of ['3,100','267','84','122','46'])assert.match(signal,new RegExp(`<b>${count}</b>`));
+  for(const count of ['3,100','267','84','122','47'])assert.match(signal,new RegExp(`<b>${count}</b>`));
  }
 });
 

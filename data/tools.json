@@ -1819,5 +1819,30 @@
     },
     "license": "MIT (code); Remotion and third-party terms separate",
     "readme_listed": true
+  },
+  {
+    "id": "seedance-comfyui-task-recovery",
+    "project_id": "seedance-comfyui",
+    "name": "SeedanceComfyUI task recovery graphs",
+    "kind": "workflow",
+    "url": "https://github.com/AceDataCloud/SeedanceComfyUI/blob/0959e00ea5e6844679a07f03c631441f8f3bec1f/examples/03-retrieve-native-media.json",
+    "section": "Production Workflows",
+    "description": "Importable ComfyUI graph that reads an existing Seedance task and saves its video, for short product clips with a separate metered generation step.",
+    "evidence_ids": [
+      "S-CV-250"
+    ],
+    "review": {
+      "level": "source-reviewed",
+      "reviewed_at": "2026-12-21",
+      "render_tested": false
+    },
+    "tags": {
+      "genre": [
+        "product-demo"
+      ]
+    },
+    "editorial_note": "Reusable node graph and source package under MIT. Requires an authorized Ace Data Cloud credential and a ComfyUI version with native video support.",
+    "license": "MIT for the node and graph code. Hosted generation is metered.",
+    "readme_listed": true
   }
 ]

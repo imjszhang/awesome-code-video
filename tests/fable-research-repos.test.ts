@@ -51,8 +51,8 @@ test('research repos stay deduplicated in cases.json and outside curated catalog
   assert.equal(read('scripts/check-readme.mjs').includes('fable-52-research-post-metrics'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-repos'), false);
   assert.equal(read('scripts/traceability.mjs').includes('fable-52-research-post-metrics'), false);
-  assert.equal(resources.length, 313);
-  assert.equal(projects.length, 54);
+  assert.equal(resources.length, 314);
+  assert.equal(projects.length, 55);
   assert.equal(projects.some(project => project.github?.full_name?.toLowerCase() === 'voyager-so/vork'), false);
 });
 
@@ -293,7 +293,7 @@ test('spotlight and homepage keep the film list and unified homepage counts', ()
   assert.match(signal, /<b>267<\/b><span>curated source<\/span>/);
   assert.match(signal, /<b>84<\/b><span>live rebuilds<\/span>/);
   assert.match(signal, /<b>122<\/b><span>open-source repos<\/span>/);
-  assert.match(signal, /<b>46<\/b><span>tools &amp; prompts<\/span>/);
+  assert.match(signal, /<b>47<\/b><span>tools &amp; prompts<\/span>/);
   assert.equal(home.includes('class="fable-spotlight"'), false, 'homepage does not duplicate standalone Fable spotlight');
   assert.equal(kindCount('film', 'scene'), 104);
   assert.equal(kindCount('shot', 'preset'), 117);
@@ -307,7 +307,7 @@ test('spotlight and homepage keep the film list and unified homepage counts', ()
   assert.match(films, /122 projects found in these posts/);
   assert.doesNotMatch(films, /data-research-repo=/);
   const index = renderToString(React.createElement(App, {path: '/projects/'}));
-  assert.equal([...index.matchAll(/class="project-row"/g)].length, 54);
+  assert.equal([...index.matchAll(/class="project-row"/g)].length, 55);
   assert.doesNotMatch(index, /data-research-repo=|voyager-so\/vork|fable-5-2\/projects/);
 });
 
