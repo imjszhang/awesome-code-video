@@ -32,9 +32,9 @@ test('the isolation rule selects the retained freelancer-templates inventory', (
   const visible = publicResources(resources);
   assert.equal(isolationRule.purpose, 'public-display-isolation');
   assert.equal(isolationRule.resource_project_id, 'freelancer-templates');
-  assert.equal(resources.length, 1001);
+  assert.equal(resources.length, 1002);
   assert.equal(isolated.length, 688);
-  assert.equal(visible.length, 313);
+  assert.equal(visible.length, 314);
   assert.equal(projects.some((project) => project.id === 'freelancer-templates'), true);
   const licenses = {};
   for (const resource of isolated) {
@@ -62,7 +62,7 @@ test('the isolation rule selects the retained freelancer-templates inventory', (
 test('catalog modules shipped to the site drop isolated rows and forbid archive/provenance imports', () => {
   const tools = readJson('data/tools.json');
   const filteredTools = JSON.parse(filterCatalogModule('data/tools.json', JSON.stringify(tools)));
-  assert.equal(filteredTools.length, 46);
+  assert.equal(filteredTools.length, 47);
   assert.equal(filteredTools.some(isIsolatedResource), false);
   const projects = readJson('data/projects.json');
   const filteredProjects = JSON.parse(filterCatalogModule('data/projects.json', JSON.stringify(projects)));

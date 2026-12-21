@@ -2968,5 +2968,16 @@
     "reliability": "high",
     "checked_at": "2026-11-26",
     "notes": "One workflow entry for Autocast, which verifies a real browser flow and then renders a product demo video with Playwright, Remotion, and optional Gemini or voice services. GitHub repository id 1459008953, full_name nikhil-r0/autocast, default branch main. Reviewed git tip pinned at e3a89b28cdaa59b93bcc0ff847478d398956f571. The 2026-11-26 source review records that pin as the reviewed tree. package.json at the pin is version 0.1.0 and depends on Remotion ^4.0.260. That dependency pin is evidence only and is not a public description claim. Do not treat a later default-branch tip, npm latest, or raw/main as the reviewed version. This is one standalone Production Workflows entry. Do not merge it into tutorials-kit, remotion-agent-skills, or herk-edit-kit. The license is not clean MIT. Root LICENSE is standard MIT, Copyright (c) 2026 Autocast AI contributors. Remotion company terms, Playwright, Kane CLI / LambdaTest hosted-report terms, Google Gemini, and ElevenLabs are not relicensed by this repository. The completeness trio is package plus preview plus an independent task prompt, and it is incomplete. An agent SKILL.md, AGENTS.md, CLAUDE.md, GEMINI.md, or a README install prompt is not that third piece. render_tested is false. This was not a local render and not a visual playback review. Source review is not a successful render. Author claims about a verification or proof chain, including a SHA-256 or Ed25519 proof chain, a 66/66 test result, or Oracle Mode results, are not verified catalog results. Zero stars and a hackathon framing are not a veto and are not a ranking. Primary catalog preview URL https://raw.githubusercontent.com/nikhil-r0/autocast/e3a89b28cdaa59b93bcc0ff847478d398956f571/examples/output/sample-demo.mp4. On 2026-11-26 HEAD returned HTTP 200, Content-Type application/octet-stream, Content-Length 9060359, Accept-Ranges bytes. That Content-Type is the raw-host label, not a container measurement, and it is not a verified mp4 container claim. Orientation and dimensions were not measured. No ffprobe result, no width, no height, no duration, and no sha256 were recorded. Do not invent those measurements. Optional stills at examples/output/poster.jpg and docs/cover.jpg are not the catalog preview. A YouTube demo is not the catalog preview and was not used. The file was not copied, mirrored, or frame-extracted into this repository. No poster was recorded. redistributable is false. Discovery draft id DRAFT-20261126-07."
+  },
+  {
+    "id": "S-CV-250",
+    "project_id": "seedance-comfyui",
+    "title": "SeedanceComfyUI 0.1.6 retrieval graph",
+    "url": "https://github.com/AceDataCloud/SeedanceComfyUI/blob/0959e00ea5e6844679a07f03c631441f8f3bec1f/examples/03-retrieve-native-media.json",
+    "type": "source-code",
+    "status": "reviewed",
+    "reliability": "high",
+    "checked_at": "2026-12-21",
+    "notes": "The pinned workflow joins Retrieve Task, Load Video and Save Video by the supplied task ID and includes a status preview. The package is MIT. It requires ComfyUI native video support and a credential for hosted processing. Package tests validate the graph and operation wiring. The review did not submit hosted generation or inspect a render."
   }
 ]

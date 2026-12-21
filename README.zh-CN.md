@@ -436,6 +436,7 @@ Awesome Code Video 是一个面向 **AI＋代码视频创作**的精选资源库
 - [brag](https://github.com/latent-spaces/brag) - 本条只收 brag 这一条工作流：一条命令把刚做完的项目做成带运动、音乐和分享文案的发布短片。经典路径把简报交给 HyperFrames CLI；另有一条更精简的路径可以不走 HyperFrames。不要并进已收录的 HyperFrames，也不要并进其它出片工作流。许可不是干净的 MIT：根 LICENSE 是 MIT，版权为 Copyright 2026 Shunit Haviv Hakimi；ende.app 的音乐是 CC BY 4.0，商用须署名；Kenney 音效保留各自条款；经典路径仍适用 HyperFrames 条款，并不由本仓再授权。目录预览热链官方站点 brag-about-brag.mp4，未拷进本仓。未做渲染实测。完整性三件套不齐。
 - [Tutorials Kit](https://github.com/Side-Products/tutorials-kit) - 本条只收 Tutorials Kit 这一条工作流：用 Playwright 记录浏览器步骤，再用 Remotion 做成带旁白的教程片，并导出截图和文档。不要并进 autocast，也不要并进其它 Remotion 工作流。许可不是干净的 MIT：根 LICENSE 是 MIT，版权为 Copyright 2026 Side-Products and Tutorials Kit contributors；Remotion 的公司条款仍然适用，并不由本仓再授权；Playwright、FFmpeg 以及可选的配音服务保留各自条款。目录预览热链仓内官方 tutorials-kit-demo.gif，该 GIF 无声，未拷进本仓。未做渲染实测。完整性三件套不齐。
 - [Autocast](https://github.com/nikhil-r0/autocast) - 本条只收 Autocast 这一条工作流：先核验真实浏览器流程，再用 Playwright、Remotion 以及可选的 Gemini 或配音服务做成产品演示片。不要并进 tutorials-kit，也不要并进其它 Remotion 工作流。许可不是干净的 MIT：根 LICENSE 是 MIT，版权为 Copyright 2026 Autocast AI contributors；Remotion 的公司条款仍然适用，并不由本仓再授权；Playwright、Kane、Gemini 以及可选的配音服务保留各自条款。作者关于核验或证明链的说法不是本目录已核实的结果。目录预览热链仓内官方 sample-demo.mp4，未拷进本仓。未做渲染实测。完整性三件套不齐。
+- [SeedanceComfyUI 原任务查回工作流](https://github.com/AceDataCloud/SeedanceComfyUI/blob/0959e00ea5e6844679a07f03c631441f8f3bec1f/examples/03-retrieve-native-media.json) - 可导入 ComfyUI 的节点图，按原任务 ID 查回并保存 Seedance 视频，适合商品短片。生成单独执行并按量计费。
 
 ## 生成式视频提示词
 

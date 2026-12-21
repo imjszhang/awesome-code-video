@@ -9,7 +9,7 @@ The public READMEs remain manually curated. A small local catalog makes prior re
 | File | Identity | What it stores |
 | --- | --- | --- |
 | `data/cases.json` | Stable case ID (`items[]`) | All 3,100 deduplicated public video cases under the `UnifiedCase` schema: curated templates (`tier: "curated"`, `readme_listed: true`, 267 entries), interactive/MP4 clean-room rebuilds (`tier: "rebuild"`, 84 entries), cited open-source GitHub repositories (`tier: "repo"`, 154 cases / 122 unique primary repos), and community showcases (`tier: "community"`, 2,595 entries). Source provenance headers stay in `sources`. |
-| `data/tools.json` | Stable tool/resource ID | All 46 curated supporting frameworks, motion design tools, production workflows, generative video prompts, and related lists (`readme_listed: true`). |
+| `data/tools.json` | Stable tool/resource ID | All 47 curated supporting frameworks, motion design tools, production workflows, generative video prompts, and related lists (`readme_listed: true`). |
 | `data/projects.json` | Stable project ID; GitHub numeric repository ID where available | Official repository, known alternate URLs, names, and default branch for curated catalog projects. |
 | `data/evidence.json` | `S-CV-NNN` or `S-GVP-NNN` | Source URLs, inspection notes, review date, source status, and limitations. Generative video prompts use `S-GVP-NNN`. |
 | `data/media-provenance.json` | Resource ID or Fable post ID | Heavy SHA-256 checksums, downloaded source byte ranges, capture timestamps, frame counts, composition format evidence, and replacement still notes. Kept out of the client JS bundle. |
