@@ -45,7 +45,7 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.equal(isolated.length,688);
  assert.equal(resources.length+isolated.length,1001);
  assert.equal(resources.length,313);
- assert.equal(unifiedCases.length,3100);
+ assert.equal(unifiedCases.length,4746);
  assert.equal(unifiedCases.some(c=>c.deliverables.project_id===isolatedProjectId),false);
  assert.equal(resources.filter(resource=>resource.preview).length,305);
  assert.equal(resources.filter(resource=>resource.preview?.kind==='video').length,228);
@@ -81,10 +81,10 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
   assert.equal(html.includes('freelancer-templates.org'),false);
   assert.equal(html.includes('linda-mhmd/freelancer-templates'),false);
  }
- assert.match(home,/<b>3,100<\/b><span>video cases<\/span>/);
+ assert.match(home,/<b>4,746<\/b><span>video cases<\/span>/);
  assert.match(home,/<b>267<\/b><span>curated source<\/span>/);
  assert.match(home,/<b>84<\/b><span>live rebuilds<\/span>/);
- assert.match(home,/<b>122<\/b><span>open-source repos<\/span>/);
+ assert.match(home,/<b>146<\/b><span>open-source repos<\/span>/);
  assert.match(home,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
  assert.equal(projects.length,54);
  assert.equal(kindCount('workflow'),19);
@@ -96,7 +96,7 @@ test('public surfaces omit the isolated freelancer-templates inventory',()=>{
  assert.doesNotMatch(library,/\b984\b|\b986\b|\b989\b|\b992\b|\b994\b|\b997\b|\b998\b|\b1001\b/);
  assert.doesNotMatch(projectIndex,/\/previews\/freelancer-/);
  assert.doesNotMatch(library,/\/previews\/freelancer-/);
- assert.match(library.replace(/<!--[\s\S]*?-->/g,''),/<b>3,100<\/b> video cases/);
+ assert.match(library.replace(/<!--[\s\S]*?-->/g,''),/<b>4,746<\/b> video cases/);
  assert.equal(projectIndex.includes('Freelancer Templates'),false);
  assert.equal(direct.includes(sample.name),false);
  assert.equal(project.includes('Freelancer Templates'),false);
@@ -143,10 +143,10 @@ test('library filters split films from scenes and read stored completeness field
  assert.equal(unifiedTagVocabulary.status,'ready');
  assert.match(cleanLibrary,/Curated source <span>222<\/span>/);
  assert.match(cleanLibrary,/Live rebuilds <span>84<\/span>/);
- assert.match(cleanLibrary,/Open-source repos <span>122<\/span>/);
- assert.match(cleanLibrary,/Community feed <span>2812<\/span>/);
+ assert.match(cleanLibrary,/Open-source repos <span>146<\/span>/);
+ assert.match(cleanLibrary,/Community feed <span>4455<\/span>/);
  assert.match(cleanLibrary,/Still previews <span>45<\/span>/);
- assert.match(cleanLibrary,/Controlled stack and genre vocabulary across all 3,100 cases\./);
+ assert.match(cleanLibrary,/Controlled stack and genre vocabulary across all 4,746 cases\./);
  assert.doesNotMatch(cleanLibrary,/Waiting for the controlled vocabulary/);
  assert.doesNotMatch(cleanLibrary,/Tags stay off/);
  assert.match(cleanLibrary,/No project-package field is stored/);
@@ -155,7 +155,7 @@ test('library filters split films from scenes and read stored completeness field
  assert.match(library,/<input[^>]*disabled[^>]*aria-describedby="package-filter-note"/);
  assert.doesNotMatch(library,/<option[^>]*>Film \(/);
  assert.equal([...library.matchAll(/<div class="art-frame"/g)].length,LIBRARY_PAGE_SIZE);
- assert.equal(filterUnifiedCases({}).length,3100);
+ assert.equal(filterUnifiedCases({}).length,4746);
  assert.match(toolsPage,/Tools, workflows &amp; prompts\./);
  const about=renderToString(React.createElement(App,{path:'/about/'}));
  assert.ok(about.indexOf('kind-group-copy-core')<about.indexOf('kind-group-copy-reference'));
@@ -163,10 +163,10 @@ test('library filters split films from scenes and read stored completeness field
  assert.match(about,/The README still lists films and scenes together/);
  const home=renderToString(React.createElement(App,{path:'/'})).replace(/<!--[\s\S]*?-->/g,'');
  const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
- assert.match(signal,/<b>3,100<\/b><span>video cases<\/span>/);
+ assert.match(signal,/<b>4,746<\/b><span>video cases<\/span>/);
  assert.match(signal,/<b>267<\/b><span>curated source<\/span>/);
  assert.match(signal,/<b>84<\/b><span>live rebuilds<\/span>/);
- assert.match(signal,/<b>122<\/b><span>open-source repos<\/span>/);
+ assert.match(signal,/<b>146<\/b><span>open-source repos<\/span>/);
  assert.match(signal,/<b>46<\/b><span>tools &amp; prompts<\/span>/);
  assert.doesNotMatch(signal,/<b>296<\/b>/);
  assert.doesNotMatch(signal,/<b>37<\/b><span>source projects/);
@@ -861,7 +861,7 @@ test('homepage bottom rail links all use cases and live catalog kind counts',()=
   assert.match(section,new RegExp(`href="${base}about/"`));
   assert.equal(kindCount('film','scene'),kindCount('film')+kindCount('scene'));
   const signal=home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  for(const count of ['3,100','267','84','122','46'])assert.match(signal,new RegExp(`<b>${count}</b>`));
+  for(const count of ['4,746','267','84','146','46'])assert.match(signal,new RegExp(`<b>${count}</b>`));
  }
 });
 
@@ -903,7 +903,7 @@ test('homepage masonry tabs expose unified totals and mount only the first mixed
  const tabs=[...html.matchAll(/<button\b([^>]*role="tab"[^>]*)>([\s\S]*?)<\/button>/g)];
  assert.equal(tabs.length,6);
  const labels=['All','Curated','Live rebuilds','Open-source','Community','Stills & guides'];
- const counts=[3100,222,84,122,2812,45];
+ const counts=[4746,222,84,146,4455,45];
  for(const [index,id] of GALLERY_CATEGORY_IDS.entries()){
   const tab=tabs[index];
   assert.match(tab[1],new RegExp(`aria-controls="${id}"`));
@@ -928,7 +928,7 @@ test('homepage masonry tabs expose unified totals and mount only the first mixed
  }
  assert.equal(html.includes('id="featured"'),false);
  assert.equal(html.includes('class="use-case-band"'),false);
- assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Showing 24 of 3,100 video cases/);
+ assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Showing 24 of 4,746 video cases/);
  assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Load 24 more/);
  assert.match(html,/<noscript>[\s\S]*href="\/library\/"[\s\S]*<\/noscript>/);
  const youtube=groups.videos.find(r=>r.preview?.kind==='embed')!;

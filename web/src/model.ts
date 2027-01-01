@@ -2,6 +2,8 @@ import projectData from '../../data/projects.json';
 import evidenceData from '../../data/evidence.json';
 import MiniSearch from 'minisearch';
 import { curatedCaseById, curatedCases, toolsInventory, unifiedCases, casePackKey, caseEngagementScore, type UnifiedCase } from './cases';
+import { ASTRA_SPOTLIGHT_ID, ASTRA_SPOTLIGHT_PAGE_DESCRIPTION, ASTRA_SPOTLIGHT_PAGE_TITLE, ASTRA_SPOTLIGHT_PATH } from './astraSpotlight';
+import { ASTRA_RESEARCH_PROJECTS_PAGE_DESCRIPTION, ASTRA_RESEARCH_PROJECTS_PAGE_TITLE, ASTRA_RESEARCH_PROJECTS_PATH } from './astraResearchRepos';
 import { FABLE_SPOTLIGHT_ID, FABLE_SPOTLIGHT_PAGE_DESCRIPTION, FABLE_SPOTLIGHT_PAGE_TITLE, FABLE_SPOTLIGHT_PATH } from './fableSpotlight';
 import { FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION, FABLE_RESEARCH_PROJECTS_PAGE_TITLE, FABLE_RESEARCH_PROJECTS_PATH } from './fableResearchRepos';
 import { isCompletePreview, resolvePreview, type ResourcePreview } from './preview';
@@ -519,7 +521,7 @@ export const tagFilterAllowlist = {
  genre:['short-film','game','interactive','explainer','music-video','motion-graphics','simulation','product-demo','data-story','maps-travel','typography'],
 } as const;
 export type TagFilterGroup = keyof typeof tagFilterAllowlist;
-const rejectedTagValues = new Set(['source','method','fable-5-2']);
+const rejectedTagValues = new Set(['source','method','fable-5-2','gpt-6-3-astra']);
 export type TagFilterOption = {value:string; count:number};
 export type TagFilterVocabulary = {status:'ready'; groups:readonly {id:TagFilterGroup; label:string; options:readonly TagFilterOption[]}[]};
 function tagList(resource: Resource, group: TagFilterGroup): string[] {
@@ -640,7 +642,7 @@ export function matchesUnifiedView(c: UnifiedCase, view: UnifiedLibraryViewId): 
  if (view === 'clips') return c.tier === 'curated' && (c.kind === 'scene' || c.kind === 'shot' || c.kind === 'preset') && c.media.has_motion;
  if (view === 'rebuilds') return Boolean(c.deliverables.rebuild);
  if (view === 'repos') return c.deliverables.repo?.primary === true;
- if (view === 'community') return Boolean(c.deliverables.social_post && c.media.poster?.startsWith('/spotlight/fable-5-2/'));
+ if (view === 'community') return Boolean(c.deliverables.social_post && (c.media.poster?.startsWith('/spotlight/fable-5-2/') || c.media.poster?.startsWith('/spotlight/gpt-6-3-astra/')));
  return c.tier === 'curated' && !c.media.has_motion;
 }
 export function unifiedViewCount(view: UnifiedLibraryViewId): number {
@@ -808,7 +810,7 @@ export function filterUnifiedCases({q='',view='',kind='',project='',use='',origi
  const activeView: UnifiedLibraryViewId = UNIFIED_VIEW_IDS.has(rawView) ? (rawView as UnifiedLibraryViewId) : 'all';
  const validFrame = frame === 'landscape' || frame === 'portrait' || frame === 'square' ? frame : '';
  const validDuration = duration === 'short' || duration === 'medium' || duration === 'feature' || duration === 'long' ? duration : '';
- const validOrigin = origin === 'catalog' || origin === 'fable-5-2' ? origin : '';
+ const validOrigin = origin === 'catalog' || origin === 'fable-5-2' || origin === 'gpt-6-3-astra' ? origin : '';
  const selectedCol = use ? collections.find(c => c.id === use) : undefined;
  const selStack = unifiedTagSelection('stack', stack);
  const selGenre = unifiedTagSelection('genre', genre);
@@ -879,6 +881,8 @@ function weaveMasonryFrames(items: readonly UnifiedCase[]): UnifiedCase[] {
  return out;
 }
 
+export type HomeMasonryOrigin = '' | 'catalog' | 'fable-5-2' | 'gpt-6-3-astra';
+
 const homeMasonryCache = new Map<string, readonly UnifiedCase[]>();
 
 /**
@@ -887,12 +891,12 @@ const homeMasonryCache = new Map<string, readonly UnifiedCase[]>();
  * with zero duplicates, weaves across all four tiers on the flagship `all` view,
  * and interleaves landscape, portrait, and square frames when `frame === 'all'`.
  */
-export function homeMasonryCases(view: HomeMasonryView = 'all', frame: HomeMasonryFrame = 'all'): UnifiedCase[] {
- const cacheKey = `${view}:${frame}`;
+export function homeMasonryCases(view: HomeMasonryView = 'all', frame: HomeMasonryFrame = 'all', origin: HomeMasonryOrigin = ''): UnifiedCase[] {
+ const cacheKey = `${view}:${frame}:${origin}`;
  const cached = homeMasonryCache.get(cacheKey);
  if (cached) return [...cached];
  const sort = view === 'community' ? 'newest' : view === 'repos' ? 'popular' : 'featured';
- const base = filterUnifiedCases({view, frame: frame === 'all' ? '' : frame, sort});
+ const base = filterUnifiedCases({view, frame: frame === 'all' ? '' : frame, origin, sort});
  const playable: UnifiedCase[] = [];
  const otherPostered: UnifiedCase[] = [];
  const unpostered: UnifiedCase[] = [];
@@ -959,18 +963,18 @@ export function routeForPath(path:string,base='/'):Route {
   if(section==='resources' && resources.some(r=>r.id===id))return {type:'resource',id};
   if(section==='projects' && projects.some(p=>p.id===id))return {type:'project',id};
   if(section==='collections' && collections.some(c=>c.id===id))return {type:'collection',id};
-  if(section==='spotlight' && id===FABLE_SPOTLIGHT_ID)return {type:'spotlight',id};
+  if(section==='spotlight' && (id===FABLE_SPOTLIGHT_ID || id===ASTRA_SPOTLIGHT_ID))return {type:'spotlight',id};
  }
- if(parts.length===3 && parts[0]==='spotlight' && parts[1]===FABLE_SPOTLIGHT_ID && parts[2]==='projects')return {type:'spotlight-projects',id:parts[1]};
+ if(parts.length===3 && parts[0]==='spotlight' && (parts[1]===FABLE_SPOTLIGHT_ID || parts[1]===ASTRA_SPOTLIGHT_ID) && parts[2]==='projects')return {type:'spotlight-projects',id:parts[1]};
  return {type:'notfound'};
 }
-export function allPaths(){return ['','library/','tools/','projects/','collections/','about/','saved/',FABLE_SPOTLIGHT_PATH,FABLE_RESEARCH_PROJECTS_PATH,...resources.map(r=>`resources/${r.id}/`),...projects.map(p=>`projects/${p.id}/`),...collections.map(c=>`collections/${c.id}/`)];}
+export function allPaths(){return ['','library/','tools/','projects/','collections/','about/','saved/',FABLE_SPOTLIGHT_PATH,FABLE_RESEARCH_PROJECTS_PATH,ASTRA_SPOTLIGHT_PATH,ASTRA_RESEARCH_PROJECTS_PATH,...resources.map(r=>`resources/${r.id}/`),...projects.map(p=>`projects/${p.id}/`),...collections.map(c=>`collections/${c.id}/`)];}
 export function pageMeta(route:Route){
  if(route.type==='resource'){const r=resources.find(r=>r.id===route.id)!;return {title:`${r.name} — ${kindNames[r.kind]} | Awesome Code Video`,description:r.description};}
  if(route.type==='project'){const p=projects.find(p=>p.id===route.id)!;return {title:`${p.name} Resources | Awesome Code Video`,description:`Explore selected ${p.name} resources, reuse notes, and reviewed source links for making videos with code.`};}
  if(route.type==='collection'){const c=collections.find(c=>c.id===route.id)!;return {title:`${c.name} for Videos Made with Code | Awesome Code Video`,description:c.description};}
- if(route.type==='spotlight')return {title:FABLE_SPOTLIGHT_PAGE_TITLE,description:FABLE_SPOTLIGHT_PAGE_DESCRIPTION};
- if(route.type==='spotlight-projects')return {title:FABLE_RESEARCH_PROJECTS_PAGE_TITLE,description:FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION};
+ if(route.type==='spotlight')return route.id===ASTRA_SPOTLIGHT_ID?{title:ASTRA_SPOTLIGHT_PAGE_TITLE,description:ASTRA_SPOTLIGHT_PAGE_DESCRIPTION}:{title:FABLE_SPOTLIGHT_PAGE_TITLE,description:FABLE_SPOTLIGHT_PAGE_DESCRIPTION};
+ if(route.type==='spotlight-projects')return route.id===ASTRA_SPOTLIGHT_ID?{title:ASTRA_RESEARCH_PROJECTS_PAGE_TITLE,description:ASTRA_RESEARCH_PROJECTS_PAGE_DESCRIPTION}:{title:FABLE_RESEARCH_PROJECTS_PAGE_TITLE,description:FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION};
  const names:Record<string,string>={home:'Awesome Code Video — AI + Code Video Cases & Resources',library:'Explore Video Cases | Awesome Code Video',tools:'Tools, Workflows & Prompts | Awesome Code Video',projects:'Source Projects | Awesome Code Video',collections:'Video Use Cases | Awesome Code Video',about:'Why We Built This | Awesome Code Video',saved:'Your Saved Resources | Awesome Code Video',notfound:'Page Not Found | Awesome Code Video'};
  const descriptions:Record<string,string>={
   home:'Watch curated AI + code video cases first — complete films, visual styles, shot recipes, and supporting tools — linked to original source code and reuse notes.',

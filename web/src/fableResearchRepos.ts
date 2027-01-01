@@ -44,7 +44,7 @@ export type FableResearchCollection = {
   repos: FableResearchRepo[];
 };
 
-const primaryRepoCases = unifiedCases.filter(c => c.deliverables.repo?.primary === true);
+const primaryRepoCases = unifiedCases.filter(c => c.origin === 'fable-5-2' && c.deliverables.repo?.primary === true);
 
 export const fableResearchRepos: FableResearchRepo[] = primaryRepoCases.map(c => {
   const rp = c.deliverables.repo!;

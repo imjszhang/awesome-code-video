@@ -64,7 +64,7 @@ test('research route is public, trailing-slash, and outside primary navigation',
   assert.equal(routeForPath('/spotlight/fable-5-2/extra/').type, 'notfound');
   assert.deepEqual(routeForPath(`/${FABLE_SPOTLIGHT_PATH}`), {type: 'spotlight', id: 'fable-5-2'});
   const paths = allPaths();
-  assert.deepEqual(paths.filter(entry => entry.startsWith('spotlight/')), [FABLE_SPOTLIGHT_PATH, FABLE_RESEARCH_PROJECTS_PATH]);
+  assert.deepEqual(paths.filter(entry => entry.startsWith('spotlight/')), [FABLE_SPOTLIGHT_PATH, FABLE_RESEARCH_PROJECTS_PATH, 'spotlight/gpt-6-3-astra/', 'spotlight/gpt-6-3-astra/projects/']);
   const meta = pageMeta(routeForPath(path));
   assert.equal(meta.title, FABLE_RESEARCH_PROJECTS_PAGE_TITLE);
   assert.equal(meta.description, FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION);
@@ -289,10 +289,10 @@ test('research page lists every repository without prompt text or curated-index 
 test('spotlight and homepage keep the film list and unified homepage counts', () => {
   const home = renderToString(React.createElement(App, {path: '/'})).replace(/<!--[\s\S]*?-->/g, '');
   const signal = home.match(/<section\b[^>]*class="collection-signal"[^>]*>([\s\S]*?)<\/section>/)![1];
-  assert.match(signal, /<b>3,100<\/b><span>video cases<\/span>/);
+  assert.match(signal, /<b>4,746<\/b><span>video cases<\/span>/);
   assert.match(signal, /<b>267<\/b><span>curated source<\/span>/);
   assert.match(signal, /<b>84<\/b><span>live rebuilds<\/span>/);
-  assert.match(signal, /<b>122<\/b><span>open-source repos<\/span>/);
+  assert.match(signal, /<b>146<\/b><span>open-source repos<\/span>/);
   assert.match(signal, /<b>46<\/b><span>tools &amp; prompts<\/span>/);
   assert.equal(home.includes('class="fable-spotlight"'), false, 'homepage does not duplicate standalone Fable spotlight');
   assert.equal(kindCount('film', 'scene'), 104);

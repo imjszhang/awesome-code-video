@@ -1,3 +1,5 @@
+import {ASTRA_SPOTLIGHT_HEADING,ASTRA_SPOTLIGHT_ID} from './astraSpotlight';
+import {ASTRA_RESEARCH_PROJECTS_HEADING,ASTRA_RESEARCH_PROJECTS_PATH} from './astraResearchRepos';
 import {FABLE_SPOTLIGHT_HEADING} from './fableSpotlight';
 import {FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PATH} from './fableResearchRepos';
 import {collections,pageMeta,projects,resources,type Route} from './model';
@@ -34,16 +36,18 @@ export function pageStructuredData(route:Route,site:URL,base='/'):StructuredNode
   return [breadcrumbs([{name:'Projects',path:'projects/'},{name:project.name,path:`projects/${project.id}/`}])];
  }
  if(route.type==='spotlight'){
+  const heading=route.id===ASTRA_SPOTLIGHT_ID?ASTRA_SPOTLIGHT_HEADING:FABLE_SPOTLIGHT_HEADING;
   return [breadcrumbs([
    {name:'Home',path:''},
-   {name:FABLE_SPOTLIGHT_HEADING,path:`spotlight/${route.id}/`}
+   {name:heading,path:`spotlight/${route.id}/`}
   ])];
  }
  if(route.type==='spotlight-projects'){
+  const isAstra=route.id===ASTRA_SPOTLIGHT_ID;
   return [breadcrumbs([
    {name:'Home',path:''},
-   {name:FABLE_SPOTLIGHT_HEADING,path:`spotlight/${route.id}/`},
-   {name:FABLE_RESEARCH_PROJECTS_HEADING,path:FABLE_RESEARCH_PROJECTS_PATH}
+   {name:isAstra?ASTRA_SPOTLIGHT_HEADING:FABLE_SPOTLIGHT_HEADING,path:`spotlight/${route.id}/`},
+   {name:isAstra?ASTRA_RESEARCH_PROJECTS_HEADING:FABLE_RESEARCH_PROJECTS_HEADING,path:isAstra?ASTRA_RESEARCH_PROJECTS_PATH:FABLE_RESEARCH_PROJECTS_PATH}
   ])];
  }
  if(route.type==='collection'){

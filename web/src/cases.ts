@@ -2,7 +2,7 @@ import casesJson from '../../data/cases.json';
 import toolsJson from '../../data/tools.json';
 
 export type UnifiedCaseTier = 'curated' | 'rebuild' | 'repo' | 'community';
-export type UnifiedCaseOrigin = 'catalog' | 'fable-5-2';
+export type UnifiedCaseOrigin = 'catalog' | 'fable-5-2' | 'gpt-6-3-astra';
 export type UnifiedCaseFrame = 'landscape' | 'portrait' | 'square' | 'unknown';
 export type UnifiedCasePlayback = 'direct' | 'no-referrer-fetch' | 'embed' | 'iframe' | 'still';
 
@@ -179,6 +179,32 @@ export type CasesDocument = {
       source_gallery_posts: number;
       rebuild_count: number;
       notes: string[];
+    };
+    astra_spotlight?: {
+      id: string;
+      title: string;
+      eyebrow: string;
+      description: string;
+      updated_at_shanghai: string;
+      source: string;
+    };
+    astra_research?: {
+      title: string;
+      exported_at_shanghai: string;
+      ledger_updated_at_shanghai: string;
+      source_gallery_posts: number;
+      unique_repo_count: number;
+      citing_post_count: number;
+      notes: string[];
+      classification_vocabulary: {
+        categories: { slug: string; label: string }[];
+        tags: ({ slug: string; label: string } | string)[];
+      };
+      classification_locked_at: string;
+      metrics_metadata: {
+        fetched_at_shanghai: string;
+        note: string;
+      };
     };
   };
   items: UnifiedCase[];
