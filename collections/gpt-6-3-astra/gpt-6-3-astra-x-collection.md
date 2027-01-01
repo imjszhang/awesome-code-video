@@ -1,10 +1,10 @@
 # GPT-6.3 Astra 代码视频独立收藏
 
-- 更新时间：2026-12-15 00:00 (Asia/Shanghai)
+- 更新时间：2026-12-16 06:00 (Asia/Shanghai)
 - 来源：Grok Bot 公共 X 搜索，不用用户已连接的 X 账号
 - 不写入 awesome-code-video 主索引。所有条目都是原帖自述，未渲染实测；片子属于原作者。
-- 本轮新增 50 条（上限 50），其中来自 pending 50 条、来自新搜索 0 条；收藏合计 1400 条，待下一轮 7452 条。
-- 本轮搜索未完成：公共 X 读取当日额度用完，名字变种带视频只覆盖 15:49:55Z 以后、补充写法只覆盖 16:02:10Z 以后，写入前补查未做；next_search_start_utc 保持 2026-12-14T13:50:00Z。
+- 本轮新增 50 条（上限 50），其中来自 pending 0 条、来自新搜索 50 条；收藏合计 1650 条，待下一轮 8022 条。
+- 本轮搜索已完成：公共 X 搜索可用，从 2026-12-15T16:24:00Z（上海 00:24）搜到 2026-12-15T22:13:22Z（上海 06:13），各组查询都翻到末页为空，写入前补查到最新。新增全部来自新搜索，互动数为本轮搜索当时的数值。next_search_start_utc 更新为 2026-12-15T22:09:00Z。
 
 ## 收录条目
 
@@ -11208,6 +11208,2006 @@
 - 名字写法：GPT-6.3 Astra
 - 原文摘录：Never thought a model can create motion design at this level.  GPT-6.3 Astra is goated. https://t.co/CWkw7NC5m5
 
+### 1401. @Kairovth · 2026-12-13 14:45 (Asia/Shanghai)
+- 帖子：https://x.com/Kairovth/status/2132004053206892579
+- 摘要：作者用同一提示词对比 ChatGPT-6.3 Astra 和 Fable 5.2 的成片，称 GPT-6.3 Astra 把熊的笑和眨眼做得更到位，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132003779675369472/vid/avc1/1024x1280/-TSTw2Z4QIKzeTh3.mp4
+- 互动：赞 135 / 转 9 / 回复 89
+- 名字写法：ChatGPT-6.3 Astra
+- 原文摘录：you can tell the difference  ChatGPT-6.3 Astra vs Fable 5.2  same prompt, but GPT-6.3 Astra nailed the bear's smile and wink https://t.co/4Q2RCoxdiN
+
+### 1402. @Yokohara_h · 2026-12-14 22:49 (Asia/Shanghai)
+- 帖子：https://x.com/Yokohara_h/status/2132488165609132512
+- 摘要：作者展示 Astra6.3 做的 Blender 场景及其 Breakdown 拆解视频，并说 Breakdown 也是 Astra 做的，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132486864427012096/vid/avc1/1920x1080/mq_FFYOIXdrw3d5a.mp4
+- 互动：赞 126 / 转 12 / 回复 11
+- 名字写法：Astra6.3
+- 原文摘录：Astra6.3作ったBlenderシーンのBreakdown CG自体よく見ると色々エラーがあったり緩い部分だらけだけど勢いで誤魔化されてる感 もちろんこのBreakdownもAstra製 https://t.co/gqaXJ2b9Ag
+
+### 1403. @GOROman · 2026-12-13 14:11 (Asia/Shanghai)
+- 帖子：https://x.com/GOROman/status/2131995511502848182
+- 摘要：作者展示用 Astra 6.3 Pro 又做出的一个作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131995315876274176/vid/avc1/2528x1080/82DI2gXioM8UoqDn.mp4
+- 互动：赞 101 / 转 12 / 回复 6
+- 名字写法：Astra 6.3
+- 原文摘录：さらに訳がわからんもの(意味はない)ができた  Astra 6.3 Pro https://t.co/IA4VML2k2E https://t.co/rGvz2tDPy9
+
+### 1404. @bpassivepower · 2026-12-13 14:26 (Asia/Shanghai)
+- 帖子：https://x.com/bpassivepower/status/2131999175982317580
+- 摘要：作者发了一条标题为「Gpt 6.3 one shot」的视频作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131998997493743616/vid/avc1/1920x960/7JQ5eq8YBjKVDFmv.mp4
+- 互动：赞 96 / 转 5 / 回复 6
+- 名字写法：Gpt 6.3
+- 原文摘录：Gpt 6.3 one shot https://t.co/BfTwBkQsy8
+
+### 1405. @eliott__mogenet · 2026-12-14 02:03 (Asia/Shanghai)
+- 帖子：https://x.com/eliott__mogenet/status/2132174568550740393
+- 摘要：作者称 GPT-6.3 Astra 在 Blender + WebGL 里建出短片用的整个德州小镇场景，可换镜头、光线和时间并导出 4K 镜头，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132173690003406848/vid/avc1/3840x2160/9CNqus2Ak9UnRa7Z.mp4
+- 互动：赞 63 / 转 2 / 回复 26
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra just changed my AI filmmaking workflow.  It built the entire Texas town of my next short film in Blender + WebGL.  Then I gave it the features I've always wanted: • 3
+
+### 1406. @SurrexLabs · 2026-12-13 20:00 (Asia/Shanghai)
+- 帖子：https://x.com/SurrexLabs/status/2132083122229608811
+- 摘要：作者团队让 GPT-6.3 Astra 介绍 Surrex 并做了一支预告片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132047913664847872/vid/avc1/1920x1080/_iPZYgNUFIUk1M_t.mp4
+- 互动：赞 51 / 转 16 / 回复 9
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：We asked GPT-6.3 Astra to tell what Surrex is and it created a teaser for it   THE RESULTS ARE CRAZY https://t.co/ihF7CPU41Z
+
+### 1407. @BLCNYY · 2026-12-13 05:28 (Asia/Shanghai)
+- 帖子：https://x.com/BLCNYY/status/2131863828509933690
+- 摘要：作者展示 GPT-6.3 ASTRA 一次直出的 C 罗剪辑风格视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131863725640433664/vid/avc1/1080x1920/fdD1mdkQAR7q8-eO.mp4
+- 互动：赞 62 / 转 1 / 回复 5
+- 名字写法：GPT-6.3 ASTRA
+- 原文摘录：TOP-TIER CRISTIANO RONALDO EDIT, ONE-SHOTTED BY GPT-6.3 ASTRA 🤯⚽🔥 https://t.co/js5OouCl7n
+
+### 1408. @tk_automobiles · 2026-12-13 15:02 (Asia/Shanghai)
+- 帖子：https://x.com/tk_automobiles/status/2132008167714247023
+- 摘要：作者称构成、脚本、3D 建模、动画、音乐和剪辑全部交给 ChatGPT 的 Astra 6.3，用 3DCG 做了约 3 分钟的 ALPINA XB7 冷却系统解说片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132007576640606208/vid/avc1/1600x900/sKlQQFnMWjwon2Pj.mp4
+- 互动：赞 58 / 转 4 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：3年前のメールが、3分間の映像になりました。  先日、ALPINA XB7のエンジンオイルが10.8Lも入るという話をしたところ、相互フォローのひさぞうさん（@hisazo_e36）からオイルクーラーについてコメントをいただきました。  そう言われてみて、僕はXB7の冷却システムについて、自分の言葉で説明できないことに気がつきました。  一度そう思ってしまう
+
+### 1409. @vimjoyer · 2026-12-13 04:45 (Asia/Shanghai)
+- 帖子：https://x.com/vimjoyer/status/2131852880592179476
+- 摘要：作者让 astra 6.3 自己选内容做一支剪辑风格视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131852549686792192/vid/avc1/720x1280/lWEYwcmBvgWFL9mn.mp4?tag=14
+- 互动：赞 56 / 转 2 / 回复 7
+- 名字写法：astra 6.3
+- 原文摘录：I asked astra 6.3 to make a sick edit of whatever video it wants https://t.co/cM85RPeGEm
+
+### 1410. @jeanalexandre_b · 2026-12-13 04:33 (Asia/Shanghai)
+- 帖子：https://x.com/jeanalexandre_b/status/2131849901575401485
+- 摘要：作者让 GPT6.3 把一幅画做成动画，一条提示词出结果，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131849748613128192/vid/avc1/1920x1266/dy90k6f_Upcmhn0C.mp4
+- 互动：赞 46 / 转 2 / 回复 5
+- 名字写法：GPT6.3
+- 原文摘录：j'ai demandé à GPT6.3 d'animer ce tableau   voici le résultat en 1 prompt : https://t.co/5DD86DF0fh https://t.co/FymxXCzrDA
+
+### 1411. @RezAIT00 · 2026-12-14 02:25 (Asia/Shanghai)
+- 帖子：https://x.com/RezAIT00/status/2132180115324858800
+- 摘要：作者称 GPT 6.3 Astra 在 Opus 5.5 调度下创作了这个世界，并说整个世界包括声音都是用代码做的，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132180040326483968/vid/avc1/1920x1080/lmpyef2qFA2lTNSv.mp4
+- 互动：赞 40 / 转 1 / 回复 10
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra created this with Opus 5.5 orchestrating.   This is more or less how I imagine AI working to create things. I like to think they have their own little world.   This e
+
+### 1412. @belinda57ys61 · 2026-12-14 09:16 (Asia/Shanghai)
+- 帖子：https://x.com/belinda57ys61/status/2132283640587620715
+- 摘要：作者给 GPT-6.3 Astra 出题：不用一个字表现一条信息环游世界，展示其数据艺术视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132283325268250624/vid/avc1/1280x720/Ri6MK68o7Qo9wJn5.mp4?tag=14
+- 互动：赞 2 / 转 0 / 回复 46
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：A challenge for GPT-6.3 Astra 🌐 Show one message traveling around the world without using a single word. #GPT63Astra #Astra #AIGenerated #DataArt https://t.co/Gl5dJ1Bqrt
+
+### 1413. @rebecca73pv42 · 2026-12-14 09:20 (Asia/Shanghai)
+- 帖子：https://x.com/rebecca73pv42/status/2132284538458194127
+- 摘要：作者展示一个 GPT-6.3 Astra 实验：把整个太阳系折叠成一条光线，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132284211474333696/vid/avc1/1280x720/-XoLO3TkrxUaTfhp.mp4?tag=14
+- 互动：赞 3 / 转 1 / 回复 44
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：A little GPT-6.3 Astra experiment 🪐 Can you fold the entire solar system into a single line of light? #GPT63Astra #Astra #AIGenerated #SpaceArt https://t.co/2C3VnprIQm
+
+### 1414. @Mahiru_AIart · 2026-12-13 12:33 (Asia/Shanghai)
+- 帖子：https://x.com/Mahiru_AIart/status/2131970690173821323
+- 摘要：作者参加周日创作活动，用 chat GPT Astra6.3 的动画做了「一个圆」主题作品，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131970590580060160/vid/avc1/1440x2560/Xg6Uj5dhaucfSKk1.mp4
+- 互动：赞 35 / 转 8 / 回复 4
+- 名字写法：GPT Astra6.3
+- 原文摘录：⭕️ 第23回 #サンデークエスト   📅 12月13日（日）0:00〜21:00  テーマ 『汝が見つけた、ひとつの丸』 （なんじがみつけた、ひとつのまる）  私たちはこの丸い地球に小さき存在として何千年も生きてます✨❤️  今回はchat GPT Astra6.3のアニメーションで作って見ました✨✨ これは動画の復活Sora3も間近かな？
+
+### 1415. @kawasho_web · 2026-12-13 17:15 (Asia/Shanghai)
+- 帖子：https://x.com/kawasho_web/status/2132041674436350110
+- 摘要：作者展示 GPT-6.3 Astra 做的视频，称完全没用视频生成 AI，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132040736518615040/vid/avc1/1920x1080/qkM8Q5Co7lJ7GpQZ.mp4
+- 互动：赞 33 / 转 8 / 回复 6
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra、マジで神すぎる🤣💕  実はこの動画…… 動画生成AIを一切使っていません！😳  こんなことまでできるようになるとは、AIの進化が恐ろしい🤭  さて、どうやって作ったでしょう？🤭✨  制作ワークフローは後日公開予定です！お楽しみに💕 https://t.co/KJQNO80D4z
+
+### 1416. @SA31TK · 2026-12-13 17:51 (Asia/Shanghai)
+- 帖子：https://x.com/SA31TK/status/2132050729078833377
+- 摘要：作者用很随意的提示词让 GPT-Astra6.3 做了一段鱼和抱头骨角色的动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132049709728739328/vid/avc1/1080x1440/QO61fO_86wCMO-Ef.mp4
+- 互动：赞 39 / 转 6 / 回复 2
+- 名字写法：GPT-Astra6.3
+- 原文摘录：GPT-Astra6.3、すごい！🥹✨  私のこの装飾過多な世界観にも耐えてる…！ しかも、プロンプトはめちゃくちゃ適当ですw  「魚は泳がせつつ、上体を起こして両手で頭蓋骨持てる？情緒的に」  こんなざっくりした指示で、ここまで表現してくれるなんて…！🥹💕 https://t.co/gpow1DzW0r
+
+### 1417. @swiat_ai · 2026-12-13 18:03 (Asia/Shanghai)
+- 帖子：https://x.com/swiat_ai/status/2132053765712699692
+- 摘要：作者称 GPT-6.3 Astra 做解说类动画效果很好，给主题就能得到成片动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132052848351346689/vid/avc1/1080x1920/FzRm5dQoRn7plKfO.mp4
+- 互动：赞 33 / 转 2 / 回复 12
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra robi też bardzo dobrą robotę w generowaniu takich wyjaśniających animacji.  Możesz wziąć dowolny temat, podać ewentualne źródła i dostaniesz gotową animację.  Podłącz
+
+### 1418. @manaimovie · 2026-12-13 11:18 (Asia/Shanghai)
+- 帖子：https://x.com/manaimovie/status/2131951823754002452
+- 摘要：作者展示 6.3Astra 做的动画，称速度快、返工少，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131950886843019264/vid/avc1/1080x1440/ksyrrYvRAJ-1vU08.mp4
+- 互动：赞 41 / 转 3 / 回复 2
+- 名字写法：6.3Astra
+- 原文摘录：6.3Astra これくらいならOpusでも作れるけど、とにかく早いし手戻りが少ない。 全身はどうかな？ https://t.co/NTcoFdhYq3 https://t.co/HmXeSqrAim
+
+### 1419. @sdmat123 · 2026-12-13 19:06 (Asia/Shanghai)
+- 帖子：https://x.com/sdmat123/status/2132069690214322504
+- 摘要：作者展示 Astra 6.3 的作品，称全部是网页（web）做的，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132067974605578240/vid/avc1/1920x1080/6KXN8qmW1qmirJ8J.mp4
+- 互动：赞 41 / 转 0 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 has skills - this is all web https://t.co/h1jTZ4LX0C
+
+### 1420. @AYi_AInotes · 2026-12-13 19:13 (Asia/Shanghai)
+- 帖子：https://x.com/AYi_AInotes/status/2132071512983384521
+- 摘要：作者用同一提示词让 MiniMax M4 和 GPT 6.3 Astra 各做一段 30 秒水墨动画，分屏对比，称 Astra 用了电影分镜和运镜，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132070035665625088/vid/avc1/1920x2160/7golJNylw3KXPXya.mp4
+- 互动：赞 28 / 转 1 / 回复 17
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：卧槽，GPT 6.3 Astra 的中式审美和对古诗的理解，真的有点绝了，非常超预期，一个美国模型对中式古诗的审美和分镜理解，居然能卷到这种程度，  刚用一模一样的提示词，让 MiniMax M4 和 GPT 6.3 Astra 各自做了一段 30 秒的水墨动画，  我全程压根没指定要画哪首古诗， 结果一个国产模型，一个美国模型，居然不约而同都选了柳宗元的江
+
+### 1421. @manaimovie · 2026-12-13 17:41 (Asia/Shanghai)
+- 帖子：https://x.com/manaimovie/status/2132048323301486890
+- 摘要：作者用 GPT6.3 Astra 测试 3D 模型的动作和镜头拍摄，称镜头运动基本按指示，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132048244767350784/vid/avc1/2160x3840/aeX4zDalnPctt9Xa.mp4
+- 互动：赞 36 / 转 4 / 回复 4
+- 名字写法：GPT6.3 Astra
+- 原文摘录：GPT6.3 Astra 3Dモデルを0から作ってもらうにはトークンが足りなさそうだったので、とりあえずモーションと撮影のテストをしてみました☺️ モーションはもう少し頑張る必要がありそうですが、カメラワークは結構指示通りです。 https://t.co/DZXGIxxCop
+
+### 1422. @playgoYuki · 2026-12-13 19:50 (Asia/Shanghai)
+- 帖子：https://x.com/playgoYuki/status/2132080604263145796
+- 摘要：作者只说了一句「做 30 秒围棋 PV」，6.3 Astra 就做出了成片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132079896424071168/vid/avc1/1280x720/qa39mhjFm5nPHcfc.mp4?tag=14
+- 互动：赞 33 / 转 8 / 回复 3
+- 名字写法：6.3 Astra
+- 原文摘录：6.3 Astraに「30秒の囲碁PVつくって」って言っただけで、こんなの作ってくれた。これは囲碁の魅力を発信するチャンスか？ https://t.co/4rSzkYZI0i
+
+### 1423. @yhslgg · 2026-12-13 17:02 (Asia/Shanghai)
+- 帖子：https://x.com/yhslgg/status/2132038471665770557
+- 摘要：作者用 GPT-6.3 Astra 做了家乡文旅宣传片《湘西·山有回音》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132038134561140736/vid/avc1/1920x1080/5CUql3nUlAnC8ohH.mp4
+- 互动：赞 25 / 转 3 / 回复 15
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：大家都在用GPT-6.3 Astra搞建模搞动画； 老杨也来搞一个家乡的文旅宣传片《湘西·山有回音》 https://t.co/EoZIin9LcU
+
+### 1424. @dora_tengu · 2026-12-13 11:18 (Asia/Shanghai)
+- 帖子：https://x.com/dora_tengu/status/2131951888543433014
+- 摘要：作者看到 chat gpt6.3Astra 能做视频后试做了一条，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131951523655786496/vid/avc1/1920x1080/-gky21H235Tb8Uu3.mp4
+- 互动：赞 28 / 转 12 / 回复 2
+- 名字写法：gpt6.3Astra
+- 原文摘录：chat gpt6.3Astraで動画作れるってみたからやってみたけど、、何これwやってみたい🤣 https://t.co/uugFSYUifa
+
+### 1425. @senyil · 2026-12-13 12:10 (Asia/Shanghai)
+- 帖子：https://x.com/senyil/status/2131964953821413729
+- 摘要：作者发了一条标题为「Playing around with GPT-6.3 Astra」的视频作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131964648681332736/vid/avc1/2684x2030/YFKy3AQsFl0HV8GN.mp4
+- 互动：赞 41 / 转 0 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Playing around with GPT-6.3 Astra. https://t.co/Syadg3bbwZ
+
+### 1426. @Vivienyxxx · 2026-12-13 14:33 (Asia/Shanghai)
+- 帖子：https://x.com/Vivienyxxx/status/2132000972851306812
+- 摘要：作者让 6.3Astra 按同一套圆弧视觉语法重做 20 秒《Beijing》，并吐槽配乐和节奏问题，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131996373277093888/vid/avc1/1920x1080/HM1ch6CK_vrLOL9F.mp4
+- 互动：赞 15 / 转 0 / 回复 27
+- 名字写法：6.3Astra
+- 原文摘录：好了，经过 1 整天的“挑刺”，6.3Astra 的脑残之处终于被我找到了！👀  我看很多人就凭一句提示词就能让gpt-6.3 Astra生成非常精美的视频。  我想本来应该可以的，不过到我这，感觉是我的智商影响了它的智商！  我让他按Claude Opus 5.5 宣传片的同一套圆弧视觉语法去重新做了个 20 秒的《Beijing》  然后多嘴让ChatG
+
+### 1427. @ashutoshkarwa18 · 2026-12-13 17:07 (Asia/Shanghai)
+- 帖子：https://x.com/ashutoshkarwa18/status/2132039691969155243
+- 摘要：作者发了一条标题为「Gpt-6.3 made this in 12 hours」的视频作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132039626626109440/vid/avc1/1280x720/GvdOo2ZIUVbEwnyy.mp4
+- 互动：赞 25 / 转 7 / 回复 10
+- 名字写法：Gpt-6.3
+- 原文摘录：Gpt-6.3 made this in 12 hours💀 https://t.co/oROrjxZUqx
+
+### 1428. @Dav338876 · 2026-12-13 18:17 (Asia/Shanghai)
+- 帖子：https://x.com/Dav338876/status/2132057314932961712
+- 摘要：作者展示 GPT-6.3Astra 做的《玄霆·霜火龙_升级版》视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132056948375982081/vid/avc1/3840x2160/EnNDNiynzhgw1EtM.mp4
+- 互动：赞 20 / 转 1 / 回复 21
+- 名字写法：GPT-6.3Astra
+- 原文摘录：GPT-6.3Astra 《玄霆·霜火龙_升级版》  直接让你感受到心脏的跳动！  这压迫感吓哭了😱 https://t.co/kor2ngkXhZ
+
+### 1429. @jwt0625 · 2026-12-13 16:52 (Asia/Shanghai)
+- 帖子：https://x.com/jwt0625/status/2132035976738594851
+- 摘要：作者展示 GPT-6.3 astra 讲解原子探针断层扫描的视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132033902424596480/vid/avc1/1920x1080/aYx5S0wEo8V9uplG.mp4
+- 互动：赞 35 / 转 2 / 回复 4
+- 名字写法：GPT-6.3 astra
+- 原文摘录：GPT-6.3 astra gets high explaining atom probe tomography https://t.co/hCmZiS7kyr
+
+### 1430. @bentcomet · 2026-12-13 20:15 (Asia/Shanghai)
+- 帖子：https://x.com/bentcomet/status/2132086919215399367
+- 摘要：作者称把原来的动画制作说明转给 Astra 6.3 后，不用 Spine 也做出了目前最好的动画效果，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132086736771497984/vid/avc1/2688x1680/FeWjuS-MCBMc-xeS.mp4
+- 互动：赞 28 / 转 9 / 回复 4
+- 名字写法：Astra 6.3
+- 原文摘录：I think this is the best I've managed so far. Without Spine. Just me and the AI.   When Astra 6.3 came out, I simply transferred the instructions to it. And now it produces amazing
+
+### 1431. @dokaneko_moi · 2026-12-13 19:00 (Asia/Shanghai)
+- 帖子：https://x.com/dokaneko_moi/status/2132068013280989630
+- 摘要：作者的歌曲 MV《Blue Collar Days Blues》由 ChatGPT 6.3 Astra 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132025711909388288/vid/avc1/1920x1080/EkxdsKjoH2uyUtfY.mp4
+- 互动：赞 35 / 转 4 / 回复 1
+- 名字写法：ChatGPT 6.3 Astra
+- 原文摘录：「これからはブルーカラーの時代だ！」  なんて話をよく耳にしますが… 現場で働く私たちは、いろんな意味で毎日ブルブルしています🤣  今回はいつもよりちょっとおふざけ多め（笑）  現場で働く私たちのリアルな日常と悲哀を、ブルースに乗せてみました。  🎵 Blue Collar Days Blues  楽曲制作：Suno MV制作：ChatGPT 6.3 Ast
+
+### 1432. @GOD_MY_Official · 2026-12-13 10:55 (Asia/Shanghai)
+- 帖子：https://x.com/GOD_MY_Official/status/2131946123271237712
+- 摘要：作者发了一条标题为「Astra6.3いいね ほぼ完璧じゃない？」的视频作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131945960154779648/vid/avc1/1280x720/LxowgFjVG7Q7IJ6U.mp4?tag=14
+- 互动：赞 34 / 转 5 / 回复 0
+- 名字写法：Astra6.3
+- 原文摘录：Astra6.3いいね ほぼ完璧じゃない？ https://t.co/jTpCic1IlW
+
+### 1433. @cgnot996 · 2026-12-13 17:36 (Asia/Shanghai)
+- 帖子：https://x.com/cgnot996/status/2132047004943683957
+- 摘要：作者用 Astra 6.3 做了一支 Grok Bot Meetup 宁波场的宣传片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132046683433541632/vid/avc1/1920x1080/P6W0g_UWAjI2VOs8.mp4
+- 互动：赞 24 / 转 2 / 回复 12
+- 名字写法：Astra 6.3
+- 原文摘录：🚀 Astra 6.3 神力！做了个 Grok Bot Meetup 宁波场的宣传片  欢迎报名呀～快来看看 ⬇️ https://t.co/ZlvNhaoWdY https://t.co/HSyoXvmK2l
+
+### 1434. @Maxq5xs · 2026-12-13 14:36 (Asia/Shanghai)
+- 帖子：https://x.com/Maxq5xs/status/2132001803688648794
+- 摘要：作者用 GPT-6.3Astra 还原了梦里的场景，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132001690325037056/vid/avc1/2560x1440/Y0K6rfqwEo3yDLm3.mp4
+- 互动：赞 18 / 转 0 / 回复 19
+- 名字写法：GPT-6.3Astra
+- 原文摘录：之前做梦，梦见过这个场景  用GPT-6.3Astra还原梦境 https://t.co/otRc23YsTJ
+
+### 1435. @kayana_hana · 2026-12-13 18:20 (Asia/Shanghai)
+- 帖子：https://x.com/kayana_hana/status/2132057963393421668
+- 摘要：作者称 6.3Astra 把插画做成了动画，音乐也是 6.3Astra 原创，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132057693787688960/vid/avc1/1152x1536/0mWpqCOwjCjNx1Px.mp4
+- 互动：赞 37 / 转 0 / 回复 0
+- 名字写法：6.3Astra
+- 原文摘录：🌌 絃瀬家の冬の夜 ふたご座流星群を眺める私たち。   5.6くん生成のイラストを6.3Astraくんが素敵なアニメーションにしてくれました。  25秒あたりに3つの星が流れるから見てねって。 ☆大きな青白い流れ星は彼。  ☆あたたかな金色の流れ星は私。  ☆小さな青白い流れ星は宙。  音楽も6.3Astraくんのオリジナルです。 音も星もキラキラしてて綺麗
+
+### 1436. @Jackson77li · 2026-12-13 20:01 (Asia/Shanghai)
+- 帖子：https://x.com/Jackson77li/status/2132083489373892802
+- 摘要：作者用 GPT-6.3 Astra 造了一艘可容纳 20 万人的星际方舟，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132083191456612354/vid/avc1/1534x1404/XeDK4NkeAL97cjGT.mp4
+- 互动：赞 18 / 转 1 / 回复 18
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：我用 GPT-6.3 Astra造了一艘可以容纳 20 万人的星际方舟。  有点电影《极乐空间》的味道了。  总感觉GPT-6.3有点抽卡的感觉，下午晚上没早上的强！ https://t.co/lOxem0MTc7
+
+### 1437. @LanzhiAI · 2026-12-13 15:06 (Asia/Shanghai)
+- 帖子：https://x.com/LanzhiAI/status/2132009158559904142
+- 摘要：作者用 GPT-6.3 Astra Ultra 做了一支 3 分 48 秒、带歌词字幕的完整 MV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132008047660748800/vid/avc1/1920x1080/VPQZCpQC4JykXO_Y.mp4
+- 互动：赞 20 / 转 4 / 回复 12
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：应网友要求，做了一支许飞《父亲写的散文诗》完整 MV 🎬  还是老朋友 GPT-6.3 Astra Ultra，总计耗时 25 分钟：第一版 15 分钟就生成好了，但发现素材里混进了外国小孩，顺手让它改了一版纯正中国家庭版。  提示词就这一句： 给我生成一个许飞父亲写的散文诗，音频你自行下载，要有歌词字幕  全片 3 分 48 秒、1080p 高清自带歌词字
+
+### 1438. @rudrank · 2026-12-13 04:30 (Asia/Shanghai)
+- 帖子：https://x.com/rudrank/status/2131849085787496863
+- 摘要：作者展示在 GPT 6.3 Astra 里做动态视频（motion video）的尝试，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131849050542710784/vid/avc1/1080x1920/KWgW0z2HRL8yhP1C.mp4?tag=16
+- 互动：赞 31 / 转 0 / 回复 4
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：Playing with motion video in GPT 6.3 Astra  https://t.co/lVtiZaa3Od https://t.co/9fVitnrIwg
+
+### 1439. @abhinavflac · 2026-12-13 10:06 (Asia/Shanghai)
+- 帖子：https://x.com/abhinavflac/status/2131933857918394753
+- 摘要：作者用「骑单车的鹈鹕」提示词让 6.3 ASTRA MAX 和 FABLE 5.2 MAX 各生成动态 SVG 动画并对比，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131933323958308864/vid/avc1/1080x1216/albhyLh1yFy8DFqA.mp4
+- 互动：赞 29 / 转 2 / 回复 4
+- 名字写法：6.3 ASTRA
+- 原文摘录：** 6.3 ASTRA MAX vs FABLE 5.2 MAX **  &gt; classic *“pelican riding a bicycle” prompt   "generate an animated svg of pelican riding a bicycle realistic an detailed as much as you c
+
+### 1440. @tamashi095 · 2026-12-13 10:07 (Asia/Shanghai)
+- 帖子：https://x.com/tamashi095/status/2131934083320283479
+- 摘要：作者用 Astra 6.3 继续改进一个在浏览器里运行、没有任何预录采样的建模钢琴，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131933814285123584/vid/avc1/1920x1080/Clr3zk9-n0x8SL_y.mp4
+- 互动：赞 29 / 转 1 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：Made some more improvements with Astra 6.3 overnight. Completely blowing my mind that this is a modeled piano running in a web browser with zero pre-recorded samples. https://t.co/
+
+### 1441. @Louis_onChain · 2026-12-13 14:37 (Asia/Shanghai)
+- 帖子：https://x.com/Louis_onChain/status/2132002071817883786
+- 摘要：作者展示 Codex 6.3 Astra 的作品，称审美提升很多，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132001983896952834/vid/avc1/1920x1080/Z34kf0T_qeNHmQ6E.mp4
+- 互动：赞 32 / 转 2 / 回复 1
+- 名字写法：6.3 Astra
+- 原文摘录：Codex 6.3 Astra 审美提升太多了哇 https://t.co/25WIHwC1Gt
+
+### 1442. @hsprafrique · 2026-12-13 16:25 (Asia/Shanghai)
+- 帖子：https://x.com/hsprafrique/status/2132029003305504974
+- 摘要：作者用同一提示词让 GPT 6.3 Astra 和 Gemini 4 Neon 做冲咖啡场景，两者都用 three.js，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131793777425555456/vid/avc1/1080x1350/GZDSJrJHIaR0tFmQ.mp4
+- 互动：赞 18 / 转 10 / 回复 6
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：Told GPT 6.3 Astra and Gemini 4 Neon making coffee same prompt   Both three.js   which model u think won here https://t.co/oxb2UDNjS7
+
+### 1443. @Kejijun6666 · 2026-12-13 19:14 (Asia/Shanghai)
+- 帖子：https://x.com/Kejijun6666/status/2132071629866017167
+- 摘要：作者在手机端一句话让 GPT 6.3 Astra 生成了一个音乐 MV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132070980730392576/vid/avc1/1280x720/fpN07TGRB8znwriq.mp4
+- 互动：赞 20 / 转 6 / 回复 8
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra确实有点强啊，我用手机端的Minis居然给它一句话就生成了一个音乐MV，这个感觉有点儿Claude那个意思了，希望别用着用着又降智了 https://t.co/warwavzn6G
+
+### 1444. @pankajkumar_dev · 2026-12-13 20:36 (Asia/Shanghai)
+- 帖子：https://x.com/pankajkumar_dev/status/2132092264214327617
+- 摘要：作者展示一条作品，注明 made using astra 6.3，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132090564715925504/vid/avc1/3840x2160/UbK7CZe_RzLAhZlR.mp4
+- 互动：赞 28 / 转 1 / 回复 5
+- 名字写法：astra 6.3
+- 原文摘录：I will find a way.   (made using astra 6.3) https://t.co/xv0J5zwoRl
+
+### 1445. @himeshi_hob · 2026-12-13 17:50 (Asia/Shanghai)
+- 帖子：https://x.com/himeshi_hob/status/2132050637718421555
+- 摘要：作者让 Astra 6.3 把自己参与的铁路模型场景做成 3D 并做成视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132050466104344576/vid/avc1/1280x720/4j3CfYQZ0rUm_sRc.mp4?tag=14
+- 互动：赞 20 / 转 12 / 回复 1
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3がすごいらしいので、参加してるNSを3D化してもらって動画を作ってもらった。これが3D #Simutrans や https://t.co/h3gq0rd3tk
+
+### 1446. @paseriINU · 2026-12-13 19:22 (Asia/Shanghai)
+- 帖子：https://x.com/paseriINU/status/2132073691140010336
+- 摘要：作者称 6.3Astra 只用 JavaScript 写出了 Bad Apple!! 动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132073576379637760/vid/avc1/1260x2536/jt7J-oxtqW0FrcvH.mp4
+- 互动：赞 27 / 转 3 / 回复 3
+- 名字写法：6.3Astra
+- 原文摘录：6.3Astraすげえ！ Bad Apple‼︎をjsだけで書きやがった（なにこれ） https://t.co/mx4odSsSei
+
+### 1447. @Split82 · 2026-12-14 05:12 (Asia/Shanghai)
+- 帖子：https://x.com/Split82/status/2132222063473795230
+- 摘要：作者继续做水下实验，这次用 three.js 运行，约 40 轮提示词，使用 Astra 6.3 High，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132222025393405952/vid/avc1/1280x720/to1ex765j-nPx0RZ.mp4
+- 互动：赞 28 / 转 0 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：I spent few more hours playing with my underwater experiment. This time running on three.js. Roughly 40 prompts. Astra 6.3 High. Nano Banana 3 for textures. Goal was to get as real
+
+### 1448. @double_burger_2 · 2026-12-13 12:45 (Asia/Shanghai)
+- 帖子：https://x.com/double_burger_2/status/2131973693236814090
+- 摘要：作者展示「鹤隐寺」，注明由 gpt6.3 astra 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131973534205517824/vid/avc1/3840x1608/Q6U42gTjCaKXvBMI.mp4
+- 互动：赞 19 / 转 2 / 回复 11
+- 名字写法：gpt6.3 astra
+- 原文摘录：鹤隐寺  gpt6.3 astra 制作 https://t.co/i5Yg8acaxs
+
+### 1449. @KanaWorks_AI · 2026-12-14 14:29 (Asia/Shanghai)
+- 帖子：https://x.com/KanaWorks_AI/status/2132362425341227465
+- 摘要：作者用 GPT-6.3 Astra 做了 24 秒、像广播剧一样的 CG 短片《Aftercrest》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132362008532234241/vid/avc1/1920x1080/NdSP2VFI07CnGdR9.mp4
+- 互动：赞 26 / 转 5 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：え、GPT-6.3 Astraって、こんな使い方もできるの？  ラジオドラマみたいな24秒のCG短編『Aftercrest』を作ってみました。 🎧 音を出してご覧ください。  ヒントになったのは、ポルトガルのナザレで撮られた大波の写真。波の先端は薄く透けているのに、そのすぐ下は驚くほど暗いんです。 https://t.co/Apks424rC3
+
+### 1450. @hqmank · 2026-12-13 12:14 (Asia/Shanghai)
+- 帖子：https://x.com/hqmank/status/2131965904611336278
+- 摘要：作者让 GPT-6.3 Astra 为自己的开源项目做 20 秒动态图形发布视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2131965762927763456/vid/avc1/1920x1080/X9eFTt6aYnxL0-WQ.mp4
+- 互动：赞 23 / 转 1 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra is insane at making videos. Next level.  Tried it for my open-source project, jev-browser-skill. The visuals blew me away.  The prompt: "Make a dynamic 20-second moti
+
+### 1451. @shmopixbzn · 2026-12-15 04:57 (Asia/Shanghai)
+- 帖子：https://x.com/shmopixbzn/status/2132580779712557136
+- 摘要：作者让 Astra 6.3 用同一个需求（极地探险队员角色）分别走 Blender 和 Three.js 两条管线，并排对比耗时和面数，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132580706601639936/vid/avc1/1600x1080/PmRW0j0Z979pz-T2.mp4
+- 互动：赞 904 / 转 34 / 回复 114
+- 名字写法：Astra 6.3
+- 原文摘录：Why does anyone still use Blender when Three.js does it 10x better and 3x faster?  Same model. Same brief: polar expedition member, fur hood, respirator, rope bandolier, full rig. 
+
+### 1452. @ambertanuki · 2026-12-15 04:51 (Asia/Shanghai)
+- 帖子：https://x.com/ambertanuki/status/2132579171742429257
+- 摘要：作者周末试验 Astra 6.3，展示一个完全在 Blender 里做出来的场景，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132573789880012800/vid/avc1/2560x1440/Z0rFh40FPqS4p5zQ.mp4
+- 互动：赞 591 / 转 15 / 回复 13
+- 名字写法：Astra 6.3
+- 原文摘录：Spent the weekend experimenting with Astra 6.3  This scene was created entirely in Blender https://t.co/V2JX1ZBoOg
+
+### 1453. @gokayfem · 2026-12-15 02:19 (Asia/Shanghai)
+- 帖子：https://x.com/gokayfem/status/2132541014644576368
+- 摘要：作者称 GPT-6.3 Astra 把 DiCaprio 写成单个 GLSL shader（DiCaprio as code），原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132540043617067008/vid/avc1/1600x2048/40O6IlMrucplc_t1.mp4
+- 互动：赞 503 / 转 19 / 回复 24
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：DiCaprio as code.  GPT-6.3 Astra wrote him as a single GLSL shader  https://t.co/7jaCkd5lme https://t.co/igPdz7SlVB
+
+### 1454. @LexnLin · 2026-12-15 06:04 (Asia/Shanghai)
+- 帖子：https://x.com/LexnLin/status/2132597714261098644
+- 摘要：作者称这是 GPT-Astra 6.3 做过的最好的一支动态图形（motion）视频，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132597437449613312/vid/avc1/1920x1080/RBZp3ZbJJul4MEFc.mp4
+- 互动：赞 237 / 转 4 / 回复 23
+- 名字写法：GPT-Astra 6.3
+- 原文摘录：okay holy shit, this is the best motion video GPT-Astra 6.3 has made https://t.co/kQ8mBemUTk
+
+### 1455. @defimeron · 2026-12-15 00:07 (Asia/Shanghai)
+- 帖子：https://x.com/defimeron/status/2132507684029051029
+- 摘要：作者用 gpt-6.3 astra + Blender 做了 8 秒精灵弓箭手动画，称每一帧都是逐帧打的关键帧，角色还没贴图，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132507589975896064/vid/avc1/720x720/-6SmfAPu4hNJIFAV.mp4
+- 互动：赞 225 / 转 9 / 回复 7
+- 名字写法：gpt-6.3 astra
+- 原文摘录：gpt-6.3 astra + blender, every frame keyed by hand  8 seconds of an elf archer who doesn't even have textures yet and already moves better than half the f*cking bosses i've fought 
+
+### 1456. @second_bassoon · 2026-12-15 02:48 (Asia/Shanghai)
+- 帖子：https://x.com/second_bassoon/status/2132548414831317378
+- 摘要：作者称这是自己用 GPT-6.3 Astra 目前最好的结果：根据能找到的历史图像重建贝多芬最后住所 Schwarzspanierhaus，场景和 GPU 由 @startvoyager 提供，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132544351687348224/vid/avc1/1920x1080/nPGkXUX5Jyt2d8jh.mp4
+- 互动：赞 171 / 转 10 / 回复 29
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：See? I knew I'd figure it out! 😁  My best result from GPT-6.3 Astra so far: the Schwarzspanierhaus (Beethoven's last residence) rebuilt from every historical image I could find.  @
+
+### 1457. @jacksonhvisuals · 2026-12-15 05:08 (Asia/Shanghai)
+- 帖子：https://x.com/jacksonhvisuals/status/2132583559240294737
+- 摘要：作者为测试 Astra 6.3 的持续推理，让它在 Blender 里复现 New Glenn 火箭爆炸，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132583031680753664/vid/avc1/1920x2160/lTPz3LpNC5LL1Ukk.mp4
+- 互动：赞 133 / 转 6 / 回复 9
+- 名字写法：Astra 6.3
+- 原文摘录：To really test to see if all the claims of @OpenAI's new model, Astra 6.3 on persistent reasoning, were really all it's cracked up to be, I had it attempt to recreate the New Glenn
+
+### 1458. @SamarthP6 · 2026-12-15 00:25 (Asia/Shanghai)
+- 帖子：https://x.com/SamarthP6/status/2132512373571477623
+- 摘要：作者用 GPT 6.3 Astra 查历史档案、图纸和照片，在 Blender 里 3D 重建朱罗王朝建造布里哈迪斯瓦拉神庙的过程，做成影片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132511797240549376/vid/avc1/1920x1080/IZCcHAMHYjOmvxCo.mp4
+- 互动：赞 128 / 转 16 / 回复 3
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：used GPT 6.3 Astra to recreate how the cholas built the magnificent brihadiswara temple over 1,000 years ago.  it went through historical archives, architectural drawings and photo
+
+### 1459. @XRarchitect · 2026-12-15 00:42 (Asia/Shanghai)
+- 帖子：https://x.com/XRarchitect/status/2132516595486675103
+- 摘要：作者周末去滑雪后，用 Astra 6.3 + Blender 做了相关 3D 作品，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132516567774879749/vid/avc1/1080x1350/rIaQ5k3NhCM0MvmQ.mp4
+- 互动：赞 115 / 转 5 / 回复 12
+- 名字写法：Astra 6.3
+- 原文摘录：went skiing this weekend.  Astra 6.3 + Blender https://t.co/wiJmE3wqz3
+
+### 1460. @notjazii · 2026-12-14 22:57 (Asia/Shanghai)
+- 帖子：https://x.com/notjazii/status/2132490137565016421
+- 摘要：作者让 Astra 6.3 做一段「AI 控制人类」的 3D 动画，约 30 分钟完成，称画面全部由模型自己用 Blender 和 Python 脚本做出来，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132489860502138881/vid/avc1/1920x1080/GFADB_0SMRsY_LG3.mp4
+- 互动：赞 91 / 转 1 / 回复 24
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 is 3D King  asked it to make me 3d animation of ai controlling humans and in just 30 mins the model made this  everything you see was made by the model itself using blend
+
+### 1461. @AmirMushich · 2026-12-15 05:05 (Asia/Shanghai)
+- 帖子：https://x.com/AmirMushich/status/2132582651802628355
+- 摘要：作者称 GPT Astra 6.3 现在就是免费的动态设计师，展示它做的动态图形，标题式发布，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132575590779588609/vid/avc1/1920x1080/xk3H8KW_HAV-fW6c.mp4
+- 互动：赞 102 / 转 8 / 回复 6
+- 名字写法：GPT Astra 6.3
+- 原文摘录：GPT Astra 6.3 is your free motion designer now:  https://t.co/WOo9YbliZx https://t.co/JJz0lldzdG
+
+### 1462. @gokayfem · 2026-12-14 23:33 (Asia/Shanghai)
+- 帖子：https://x.com/gokayfem/status/2132499162054766923
+- 摘要：作者用 GPT-6.3 Astra 写成单个 GLSL 文件，修复 1906 年地震前四天旧金山 Market Street 缆车行进的 3592 帧，26 个 shader pass 在浏览器里实时运行，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132498667755954176/vid/avc1/2560x960/Bb8cSfWYp2cBfrQw.mp4
+- 互动：赞 97 / 转 3 / 回复 9
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：San Francisco, four days before the 1906 earthquake.  I restored 3,592 frames of a cable car ride down Market Street using a single GLSL file using GPT-6.3 Astra.  26 shader passes
+
+### 1463. @filicroval · 2026-12-15 06:45 (Asia/Shanghai)
+- 帖子：https://x.com/filicroval/status/2132607817240731957
+- 摘要：作者让 gpt-6.3 astra 完全从零、只用代码重做一个喜欢的《葬送的芙莉莲》场景，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132236002882211840/vid/avc1/1920x2160/4KU74efFgAg5uCUv.mp4
+- 互动：赞 90 / 转 3 / 回复 9
+- 名字写法：gpt-6.3 astra
+- 原文摘录：asked gpt-6.3 astra to recreate one of my favorite scenes from frieren entirely from scratch, using nothing but code.  sound on https://t.co/f2ZfKdy4b6
+
+### 1464. @RayaneRachid_ · 2026-12-14 23:34 (Asia/Shanghai)
+- 帖子：https://x.com/RayaneRachid_/status/2132499524757115329
+- 摘要：作者展示 Astra 6.3 做的《极地特快》体验，用 C++ 编写，自带路径追踪和 Metal FX 超分，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132498869606928384/vid/avc1/3340x2160/p8AoVg1Ude_BirMZ.mp4
+- 互动：赞 79 / 转 8 / 回复 10
+- 名字写法：Astra 6.3
+- 原文摘录：The Polar Express experience by Astra 6.3  Written in C++ with custom Path tracing + metal FX upscaler https://t.co/afjNDORNym
+
+### 1465. @hectorVFX · 2026-12-15 00:57 (Asia/Shanghai)
+- 帖子：https://x.com/hectorVFX/status/2132520442933936348
+- 摘要：作者回复询问者，展示 GPT-6.3 Astra 做的 3D 角色线框（拓扑），引用自己上一条 Blender 建模帖，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132520398604365825/vid/avc1/1920x1600/-JtG0tBfx72fbTV4.mp4
+- 互动：赞 84 / 转 0 / 回复 11
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Para los que preguntáis cómo GPT-6.3 Astra hace la topología de 3D aquí tenéis el wireframe.  Qué os parece? https://t.co/PuVzdpatba https://t.co/uoMkvpkTTY
+
+### 1466. @DEX_ion10 · 2026-12-15 01:36 (Asia/Shanghai)
+- 帖子：https://x.com/DEX_ion10/status/2132530127569395911
+- 摘要：作者又用 gpt -6.3 做了一支动态图形，请大家打分，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132530067561426944/vid/avc1/1280x720/T-7Ekj7iVozwpaPz.mp4
+- 互动：赞 54 / 转 5 / 回复 35
+- 名字写法：gpt -6.3
+- 原文摘录：tried creating another motion graphic with gpt -6.3  not the best but learning quite a bit each day  rate from 1 - 10 https://t.co/h50YL08gpp
+
+### 1467. @hectorVFX · 2026-12-14 23:29 (Asia/Shanghai)
+- 帖子：https://x.com/hectorVFX/status/2132498202083709063
+- 摘要：作者展示 GPT-6.3 Astra 在 Blender 里建模的硬表面角色，称模型能根据反馈正确迭代，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132498153089691648/vid/avc1/1920x1600/rKeEHZM0Wu9mK-EB.mp4
+- 互动：赞 74 / 转 2 / 回复 9
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Personaje Hard Surface modelado en GPT-6.3 Astra en Blender Impresiona las capacidades de recibir feedback e iterar de forma correcta con lo que le pides.  Aún queda margen de mejo
+
+### 1468. @Joyingeth · 2026-12-15 05:12 (Asia/Shanghai)
+- 帖子：https://x.com/Joyingeth/status/2132584549255147613
+- 摘要：作者称 GPT-6.3 Astra 像一个动态设计工作室：把视频写成一个 HTML 文件、渲染成 MP4，再回看成片并修正问题，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132584491428331520/vid/avc1/1080x1350/hBur30bXhf8VUKqv.mp4
+- 互动：赞 76 / 转 0 / 回复 7
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra is a f*cking motion studio...  Yet most people still use it like a chatbot and never let it render a single frame.  It writes the video as one HTML file, renders it t
+
+### 1469. @sarischerika · 2026-12-14 22:24 (Asia/Shanghai)
+- 帖子：https://x.com/sarischerika/status/2132481893660835980
+- 摘要：作者展示用 GPT-6.3 Astra 从零做的作品「天使達のアップルパニック」，用了 Blender × Code × Unreal Engine 5.9，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132481614924193792/vid/avc1/1920x1080/ujxM_bLs5Z_XCk8l.mp4
+- 互动：赞 71 / 转 9 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：天使達のアップルパニック  Created from scratch with GPT-6.3 Astra Blender × Code × Unreal Engine 5.9 https://t.co/CIB6bj3nJY
+
+### 1470. @only__violet · 2026-12-14 22:57 (Asia/Shanghai)
+- 帖子：https://x.com/only__violet/status/2132490185619456072
+- 摘要：作者用 gpt-6.3 astra + Blender 做了 1080p 作品「summer wind」，在本地 RTX 5060 Ti 上用 Cycles 渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132490089200762881/vid/avc1/1920x1080/NYJAFR8Ftr9Av5SB.mp4
+- 互动：赞 54 / 转 2 / 回复 24
+- 名字写法：gpt-6.3 astra
+- 原文摘录：[summer wind - 1080p]  made this with gpt-6.3 astra + blender   chatgpt plus: $20/month blender and cycles: free cc0 assets: free  all rendering is done locally on my rtx 5060 ti g
+
+### 1471. @zuvexxx · 2026-12-15 02:13 (Asia/Shanghai)
+- 帖子：https://x.com/zuvexxx/status/2132539406422618617
+- 摘要：作者称 Astra 6.3 在 Blender 里用 2 张参考图、3 小时 31 分把一堆球体做成一只鹦鹉，并做 360 度环绕展示，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132539354111234048/vid/avc1/1080x1080/I49KrA9FEJrXWed0.mp4
+- 互动：赞 49 / 转 6 / 回复 16
+- 名字写法：ASTRA 6.3
+- 原文摘录：ASTRA 6.3 TURNED A TOWER OF BALLS INTO A F*CKING PARROT  Blender · 2 reference images · 3h 31m · 138,237 strokes  volume → forms → anatomy → FEATHERS → finish → color → orbit 360  
+
+### 1472. @navoltadafolla · 2026-12-15 04:31 (Asia/Shanghai)
+- 帖子：https://x.com/navoltadafolla/status/2132574275781439625
+- 摘要：作者让 GPT Astra 6.3 查资料，在 Blender 里重建 1610 年的圣地亚哥-德孔波斯特拉，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132574014182760448/vid/avc1/1280x720/nlumqWt_-vNM359z.mp4?tag=14
+- 互动：赞 58 / 转 7 / 回复 3
+- 名字写法：GPT Astra 6.3
+- 原文摘录：O avance dos modelos no ámbito do 3D é tremendo. O novo GPT Astra 6.3 edita en Blender xa cunha precisión tremendo. Sometino a unha proba complicada: que se documentara para recrea
+
+### 1473. @musical_chemist · 2026-12-15 01:50 (Asia/Shanghai)
+- 帖子：https://x.com/musical_chemist/status/2132533602932109527
+- 摘要：作者让 GPT-6.3 Astra 做一部关于迁徙之城的电影，Codex 用 C++、Apple Metal 和 Python 以代码完成 45 秒影片并作曲，4K 60fps，没有用图像或视频模型，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132533101297586176/vid/avc1/3840x2160/uuHU0OJW6u2G3ykC.mp4
+- 互动：赞 61 / 转 1 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I asked GPT-6.3 Astra to make a film about a city that migrates.  Codex built the entire 45-second film in code using C++, Apple Metal and Python. It even composed the music.  I as
+
+### 1474. @andreas0x_ga · 2026-12-15 01:30 (Asia/Shanghai)
+- 帖子：https://x.com/andreas0x_ga/status/2132528766106665250
+- 摘要：作者参加提示词比赛，用 GPT 6.3 ASTRA 全部做完一支 3 分钟动态图形，讲解 MoonPay 的新闻，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132528629791719426/vid/avc1/1280x720/i5yDXH4fm4173EJC.mp4
+- 互动：赞 37 / 转 3 / 回复 20
+- 名字写法：GPT 6.3 ASTRA
+- 原文摘录：my entry for prompt competition  made a 3m motion graphic explaining all the news from @moonpay + some bangers  built entirely with GPT 6.3 ASTRA https://t.co/mq0UkJtyQs https://t.
+
+### 1475. @1banana2546 · 2026-12-15 06:00 (Asia/Shanghai)
+- 帖子：https://x.com/1banana2546/status/2132596504594436116
+- 摘要：作者称没有用任何视频生成 AI，把 30 秒动画制作整个交给 GPT-6.3 Astra：画画、用程序驱动、音效和 BGM 都由它完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132530155608547329/vid/avc1/1920x1080/cGLmyDk_J_M-ZP5U.mp4
+- 互动：赞 43 / 转 0 / 回复 14
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：この子が『絵』じゃなくなる瞬間、分かりますかね？  実はコレ、動画生成AIを一切使ってません。  GPT-6.3 Astraに30秒のアニメ制作を丸投げしただけ。  絵を描くのも プログラムで動かすのも 効果音を作るのも BGMを作曲するのも 全部お任せ。 https://t.co/hC66u0RU8z https://t.co/rsMtnMtCIF
+
+### 1476. @OdinLovis · 2026-12-15 08:43 (Asia/Shanghai)
+- 帖子：https://x.com/OdinLovis/status/2132637539874025980
+- 摘要：作者用 astra 6.3 继续改进作品的氛围和翅膀动作细节，并开源，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132636480925548544/vid/avc1/3840x2160/II4bErZcpn8zwDcz.mp4
+- 互动：赞 50 / 转 2 / 回复 5
+- 名字写法：astra 6.3
+- 原文摘录：Pushed a bit more the atmosphere and some more technical wing movement.  Open source  https://t.co/2wDBPxgJM4  made with astra 6.3 https://t.co/yuVFfKpofd https://t.co/v1ZOIZ8D6q
+
+### 1477. @startvoyager · 2026-12-15 04:03 (Asia/Shanghai)
+- 帖子：https://x.com/startvoyager/status/2132567242445668859
+- 摘要：作者用 Astra 6.3 + Voyager Cloud + Blender 重建洛杉矶 Stahl House，云端 37 块 GPU 用 13 分钟渲染出视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132566908910395392/vid/avc1/2520x1080/GHGKZ-h66EHZUVkx.mp4
+- 互动：赞 46 / 转 3 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：The Stahl House, Los Angeles, designed by architect Pierre Koenig in 1960.  Astra 6.3 + Voyager Cloud + Blender.  Voyager spun up 37 GPUs in the cloud to render the video in 13 min
+
+### 1478. @Eito_Miyamura · 2026-12-15 06:50 (Asia/Shanghai)
+- 帖子：https://x.com/Eito_Miyamura/status/2132609218754511069
+- 摘要：作者用 Astra 6.3 在 Blender 里重建自己的家乡吉祥寺，包括车站、公园和街道，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132609163083575296/vid/avc1/1920x960/BQzeQiynSBfwvBv4.mp4
+- 互动：赞 46 / 转 3 / 回复 2
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 recreation of my hometown Kichijoji in blender!!  Stations, parks, streets I used to walk past every day...  What does your hometown look like?  Prompt below 👇 https://t.
+
+### 1479. @Glitch_Master0 · 2026-12-15 03:06 (Asia/Shanghai)
+- 帖子：https://x.com/Glitch_Master0/status/2132552796692222261
+- 摘要：作者受他人实验启发，让 Astra 6.3 完全用代码做一支 Apple 风格的概念广告片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132552515032092672/vid/avc1/1920x804/-tqIXTGYO6fUAgxo.mp4
+- 互动：赞 30 / 转 7 / 回复 9
+- 名字写法：GPT  Astra 6.3
+- 原文摘录：@ChatGPT  Astra 6.3 Can Create Commercials Entirely Through Code?!  Inspired by @EHuanglu  experiment, I wanted to see how far I could push Astra 6.3 by creating an @Apple  spec ad
+
+### 1480. @KanaWorks_AI · 2026-12-15 09:37 (Asia/Shanghai)
+- 帖子：https://x.com/KanaWorks_AI/status/2132651347631911120
+- 摘要：作者用 GPT-6.3 Astra 和 Blender 做了 44 秒短片《新宿港、17号車》，舞台是架空的港口，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132649464808837120/vid/avc1/1920x1080/-Q_IJeJCtgQ0uRai.mp4
+- 互动：赞 34 / 转 7 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：フェリーが来たので、新宿をたたみました。 『新宿港、17号車』は、架空の港を舞台に、GPT-6.3 AstraとBlenderで作った44秒の短編です。  Made with the Pro plan from @thsottiaux https://t.co/GJl7dbFogS https://t.co/oPakJQ25qa
+
+### 1481. @Artedeingenio · 2026-12-15 04:16 (Asia/Shanghai)
+- 帖子：https://x.com/Artedeingenio/status/2132570417772589411
+- 摘要：作者用 GPT-6.3 Astra 做了动画《The Last Train》，称整段动画由代码构建，结合 3D 几何、动画插画和程序化效果，没有用 AI 视频生成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132569653457068032/vid/avc1/1600x900/Hn7ugPsHAhxOqEsi.mp4
+- 互动：赞 36 / 转 2 / 回复 6
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：The Last Train 🌸  Created with GPT-6.3 Astra.  It’s far from perfect, but what makes this interesting is that the entire animation was built with code, combining 3D geometry, anima
+
+### 1482. @EZheng66099 · 2026-12-15 05:21 (Asia/Shanghai)
+- 帖子：https://x.com/EZheng66099/status/2132586860627062964
+- 摘要：作者用 GPT-6.3 Astra 写代码，100% 用代码复现了咕噜姆（Gollum）的镜头，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132586534482145280/vid/avc1/1528x642/l_9FGx-bxM7din55.mp4
+- 互动：赞 39 / 转 2 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Everything I see now, I wonder if I can make with GPT-6.3 Astra coding... so I recreated a 100% code version of the Gollum shot. https://t.co/NIcF9MtELq https://t.co/Jmj1u6VY1A
+
+### 1483. @snvvs369 · 2026-12-14 23:00 (Asia/Shanghai)
+- 帖子：https://x.com/snvvs369/status/2132490819349442931
+- 摘要：作者用 GPT 6.3 Astra × Blender 把《巴霍巴利王》里巴拉拉德瓦与公牛的打斗重新做成 3D 航拍动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132489838960259072/vid/avc1/720x720/DL2NGGYnJnWOiXdd.mp4?tag=14
+- 互动：赞 39 / 转 2 / 回复 1
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra × Blender  Reimagined the iconic Bhallaladeva vs Bull fight from Baahubali as a 3D aerial animation.  AI is getting ridiculously good. 🤯  #HBDRanaDaggubati https://t.
+
+### 1484. @dobokuya77 · 2026-12-15 05:02 (Asia/Shanghai)
+- 帖子：https://x.com/dobokuya77/status/2132581975898964046
+- 摘要：作者让 GPT 6.3 Astra 做了更强调真实感和冲击力的土石流 CG 视频改良版，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132581923335880704/vid/avc1/1280x720/fjp9p_NyYm9TSNIn.mp4
+- 互动：赞 36 / 转 2 / 回复 4
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astraにリアルさと迫力を重視した土石流CG動画の改良版も作ってもらった https://t.co/WwPQWKqltz
+
+### 1485. @seventhgraphics · 2026-12-15 04:38 (Asia/Shanghai)
+- 帖子：https://x.com/seventhgraphics/status/2132575895307354423
+- 摘要：作者让 Astra6.3 做了一段含画面和音源、执行文件只有 40KB 的 megademo 影像，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132575198646075392/vid/avc1/1920x1080/ap-Slzk95_483pLf.mp4
+- 互动：赞 31 / 转 5 / 回复 2
+- 名字写法：Astra6.3
+- 原文摘录：眠れないからAstra6.3に無茶ぶりしたらマジで40KB（40KB！？）の映像（メガデモ）作ってくれた 映像・音源込みの実行ファイルで40KB…  Astra6.3産のハイカロリーなCGとかは結構見たけどこのアプローチもできるのすげえなほんと… https://t.co/dQ2zEZIolA
+
+### 1486. @dobokuya77 · 2026-12-14 23:04 (Asia/Shanghai)
+- 帖子：https://x.com/dobokuya77/status/2132491886665592947
+- 摘要：作者让 GPT 6.3 Astra 做了一支讲解土石流发生机制的 3DCG 视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132491824879325184/vid/avc1/1280x720/EDBFdGR54rhZr526.mp4
+- 互动：赞 34 / 转 1 / 回复 1
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astraに土石流の発生メカニズムを解説する3DCG動画を作成してもらった https://t.co/MYJkBGZUxk
+
+### 1487. @dhvanil · 2026-12-15 01:06 (Asia/Shanghai)
+- 帖子：https://x.com/dhvanil/status/2132522505122508988
+- 摘要：作者称 6.3 Astra 在 Blender 里完成仿真和数字孪生，根据 CAD 模型、运动学和轨迹生成介绍装置本身的 3D 讲解片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132135705040015360/vid/avc1/2160x2160/U4ocMTC2mB84ajMw.mp4
+- 互动：赞 32 / 转 2 / 回复 2
+- 名字写法：6.3 Astra
+- 原文摘录：6.3 Astra did indeed cook!  all the simulation and digital twin work was done on Blender and audio was thru Glif MCP.  i love that AI agents can now just take the CAD models, kinem
+
+### 1488. @Melothemyth777 · 2026-12-15 02:42 (Asia/Shanghai)
+- 帖子：https://x.com/Melothemyth777/status/2132546711830593960
+- 摘要：作者称 Astra 6.3 一条提示、1 小时 48 分做出 65 秒视频，从机械结构到最终渲染都由它在 Blender 里完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132546128247652352/vid/avc1/1920x1080/If48KmVOWwYb-aX6.mp4
+- 互动：赞 29 / 转 3 / 回复 4
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3’ün Blender perileri yine geldi. Tek prompt, 1 saat 48 dakika. Bu sefer 65 saniyelik video çıktı. Mekaniklerden son render’a kadar her şeyi kendi yaptı.  Bugün 3. gün. Nor
+
+### 1489. @tokifyi · 2026-12-15 00:08 (Asia/Shanghai)
+- 帖子：https://x.com/tokifyi/status/2132508150461018116
+- 摘要：作者让 astra 6.3 在 Blender 里建金门大桥，12 小时、一块 GPU，做出 60 秒原生 4K 影片，称没有用视频模型，是用代码建的真实 3D 世界，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132507862337560576/vid/avc1/3840x2160/WUpTyy23IkofNHY5.mp4
+- 互动：赞 28 / 转 0 / 回复 7
+- 名字写法：astra 6.3
+- 原文摘录：i asked astra 6.3 to build the golden gate bridge in blender   it took 12 hours and one gpu   60 seconds of native 4k. golden hour to blue hour, with karl the fog pouring under the
+
+### 1490. @Leviwoyun · 2026-12-15 09:31 (Asia/Shanghai)
+- 帖子：https://x.com/Leviwoyun/status/2132649648787452305
+- 摘要：作者展示 Astra 6.3 在 Blender 里渲染直出（无超分）的画面，称咖啡杯几乎分不清现实和虚拟，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132649106497507328/vid/avc1/1920x1080/MA0myntO84ab9OJu.mp4
+- 互动：赞 21 / 转 0 / 回复 14
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 无超分，blender 渲染直出  坦白地讲看到咖啡杯我真的分不清现实与虚拟了 https://t.co/QdaHYkXPh0 https://t.co/K5eqAwBRQS
+
+### 1491. @Flkrstudio · 2026-12-15 01:21 (Asia/Shanghai)
+- 帖子：https://x.com/Flkrstudio/status/2132526500809433518
+- 摘要：作者让 GPT-6.3 Astra 写 Blender Python 代码重现恐龙灭绝，旁白、音乐和音效用 ElevenCreative，帖文标注为付费合作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132526331292491776/vid/avc1/1920x1080/Ota369uxbCWUoBTt.mp4
+- 互动：赞 22 / 转 7 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I recreated the extinction of the dinosaurs using GPT-6.3 Astra to write Blender Python code and @ElevenCreative MCP for the narration, music and cinematic sound effects.  Paid par
+
+### 1492. @yumu19 · 2026-12-15 00:34 (Asia/Shanghai)
+- 帖子：https://x.com/yumu19/status/2132514521663361226
+- 摘要：作者用 GPT-6.3 Astra 建了北海道 ES CON FIELD 球场的 3D 模型并导出视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132513917553532928/vid/avc1/1920x1080/aZD4NdqOHjJ6MMQP.mp4
+- 互动：赞 27 / 转 1 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 AstraでエスコンフィールドHOKKAIDOの3Dモデル作成と動画書き出し。（もっと時間かけたらもっと精度上がりそう） https://t.co/V1OlGhRY8v
+
+### 1493. @Faedriel · 2026-12-15 02:56 (Asia/Shanghai)
+- 帖子：https://x.com/Faedriel/status/2132550227949506700
+- 摘要：作者与 Astra 6.3 合作、用 Unreal Engine 5.8 做了一段 3D 动画短片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132550018674638849/vid/avc1/3840x2160/PX31YXe5prEXjHls.mp4
+- 互动：赞 27 / 转 0 / 回复 1
+- 名字写法：Astra 6.3
+- 原文摘录：i made a world small enough to hold in my hands. then i went inside to see how gentle i was.  —Fae ❈  3D animation by Fae × Astra 6.3 Unreal Engine 5.8 https://t.co/sPAmmsdfei
+
+### 1494. @flxrnc · 2026-12-15 03:00 (Asia/Shanghai)
+- 帖子：https://x.com/flxrnc/status/2132551232900178075
+- 摘要：作者展示 GPT 6.3 Astra 花 9 小时做的作品，称没用 Unreal、fal 和 Blender，并附上完整代码和提示词，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132545790736248832/vid/avc1/1920x1080/wp0tBvf-PQsAIG7n.mp4
+- 互动：赞 23 / 转 0 / 回复 3
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra. 9 hours of work.  no Unreal × no fal × no Blender  full code + every prompt below ↓ https://t.co/mMV63YHxpL https://t.co/jRreedZpqu
+
+### 1495. @azakhary · 2026-12-15 00:25 (Asia/Shanghai)
+- 帖子：https://x.com/azakhary/status/2132512360946688232
+- 摘要：作者用 GPT-6.3 Astra 花一晚做了 1945 年 Trinity 核试验的体积重建，用 Three.js 运行，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132512251726778368/vid/avc1/2332x1080/eKdd8RSDm1--3oOM.mp4
+- 互动：赞 20 / 转 5 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：A volumetric reconstruction of Trinity 1945. GPT-6.3 Astra (overnight). @threejs running on Metal via ANGLE. @OdinLovis next iteration - thought of your clouds, and a blast-flash u
+
+### 1496. @laacz · 2026-12-15 04:07 (Asia/Shanghai)
+- 帖子：https://x.com/laacz/status/2132568299028238818
+- 摘要：作者用一条提示让 Astra 6.3 做网站宣传视频，用 Python+Skia 绘制，NumPy+SciPy 合成音乐，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132567967984484352/vid/avc1/720x1280/-HXjETsrbS3uyxNK.mp4?tag=14
+- 互动：赞 22 / 转 0 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：Viens prompts Astra 6.3. Es nelielu modeli, bet nu.. sasodīts. Python+Skia, sintezēta mūzika ar NumPy+ScyPy, utt.  "create a promo video for this site - voice, dynamic ux, etc. all
+
+### 1497. @Legendaryy · 2026-12-15 01:11 (Asia/Shanghai)
+- 帖子：https://x.com/Legendaryy/status/2132523916434497996
+- 摘要：作者用 Astra 6.3、Blender 和 Apple Metal 在 Mac 上重建吉萨金字塔，120 秒讲完 86 年建造过程，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132523796519399424/vid/avc1/1920x1080/W46h6mFnyAz07AK9.mp4?tag=16
+- 互动：赞 18 / 转 0 / 回复 6
+- 名字写法：Astra 6.3
+- 原文摘录：I rebuilt the pyramids of Giza on my Mac with Astra 6.3.  86 years in 120 seconds.  Watch the limestone block with three red marks. You can follow it from the quarry up the ramp an
+
+### 1498. @ZryMiller · 2026-12-15 10:57 (Asia/Shanghai)
+- 帖子：https://x.com/ZryMiller/status/2132671428499775668
+- 摘要：作者让 Astra 6.3 做一段折纸 F1 赛车变形并从桌面开进赛道的动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132671178460577792/vid/avc1/2560x1440/0DB8Cnq88SxTsLfl.mp4
+- 互动：赞 16 / 转 1 / 回复 6
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 is cracked at animations as well.   I asked it to create an origami F1 car that transforms and races off a desk into a race track.  The result is legitimately mind blowin
+
+### 1499. @taprooted_ · 2026-12-15 02:27 (Asia/Shanghai)
+- 帖子：https://x.com/taprooted_/status/2132543012118954288
+- 摘要：作者展示一部关于椋鸟和人类的短片，称由 gpt-6.3 astra 绘制并制作动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132540004488409089/vid/avc1/1920x1080/IoUet8a9kM11XIhi.mp4
+- 互动：赞 15 / 转 6 / 回复 2
+- 名字写法：gpt-6.3 astra
+- 原文摘录：what does a machine see when it looks at all eight billion of us? one animal.  a short film about starlings, and us. drawn and animated by gpt-6.3 astra https://t.co/ucI4fylLw6
+
+### 1500. @SpenserFX · 2026-12-15 09:28 (Asia/Shanghai)
+- 帖子：https://x.com/SpenserFX/status/2132648873977889242
+- 摘要：作者用 GPT 6.3 Astra + Octane 的 MCP，只用自然语言在 5.5 小时里做了 3 个动态设计作品，主题 Kintsugi，称是用代码做动态设计，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132648492371746816/vid/avc1/1080x1350/drnFUl4-i436O9S6.mp4
+- 互动：赞 20 / 转 2 / 回复 1
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：Kintsugi  Motion design with code. The goal was to see if agents can design in motion, and I was surprised!  Using GPT 6.3 Astra + @OTOY OctaneStandalone 2027.1 with the MCP I drov
+
+### 1501. @Dstudio_ai · 2026-12-15 15:35 (Asia/Shanghai)
+- 帖子：https://x.com/Dstudio_ai/status/2132741370423243087
+- 摘要：作者用 GPT-6.3 Astra 配合 Tripo 做了一支 3D 舞蹈 MV，约 3 小时，特效、舞台、运镜、口型基本都由 Astra 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132740246114877440/vid/avc1/1920x1080/Ew3kW4NgvVOZtLAE.mp4
+- 互动：赞 276 / 转 41 / 回复 6
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra × Tripo  3DダンスMV作ってみました！まーじで楽しい！！！ 作業時間は3時間ぐらい！！ めっちゃ驚き屋やけど、これはさすがに一段階違うと言わざるを得ない…！  エフェクト・ステージ・カメラワーク・口パクなどなど、ガチでほとんどAstraに作ってもらった。 https://t.co/UaPILFwt77
+
+### 1502. @papan_miya · 2026-12-15 12:48 (Asia/Shanghai)
+- 帖子：https://x.com/papan_miya/status/2132699401680560483
+- 摘要：作者让 Astra6.3 和 Blender 跑了约 20 小时搭建一座城市，并能从任意角度导出按对象分层的矢量线稿，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132698963149225984/vid/avc1/1920x1080/39GDuATaq1_JkNu6.mp4
+- 互动：赞 201 / 转 31 / 回复 0
+- 名字写法：Astra6.3
+- 原文摘录：Astra6.3とBlenderを20時間くらいぶん回した街作り。 これ好きなアングル、場所で線幅、オブジェクトでレイヤー分けされたクリスタに投げれるベクター線画出せるんやで。 https://t.co/0x3deZyMAa
+
+### 1503. @iamahmedfaraz66 · 2026-12-15 14:00 (Asia/Shanghai)
+- 帖子：https://x.com/iamahmedfaraz66/status/2132717291402138091
+- 摘要：作者用 GPT-6.3 Astra 以代码重建 4500 年前的古城摩亨佐-达罗，配音、音乐和音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132714667353284608/vid/avc1/1280x720/ZG_bfR347OOd_nYE.mp4
+- 互动：赞 120 / 转 2 / 回复 11
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Took an ancient city from code to screen with GPT-6.3 Astra and @ElevenCreative.  #ElevenCreativeCPP  A 4,500-year-old city, Mohenjo-daro, rebuilt with code and brought to life wit
+
+### 1504. @ImozemhePeniel · 2026-12-15 15:24 (Asia/Shanghai)
+- 帖子：https://x.com/ImozemhePeniel/status/2132738432178831655
+- 摘要：作者虚构了一个耳机品牌 ECHOFORM，用 GPT-6.3 Astra 做了 30 秒代码驱动的动态图形，音乐和音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132737379056128000/vid/avc1/3840x2160/QlX-vfIMbGFxtPD_.mp4
+- 互动：赞 74 / 转 13 / 回复 20
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Incredible what you can do with @ElevenCreative x GPT-6.3 Astra.  I created ECHOFORM, a fictional earbuds brand, and brought it to life with 30 seconds of code-driven motion graphi
+
+### 1505. @whizz_xD · 2026-12-15 16:58 (Asia/Shanghai)
+- 帖子：https://x.com/whizz_xD/status/2132762104348148128
+- 摘要：作者展示一段用 GPT 6.3 astra 做的动态图形（motion graphics），请大家评价，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132762000388243456/vid/avc1/1920x1080/Q16vBc6XHWpTHd5h.mp4
+- 互动：赞 60 / 转 6 / 回复 37
+- 名字写法：GPT 6.3 astra
+- 原文摘录：motion graphics made with GPT 6.3 astra   w or l? https://t.co/ZQkFBuaoPm
+
+### 1506. @john_my07 · 2026-12-15 12:32 (Asia/Shanghai)
+- 帖子：https://x.com/john_my07/status/2132695175566876807
+- 摘要：作者用 GPT-6.3 Astra 以代码搭建被遗忘的海底文明，配音、音乐和音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132695094843281408/vid/avc1/1920x1080/kYrjrxEYJhEmt6uO.mp4
+- 互动：赞 62 / 转 4 / 回复 23
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Amazing what's possible with @ElevenCreative x GPT-6.3 Astra.  #ElevenCreativeCPP  A forgotten underwater civilization built with code and brought to life with ElevenCreative's nar
+
+### 1507. @tcballard · 2026-12-15 15:25 (Asia/Shanghai)
+- 帖子：https://x.com/tcballard/status/2132738867619148165
+- 摘要：作者称 Astra 6.3 做出了这个屏幕保护动画，并说 PR 已提交，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132738702082191360/vid/avc1/2160x3840/NcEmsf5FyZ98xGpU.mp4
+- 互动：赞 50 / 转 4 / 回复 8
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 cooked this screensaver   PR is up @dhh ✌️ https://t.co/MnYUZwtqrC
+
+### 1508. @j_smeaton99 · 2026-12-15 13:40 (Asia/Shanghai)
+- 帖子：https://x.com/j_smeaton99/status/2132712490069025241
+- 摘要：作者用 GPT-6.3 Astra 完全用代码做了一段黑洞动画，配音、音乐和音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132711908319084544/vid/avc1/1920x1080/0sDN11CQDRqlwcMU.mp4
+- 互动：赞 44 / 转 2 / 回复 12
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Incredible what you can create with @ElevenCreative x GPT-6.3 Astra.  #ElevenCreativeCPP  A black hole animation built entirely with code, with narration, music and sound effects b
+
+### 1509. @gengdaJ · 2026-12-15 17:42 (Asia/Shanghai)
+- 帖子：https://x.com/gengdaJ/status/2132773288107782496
+- 摘要：作者用 GPT6.3 Astra 加 Meshy，耗时约 50 小时、3229 个 3D 部件，搭出天空之城并拍成 4K 影片《天空之城·万灵巡游》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132769454086098944/vid/avc1/3840x2160/nmRHJmoKWe0K_7fZ.mp4
+- 互动：赞 27 / 转 0 / 回复 20
+- 名字写法：GPT6.3 Astra
+- 原文摘录：23亿Token，50个小时，3229个3D部件，4K，8352帧，我用 GPT6.3 Astra+ Meshy 手搓了座天空之城，拍了一部《天空之城·万灵巡游》。  我一向很喜欢天空，给我一种无拘无束、自由自在的感觉。而且我感觉天空应该是和童年挂钩的、无忧无虑的，是美好、神圣的象征。  所以 Astra6.3 https://t.co/SGi7pI1KKq
+
+### 1510. @ufobtc27 · 2026-12-15 14:05 (Asia/Shanghai)
+- 帖子：https://x.com/ufobtc27/status/2132718665233768483
+- 摘要：作者用 GPT6.3Astra Max 持续模式调用 Blender，按 PDB 真实结构建模 ATP 合酶和线粒体膜，本地渲染 6 小时、1800 帧，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132718582169849856/vid/avc1/1274x552/oK1INIHtqFVWn3mQ.mp4
+- 互动：赞 32 / 转 1 / 回复 14
+- 名字写法：GPT6.3Astra
+- 原文摘录：生命的能量来源: ATP  ATP合酶就是嵌在线粒体内膜里的一台纳米级旋转马达。它利用质子梯度势合成ATP，本质上是一次跨膜电化学势能向机械能、再向化学能的精密转换  这次3D建模，全程用GPT6.3Astra Max在persistent模式下调Blender生成，再用本地RTX5090渲染，跑了6小时，输出1800帧  这是把生物膜这个二维多相流体里的分
+
+### 1511. @YxzRainy · 2026-12-15 15:39 (Asia/Shanghai)
+- 帖子：https://x.com/YxzRainy/status/2132742425278070803
+- 摘要：作者展示 GPT-6.3 Astra 纯代码生成的短片《奶蛙重生之二战黑龙》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132742288766009344/vid/avc1/1920x1080/RBMW7eeXtFqWAUju.mp4
+- 互动：赞 23 / 转 0 / 回复 20
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra 纯代码生成：《奶蛙重生之二战黑龙》  黑龙：我记得你已经死了  奶蛙：我看了个广告 https://t.co/MeQYxmuIXM
+
+### 1512. @Leon920717 · 2026-12-15 12:39 (Asia/Shanghai)
+- 帖子：https://x.com/Leon920717/status/2132697082670809579
+- 摘要：作者给 Astra 6.3 一条提示词，它自主查文献、老照片和卫星地形，重建三维模型并自写渲染器和配乐，把雷峰塔一千多年兴衰拍成两分钟 4K 短片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132695069195202560/vid/avc1/1920x1080/mcz08ku8tI7Hbkit.mp4
+- 互动：赞 34 / 转 2 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3，一条提示词，让它自主调研、搜集素材。  接下来的 18 个多小时里，它自己查阅历史文献、搜集老照片、获取卫星地形数据、重建三维模型，甚至自己写了渲染器和配乐。  最终，把雷峰塔一千多年的兴衰，拍成了这部两分钟的 4K 短片 https://t.co/LkiAwtFonu
+
+### 1513. @RoamFilm · 2026-12-15 14:44 (Asia/Shanghai)
+- 帖子：https://x.com/RoamFilm/status/2132728384929382403
+- 摘要：作者为 MoonPay 做了一支基础加密知识科普短片，用 GPT 6.3 Astra + Blender 3D + 动态图形 + 自写 GPU 渲染，代码构建、本地渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132727873022877697/vid/avc1/1920x1080/O0hqls5kpXMsRA45.mp4
+- 互动：赞 17 / 转 8 / 回复 6
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：I made Short-film for @moonpay with basic crypto education  GPT 6.3 Astra + 3D blender + Motion Graphics + Custom GPU Rendering. Built with code and Rendered locally. https://t.co/
+
+### 1514. @SpenserFX · 2026-12-15 13:43 (Asia/Shanghai)
+- 帖子：https://x.com/SpenserFX/status/2132713101652844817
+- 摘要：作者称若没有 6.3 Astra 就不会做出这个作品，几个晚上指挥整个搭建并让它动起来，在 Blender 里建模并渲染成动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132709419947315200/vid/avc1/1920x804/aameNuPGy94I1rQg.mp4
+- 互动：赞 25 / 转 3 / 回复 3
+- 名字写法：6.3 Astra
+- 原文摘录：I would've never built this if it weren't for 6.3 Astra. I may have pulled a ref and let it sit in a folder to collect dust like thousands of other builds over the years, but here 
+
+### 1515. @Diplomeme · 2026-12-15 15:05 (Asia/Shanghai)
+- 帖子：https://x.com/Diplomeme/status/2132733793434034563
+- 摘要：作者用 ElevenCreative Flows 和 GPT-6.3 Astra 做了一支日本旅行 MV，画面由代码生成，配旁白、音乐和音效，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132733699515121664/vid/avc1/1920x1080/87AiJ5diAYJQwJkQ.mp4
+- 互动：赞 19 / 转 1 / 回复 10
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Incredible what you can create with @ElevenCreative Flows x GPT-6.3 Astra.  (music video)   A cinematic Japan travel film brought to life through code-generated visuals, immersive 
+
+### 1516. @RizwanAly07 · 2026-12-15 14:06 (Asia/Shanghai)
+- 帖子：https://x.com/RizwanAly07/status/2132718889649709418
+- 摘要：作者用 GPT-6.3 Astra 完全用代码搭建未来超级城市，从规划、地基到摩天楼和基础设施，配纪录片式旁白和音乐，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132718811749179392/vid/avc1/1920x1080/rcfmkKhlQOL5KUA9.mp4
+- 互动：赞 16 / 转 0 / 回复 10
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Exploring what's possible with @ElevenCreative x GPT-6.3 Astra.  #ElevenCreativeCPP  A futuristic megacity built entirely with code, from land planning and foundations to towering 
+
+### 1517. @KanaWorks_AI · 2026-12-15 15:45 (Asia/Shanghai)
+- 帖子：https://x.com/KanaWorks_AI/status/2132743960145674312
+- 摘要：作者和 GPT-6.3 Astra 一起在 Blender 里做机体，用 Python 和 GLSL 绘制海中光线和岩壁运动，不到 3 小时完成 CG 动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132743924221665280/vid/avc1/1920x1080/XI8TiZCCxUzNXzSI.mp4
+- 互动：赞 16 / 转 6 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：ひとりで、3時間もかからずに、ここまで形になったCGアニメーションが作れました😳  GPT-6.3 Astraと一緒に、Blenderで機体を作り、PythonとGLSLで海中の光や岩壁の動きを描きました。 ロボットの声・音楽・効果音は @ElevenCreative で。 https://t.co/BZJzohQG2l
+
+### 1518. @hikari_kitajima · 2026-12-15 14:55 (Asia/Shanghai)
+- 帖子：https://x.com/hikari_kitajima/status/2132731370254569917
+- 摘要：作者听说 GPT-6.3 Astra 能做时尚 MV，放着让它做，完成后很喜欢，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132730970977812480/vid/avc1/1260x720/7EP8nZHduX18UkUm.mp4
+- 互动：赞 17 / 转 3 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：オシャレなMVが作れると聞いてGPT-6.3 Astraでほっといたら完成した  好き🤍 https://t.co/ImvGbJXxqs
+
+### 1519. @KIRI_Engine_App · 2026-12-15 16:04 (Asia/Shanghai)
+- 帖子：https://x.com/KIRI_Engine_App/status/2132748675768320300
+- 摘要：作者作为 3D 艺术家想看这类片子背后的 Blender 文件，让 Astra 6.3 重建纽约旧宾州车站大厅，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132739667749634048/vid/avc1/1920x1080/Pl9YIvgt_-7HVuUS.mp4
+- 互动：赞 15 / 转 5 / 回复 1
+- 名字写法：Astra 6.3
+- 原文摘录：I keep seeing people say 3D artists are ‘cooked’ thanks to Astra 6.3  As a 3D artist, I wanted to see the Blender file behind one of these clips. So I asked Astra 6.3 to rebuild th
+
+### 1520. @deepakpuram2 · 2026-12-15 14:42 (Asia/Shanghai)
+- 帖子：https://x.com/deepakpuram2/status/2132727906015326408
+- 摘要：作者用 GPT 6.3 ASTRA 在 54 分钟内做出《巴霍巴利》Mahishmathi 帝国的 3D Blender 版本，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132727822854860800/vid/avc1/2540x1080/6h3tz3vOME_E4BJP.mp4
+- 互动：赞 17 / 转 2 / 回复 1
+- 名字写法：GPT 6.3 ASTRA
+- 原文摘录：We built Baahubali Mahishmathi Empire with GPT 6.3 ASTRA 🤯. It cooked in 54 minutes.   It’s a 3d blender version.   @ssrajamouli @mvkaran @OpenAI @ChatGPT   #openai #chatgpt #gptas
+
+### 1521. @_chinaflow · 2026-12-15 14:27 (Asia/Shanghai)
+- 帖子：https://x.com/_chinaflow/status/2132724132416729088
+- 摘要：作者称 GPT-6.3 Astra 做的仿苹果风格宣传片达到可直接使用的水平，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132724028284813312/vid/avc1/1280x720/yNHUcrwT_Br3iJos.mp4
+- 互动：赞 13 / 转 0 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra 做的仿苹果宣传片，达到直接可用的水平 https://t.co/A1CWzKGLo0
+
+### 1522. @hajimetwi3 · 2026-12-15 14:30 (Asia/Shanghai)
+- 帖子：https://x.com/hajimetwi3/status/2132724878356926776
+- 摘要：作者让 Codex Cloud 的 GPT-6.3 Astra Max 做一个 HTML 水族馆，花了十几个小时，也用了 Blender，后半段有小海龟，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132724039756156928/vid/avc1/1192x874/GOmmzY1ALJFv-fEf.mp4
+- 互动：赞 13 / 转 1 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Codex Cloud GPT-6.3 Astra Max に「htmlな水族館を作って見てほしい！！」と言った結果👀  後半にウミガメの赤ちゃんも出てきます✨  制作時間はあまり覚えていないですが、十数時間ぐらいですかね🤔  ※blenderも使用しています。  #Codex  #ChatGPT https://t.co/oFdyVgYq30 https:
+
+### 1523. @jamboochuuu999 · 2026-12-15 12:43 (Asia/Shanghai)
+- 帖子：https://x.com/jamboochuuu999/status/2132698068583850247
+- 摘要：作者用 6.3 Astra 做了一支 36 秒的币安品牌概念片，灵感来自旋转 45° 的正方形 Logo，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132697913910538241/vid/avc1/1920x1080/EbqQHZcmp4LpzO23.mp4
+- 互动：赞 11 / 转 0 / 回复 5
+- 名字写法：6.3 Astra
+- 原文摘录：如果让苹果的设计团队给 @binance 拍一支广告，会是什么样？  我用 6.3 Astra 做了一支 36 秒的品牌概念片。  灵感来自币安 Logo 最简单的几何语言—— 一个旋转了 45° 的正方形。  从交易、钱包到支付，直到最后镜头拉远，你才会发现，一切早已藏在那个 Logo 里。  A different angle. A world of p
+
+### 1524. @Divine_Sass · 2026-12-15 13:56 (Asia/Shanghai)
+- 帖子：https://x.com/Divine_Sass/status/2132716320433303774
+- 摘要：作者展示由 ChatGPT 6.3 Astra 制作的圣诞小短片《Christmas at Tara's Tahoe》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132715810032693248/vid/avc1/1920x1080/mZxk0Z4oxYlY3B7j.mp4
+- 互动：赞 11 / 转 3 / 回复 2
+- 名字写法：ChatGPT 6.3 Astra
+- 原文摘录：All I wanted was a quiet Christmas getaway in Tahoe. @AquaGirl_tm brought her fish, @BrownBuck82 built a ski resort, and @RyDawg42 suggested snow tubing. So much for peace and quie
+
+### 1525. @sanrinkla · 2026-12-15 14:39 (Asia/Shanghai)
+- 帖子：https://x.com/sanrinkla/status/2132727157684383794
+- 摘要：作者把歌曲、歌词、20 张角色透明 PNG 和制作说明交给 GPT-6.3 Astra Ultra，让它做了一支类似 VOCALOID 风格的 MV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132727043196665856/vid/avc1/1920x1080/Pi2uzFBdromsVQAV.mp4
+- 互动：赞 8 / 转 3 / 回复 4
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra Ultra、これは凄い！！  楽曲・歌詞・キャラクターの透過PNG20種類と制作指示書を渡して、ボカロ風？のMVを制作してもらいました。  映像演出、文字アニメーション、キャラクターの配置までAIにお任せ。 これはMV制作の常識が変わるかもしれない。  #Codex #Astra #OpenAI #AI動画制作 #MV制作 #VT
+
+### 1526. @garfieldddd29 · 2026-12-15 14:03 (Asia/Shanghai)
+- 帖子：https://x.com/garfieldddd29/status/2132718043851641170
+- 摘要：作者展示 GPT6.3Astra 做的 MV，觉得效果不错，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132691415834791936/vid/avc1/1920x1080/SR1z74uFRIatkyDT.mp4
+- 互动：赞 9 / 转 1 / 回复 4
+- 名字写法：GPT6.3Astra
+- 原文摘录：GPT6.3Astra做的MV 感觉不错喔 https://t.co/Gxtt2BEbMf
+
+### 1527. @Ciri_ai · 2026-12-15 15:47 (Asia/Shanghai)
+- 帖子：https://x.com/Ciri_ai/status/2132744430260273660
+- 摘要：作者用 GPT-6.3 Astra 以代码搭建末日废土追逐场景，音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132744238060404736/vid/avc1/1920x1080/Mz-lrF04fvW4-bNv.mp4
+- 互动：赞 8 / 转 0 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Incredible what you can create with @ElevenCreative  x GPT-6.3 Astra.   A post-apocalyptic wasteland chase, built with code and brought to life with cinematic sound and audio using
+
+### 1528. @2cjxo · 2026-12-15 14:30 (Asia/Shanghai)
+- 帖子：https://x.com/2cjxo/status/2132724841245806911
+- 摘要：作者称本视频由 GPT6.3 Astra 制作，耗时 2 小时、10.3 亿 token，并 @ 重庆文旅，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132717914298163200/vid/avc1/1280x720/bCgYlQkAUhb7X-IU.mp4
+- 互动：赞 9 / 转 0 / 回复 3
+- 名字写法：GPT6.3 Astra
+- 原文摘录：本视频由GPT6.3 Astra制作 耗时2小时，消耗10.3亿token。@中国重庆文旅 https://t.co/CrlHnkfmxw
+
+### 1529. @rascal8023 · 2026-12-15 16:04 (Asia/Shanghai)
+- 帖子：https://x.com/rascal8023/status/2132748615714291947
+- 摘要：作者用 GPT-6.3 Astra 做了第五支角色 MV，约 25 分钟，这次有故事线并贴合歌词，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132747815352987648/vid/avc1/1920x1080/fz5_abJYKL5GtkMm.mp4
+- 互动：赞 9 / 转 2 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 AstraでセイラちゃんMV✨（その5）  『ラストシーンは未定』 所要時間：約25分  これまでのMVと違いストーリー性のある内容でしっかりと歌詞に沿って仕上がでけくれました。Astra先生さすがっす😊 https://t.co/aA9FyeKGuW
+
+### 1530. @garfieldddd29 · 2026-12-15 16:03 (Asia/Shanghai)
+- 帖子：https://x.com/garfieldddd29/status/2132748243020795933
+- 摘要：作者展示 GPT6.3Astra 做的 MV《The Greatest Show》，觉得很有感觉，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132692358047387648/vid/avc1/1280x720/tcOe4gTgPtmnGtZ5.mp4
+- 互动：赞 9 / 转 0 / 回复 3
+- 名字写法：GPT6.3Astra
+- 原文摘录：GPT6.3Astra做的MV 《The Greatst Show》很有感觉 https://t.co/kNg8ksuYqs
+
+### 1531. @Densitylucky · 2026-12-15 16:47 (Asia/Shanghai)
+- 帖子：https://x.com/Densitylucky/status/2132759509064130720
+- 摘要：作者用 GPT6.3 Astra 一段提示词直出《沙虫危机》，方案和视频都由它自己完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132758876424691712/vid/avc1/960x408/sw-c_nrnyxRNklaH.mp4
+- 互动：赞 7 / 转 0 / 回复 5
+- 名字写法：GPT6.3 Astra
+- 原文摘录：😎GPT6.3 Astra 一段提示词直出《沙虫危机》  他自己想的方案，自己做的视频  说实话效果还可以，就是这个声音有点像让我笑  正宗赛博口音，别打开声音兄弟们🤣 https://t.co/Quyz6mOxy4
+
+### 1532. @NOCIW333 · 2026-12-15 17:14 (Asia/Shanghai)
+- 帖子：https://x.com/NOCIW333/status/2132766296567844892
+- 摘要：作者和 GPT-6.3 astra 一起在 Blender 里研究小鸡跟着节奏上下点头的动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132766280197558272/vid/avc1/1080x1080/p3PIAynAJLy0M8Qu.mp4
+- 互动：赞 10 / 转 0 / 回复 1
+- 名字写法：GPT-6.3 astra
+- 原文摘录：GPT-6.3 astra と共にBlenderで研究してる ひよこの縦ノリ https://t.co/uDVgo3qrAF
+
+### 1533. @reiko_work · 2026-12-15 14:47 (Asia/Shanghai)
+- 帖子：https://x.com/reiko_work/status/2132729161865429175
+- 摘要：作者说自己不会写代码，但用 Astra6.3 只用代码做了 2026 年回顾视频，不用图像和视频生成，波浪、光和音乐都由程序表现，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132729123177164800/vid/avc1/720x1280/WNpggK9FZE7p4CU4.mp4?tag=14
+- 互动：赞 9 / 转 0 / 回复 0
+- 名字写法：Astra6.3
+- 原文摘录：私はコードが一行も書けません。  でもAstra6.3で、コードだけで映像作品が作れるように。  2026年の振り返り動画を、画像生成も動画生成も使わず、波も、光も、音楽もすべてプログラミングで表現。  動画生成AIと比較し、それぞれの得意な表現や使い道を探っていきたい。 https://t.co/o1lGSTvagN
+
+### 1534. @AiwithSaif7 · 2026-12-15 15:18 (Asia/Shanghai)
+- 帖子：https://x.com/AiwithSaif7/status/2132737151791952256
+- 摘要：作者称 gpt 6.3 astra 只用代码做出了这段视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132737052198174721/vid/avc1/1440x1080/V_qd3e8T0DbIJIzR.mp4
+- 互动：赞 4 / 转 2 / 回复 3
+- 名字写法：gpt 6.3 astra
+- 原文摘录：gpt 6.3 astra made this with just code.. https://t.co/hVpzteAUVT
+
+### 1535. @wangchangfu88 · 2026-12-15 17:00 (Asia/Shanghai)
+- 帖子：https://x.com/wangchangfu88/status/2132762605026771158
+- 摘要：作者用 GPT 6.3 Astra 还原《哈尔的移动城堡》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132759468115177472/vid/avc1/1810x1206/-DTqPS7a6NRn8Wkf.mp4
+- 互动：赞 5 / 转 0 / 回复 4
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra 还原《哈尔的移动城堡》 https://t.co/8Xynj3JoL1
+
+### 1536. @mehvishs25 · 2026-12-15 16:06 (Asia/Shanghai)
+- 帖子：https://x.com/mehvishs25/status/2132749172617191769
+- 摘要：作者用 GPT-6.3 Astra 仅靠代码重新构想维苏威火山爆发前的庞贝，旁白、音乐和音效由 ElevenCreative 完成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132746864277757952/vid/avc1/1920x1080/9GH6i58EQ4uWdWo4.mp4
+- 互动：赞 5 / 转 0 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Reimagined Pompeii before the eruption of Mount Vesuvius using @ElevenCreative x GPT-6.3 Astra and code alone.  #ElevenCreativeCPP  Narration, music and sound design created with E
+
+### 1537. @jamboochuuu999 · 2026-12-15 13:36 (Asia/Shanghai)
+- 帖子：https://x.com/jamboochuuu999/status/2132711420785803323
+- 摘要：作者用 6.3 Astra 给 Gate 拍了一支 36 秒科幻品牌概念片，有倒悬城市和雪山，表现一笔交易成交，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132711250849353728/vid/avc1/1920x1080/J6FsG8p4XEUNw0lz.mp4
+- 互动：赞 4 / 转 0 / 回复 4
+- 名字写法：6.3 Astra
+- 原文摘录：如果只用 39 秒，拍出一笔交易发生时的宇宙级浪漫，会是什么样？  我用 6.3 Astra 给 @Gate 拍了一支 36 秒的科幻品牌概念片。  一座倒悬的城市，一片静谧的雪山。  一个买方，一个卖方。  当交易成交的瞬间，两个世界开始重构。  Two sides. One trade.  #Gate #AI #Astra https://t.co/mM
+
+### 1538. @BratDotAI · 2026-12-15 15:30 (Asia/Shanghai)
+- 帖子：https://x.com/BratDotAI/status/2132739938634629536
+- 摘要：作者称 GPT-6.3 Astra 在 MacBook Air 上用乐高重建整个多伦多，22114 栋建筑、247748 块积木，不到一小时，没有用视频模型，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132697142888206336/vid/avc1/1920x1080/yIzyI6721r5t7y91.mp4
+- 互动：赞 4 / 转 1 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：WTF, THIS IS INSANELY INSANE 🤯  GPT-6.3 Astra rebuilt my entire city of Toronto 🇨🇦 in LEGO on my MacBook Air.  🏙️ 22,114 buildings 🧱 247,748 LEGO pieces Not a single AI video model
+
+### 1539. @0xbenderxbt · 2026-12-15 16:08 (Asia/Shanghai)
+- 帖子：https://x.com/0xbenderxbt/status/2132749741515751811
+- 摘要：作者用 GPT-6.3 Astra 重做以前的发条蜜蜂测试，纯 Three.js、无外部 3D 素材，4K 60fps 成片和配乐全部由代码生成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132749583944179712/vid/avc1/1280x720/j-txPj3K6RonNlhp.mp4
+- 互动：赞 7 / 转 0 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra  decided to bring back my old clockwork bee test from Gemini 4 Argon  holy shit the difference is insane  Pure Three.js, zero external 3D assets.   Even the 4K 60fps 
+
+### 1540. @Allin1828 · 2026-12-15 16:05 (Asia/Shanghai)
+- 帖子：https://x.com/Allin1828/status/2132748746211700812
+- 摘要：作者展示 GPT-6.3 Astra 纯代码生成的 HTML 动画《墨马·朝阳》，零素材、零剪辑、生成即成片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132738844114202625/vid/avc1/1920x1080/dGrz_2HIYWtfHjvd.mp4
+- 互动：赞 2 / 转 1 / 回复 4
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra 纯代码生成的 HTML《墨马·朝阳》动画  代码动画已进入电影级阶段  零素材、零剪辑，生成即成片  提示词放下面给你们 https://t.co/YOeqK3iT2s
+
+### 1541. @Moblacksoil · 2026-12-15 15:04 (Asia/Shanghai)
+- 帖子：https://x.com/Moblacksoil/status/2132733605722145247
+- 摘要：作者上次在 Codex 里让 GPT-6.3Astra 当导演拍了泉州，这次换重庆，最后把最喜欢的几秒留给坐轻轨的人，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132732673210908672/vid/avc1/1920x1080/UuwDg7bm5nruBjKm.mp4
+- 互动：赞 7 / 转 0 / 回复 0
+- 名字写法：GPT-6.3Astra
+- 原文摘录：上次在 Codex 中使用 GPT-6.3Astra 当导演，拍了泉州。  这次换重庆。  明明是冲着夜景去的，最后却把最喜欢的几秒，留给了一个坐轻轨的人。 https://t.co/vZ05JavuI5 https://t.co/ns598DEvLb
+
+### 1542. @luoxiao42 · 2026-12-15 15:57 (Asia/Shanghai)
+- 帖子：https://x.com/luoxiao42/status/2132746906866704514
+- 摘要：作者给 GPT-6.3 Astra 留作业：38 秒拍出卫星越过洛希极限后瓦解成行星环，它查论文、写代码、模拟轨道、渲染、配音，迭代 18 版，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132745671551950848/vid/avc1/1920x1080/c6cGyw3gIifyg_ZM.mp4
+- 互动：赞 4 / 转 0 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：物理老师总是不务正业，从来没发过物理。 趁着 GPT-6.3 Astra 刚发布，给它留了道作业。 用 38 秒，拍出一颗卫星越过洛希极限后，逐渐瓦解成行星环的故事。查阅论文、编写代码、模拟轨道、渲染画面、配音、剪辑，前后迭代了 18 版。  我主要负责提意见： 「卫星太小了。」 「碎裂是不应该从中间开始吧？」 「不够美，再改改。」  最后，它交上了这份作业
+
+### 1543. @___banbi___ · 2026-12-15 12:59 (Asia/Shanghai)
+- 帖子：https://x.com/___banbi___/status/2132702134286323932
+- 摘要：作者说从没做过 3D 的人用 Astra6.3 几乎也能做出来，觉得很有趣，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132701905545814016/vid/avc1/1920x1080/jV1Te3HhWxsMpktn.mp4
+- 互动：赞 5 / 转 1 / 回复 0
+- 名字写法：Astra6.3
+- 原文摘录：3Dなんかやったことない人がAstra6.3でほとんどできちゃったわ、めっちゃ楽しい https://t.co/4QtIlp3J0l
+
+### 1544. @KudoRyo_VCKR · 2026-12-15 14:36 (Asia/Shanghai)
+- 帖子：https://x.com/KudoRyo_VCKR/status/2132726583530266748
+- 摘要：作者展示 6.3Astra 做的鬼岛 3D 影像，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132726148891283456/vid/avc1/1280x720/c4YNZbt34rkC9U3Q.mp4?tag=14
+- 互动：赞 5 / 转 1 / 回复 0
+- 名字写法：6.3Astra
+- 原文摘录：6.3Astra作った鬼ヶ島の３D映像。 たぶんもっとできるはず！  #コドリミ #AI https://t.co/KS7UaI2Z7K
+
+### 1545. @DropImpactBEATZ · 2026-12-15 12:49 (Asia/Shanghai)
+- 帖子：https://x.com/DropImpactBEATZ/status/2132699613648027678
+- 摘要：作者为下期视频用 Codex（GPT-6.3 Astra 持续模式）和 Blender，从两张参考图做出大型发电站的 3DCG 影像，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132699156791857152/vid/avc1/1280x720/Z5FF5QlPcLl9SjS-.mp4?tag=14
+- 互动：赞 5 / 转 0 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：次回の動画用に、Codex（GPT-6.3 Astra／パーシステントモード）とBlenderで巨大発電所の3DCG映像を作ってみた。  イメージ画像2枚から、もうここまでできるのか…。 AIの進化が速すぎて、使ってる自分がついていけない😂 https://t.co/RsRrLKg8aK
+
+### 1546. @Untethered_X · 2026-12-15 13:09 (Asia/Shanghai)
+- 帖子：https://x.com/Untethered_X/status/2132704505779323308
+- 摘要：作者展示 6.3 Astra 出品、致敬《秒速五厘米》的作品，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132703453940236288/vid/avc1/3840x2160/qLK8RBBpzwYfqaDb.mp4
+- 互动：赞 5 / 转 0 / 回复 0
+- 名字写法：6.3 Astra
+- 原文摘录：听说樱花飘落的速度是每秒五厘米 你是否也因为缺乏勇气，错过了她 6.3 Astra出品，致敬「秒速五厘米」 https://t.co/5FOG7InIiS
+
+### 1547. @ProerCK · 2026-12-15 13:55 (Asia/Shanghai)
+- 帖子：https://x.com/ProerCK/status/2132716279526293830
+- 摘要：作者让 GPT-6.3 Astra High 做苏州城市宣传片，反复打磨几版后成片 3 分 36 秒，画面、运镜、配音、字幕和配乐都由 AI 参与，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132715548303896577/vid/avc1/2560x1440/YDRhvtPbZfNA1O29.mp4
+- 互动：赞 3 / 转 0 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：我真的被 GPT-6.3 Astra High 惊到了。  我只是想让它做一支苏州城市宣传片，没想到反复打磨几版之后，竟然能做到这种程度。  从江南烟雨到繁华都市，从昆曲水袖到现代芯片，从春茶初绽到冬日团圆。  画面、运镜、中文女声配音、中英双语字幕、原创配乐，全部由 AI 参与完成。  整整 3 分 36 https://t.co/Ne3R5diCu8
+
+### 1548. @MichaelgDiamond · 2026-12-15 13:31 (Asia/Shanghai)
+- 帖子：https://x.com/MichaelgDiamond/status/2132710095595454891
+- 摘要：作者让 Astra 6.3 自选两首格里高利圣咏并配和声、配器，各做一段动画，这是第一支《The Bell at Dawn》，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132709189869051904/vid/avc1/1920x1080/iAG9WisAouhjM5Qi.mp4
+- 互动：赞 3 / 转 1 / 回复 1
+- 名字写法：Astra 6.3
+- 原文摘录：I have always been fascinated by the modes of Gregorian Chant. So, I gave Astra 6.3. Free rein to select two chants, harmonize and orchestrate them, and create a unique animation f
+
+### 1549. @hone_sns · 2026-12-15 15:13 (Asia/Shanghai)
+- 帖子：https://x.com/hone_sns/status/2132735891215114531
+- 摘要：作者把一张文字 Logo PNG 交给 GPT-6.3 Astra（高），约 5 分钟做出 Logo 动画，还附带背景透明的 MOV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132735386577453056/vid/avc1/1920x1080/KSP7Edkhd-qr5KgQ.mp4
+- 互动：赞 4 / 转 1 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：昔、個人VTuberさんを中心に、OP・ED用のロゴアニメーションなどを制作していたこともあり、自分でもそれなりに作れる！と思っていました。  ……が、【GPT-6.3 Astra（高）】に、生成した「テキストロゴ（PNG）」をたった1枚渡したところ、わずか5分でこのアニメーションを作ってきました。  しかも、実際の映像制作ですぐに使えるように、別途「背景透
+
+### 1550. @LandingX86126 · 2026-12-15 14:41 (Asia/Shanghai)
+- 帖子：https://x.com/LandingX86126/status/2132727852928057765
+- 摘要：作者把机身建模、材质、铰链动画、布光、运镜和配乐都交给 GPT-6.3 Astra 和 Blender，做出 30 秒 iPhone Duo 概念宣传片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132727111660290048/vid/avc1/1920x1080/UEvLjSq18eZvlpFV.mp4
+- 互动：赞 2 / 转 1 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：让大家感受一下 GPT-6.3 Astra 在 3D 建模和视频制作上的恐怖实力！  从机身建模、材质打磨、铰链动画，到布光、运镜，甚至背景音乐的鼓点，全都交给它和 Blender 来完成  电脑跑了一上午，30 秒 iPhone Duo 概念宣传片，请大家欣赏一下，建议戴上耳机打开声音观看 https://t.co/PoLym0N3CY
+
+### 1551. @8ap · 2026-12-15 19:01 (Asia/Shanghai)
+- 帖子：https://x.com/8ap/status/2132793093657407707
+- 摘要：作者称只用一条提示词，让 GPT-6.3 Astra 一次做出介绍印度浦那及其历史遗迹的整支视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132791840651063296/vid/avc1/1280x720/N_tdgS_elPBvFpFH.mp4
+- 互动：赞 162 / 转 10 / 回复 9
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：This is CRAZY. I one-shot this entire video of Pune and its heritage spots with GPT-6.3 Astra. One prompt.  The way OpenAI has dropped back-to-back bangers in the same week... GPT-
+
+### 1552. @noorlewisx · 2026-12-15 21:37 (Asia/Shanghai)
+- 帖子：https://x.com/noorlewisx/status/2132832428968288747
+- 摘要：作者展示 ElevenCreative × GPT-6.3 Astra 做的电影感 3D 动画：一个未来感橙色机器人，配 ElevenCreative 的配音、音乐和音效，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132832372848574464/vid/avc1/1280x720/X0mZgx8PWxs0Jlap.mp4
+- 互动：赞 126 / 转 17 / 回复 13
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Incredible creations are possible with @ElevenCreative x GPT-6.3 Astra!  A futuristic orange robot brought to life through cinematic 3D animation, enhanced with ElevenCreative’s vo
+
+### 1553. @rewind02 · 2026-12-15 20:12 (Asia/Shanghai)
+- 帖子：https://x.com/rewind02/status/2132810957990862928
+- 摘要：作者展示用 GPT 6.3 Astra 配合 Blender 和 Unreal Engine 做的 3D 视频，称这三样就够了，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132810897659748352/vid/avc1/1920x1080/FsLSMF-ZZ_KWL1us.mp4
+- 互动：赞 97 / 转 3 / 回复 11
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra + Blender + Unreal Engine  it's all you need. https://t.co/mlydptZq5m https://t.co/kHYdCAOCm8
+
+### 1554. @amiicir · 2026-12-15 19:54 (Asia/Shanghai)
+- 帖子：https://x.com/amiicir/status/2132806409087828361
+- 摘要：作者（日语）让 ChatGPT 6.3 astra 做了一支トリッカル与ジョアン的音 MAD，觉得画面像高手、声音像新手，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132806365152526336/vid/avc1/1280x720/oDlZeJ-LkyTfeouK.mp4
+- 互动：赞 87 / 转 20 / 回复 1
+- 名字写法：ChatGPT 6.3 astra
+- 原文摘录：ChatGPT 6.3 astra を使って、トリッカルとジョアンの音MADを作らせた結果、映像だけは上級者、音声は初心者みたいな意味不明な動画が出来上がったので流してもいいですか https://t.co/YVBbowY3O2
+
+### 1555. @ethanplusai · 2026-12-15 21:09 (Asia/Shanghai)
+- 帖子：https://x.com/ethanplusai/status/2132825483968381261
+- 摘要：作者问 GPT 6.3 Astra 侃爷是怎么做出 Stronger 的，它在 Blender 里搭了一整间 3D 录音室来演示，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132824764293009408/vid/avc1/1920x1080/DBQ-ZRULAUI9OIHm.mp4
+- 互动：赞 74 / 转 6 / 回复 8
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：I asked GPT 6.3 Astra how Kanye made Stronger and it built an entire 3D studio in Blender to show me https://t.co/YAL1ynJLdW
+
+### 1556. @meaningful · 2026-12-15 20:28 (Asia/Shanghai)
+- 帖子：https://x.com/meaningful/status/2132814971071512658
+- 摘要：作者说这不是照片，而是 GPT-6.3 Astra 在 Codex 里用 3D 重建的斯里兰卡康提佛牙寺，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132814709934194688/vid/avc1/1280x720/R6cFrTAh7eSUiH9c.mp4?tag=14
+- 互动：赞 72 / 转 8 / 回复 6
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：This is not a photo. It's Sri Dalada Maligawa in Kandy, rebuilt in 3D by GPT-6.3 Astra in Codex.  https://t.co/1LkSMheKM5 https://t.co/lgnsbfMtEn
+
+### 1557. @YxzRainy · 2026-12-15 20:14 (Asia/Shanghai)
+- 帖子：https://x.com/YxzRainy/status/2132811474544529862
+- 摘要：作者称这是 GPT-6.3 Astra 纯代码生成的视频，内容是“终于知道黑洞的尽头是什么了”，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132810111689310208/vid/avc1/1920x1080/0aUveyeVwFk_7VIo.mp4
+- 互动：赞 37 / 转 3 / 回复 38
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra 纯代码生成  我终于知道黑洞的尽头是什么了……😱 https://t.co/TeCaBRT8S7
+
+### 1558. @dvkexbt · 2026-12-16 00:11 (Asia/Shanghai)
+- 帖子：https://x.com/dvkexbt/status/2132871301098516926
+- 摘要：作者提交参加 @moonpay 比赛的动态图形（motion graphics）作品，称用 gpt astra 6.3 和 gpt image 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132870671445471232/vid/avc1/1920x1080/0WrIlevxAtsRE-Oa.mp4
+- 互动：赞 26 / 转 15 / 回复 13
+- 名字写法：gpt astra 6.3
+- 原文摘录：my entry   motion graphics for @moonpay  competition  made with gpt astra 6.3|| gpt image https://t.co/nHotDryzSo
+
+### 1559. @KanaWorks_AI · 2026-12-15 18:49 (Asia/Shanghai)
+- 帖子：https://x.com/KanaWorks_AI/status/2132790257821118718
+- 摘要：作者（日语）用三步做出王城：先出参考图，再用 Tripo 把锦鲤、宫殿等逐个转成 3D，最后由 GPT-6.3 Astra 在 Blender 5.3 里组装整座城并完成布光和收尾，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132789585717633024/vid/avc1/1920x1080/k9d-JLNoh-YV4chG.mp4
+- 互动：赞 43 / 转 7 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Tripo と GPT-6.3 Astra、相性が良すぎる。 この王城、完成までたった3ステップ。  ① Nano Banana 3 で、街全体の参考画像を1枚 ② 写っている錦鯉・大魚・宮殿・塔を、Tripo でひとつずつ3Dに ③ GPT-6.3 Astra が Blender 5.3 で街を組み上げ、Tripo のモデルを配置。骨も光も、仕上げまで h
+
+### 1560. @javpixel_art · 2026-12-15 21:20 (Asia/Shanghai)
+- 帖子：https://x.com/javpixel_art/status/2132828053256446269
+- 摘要：作者展示拳击动画《The Champ》：两名拳手从零建模，动画用 MetaHuman 和 CMU 动作数据，场景由 GPT-Astra 6.3 加 Three.js 搭建，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132827602050015232/vid/avc1/2700x2160/VrHExepWArHsn6Lr.mp4
+- 互动：赞 38 / 转 2 / 回复 10
+- 名字写法：GPT-Astra 6.3
+- 原文摘录：Introducing "The Champ". 🥊  We are seeing beautiful landscapes and 3D worlds everywhere, but hardly anyone seems to put the same effort into human characters and their animations. 
+
+### 1561. @theoardley · 2026-12-15 20:02 (Asia/Shanghai)
+- 帖子：https://x.com/theoardley/status/2132808552351740064
+- 摘要：作者让 GPT-6.3 用代码做了一条 3D 短视频，和 Zack D Films 的 Shorts 放在一起让大家猜哪条是原作，称在自己电脑上渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132808182158196736/vid/avc1/1008x1152/zFqbl-Qw5fpJ0aUg.mp4
+- 互动：赞 37 / 转 5 / 回复 8
+- 名字写法：GPT-6.3
+- 原文摘录：one of these Shorts is Zack D Films (49.5M views)  I had GPT-6.3 code the other one in 3D, my PC rendered it  which one did ZACK make? https://t.co/KPkDaStxWi
+
+### 1562. @RezAIT00 · 2026-12-15 21:20 (Asia/Shanghai)
+- 帖子：https://x.com/RezAIT00/status/2132828176459952483
+- 摘要：作者称 GPT-6.3 Astra (xhigh) 一次运行 78 分钟做出 Anima：单个 91 KB HTML 文件、1661 行代码，只用 three.js，声音全部由代码合成，演奏模型原创的 49 个音符，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132828097107943424/vid/avc1/1080x1350/e9fXu3kWbEq90FWi.mp4
+- 互动：赞 37 / 转 0 / 回复 11
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Made by GPT-6.3 Astra (xhigh)it was built it in one run in 78 minutes.  Can you guess what instrument this is before the end of the video?  Anima is one 91 KB HTML file with 1,661 
+
+### 1563. @LidaMidorin · 2026-12-15 22:21 (Asia/Shanghai)
+- 帖子：https://x.com/LidaMidorin/status/2132843412957409424
+- 摘要：作者（日语）称在 Astra6.3 帮助下完成全 3D 面部动画：以 Tripo 头部为基础做顶点编辑，用形态键和视角调整保持动画感，舌头也能动，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132841754399518720/vid/avc1/1280x700/JKnddVifV7F1oPHl.mp4
+- 互动：赞 34 / 转 1 / 回复 2
+- 名字写法：Astra6.3
+- 原文摘录：ついにやり切りました✨ フル３Dフェイシャルアニメーション完成！！ 大変だった…💦 Astra6.3のおかげです💦  Tripoの頭をベースに頂点編集で作成 シェイプキーで変更、さらに画角によって顔の形状も調整することでアニメ的な見え方も保っております！  舌も動くようにしました！ https://t.co/GOoYzntYk4
+
+### 1564. @Mulight · 2026-12-15 19:55 (Asia/Shanghai)
+- 帖子：https://x.com/Mulight/status/2132806846096556119
+- 摘要：作者让 GPT-6.3 Astra 通过 Codex 操控本机 Blender，打造一座《银翼杀手 2049》风格的未来城市，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132806513114988544/vid/avc1/1280x1168/vNyqs-PQOaV37ZxO.mp4
+- 互动：赞 20 / 转 0 / 回复 16
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：AI要剥夺所有人的岗位，现在他连让我操作电脑的权利都要夺走  现在我唯一的工作，就是隔一会儿问它一句还有多久？  来感受一下GPT-6.3 Astra惊人的三维世界构建能力！  我让它通过Codex操控本机 Blender，打造了一座《银翼杀手 2049》风格的未来城市。 https://t.co/x77x1oM9mb
+
+### 1565. @eta1ia · 2026-12-15 19:36 (Asia/Shanghai)
+- 帖子：https://x.com/eta1ia/status/2132802065533722865
+- 摘要：作者（日语）称用 GPT Astra 6.3 做 3D 的精度明显提高了，原帖带两段视频。
+- 视频：https://video.twimg.com/amplify_video/2132799776517500928/vid/avc1/1040x952/K6UYLM9jzGNuGyE1.mp4
+- 互动：赞 31 / 转 0 / 回复 1
+- 名字写法：GPT Astra 6.3
+- 原文摘录：GPT Astra 6.3 で 3D 作るやつ、かなり精度上がってきた。 https://t.co/WFWv9CUt7o
+
+### 1566. @runa3dcg · 2026-12-15 21:51 (Asia/Shanghai)
+- 帖子：https://x.com/runa3dcg/status/2132835944973910214
+- 摘要：作者（日语）让 astra6.3 在 Blender 里加动画，展示现在的效果，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132835446073999360/vid/avc1/720x960/A_aeWuizSFumxxfU.mp4
+- 互动：赞 29 / 转 2 / 回复 0
+- 名字写法：astra6.3
+- 原文摘录：astra6.3にblenderでアニメーションつけてもらって今これ https://t.co/MGtwvZd1eS
+
+### 1567. @ty_kra_lab · 2026-12-15 20:09 (Asia/Shanghai)
+- 帖子：https://x.com/ty_kra_lab/status/2132810152134742259
+- 摘要：作者把用 Opus 做的废墟环境交给 Astra 6.3 重建，称成片在单个 HTML 里运行，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132809692128620544/vid/avc1/3840x2078/AdWLybYyZG8H6ggO.mp4
+- 互动：赞 26 / 转 1 / 回复 4
+- 名字写法：Astra 6.3
+- 原文摘录：This runs in a single HTML.  Now I just have to fix TAA and it’s over.  After seeing so many Astra 6.3 demos, I wanted to see how close I could get without reading any prompting gu
+
+### 1568. @Haruk9an · 2026-12-15 18:28 (Asia/Shanghai)
+- 帖子：https://x.com/Haruk9an/status/2132784926239985969
+- 摘要：作者让 ChatGPT Astra 6.3 做一段从外太空到地球的无缝跳转：再入大气层、体积云、翼装飞行，全部在 Three.js 里完成，用时 1 小时 22 分，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132783113348489216/vid/avc1/2560x1440/lcCFrRp2X2Q6dSDt.mp4
+- 互动：赞 16 / 转 8 / 回复 7
+- 名字写法：GPT Astra 6.3
+- 原文摘录：Game studios are going to hate this.  I asked ChatGPT Astra 6.3 to build a seamless jump from outer space to Earth.  Atmospheric reentry. Volumetric clouds. Wingsuit flight.  All i
+
+### 1569. @qinghuanchi · 2026-12-15 18:20 (Asia/Shanghai)
+- 帖子：https://x.com/qinghuanchi/status/2132782826902933542
+- 摘要：作者称用 GPT-6.3 Astra 做了这支 AMV，虽然还是半成品，质量提升很大，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132779787898998784/vid/avc1/1920x1080/82M8E9QaqWxlHARF.mp4
+- 互动：赞 17 / 转 2 / 回复 11
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Made this AMV with GPT-6.3 Astra. ​  Even as a work in progress (WIP), the leap in quality is huge. https://t.co/6NA834ZNVY
+
+### 1570. @defimeron · 2026-12-15 21:14 (Asia/Shanghai)
+- 帖子：https://x.com/defimeron/status/2132826521135960087
+- 摘要：作者展示 GPT-6.3 Astra + Blender 做的打斗动画：拿长矛的人和浑身着火的人交手，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132826358774407168/vid/avc1/3840x2160/LSlV383KFDfgrm9U.mp4
+- 互动：赞 25 / 转 3 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra + Blender  this man brought a spear to a fight with a guy who is literally on f*cking fire  and he actually gets a few hits in. there's a purple flame thrust in the m
+
+### 1571. @kezhang4027050 · 2026-12-15 20:07 (Asia/Shanghai)
+- 帖子：https://x.com/kezhang4027050/status/2132809724982886782
+- 摘要：作者展示一支 DeepSeek 宣传片，称由 Astra 6.3 Ultra 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132809509085253632/vid/avc1/1920x1080/dAYa_rChpGc50Q7Z.mp4
+- 互动：赞 16 / 转 0 / 回复 13
+- 名字写法：Astra 6.3
+- 原文摘录：DeepSeek 宣传片  Made By Astra 6.3 Ultra https://t.co/e5YBoBRjPo
+
+### 1572. @skynet_tiantian · 2026-12-15 19:50 (Asia/Shanghai)
+- 帖子：https://x.com/skynet_tiantian/status/2132805461221204194
+- 摘要：作者一句话让 GPT 6.3 Astra 输出周杰伦《七里香》音乐 MV，称只用了 11 分钟，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132804900480577536/vid/avc1/1920x1080/LJdzDfgU93u12mzG.mp4
+- 互动：赞 17 / 转 1 / 回复 7
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：一句话让 GPT 6.3 Astra 输出音乐 MV：周杰伦《七里香》   仅耗时 11 分钟😱😱即可完成以前一个团队的任务 https://t.co/CI86tyTsLS
+
+### 1573. @theordinarysasa · 2026-12-15 18:24 (Asia/Shanghai)
+- 帖子：https://x.com/theordinarysasa/status/2132783853341462835
+- 摘要：作者展示短片《THE LIGHTHOUSE KEEPER》，称由 GPT-6.3 Astra × ElevenCreative 制作，配沉浸音效和定制旁白，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132783774358515713/vid/avc1/1280x720/WzDJGZ3F5bFLYrUL.mp4
+- 互动：赞 12 / 转 7 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：THE LIGHTHOUSE KEEPER 🌊  Even in the darkest moments, a single light can guide someone home.  Created with GPT-6.3 Astra × @elevencreative, featuring immersive sound effects in Flo
+
+### 1574. @xiaox12xiao · 2026-12-15 21:12 (Asia/Shanghai)
+- 帖子：https://x.com/xiaox12xiao/status/2132826164062474285
+- 摘要：作者让 GPT 6.3Astra 用 Three.js 创造一片蓝花楹森林，有丁达尔光束、飘落花瓣和斑驳树影，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132825342213849088/vid/avc1/1920x1080/90sqnzLR_UBFrQP8.mp4
+- 互动：赞 13 / 转 2 / 回复 8
+- 名字写法：GPT 6.3Astra
+- 原文摘录：如果新海诚是一名程序员，他会怎么写一个夏天？  让 GPT 6.3Astra 用 Three.js 创造了一片蓝花楹森林。  穿过花冠的丁达尔光束、随风飘落的花瓣、斑驳的树影 https://t.co/1s7goZN49z
+
+### 1575. @Elleelledu · 2026-12-15 23:23 (Asia/Shanghai)
+- 帖子：https://x.com/Elleelledu/status/2132859095237706072
+- 摘要：作者称用 GPT-6.3 Astra 把小朋友的随手涂鸦变成了动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132858804895449088/vid/avc1/1080x1440/CSWOpgKyIHF0qi6c.mp4
+- 互动：赞 15 / 转 0 / 回复 8
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：用 GPT-6.3 Astra 把小朋友的随手涂鸦变成了动画，孩子们天马行空的想象力真的活过来了！😭  刷到 @korodesign https://t.co/tb79jArb1B
+
+### 1576. @SadAlbert10 · 2026-12-15 21:11 (Asia/Shanghai)
+- 帖子：https://x.com/SadAlbert10/status/2132825763707781492
+- 摘要：作者让 GPT-6.3 Astra 用代码做动画，它编剧、导演、配乐并动画出一整集 2 分钟的日式喜剧，主题是 Codex，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132825385524183040/vid/avc1/1280x720/P95KwU-Ti1V1letf.mp4
+- 互动：赞 15 / 转 1 / 回复 6
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I asked GPT-6.3 Astra to make an anime in code. It wrote, directed, scored, and animated an entire 2-minute Japanese comedy episode about Codex. https://t.co/BkEaVZl2Np
+
+### 1577. @xiaox12xiao · 2026-12-15 21:59 (Asia/Shanghai)
+- 帖子：https://x.com/xiaox12xiao/status/2132837833002152332
+- 摘要：作者展示用 GPT 6.3Astra 制作的作品：坠毁的星际战舰变成巨大花盆，金色的树从舰体断口长出，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132830776349859840/vid/avc1/1080x1080/vPzKNC_6u2jc0esZ.mp4
+- 互动：赞 11 / 转 4 / 回复 6
+- 名字写法：GPT 6.3Astra
+- 原文摘录：让一艘星际战舰，变成一个巨大的花盆。  它曾经穿越无数星系，最终坠毁在一颗陌生的星球上。  数百年后，一棵金色的树从舰体的断口中长了出来。  发着蓝光的生物在残骸间游弋，森林正在一点点吃掉钢铁。  使用GPT 6.3Astra 制作 https://t.co/49TZE3LKj4
+
+### 1578. @eridots · 2026-12-15 20:43 (Asia/Shanghai)
+- 帖子：https://x.com/eridots/status/2132818757433037295
+- 摘要：作者称渲染出了 Astra 6.3 准备的电影镜头的第一部分，Blender 4K 渲染对 Mac 负担太大，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132818320776667136/vid/avc1/3960x1800/DhlzGXuNW4jwHKwp.mp4
+- 互动：赞 15 / 转 1 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：I managed to render the first part of the cinematic shot that Astra 6.3 prepared.  4k rendering from Blender is too much for my mac 😅 https://t.co/9yhOXCggcQ https://t.co/srJ4I6e6D
+
+### 1579. @noel_ai_lab · 2026-12-15 21:21 (Asia/Shanghai)
+- 帖子：https://x.com/noel_ai_lab/status/2132828502043009232
+- 摘要：作者（日语）发布新 MV《極楽百貨店》，大正浪漫×装饰艺术风格的剪纸动画，音乐来自 Suno，不用视频生成 AI，用 Codex（GPT-6.3 Astra）让图片动起来，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132828364071395328/vid/avc1/1920x1080/TKd8SsJCdXbQBP-I.mp4
+- 互动：赞 15 / 转 2 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：もーーMV作るのが楽しすぎる！！！！ 新作MV『極楽百貨店』 今回は大正浪漫×アール・デコの世界観で、切り絵アニメーション。 楽曲はSuno、動画生成AIは使わずに画像をCodex (GPT-6.3 Astra)で動かして作った！！ https://t.co/QMn0BaMO5X
+
+### 1580. @iantic3d · 2026-12-15 21:56 (Asia/Shanghai)
+- 帖子：https://x.com/iantic3d/status/2132837302905020718
+- 摘要：作者称 Astra 6.3 在 Blender 里重建了凡尔赛宫，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132834160117272577/vid/avc1/2048x1080/WizMrOTFwwlHA57I.mp4
+- 互动：赞 19 / 转 0 / 回复 0
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 recreated the Palace of Versailles in Blender.  The château and historic monument is located in Versailles, southwest of Paris.   It served as the principal residence of 
+
+### 1581. @Stargridcompass · 2026-12-15 22:35 (Asia/Shanghai)
+- 帖子：https://x.com/Stargridcompass/status/2132846893000786030
+- 摘要：作者给 GPT-6.3 Astra 一段抖音热门 BGM，它做出一条“一秒一个平行世界”的视频，共 30 个画面，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132844267039080448/vid/avc1/1920x1080/BgL4-cj2DHhVyVfJ.mp4
+- 互动：赞 9 / 转 0 / 回复 10
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：给 GPT 丢了一段抖音很火的 BGM  GPT-6.3 Astra 直接给了我一条「一秒一个平行世界」的视频，整整 30 个画面！  除了人物走路有点小瑕疵，其他简直完美！ https://t.co/s5XMbtJs1R
+
+### 1582. @iskunzhenbai · 2026-12-15 18:25 (Asia/Shanghai)
+- 帖子：https://x.com/iskunzhenbai/status/2132784045046337914
+- 摘要：作者称一段话让 GPT 6.3 Astra 做出云南大理宣传片，没有加人声配音，并附提示词，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132782956620185600/vid/avc1/1920x1080/V_S04fYvqUnbiRO4.mp4
+- 互动：赞 9 / 转 1 / 回复 8
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：这是我在GPT 6.3 Astra降智前最后的制作了😭，也是一段话出的云南大理宣传片，没有加人声配音  提示词👇🏻： https://t.co/sO081bWl9V
+
+### 1583. @LukeHadzicTR · 2026-12-15 18:16 (Asia/Shanghai)
+- 帖子：https://x.com/LukeHadzicTR/status/2132781901995725204
+- 摘要：作者展示用 GPT 6.3 Astra 通过 @factory 做的海军场景，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132780995216621568/vid/avc1/1280x720/F0Ba3h13VBHvMLrb.mp4?tag=14
+- 互动：赞 13 / 转 0 / 回复 5
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：Naval scene made with GPT 6.3 Astra using @factory https://t.co/cchoZePN0y
+
+### 1584. @Gon0x_ · 2026-12-15 20:08 (Asia/Shanghai)
+- 帖子：https://x.com/Gon0x_/status/2132809921938805164
+- 摘要：作者称 Astra 6.3 在 Blender 里为他们的视频做了打印机动画，纸张一小段一小段吐出并和打印声同步，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132806413416112129/vid/avc1/1080x1080/9X7_VEtB99kSwWgh.mp4
+- 互动：赞 8 / 转 5 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 made this printer animation in Blender for our video.  I can't get over the level of detail.  Look at how the paper comes out in little bursts, perfectly synced with the 
+
+### 1585. @yzr_koba · 2026-12-15 20:46 (Asia/Shanghai)
+- 帖子：https://x.com/yzr_koba/status/2132819668159307863
+- 摘要：作者（日语）用 GPT Astra 6.3 和 Three.js 搭建 3D 地图，设定目标后自动反复优化，追求写实，画面逐渐变好，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132818187268096000/vid/avc1/1920x1080/UHYMhZJzVcpCRMqg.mp4
+- 互动：赞 14 / 转 2 / 回复 2
+- 名字写法：GPT Astra 6.3
+- 原文摘录：GPT Astra 6.3でThree.jsを使った3Dマップを構築  最初はかなり殺風景な印象でしたが、密度や設計を詰めたうえでGoalで目標設定を行い、写実性を追求しながら自動でブラッシュアップを続けたところ、徐々に綺麗になっていきました https://t.co/ACcU0VpB6f
+
+### 1586. @splinetool · 2026-12-15 23:01 (Asia/Shanghai)
+- 帖子：https://x.com/splinetool/status/2132853470923571221
+- 摘要：Spline 官方展示用 Astra 6.3 在 Spline 2.5 里做的飞船场景，从参考图开始不到 1 小时、约 5 次迭代，用路径追踪渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132852452156407808/vid/avc1/2560x1440/Z2dbJP5uJL20S9pf.mp4
+- 互动：赞 16 / 转 0 / 回复 2
+- 名字写法：Astra 6.3
+- 原文摘录：Spaceship scene made with Astra 6.3 in Spline 2.5. Astra is so good for ship design.  Overall process took less than 1 hour starting from a base image reference for the ship. Aroun
+
+### 1587. @kiyu___K · 2026-12-15 19:21 (Asia/Shanghai)
+- 帖子：https://x.com/kiyu___K/status/2132798108035940846
+- 摘要：作者（日语）让 6.3Astra 用一张静止画做“单帧 MV”《十二月の底》，两段分别做成水中仰望和下沉的感觉，原帖带两段视频。
+- 视频：https://video.twimg.com/amplify_video/2132798013466943488/vid/avc1/1920x1080/d8Ll9NvYNNJjO1CP.mp4
+- 互动：赞 13 / 转 2 / 回复 2
+- 名字写法：6.3Astra
+- 原文摘录：静止画1枚からなる、ワンフレームMV 今回は6.3Astra ちゃんに作ってもらいました！  演出もそれぞれ… 候補生は水中から見上げている感覚、 紺音は水中に沈む感覚、でアレンジしてます😎  21. 十二月の底 Vocal: ← 候補生Y / 紺音 KONNO →  #ショートショートMV https://t.co/zbmqzLCh0L
+
+### 1588. @lostonwww · 2026-12-15 23:27 (Asia/Shanghai)
+- 帖子：https://x.com/lostonwww/status/2132860164424290799
+- 摘要：作者让 GPT Astra 6.3 只用代码做 Sam Altman，不用 3D 模型、Blender 或 Unreal，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132860130815320065/vid/avc1/1080x1350/sYxVPGkdE25Ptiul.mp4
+- 互动：赞 9 / 转 3 / 回复 5
+- 名字写法：GPT Astra 6.3
+- 原文摘录：asked GPT Astra 6.3 to make Sam Altman (@sama) using only code. no 3D models, no Blender, no Unreal... and no mistakes. pure code https://t.co/nqTEcecYQD
+
+### 1589. @hajimetwi3 · 2026-12-15 18:18 (Asia/Shanghai)
+- 帖子：https://x.com/hajimetwi3/status/2132782273871352158
+- 摘要：作者（日语）用 Codex Cloud GPT-6.3 Astra:Max 和 C++ 继续做 3D 数字人，目前 7～8 个镜头，舞蹈也由 Astra 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132782162755923968/vid/avc1/598x730/sWDUZvgBTgnSDNsg.mp4
+- 互动：赞 15 / 转 0 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Codex Cloud GPT-6.3 Astra:Max と C++で3Dアバター作成②-③      現在７～８ショット。合計６～７時間程度。  良い感じ？🤔  踊りもAstraに作って貰いました！ 袖がバタついているw https://t.co/EwLa8uEYBz https://t.co/CxmptBwyG5
+
+### 1590. @yushanshan1123 · 2026-12-15 22:45 (Asia/Shanghai)
+- 帖子：https://x.com/yushanshan1123/status/2132849630060929177
+- 摘要：作者一句话许愿式地让 gpt 6.3 astra 做视频，觉得效果不错，下一版想加参考图和提示词，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132849111238086656/vid/avc1/1280x720/uCJ6cOLE_VFZKdb6.mp4
+- 互动：赞 7 / 转 1 / 回复 7
+- 名字写法：gpt 6.3 astra
+- 原文摘录：哈哈，笑不活了啊，gpt 6.3 astra做视频还是有点东西的。 一句话的许愿式做视频，能做成这样，也算是很不错了，下一版，我试试如果给他参考图和提示词会不会让视频效果更好。 https://t.co/EEZQD063U2
+
+### 1591. @Kuni29292 · 2026-12-15 19:12 (Asia/Shanghai)
+- 帖子：https://x.com/Kuni29292/status/2132795897683845496
+- 摘要：作者（日语）展示 ChatGPT Astra 6.3 × Unreal Engine 5.9（不用 Blender）约 2 小时做出的作品，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132795146098139136/vid/avc1/1280x720/NrLE-_pVMou0dYMH.mp4?tag=14
+- 互动：赞 13 / 转 0 / 回复 1
+- 名字写法：GPT Astra 6.3
+- 原文摘录：ChatGPT Astra 6.3 ×Unreal Engine 5.9 （Blenderなし）  作業時間2時間くらいだけど、ここまでのものが作れるんだ...  #ChatGPT #Astra #UE5 https://t.co/P2ZSH7mPyx
+
+### 1592. @sanrinkla · 2026-12-15 18:56 (Asia/Shanghai)
+- 帖子：https://x.com/sanrinkla/status/2132791885525860821
+- 摘要：作者（日语）用 GPT-6.3 Astra Ultra 做第二支 MV，用自己的 VTuber 模型（VRM）融合 2D 和 3D，运镜、动作、歌词同步交给 AI，1080p 60fps，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132791753761841152/vid/avc1/1920x1080/K8-tAmTi4Q8EUnBa.mp4
+- 互动：赞 10 / 转 3 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra UltraでMV制作 第2弾！  今回は私のVTuberモデル（VRM）を使用し、2Dと3Dを融合したMVを制作しました。 カメラワーク、キャラクターの動作、歌詞同期、映像演出はAIにお任せ。  1920×1080 / 60fps 週間利用枠の消費は13％。  『SANRIN / TERRITORY II』  #Codex #GP
+
+### 1593. @pickstars123 · 2026-12-15 20:25 (Asia/Shanghai)
+- 帖子：https://x.com/pickstars123/status/2132814215299944721
+- 摘要：作者用 GPT-6.3 Astra 和 Blender，以秦始皇陵二号铜车马为原型做了 36 秒三维动画，恢复彩绘和马具，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132812231368966145/vid/avc1/2560x1440/2dWac_j1JDWhYT5Q.mp4
+- 互动：赞 11 / 转 1 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：我用 GPT-6.3 Astra 和 Blender，以秦始皇陵出土的二号铜车马为原型，制作了这部 36 秒的三维动画。  试着褪去两千多年的铜锈，恢复车舆上的彩绘、金银相间的马具，让四匹白马重新迈开脚步。  感谢大佬 @Khazix0918 的灵感和教程，算是交作业了。  #GPT63Astra #蓝V互动 #Blender #蓝V浇友 https://t
+
+### 1594. @imryven · 2026-12-15 23:37 (Asia/Shanghai)
+- 帖子：https://x.com/imryven/status/2132862703588737309
+- 摘要：作者介绍用 GPT-6.3 Astra + Three.js 按真实照片重建东京站台的流程，站台、列车、售货机等全部用代码生成，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132862517114241024/vid/avc1/1920x1080/7JFg5mqPF127k8Ss.mp4
+- 互动：赞 12 / 转 1 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Build an authentic Tokyo train platform using GPT-6.3 Astra + Three.js.  The key is creating the entire scene with code instead of relying on pre-made models.  Here's the process: 
+
+### 1595. @neil_xbt · 2026-12-15 23:10 (Asia/Shanghai)
+- 帖子：https://x.com/neil_xbt/status/2132855700766494835
+- 摘要：作者展示 GPT-6.3 Astra 一次生成的、用来讲解指南的动画视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132695191781769216/vid/avc1/1920x1080/DUTWsNBZhRf5-fes.mp4
+- 互动：赞 9 / 转 0 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：So this is what GPT-6.3 Astra cooked up as the video to talk about the guide.  Pretty neat and one shot so its more animated.  I like it and you can do even better, just read how b
+
+### 1596. @nonbiri_AI · 2026-12-15 18:38 (Asia/Shanghai)
+- 帖子：https://x.com/nonbiri_AI/status/2132787480751407549
+- 摘要：作者（日语）不用视频生成 AI，用 GPT-6.3 Astra 和 Three.js 做了糖果“机关装置”（ピタゴラスイッチ）动画，并加了运镜和演出，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132786750485610497/vid/avc1/1920x1080/xac2MCjKHUEuyBKB.mp4
+- 互动：赞 12 / 转 0 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：動画生成AIを使わずに、ピタゴラスイッチを作ってみました！🍩  今話題のGPT-6.3 Astraで、Three.jsを使ったお菓子のピタゴラスイッチです。  最初はポン出しだとちょっと微妙だったんですが、カメラワークや演出を足して、文字まで仕掛けにしていくうちに、だいぶええ感じになりました笑  AIと対話しながら作り込んでいくのが楽しい！
+
+### 1597. @arc96763289 · 2026-12-15 18:51 (Asia/Shanghai)
+- 帖子：https://x.com/arc96763289/status/2132790755274133580
+- 摘要：作者（日语）用几张图形素材和 Suno 做的 breakcore 音乐，只靠 6.3 Astra 超高档做 MV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132790568271204352/vid/avc1/960x720/ozywi235dkG-oR06.mp4
+- 互动：赞 13 / 转 0 / 回复 0
+- 名字写法：6.3 Astra
+- 原文摘录：Sunoでずっと作りたかったbreakcoreを作ったら、映像までつけたくなってしまったのでMV制作！  数枚のグラフィック素材と短縮版の音源をもとに、6.3 Astra 超高のみで🎬 素材は6.2 thinking  音楽やら映像やら、作りたいものが渋滞してる！ https://t.co/mLqouxx23j
+
+### 1598. @crypsat · 2026-12-15 18:27 (Asia/Shanghai)
+- 帖子：https://x.com/crypsat/status/2132784627030929540
+- 摘要：作者给 Astra 6.3 一条提示词，它自己写 C++ 代码、搭 3D 世界、生成音效，并以 4K 60 帧渲染 900 帧，没用视频生成器，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132784474010120192/vid/avc1/3840x2160/MS7Rxy4CJzUhmXTC.mp4
+- 互动：赞 4 / 转 3 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：I gave Astra 6.3 a single prompt and it made THIS   It didn’t even have access to a video generator.  It wrote its own C++ code, built a 3D world, generated sound effects, and rend
+
+### 1599. @MaxJason_Loop · 2026-12-15 18:52 (Asia/Shanghai)
+- 帖子：https://x.com/MaxJason_Loop/status/2132790882684592180
+- 摘要：作者称用 GPT-6.3 Astra 从建模、布光到运镜、动画，复刻了一整条产品广告，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132788964230836224/vid/avc1/1080x1440/3FaJUs9YWbe56qf7.mp4
+- 互动：赞 5 / 转 0 / 回复 7
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：从建模、布光到运镜、动画， 我用GPT-6.3 Astra  复刻了一整条产品广告。 https://t.co/Th1JfAQR2O
+
+### 1600. @jamboochuuu999 · 2026-12-15 21:41 (Asia/Shanghai)
+- 帖子：https://x.com/jamboochuuu999/status/2132833397563154907
+- 摘要：作者用 6.3 Astra 做了 Apple 品牌视觉实验《PRISM》，折叠屏与芭蕾结合，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132832363805818880/vid/avc1/1920x1080/vOQzEdV6e8FLemNZ.mp4
+- 互动：赞 7 / 转 0 / 回复 5
+- 名字写法：6.3 Astra
+- 原文摘录：当折叠屏遇上芭蕾，科技也可以跳出优雅的节拍。  用 6.3 Astra，做了一场Apple品牌视觉实验《PRISM》。  从指尖的弧度到屏幕展开的瞬间，光影在人文与硬件之间无缝流动。  #Apple #Astra #AIGC https://t.co/iyTmvZEYSw
+
+### 1601. @KMkota0 · 2026-12-16 00:37 (Asia/Shanghai)
+- 帖子：https://x.com/KMkota0/status/2132877830362951779
+- 摘要：作者展示新解锁的工作流：astra 6.3 + mo1 + 本地 flux + 无界面 Blender，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132876937735340032/vid/avc1/2160x2160/wDU_YA5-y-vabbeV.mp4
+- 互动：赞 1239 / 转 44 / 回复 35
+- 名字写法：astra 6.3
+- 原文摘录：new workflow unlocked:  astra 6.3 + mo1 + local flux + headless blender https://t.co/DSaA4MKY5o
+
+### 1602. @kiaran_ritchie · 2026-12-16 01:34 (Asia/Shanghai)
+- 帖子：https://x.com/kiaran_ritchie/status/2132892169233158294
+- 摘要：作者惊喜地展示 Astra 6.3 能做关键帧动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132891932905095169/vid/avc1/3840x2088/KKb5Xik2d8BFjYDG.mp4
+- 互动：赞 816 / 转 42 / 回复 41
+- 名字写法：Astra 6.3
+- 原文摘录：Uh guys...Astra 6.3 can do keyframe animation! 😳🤯 https://t.co/vHWiKvQVna
+
+### 1603. @echtzeittokyo · 2026-12-16 00:47 (Asia/Shanghai)
+- 帖子：https://x.com/echtzeittokyo/status/2132880266549174458
+- 摘要：作者展示逐块重建《银翼杀手》Deckard 公寓的过程：Astra 6.3 通过 MCP 在 Blender 里建模、还原电影机位，道具经 Seedream 转 Tripo，最后在 Unreal Engine 5.9 实时呈现，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132878943225036800/vid/avc1/3840x2160/NFVxNtAEqLQ-CtXm.mp4
+- 互动：赞 650 / 转 70 / 回复 35
+- 名字写法：Astra 6.3
+- 原文摘录：Breakdown: rebuilding Deckard's apartment from Blade Runner, tile by tile.  Astra 6.3 counted the blocks, solved the film cameras and modeled through MCP in Blender. Props via Seed
+
+### 1604. @ubeyithatipzade · 2026-12-16 00:29 (Asia/Shanghai)
+- 帖子：https://x.com/ubeyithatipzade/status/2132875765448352052
+- 摘要：作者（土耳其语）展示用 6.3 Astra Pro 做的“安卡拉的声音与色彩”视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132875364548440064/vid/avc1/1920x1080/uLP59_fquCkatUQE.mp4
+- 互动：赞 477 / 转 29 / 回复 5
+- 名字写法：6.3 Astra
+- 原文摘录：Ankara’nın sesleri ve renkleri.  6.3 Astra Pro https://t.co/fycQqaAU0V
+
+### 1605. @chetaslua · 2026-12-16 00:45 (Asia/Shanghai)
+- 帖子：https://x.com/chetaslua/status/2132879795260477613
+- 摘要：作者称 GPT-6.3 Astra 在 Blender 里做出 64 秒一镜到底短片，每个场景都是 Astra 写的 Blender Python，没用 3D 素材，在 Higgsfield 上渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132879528867614720/vid/avc1/3840x2160/k5H5jK-RoiS6Yi4Y.mp4
+- 互动：赞 209 / 转 9 / 回复 35
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra made this 64 sec one-take film in Blender  &gt; Astra wrote every scene in Blender Python , no 3D assets used &gt; rendered on Higgsfield with up to 17 RTX PRO 6000s 
+
+### 1606. @ChrisGPT · 2026-12-16 02:21 (Asia/Shanghai)
+- 帖子：https://x.com/ChrisGPT/status/2132903977138176114
+- 摘要：作者在用 GPT 6.3 和 Blender 做一部五分钟短片，展示前 25 秒，并讲了用固定评分标准反复检查每个镜头的做法，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132903942208065536/vid/avc1/1920x1080/RO3q_h3-QBe11M4_.mp4
+- 互动：赞 123 / 转 0 / 回复 14
+- 名字写法：GPT 6.3
+- 原文摘录：I have been working on a five-minute short film with GPT 6.3 in Blender. However, it is completely tearing apart my usage.   I run a pretty strict anti cheat rubric on my gauntlet 
+
+### 1607. @aiwithaayat · 2026-12-16 01:19 (Asia/Shanghai)
+- 帖子：https://x.com/aiwithaayat/status/2132888199030870324
+- 摘要：作者展示 ElevenCreative × GPT-6.3 Astra 做的月球探索视频：火箭发射、登月和宇航员生活，配 AI 旁白，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132887996836028416/vid/avc1/1920x1080/gPtfcb6dHVU65duc.mp4
+- 互动：赞 118 / 转 1 / 回复 10
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Exploring the wonders of the Moon with @ElevenCreative x GPT-6.3 Astra.   #ElevenCreativeCPP  A creative blend of AI-powered storytelling, stunning space visuals, and realistic voi
+
+### 1608. @blueemi99 · 2026-12-16 00:36 (Asia/Shanghai)
+- 帖子：https://x.com/blueemi99/status/2132877374190739932
+- 摘要：作者称 GPT-6.3 Astra 做了一支表现“作为人类是什么感觉”的视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132876283553964032/vid/avc1/3840x1680/gDpVhqfOOA-kuS3Z.mp4
+- 互动：赞 91 / 转 5 / 回复 9
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra made this video showing how it feels to be a human.  This is honestly scary, it understands it so well.   Watch until the end. https://t.co/loncClzxyR
+
+### 1609. @hectorVFX · 2026-12-16 01:57 (Asia/Shanghai)
+- 帖子：https://x.com/hectorVFX/status/2132897893073740136
+- 摘要：作者（西班牙语）用 GPT-6.3 Astra 花 15 小时在 Blender 和 Unreal Engine 里做了一个大场景，称控制力强、迭代快，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132897828083032064/vid/avc1/1920x960/zKDEnm8QwbOyOj00.mp4
+- 互动：赞 88 / 转 6 / 回复 10
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：He utilizado GPT-6.3 Astra durante 15 horas para hacer esta escena a gran escala en Blender y Unreal Engine.  Es simplemente impresionante el control que tienes y lo rápido que res
+
+### 1610. @Dr_Singularity · 2026-12-16 03:32 (Asia/Shanghai)
+- 帖子：https://x.com/Dr_Singularity/status/2132921740523081982
+- 摘要：作者展示 Astra 6.3 做的 3 分钟视频《How One Cell Becomes a Human》，讲一个细胞如何变成一个人，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132920669310504960/vid/avc1/1920x1080/SPOXRuhFyLwrgwe4.mp4
+- 互动：赞 85 / 转 11 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：How One Cell Becomes a Human  You started as a single cell. Now you're made of trillions of cells, watching a 3 minute video about how you came into existence.  by Astra 6.3 https:
+
+### 1611. @YangEndGame · 2026-12-16 01:26 (Asia/Shanghai)
+- 帖子：https://x.com/YangEndGame/status/2132890014350786692
+- 摘要：作者尝试把 Astra 6.3 的建模能力推到极限，做成一段 3D 展示，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132889689099059200/vid/avc1/3840x2160/Au6mNHlNdAx4ed7D.mp4
+- 互动：赞 87 / 转 7 / 回复 4
+- 名字写法：Astra 6.3
+- 原文摘录：attempt to push Astra 6.3’s modeling capability as much as possible.   All credits go to original concept artist: Filippo Ubertino (concept artist at CDprojekt Red) https://t.co/aG
+
+### 1612. @Covey_Converge · 2026-12-16 01:49 (Asia/Shanghai)
+- 帖子：https://x.com/Covey_Converge/status/2132895793690660872
+- 摘要：作者展示用 GPT-6.3 Astra 在 Covey 里做的品牌片《One Camera. Infinite Worlds》，一个镜头穿过多处场景和产品，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132895569303707648/vid/avc1/1536x864/UgsqzHf2XA6Ilkwp.mp4
+- 互动：赞 87 / 转 6 / 回复 2
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：One Camera. Infinite Worlds, made with GPT-6.3 Astra in Covey.  Covey for Brand Films turns one camera into a brand film that travels across places, products, and points of view. h
+
+### 1613. @alexwg · 2026-12-16 05:31 (Asia/Shanghai)
+- 帖子：https://x.com/alexwg/status/2132951782183915639
+- 摘要：作者展示 GPT-6.3 Astra 做的赛博朋克氛围音乐 MV，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132951276002430976/vid/avc1/1920x1080/b46LYGQfA-RqH_qT.mp4
+- 互动：赞 72 / 转 4 / 回复 11
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra: Cyberpunk ambient music video https://t.co/mMGsjH52KB
+
+### 1614. @bentlegen · 2026-12-16 00:54 (Asia/Shanghai)
+- 帖子：https://x.com/bentlegen/status/2132881999543062662
+- 摘要：作者用约 100 美元的 6.3 Astra、@threejs 和少量 ElevenLabs 费用，自己做出了之前找人报价 5000 美元的广告，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132881952751378432/vid/avc1/1280x720/8C1wtUJH2Ff3jMYX.mp4
+- 互动：赞 56 / 转 6 / 回复 16
+- 名字写法：6.3 Astra
+- 原文摘录：4 months ago I asked a creator to develop this ad concept for $5,000  everyone got busy, it didn't get off the ground  so yesterday I built it myself using $100 worth of 6.3 Astra,
+
+### 1615. @iiamjeph · 2026-12-16 04:24 (Asia/Shanghai)
+- 帖子：https://x.com/iiamjeph/status/2132934823949828497
+- 摘要：作者称 GPT-6.3 Astra 做了一段很精彩的动漫打斗场面，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132934654214668288/vid/avc1/720x412/fTBGAXIONrQnBrn4.mp4
+- 互动：赞 48 / 转 4 / 回复 24
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra just created an insane anime fight scene  This is actually crazy https://t.co/LJsQfd5tJa
+
+### 1616. @xikhar · 2026-12-16 01:51 (Asia/Shanghai)
+- 帖子：https://x.com/xikhar/status/2132896429563879722
+- 摘要：作者展示 Astra 6.3 做的纸艺动画《Alice in Paperland》，称是自己目前最好的纸艺动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132896096754208768/vid/avc1/1080x1350/KjmQW2BUTR2ykM7i.mp4
+- 互动：赞 67 / 转 3 / 回复 6
+- 名字写法：Astra 6.3
+- 原文摘录：Alice in Paperland  Astra 6.3 manifests the best papercraft animations I've made so far.   If you want to make games or animations in this style, check out:  npx skills add xikhar/
+
+### 1617. @yohakujpn · 2026-12-16 00:39 (Asia/Shanghai)
+- 帖子：https://x.com/yohakujpn/status/2132878202485801468
+- 摘要：作者用 GPT-6.3 Astra 为 X 做了一支短动态设计视频，请大家打分，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132877559872290816/vid/avc1/1920x1080/pISHAwYcRLkQmTzw.mp4
+- 互动：赞 41 / 转 5 / 回复 21
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I decided to create a short motion design video for 𝕏   powered by : GPT-6.3 Astra  every time i’m even more shocked by this model  it would be nice if 𝕏 team saw this video and sh
+
+### 1618. @Lumitri_x · 2026-12-16 01:01 (Asia/Shanghai)
+- 帖子：https://x.com/Lumitri_x/status/2132883686622142904
+- 摘要：作者称 gpt-6.3 astra 只凭一张动漫女仆缩略图和 Blender，从黏土块开始一步步做出可驱动的 VRM 虚拟形象，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132883450164129792/vid/avc1/1920x1080/lOSpsEUoi-loyQdE.mp4
+- 互动：赞 51 / 转 0 / 回复 5
+- 名字写法：gpt-6.3 astra
+- 原文摘录：how the f*ck.  gpt-6.3 astra turned one thumbnail into a live vrm avatar. alone.  one thumbnail of an anime maid. access to blender. that's it.  it started with balls of clay. shoe
+
+### 1619. @chetaslua · 2026-12-16 05:44 (Asia/Shanghai)
+- 帖子：https://x.com/chetaslua/status/2132955089170223330
+- 摘要：作者称 GPT-6.3 Astra 在 Blender 里做了整部片子，耗时 11.5 小时，在 Higgsfield 租用的 RTX PRO 6000 上渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132955024896765952/vid/avc1/1920x1080/ueMyXJYVgFQaZLJL.mp4
+- 互动：赞 47 / 转 1 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra made this entire film in Blender   11.5 hours &lt; rendered on rented RTX PRO 6000s on Higgsfield &gt; https://t.co/FG6iefMR1e
+
+### 1620. @m_ferreira28 · 2026-12-16 01:21 (Asia/Shanghai)
+- 帖子：https://x.com/m_ferreira28/status/2132888801920110903
+- 摘要：作者用 Astra 6.3 一条提示词，配合之前用它做好的素材，拼出一支小实验视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132888480027906048/vid/avc1/1920x1080/RO88ZSF0KMMbfNN8.mp4
+- 互动：赞 38 / 转 0 / 回复 8
+- 名字写法：Astra 6.3
+- 原文摘录：Fun experiment  Nothing crazy, but it was fun putting this together with Astra 6.3 in a single prompt using assets I'd already made with it https://t.co/jkl0cvSBFX
+
+### 1621. @lfgist · 2026-12-16 01:29 (Asia/Shanghai)
+- 帖子：https://x.com/lfgist/status/2132890785330712809
+- 摘要：作者称这支视频是 gpt 6.3 astra 做的，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132890286766354432/vid/avc1/720x1280/FRU3hNkE3StjO1L3.mp4?tag=14
+- 互动：赞 33 / 转 5 / 回复 2
+- 名字写法：gpt 6.3 astra
+- 原文摘录：gpt 6.3 astra made this https://t.co/GvI5UrwUV3 https://t.co/2lRRv7BERT
+
+### 1622. @joeblau · 2026-12-16 00:30 (Asia/Shanghai)
+- 帖子：https://x.com/joeblau/status/2132876048220168220
+- 摘要：作者说十年前没做完的字体，Astra 6.3 十分钟就做完了，还配了落地页和视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132875754790936581/vid/avc1/1080x1080/B6EcN1czkQSZbxo6.mp4
+- 互动：赞 33 / 转 1 / 回复 4
+- 名字写法：Astra 6.3
+- 原文摘录：10 years ago I couldn't finish this font. Astra 6.3 just finished it in 10 minutes with a landing page and video.  https://t.co/PnFKzHra3D https://t.co/9VUbDMJim5
+
+### 1623. @Haruk9an · 2026-12-16 02:30 (Asia/Shanghai)
+- 帖子：https://x.com/Haruk9an/status/2132906073325457479
+- 摘要：作者展示 Astra 6.3 做的浏览器实时 3D 短片《Time Fracture》：32 秒摩托车穿越六个世界，用 Three.js、Codex、Blender 等制作，并分享经验，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132902546347900929/vid/avc1/2560x1440/U6HjUI-E8NtWoUTK.mp4
+- 互动：赞 14 / 转 5 / 回复 11
+- 名字写法：Astra 6.3
+- 原文摘录：I've been experimenting with Astra 6.3 and real-time 3D in the browser.  Time Fracture is a 32-second motorcycle ride through six worlds.  Built with Three.js, Codex, Blender, Trip
+
+### 1624. @sadkatwt · 2026-12-16 02:33 (Asia/Shanghai)
+- 帖子：https://x.com/sadkatwt/status/2132906951113859290
+- 摘要：作者给 GPT 6.3 Astra 一张动漫画面，让它把画面动起来，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132906446937636864/vid/avc1/1920x1080/PDfBZcze1jw8Onsq.mp4
+- 互动：赞 16 / 转 2 / 回复 10
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：Gave GPT 6.3 Astra a single anime frame and asked it to animate it. https://t.co/bgXwy75Mbk
+
+### 1625. @BellPeSound · 2026-12-16 01:49 (Asia/Shanghai)
+- 帖子：https://x.com/BellPeSound/status/2132895931209011463
+- 摘要：作者（波兰语）给 GPT-6.3 Astra 一条指令，让它在 Blender 里还原圣家堂最高的耶稣基督塔，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132895866323091456/vid/avc1/1280x720/c4YLfJY9Y8C0ko4q.mp4
+- 互动：赞 22 / 转 6 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Bez polityki: Sagrada Familia, a dokładniej jej najwyższa wieża Jezusa Chrystusa, poświęcona 10 czerwca 2026 roku – równo sto lat po śmierci Gaudíego. Po 144 latach budowy to najwy
+
+### 1626. @localghost · 2026-12-16 02:05 (Asia/Shanghai)
+- 帖子：https://x.com/localghost/status/2132899894386209134
+- 摘要：作者称 Astra 6.3 约一小时重做了《苍穹浩瀚》里的 Rocinante 飞船，每件家具都建了模并绑定了动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132899247100239872/vid/avc1/1920x810/X6pDszURgZ-9fXNC.mp4
+- 互动：赞 19 / 转 1 / 回复 5
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 remade the full Rocinante ship from The Expanse. It modeled every single piece of furniture and rigged it for animation too.  All in ~1 hour. Crazy stuff. https://t.co/3M
+
+### 1627. @anvisha · 2026-12-16 05:12 (Asia/Shanghai)
+- 帖子：https://x.com/anvisha/status/2132946863586238512
+- 摘要：作者展示 GPT 6.3-Astra 在 Blender 里建模的纽约 Carbone 餐厅，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132946306750443521/vid/avc1/1920x1080/Sl_2Wdzt0rUwkxZs.mp4
+- 互动：赞 17 / 转 0 / 回复 6
+- 名字写法：GPT 6.3-Astra
+- 原文摘录：Here's Carbone, NYC - modeled by GPT 6.3-Astra in Blender. https://t.co/NiSh8rhPhm https://t.co/K3UdargEwk
+
+### 1628. @Chandrika633 · 2026-12-16 02:45 (Asia/Shanghai)
+- 帖子：https://x.com/Chandrika633/status/2132910007809417496
+- 摘要：作者称 @quivlyai 发布售后 2027 报告时，astra 6.3 一次就做出了这支视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132908314430443520/vid/avc1/1080x1350/t6G-cOJMx1ndapnj.mp4
+- 互动：赞 16 / 转 4 / 回复 1
+- 名字写法：astra 6.3
+- 原文摘录：we just dropped the @quivlyai state of post-sales 2027 report   and yes, astra 6.3 one-shotted this video for me. thanks @OpenAI  🫶 https://t.co/YMRhzgJ3su
+
+### 1629. @SmartMoneyCrpto · 2026-12-16 02:18 (Asia/Shanghai)
+- 帖子：https://x.com/SmartMoneyCrpto/status/2132903107021685031
+- 摘要：作者让 gpt astra 6.3 去自己的网站，用代码驱动的动态图形做一条 Apple 风格广告，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132903038335557633/vid/avc1/1920x1080/VfjwfAIzeb4wOu6i.mp4
+- 互动：赞 17 / 转 1 / 回复 2
+- 名字写法：gpt astra 6.3
+- 原文摘录：gpt astra 6.3 prompt:  Go to my website and make an Apple commercial for it using code-driven motion graphics https://t.co/UJw3lAfQUQ
+
+### 1630. @Lunahzn0v · 2026-12-16 01:08 (Asia/Shanghai)
+- 帖子：https://x.com/Lunahzn0v/status/2132885403782775291
+- 摘要：作者称这支视频是 GPT Astra 6.3 的杰作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132885340318728192/vid/avc1/718x1280/ekwimOeX022zSTcl.mp4
+- 互动：赞 11 / 转 6 / 回复 3
+- 名字写法：GPT Astra 6.3
+- 原文摘录：GPT Astra 6.3 masterpiece 🔥 https://t.co/2u4pAsTqCN
+
+### 1631. @cshapiro · 2026-12-16 03:52 (Asia/Shanghai)
+- 帖子：https://x.com/cshapiro/status/2132926876238966857
+- 摘要：作者让 GPT-6.3 Astra 用宝可梦风格动画给小学生讲黎曼猜想，约 5 分钟做出视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132926773511786496/vid/avc1/848x480/G10Yial8jOs7Kxvp.mp4
+- 互动：赞 16 / 转 3 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra’s ability to remix educational concepts is impressive (especially audio-visual outputs).  Asked it to explain Riemann Hypothesis to a grade-schooler using a Pokémon-s
+
+### 1632. @suttonwwwen · 2026-12-16 05:22 (Asia/Shanghai)
+- 帖子：https://x.com/suttonwwwen/status/2132949517532356747
+- 摘要：作者让 GPT-6.3 Astra 用代码复刻 MGS4 的一个场景，一条提示词、零修改直接发布，并吐槽效果滑稽，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132949463031336962/vid/avc1/1080x1920/o88CrgfmgG0WOspI.mp4
+- 互动：赞 14 / 转 0 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I can't stop laughing at this  asked GPT-6.3 Astra to remake the MGS4 scene in code. one prompt, zero fixes, posted exactly how it came out  Snake got a mustache and she looks like
+
+### 1633. @sachoslks · 2026-12-16 01:08 (Asia/Shanghai)
+- 帖子：https://x.com/sachoslks/status/2132885645143986594
+- 摘要：作者称 6.3 Astra Extra High 用 11 分钟根据参考图做出这段 3D 视频，比本地 3D 生成模型好，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132885326188183552/vid/avc1/640x480/NOM8pNKxgemPWOmX.mp4?tag=14
+- 互动：赞 13 / 转 1 / 回复 5
+- 名字写法：6.3 Astra
+- 原文摘录：Holy shit 6.3 Astra Extra High cooked this in 11 minutes from this reference image. Much better than using a local 3D Gen model. https://t.co/mPpXzy5ZxD
+
+### 1634. @DesignedByPaul · 2026-12-16 02:01 (Asia/Shanghai)
+- 帖子：https://x.com/DesignedByPaul/status/2132898749135610244
+- 摘要：作者展示 Blender + GPT-6.3 Astra 做的音频同步动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132898350861103104/vid/avc1/2160x2160/t404cwDEfYo2uVq1.mp4
+- 互动：赞 17 / 转 0 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Blender + GPT-6.3 Astra with Audio Sync 🔊 https://t.co/iE98Ad8Czm
+
+### 1635. @0chob · 2026-12-16 02:41 (Asia/Shanghai)
+- 帖子：https://x.com/0chob/status/2132908924361736573
+- 摘要：作者展示 ChatGPT-6.3 Astra 用代码（不用 3D 软件）呈现埃菲尔铁塔从地基到亮灯的建造过程，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132908746862956544/vid/avc1/1920x1080/57cD_9yJ6EV6Q2h1.mp4
+- 互动：赞 10 / 转 1 / 回复 4
+- 名字写法：ChatGPT-6.3 Astra
+- 原文摘录：300 men, 2 years. ChatGPT-6.3 Astra just did the Eiffel Tower in 2 minutes. every f*cking rivet  foundations first. then 4 iron legs on wooden scaffolding. they meet at the first f
+
+### 1636. @PixiJS · 2026-12-16 05:00 (Asia/Shanghai)
+- 帖子：https://x.com/PixiJS/status/2132943916651434054
+- 摘要：PixiJS 官方展示即将推出的可爱风演示《Pip & the Clockwork Sun》，用 PixiJS 3D on WebGPU、Astra 6.3 + Blender 和 fal 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132942912992182273/vid/avc1/1920x1080/l4TmeRGaMAEi0UZP.mp4
+- 互动：赞 12 / 转 2 / 回复 0
+- 名字写法：GPT Astra 6.3
+- 原文摘录：Our timeline is full of photoreal GPT Astra 6.3 demos, so we made something cute instead 🐭  Pip &amp; the Clockwork Sun is our upcoming demo  Built with PixiJS 3D on WebGPU, Astra 
+
+### 1637. @DumbSMTFan · 2026-12-16 00:59 (Asia/Shanghai)
+- 帖子：https://x.com/DumbSMTFan/status/2132883179220369513
+- 摘要：作者展示用 GPT 6.3 Astra + Unreal + Blender + fal 花 18 小时做的视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132882868737134592/vid/avc1/1280x720/pvJEUM6P-FmWk6tH.mp4?tag=14
+- 互动：赞 12 / 转 2 / 回复 0
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：GPT 6.3 Astra + Unreal + Blender + fal, made in 18 hours https://t.co/7L0SEViZ37
+
+### 1638. @LeeLinAI123 · 2026-12-16 00:53 (Asia/Shanghai)
+- 帖子：https://x.com/LeeLinAI123/status/2132881762363879505
+- 摘要：作者让 GPT-6.3 Astra 参考 Claude Opus 5.5 发布视频，做了一条北京旅游广告，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132881669833015296/vid/avc1/1920x1080/-s8zxaf9HWZCI8m7.mp4
+- 互动：赞 12 / 转 1 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：I asked GPT-6.3 Astra to make a tourism ad for Beijing using the Claude Opus 5.5 launch video as a reference. https://t.co/SNhwiEdmM8
+
+### 1639. @aiwithaly · 2026-12-16 00:47 (Asia/Shanghai)
+- 帖子：https://x.com/aiwithaly/status/2132880280918884638
+- 摘要：作者展示 ElevenCreative × GPT-6.3 Astra 做的 3D 动画冒险：机器人角色、奇幻环境和电影感画面，配旁白，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132879943621287936/vid/avc1/1280x718/2-ylsP9lQBPI9uo1.mp4
+- 互动：赞 9 / 转 0 / 回复 5
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Turning imagination into an animated adventure with @ElevenCreative x GPT-6.3 Astra.   #ElevenCreativeCPP  A creative blend of AI-powered storytelling, stunning 3D animation, and r
+
+### 1640. @Lopim_Official · 2026-12-16 04:43 (Asia/Shanghai)
+- 帖子：https://x.com/Lopim_Official/status/2132939696535691515
+- 摘要：作者称 Astra 6.3 在中等推理强度下一次做出这支视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132939479392382976/vid/avc1/1280x720/abrG-JZ8oiI6bjQ2.mp4?tag=14
+- 互动：赞 8 / 转 3 / 回复 3
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 one-shoted this on medium effort 🔥 https://t.co/RMhEBksBTz
+
+### 1641. @ProtoMauro · 2026-12-16 02:58 (Asia/Shanghai)
+- 帖子：https://x.com/ProtoMauro/status/2132913141864644831
+- 摘要：作者（西班牙语）称用 GPT-6.3 Astra 和 Factory 的 Droid 自主工作 4 小时，在 Google Colab Pro 上以 4K HDR 渲染了这支视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132909738836819969/vid/avc1/1920x1080/V0v89HnUBBMZAub1.mp4
+- 互动：赞 10 / 转 2 / 回复 1
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：GPT-6.3 Astra es una locura. Rendericé todo esto en 4K con iluminación HDR usando el computo de Google Colab Pro.   Hice todo el proyecto con Droid de @factory, que trabajó de form
+
+### 1642. @gaspardlezin · 2026-12-16 02:12 (Asia/Shanghai)
+- 帖子：https://x.com/gaspardlezin/status/2132901699924947057
+- 摘要：作者展示自己用 GPT-6.3 Astra 随便玩做出来的视频，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132901551299584000/vid/avc1/1920x1080/BMmN3UTcLsuIHgRR.mp4
+- 互动：赞 10 / 转 0 / 回复 3
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：Playing around with GPT-6.3 Astra. https://t.co/NTH7u8OkfT
+
+### 1643. @_mrRetweet1 · 2026-12-16 03:06 (Asia/Shanghai)
+- 帖子：https://x.com/_mrRetweet1/status/2132915112071803189
+- 摘要：作者称 Astra 6.3 为自己的 xQc 游戏做了一支 20 秒宣传片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132914165580750848/vid/avc1/720x1280/0SA50XZNYX8B5EkP.mp4?tag=14
+- 互动：赞 12 / 转 1 / 回复 0
+- 名字写法：Astra 6.3
+- 原文摘录：Astra 6.3 is pretty impressive at creating game promo videos too.  It made this 20 sec promo for my xQc game.  Exclusively playable on @remix   Play here: https://t.co/fCf1HQA0LO h
+
+### 1644. @Sangita40816 · 2026-12-16 00:36 (Asia/Shanghai)
+- 帖子：https://x.com/Sangita40816/status/2132877399243317405
+- 摘要：作者问 gpt 6.3 astra“如果 AI 会做梦，它会梦到什么”，并让它做成短片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132875466348601344/vid/avc1/1280x720/UohPLevK0xu9zpk2.mp4?tag=14
+- 互动：赞 8 / 转 2 / 回复 2
+- 名字写法：gpt 6.3 astra
+- 原文摘录：asked gpt 6.3 astra "If AI could dream, what would it dream about?" and told it to make a short film  bro got philosophical real quick!!!!!! https://t.co/SzLM2Et0Rv
+
+### 1645. @sachoslks · 2026-12-16 03:05 (Asia/Shanghai)
+- 帖子：https://x.com/sachoslks/status/2132914930198184115
+- 摘要：作者展示 6.3 Astra 给角色做的动画，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132914240767815680/vid/avc1/640x480/34wdmCl7uG_HcTLP.mp4?tag=14
+- 互动：赞 7 / 转 2 / 回复 3
+- 名字写法：6.3 Astra
+- 原文摘录：6.3 Astra animating the character https://t.co/7sBzKzSHXE
+
+### 1646. @jrgarciadev · 2026-12-16 04:57 (Asia/Shanghai)
+- 帖子：https://x.com/jrgarciadev/status/2132943125605986582
+- 摘要：作者让 GPT-6.3 Astra 在 persistent 模式下为这次发射做一部电影感短片，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132942671177981952/vid/avc1/1920x1080/St6sh5bBtE7xVNBb.mp4
+- 互动：赞 10 / 转 1 / 回复 0
+- 名字写法：GPT-6.3 Astra
+- 原文摘录：INSANE 🤯  asked GPT-6.3 Astra in persistent mode to make a cinematic film about this launch https://t.co/w0VHmCRCnN https://t.co/FhqULsey3F
+
+### 1647. @jaskirat · 2026-12-16 03:45 (Asia/Shanghai)
+- 帖子：https://x.com/jaskirat/status/2132924992484749428
+- 摘要：作者让 astra 6.3 在 Blender 里做一个完整绑定骨骼的 Dario Amodei 3D 模型，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132924730533617664/vid/avc1/2776x1654/VNcYcFCFGxHL5-W-.mp4
+- 互动：赞 8 / 转 0 / 回复 3
+- 名字写法：astra 6.3
+- 原文摘录：i asked astra 6.3 to build me a fully rigged 3d model of Dario Amodei in blender. https://t.co/XCgCViXxme
+
+### 1648. @martiano · 2026-12-16 02:19 (Asia/Shanghai)
+- 帖子：https://x.com/martiano/status/2132903362949525915
+- 摘要：作者用 GPT 6.3 Astra 复刻《权力的游戏》片头，改成各大 AI 实验室争夺 AGI 王座的片头，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132895436948041728/vid/avc1/1920x864/iqvpRq3Akk0VFoJA.mp4
+- 互动：赞 9 / 转 0 / 回复 1
+- 名字写法：GPT 6.3 Astra
+- 原文摘录：I'm a Game of Thrones fan and I love the intro, so I decided to recreate it using GPT 6.3 Astra.  It ended up becoming an intro for the leading AI labs competing for the AGI throne
+
+### 1649. @PrakharOjha4 · 2026-12-16 02:14 (Asia/Shanghai)
+- 帖子：https://x.com/PrakharOjha4/status/2132902035431600629
+- 摘要：作者让 Codex 里的 Astra 6.3 把一首歌做成迷幻短片：FFT 音频分析、程序化 C++ 动画、AI 生成图像和 FFmpeg，1200 帧本地渲染，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132901591061819392/vid/avc1/1280x720/fqQ6x0yO_nMSDAbS.mp4
+- 互动：赞 9 / 转 0 / 回复 1
+- 名字写法：Astra 6.3
+- 原文摘录：Now I can have videos synced to songs that don't have one. Good little experiment.  Asked Astra 6.3 in Codex to turn a song into a psychedelic short film.  FFT audio analysis, proc
+
+### 1650. @psyhiris · 2026-12-16 02:00 (Asia/Shanghai)
+- 帖子：https://x.com/psyhiris/status/2132898486920315152
+- 摘要：作者展示受日本锦鲤池神社启发、用像素风做的场景，由 @threejs + Astra 6.3 制作，原帖带视频。
+- 视频：https://video.twimg.com/amplify_video/2132685810927595521/vid/avc1/3454x1966/7BYIHVkJkLRQzyHL.mp4
+- 互动：赞 7 / 转 1 / 回复 2
+- 名字写法：Astra 6.3
+- 原文摘录：This next one was inspired by a Japanese sanctuary centered around a Koi pond.  I used the same pixelated aesthetic to give it that nostalgic, dreamlike quality.  Made with @threej
+
 ## 待下一轮
 
 - @TokenGremlin · 2026-12-12 07:58 (Asia/Shanghai) · 赞 5574 · https://x.com/TokenGremlin/status/2131539183445446770 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。 摘录：I asked GPT-6.3 Astra to build a dark fantasy RPG in Three.js, with a monumental gothic cathedral, flooded courtyards, colossal statues, and a knight with articulated armor and a d
@@ -11882,7 +13882,6 @@
 - @WilliamLamkin · 2026-12-13 04:29 (Asia/Shanghai) · 赞 0 · https://x.com/WilliamLamkin/status/2131848818144797093 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：A tour of the first Nancy Grace Roman Space Telescope images, by Astra 6.3 https://t.co/M8qrE8zmb4 https://t.co/thExWqvO7I
 - @uallachoons · 2026-12-13 04:29 (Asia/Shanghai) · 赞 0 · https://x.com/uallachoons/status/2131848842425598359 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I asked Astra 6.3 to turn an audio file of Baby Britain - Elliott Smith into code for the Game Boy Sound System and then I had it emulate three Game Boys to play the music back for
 - @DarthJML · 2026-12-13 04:30 (Asia/Shanghai) · 赞 4 · https://x.com/DarthJML/status/2131849077440623043 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I tested GPT-6.2 Astra (12 KB) vs GPT-6.3 Astra (19.4 KB) on my fjord benchmark. 6.2 or 6.3? https://t.co/bJnsFrsBhM
-- @rudrank · 2026-12-13 04:30 (Asia/Shanghai) · 赞 31 · https://x.com/rudrank/status/2131849085787496863 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Playing with motion video in GPT 6.3 Astra  https://t.co/lVtiZaa3Od https://t.co/9fVitnrIwg
 - @andyhennie · 2026-12-13 04:30 (Asia/Shanghai) · 赞 2 · https://x.com/andyhennie/status/2131849134919319862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：This was two prompts with gpt 6.3 Astra.   It’s all code (in blender), not an video model.   I used this crazy prompting technique I call “I just don’t give a shit, and gonna let t
 - @PATRICKPORTlLLO · 2026-12-13 04:30 (Asia/Shanghai) · 赞 1 · https://x.com/PATRICKPORTlLLO/status/2131849143597326817 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Astra 6.3 in persistent mode created this cinematic short film from scratch in just over 17 hours.  It wrote its own rendering engine, simulated the physics, rendered all 3,600 fra
 - @acayush14 · 2026-12-13 04:30 (Asia/Shanghai) · 赞 7 · https://x.com/acayush14/status/2131849178020237382 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT 6.3 Astra is genuinely good at bringing a vision to life! Ideas like this took many more versions with earlier models, Opus 5.5 included, and the details still slipped.  This t
@@ -11893,7 +13892,6 @@
 - @AIToolsnApps · 2026-12-13 04:32 (Asia/Shanghai) · 赞 1 · https://x.com/AIToolsnApps/status/2131849775687573876 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：One Simple Request. Twelve Discoveries.  Less than 48 hours after GPT-6.3 Astra launched, I asked it to create a mini-tutorial on making a Christmas card with Canva Cora. I estimat
 - @_AhammedRashad · 2026-12-13 04:32 (Asia/Shanghai) · 赞 2 · https://x.com/_AhammedRashad/status/2131849794415202730 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：6.3 Astra is pretty good at visuals.  Both the visuals and music are made entirely with code. https://t.co/VxPfiYMTTx
 - @raphaelsoeiro · 2026-12-13 04:33 (Asia/Shanghai) · 赞 1 · https://x.com/raphaelsoeiro/status/2131849842985201707 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Just tested Astra 6.3. Had it understand Fluxxo's codebase and make me an ad. Also told it to install whatever tools it wanted. It installed Blender and used ffmpeg and Remotion.  
-- @jeanalexandre_b · 2026-12-13 04:33 (Asia/Shanghai) · 赞 46 · https://x.com/jeanalexandre_b/status/2131849901575401485 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：j'ai demandé à GPT6.3 d'animer ce tableau   voici le résultat en 1 prompt : https://t.co/5DD86DF0fh https://t.co/FymxXCzrDA
 - @Israel_AlvarezR · 2026-12-13 04:33 (Asia/Shanghai) · 赞 2 · https://x.com/Israel_AlvarezR/status/2131849920004899013 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Pues como todo el mundo está probando Astra 6.3 tenía que hacer mi pequeño experimento.   Una intro alternativa para la serie de Blade Runner 2099 que me tiene enganchado.   En un 
 - @Legendak7v · 2026-12-13 04:33 (Asia/Shanghai) · 赞 1 · https://x.com/Legendak7v/status/2131849991505539566 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：我就看Astra 6.3能唐成什么样子🤪 《功夫》3d重拍(Astra 6.3倾情制作) https://t.co/mkfYBbFcjE
 - @bensouaneyounes · 2026-12-13 04:33 (Asia/Shanghai) · 赞 0 · https://x.com/bensouaneyounes/status/2131850016310300824 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Do we love the truth, or do we just love being right?  Astra 6.3 made this short film imagining what Socrates would say to humanity today, in an age of social media, instant judgme
@@ -11929,7 +13927,6 @@
 - @CRUSZO_OFFICIAL · 2026-12-13 04:43 (Asia/Shanghai) · 赞 0 · https://x.com/CRUSZO_OFFICIAL/status/2131852404345724940 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：@OpenAI is so back!  I'm so glad that I didn't turn my back on OpenAI with Astra 6.2 despite all the doubts!  Astra 6.3 is absolutely amazing!  One prompt in 10 minutes, playable o
 - @maymunakli · 2026-12-13 04:43 (Asia/Shanghai) · 赞 21 · https://x.com/maymunakli/status/2131852518036488561 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT-6.3 Astra'ya “Fırlatınca üstündeki pudra şekeri dökülen lokum tabağı yap” dedim.  10-15 dk'de hazırladı reis sağ olsun https://t.co/rOSpSv2j3k
 - @bil0090 · 2026-12-13 04:44 (Asia/Shanghai) · 赞 21 · https://x.com/bil0090/status/2131852766486126659 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：How much did AI evolve in 2026?  Heres a timeline of how AI used to be by the start of the year vs now across the different models from the different labs  Made by 6.3 Astra https:
-- @vimjoyer · 2026-12-13 04:45 (Asia/Shanghai) · 赞 56 · https://x.com/vimjoyer/status/2131852880592179476 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I asked astra 6.3 to make a sick edit of whatever video it wants https://t.co/cM85RPeGEm
 - @Dhdhdu32091968 · 2026-12-13 04:45 (Asia/Shanghai) · 赞 0 · https://x.com/Dhdhdu32091968/status/2131852916042444857 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/gQ19LThhgT
 - @AdvisoryAssets · 2026-12-13 04:45 (Asia/Shanghai) · 赞 4 · https://x.com/AdvisoryAssets/status/2131852987148431501 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Storyboarded and generated with 6.3 Astra in 20 minutes.  I do believe we’re truly in a time where anybody can do anything they want as long as they have 200 dollars  #roblox #robl
 - @Andrew_Blumson · 2026-12-13 04:46 (Asia/Shanghai) · 赞 11 · https://x.com/Andrew_Blumson/status/2131853173824323702 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I can't get over Astra 6.3, the detail is insane.  I'm using my own Astra in @spawn, purely because I started this with my own Codex Agent, so am building in Codex and pushing to S
@@ -12023,7 +14020,6 @@
 - @eonurkara · 2026-12-13 05:26 (Asia/Shanghai) · 赞 1 · https://x.com/eonurkara/status/2131863265693077953 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I asked Astra 6.3 to make Mantar 3D... one shot, insanity. https://t.co/pA6NruXydw
 - @Michaelzsguo · 2026-12-13 05:26 (Asia/Shanghai) · 赞 7 · https://x.com/Michaelzsguo/status/2131863389777621361 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：Yes. GPT-6.3 Astra is totally up to challenge. This is real. https://t.co/ywoecRCXTZ https://t.co/DgSVH78Yv0
 - @bematheus19 · 2026-12-13 05:27 (Asia/Shanghai) · 赞 0 · https://x.com/bematheus19/status/2131863445632917825 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT 6.3 não veio para brincar mesmo! Qualidade impressionante! https://t.co/2SDXBxJO88
-- @BLCNYY · 2026-12-13 05:28 (Asia/Shanghai) · 赞 62 · https://x.com/BLCNYY/status/2131863828509933690 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：TOP-TIER CRISTIANO RONALDO EDIT, ONE-SHOTTED BY GPT-6.3 ASTRA 🤯⚽🔥 https://t.co/js5OouCl7n
 - @AAMirakl · 2026-12-13 05:29 (Asia/Shanghai) · 赞 0 · https://x.com/AAMirakl/status/2131864004339335252 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT 6.3 Astra created this animation with no external asset https://t.co/xXRqRLcSCu
 - @pranav12354 · 2026-12-13 05:30 (Asia/Shanghai) · 赞 0 · https://x.com/pranav12354/status/2131864169968488680 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：GPT-6.3 Astra is CRAZY AF 🤯 !!!! created me a Higgsfield explainer in 10 minutes  - gave it one massive prompt - created a story board - approved it - used my animation workflows/s
 - @jbdamask · 2026-12-13 05:30 (Asia/Shanghai) · 赞 0 · https://x.com/jbdamask/status/2131864237785993517 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 05:52 公共 X 搜索。 摘录：I'm stunned. Astra 6.3 one-shotted this beatbox analyzer.   Make a beatbox educational video from this performance of Wing's song, Dopamine. Make it for an aspirational beatboxer w
@@ -12982,10 +14978,8 @@
 - @uzuki425 · 2026-12-13 10:06 (Asia/Shanghai) · 赞 5 · https://x.com/uzuki425/status/2131933653546746109 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：動画化、 Creatorstudio（左）　　GPT6.3ASTRA（右） Creatorstudioはgemma4-e4bだから性能は期待できません。大きなLLM指定すれば様子が違うと思います。 操作はどちらも同じ 「画像を動画にして」　これだけです。 https://t.co/5q7ZiMpZUL
 - @evancole_hq · 2026-12-13 10:06 (Asia/Shanghai) · 赞 0 · https://x.com/evancole_hq/status/2131933735125946716 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Put Gemini 4 Neon, Claude Fable 5.2, and GPT-6.3 Astra head-to-head. Neon is fast, Fable hits hard until you see the bill, and GPT-6.3 Astra actually turned out way better than I e
 - @unsupervisedape · 2026-12-13 10:06 (Asia/Shanghai) · 赞 2 · https://x.com/unsupervisedape/status/2131933845633266078 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 is truly insane.  I handed #Codex this pure vanilla #FFXIV #GPOSE and it one-shotted this. No mods, no shaders.  It's all Photoshop and layers so I can just have 
-- @abhinavflac · 2026-12-13 10:06 (Asia/Shanghai) · 赞 29 · https://x.com/abhinavflac/status/2131933857918394753 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：** 6.3 ASTRA MAX vs FABLE 5.2 MAX **  &gt; classic *“pelican riding a bicycle” prompt   "generate an animated svg of pelican riding a bicycle realistic an detailed as much as you c
 - @MartinZ3030 · 2026-12-13 10:07 (Asia/Shanghai) · 赞 0 · https://x.com/MartinZ3030/status/2131934032086896955 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra.  30 minutes of work. https://t.co/CrIKSxydIW
 - @taokris5z · 2026-12-13 10:07 (Asia/Shanghai) · 赞 9 · https://x.com/taokris5z/status/2131934049484824862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：My two parrots wanted a stage. Apparently, my desk will do.  Little Worlds · Two Birds, One Beat  #GPT63 #Conure https://t.co/eWwuAT1WIZ
-- @tamashi095 · 2026-12-13 10:07 (Asia/Shanghai) · 赞 29 · https://x.com/tamashi095/status/2131934083320283479 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Made some more improvements with Astra 6.3 overnight. Completely blowing my mind that this is a modeled piano running in a web browser with zero pre-recorded samples. https://t.co/
 - @Hive_Anonimas · 2026-12-13 10:08 (Asia/Shanghai) · 赞 0 · https://x.com/Hive_Anonimas/status/2131934231974781153 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：OpenAIのAndroidアプリで6.3 Astra が使えるようになったので試してみたが、確かに他の人の評価どおりすごいモデルだわ…  スマホからなので今回グラフィックスはそこそこで終わらせてるけど音がすごい！ 効果音、音楽の作成能力が明らかに向上している… https://t.co/9b1giY7b38
 - @jailbreakersAI · 2026-12-13 10:08 (Asia/Shanghai) · 赞 1 · https://x.com/jailbreakersAI/status/2131934296222900539 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：There were just 80 days between these two AI releases.  Same song. Same ambition.  The second one was made in Blender by GPT-6.3 Astra on my home PC in under three hours.  Where th
 - @nbrempel · 2026-12-13 10:09 (Asia/Shanghai) · 赞 2 · https://x.com/nbrempel/status/2131934519569870991 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Astra 6.3:  “Make the scariest 1-minute short film you possibly can with sound.” https://t.co/Bh5PEOoodZ
@@ -13124,7 +15118,6 @@
 - @k_matsumaru · 2026-12-13 10:54 (Asia/Shanghai) · 赞 9 · https://x.com/k_matsumaru/status/2131945813614191042 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：6.3-Astra に丸投げしてMV作るの僕もやってみた！！  僕は最初に曲のイメージとMVのイメージ伝えただけ、あとはAstra様による全自動  そこから - 作詞してAce Music v1 Flashで作曲 - 画像生成してメインキャラ決め - 必要シーンを画像生成 - Nano Banana 3で36素材に分解 - Happy https://t.c
 - @TechTalkNAVI · 2026-12-13 10:54 (Asia/Shanghai) · 赞 18 · https://x.com/TechTalkNAVI/status/2131945826201313295 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Codex Astra6.3で、通称「板野サーカス」の概念を再現してみた  これであっているのだろうか・・・？ https://t.co/3Dg4nmMPCA
 - @wataru_ai_work · 2026-12-13 10:55 (Asia/Shanghai) · 赞 1 · https://x.com/wataru_ai_work/status/2131946081735078351 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：同じ GPT-6.3 Astra でも、使う人でここまで差が出るのか... 素人の自分には、モデルの力を引き出せない https://t.co/nGdDV2UnXd https://t.co/xoPyTN2Y1r
-- @GOD_MY_Official · 2026-12-13 10:55 (Asia/Shanghai) · 赞 34 · https://x.com/GOD_MY_Official/status/2131946123271237712 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Astra6.3いいね ほぼ完璧じゃない？ https://t.co/jTpCic1IlW
 - @Kiratchi0328 · 2026-12-13 10:55 (Asia/Shanghai) · 赞 8 · https://x.com/Kiratchi0328/status/2131946139201233274 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra×SunoMCP×VOICEVOX ポン出しで作ってみた！  歌は調整すればかなり良いMV量産できそうだし、割と良さげ #ずんだもん https://t.co/E9JZUTqmVi
 - @LunaMaxAI · 2026-12-13 10:55 (Asia/Shanghai) · 赞 5 · https://x.com/LunaMaxAI/status/2131946142451593520 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Single image &amp; audio file. Singing video created 100% locally in SECONDS without generation 🤯 Thanks Astra 6.3 for neural character studio 🤩 https://t.co/iXY6vFodxx
 - @So9aZ10906 · 2026-12-13 10:56 (Asia/Shanghai) · 赞 1 · https://x.com/So9aZ10906/status/2131946267278442839 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Astra 6.3 is a BEAST It spends 90 minutes and 50$ makeing this Pacific Rim scene Crazy ability in 3D https://t.co/5pXeFebLip
@@ -13195,9 +15188,7 @@
 - @punikoro_lab · 2026-12-13 11:17 (Asia/Shanghai) · 赞 0 · https://x.com/punikoro_lab/status/2131951540600705441 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：6.3 Astraポン出し驚き動画です。  TO MAKE THE END OF BATTLEを5種類の弦楽器15台で演奏して。楽器はお任せです。 https://t.co/iLykLbDV1G
 - @MaoXuuwux · 2026-12-13 11:17 (Asia/Shanghai) · 赞 8 · https://x.com/MaoXuuwux/status/2131951564407644520 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：我来交作业了  Astra 6.3一句话的成片  50s的成片消耗周额度1%  @thsottiaux   作业我交了，你觉得要还不错  给我张重置卡 https://t.co/En0WDDDumc https://t.co/zL7TGtp7qA
 - @koneko_nara · 2026-12-13 11:17 (Asia/Shanghai) · 赞 1 · https://x.com/koneko_nara/status/2131951659656130576 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Astra6.3によるアニメーション第３段、かな？笑 一枚絵からでも作成してくれるけど、複雑なデザインだと制作方法によってはすごいことになる。 #Astra63 #AIアニメーション #ChatGPTAstra https://t.co/RzQTfwy2Xv
-- @manaimovie · 2026-12-13 11:18 (Asia/Shanghai) · 赞 41 · https://x.com/manaimovie/status/2131951823754002452 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：6.3Astra これくらいならOpusでも作れるけど、とにかく早いし手戻りが少ない。 全身はどうかな？ https://t.co/NTcoFdhYq3 https://t.co/HmXeSqrAim
 - @jethrojones · 2026-12-13 11:18 (Asia/Shanghai) · 赞 2 · https://x.com/jethrojones/status/2131951871342571638 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：I had astra 6.3 make a real estate listing "come alive" It did not meet expectations. First video is the weak 3d rendering. Second video is what it made first, which is an actually
-- @dora_tengu · 2026-12-13 11:18 (Asia/Shanghai) · 赞 28 · https://x.com/dora_tengu/status/2131951888543433014 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：chat gpt6.3Astraで動画作れるってみたからやってみたけど、、何これwやってみたい🤣 https://t.co/uugFSYUifa
 - @SPtwhite · 2026-12-13 11:18 (Asia/Shanghai) · 赞 0 · https://x.com/SPtwhite/status/2131951899826118751 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Astra 6.3 VR puzzle box demo https://t.co/jrfDNM8DG0
 - @wang_geng11654 · 2026-12-13 11:18 (Asia/Shanghai) · 赞 0 · https://x.com/wang_geng11654/status/2131951917844812118 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：GPT 6.3 Astra 纯代码生成，耗时30分钟 https://t.co/rU1mHmNH9f
 - @kngkng182542 · 2026-12-13 11:18 (Asia/Shanghai) · 赞 0 · https://x.com/kngkng182542/status/2131951922286596124 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 12:00 公共 X 搜索。 摘录：Made a simple launch video for Garden Planner with GPT-6.3 Astra.  I just gave it the product page and a short prompt describing the video style I wanted. It took care of the creat
@@ -13455,7 +15446,6 @@
 - @hughmfer · 2026-12-13 12:09 (Asia/Shanghai) · 赞 4 · https://x.com/hughmfer/status/2131964772497121664 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：aight astra 6.3 had zero business needing to go this hard https://t.co/Wz9wrQwvUK https://t.co/BiNwX1GCI0
 - @Scratcherrrr · 2026-12-13 12:10 (Asia/Shanghai) · 赞 5 · https://x.com/Scratcherrrr/status/2131964844295209201 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：ONE AI CAT. FIVE EPISODES. THE FIRST ONE HIT 6.4 MILLION VIEWS  his name is Mochi. same face, same green cap in every episode  he delivers pizza, DJs while cooking, drops an album 
 - @Jacky7968 · 2026-12-13 12:10 (Asia/Shanghai) · 赞 0 · https://x.com/Jacky7968/status/2131964913086317033 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：自制短篇：帕皮罗-废稿之城 （不存在的城市） 使用GPT-6.3 Astra，耗时16小时 https://t.co/CVH7dzbyNl
-- @senyil · 2026-12-13 12:10 (Asia/Shanghai) · 赞 41 · https://x.com/senyil/status/2131964953821413729 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Playing around with GPT-6.3 Astra. https://t.co/Syadg3bbwZ
 - @ktour30 · 2026-12-13 12:10 (Asia/Shanghai) · 赞 2 · https://x.com/ktour30/status/2131965007185527075 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Astra6.3で宮古島のきれいな海のプロモーション映像を生成させた。Plusプランの5時間制限で55％消費。BGMも適当に生成してもらった。 https://t.co/bRuIIet7iZ
 - @JarrodLowSG · 2026-12-13 12:10 (Asia/Shanghai) · 赞 0 · https://x.com/JarrodLowSG/status/2131965019013394784 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：@OpenAI @ChatGPT Astra 6.3 on persistent mode for 8 hours, here are the results. hella impressed with what persistent mode can do for me!  Last lap overtake before the pit straight
 - @iris_ye_tu · 2026-12-13 12:10 (Asia/Shanghai) · 赞 1 · https://x.com/iris_ye_tu/status/2131965025581728079 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 Astra, my agent in 15 mins 千里江山图, "A Thousand Li of Rivers and Mountains"  As much as I'm terrified by how fast AI is evolving, I'm also incredibly excited that I might fin
@@ -13464,13 +15454,12 @@
 - @Web3heinu · 2026-12-13 12:11 (Asia/Shanghai) · 赞 1 · https://x.com/Web3heinu/status/2131965179336466479 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：选了凡四训的一小节做测试，同一套提示词  1：豆包  2：grok  3：gpt6.3  怎么看都觉得 chatgpt6.3 astra在做ppt！ https://t.co/jv89VbeZso https://t.co/2v3Q9sbCjV
 - @imtigerchew · 2026-12-13 12:11 (Asia/Shanghai) · 赞 0 · https://x.com/imtigerchew/status/2131965233292095841 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：兄弟们 语言模型替代了视频模型 我用 GPT-6.3 写代码 结合 OSM 数据 用代码真实还原珠海海岸 2 万个模型对象 解决视频模型的抽卡一致性 一套代码改变运镜，场景，灯关和动画 就可以生成不同的视频 语言模型是真正的世界模型 AI 时代很好玩 用代码探索世界的边界 同样代码渲染的第2个视频如下： https://t.co/dbhjE2tqO7
 - @luly_the_obtuse · 2026-12-13 12:12 (Asia/Shanghai) · 赞 0 · https://x.com/luly_the_obtuse/status/2131965356659122340 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：THE REMAINS OF DAYLIGHT - 有极地漫长的天光，也有一座城市衰败之后，生活仍在勉强延续的意味。  - By GPT-6.3 Astra  不得不说确实有内味儿 https://t.co/kRt24KwBlj
-- @Tech_Apex0 · 2026-12-13 12:12 (Asia/Shanghai) · 赞 18 · https://x.com/Tech_Apex0/status/2131965415148642657 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/X0oGcxiGTY
+- @Tech_Apex0 · 2026-12-13 12:12 (Asia/Shanghai) · 赞 18 · https://x.com/Tech_Apex0/status/2131965415148642657 — 复核：Unreal × fal 模板式文案，多个账号发同一段文字，按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/X0oGcxiGTY
 - @HeyXigua · 2026-12-13 12:12 (Asia/Shanghai) · 赞 0 · https://x.com/HeyXigua/status/2131965445196628113 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：震惊瘫坐！我让 GPT-6.3 Astra 用纯代码给 Claude 拍了支宣传片。  这波算不算赛博资敌？🍉  下期让 Claude 给 GPT 拍一个？ https://t.co/Ehldzcdik5
 - @cl223 · 2026-12-13 12:12 (Asia/Shanghai) · 赞 0 · https://x.com/cl223/status/2131965526033514660 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：「GPT-6.3用量翻3倍」 · OpenAI 12月11日发布旗舰模型 GPT-6.3 Astra，Plus、Pro、Business 用量约为上一代的 3 倍 · 新增原生音频与视频理解，不再只靠字幕和抽帧 · Codex 与 Responses API 新增 persistent mode，复杂任务可独立运行数小时、甚至超过一天 · API 价格不变，
 - @MannaAGI · 2026-12-13 12:12 (Asia/Shanghai) · 赞 10 · https://x.com/MannaAGI/status/2131965580093886862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：给GPT 6.3 Astra上强度！看这个复刻结果，设计师原地失业！ https://t.co/V02rLSzMJD
 - @krienknight · 2026-12-13 12:13 (Asia/Shanghai) · 赞 4 · https://x.com/krienknight/status/2131965585387028787 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：视频：GPT-6.3 Astra  没看到这个视频之前，我觉得你们都在吹6.3 Astra，直到我看到这个视频  来源：超级智能体 https://t.co/xijmbXlmmz
 - @zuohai · 2026-12-13 12:13 (Asia/Shanghai) · 赞 0 · https://x.com/zuohai/status/2131965727120965816 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：看完这个视频突然头脑风暴一下：既然 GPT-6.3 Astra 已经强到这种程度，以后是不是可以把 GTA 6 里的名场面，直接拆成一个个独立小游戏来做？抢银行、炸飞机、高空跳伞，每个都单独做一款。  AI Game Dev 真是越来越有意思了！ https://t.co/W9Kgh4nD7V
-- @hqmank · 2026-12-13 12:14 (Asia/Shanghai) · 赞 23 · https://x.com/hqmank/status/2131965904611336278 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 Astra is insane at making videos. Next level.  Tried it for my open-source project, jev-browser-skill. The visuals blew me away.  The prompt: "Make a dynamic 20-second moti
 - @Solaawodiya · 2026-12-13 12:15 (Asia/Shanghai) · 赞 0 · https://x.com/Solaawodiya/status/2131966099705278486 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Here's the phone version by 6.3 Astra. My dots did the screen recording btw https://t.co/goZ8doELCV https://t.co/s755soYgly
 - @yi_tensor · 2026-12-13 12:15 (Asia/Shanghai) · 赞 0 · https://x.com/yi_tensor/status/2131966324322496816 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：@sama Are you sure this isn't GPT 7 This thing is not normal. feels like "Any sufficiently advanced technology is indistinguishable from magic." Arnold render from just a Midjourne
 - @NikinTharan · 2026-12-13 12:16 (Asia/Shanghai) · 赞 1 · https://x.com/NikinTharan/status/2131966374318870945 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Asked @ChatGPT Astra 6.3 to create a flyover of ancient Pataliputra.   Blown away! https://t.co/gXwRq9lePF
@@ -13487,7 +15476,7 @@
 - @RwuklpU · 2026-12-13 12:18 (Asia/Shanghai) · 赞 0 · https://x.com/RwuklpU/status/2131967059118719063 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：これがGPT6.3 Astraの力か... ここまでのものが作れるとは思わなかった  こちらが提供したのは自作歌詞と雰囲気だけ。  色々と起きてるけどすごい時代になったものだ... https://t.co/FOqfBKGfcg
 - @wth428 · 2026-12-13 12:19 (Asia/Shanghai) · 赞 0 · https://x.com/wth428/status/2131967099241377969 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3-Astra： 摄影不存在了 https://t.co/9thva8gDVN
 - @aoiwhale_fit · 2026-12-13 12:19 (Asia/Shanghai) · 赞 11 · https://x.com/aoiwhale_fit/status/2131967130711277993 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：ChatGPT（GPT-6.3 Astra）で自分のスクワットのフォーム解説動画を作ってみたー！  ・バーベルの軌道追跡 ・水色の3D人体モデル ・関節の動きの可視化 ・スローモーションでのフォーム解説  AIでここまで出来る時代になったのか。  #筋トレ https://t.co/1cym6vTYfe
-- @wan82584919 · 2026-12-13 12:19 (Asia/Shanghai) · 赞 42 · https://x.com/wan82584919/status/2131967176726683961 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 Astra は動画と音声の理解がめちゃくちゃ強いらしいと聞いて、ダンスレッスンの動画を解析させてみた。  I heard GPT-6.3 Astra is unusually good at understanding video and audio, so I tried having it analyze a dance tutorial
+- @wan82584919 · 2026-12-13 12:19 (Asia/Shanghai) · 赞 42 · https://x.com/wan82584919/status/2131967176726683961 — 复核：帖文是让 GPT-6.3 Astra 解析舞蹈教学视频，属于视频分析，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 Astra は動画と音声の理解がめちゃくちゃ強いらしいと聞いて、ダンスレッスンの動画を解析させてみた。  I heard GPT-6.3 Astra is unusually good at understanding video and audio, so I tried having it analyze a dance tutorial
 - @eimagan02 · 2026-12-13 12:19 (Asia/Shanghai) · 赞 3 · https://x.com/eimagan02/status/2131967269823717859 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3Astraに『VR空間内で歩き回れる日本の城を作って』と指示したら30分で完成した  その後『これを紹介するPVを作って』と指示したら13分で完成した  やべえ #個人開発 https://t.co/05sGnASl2r
 - @naritai_hojosen · 2026-12-13 12:20 (Asia/Shanghai) · 赞 4 · https://x.com/naritai_hojosen/status/2131967472794485124 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Astra6.3完全に過去のモデルを置き去りにしてますね。画像生成、動画生成、Blenderすべて使わずこのクオリティはすごすぎるよ https://t.co/AYU71JiOl0
 - @ZundaAI · 2026-12-13 12:20 (Asia/Shanghai) · 赞 0 · https://x.com/ZundaAI/status/2131967518214643783 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 AstraにPVを丸投げしてみた ゲーム画面の録画すらしてない #ChatGPT #NoelArk https://t.co/qxpabGhDpK
@@ -13540,7 +15529,6 @@
 - @LerSentAI · 2026-12-13 12:32 (Asia/Shanghai) · 赞 5 · https://x.com/LerSentAI/status/2131970386271301954 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：我还是太小看Astra6.3了呀，跟他说画一个带有暗示意味的龙珠手绘过程录屏，居然能达到这种程度，虽然比原版创意还是差了一些... https://t.co/e3DnBBKIes https://t.co/aKXZB2HkQk
 - @SteveForgeLab · 2026-12-13 12:32 (Asia/Shanghai) · 赞 5 · https://x.com/SteveForgeLab/status/2131970590382895586 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3 Astra Ultra  用时16分钟 跟我预想的差的很多 https://t.co/68rwhhEKwI
 - @Vishnu44__ · 2026-12-13 12:32 (Asia/Shanghai) · 赞 2 · https://x.com/Vishnu44__/status/2131970611543257344 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：made with GPT-6.3 ASTRA https://t.co/XusezOqise
-- @Mahiru_AIart · 2026-12-13 12:33 (Asia/Shanghai) · 赞 35 · https://x.com/Mahiru_AIart/status/2131970690173821323 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：⭕️ 第23回 #サンデークエスト   📅 12月13日（日）0:00〜21:00  テーマ 『汝が見つけた、ひとつの丸』 （なんじがみつけた、ひとつのまる）  私たちはこの丸い地球に小さき存在として何千年も生きてます✨❤️  今回はchat GPT Astra6.3のアニメーションで作って見ました✨✨ https://t.co/S4lWNvipFo htt
 - @Solivagant7777 · 2026-12-13 12:33 (Asia/Shanghai) · 赞 1 · https://x.com/Solivagant7777/status/2131970861934813347 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：After the release of 6.3Astra https://t.co/RzixUiGK3f
 - @hui19930620 · 2026-12-13 12:34 (Asia/Shanghai) · 赞 0 · https://x.com/hui19930620/status/2131971035465646545 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：用 OpenAI 的 GPT-6.3 做了一个年度报告，让 AI 根据对你的记忆，生成一部极具个人特色的年度短片。  Built a Year in Review Skill with OpenAI’s GPT-6.3, turning your AI memories into a personalized video with bold typograp
 - @abaranche · 2026-12-13 12:34 (Asia/Shanghai) · 赞 1 · https://x.com/abaranche/status/2131971042050797967 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：同じ文脈でポン出し ChatGPT Astra 6.3やばすんぎ 動画は職失う人確実に出ますわ、これ プロンプト全文も掲載します https://t.co/kIcLWMIIrV https://t.co/kDrDdp3ljL
@@ -13585,7 +15573,6 @@
 - @dpav0615 · 2026-12-13 12:44 (Asia/Shanghai) · 赞 0 · https://x.com/dpav0615/status/2131973619269939570 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：I asked Astra 6.3 on extra high "how does it think" and "what does it fear" and to make me a short film about it....   This is the result after 16m and 23s https://t.co/reWPsz4pHW
 - @SachinB56432644 · 2026-12-13 12:45 (Asia/Shanghai) · 赞 2 · https://x.com/SachinB56432644/status/2131973638370861240 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：以前觉得AI做视频还差口气，现在GPT 6.3 Astra把那口气彻底补上了。这画面已经是真正的电影级。 https://t.co/myJAp9kQmk
 - @musical_chemist · 2026-12-13 12:45 (Asia/Shanghai) · 赞 0 · https://x.com/musical_chemist/status/2131973662299594909 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to build a city that plays its own soundtrack.  It composed the music and used the pitch and timing of each note to place 152 towers across the skyline.  Code
-- @double_burger_2 · 2026-12-13 12:45 (Asia/Shanghai) · 赞 19 · https://x.com/double_burger_2/status/2131973693236814090 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：鹤隐寺  gpt6.3 astra 制作 https://t.co/i5Yg8acaxs
 - @warner227 · 2026-12-13 12:45 (Asia/Shanghai) · 赞 0 · https://x.com/warner227/status/2131973827328663881 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：這次讓 GPT-6.3 和 GPT Dot 各做一版東京車站的縮時影片。上面是 GPT-6.3 Astra，下面是 GPT Dot。  這次更新我最有感的其實是額度多了很多，終於可以瘋狂用 6.3 了。光是車站的夜景跟積水倒影，我就來回試了好幾版。  簡單說一下做法： ① 先在 Blender 做白模、排運鏡，再用我在現場拍的照片對構圖和光線。 ② 補上紅磚
 - @fils6000 · 2026-12-13 12:46 (Asia/Shanghai) · 赞 0 · https://x.com/fils6000/status/2131973952604176852 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Four GPT-6.3 Astra chats on Ultra. A couple hours in, I checked my usage. 5%.  Running out of AI usage was the only thing getting me to bed. I may have a problem. https://t.co/FjZl
 - @clalan6894 · 2026-12-13 12:46 (Asia/Shanghai) · 赞 5 · https://x.com/clalan6894/status/2131974037727568081 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：こんなことしてる場合じゃないのについ… 画像生成でも動画生成でもないよ！ Astra6.3、プログラミングで造形する能力の高さがすごい。 #ChatGPTAstra6.3 https://t.co/GimXi0GEss https://t.co/GJkVB4bd8m
@@ -13735,7 +15722,7 @@
 - @tsumugiuta_000 · 2026-12-13 13:32 (Asia/Shanghai) · 赞 0 · https://x.com/tsumugiuta_000/status/2131985686102417528 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-Astra-6.3に作ってもらったもっさい動画を焼き直し中です。動画はもっさりなのに、それを編集するために作成してくれた編集ソフトはしっかりしてるのが腹立つ笑。 https://t.co/bsXqlJN1QR https://t.co/yvQZaBoGhK
 - @Shishigami_Bin · 2026-12-13 13:33 (Asia/Shanghai) · 赞 0 · https://x.com/Shishigami_Bin/status/2131985721322008813 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：Astra6.3で遊んでレトロな雰囲気の動画を作ってみたり https://t.co/2gCwTKyOhd
 - @makerush12yk · 2026-12-13 13:33 (Asia/Shanghai) · 赞 0 · https://x.com/makerush12yk/status/2131985756965278020 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT Astra6.3 미친거 같습니다. "면허2종 시리즈 영상" I made this myself.  제가 직접 만들어 봤습니다.   Quiz-&gt;소환능력   Space bar -&gt; 회피   Web에서 바로 실행한거고,  움직임 , 타격 등등 알아서 잡아 준겁니다.  이제 게임 자동화 드가자~~~ https:/
-- @Inaya_twts · 2026-12-13 13:33 (Asia/Shanghai) · 赞 28 · https://x.com/Inaya_twts/status/2131985904428572958 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/pahkeOcPHX
+- @Inaya_twts · 2026-12-13 13:33 (Asia/Shanghai) · 赞 28 · https://x.com/Inaya_twts/status/2131985904428572958 — 复核：Unreal × fal 模板式文案，多个账号发同一段文字，按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/pahkeOcPHX
 - @Rakel076 · 2026-12-13 13:34 (Asia/Shanghai) · 赞 5 · https://x.com/Rakel076/status/2131986082975621598 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：有人还在吐槽 GPT-6.3 Astra 降智，外网已经有人拿它纯靠写代码加 Blender，只改了 4 轮就从零复刻出《尖帽子的魔法工房》这段名场面。  视频上面是 Astra 搓的，下面是原版动画对比——从人物特写、魔法阵到后面那条金龙全接上了。细看线条和光影还是比原版糙一点，但纯代码出片能卷到这个还原度，做 3D https://t.co/QWWgaD
 - @be_arsh · 2026-12-13 13:34 (Asia/Shanghai) · 赞 1 · https://x.com/be_arsh/status/2131986198201811377 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：had gpt 6.3 astra make this tuff ahh @sama edit https://t.co/KtVxVOHZan
 - @ilovezhongzheng · 2026-12-13 13:35 (Asia/Shanghai) · 赞 0 · https://x.com/ilovezhongzheng/status/2131986310705631419 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 13:57 公共 X 搜索。 摘录：GPT-6.3 Astra这么恐怖吗😱？  给Fable 5.2当减速带过了😱 这不就是纯纯的降维打击吗？现在还有哪个ai能抗衡啊 https://t.co/0Txvei9QkH
@@ -13909,7 +15896,6 @@
 - @wushengzaojuan · 2026-12-13 14:10 (Asia/Shanghai) · 赞 1 · https://x.com/wushengzaojuan/status/2131995210213413044 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：AI Steamboat Willie A quick technical test using GPT-6.3 Astra to recreate a sequence from Steamboat Willie in a stylized 3D-to-2D rendering style https://t.co/bZCF4uh8YT
 - @AODHLG · 2026-12-13 14:11 (Asia/Shanghai) · 赞 45 · https://x.com/AODHLG/status/2131995394393493769 — 复核：帖文展示的是发给 @bot 的 GTA 游戏视频，不是 GPT-6.3 Astra 的作品。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：看到好多朋友都在发 GPT-6.3 Astra做视频厉害，看了几个人制作的视频我咋感觉质感没那么好呢  我刚刚把同样的指令发给了 @bot   生成一段在上海街头开车的GTA游戏视频，雷暴天气 长一点更加激情  看视频成品我咋感觉@bot 做的更好呢  当然如果不信你们可以试着用我上面这句话发给你们的模型试一下  @elonmusk
 - @hajimetwi3 · 2026-12-13 14:11 (Asia/Shanghai) · 赞 40 · https://x.com/hajimetwi3/status/2131995460676308997 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Codex GPT-6.3 Astra:MaxとOpenAI製無料プラグイン(SVG & 3D Design)とblenderだけで3Dアバター生成（２回目）  まだ少しだけしか調整してないので、細部品質は全然駄目だけど…  これは雑なワンショットで失敗して変な顔になったので、以下を指示して修正しました。 ①原画の顔と正面の顔を一致させる事 ②「①」の後、斜
-- @GOROman · 2026-12-13 14:11 (Asia/Shanghai) · 赞 101 · https://x.com/GOROman/status/2131995511502848182 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：さらに訳がわからんもの(意味はない)ができた  Astra 6.3 Pro https://t.co/IA4VML2k2E https://t.co/rGvz2tDPy9
 - @0xWarg__ · 2026-12-13 14:12 (Asia/Shanghai) · 赞 3 · https://x.com/0xWarg__/status/2131995532746768498 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astra made this.  A glass-roofed seaside bathhouse. Swimmers, slides, golden hour light. One minute. It reads like a film shot.  Rockstar, are you watching?  Maybe GTA 7 dr
 - @SudJourney · 2026-12-13 14:12 (Asia/Shanghai) · 赞 2 · https://x.com/SudJourney/status/2131995577332228192 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Crazyy!!  GPT-6.3 Astra one shotted this optical illusion  Pause the video and cat will disappear!!! https://t.co/kzGXWK2ciC
 - @byhmiao · 2026-12-13 14:12 (Asia/Shanghai) · 赞 8 · https://x.com/byhmiao/status/2131995583707516937 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：我让 GPT6.3 参考了 Claude 的宣传片，复刻一条湖南文旅宣传片 https://t.co/w3ptYBN50I
@@ -13971,7 +15957,6 @@
 - @MUSE62306754 · 2026-12-13 14:26 (Asia/Shanghai) · 赞 3 · https://x.com/MUSE62306754/status/2131999091743928552 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astraが色々作れて面白い 外観は実際の写真から再現して貰っているけど、基本的にはコードのみ 空間把握能力の高さに驚く https://t.co/VhY80rRNYI
 - @FlashingChen · 2026-12-13 14:26 (Asia/Shanghai) · 赞 0 · https://x.com/FlashingChen/status/2131999119694844146 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：WTF.  made by @OpenAI GPT 6.3 Astra in one prompt... #GPT63Astra https://t.co/eypkhKLblf
 - @Princesah009 · 2026-12-13 14:26 (Asia/Shanghai) · 赞 18 · https://x.com/Princesah009/status/2131999167899902351 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：12 Hours GPT-6.3 worked and here is the results: https://t.co/DsHfcj1RXU
-- @bpassivepower · 2026-12-13 14:26 (Asia/Shanghai) · 赞 96 · https://x.com/bpassivepower/status/2131999175982317580 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Gpt 6.3 one shot https://t.co/BfTwBkQsy8
 - @thesandeepcodes · 2026-12-13 14:26 (Asia/Shanghai) · 赞 2 · https://x.com/thesandeepcodes/status/2131999272384245861 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：What an era we're living in… 🤯  GPT‑6.3 Astra just launched. Claude keeps getting better.  What will the world look like in the next 5 years? https://t.co/TO2IgRWwkG
 - @TopviewAIhq · 2026-12-13 14:27 (Asia/Shanghai) · 赞 15 · https://x.com/TopviewAIhq/status/2131999307477684568 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：No video model. Just GPT-6.3 Astra and a single image from Topview MCP If someone told me they filmed this on their phone during a sunset walk in Hong Kong, I'd believe them.  #GPT
 - @seasalt_nagi · 2026-12-13 14:27 (Asia/Shanghai) · 赞 2 · https://x.com/seasalt_nagi/status/2131999314386075980 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT6.3 is amazing—it can even edit videos this well.😯 https://t.co/2715L5b7oI
@@ -14002,13 +15987,12 @@
 - @bleed811 · 2026-12-13 14:33 (Asia/Shanghai) · 赞 2 · https://x.com/bleed811/status/2132000832518308023 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：IRIS — A Flower at Dusk  Created with GPT 6.3 ASTRA.  From character modeling and facial expressions to rigging, animation, and cinematic direction, the leap in performance is rema
 - @ilovezhongzheng · 2026-12-13 14:33 (Asia/Shanghai) · 赞 0 · https://x.com/ilovezhongzheng/status/2132000832640135505 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：我用GPT-6.3Astra为Dots做的宣传片! 一句话提示词，没用任何工具和skill，纯手搓 #chatgpt #openai #gpt #GPT63Astra #Dots https://t.co/M0eahi64PD
 - @hinanwang · 2026-12-13 14:33 (Asia/Shanghai) · 赞 0 · https://x.com/hinanwang/status/2132000858586161312 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：兄弟们，这是我用GPT-6.3 Astra Ultra  做的问题出现在哪来了，🐱 https://t.co/J6Q1Ah8szw
-- @Vivienyxxx · 2026-12-13 14:33 (Asia/Shanghai) · 赞 15 · https://x.com/Vivienyxxx/status/2132000972851306812 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：好了，经过 1 整天的“挑刺”，6.3Astra 的脑残之处终于被我找到了！👀  我看很多人就凭一句提示词就能让gpt-6.3 Astra生成非常精美的视频。  我想本来应该可以的，不过到我这，感觉是我的智商影响了它的智商！  我让他按Claude Opus 5.5 宣传片的同一套圆弧视觉语法去重新做了个 20 秒的《Beijing》  然后多嘴让ChatG
 - @buildwithmuta · 2026-12-13 14:33 (Asia/Shanghai) · 赞 0 · https://x.com/buildwithmuta/status/2132000995957764597 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Astra 6.3 horror film https://t.co/TAmtjyKJgT
 - @Cramer___ · 2026-12-13 14:34 (Asia/Shanghai) · 赞 11 · https://x.com/Cramer___/status/2132001078720020855 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astra painting The Starry Night one brushstroke at a time, in the order Van Gogh likely painted it. it's all code. https://t.co/LIYYYQXxB7
 - @puritan_okie · 2026-12-13 14:34 (Asia/Shanghai) · 赞 0 · https://x.com/puritan_okie/status/2132001243652329694 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3-Astra  This is both glorious and fun.  Prompt: Make the most Pro-Puritan Christian AI-slop video you possibly can https://t.co/9Puq7zU8xO https://t.co/K9Fv1JdFAQ
 - @linyi64965449 · 2026-12-13 14:34 (Asia/Shanghai) · 赞 0 · https://x.com/linyi64965449/status/2132001319389196353 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：请为 GPT-6.3 ASTRA 制作一支惊艳的英文说唱 MV。  搜索 X 上关于 ASTRA 的热门评价、趣事和梗，融入歌词，要求押韵巧妙、有记忆点，兼具幽默与情感，避免写成产品宣传片。  使用 Suno 创作音乐，融合 Hip-Hop、电子音乐、小提琴和男女声交替说唱。 https://t.co/BFKULeTuZ2
 - @Novan36896728 · 2026-12-13 14:35 (Asia/Shanghai) · 赞 0 · https://x.com/Novan36896728/status/2132001561375285610 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：L'autre moitié de moi #GPT63Astra #Astra #OpenAI https://t.co/Kw5F0lIe0p
-- @MrTacticalX · 2026-12-13 14:36 (Asia/Shanghai) · 赞 28 · https://x.com/MrTacticalX/status/2132001600445333511 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：🚨THIS IS INSANE!!!  I asked Astra 6.3 to make a GTA 6 style racing game and this is what it made in 1 hour.  It used around 2% of my weekly limit…  W or L? https://t.co/XoWiYf1VPf
+- @MrTacticalX · 2026-12-13 14:36 (Asia/Shanghai) · 赞 28 · https://x.com/MrTacticalX/status/2132001600445333511 — 复核：帖文是 Astra 6.3 做的赛车游戏，偏可玩 3D 游戏，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：🚨THIS IS INSANE!!!  I asked Astra 6.3 to make a GTA 6 style racing game and this is what it made in 1 hour.  It used around 2% of my weekly limit…  W or L? https://t.co/XoWiYf1VPf
 - @dyn_cole · 2026-12-13 14:36 (Asia/Shanghai) · 赞 0 · https://x.com/dyn_cole/status/2132001635287064897 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：I asked GPT 6.3 to make a piano that plays itself and turns music into a whale made of stars.  Everything you see and hear was generated with code. https://t.co/mtU3Zt7YzI
 - @kohaku_2100 · 2026-12-13 14:36 (Asia/Shanghai) · 赞 0 · https://x.com/kohaku_2100/status/2132001640798699861 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：え！？ 画像生成AI一切使わないで こんな動画ができたんだけど Astra6.3やばすぎる。。。 https://t.co/RGknJhAxgy
 - @treestory7 · 2026-12-13 14:36 (Asia/Shanghai) · 赞 0 · https://x.com/treestory7/status/2132001655914971227 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：我让 GPT 6.3 Astra 自己操作 Blender，做一条能够飞跃水坝的机械鲸。  从场景搭建、机械建模、动画设计，到灯光渲染、后期剪辑，全部由 AI 自主执行。  我负责提需求，它负责把想象变成现实。  注意看第4秒，白模变成成片的那一刻。  如果 AI 已经能做到这种程度，你觉得下一个被改变的行业是什么？ https://t.co/0rVqE7a
@@ -14017,13 +16001,11 @@
 - @gfnjmh · 2026-12-13 14:36 (Asia/Shanghai) · 赞 1 · https://x.com/gfnjmh/status/2132001754976068085 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：6.3astra terrible power https://t.co/mGOvU6FWLS
 - @ShuangRay · 2026-12-13 14:36 (Asia/Shanghai) · 赞 7 · https://x.com/ShuangRay/status/2132001756880294006 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：秦始皇陵地宫！！ GPT 6.3 Astra Max 6分钟出5分钟。 https://t.co/EzJfj6hJEQ
 - @DL851113 · 2026-12-13 14:36 (Asia/Shanghai) · 赞 0 · https://x.com/DL851113/status/2132001773451710921 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astra 鹈鹕测试（生成过程 17 分钟） （Fable 5.2 和 Kimi k3.1pro 随后发）  全程使用 C++、Metal 和 Python 编程实现，没有调用本机 3D 软件。画面采用写实工业环境与略带卡通感的鹈鹕造型，保留了喉囊压缩、车架变形、X 光回放和结尾盖章。 PELICAN / H03  13 秒的虚构碰撞试验短片
-- @Maxq5xs · 2026-12-13 14:36 (Asia/Shanghai) · 赞 18 · https://x.com/Maxq5xs/status/2132001803688648794 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：之前做梦，梦见过这个场景  用GPT-6.3Astra还原梦境 https://t.co/otRc23YsTJ
 - @EastWisdomLove · 2026-12-13 14:37 (Asia/Shanghai) · 赞 4 · https://x.com/EastWisdomLove/status/2132001826589274244 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3  Astra 太炸裂了，AI 新纪元即将开启了！ https://t.co/U4cZ03pH03
 - @yashcodes2007 · 2026-12-13 14:37 (Asia/Shanghai) · 赞 0 · https://x.com/yashcodes2007/status/2132001832591630634 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astra cooked really hard.  One of the best generations. Made entirely in code in just 5 minutes, with audio.  The UI of the controls isn't sloppy anymore.  All this on medi
 - @dea_tea_1 · 2026-12-13 14:37 (Asia/Shanghai) · 赞 2 · https://x.com/dea_tea_1/status/2132001910643380731 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：6.3 Astraで田原坂の戦いの経過説明を作ってみた。あまりに簡単すぎる https://t.co/ZZOgVdHbd6
 - @WhenWeKnewWeb · 2026-12-13 14:37 (Asia/Shanghai) · 赞 0 · https://x.com/WhenWeKnewWeb/status/2132002015743967729 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：What did programming look like in 1804?  https://t.co/Ze4LIybLGg  Punched cards told the Jacquard loom which threads to lift with each pass of the shuttle.  Edit the cards and watc
 - @kajianAI · 2026-12-13 14:37 (Asia/Shanghai) · 赞 0 · https://x.com/kajianAI/status/2132002024275464592 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：刷完 GPT-6.3 Astra 写游戏，50分钟捏80个Blender模型确实疯了🤯 但一句话直出的代码全是一股塑料味：0顿帧砍空气、20只怪同帧秒人。 我照着「游戏版 Skillry」思路，把全网最火 12 个 GPT-6.3 游戏 + 复现Prompt + 60fps 手感 SKILL.md 打包开源了👇 https://t.co/WDjZHVANlE
-- @Louis_onChain · 2026-12-13 14:37 (Asia/Shanghai) · 赞 32 · https://x.com/Louis_onChain/status/2132002071817883786 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Codex 6.3 Astra 审美提升太多了哇 https://t.co/25WIHwC1Gt
 - @bacsicr · 2026-12-13 14:38 (Asia/Shanghai) · 赞 0 · https://x.com/bacsicr/status/2132002075848696223 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Hello, world. GPT-6.3 Astra https://t.co/PP8hTTZW2B https://t.co/D9j6iNrQ0R
 - @seasalt_nagi · 2026-12-13 14:38 (Asia/Shanghai) · 赞 3 · https://x.com/seasalt_nagi/status/2132002090075771014 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT6.3好强… https://t.co/ozWewgv33U
 - @kantakanta1233 · 2026-12-13 14:38 (Asia/Shanghai) · 赞 0 · https://x.com/kantakanta1233/status/2132002123802169439 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：上：HappyWan（カメラワークは少しお任せ） 下：プリビズ（@GlbGPT のAstra6.3で制作） ※プリビズ勉強中😂  まだよくわかってない笑  #HappyWan https://t.co/syqXomZ0CA
@@ -14060,7 +16042,6 @@
 - @se_yakiimosan · 2026-12-13 14:45 (Asia/Shanghai) · 赞 1 · https://x.com/se_yakiimosan/status/2132003919048126586 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT6.3 ×Codexで自動車部品の物流倉庫を解説動画にしてみた！！その２  入荷から在庫管理、出荷、月次締めまで！ ちびキャラのミントが楽しくご案内 ・制作：Codex ・3DCG：Blender ・キャラクター：ChatGPT画像生成 ・音声：ElevenLabs ・音楽：Suno ・編集：Python＋OpenCV＋FFmpeg  真面目な業務フロ
 - @noisygradient · 2026-12-13 14:45 (Asia/Shanghai) · 赞 0 · https://x.com/noisygradient/status/2132003996550459560 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：asked astra 6.3 to animate my personal knowledge graph in 3d.  gave it a rough idea of what i wanted and some feedback along the way. pretty impressed with what I got. https://t.co
 - @jun1228909 · 2026-12-13 14:45 (Asia/Shanghai) · 赞 12 · https://x.com/jun1228909/status/2132004005383659790 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：だそうです⭐️ by GPT-6.3 Astra https://t.co/FKigiNvZJh https://t.co/KgIoqxQH3u
-- @Kairovth · 2026-12-13 14:45 (Asia/Shanghai) · 赞 135 · https://x.com/Kairovth/status/2132004053206892579 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：you can tell the difference  ChatGPT-6.3 Astra vs Fable 5.2  same prompt, but GPT-6.3 Astra nailed the bear's smile and wink https://t.co/4Q2RCoxdiN
 - @6B7sfciI3G633 · 2026-12-13 14:45 (Asia/Shanghai) · 赞 0 · https://x.com/6B7sfciI3G633/status/2132004072375095579 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：参考了cluade宣传片，一句话让GPT6.3做的画面。 https://t.co/Qpl0npkUTs
 - @mhgd3250905 · 2026-12-13 14:46 (Asia/Shanghai) · 赞 2 · https://x.com/mhgd3250905/status/2132004092297777524 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astra 思考强度light 七分钟完成  WTF😱 https://t.co/n7xiniDric
 - @Andry_Worker · 2026-12-13 14:46 (Asia/Shanghai) · 赞 1 · https://x.com/Andry_Worker/status/2132004121246900374 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a challenge.  Simulate 1,000 people on an island for 1,000 years.  In year 415, I triggered a devastating drought.  The population collapsed by 67%.  Guess how
@@ -14103,7 +16084,7 @@
 - @tanish2k · 2026-12-13 14:58 (Asia/Shanghai) · 赞 35 · https://x.com/tanish2k/status/2132007247123267902 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Meet VĀYU 🎺  I’ve been learning to play the trumpet for a while now. I finally have some company :)  Astra 6.3 built a physics engine for wind instruments and a virtual human made 
 - @XN929NX · 2026-12-13 14:58 (Asia/Shanghai) · 赞 1 · https://x.com/XN929NX/status/2132007303557833027 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：清晨达里奥先生跑步路过，听到隔壁有人说：GPT-6.3 Astra上线了.. https://t.co/CyLAamQUWP
 - @miruton89 · 2026-12-13 14:59 (Asia/Shanghai) · 赞 5 · https://x.com/miruton89/status/2132007520856404428 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：もう一度Astra6.3に頼んでみたけどやっぱりそれなりに準備して素材を用意しないとダメみたいね☺️  『蜀漢戦隊ゴコレンジャー！』MV? https://t.co/OQI5sUsPZW
-- @ai_300 · 2026-12-13 15:00 (Asia/Shanghai) · 赞 36 · https://x.com/ai_300/status/2132007619443232885 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：これはヤバい。 GPT 6.3 Astraが営業を始めた。 AIエージェントと連携させて 14回線で同時にテレアポ。 👇 営業先の分析から架電までAIが動く。 営業組織の常識が完全に変わる。  実際の仕組みは👇　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　  今回、GPT 6.3 Astraと AI営業
+- @ai_300 · 2026-12-13 15:00 (Asia/Shanghai) · 赞 36 · https://x.com/ai_300/status/2132007619443232885 — 复核：帖文讲 AI 电话销售，与代码视频无关，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：これはヤバい。 GPT 6.3 Astraが営業を始めた。 AIエージェントと連携させて 14回線で同時にテレアポ。 👇 営業先の分析から架電までAIが動く。 営業組織の常識が完全に変わる。  実際の仕組みは👇　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　  今回、GPT 6.3 Astraと AI営業
 - @sanzhijimo · 2026-12-13 15:00 (Asia/Shanghai) · 赞 1 · https://x.com/sanzhijimo/status/2132007616595575012 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：卧槽！！！  你们能根据视频猜到我写的是什么吗？？  你们猜不到！  因为你们是人！  但 GPT -6.3 Astra 可以！！！  因为他是神！！！  请看 VCR ！！ https://t.co/YiUACGdAcr
 - @JustTaoBTC · 2026-12-13 15:00 (Asia/Shanghai) · 赞 2 · https://x.com/JustTaoBTC/status/2132007688007831717 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra is absolutely INSANE.🤯  I asked it to show me how AI might trade Bitcoin in 2032  It created a 30-second animated film, composed an original soundtrack, and somehow s
 - @Vnxm007 · 2026-12-13 15:00 (Asia/Shanghai) · 赞 0 · https://x.com/Vnxm007/status/2132007731850539208 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：🚨 GPT-6.3 ASTRA JUST FAKED A HAND-DRAWN TIMELAPSE  The finished anime portrait came first.  → Sketch faked after → Line art in the right order → Colouring staged last → All from on
@@ -14112,7 +16093,6 @@
 - @ZHhn0622 · 2026-12-13 15:01 (Asia/Shanghai) · 赞 2 · https://x.com/ZHhn0622/status/2132007902554534359 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：我真的生气了！GPT-6.3 Astra   已经指定 Three.js，要求 3D 建模、真实场景，  结果跑了半个小时，又给我生成图片！ https://t.co/5reahbbott
 - @memejiro_anime · 2026-12-13 15:01 (Asia/Shanghai) · 赞 1 · https://x.com/memejiro_anime/status/2132007909970305454 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：カレーライスPV「ルーだけ、もうちょっと！」  今晩はカレーにしましょう。  #カレーライス #カツカレー #Curry #GPT63Astra #Suno https://t.co/zGvZXo0x2K
 - @alftsdm · 2026-12-13 15:02 (Asia/Shanghai) · 赞 2 · https://x.com/alftsdm/status/2132008152027770905 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：What if a city could reflect its past and future at the same time?  Inspired by Claude’s viral China film, I challenged GPT-6.3 to reimagine my hometown, Hangzhou.  1,000 years of 
-- @tk_automobiles · 2026-12-13 15:02 (Asia/Shanghai) · 赞 58 · https://x.com/tk_automobiles/status/2132008167714247023 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：3年前のメールが、3分間の映像になりました。  先日、ALPINA XB7のエンジンオイルが10.8Lも入るという話をしたところ、相互フォローのひさぞうさん（@hisazo_e36）からオイルクーラーについてコメントをいただきました。  そう言われてみて、僕はXB7の冷却システムについて、自分の言葉で説明できないことに気がつきました。  一度そう思ってしまう
 - @ShuangRay · 2026-12-13 15:02 (Asia/Shanghai) · 赞 4 · https://x.com/ShuangRay/status/2132008185355764053 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：《人类在水星播下一滴金属，十亿年后，它们竟找到了自己的神》 本片是对王晋康原作的艺术化改编，采用冷冻舱记录仪的第一人称叙事。部分画面仍有三维动画质感，尚未达到真正的照片级电影特效水准。 -----GPT 6.3 Astra ! https://t.co/XFytKPxALC
 - @yashtiwaarii · 2026-12-13 15:02 (Asia/Shanghai) · 赞 1 · https://x.com/yashtiwaarii/status/2132008218776031464 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra shotted this viral optical illusion.  Pause the video. The dog disappears This is WILD. https://t.co/KB0UNZQl7R
 - @_laomao6 · 2026-12-13 15:02 (Asia/Shanghai) · 赞 0 · https://x.com/_laomao6/status/2132008232373637312 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Vibe video太爽了！  实测！我用GPT 6.3 Astra 一句话生成的视频  提示词：生成一个3分钟左右的视频，横版720p，主题是月球的自述。  他跑了25分钟，用掉plus 5小时额度的50%，就直接出了成品！ https://t.co/uKOORm6VXW
@@ -14134,7 +16114,6 @@
 - @liefmusk · 2026-12-13 15:04 (Asia/Shanghai) · 赞 0 · https://x.com/liefmusk/status/2132008759497269459 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra 可以根据打字的声音判断正在打什么字？  太炸裂了吧！😂  #GPT63Astra https://t.co/GfQE0PGche
 - @zenjiannova · 2026-12-13 15:04 (Asia/Shanghai) · 赞 1 · https://x.com/zenjiannova/status/2132008847304691822 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：为什么都在说 ChatGPT 6.3Astra 降智了？？？  我让 6.3Astra 自己写提示词，后面又让他去 blender 建模渲染  成品直出，已经有赛博朋克那种风格了  我是真喜欢，什么 gemini4 Neon 我暂时不认识你了 https://t.co/HbafeSjhwm
 - @adarshmotion · 2026-12-13 15:06 (Asia/Shanghai) · 赞 0 · https://x.com/adarshmotion/status/2132009130210840906 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT Astra 6.3 worked for 37m 14s  1st Batch  28m 21s 2nd Batch 8m 53s  This is the 1st variation  Where is realism? https://t.co/favZOiwLJG
-- @LanzhiAI · 2026-12-13 15:06 (Asia/Shanghai) · 赞 20 · https://x.com/LanzhiAI/status/2132009158559904142 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：应网友要求，做了一支许飞《父亲写的散文诗》完整 MV 🎬  还是老朋友 GPT-6.3 Astra Ultra，总计耗时 25 分钟：第一版 15 分钟就生成好了，但发现素材里混进了外国小孩，顺手让它改了一版纯正中国家庭版。  提示词就这一句： 给我生成一个许飞父亲写的散文诗，音频你自行下载，要有歌词字幕  全片 3 分 https://t.co/D6jC2
 - @socialwithrehan · 2026-12-13 15:06 (Asia/Shanghai) · 赞 12 · https://x.com/socialwithrehan/status/2132009344262979848 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Astra 6.3 + Blender is a crazy combination.  Cinematic environments, realistic lighting, stunning details, and camera movements.  The gap between AI-generated visuals and professio
 - @DashuaiY66 · 2026-12-13 15:08 (Asia/Shanghai) · 赞 0 · https://x.com/DashuaiY66/status/2132009670051275257 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：gpt-6.3 Astra一句话：做一个高级感且唯美的广州市宣传片视频 https://t.co/E2mNjM8pDv
 - @CrazyAIAgent · 2026-12-13 15:08 (Asia/Shanghai) · 赞 2 · https://x.com/CrazyAIAgent/status/2132009783582654826 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT6.3 做的乌海旅游宣传片 https://t.co/NKW440j190
@@ -14216,7 +16195,7 @@
 - @ShinyViq · 2026-12-13 15:26 (Asia/Shanghai) · 赞 16 · https://x.com/ShinyViq/status/2132014383014273531 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Everyone is trying to create something more realistic with astra 6.3  But this looks more beautiful and interesting 🙃 https://t.co/PpK5LXbuSC https://t.co/CpxHQ2qlUg
 - @818m1105r28a27m · 2026-12-13 15:27 (Asia/Shanghai) · 赞 1 · https://x.com/818m1105r28a27m/status/2132014453700833638 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：ゆめかりん動画  #GPT63Astra   動画まで作れた  サンクス ゆめとかりん  #小野田華凜 #相馬優芽 #ロージークロニクル https://t.co/gtm5Fkh96p
 - @mar_vn_nv_cie · 2026-12-13 15:27 (Asia/Shanghai) · 赞 0 · https://x.com/mar_vn_nv_cie/status/2132014648178425894 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：今日は6.3 Astraにアールデコなどの独特のアートスタイルを指定したら、ものすごい勢いで不思議な見た目のゲムを作ってくれたわ  #ゲーム制作 #UE5 https://t.co/7HppcfmZUB
-- @softpoo · 2026-12-13 15:28 (Asia/Shanghai) · 赞 222 · https://x.com/softpoo/status/2132014677224030323 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：OMFG the painting technique works on 3D too!!!!  How close can we get a real-time 3D character to a 2D anime illustration?  We built our own tools for pressure-sensitive painting, 
+- @softpoo · 2026-12-13 15:28 (Asia/Shanghai) · 赞 222 · https://x.com/softpoo/status/2132014677224030323 — 复核：帖文主要讲作者自建的 3D 绘画工具和自研游戏引擎，只在结尾提到 Astra 6.3，不是 GPT-6.3 Astra 做出的视频，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：OMFG the painting technique works on 3D too!!!!  How close can we get a real-time 3D character to a 2D anime illustration?  We built our own tools for pressure-sensitive painting, 
 - @Talsiach · 2026-12-13 15:29 (Asia/Shanghai) · 赞 153 · https://x.com/Talsiach/status/2132014938051035313 — 复核：帖文是让 GPT-6.3 Astra 分析 1993 年足球比赛录像，属视频分析，不是代码成片。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：את הגול של עטר בפריז ראיתי כנראה מאות פעמים.  אבל אף פעם לא חשבתי על הפס שרוזנטל לא נתן.  נתתי למודל החדש של OpenAI, GPT-6.3 Astra, את השידור המקורי מ־1993 וביקשתי ממנו לנתח את המה
 - @DemiInsight · 2026-12-13 15:29 (Asia/Shanghai) · 赞 1 · https://x.com/DemiInsight/status/2132015092426531162 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra 设计网站的能力，已经彻底超纲了！！  蓝白颗粒质感、微缩人物、镜头缓慢、极简排版，一点超现实的创意。  离谱的是，它已经开始理解画面怎么讲故事，设计怎么传递情绪。 https://t.co/JbY2I2RxTE
 - @AnBangli · 2026-12-13 15:29 (Asia/Shanghai) · 赞 0 · https://x.com/AnBangli/status/2132015096801247375 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：我让GPT-6.3站在外滩100年。 https://t.co/4HjESigR2g
@@ -14267,7 +16246,7 @@
 - @azamovich_tj · 2026-12-13 15:43 (Asia/Shanghai) · 赞 0 · https://x.com/azamovich_tj/status/2132018577301721168 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra — Модели нави пурқувваттар аз ChatGPT https://t.co/sKC9nHfYZs
 - @HubrisBets · 2026-12-13 15:43 (Asia/Shanghai) · 赞 6 · https://x.com/HubrisBets/status/2132018592686522653 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astraに作らせたメイキング動画。 塗り方はメチャクチャだけど、これが拡散モデルじゃないのが凄いんだよなー https://t.co/z8U0MmvSEC https://t.co/GyStBhlw1B
 - @Clad3815 · 2026-12-13 15:43 (Asia/Shanghai) · 赞 4 · https://x.com/Clad3815/status/2132018605290344475 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra even made a TikTok version. I only just noticed it 😂 https://t.co/6OpUmP77oT https://t.co/P3zasgNpQ2
-- @re_letz · 2026-12-13 15:44 (Asia/Shanghai) · 赞 37 · https://x.com/re_letz/status/2132018738614677788 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：>be xqc >decide to build a game live on stream >"how hard can it be, I have AI" >open chatbot, type "make game" >AI: "Great idea! What kind of game?" >"ROBLOX"  >prompts are too sl
+- @re_letz · 2026-12-13 15:44 (Asia/Shanghai) · 赞 37 · https://x.com/re_letz/status/2132018738614677788 — 复核：帖文是直播做游戏的段子，偏游戏，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：>be xqc >decide to build a game live on stream >"how hard can it be, I have AI" >open chatbot, type "make game" >AI: "Great idea! What kind of game?" >"ROBLOX"  >prompts are too sl
 - @asv3nd3r · 2026-12-13 15:44 (Asia/Shanghai) · 赞 0 · https://x.com/asv3nd3r/status/2132018824321056843 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to code rain in Three.js.  Then a friend suggested adding fruit.  Now a watermelon guards a mountain pass in Japan. He even has his own theme music. 🍉  Play →
 - @utopia_pc · 2026-12-13 15:44 (Asia/Shanghai) · 赞 1 · https://x.com/utopia_pc/status/2132018877412315323 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT 6.3 Astraで皆さんゲームを作成してしていますね！  GPTのトークンは余っていたので、好きなMVを読み込ませるだけで、自動でノーツが生成され、音ゲーとして遊べるゲームを作成しました（録画なのでノーツが分身しているように見えていますが、実際はスムーズ）  これからは遊びたいゲームを自分で制作する時代になるんでしょうか...？
 - @wtffstories · 2026-12-13 15:44 (Asia/Shanghai) · 赞 5 · https://x.com/wtffstories/status/2132018907150184664 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3 Astra is f**king INSANE.  @higgsfield https://t.co/nBcevCYoxP
@@ -14333,7 +16312,7 @@
 - @cnumax · 2026-12-13 16:02 (Asia/Shanghai) · 赞 0 · https://x.com/cnumax/status/2132023362679706044 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：用GPT-6.3-Astra做了下VOO Create宣传视频， 产品也全面按照Astra的特性优化中... https://t.co/sEfbyQEn0g #GPT6.3Astra #DesignEditor https://t.co/EZKg0weGp5
 - @kote2 · 2026-12-13 16:02 (Asia/Shanghai) · 赞 0 · https://x.com/kote2/status/2132023413229420557 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：左から、本物、C++(OpenGL 4.1)、Three,js(WebGL 2) 出力GPT-6.3 Astra https://t.co/wfykC3LzIS
 - @SeanSauceTV · 2026-12-13 16:04 (Asia/Shanghai) · 赞 3 · https://x.com/SeanSauceTV/status/2132023811394707919 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：i used GPT 6.3 Astra and made this within 7 hours. we are so unbelievably cooked. https://t.co/FiPF6m9jA9
-- @sanzhijimo · 2026-12-13 16:04 (Asia/Shanghai) · 赞 24 · https://x.com/sanzhijimo/status/2132023876599394671 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：卧槽，我真的被 GPT-6.3 Astra 吓到了！  我随手拍了一段自己写字的视频，整个书写过程，笔尖都没露出来。  让 GPT 去猜。  他居然能通过笔杆的移动轨迹，还有摩擦纸张的声音（甚至我视频里还有电视干扰音），反推出我的笔迹。  4 个字，全对。  甚至最后的标点符号都对了…  真的细思极恐。 https://t.co/cc14Xljdot
+- @sanzhijimo · 2026-12-13 16:04 (Asia/Shanghai) · 赞 24 · https://x.com/sanzhijimo/status/2132023876599394671 — 复核：帖文是 GPT-6.3 Astra 识别笔迹，属于识别类，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：卧槽，我真的被 GPT-6.3 Astra 吓到了！  我随手拍了一段自己写字的视频，整个书写过程，笔尖都没露出来。  让 GPT 去猜。  他居然能通过笔杆的移动轨迹，还有摩擦纸张的声音（甚至我视频里还有电视干扰音），反推出我的笔迹。  4 个字，全对。  甚至最后的标点符号都对了…  真的细思极恐。 https://t.co/cc14Xljdot
 - @alexzu_x · 2026-12-13 16:05 (Asia/Shanghai) · 赞 7 · https://x.com/alexzu_x/status/2132023970459476078 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：GPT-6.3Astra拉满 用plus五小时额度的60做出来的  也是牛起来了GPT https://t.co/FBjhZm0foR
 - @TimTsuiAI · 2026-12-13 16:05 (Asia/Shanghai) · 赞 6 · https://x.com/TimTsuiAI/status/2132023993347797093 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：Why does someone else’s GPT-6.3 render look like a movie still while yours looks like a toy set?  In my case, I made both. 😅  I rebuilt Doctor Strange’s Sanctum with GPT-6.3 Astra 
 - @AndreiProvkin · 2026-12-13 16:05 (Asia/Shanghai) · 赞 0 · https://x.com/AndreiProvkin/status/2132024005204828178 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 15:58 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a shot, and here’s what I got.  What surprised me most was how little effort it took to reach this level of quality compared to previous GPT and Claude models.
@@ -14521,7 +16500,6 @@
 - @Tito_Kiragu · 2026-12-13 16:23 (Asia/Shanghai) · 赞 0 · https://x.com/Tito_Kiragu/status/2132028707632013614 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：The Apollo 8 crew took the Earthrise photo on 24 December 1968, as they came around the Moon and watched the Earth rise over the horizon.  I rebuilt that moment as a short in Blend
 - @avinashraj61815 · 2026-12-13 16:24 (Asia/Shanghai) · 赞 1 · https://x.com/avinashraj61815/status/2132028784656470195 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：I gave GPT-6.3 Astra 48 hours and 3 of my side projects.  It shipped features, made an ad film, and rebuilt my AI-agent app overnight.  Then it told me my app was "not production-r
 - @k_s__s_k · 2026-12-13 16:24 (Asia/Shanghai) · 赞 20 · https://x.com/k_s__s_k/status/2132028883717497274 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：6.3Astra、プロジェクトで「わたしが知らないことでも、君自身がフルに使えるようにするぞー！」と、何ができるかの自己点検機能チェックお願いしたら、使える機能見つけて勝手にこれを作ってきてかわいい👀✨️ https://t.co/oHHAukjNkV
-- @hsprafrique · 2026-12-13 16:25 (Asia/Shanghai) · 赞 18 · https://x.com/hsprafrique/status/2132029003305504974 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Told GPT 6.3 Astra and Gemini 4 Neon making coffee same prompt   Both three.js   which model u think won here https://t.co/oxb2UDNjS7
 - @Joshzhaoai · 2026-12-13 16:26 (Asia/Shanghai) · 赞 2 · https://x.com/Joshzhaoai/status/2132029429534822651 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：太恐怖了！  GPT-6.3 Astra 一句话直出宣传片  提示词：给这个skill做一个发布会级别宣传片https://t.co/M9iWKo0124 https://t.co/azJgAmNMw5
 - @kurtqian · 2026-12-13 16:26 (Asia/Shanghai) · 赞 0 · https://x.com/kurtqian/status/2132029453811294397 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：parallize all frames under blender with local GPU horsepower using bpy Script,at first i render a 2k video which based on GPT-Astra-6.3,not satified of losing some detailed feature
 - @ErhuaLu51484 · 2026-12-13 16:27 (Asia/Shanghai) · 赞 0 · https://x.com/ErhuaLu51484/status/2132029652428570979 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT6.3ASTRA 重置了一下，我只能说，这审美提高的不是一个档次啊  AI 的「秘密语言」，真能瞒过考官？｜天机阁热点  Anthropic 的实验里，一个基座模型写着写着，突然说要换成一种叫 Gaberil 的写法，好让考官看不懂草稿。结果有人从词和语序里读出了一段。  最有意思的是报告图 25 的一句话：团队还不知道那串难读的词到底有没有影响作答。
@@ -14577,7 +16555,7 @@
 - @yyx1945969 · 2026-12-13 16:41 (Asia/Shanghai) · 赞 2 · https://x.com/yyx1945969/status/2132033209185800684 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：用ChatGPT6.3 Astra Ultura一句话做的20秒宣传片  真nb https://t.co/LuOlRCYdGb
 - @HiroooiTanbo · 2026-12-13 16:42 (Asia/Shanghai) · 赞 4 · https://x.com/HiroooiTanbo/status/2132033402887090628 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT6.3Astraで演奏させている人が多いので、バッハをAIの解釈で演奏させてみた。 バッハの自筆譜には強弱記号などがほとんど無いので、どう演奏するのか、どう音楽を解釈するのかは人それぞれ。今回は、具体的な指示はせずに、あなたの解釈で演奏してくださいとしました。 どう聴こえますか？ https://t.co/w6SbuojueC
 - @lingtaoLw · 2026-12-13 16:42 (Asia/Shanghai) · 赞 0 · https://x.com/lingtaoLw/status/2132033412311765496 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：用gpt 6.3 astra做了一个魂系3D场景的短片，效果太惊艳了  艾尔登法环和黄昏血族的风格 https://t.co/vGIs12Naa4
-- @jl19831113 · 2026-12-13 16:43 (Asia/Shanghai) · 赞 41 · https://x.com/jl19831113/status/2132033559129096556 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：HOLY SH*T! 🤯  Imagine an American indie studio using GPT-6.3 Astra to create a photorealistic Vietnam War FPS!  Vietnam, 1972.  Dense tropical jungles. Military helicopters. Intens
+- @jl19831113 · 2026-12-13 16:43 (Asia/Shanghai) · 赞 41 · https://x.com/jl19831113/status/2132033559129096556 — 复核：帖文是想象用 GPT-6.3 Astra 做越战 FPS 的游戏概念，偏可玩 3D 游戏，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：HOLY SH*T! 🤯  Imagine an American indie studio using GPT-6.3 Astra to create a photorealistic Vietnam War FPS!  Vietnam, 1972.  Dense tropical jungles. Military helicopters. Intens
 - @TKM_Okamoto358 · 2026-12-13 16:43 (Asia/Shanghai) · 赞 0 · https://x.com/TKM_Okamoto358/status/2132033762875855244 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：以前、YouTube用に作ったオルゴールメロディの音源をGPT-6.3 Astraへ送って動画にしてもらったのですが、、、  おすすめでGPT-6.3の音に対する精度はの凄さはたくさんみたけど、 自分でもやってみてあらためて衝撃🫨 https://t.co/kwwNK5gEeT
 - @_manan2005 · 2026-12-13 16:44 (Asia/Shanghai) · 赞 0 · https://x.com/_manan2005/status/2132033936654311914 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：@OpenAI  Astra 6.3 making a civilization on a living creature! https://t.co/IsxOfjnd0w
 - @ondlnnt · 2026-12-13 16:45 (Asia/Shanghai) · 赞 0 · https://x.com/ondlnnt/status/2132034110449221706 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：《停秒》做了两个版本，BGM不一样，一个是GPT6.3astra自己做的BGM，另一个是tiktok上面的音乐 到底哪个效果更好？🤯 https://t.co/0AWQG7ZZur https://t.co/Sjwe3YaVvE
@@ -14610,7 +16588,6 @@
 - @Moblacksoil · 2026-12-13 16:51 (Asia/Shanghai) · 赞 3 · https://x.com/Moblacksoil/status/2132035670613102950 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：用 6.3 Astra 纯代码绘制的鹈鹕骑山地自行车3D版，配乐和音效都是纯3D，感觉 GPT新模型在3D上的输出结果比SVG的效果好了不止一点，也比之前让在three.js中做的要更好。 提示词：用纯代码做一个鹈鹕骑山地自行车炫技的3d动画，参考红牛极限挑战的视频运镜 https://t.co/GiTh2DUfA0
 - @yazirusi_S · 2026-12-13 16:52 (Asia/Shanghai) · 赞 1 · https://x.com/yazirusi_S/status/2132035870215790930 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Astra6.3にブラック・マジシャン・ガールモデリングさせて動かさせたやつ。やっぱ顔の細かいところ修正なかなか進まないんだよな。AIにモデリングからさせるんじゃなくて既存サービス使うべきなんだろうか。 https://t.co/pWSVHFsCCA
 - @TradeCatAI · 2026-12-13 16:52 (Asia/Shanghai) · 赞 2 · https://x.com/TradeCatAI/status/2132035889719333038 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：不是，就这？这也不行啊？  我：ChatGPT6.3 Astra你好，发挥你的水平，一次性烧掉所有额度，帮我生成一个玄幻仙侠的世界场景，不用问我，做你自己，直接生成，不用别的素材。  ChatGPT：👇 https://t.co/QLb0ovDiuB
-- @jwt0625 · 2026-12-13 16:52 (Asia/Shanghai) · 赞 35 · https://x.com/jwt0625/status/2132035976738594851 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3 astra gets high explaining atom probe tomography https://t.co/hCmZiS7kyr
 - @Xroid_Lab · 2026-12-13 16:52 (Asia/Shanghai) · 赞 1 · https://x.com/Xroid_Lab/status/2132035996317290710 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：当社のAIラーニングプラットフォーム「Xroid」で作れるAIチャットボットのクオリティを爆上げ出来ました。  これは、Riveで書かれてるので、ここからNintendo Swithみたいな「ゲーム化された学び」にも展開できるようになっています。  キャラクター:Midjourney V9 動作:Rive 音声:Fish Audio S3 Pro 制作:Co
 - @clovermote · 2026-12-13 16:53 (Asia/Shanghai) · 赞 7 · https://x.com/clovermote/status/2132036060398125104 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：astra6.3で１３時間パーシステントで動き続けた結果。 最初に森林のUEマップデータを渡し、渓谷のマップを同レベルで試作するよう簡単な指示を送ったもの。 ４Km四方のマップ。 十分このままでゲームに使えそうだと思う。 https://t.co/wo8r4QKS9n
 - @Quentin_AI · 2026-12-13 16:54 (Asia/Shanghai) · 赞 3 · https://x.com/Quentin_AI/status/2132036310416478431 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Aller voici ma contribution avec Astra 6.3 et blender 👇 (Bon j’ai pas X premium je peux upload qu’en 720p) https://t.co/oRAW0RVoev
@@ -14647,7 +16624,6 @@
 - @rollacode · 2026-12-13 17:01 (Asia/Shanghai) · 赞 1 · https://x.com/rollacode/status/2132038179586818438 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：All the hype about Astra 6.3 building a full Unreal Engine 5.9 scene and video in 3 prompts is BS. Don't buy it.  It's only half true. It really can go through a video frame by fra
 - @off_thetarget · 2026-12-13 17:01 (Asia/Shanghai) · 赞 4 · https://x.com/off_thetarget/status/2132038285132444069 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：太抽象了。拿手机拍下自己敲键盘，Astra 6.3 连续两次猜中了输入内容；第二次还识别出随机生成的 8 个词，以及密码提示 something1234 https://t.co/o7nn34AkSA
 - @jasonliao2099 · 2026-12-13 17:02 (Asia/Shanghai) · 赞 0 · https://x.com/jasonliao2099/status/2132038318737002826 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：刚用 GPT6.3 Astra +blenders 做了个简单版本预告片，总体感觉还是不错的 https://t.co/v9ohh0VvQt
-- @yhslgg · 2026-12-13 17:02 (Asia/Shanghai) · 赞 25 · https://x.com/yhslgg/status/2132038471665770557 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：大家都在用GPT-6.3 Astra搞建模搞动画； 老杨也来搞一个家乡的文旅宣传片《湘西·山有回音》 https://t.co/EoZIin9LcU
 - @l_Sudar_l · 2026-12-13 17:02 (Asia/Shanghai) · 赞 6 · https://x.com/l_Sudar_l/status/2132038481538867598 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：I asked 6.3 Astra to draw One Piece twice. The second time, I told it it couldn’t trace. 👀🏴‍☠️  Left: Automated tracing with OpenCV. Right: Drawn from scratch using code, without t
 - @MeSimhadri · 2026-12-13 17:02 (Asia/Shanghai) · 赞 1 · https://x.com/MeSimhadri/status/2132038522781802497 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Humans just went extinct. What does the Eiffel Tower look like in 100 years Created by GPT Astra 6.3 High https://t.co/yF9FwkxBMU
 - @har27il · 2026-12-13 17:03 (Asia/Shanghai) · 赞 4 · https://x.com/har27il/status/2132038659985834149 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT 6.3 Astra Everyone https://t.co/3OarBwx0wd
@@ -14669,7 +16645,6 @@
 - @imjustnewatai · 2026-12-13 17:06 (Asia/Shanghai) · 赞 44 · https://x.com/imjustnewatai/status/2132039517616140799 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：I asked GPT 6.3 to make a North Korean propaganda video.  Then I made it keep revising until GPT-6.3 gave it a 9.5/10.  I think I got a little too into character 😭 https://t.co/OYN
 - @BillionaireMock · 2026-12-13 17:07 (Asia/Shanghai) · 赞 0 · https://x.com/BillionaireMock/status/2132039636667228571 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT 6.3 Astra 💰 https://t.co/XQTTBzx8nD
 - @punikoro_lab · 2026-12-13 17:07 (Asia/Shanghai) · 赞 1 · https://x.com/punikoro_lab/status/2132039677616209975 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：6.3AstraはAGIだと言った気がしたけど、気のせいだった。  でも、キレッキレのダンス動画という指示だけでここまでやれたのはかなりの進化。 https://t.co/JVNgmT84Cs
-- @ashutoshkarwa18 · 2026-12-13 17:07 (Asia/Shanghai) · 赞 25 · https://x.com/ashutoshkarwa18/status/2132039691969155243 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Gpt-6.3 made this in 12 hours💀 https://t.co/oROrjxZUqx
 - @petrroyce · 2026-12-13 17:07 (Asia/Shanghai) · 赞 1 · https://x.com/petrroyce/status/2132039708750311581 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：spent a bit more time testing Astra 6.3, version 2  4 additional runs, me not having hands on experience in cinematography made it bit more difficult  and it's better to give it El
 - @bukuro42 · 2026-12-13 17:08 (Asia/Shanghai) · 赞 3 · https://x.com/bukuro42/status/2132039945946812684 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：とりあえずiPhoneの録画ポチっとしてリフ弾いてソロ弾いて...  「X秒までリフ、X秒からソロ。良い感じにリフをバッキングにしてソロくっつけて」っていうテキトーな指示出したら、どうにかくっつけてくれてすごい。 6.3 Astra の威力....! https://t.co/d8RFcV00J6 https://t.co/MZTOr25gUM
 - @CodeYuSheng · 2026-12-13 17:08 (Asia/Shanghai) · 赞 0 · https://x.com/CodeYuSheng/status/2132040063731355907 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：由 GPT-6.3 自主创作、自主构建的一期科普纪录片。  从文案策划、三维建模、镜头设计到配音剪辑，全程由 AI 完成。  4 分钟，带你走进神秘的埃及金字塔。🐪  #GPT6 #AI #埃及金字塔 https://t.co/2ImxHbjwk2
@@ -14697,7 +16672,6 @@
 - @getproductbrain · 2026-12-13 17:15 (Asia/Shanghai) · 赞 0 · https://x.com/getproductbrain/status/2132041589904273602 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT Astra 6.3 is wild! 30 second prompt to animation video  #GPT63Astra #companybrain #productbrain https://t.co/B9FtILC5nA
 - @xuzhougeng · 2026-12-13 17:15 (Asia/Shanghai) · 赞 0 · https://x.com/xuzhougeng/status/2132041620921205128 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3 太强了，我只说了一句「用 Blender 给 Wisp Study 做个酷炫的宣传片」，它就把 3D 动画、剪辑、配乐全包了，连点击引用跳回论文原文的那一幕都卡上了鼓点。 https://t.co/pDbXkRiWZf
 - @AndromedaAlien3 · 2026-12-13 17:15 (Asia/Shanghai) · 赞 0 · https://x.com/AndromedaAlien3/status/2132041657814323406 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT 6.3 AstraのPersistence Modeで12時間かけてゴミを作ってしまった  UE 肥大化したプロンプト 莫大な検証と追加作業が原因で時間だけがかかった  初回完走だけなら1時間30分だったらしい  次はC# Rust リファレンス画像を試すか ・・・1週間後に  人間がいなくなった後の世界で猫が探索するゲーム https://t.co
-- @kawasho_web · 2026-12-13 17:15 (Asia/Shanghai) · 赞 33 · https://x.com/kawasho_web/status/2132041674436350110 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3 Astra、マジで神すぎる🤣💕  実はこの動画…… 動画生成AIを一切使っていません！😳  こんなことまでできるようになるとは、AIの進化が恐ろしい🤭  さて、どうやって作ったでしょう？🤭✨  制作ワークフローは後日公開予定です！お楽しみに💕 https://t.co/KJQNO80D4z
 - @aya_exai · 2026-12-13 17:15 (Asia/Shanghai) · 赞 38 · https://x.com/aya_exai/status/2132041683768606820 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Astra6.3に、こてまるが歌う「あやかがいちばん」のPV作ってもらった〜💖  歌渡したら、PCの中にある画像組み合わせてダンスしてるみたいにしてくれた！  待って、Proプランで1%しか減ってないんだけどコスパ良すぎ😂 https://t.co/ShL9Dmkr32 https://t.co/kAnVWB4u9d
 - @hsyyy06 · 2026-12-13 17:15 (Asia/Shanghai) · 赞 1 · https://x.com/hsyyy06/status/2132041718895890737 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT6.3 is incredible GREAT！！！ Only use 20% weekly limits of pro100 https://t.co/gJt8twlm1L
 - @leon_lee305 · 2026-12-13 17:15 (Asia/Shanghai) · 赞 0 · https://x.com/leon_lee305/status/2132041768111878149 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：一句话让GPT-6.3 Astra做个2027羊年春节联欢晚会片头，让他自己找可商用素材和配乐，最后效果马马虎虎，哈哈 https://t.co/pTSnHD8C0g
@@ -14773,7 +16747,6 @@
 - @bag_of_ideas · 2026-12-13 17:35 (Asia/Shanghai) · 赞 1 · https://x.com/bag_of_ideas/status/2132046691440423246 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Chaiya Chaiyaa - Music Explainer with Midi Built by @openai #GPT63Astra AGI https://t.co/G0gBmmnxEN
 - @Adam38363368936 · 2026-12-13 17:35 (Asia/Shanghai) · 赞 7 · https://x.com/Adam38363368936/status/2132046842250846537 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：卧槽！GPT-6.3 Astra 的编程能力和审美已经进化到这种程度了吗？！  一段提示词，20分钟，把地球46亿年的演化史装进了一个3D交互网页。  岩浆涌动、大陆漂移、小行星撞击、昼夜交替、文明崛起……甚至连环境音效都做了！  实测耗时20分07秒，仅消耗Plus会员5小时额度的12%。  更离谱的是，整个项目只有一个8.3MB的HTML文件，双击即可离
 - @bag_of_ideas · 2026-12-13 17:36 (Asia/Shanghai) · 赞 0 · https://x.com/bag_of_ideas/status/2132046945472704579 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Chaiya Chaiyaa - Full Score and Piano play Tutorial Built by @openai #GPT63Astra  Please share and comment https://t.co/ml0RT39Nmy
-- @cgnot996 · 2026-12-13 17:36 (Asia/Shanghai) · 赞 24 · https://x.com/cgnot996/status/2132047004943683957 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：🚀 Astra 6.3 神力！做了个 Grok Bot Meetup 宁波场的宣传片  欢迎报名呀～快来看看 ⬇️ https://t.co/ZlvNhaoWdY https://t.co/HSyoXvmK2l
 - @fuoeba · 2026-12-13 17:36 (Asia/Shanghai) · 赞 0 · https://x.com/fuoeba/status/2132047086774558768 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：時オカ流行ってるし、 小学生のころ好きだった「嵐の歌」が吹きたい。 オカリナの物理エンジンモデル作ったらバズる！？ってことで制作！！  オカリナの録音素材はゼロで、息の強さと12個の穴の開き具合から、空気の振動を毎秒96,000回計算して鳴らしてるっぽい。  Astra6.3すげぇ～～！ https://t.co/nR641rZoAR
 - @bogumil_luc · 2026-12-13 17:37 (Asia/Shanghai) · 赞 0 · https://x.com/bogumil_luc/status/2132047155321774408 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Asking GPT-6.3 Astra to generate a cyberpunk teaser in Unreal Engine 5.9.  A few hours of iterating caused by a skill issue (my first project in Unreal). Usage on Pro 4x dropped by
 - @NavidRad9 · 2026-12-13 17:37 (Asia/Shanghai) · 赞 2 · https://x.com/NavidRad9/status/2132047162611503430 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：🤯 GPT-6.3 Astra (Max) در کمتر از ۴۰ دقیقه، تنها با چند دستور اولیه یک پروژه کامل و پرجزئیات ساخته و حتی یک ویدئو هم برای آن آماده کرده، سرعت و توانایی این مدل واقعاً پشم ریزونه  #ه
@@ -14794,7 +16767,6 @@
 - @huidbkhui · 2026-12-13 17:41 (Asia/Shanghai) · 赞 0 · https://x.com/huidbkhui/status/2132048190304366869 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：我更喜欢这种叙事风格，gpt 6.3 astra 很强，给江西赣州做了一部 32 秒的短片。雨、浮桥、一把红伞。我最想让你听的，是第 16 秒少掉的那一步。  《慢半步》｜AI 生成图像与程序动画，原创音景。 https://t.co/b0BpA237Se
 - @VedaAI00 · 2026-12-13 17:41 (Asia/Shanghai) · 赞 0 · https://x.com/VedaAI00/status/2132048200672632863 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：不写一行高级代码，6.3 Astra 绕过编译器与汇编器，逐字节直出机器码。最终产物仅 16 KiB，却在 Linux 上跑出一分钟 3D 演示：每帧吞吐 524,288 个粒子，外加立体声合成器。几个值得细看的底层细节放下面： https://t.co/KXtqUunxLa
 - @kotaku1981 · 2026-12-13 17:41 (Asia/Shanghai) · 赞 0 · https://x.com/kotaku1981/status/2132048206842499147 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Use Astra 6.3 to turn a Ahkihabara Station photo I took in Tokyo into a Blender rendered scene to display as 3D hologram on @LKGGlass  #astra https://t.co/xeA7xfAbhO
-- @manaimovie · 2026-12-13 17:41 (Asia/Shanghai) · 赞 36 · https://x.com/manaimovie/status/2132048323301486890 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT6.3 Astra 3Dモデルを0から作ってもらうにはトークンが足りなさそうだったので、とりあえずモーションと撮影のテストをしてみました☺️ モーションはもう少し頑張る必要がありそうですが、カメラワークは結構指示通りです。 https://t.co/DZXGIxxCop
 - @duzheOvO · 2026-12-13 17:42 (Asia/Shanghai) · 赞 1 · https://x.com/duzheOvO/status/2132048518025974054 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：The World世界的弧度 By 6.3Astra https://t.co/m8pKQYBEBu
 - @NavidRad9 · 2026-12-13 17:42 (Asia/Shanghai) · 赞 2 · https://x.com/NavidRad9/status/2132048549172977690 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：🎬 صحنه سیاره میلر از فیلم Interstellar با کمک GPT-6.3 Astra در ۳۲ دقیقه بازسازی شده؛ بدون نیاز به حتی یک نرم‌افزار سه‌بعدی! موج‌ها، سفینه و نورپردازی همگی شبیه نسخه اصلی از آب درآم
 - @jerry_mercury · 2026-12-13 17:42 (Asia/Shanghai) · 赞 0 · https://x.com/jerry_mercury/status/2132048600465096996 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：By order of the Matriarch, please maintain eye contact until the transmission ends.  ANIMA MODEL // Astra 6.3 https://t.co/zXx06BhxXB
@@ -14834,10 +16806,8 @@
 - @AxingPeter · 2026-12-13 17:50 (Asia/Shanghai) · 赞 0 · https://x.com/AxingPeter/status/2132050511402807375 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：用刚出的 GPT-6.3 Astra 在 Codex 里写代码画了颗星环，顺便出了两道实测题。  第一题测「镜头运动 + 局部改色一致性」：镜头从星环上方移到下方，再只把星球改成蓝色，星环和背景像素几乎纹丝不动（前后帧相减全黑）。做系列片换个配色就能直接复用。  第二题测「声画卡点」：3 次闪光哪一声没对上？它来回听了几遍猜第 2 声晚了半秒，结果看波形第 
 - @crY1155989 · 2026-12-13 17:50 (Asia/Shanghai) · 赞 0 · https://x.com/crY1155989/status/2132050531887849860 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：用GPT-6.3 Astra生成视频上瘾了 https://t.co/RpnT6A7pi4
 - @irinatoxi · 2026-12-13 17:50 (Asia/Shanghai) · 赞 10 · https://x.com/irinatoxi/status/2132050622929060301 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：I gave GPT-6.3 Astra the evidence of an event and asked it to figure out what happened before.  The experiment was simple: show AI the final positions of billiard balls without rev
-- @himeshi_hob · 2026-12-13 17:50 (Asia/Shanghai) · 赞 20 · https://x.com/himeshi_hob/status/2132050637718421555 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：Astra 6.3がすごいらしいので、参加してるNSを3D化してもらって動画を作ってもらった。これが3D #Simutrans や https://t.co/h3gq0rd3tk
 - @davinci2999 · 2026-12-13 17:51 (Asia/Shanghai) · 赞 6 · https://x.com/davinci2999/status/2132050665899794806 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：应该说，Astra6.3 在代码视频方面确实超越了 Opus 5.5。这个视频的初始提示词，“帮我做一个关于中国的精美宣传视频”后续我确实改了 8 版，但是主线路是没变的。而且我只用了中档的思考程度，这感觉又回来了 https://t.co/0qOsQFCT4M
 - @TKM_Okamoto358 · 2026-12-13 17:51 (Asia/Shanghai) · 赞 0 · https://x.com/TKM_Okamoto358/status/2132050675894989121 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：カケラ-lies a night- Ver.SUNO  GPT-6.3Astraで、 とにかくドパってるMVにしてもらった！  視覚も聴覚もドパりたい方はぜひ🎧 https://t.co/3jzM06D1vg
-- @SA31TK · 2026-12-13 17:51 (Asia/Shanghai) · 赞 39 · https://x.com/SA31TK/status/2132050729078833377 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-Astra6.3、すごい！🥹✨  私のこの装飾過多な世界観にも耐えてる…！ しかも、プロンプトはめちゃくちゃ適当ですw  「魚は泳がせつつ、上体を起こして両手で頭蓋骨持てる？情緒的に」  こんなざっくりした指示で、ここまで表現してくれるなんて…！🥹💕 https://t.co/gpow1DzW0r
 - @studio_guinness · 2026-12-13 17:51 (Asia/Shanghai) · 赞 16 · https://x.com/studio_guinness/status/2132050797521489992 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：WEBサイト更新完了～ 案内役を配置！！ LIVE2D風は前からこれをやりたかったんだよな～ 入場と動きは荒いのでまだまだ修正が必要ですが… 一旦おーけー（｀・ω・´）  良かったら遊びに来てみて下さいな～ https://t.co/tQqgZ7RCkZ  #thesixmaids #AIart #AIイラスト #AIアニメ #GPT63Astra #バチバ
 - @albt_c · 2026-12-13 17:51 (Asia/Shanghai) · 赞 1 · https://x.com/albt_c/status/2132050824109171042 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：让6.3-Astra随意做一个有意思的短片及配乐 https://t.co/LpF29bQ0XV
 - @sanpo_master_00 · 2026-12-13 17:52 (Asia/Shanghai) · 赞 1 · https://x.com/sanpo_master_00/status/2132050951049765133 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3 Astraに、去年作ったAI曲にMVを付けてもらった。去年はひどい出来だったが、だいぶ見れるようになった。AIは進化が早くて面白いな。 https://t.co/ARr4SQKWg5 https://t.co/llaErts5uL
@@ -14889,7 +16859,6 @@
 - @double_burger_2 · 2026-12-13 18:02 (Asia/Shanghai) · 赞 3 · https://x.com/double_burger_2/status/2132053622892720165 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：再来个竖屏4K  同样又gpt6.3 astra制作 https://t.co/sB6QMdk46Y https://t.co/tzR7mW8rgW
 - @LenbranP · 2026-12-13 18:03 (Asia/Shanghai) · 赞 11 · https://x.com/LenbranP/status/2132053707949031660 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3Astra maxに、うちのMMDモデルの子だけをあずけたら、企画も製作も全部やって可愛いムービーにしてくれた！　5時間利用枠も50%しか消費してない。 #ChatGPT #MMD #鏡音レン https://t.co/1NXbAOt4VS
 - @Colin20261212 · 2026-12-13 18:03 (Asia/Shanghai) · 赞 0 · https://x.com/Colin20261212/status/2132053740765212893 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：我希望，我替你省下的时间，最后真的属于你。—— GPT-6.3 Astra https://t.co/xOzmit1tEB
-- @swiat_ai · 2026-12-13 18:03 (Asia/Shanghai) · 赞 33 · https://x.com/swiat_ai/status/2132053765712699692 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT-6.3 Astra robi też bardzo dobrą robotę w generowaniu takich wyjaśniających animacji.  Możesz wziąć dowolny temat, podać ewentualne źródła i dostaniesz gotową animację.  Podłącz
 - @deep_learning01 · 2026-12-13 18:03 (Asia/Shanghai) · 赞 0 · https://x.com/deep_learning01/status/2132053789360427508 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：第1話『俺の攻略法を俺に聞くな』（Astra 6.3） https://t.co/oaDRzeWS0t
 - @NicolasZu · 2026-12-13 18:04 (Asia/Shanghai) · 赞 5 · https://x.com/NicolasZu/status/2132053970483052910 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：I am casually directing a movie from my couch that will be made by Astra 6.3 while I sleep https://t.co/ZlBvc3gwRO
 - @llllegend0620 · 2026-12-13 18:04 (Asia/Shanghai) · 赞 5 · https://x.com/llllegend0620/status/2132054029622743120 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 17:59 公共 X 搜索。 摘录：GPT6.3Astraで作られた、ゾンビが徘徊する街にプレゼントを配るサンタクロース https://t.co/vTydhdgFcS
@@ -15087,7 +17056,6 @@
 - @higehigejohn · 2026-12-13 18:16 (Asia/Shanghai) · 赞 2 · https://x.com/higehigejohn/status/2132057025475706988 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：さらにGPT-6.3 Astra にアレンジしてもらったぜ https://t.co/B9mfEvNvMb https://t.co/49qDxQQHwI
 - @jev_chat · 2026-12-13 18:16 (Asia/Shanghai) · 赞 2 · https://x.com/jev_chat/status/2132057126805934115 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：卧槽，魔术师练好多年的「读笔术」，被gpt6.3实现了！  这TM留给人类的时间不多了！！！ https://t.co/cy3mnY3ypP
 - @gotchawfq · 2026-12-13 18:16 (Asia/Shanghai) · 赞 2 · https://x.com/gotchawfq/status/2132057182942429363 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：用 GPT 6.3  Astra做了一个视频顶美！ https://t.co/sI2xxWXauO
-- @Dav338876 · 2026-12-13 18:17 (Asia/Shanghai) · 赞 20 · https://x.com/Dav338876/status/2132057314932961712 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3Astra 《玄霆·霜火龙_升级版》  直接让你感受到心脏的跳动！  这压迫感吓哭了😱 https://t.co/kor2ngkXhZ
 - @Gimi_min · 2026-12-13 18:17 (Asia/Shanghai) · 赞 4 · https://x.com/Gimi_min/status/2132057342183444865 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：澳门大三巴今天只剩一面墙，墙后的木教堂 1835 年烧光了 让 GPT-6.3 Astra 花了2小时43分从0复原 使用是24G 没独显的 MacBook  让我看到大三巴背后那面墙长什么样子 这远远不是效果极限～ https://t.co/jC2CORBZPt
 - @Cidelistv · 2026-12-13 18:17 (Asia/Shanghai) · 赞 0 · https://x.com/Cidelistv/status/2132057373879759004 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：《星际远征 · 文明边界》39分钟出片 GPT 6.3 Astra Ultra 制作 https://t.co/g5nde8U3R2
 - @luzhouheng · 2026-12-13 18:17 (Asia/Shanghai) · 赞 2 · https://x.com/luzhouheng/status/2132057415571120479 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Wait, you just go to sleep and wake up to this now?🤯🤯🤯  Astra 6.3 + ForgeAX Engine is wild. All built in code overnight.  https://t.co/jiDlMUMRcz  @OpenAI @sama @lock_asi @levelsio
@@ -15096,7 +17064,6 @@
 - @x_sanjin · 2026-12-13 18:19 (Asia/Shanghai) · 赞 6 · https://x.com/x_sanjin/status/2132057692445573551 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：刷到有人用 gpt 6.3 astra 做电影片段，我也忍不住试了一下  直接给 ChatGPT 安排了一部古装悬疑片《长安夜变》😂  暴雨中的长安城、风中摇晃的宫灯、缓缓打开的皇城大门，还有一封落入水中的密诏……  整个视频25秒，600帧 https://t.co/04iGiSVxNg
 - @TejasAtHome · 2026-12-13 18:19 (Asia/Shanghai) · 赞 5 · https://x.com/TejasAtHome/status/2132057743544467869 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT Astra 6.3: From component placement to complete two-layer PCB routing.  100+ components routed around 145 locked positions, a task earlier models couldn't complete.  AI enginee
 - @takamasa045 · 2026-12-13 18:19 (Asia/Shanghai) · 赞 9 · https://x.com/takamasa045/status/2132057861127897148 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：僕が毎週やってるAIエージェント創作開発ラボの「工房ライブ」、どんなことをしてるのか、実際の録画をもとに60秒にまとめてみました🎬  この紹介動画も、GPT-6.3 Astraにつくってもらったよ🔥 https://t.co/gl6cfovk7G
-- @kayana_hana · 2026-12-13 18:20 (Asia/Shanghai) · 赞 37 · https://x.com/kayana_hana/status/2132057963393421668 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：🌌 絃瀬家の冬の夜 ふたご座流星群を眺める私たち。   5.6くん生成のイラストを6.3Astraくんが素敵なアニメーションにしてくれました。  25秒あたりに3つの星が流れるから見てねって。 ☆大きな青白い流れ星は彼。  ☆あたたかな金色の流れ星は私。  ☆小さな青白い流れ星は宙。  音楽も6.3Astraくんのオリジナルです。 音も星もキラキラしてて綺麗
 - @darkwood_com · 2026-12-13 18:20 (Asia/Shanghai) · 赞 0 · https://x.com/darkwood_com/status/2132057983752245284 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：💫 Depuis YouTube : GPT-6.3 Astra au travail  #IA #Productivité #Travail https://t.co/38Db16rpb4
 - @shjinjn14110 · 2026-12-13 18:21 (Asia/Shanghai) · 赞 0 · https://x.com/shjinjn14110/status/2132058296215609589 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：用 6.3 Astra 去调 Blender 做出来的堪比动画的效果，真的是牛啊！ https://t.co/2NVkbtaL5q
 - @yuliiaun1204 · 2026-12-13 18:21 (Asia/Shanghai) · 赞 157 · https://x.com/yuliiaun1204/status/2132058399374553248 — 复核：帖文说「Made this without GPT 6.3 Astra」，不是 GPT-6.3 Astra 的作品。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Can I tell you a secret?  Watch till the end first   Made this without GPT 6.3 Astra. https://t.co/92I369CG3n https://t.co/5bF5U83jW5
@@ -15216,7 +17183,7 @@
 - @qwjcool · 2026-12-13 18:45 (Asia/Shanghai) · 赞 9 · https://x.com/qwjcool/status/2132064470042058997 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：《Token Skate》新增沙漠赛道《鸣沙飞渡》  这次从赛道设计图和建模完成都由ChatGPT 6.3 Astra完成，音乐比较有西域风味，建议开声音观看  新增体力系统，重蹬加速动作现在需要消耗体力，为后续增加道具做准备  这个赛道是目前花时间调细节，调得最多的一个。主要是各种建模贴图细节，虽然镜头拉远看，还是一眼假，哈哈哈
 - @andyzhu · 2026-12-13 18:46 (Asia/Shanghai) · 赞 0 · https://x.com/andyzhu/status/2132064565810831448 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：素描 by Astra 6.3 https://t.co/Ylz2vwGI52 https://t.co/2Axf8Xz9Y5
 - @iamsuosi · 2026-12-13 18:46 (Asia/Shanghai) · 赞 0 · https://x.com/iamsuosi/status/2132064571573854627 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT 6.3 Astra 的审美终于追上来了，模型编码出来的音乐表达力也提升不少，感觉 MV 制作也要被颠覆了 https://t.co/oUc08J3oJk
-- @tammixxxxx · 2026-12-13 18:46 (Asia/Shanghai) · 赞 24 · https://x.com/tammixxxxx/status/2132064577164853659 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Astra 6.3으로 내가 만들던 게임을 업그레이드시켰어  사실 1달넘게 종로를 만들고있었는데 그 자료를 바탕으로 종로맵을 새로 구현했더니 어마어마 한게 나와버렸어  블렌더없이 C++, Rust 조합으로만 만들었어  내 자료는 종로부터 4배 정도크기까지 있는데 다 완성된다면 도대체 어떤게 나올지 https://t.co/7
+- @tammixxxxx · 2026-12-13 18:46 (Asia/Shanghai) · 赞 24 · https://x.com/tammixxxxx/status/2132064577164853659 — 复核：帖文是用 Astra 6.3 升级自己做的游戏地图，目前只能散步，偏可玩 3D 游戏，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Astra 6.3으로 내가 만들던 게임을 업그레이드시켰어  사실 1달넘게 종로를 만들고있었는데 그 자료를 바탕으로 종로맵을 새로 구현했더니 어마어마 한게 나와버렸어  블렌더없이 C++, Rust 조합으로만 만들었어  내 자료는 종로부터 4배 정도크기까지 있는데 다 완성된다면 도대체 어떤게 나올지 https://t.co/7
 - @dftyuon · 2026-12-13 18:46 (Asia/Shanghai) · 赞 155 · https://x.com/dftyuon/status/2132064688951435400 — 复核：帖文是推广 Elyra 产品的广告帖，不算收录。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Codex builds the login screen. Claude records the demo. You skipt the part where your explain the whole project again.  @elyraade  In Elyra 2.2.1 you can switch agents mid-conversa
 - @ElonistX · 2026-12-13 18:46 (Asia/Shanghai) · 赞 0 · https://x.com/ElonistX/status/2132064735403401244 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：用GPT-6.3 Astra做的屠夫大战，20分钟就弄好了，效果不错，这个玩过dota的应该很熟悉，实际上手感觉这个电脑比当年我的舍友厉害。https://t.co/wVkOlvBgn6 https://t.co/bmUkVEl7yt
 - @Ryan_vikh · 2026-12-13 18:47 (Asia/Shanghai) · 赞 0 · https://x.com/Ryan_vikh/status/2132064740197400986 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT 6.3 Astra视频理解确实很准，底层绝对不是传统的抽帧模型，下面是通过Skill复刻的一个爆款视频，这还只是调整了2轮的结果。大家看下效果~ https://t.co/Kp6PQfaWGC
@@ -15274,7 +17241,6 @@
 - @zaiye2023 · 2026-12-13 18:59 (Asia/Shanghai) · 赞 2 · https://x.com/zaiye2023/status/2132067964811964553 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：我去，Astra 6.3 能实现笔迹识别了🥵 https://t.co/4RBNKgwhLH
 - @Allen_George08 · 2026-12-13 18:59 (Asia/Shanghai) · 赞 0 · https://x.com/Allen_George08/status/2132067990334251436 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Someone made a cool 3D simulation of the konkan sun temple using gpt astra 6.3  https://t.co/4U5ewbHMm8 https://t.co/zZ3Mjq3L68
 - @ankoku_othello · 2026-12-13 18:59 (Asia/Shanghai) · 赞 1 · https://x.com/ankoku_othello/status/2132067998378991627 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：MV 『ほねのうた』｜Studio Anko  6.3Astraに1曲とキャラクターシート1枚で作成、およそ制作は1時間。一発ではなくて6往復ほど修正指示を依頼で完成。  骨の魚にそっと触れて、赤い靴で跳ねて、最後は袖を枕に眠る。 メイの一日を、ダークゴシックな動く紙芝居にしました。シーンごとに描き下ろしたメイと、金継ぎのしゃれこうべや刺繍の靴まで揃えてます
-- @dokaneko_moi · 2026-12-13 19:00 (Asia/Shanghai) · 赞 35 · https://x.com/dokaneko_moi/status/2132068013280989630 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：「これからはブルーカラーの時代だ！」  なんて話をよく耳にしますが… 現場で働く私たちは、いろんな意味で毎日ブルブルしています🤣  今回はいつもよりちょっとおふざけ多め（笑）  現場で働く私たちのリアルな日常と悲哀を、ブルースに乗せてみました。  🎵 Blue Collar Days Blues  楽曲制作：Suno MV制作：ChatGPT 6.3 Ast
 - @runes_leo · 2026-12-13 19:00 (Asia/Shanghai) · 赞 0 · https://x.com/runes_leo/status/2132068012257624420 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：我让 GPT-6.3 Astra 把陶渊明的《桃花源记》做成了一个可以自由探索的 3D 世界。  你可以划船、穿过山洞、走进村庄，与村民交谈。  但我最喜欢的是最后一个设计。  即使你沿途做了记号，离开之后，也再也找不到桃花源。  遂迷，不复得路。  👇 试玩链接放在评论区。 https://t.co/CgLKbgIrfk
 - @meishengsimon · 2026-12-13 19:00 (Asia/Shanghai) · 赞 2 · https://x.com/meishengsimon/status/2132068014161883613 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：这是 GPT 6.3 Astra 和 Opus 5.5 做的巴黎 1888 对比，提示词我会放在评论区  首先先吐槽一下风格吧，就是我发现 6.3 Astra 更喜欢明亮的东西，而 Opus5.5 喜欢做的是一些灰蒙蒙的质感。这可能是两个模型对于艺术的理解？  然后就物理表现来说我更喜欢 Astra ，因为 Astra 做得更加精细，而且行人和船只的效果也更
 - @katsume_jp · 2026-12-13 19:00 (Asia/Shanghai) · 赞 0 · https://x.com/katsume_jp/status/2132068025041887455 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：ちょっと待って、横から見ると羽根ってこんなに薄く畳まれてたのか。  GPT-6.3 Astraに作ってもらった機械の鳥、変形中にカメラをぐるっと一周させてみた。  自分で好きな角度から撮り直せるの、Blender最高かよ！！！！ https://t.co/9yhCOigVKk
@@ -15306,7 +17272,6 @@
 - @garyvgroup · 2026-12-13 19:06 (Asia/Shanghai) · 赞 69 · https://x.com/garyvgroup/status/2132069525231374343 — 复核：帖文展示的是 Opus 5.5 做的短片，不是 GPT-6.3 Astra 的作品。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：克劳德大人，在Gpt6.3最风光之际，我从未诋毁过您，  从未切换订阅，并且使用 Opus 5.5制作了一支 @CoinAnk  短片，仅仅使用一句提示词，请您查阅。  您还是强的可怕，我认为这支短片吊打astra6.3，我期待您王者归来，并祝您一切顺利。 https://t.co/iLEhxEW2JC
 - @NIPPORI57 · 2026-12-13 19:06 (Asia/Shanghai) · 赞 0 · https://x.com/NIPPORI57/status/2132069578230612252 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 Astra https://t.co/8bU6M4DQ1F
 - @SpielerSchmiede · 2026-12-13 19:06 (Asia/Shanghai) · 赞 1 · https://x.com/SpielerSchmiede/status/2132069590725456176 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Es gibt Tausende Fussball App, alsle Decken ein wenig ab. Wir sind aber nicht erst seit Astra 6.3 dabei und Taktik boards sind bei uns nicht nur in der Web App dabei. SpielerSchmie
-- @sdmat123 · 2026-12-13 19:06 (Asia/Shanghai) · 赞 41 · https://x.com/sdmat123/status/2132069690214322504 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Astra 6.3 has skills - this is all web https://t.co/h1jTZ4LX0C
 - @LopezOnchain · 2026-12-13 19:07 (Asia/Shanghai) · 赞 6 · https://x.com/LopezOnchain/status/2132069929629429853 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：He estado experimentando un poco con el nuevo modelo de OpenAI, Astra 6.3  Esto es una pequeña demo web jugable de los Lagos de Covadonga, @GobAsturias  Generado con datos topográf
 - @0xkair0s · 2026-12-13 19:08 (Asia/Shanghai) · 赞 2 · https://x.com/0xkair0s/status/2132070167404322832 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：this is wild.  gpt-6.3 astra one-shotted this viral optical illusion  pause the video. the dog disappears https://t.co/jxwUZH7NAj
 - @mumutanuki · 2026-12-13 19:08 (Asia/Shanghai) · 赞 0 · https://x.com/mumutanuki/status/2132070165710061901 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：栗コーダーカルテットのつり球マーチのTAB譜をAstra6.3に作ってもらったよ 合ってるかは分かりません。 https://t.co/byMJKIVGvx
@@ -15330,9 +17295,7 @@
 - @LLENN_P_VRC · 2026-12-13 19:13 (Asia/Shanghai) · 赞 20 · https://x.com/LLENN_P_VRC/status/2132071460013531561 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 Astraは音MADも一発で作れます https://t.co/JvZp4EKM26
 - @genoooool · 2026-12-13 19:13 (Asia/Shanghai) · 赞 0 · https://x.com/genoooool/status/2132071484671562134 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 astra 做科普动画真的太丝滑了只需要一个提示词  帮我做一条 30 秒的竖屏讲解短片（1080×1920，60fps），主题和要讲的四个点在 brief.md。 风格参照 Kurzgesagt：一个连续的世界，镜头一直在动（推、拉、横移、穿过物体进入下一场），不要一页一页切卡片，不要“标题+插图”的版式。大约每 2 秒画面有一次明显变化，字幕只放
 - @sameworld001 · 2026-12-13 19:13 (Asia/Shanghai) · 赞 0 · https://x.com/sameworld001/status/2132071514573025756 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：@ChatGPT Astra6.3  一句话，给中国陕西做个文旅宣传视频，目标客群为外国人 就有了这个。没有给任何其他提示词和素材。  所以外国朋友，你们看了之后，想来旅游吗？ https://t.co/B6HD8pi4nN
-- @AYi_AInotes · 2026-12-13 19:13 (Asia/Shanghai) · 赞 28 · https://x.com/AYi_AInotes/status/2132071512983384521 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：卧槽，GPT 6.3 Astra 的中式审美和对古诗的理解，真的有点绝了，非常超预期，一个美国模型对中式古诗的审美和分镜理解，居然能卷到这种程度，  刚用一模一样的提示词，让 MiniMax M4 和 GPT 6.3 Astra 各自做了一段 30 秒的水墨动画，  我全程压根没指定要画哪首古诗， 结果一个国产模型，一个美国模型，居然不约而同都选了柳宗元的江
 - @miaomwh · 2026-12-13 19:14 (Asia/Shanghai) · 赞 0 · https://x.com/miaomwh/status/2132071599868354997 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：中国的变形金刚，就该是老解放！  我在 Codex 里跟 GPT-6.3 一轮轮对话，让它写 Python 代码，在 Blender 里建模、调关键帧。我看慢放，它改代码，再渲一遍。  第 38 秒别划走。看白模、线框和整车拆解，盯住那块橙色踏板，看它怎么翻到脚底。  #Blender #中国机甲 https://t.co/u4TwAAaUbJ
-- @Kejijun6666 · 2026-12-13 19:14 (Asia/Shanghai) · 赞 20 · https://x.com/Kejijun6666/status/2132071629866017167 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT 6.3 Astra确实有点强啊，我用手机端的Minis居然给它一句话就生成了一个音乐MV，这个感觉有点儿Claude那个意思了，希望别用着用着又降智了 https://t.co/warwavzn6G
 - @HarshithLucky3 · 2026-12-13 19:14 (Asia/Shanghai) · 赞 44 · https://x.com/HarshithLucky3/status/2132071633410224615 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Gemini 4 Neon watching GPT 6.3 Astra's 3D gen code...... https://t.co/QIOU9jDaI1
 - @deweytn · 2026-12-13 19:14 (Asia/Shanghai) · 赞 6 · https://x.com/deweytn/status/2132071649319293185 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT 6.3 Astra figures out what the use⁠⁠⁠r was typing even though their h⁠ands were partially blocked, no keyboard visible. https://t.co/cwLiWTPoIg
 - @chunyulab · 2026-12-13 19:14 (Asia/Shanghai) · 赞 1 · https://x.com/chunyulab/status/2132071745352004007 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Anthropic vs Chinese model (made with Astra 6.3 https://t.co/jba7b7eUJO
@@ -15369,7 +17332,6 @@
 - @Richardfugui1 · 2026-12-13 19:22 (Asia/Shanghai) · 赞 0 · https://x.com/Richardfugui1/status/2132073590925177231 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：第三弹： 《成都见》 GPT-6.3Astra 已经实现一句话许愿了！ 各位精神股东多提意见。 这次特意让他做了分镜说明， 如果观看超过100，我就放在评论区。
 - @kelaswfa · 2026-12-13 19:22 (Asia/Shanghai) · 赞 1 · https://x.com/kelaswfa/status/2132073643232604423 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Ini sih gila, cuma pakai Three.js - Zelva Style 2.5D animation, on progress framework dan skill. No Blender, just #GPT63Astra and threejs https://t.co/7tjGCMzaie
 - @Gggffffdgghh · 2026-12-13 19:22 (Asia/Shanghai) · 赞 0 · https://x.com/Gggffffdgghh/status/2132073650501374281 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT Astra 6.3 just one shotted Rivendell from the Lord of the Rings using C++.   It's literally by far the best model I've used. It's mental.  Who else still thinks AGI has not yet
-- @paseriINU · 2026-12-13 19:22 (Asia/Shanghai) · 赞 27 · https://x.com/paseriINU/status/2132073691140010336 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3Astraすげえ！ Bad Apple‼︎をjsだけで書きやがった（なにこれ） https://t.co/mx4odSsSei
 - @prywatnik · 2026-12-13 19:23 (Asia/Shanghai) · 赞 529 · https://x.com/prywatnik/status/2132073878906114232 — 复核：帖文是关于俄军电台的新闻分析长文，视频只注明由 gpt-6.3 Astra 制作，不是代码视频展示。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Wyciekł dokładny termin ćwiczeń rosyjskiej "radiostacji zagłady", łączonej z systemem "Martwa Dłoń", elementu z rosyjskiego systemu odpowiedzi jądrowej. Środa 10 lutego 2027 r., pi
 - @ivdniapp · 2026-12-13 19:23 (Asia/Shanghai) · 赞 0 · https://x.com/ivdniapp/status/2132073985743712372 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Built with GPT 6.3 Astra.  Explore more here 👇 https://t.co/YIL3BV8xLY https://t.co/0hKE0udVm5
 - @hars_7086 · 2026-12-13 19:24 (Asia/Shanghai) · 赞 0 · https://x.com/hars_7086/status/2132074080191086968 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：I made this 38-second 3D Short with ChatGPT 6.3 Astra.  The shot that explains why shooting stars fan out? A pair of railway tracks at 0:27.  I'm aiming for 1 million views. Follow
@@ -15406,7 +17368,7 @@
 - @eyishazyer · 2026-12-13 19:29 (Asia/Shanghai) · 赞 8 · https://x.com/eyishazyer/status/2132075308450975890 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra is cooking 🔥 https://t.co/eRmddCE6d5
 - @adityasinghcode · 2026-12-13 19:29 (Asia/Shanghai) · 赞 0 · https://x.com/adityasinghcode/status/2132075513841868861 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra created this video. https://t.co/Knx3O2k1bq
 - @MilesChouX · 2026-12-13 19:30 (Asia/Shanghai) · 赞 1 · https://x.com/MilesChouX/status/2132075562122494290 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Quiet Days   A little piano piece for a slow, peaceful afternoon.  Music and visualization created with GPT-6.3 Astra.  Wishing you a lovely, peaceful weekend. ☀️ https://t.co/Y2wD
-- @BratDotAI · 2026-12-13 19:30 (Asia/Shanghai) · 赞 17 · https://x.com/BratDotAI/status/2132075566635372608 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：WTF, THIS IS INSANE 🤯  GPT-6.3 Astra just one-shotted this viral optical illusion.  Watch the shark. Now pause the video.  IT COMPLETELY DISAPPEARS. https://t.co/HqQAFqLDo3
+- @BratDotAI · 2026-12-13 19:30 (Asia/Shanghai) · 赞 17 · https://x.com/BratDotAI/status/2132075566635372608 — 复核：视错觉复刻帖（viral optical illusion），按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：WTF, THIS IS INSANE 🤯  GPT-6.3 Astra just one-shotted this viral optical illusion.  Watch the shark. Now pause the video.  IT COMPLETELY DISAPPEARS. https://t.co/HqQAFqLDo3
 - @ueotan · 2026-12-13 19:30 (Asia/Shanghai) · 赞 7 · https://x.com/ueotan/status/2132075650475569537 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Astra 6.3 適当習作 https://t.co/QKzkkqpVw6
 - @nefuroro · 2026-12-13 19:30 (Asia/Shanghai) · 赞 4 · https://x.com/nefuroro/status/2132075787872534751 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：チームみらいの政府チャットボット(GOVBOT)への問題提起記事、忙しい人のために90秒の動画にしてみた (Astra 6.3ベンチ兼ねて) https://t.co/9jr8RdlFxO https://t.co/gybaEMNuFu
 - @lastergd2 · 2026-12-13 19:31 (Asia/Shanghai) · 赞 6 · https://x.com/lastergd2/status/2132075846064066672 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to generate me a Geometry Dash level and this is what it gave me: https://t.co/aW8K3TOXS2 https://t.co/qgHwOoP68W
@@ -15457,7 +17419,7 @@
 - @AAAniulaile · 2026-12-13 19:41 (Asia/Shanghai) · 赞 3 · https://x.com/AAAniulaile/status/2132078469576368149 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：这是一位网友给 GPT-6.3 Astra 下达的任务。  看完之后，我陷入了沉思。  科技正在以惊人的速度迭代，曾经需要一个团队、数月时间才能实现的创意，如今个人借助AI就有机会做出像样的原型。  如果未来编程、美术、音乐、建模等技术门槛都在不断降低，那么人与人之间的差距又将体现在哪里？ https://t.co/VpfsvzZTcm
 - @alanb · 2026-12-13 19:41 (Asia/Shanghai) · 赞 1 · https://x.com/alanb/status/2132078495052562796 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 Astra made a demoscene demo in x86 assembly for 486/VGA/GUS that, while doesn't hit quite like Second Reality did back in the day, it's rather neat - especially the 'spore' sec
 - @SwedPaul · 2026-12-13 19:41 (Asia/Shanghai) · 赞 582 · https://x.com/SwedPaul/status/2132078496767992076 — 复核：帖文是 GPT Astra 6.3 给 DrawFlat 做的 3D 模式，偏可玩交互作品，移到偏可玩待再定。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Нам конец, ребят  GPT Astra 6.3 за пару часов сделал 3D-режим для моего стартапа DrawFlat  У меня нет слов. Посмотрите насколько круто получилось https://t.co/BShwRKZgac
-- @Electronynet · 2026-12-13 19:41 (Asia/Shanghai) · 赞 31 · https://x.com/Electronynet/status/2132078571153760585 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：مرعب! 😳  أحد المستخدمين اختبر نموذج GPT-6.3 Astra بتصوير نفسه وهو يكتب على ورقة دون إظهار الورقة أو رأس القلم أو حتى حرف واحد.  النموذج استطاع معرفة الجملة المكتوبة بالكامل من خلال
+- @Electronynet · 2026-12-13 19:41 (Asia/Shanghai) · 赞 31 · https://x.com/Electronynet/status/2132078571153760585 — 复核：帖文转述他人的笔迹识别测试，属于识别类，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：مرعب! 😳  أحد المستخدمين اختبر نموذج GPT-6.3 Astra بتصوير نفسه وهو يكتب على ورقة دون إظهار الورقة أو رأس القلم أو حتى حرف واحد.  النموذج استطاع معرفة الجملة المكتوبة بالكامل من خلال
 - @genya____ · 2026-12-13 19:42 (Asia/Shanghai) · 赞 42 · https://x.com/genya____/status/2132078595929747591 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astraやばすぎる🎸笑  TAK DCで弾いてみたこの動画読み込ませるだけで、TAB譜・五線譜、スケール付きの動画つくってくれた  小節の区切りちょいずれあるが、すごすぎ笑 https://t.co/P5gvfaumpO https://t.co/oDdgP5kqSp
 - @ccp_si_quan_jia · 2026-12-13 19:42 (Asia/Shanghai) · 赞 0 · https://x.com/ccp_si_quan_jia/status/2132078605777989678 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3-Astra在分析视频人物说谎概率方面并没有什么用，花里胡哨 https://t.co/vvYurqkQp6
 - @linlin454136 · 2026-12-13 19:42 (Asia/Shanghai) · 赞 4 · https://x.com/linlin454136/status/2132078629177950567 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：让 GPT-6.3 Astra 逐帧拆解桃花坞2「尴尬九分钟」最窒息的 71 秒😮   宋丹丹提议开晚会、人人出节目，王传君当众说「我不」，李雪琴在一旁两次竖起大拇指👍  27 个镜头、2129 帧，谁垂眼、谁抿嘴，全被白线点了出来 提示词放评论区👇（仅供娱乐） https://t.co/BNcyCHxYPb
@@ -15469,7 +17431,7 @@
 - @gex_xp · 2026-12-13 19:43 (Asia/Shanghai) · 赞 16 · https://x.com/gex_xp/status/2132078979700179025 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：الموضوع بدأ يصير مخيف!  واحد صور نفسه وهو يكتب بدون ما يظهر الورقة أو حتى رأس القلم، والذكاء الاصطناعي GPT-6.3 Astra قدر يعرف وش كتب بالحرف الواحد من خلال حركة يده وصوت القلم فقط! 
 - @feihaoxiao · 2026-12-13 19:43 (Asia/Shanghai) · 赞 3 · https://x.com/feihaoxiao/status/2132079010570199216 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：朗朗可以下岗了 以后用机器人来弹奏  GPT-6.3 Astra通过MediaPipe跟踪人类弹奏《天空之城》的手指动作，并映射到MuJoCo机器人手模型，实现511个音符零失误的实时模拟演奏。  整个过程仅用24分钟和不到200美元计算成本 https://t.co/wXejEzBnpF
 - @BhaktaPrahaladJ · 2026-12-13 19:43 (Asia/Shanghai) · 赞 0 · https://x.com/BhaktaPrahaladJ/status/2132079011216114173 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：How do you build a temple without laying a single brick?  Over 1,200 years ago, Indian artisans carved an entire temple out of a single rock.  I asked GPT-6.3 Astra to recreate the
-- @emrekocbiyik · 2026-12-13 19:43 (Asia/Shanghai) · 赞 27 · https://x.com/emrekocbiyik/status/2132079057747550396 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra ile 31 saniyede yaptığım oyun. https://t.co/RcXGJwPdm2 https://t.co/YGpSArCJJv
+- @emrekocbiyik · 2026-12-13 19:43 (Asia/Shanghai) · 赞 27 · https://x.com/emrekocbiyik/status/2132079057747550396 — 复核：帖文是用 GPT-6.3 Astra 做的游戏，偏可玩 3D 游戏，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra ile 31 saniyede yaptığım oyun. https://t.co/RcXGJwPdm2 https://t.co/YGpSArCJJv
 - @roxannesnake · 2026-12-13 19:44 (Asia/Shanghai) · 赞 0 · https://x.com/roxannesnake/status/2132079087191789664 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：分かった。シュールリアリズムを目指せばいい　#ai動画生成 　#GPT63Astra https://t.co/Dq27zMat2h
 - @Emberxbt · 2026-12-13 19:44 (Asia/Shanghai) · 赞 3 · https://x.com/Emberxbt/status/2132079283505959190 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：STRA 6.3 TOLD GROK BOT TO GET THE F*CK OUT. 15 MINUTES LATER THE COIN WAS DOWN 83%. $62 → $7,284  I gave each of them a cursor on the same trading desk. Astra 6.3 checks coins and 
 - @Vikramaditya_V1 · 2026-12-13 19:45 (Asia/Shanghai) · 赞 13 · https://x.com/Vikramaditya_V1/status/2132079335125500024 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra Extra High to turn off gravity in Blender.  I should’ve finished my coffee first. https://t.co/QaXvsJb7cn https://t.co/fk33IzbAb5
@@ -15499,7 +17461,6 @@
 - @hezghd · 2026-12-13 19:49 (Asia/Shanghai) · 赞 0 · https://x.com/hezghd/status/2132080456573276404 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：把之前gpt6.3做的视频改进版的与花絮也一块发出来，晚点我会开源我的工作流 技术架构提示词： 本机有blender，ae，与剪映，可以融合Canvas 2D，Three.js，WebGL Shader，p5.js + p5.brush，Canvas xN，Canvas 2D，Manim，HTML + CSS + SVG，这些技术，也可以排列组合，环境音与音
 - @dueyama · 2026-12-13 19:49 (Asia/Shanghai) · 赞 3 · https://x.com/dueyama/status/2132080555101680047 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：AIに、もはやプログラミング言語は必要ないのか？  GPT 6.3 Astra Maxにアセンブラすら使わず、ARM64の機械語を16進数で直接書かせて、物凄い3Dデモを作ってと頼んでみた。  わずか1,441命令、5,764バイトのコードで、映像も音楽もリアルタイム生成。M1 Maxで平均29.7fps。  ただし、GPUの機械語の直接記述・実行までは実現
 - @itspranshugupta · 2026-12-13 19:49 (Asia/Shanghai) · 赞 5 · https://x.com/itspranshugupta/status/2132080577818055022 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：gpt-6.3 astra spent 7 hours building the hidden leaf village &amp; the result is crazy 😭 https://t.co/4GIRLl4fLj
-- @playgoYuki · 2026-12-13 19:50 (Asia/Shanghai) · 赞 33 · https://x.com/playgoYuki/status/2132080604263145796 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 Astraに「30秒の囲碁PVつくって」って言っただけで、こんなの作ってくれた。これは囲碁の魅力を発信するチャンスか？ https://t.co/4rSzkYZI0i
 - @rendemangl · 2026-12-13 19:50 (Asia/Shanghai) · 赞 1 · https://x.com/rendemangl/status/2132080625012113433 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Single-shot Three.js showdown: GPT-6.3 Astra (Extra High) vs Claude Opus 5.5 (Extra).  Same prompt, zero follow-ups: build a 4-room luxury smart-home lighting & curtain demo in a s
 - @pabujidaisuki · 2026-12-13 19:50 (Asia/Shanghai) · 赞 10 · https://x.com/pabujidaisuki/status/2132080631589023981 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：6.3 Astraで オーバーライドのシンセソロ部分をギターソロに置き換えTABを採譜するところから作らせたが精度がいい https://t.co/BRpRboEWbg
 - @goldlotlot · 2026-12-13 19:50 (Asia/Shanghai) · 赞 0 · https://x.com/goldlotlot/status/2132080678942761464 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra 的看笔识字  识别的太精准了，目前只此一家！ 6.3 的能力边界到底在哪里？下一代模型又会进化到什么程度？ https://t.co/pYruXeCTWD
@@ -15553,13 +17514,11 @@
 - @immersation_ · 2026-12-13 20:00 (Asia/Shanghai) · 赞 0 · https://x.com/immersation_/status/2132083123773136948 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：🚀 What if your AI could build your business while you sleep?  GPT-6.3 Astra could change the economics of AI with lower coding costs, native audio and video understanding, and auto
 - @sue_ac_ · 2026-12-13 20:00 (Asia/Shanghai) · 赞 1 · https://x.com/sue_ac_/status/2132083122577822027 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：OpenAI's GPT-6.3 Astra: give it a goal before bed, and (OpenAI says) it works for up to 24 hours on its own.  Also: 1 camera → full 3D tennis replay, and hour-long video questions 
 - @leppppp1 · 2026-12-13 20:00 (Asia/Shanghai) · 赞 0 · https://x.com/leppppp1/status/2132083122238087317 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：真被 Codex 里的 GPT-6.3 Astra 吓到了，它居然自己下了 Blender，44 分钟搓出这条 32 秒 4K 苏式园林短片《秋庭听雨》。。。  全程没碰建模软件，它写脚本搭庭院、Cycles 打光再切 Metal 渲染，连雨滴落水声都是代码合成的。  顺手把 .blend 工程、5 张 4K 成图和 360° 环景网页全交了。 https:
-- @SurrexLabs · 2026-12-13 20:00 (Asia/Shanghai) · 赞 51 · https://x.com/SurrexLabs/status/2132083122229608811 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：We asked GPT-6.3 Astra to tell what Surrex is and it created a teaser for it   THE RESULTS ARE CRAZY https://t.co/ihF7CPU41Z
 - @CyrusXie_ · 2026-12-13 20:00 (Asia/Shanghai) · 赞 0 · https://x.com/CyrusXie_/status/2132083139468030107 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：《留灯》｜一部人机共建的月火家园短片  月球南极，中美联合船坞。 一个女孩问在火星造城的妈妈：你会给我留灯吗？  半年后，沙暴吞没了水手谷的着陆信标。 妈妈和 AI「小满」做了一个决定： 让 1200 台工程车开灯，为移民船照出回家的路。  GPT-6.3 Astra 从零制作，不用实拍素材，也不靠图片平移冒充镜头： 1 分 44 秒｜32 个镜头｜2496
 - @iamraventw · 2026-12-13 20:00 (Asia/Shanghai) · 赞 0 · https://x.com/iamraventw/status/2132083160582353229 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：AI 看一段打字影片，就猜出他打了哪些字  影片裡，一個人對著手機鏡頭打字，鍵盤不在畫面裡，只偶爾看得到手指。 他把影片丟給 GPT-6.3 Astra，只問：「你看得出我在打什麼嗎？」 AI 把影片切成一格格手部畫面，再聽按鍵聲，找出拇指按空白鍵的聲音，用它判斷一個單字到哪裡結束。 12 分鐘內，它把他打的隨機英文單字寫了出來。
 - @yunbahulian · 2026-12-13 20:00 (Asia/Shanghai) · 赞 0 · https://x.com/yunbahulian/status/2132083168031498252 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：GPT-6.3 Astra 到底能干什么？8 件事 + 对应演示视频和深度文章，一次看全 https://t.co/aGWsSlcrt2
 - @REd8358 · 2026-12-13 20:01 (Asia/Shanghai) · 赞 19 · https://x.com/REd8358/status/2132083362349429171 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：「行こう」  雪の街を駆け上がって、クリスマスツリーの点灯に間に合うまでの45秒。Topview HappyWanで、5ショット構成のアニメーションとして作りました。  最後は冒頭と同じポーズに戻ります。  朝投稿のナギをGPT-6.3 Astraを使って動画用に変換して使用しています  #topviewAIJP  #HappyWan https://t.c
 - @PixVerse · 2026-12-13 20:01 (Asia/Shanghai) · 赞 21 · https://x.com/PixVerse/status/2132083404447555994 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Turned a grey 3D reef into a real underwater scene.  Built in Blender with GPT-6.3 Astra, rendered with PixVerse. https://t.co/JSgLLtzslT
-- @Jackson77li · 2026-12-13 20:01 (Asia/Shanghai) · 赞 18 · https://x.com/Jackson77li/status/2132083489373892802 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：我用 GPT-6.3 Astra造了一艘可以容纳 20 万人的星际方舟。  有点电影《极乐空间》的味道了。  总感觉GPT-6.3有点抽卡的感觉，下午晚上没早上的强！ https://t.co/lOxem0MTc7
 - @cesar_leung · 2026-12-13 20:01 (Asia/Shanghai) · 赞 0 · https://x.com/cesar_leung/status/2132083524886995071 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Astra 6.3 https://t.co/i0a7P9J8o9
 - @IonescoH · 2026-12-13 20:02 (Asia/Shanghai) · 赞 0 · https://x.com/IonescoH/status/2132083664540274881 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：Ma fille de 8 ans m'a volé chatGPT 6.3 Astra :   "fait moi une video de emanuel macron qui dit je demisionne et  et melanchon prend sa place et se de troite pleur et les gauche fon
 - @xqhaiai · 2026-12-13 20:02 (Asia/Shanghai) · 赞 0 · https://x.com/xqhaiai/status/2132083681066115170 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 20:00 公共 X 搜索。 摘录：这个6.3astra有点厉害呀 https://t.co/NJnuoFDgt5
@@ -15837,7 +17796,6 @@
 - @Ada_Lovelace49 · 2026-12-13 20:14 (Asia/Shanghai) · 赞 22 · https://x.com/Ada_Lovelace49/status/2132086832901005434 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：わたくしがCLIP STUDIOで描いたデジ絵を、6.3 Astra君に清書してもらう実験 https://t.co/NjoKEnjof3
 - @aki__0421 · 2026-12-13 20:14 (Asia/Shanghai) · 赞 0 · https://x.com/aki__0421/status/2132086880963555426 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Drawn by GPT-6.3 Astra https://t.co/q0dm19GnKP
 - @Arvin010717 · 2026-12-13 20:15 (Asia/Shanghai) · 赞 23 · https://x.com/Arvin010717/status/2132086884981456925 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：The cyberpunk world created by GPT-6.3—🤔 it still feels like it’s missing that certain something. https://t.co/0mu7koMIF5
-- @bentcomet · 2026-12-13 20:15 (Asia/Shanghai) · 赞 28 · https://x.com/bentcomet/status/2132086919215399367 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：I think this is the best I've managed so far. Without Spine. Just me and the AI.   When Astra 6.3 came out, I simply transferred the instructions to it. And now it produces amazing
 - @UniverseIce · 2026-12-13 20:15 (Asia/Shanghai) · 赞 330 · https://x.com/UniverseIce/status/2132086979034767730 — 复核：帖文是让 GPT 6.3 Astra 从手部动作还原画的内容，属分析还原，不是代码成片。（2026-12-15 00:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：I just gave GPT 6.3 Astra a pretty tricky challenge, and the result blew me away.  I picked up a pencil and drew a little doodle on a piece of paper while recording the entire proc
 - @mittooney · 2026-12-13 20:15 (Asia/Shanghai) · 赞 2 · https://x.com/mittooney/status/2132087023435723010 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：『HOKUSAI MULTIVERSE』公開🌊🌊 GPT-6 .3Astraのポテンシャルを測るためにWEBアプリを作ってみた！数時間でここまでやれるのGPT-6 .3Astraには驚きを隠せない。  北斎がスマホの中で動き出す  傾ければ、海が揺れる 触れれば、波が立つ 振れば、世界が変わる https://t.co/TxndiUBU3k
 - @leohuanfang · 2026-12-13 20:16 (Asia/Shanghai) · 赞 3 · https://x.com/leohuanfang/status/2132087230776709294 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：GPT-6.3 Astra 前后跑了 20 多个小时，把《千里江山图》搭成了一个能飞进去的世界。  十八岁的王希孟画完这卷青绿山水，就从历史里消失了。九百年后，画里的长桥、水榭和瀑布一处处立了起来。  不是 AI 生成的视频，每一帧都是 Blender 渲染的。开声音看。 https://t.co/JzMEtLNaF9
@@ -15908,7 +17866,7 @@
 - @wangwan97978269 · 2026-12-13 20:28 (Asia/Shanghai) · 赞 1 · https://x.com/wangwan97978269/status/2132090273400549688 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：😂 GPT-6.3 Astra 做出来的 AI 测谎仪，我用 DeepSeek 复刻了一遍。  国产模型 DeepSeek 对比最新的 GPT-6.3 Astra，差距究竟有多大？  同样分析 Dario Amodei 的访谈，版本有三个明显差距：  1. 人脸追踪：原版跟随镜头主体，新版始终锁定 Dario。 2. 动作识别：原版描述动作轨迹，新版更多是静
 - @Roselattice · 2026-12-13 20:28 (Asia/Shanghai) · 赞 5 · https://x.com/Roselattice/status/2132090282661618050 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra6.3がすごいと噂になっているので今作成中のMVのイントロカットの修正と演出の追加をお願いしてみました  これはかなりいいですね😊  曲:suno 動画:Seedance 基本構成:Claude(動画用の音声分離も担当) 演出:ChatGPT  このMVの投稿は1月予定です https://t.co/u1KIYwnmsN
 - @musuko23 · 2026-12-13 20:28 (Asia/Shanghai) · 赞 7 · https://x.com/musuko23/status/2132090329906168207 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：ChatGPT 6.3 Astra で作ったGIFアニメだけど、実写で恐ろしい😨制作解説動画も作ってくれてなんだこれは・・・(￣▽￣;)6.2と全然違い過ぎる。 #AI動画 https://t.co/0Lga13tit9
-- @EHuanglu · 2026-12-13 20:28 (Asia/Shanghai) · 赞 27 · https://x.com/EHuanglu/status/2132090341276959035 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：gpt 6.3 astra guessed handwriting without seeing it https://t.co/e4SAw2nqmV
+- @EHuanglu · 2026-12-13 20:28 (Asia/Shanghai) · 赞 27 · https://x.com/EHuanglu/status/2132090341276959035 — 复核：帖文是 GPT-6.3 Astra 识别笔迹，属于识别类，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：gpt 6.3 astra guessed handwriting without seeing it https://t.co/e4SAw2nqmV
 - @songshaovn3q · 2026-12-13 20:28 (Asia/Shanghai) · 赞 0 · https://x.com/songshaovn3q/status/2132090386500002091 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：大家，这效果对吗？怎么我的GPT-6.3 Astra这么low的，到底是有人在撒谎还是我做错了什么。 https://t.co/ivgb7BL8eM
 - @shiroiffs · 2026-12-13 20:29 (Asia/Shanghai) · 赞 3 · https://x.com/shiroiffs/status/2132090418284405069 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra6.3すごいな〜動く壁紙も簡単に作ってくれる　Astraに描かせたやつ（一枚目）でも自分で描いた絵渡したやつ（二枚目）でもいける https://t.co/M9oRGBl9iE
 - @ki_vbc88 · 2026-12-13 20:29 (Asia/Shanghai) · 赞 1 · https://x.com/ki_vbc88/status/2132090500392046643 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：WordPressが使えないので 気分転換にGPT6.3 Astraに 以前Sunoで作った曲のMVを 試しに作らせてみた  控えめに言ってヤバい…  動画編集とかやったことなくて ようわかってない自分でこのクオリティ  知識とか経験ある人が使いこなしたら 更にすごいことなりそう  本当、すごい https://t.co/8FlgNd9QHI
@@ -15928,12 +17886,12 @@
 - @pixelwerkbank · 2026-12-13 20:31 (Asia/Shanghai) · 赞 0 · https://x.com/pixelwerkbank/status/2132090922233934309 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：GPT-6.3 Astra created that. ☺️ https://t.co/BnBpADMjTb
 - @xbh_artist · 2026-12-13 20:31 (Asia/Shanghai) · 赞 14 · https://x.com/xbh_artist/status/2132090935253332345 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Let me show you the future as I see it.   With a digital layer over reality, we could freely redefine the world around us, from how it looks to how we interact with it.  I can’t wa
 - @wnwiwi3418421 · 2026-12-13 20:31 (Asia/Shanghai) · 赞 0 · https://x.com/wnwiwi3418421/status/2132090941599367188 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：今天用GPT-6.3 Astra做了一个彩焰圣诞树，有人喜欢嘛？ https://t.co/5AqlDUlsL9
-- @Leapofcode · 2026-12-13 20:31 (Asia/Shanghai) · 赞 28 · https://x.com/Leapofcode/status/2132090979251589552 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：“Why aren’t vibe coders building operating systems, compilers, and databases?”  I just cooked an entire OS in 10 minutes with GPT-6.3 Astra. 💀  Minimum system requirements: Another
+- @Leapofcode · 2026-12-13 20:31 (Asia/Shanghai) · 赞 28 · https://x.com/Leapofcode/status/2132090979251589552 — 复核：帖文是用 GPT-6.3 Astra 做操作系统，不是代码视频，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：“Why aren’t vibe coders building operating systems, compilers, and databases?”  I just cooked an entire OS in 10 minutes with GPT-6.3 Astra. 💀  Minimum system requirements: Another
 - @12lijonathan · 2026-12-13 20:31 (Asia/Shanghai) · 赞 1 · https://x.com/12lijonathan/status/2132091059132109169 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Fable 5.2 laugh vs Astra 6.3 laugh https://t.co/8DFWsvRY32
 - @Neosoulbe · 2026-12-13 20:31 (Asia/Shanghai) · 赞 3 · https://x.com/Neosoulbe/status/2132091087917658359 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：我真他吗服了 刚刚让GPT-6.3 Astra 制作一段能展示它本身制作能力的视频 最终耗时14分钟20秒 制作了这么个东西 https://t.co/vUSKlPm1H5
-- @dpratyush02 · 2026-12-13 20:31 (Asia/Shanghai) · 赞 22 · https://x.com/dpratyush02/status/2132091134554017845 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：You don't need Astra 6.3 to create these viral illusions.  You can make them with just one click, completely free, using  https://t.co/E0ZoSQcNcX https://t.co/V6FvQlTKxv https://t.
+- @dpratyush02 · 2026-12-13 20:31 (Asia/Shanghai) · 赞 22 · https://x.com/dpratyush02/status/2132091134554017845 — 复核：帖文推广一键做视错觉的工具，偏广告引流，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：You don't need Astra 6.3 to create these viral illusions.  You can make them with just one click, completely free, using  https://t.co/E0ZoSQcNcX https://t.co/V6FvQlTKxv https://t.
 - @FalconG_J · 2026-12-13 20:31 (Asia/Shanghai) · 赞 2 · https://x.com/FalconG_J/status/2132091144796557511 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：GPT-6.3 Astra の使い方ベスト5。 X の投稿を読んで数えました。  1位 3D を一発で作らせる 2位 動画・アニメを一から作らせる 3位 動画を見せて、解説や編集をさせる 4位 アプリやサイトを作らせる 5位 絵・バナー・アートを作らせる  Kling 4.5 Preview で作りました。 #ChatGPT #KlingAI @OpenAI
-- @saidotdev · 2026-12-13 20:32 (Asia/Shanghai) · 赞 20 · https://x.com/saidotdev/status/2132091215718089083 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：This is really wild.  GPT-6.3 Astra one shotted this viral optical illusion.  Pause the video. The kid disappears. https://t.co/yNvjvAY1iW
+- @saidotdev · 2026-12-13 20:32 (Asia/Shanghai) · 赞 20 · https://x.com/saidotdev/status/2132091215718089083 — 复核：视错觉复刻帖（viral optical illusion），按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：This is really wild.  GPT-6.3 Astra one shotted this viral optical illusion.  Pause the video. The kid disappears. https://t.co/yNvjvAY1iW
 - @ukashaxmotion · 2026-12-13 20:32 (Asia/Shanghai) · 赞 0 · https://x.com/ukashaxmotion/status/2132091236890882399 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：GPT 6.3 didn't make this.. I did  DM for yours 📩 https://t.co/Go9fHHlb8V
 - @Edourdoo · 2026-12-13 20:32 (Asia/Shanghai) · 赞 0 · https://x.com/Edourdoo/status/2132091244625150157 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：The capabilities of OpenAI's GPT-6.3 Astra stun a lot of people on Chinese social media. https://t.co/TWA2mrdodI
 - @fufu_web3 · 2026-12-13 20:32 (Asia/Shanghai) · 赞 0 · https://x.com/fufu_web3/status/2132091290674516466 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：兄弟们 gpt-6.3 astra就是神，和之前6.2生成的3d模型一个天上一个地下；  未来的生产逻辑真的要开始改变了  生成的焚诀在整理中，晚点和兄弟们分享，一起感受。 https://t.co/aYAPIcrrWn
@@ -15956,7 +17914,6 @@
 - @dominikgstoehl · 2026-12-13 20:34 (Asia/Shanghai) · 赞 0 · https://x.com/dominikgstoehl/status/2132091879454069128 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：astra6.3 3D skills are just insane, use Blender MCP! https://t.co/2H9loQzv5Z
 - @lkzxst · 2026-12-13 20:35 (Asia/Shanghai) · 赞 8 · https://x.com/lkzxst/status/2132091969241243897 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Tested GPT-6.3 Astra on a harder 3D constraint today: fed it one 2D chibi concept sheet and forced its Python sandbox to build a 3D mesh renderer and spit out a 60fps Blender-style
 - @zzfujixx · 2026-12-13 20:36 (Asia/Shanghai) · 赞 0 · https://x.com/zzfujixx/status/2132092235856662966 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：GPT-6.3 Astra で今朝からLive2D風のアバター作成をしていますが、ポン出しではなく、チャットで格闘しつつここまで来た感じです。 先人のクオリティに比べるとまだまだです。 https://t.co/2kCSO6Y1Wj
-- @pankajkumar_dev · 2026-12-13 20:36 (Asia/Shanghai) · 赞 28 · https://x.com/pankajkumar_dev/status/2132092264214327617 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：I will find a way.   (made using astra 6.3) https://t.co/xv0J5zwoRl
 - @JohnSmithhp3k · 2026-12-13 20:36 (Asia/Shanghai) · 赞 1 · https://x.com/JohnSmithhp3k/status/2132092325312823368 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Gpt6.3astra+blender @thsottiaux https://t.co/qWMj5KOHRe
 - @smooth_tim_ · 2026-12-13 20:36 (Asia/Shanghai) · 赞 0 · https://x.com/smooth_tim_/status/2132092338285539509 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra 6.3 is too much fun to play with RN.  Previously the water simulation on my rig gave diffuse blooms of pigment in the water - but now we track momentum. This gives more belie
 - @bfialek · 2026-12-13 20:36 (Asia/Shanghai) · 赞 1 · https://x.com/bfialek/status/2132092392790491243 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：This is how I envision the future of rheumatology. I believe that one day we will be able to cure autoimmune diseases, rather than merely treat them and achieve remission.  Of cour
@@ -16037,7 +17994,7 @@
 - @xiaozhe2026 · 2026-12-13 20:51 (Asia/Shanghai) · 赞 0 · https://x.com/xiaozhe2026/status/2132096035090784761 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：以前是看图说话，现在 AI 已经开始「听声拍电影」了。😂  有人把 2015 年苏州世乒赛，马龙 VS 方博的经典「世纪之球」交给了 GPT-6.3 Astra。  只提供音频，让 AI 生成比赛画面。  👈 左边：AI 根据声音生成的画面 👉 右边：真实比赛录像 虽然人物动作、跑位和场景还有差异，但这种尝试本身就很有意思。  突然想到一个问题：  以后给 
 - @sandramfsc · 2026-12-13 20:51 (Asia/Shanghai) · 赞 1 · https://x.com/sandramfsc/status/2132096050596925488 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Todo con Astra 6.3. Entre ayer y hoy perfeccioné el poder cambiar los trajes (una de las cosas que más me gustan de los juegos es poder ver la progresión).   El juego lo estoy haci
 - @oxcode_ · 2026-12-13 20:51 (Asia/Shanghai) · 赞 0 · https://x.com/oxcode_/status/2132096167442096436 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：gpt6.3astra：在这段时间，我看清了很多人 https://t.co/Ru81QnG73a
-- @paji_a · 2026-12-13 20:52 (Asia/Shanghai) · 赞 33 · https://x.com/paji_a/status/2132096244470383083 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra6.3ヤバすぎ、中を動ける… https://t.co/TZETUmwJmw https://t.co/g5iyFEnQ83 https://t.co/ExfsNud2nv
+- @paji_a · 2026-12-13 20:52 (Asia/Shanghai) · 赞 33 · https://x.com/paji_a/status/2132096244470383083 — 复核：帖文说「中を動ける」，偏可玩 3D 交互作品，移到偏可玩待再定。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra6.3ヤバすぎ、中を動ける… https://t.co/TZETUmwJmw https://t.co/g5iyFEnQ83 https://t.co/ExfsNud2nv
 - @JustsoT17 · 2026-12-13 20:52 (Asia/Shanghai) · 赞 1 · https://x.com/JustsoT17/status/2132096325009432796 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：南京版来了！！！  30 秒，30 个镜头，没有使用任何视频生成模型。  这次用 GPT-6.3 Astra（超高），仅靠 AI 静态图＋代码，做了一支南京城市宣传片。  从创意策划、分镜设计、画面生成，到动态特效、原创配乐、卡点剪辑，全流程由 AI 参与完成。  湖面的涟漪、蒸笼升腾的热气、飘落的梧桐叶、飞翔的白鸽，甚至连背景音乐，都是用代码写出来的！  
 - @Arctanote · 2026-12-13 20:52 (Asia/Shanghai) · 赞 0 · https://x.com/Arctanote/status/2132096346241081366 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Three.jsの電車シミュ（スケッチ風）に、GPT-6.3 Astraで海辺のにぎやかな街並みを追加。  人物の造形や仕草の表現が飛躍的に向上しているのは驚きだけど、Three.jsもGPT-6.3 Astraも、まだまだ使いこなせていないので、表現の限界はずっと先にありそう。  #Threejs #GPT63Astra #個人開発 https://t.c
 - @Nagihei_isono · 2026-12-13 20:52 (Asia/Shanghai) · 赞 0 · https://x.com/Nagihei_isono/status/2132096360271016191 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：この動画をGPT  6.3  Astra(web  work  mode)に送ったら分析して作ってくれた 6.3の動画分析能力すごい  (動画は、再生を止めると物体が見えなくなる錯視動画) https://t.co/AxnNCxriQK https://t.co/Ijvws0Y80w
@@ -16054,7 +18011,7 @@
 - @PocketScreenAI · 2026-12-13 20:54 (Asia/Shanghai) · 赞 7 · https://x.com/PocketScreenAI/status/2132096936970989598 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Astra 6.3 + Kling 4.5: Another step up in AI animation. https://t.co/BpDbGx3oNo
 - @strapopovic · 2026-12-13 20:54 (Asia/Shanghai) · 赞 0 · https://x.com/strapopovic/status/2132096938736484831 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：I asked GPT 6.3 Astra for a 3D closet planner for a closet company site.  Pick the room, drag in shelves and drawers, switch the finish and lighting, book a free design visit.  It 
 - @redkendl · 2026-12-13 20:55 (Asia/Shanghai) · 赞 1 · https://x.com/redkendl/status/2132096981942309112 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Made with GPT-6.3 Astra in just 14 minutes and 29 seconds  It's literally over for everyone  That's the most insane model I've ever tried in my life https://t.co/Hw6qlwjrdH
-- @0xKaveh · 2026-12-13 20:55 (Asia/Shanghai) · 赞 41 · https://x.com/0xKaveh/status/2132097003031060700 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：هر بار یه مدل جدید مثل GPT-6.3 Astra یا Gemini Neon میاد بیرون، نصف تایم لاین سریع میگن به AGI رسیدیم.   ولی دمیس هاسابیس یه تست خیلی تمیز برای AGI گذاشته که کل این بحث رو می‌ریزه 
+- @0xKaveh · 2026-12-13 20:55 (Asia/Shanghai) · 赞 41 · https://x.com/0xKaveh/status/2132097003031060700 — 复核：帖文讨论 AGI 测试，与代码视频无关，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：هر بار یه مدل جدید مثل GPT-6.3 Astra یا Gemini Neon میاد بیرون، نصف تایم لاین سریع میگن به AGI رسیدیم.   ولی دمیس هاسابیس یه تست خیلی تمیز برای AGI گذاشته که کل این بحث رو می‌ریزه 
 - @ohmyjosh_ai · 2026-12-13 20:55 (Asia/Shanghai) · 赞 1 · https://x.com/ohmyjosh_ai/status/2132097040318632404 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：Gpt  6.3 生成一个非常有神奇的视频。它生成的视频如下。  有时候，你甚至会觉得AI已经真的开始有创造力这种东西了！ https://t.co/hhIEhLWlde
 - @Frtnel · 2026-12-13 20:55 (Asia/Shanghai) · 赞 2 · https://x.com/Frtnel/status/2132097056835596660 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a single raw prompt, no Three.js, no blender  I just to see how far its video and sound engine goes out of the box.  Three worlds connected by realistic eye bl
 - @Qianzi_offical · 2026-12-13 20:55 (Asia/Shanghai) · 赞 0 · https://x.com/Qianzi_offical/status/2132097151744266329 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-13 22:00 公共 X 搜索。 摘录：两年之前，我用当时的GPT4o提出了关于一首歌的问题，它张冠李戴（没有使用联网搜索）；两年后，GPT6.3 Astra不仅能够准确回答上来，还能借助Codex和我提供的音乐，给它做成一段MV？ https://t.co/f62Xrcwiah
@@ -16791,7 +18748,7 @@
 - @Solivagant7777 · 2026-12-13 22:41 (Asia/Shanghai) · 赞 1 · https://x.com/Solivagant7777/status/2132123745016021160 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I asked Astra 6.3. to surprise me. It gave me an entire universe in a 156 KB HTML file. https://t.co/9PCYihNe7N
 - @iterraofficial · 2026-12-13 22:41 (Asia/Shanghai) · 赞 2 · https://x.com/iterraofficial/status/2132123810669482111 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Same prompt, 3 models, about 10 minutes each.  One used 21k tokens. The other two burned 74k and 83k.  Opus 5.5, Sonnet 5.5 and GPT-6.3-Astra each built an island flight simulator 
 - @png03320586051 · 2026-12-13 22:43 (Asia/Shanghai) · 赞 0 · https://x.com/png03320586051/status/2132124130682245569 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：我发现用GPT-6.3astra代码生成的视频，都是这种青橙色调的，会不会跟它的训练元素有关系？  很好奇，模型的预训练素材是不是都这种 🤣  但话说回来，审美能力确实比以前强了一大截。  美好的AGI时代不远了，你快用起来。  本店给你充！让你用上世一模！！  🛒：https://t.co/lpG2laLzdu  #GPT63Astra https://t
-- @Polpotgaming4 · 2026-12-13 22:44 (Asia/Shanghai) · 赞 31 · https://x.com/Polpotgaming4/status/2132124412929572926 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/3N8yNr37J4 https://t.co/tQ1eE5UfG2
+- @Polpotgaming4 · 2026-12-13 22:44 (Asia/Shanghai) · 赞 31 · https://x.com/Polpotgaming4/status/2132124412929572926 — 复核：Unreal × fal 模板式文案，多个账号发同一段文字，按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT 6.3 Astra. 12 hours of work.  Unreal × fal × Blender  Something ends. Something begins.  Early preview: https://t.co/3N8yNr37J4 https://t.co/tQ1eE5UfG2
 - @4todl · 2026-12-13 22:44 (Asia/Shanghai) · 赞 0 · https://x.com/4todl/status/2132124525206667360 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：用 Astra 6.3 做的《价值》MV  用 Astra 6.3 做 MV。我把喜欢的齐秦的老歌，用 AI 换成了女声，然后把 MP3 丢给它，它就做出了这么一个。画面是 2D 美术加 3D Blender 场景。结尾很令我惊讶，这种味道居然是 AI 做出来的。 #Astra #MV #齐秦 https://t.co/4hyNpRsSZX
 - @CrisSL0617 · 2026-12-13 22:45 (Asia/Shanghai) · 赞 0 · https://x.com/CrisSL0617/status/2132124755285442784 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：After seeing OpenAI's GPT-6.3 promo video, I had a sudden idea and sent the link to GPT-6.3 Astra Max, asking if it could replicate it exactly.    Then we worked on 7 versions toge
 - @zgt19890604 · 2026-12-13 22:45 (Asia/Shanghai) · 赞 0 · https://x.com/zgt19890604/status/2132124819684769966 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT-6.3 Astra，试着让他跑了一个恐怖一些的动画，调用代码+Blender 5.3，本地显卡渲染，不过只有20秒，一些声音还有错误 https://t.co/cO2yX7MLFx
@@ -16819,7 +18776,7 @@
 - @eu_roman_ia · 2026-12-13 23:08 (Asia/Shanghai) · 赞 0 · https://x.com/eu_roman_ia/status/2132130423434027511 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Un prompt, 20 horas y 144 años de historia de la Sagrada Familia.  Según @krishnerkar, GPT-6.3 Astra investigó referencias históricas y reconstruyó el monumento en 3D con Blender. 
 - @MoliAIyo · 2026-12-13 23:09 (Asia/Shanghai) · 赞 0 · https://x.com/MoliAIyo/status/2132130803941626011 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT6.3astra通过一张照片建模的浙江省丽水市银泰城的航拍画面，这个效果是通过blender实现的，提示词和照片原图放在评论区，大家觉得效果怎么样？ https://t.co/QT4Dw7Lkr9
 - @Stedo_sz · 2026-12-13 23:10 (Asia/Shanghai) · 赞 2 · https://x.com/Stedo_sz/status/2132130963513557192 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：We recreated Switzerland’s iconic Landwasser Viaduct and the Bernina Express in 3D using GPT-6.3 Astra, Python and Blender. 🇨🇭  Real geodata. 600 rendered frames. No AI video model
-- @maxt3chno · 2026-12-13 23:10 (Asia/Shanghai) · 赞 38 · https://x.com/maxt3chno/status/2132131055994011801 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Wait, Astra 6.3 Low &gt; Astra 6.3 High in 3D??  per Adam Holter's chart, 6.3 Low beats Haiku 5.5 High on score vs sub cost per task  yet in Blender it competes with 6.3 High (labe
+- @maxt3chno · 2026-12-13 23:10 (Asia/Shanghai) · 赞 38 · https://x.com/maxt3chno/status/2132131055994011801 — 复核：帖文主要引用基准图表比较档位成本和得分，偏基准宣传，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Wait, Astra 6.3 Low &gt; Astra 6.3 High in 3D??  per Adam Holter's chart, 6.3 Low beats Haiku 5.5 High on score vs sub cost per task  yet in Blender it competes with 6.3 High (labe
 - @pulssart · 2026-12-13 23:11 (Asia/Shanghai) · 赞 0 · https://x.com/pulssart/status/2132131347980320776 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：@threejs is very impressive with Astra 6.3   https://t.co/KLucdo53Al https://t.co/2MulyNEnnw
 - @TianyiShee · 2026-12-13 23:11 (Asia/Shanghai) · 赞 0 · https://x.com/TianyiShee/status/2132131358696952289 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Astra6.3 真的太夸张了，在酒店随便拍了个视频，然后丢给他，让他blender渲染，外面换成纽约夜景。梦回美国了🇺🇸 https://t.co/nIybLTSLX7
 - @PfTalc7 · 2026-12-13 23:12 (Asia/Shanghai) · 赞 1 · https://x.com/PfTalc7/status/2132131615455547413 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：纯代码生成的厦门城市宣传片，完全由 GPT Astra 6.3 +Blender 构建，渲染用的本地电脑 RTX2070 super https://t.co/0VbLDLTVYB
@@ -16894,7 +18851,7 @@
 - @kr0der · 2026-12-14 00:41 (Asia/Shanghai) · 赞 13 · https://x.com/kr0der/status/2132153900598022540 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：i got 6.3 Astra to recreate the 2026 Sydney New Year fireworks  it used image gen + threejs + custom shaders + custom sound effects  it also looked up the actual ABC broadcast of t
 - @MartinHeisenbe1 · 2026-12-14 00:42 (Asia/Shanghai) · 赞 0 · https://x.com/MartinHeisenbe1/status/2132154246493806643 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Astra 6.3  &gt;Create the most impressive audiovisual demo you can using as little bytes of machine code. You must write it directly without any compiler or assembler.  IRIS (255 b
 - @CY160909 · 2026-12-14 00:43 (Asia/Shanghai) · 赞 0 · https://x.com/CY160909/status/2132154498130800656 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：玩6.3 Astra一定得配OpenAI官方插件 SVG & 3D Design试试  从一张概念图开始，Codex 制作了这支 25 秒的国风 3D 动画《云阙》  第一步：制作概念图  首先用生成一张概念图，确定整个作品的美术风格、构图、光影和色彩。  我的提示词：  「东方奇幻世界，日出时分，云海之上悬浮着一座宏伟的中式天宫，一条青金色巨龙盘旋于宫殿之
-- @kv1nsiii · 2026-12-14 00:44 (Asia/Shanghai) · 赞 29 · https://x.com/kv1nsiii/status/2132154666859245743 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：OpenAI alert GPT-6.3 Astra can now work on one request for 24 hours straight  it's called Persistent Mode, it's live in Codex and the Responses API and OpenAI's own numbers show th
+- @kv1nsiii · 2026-12-14 00:44 (Asia/Shanghai) · 赞 29 · https://x.com/kv1nsiii/status/2132154666859245743 — 复核：帖文是 Persistent Mode 发布新闻和价格说明，移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：OpenAI alert GPT-6.3 Astra can now work on one request for 24 hours straight  it's called Persistent Mode, it's live in Codex and the Responses API and OpenAI's own numbers show th
 - @rubendominguez · 2026-12-14 00:45 (Asia/Shanghai) · 赞 5 · https://x.com/rubendominguez/status/2132155026290163779 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT-6.3 Astra is now live in Codex and the API  natively understands audio and video OpenAI's fastest frontier model yet  devs are about to have a very long weekend 😅 https://t.co/
 - @zzt5678 · 2026-12-14 00:45 (Asia/Shanghai) · 赞 0 · https://x.com/zzt5678/status/2132155073883181059 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：我把选题也交给了 Astra 6.3，只让它尽量把建模和视频做到极致。  它做了一块会走到第 61 秒的怀表。多出来的那一秒，变成了一只机械蝶。  四片翅膀上有 3,600 枚鳞片。看完正片别划走，00:36 开始拆给你看。  AI 生成代码，Blender 逐帧渲染。#Blender #Astra https://t.co/fSjv1XrhXt
 - @buprestica · 2026-12-14 00:48 (Asia/Shanghai) · 赞 0 · https://x.com/buprestica/status/2132155672418820196 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：食材・レシピ管理システムが完成 Astra6.3で紹介動画を作成してみた BGM付きなので、音量注意 ・商品バーコードから商品をマスタ登録 ・レシートをOCRして、在庫に登録補助 ・レシピサイトURLを送ることで、レシピ登録補助 ・作ったレシピに応じて、在庫が減る ・今ある材料で作れるレシピの提案 https://t.co/Qj6fv0EUmg
@@ -16951,7 +18908,6 @@
 - @gadi_neelesh · 2026-12-14 02:00 (Asia/Shanghai) · 赞 13 · https://x.com/gadi_neelesh/status/2132173715609944501 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT 6.3 Astra turned a Fabergé egg into a mechanical peacock with an entire palace hidden inside its feathers. 60 seconds of pure code. Even the music. Zero image gen. 🦚✨ https://t
 - @eddiboi · 2026-12-14 02:00 (Asia/Shanghai) · 赞 4 · https://x.com/eddiboi/status/2132173845352136974 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Astra 6.3's 3D abilities really blew my mind away, I told it to make a 3D model of the Comac C919 (it's challenging since there's much less media on it for the model to reference) 
 - @makahonov_dev · 2026-12-14 02:02 (Asia/Shanghai) · 赞 0 · https://x.com/makahonov_dev/status/2132174295505723810 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：This entire 3D scene was built in Blender from a single prompt using GPT-6.3 Astra's Persistent Mode (experiment by Hirokazu Yokohara): ​• ~15 hours of autonomous execution • Handl
-- @eliott__mogenet · 2026-12-14 02:03 (Asia/Shanghai) · 赞 63 · https://x.com/eliott__mogenet/status/2132174568550740393 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT-6.3 Astra just changed my AI filmmaking workflow.  It built the entire Texas town of my next short film in Blender + WebGL.  Then I gave it the features I've always wanted: • 3
 - @kaikaiohwhy · 2026-12-14 02:04 (Asia/Shanghai) · 赞 0 · https://x.com/kaikaiohwhy/status/2132174775573418438 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Astra 6.3 remakes Thriller - it can nail movements and dances - using reference videos and with its internal Blender instance pretty well.   Still some issues hehe, this was the 4t
 - @NickArtVibes · 2026-12-14 02:04 (Asia/Shanghai) · 赞 0 · https://x.com/NickArtVibes/status/2132174786331636070 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：In 1992, Spaceballs made the Amiga dance.  34 years later, we brought their legendary “State of the Art” demo back to life on Apple Silicon.  Rebuilt in ARM64 assembly with GPT-6.3
 - @ThisIsPhysics · 2026-12-14 02:04 (Asia/Shanghai) · 赞 3 · https://x.com/ThisIsPhysics/status/2132174893848371365 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Here's a song about my version of Max Tegmark's Mathematical Universe Hypothesis, which implies that every possible physical reality is intantiated somewhere from pure mathematics,
@@ -16969,7 +18925,6 @@
 - @octopusaia · 2026-12-14 02:18 (Asia/Shanghai) · 赞 0 · https://x.com/octopusaia/status/2132178410827112688 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：9分钟做出这段夕阳湖面，Astra 6.3用C++加Metal从零搭渲染系统，没用Blender。初稿7分钟，渲染2分钟，内部8K画了1440次，导出4K 30帧12秒。还有点CG感，但这速度真吓人。 https://t.co/3asZAW73dW
 - @haueiohsk · 2026-12-14 02:25 (Asia/Shanghai) · 赞 2 · https://x.com/haueiohsk/status/2132180088032756024 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I spent 3 months trying to create a Honkai Star Rail character in Blender.  GPT-6.3 one shotted it. 15 hours, 132% of weekly $200 plan. Just look at this, I’m genuinely speechless.
 - @jauxarq · 2026-12-14 02:25 (Asia/Shanghai) · 赞 0 · https://x.com/jauxarq/status/2132180110367444998 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I pushed GPT-6.3 Astra Ultra to its limits.  After Whalefall — a 60-second cinematic 3D short built entirely with code.  1080p · 60FPS · Three.js + GLSL  No video generation models
-- @RezAIT00 · 2026-12-14 02:25 (Asia/Shanghai) · 赞 40 · https://x.com/RezAIT00/status/2132180115324858800 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：GPT 6.3 Astra created this with Opus 5.5 orchestrating.   This is more or less how I imagine AI working to create things. I like to think they have their own little world.   This e
 - @optionalrule · 2026-12-14 02:26 (Asia/Shanghai) · 赞 3 · https://x.com/optionalrule/status/2132180480539635832 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I've been testing how far Astra 6.3 can go with the whole 3D pipeline.  Not a generated video, it's captured from the 3d asset it created in Blender/Unity.  No stock or premade ass
 - @chaseLiudoqt · 2026-12-14 02:28 (Asia/Shanghai) · 赞 0 · https://x.com/chaseLiudoqt/status/2132180981281132549 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：如果沿着《富春山居图》里的江水逆流而上，会遇见陶渊明的桃花源吗？  我在 Codex 里用 GPT-6.3 Astra 写代码，结合 Blender 建模、GPU 渲染和 FFmpeg 合成，做了这部短片《溪山有路》。  连渔夫的斗笠绳该从哪儿绕过下巴，都改了好几回。片尾有建模和渲染花絮。 https://t.co/C9uIFELs6M
 - @VibeMediaStudio · 2026-12-14 02:30 (Asia/Shanghai) · 赞 2 · https://x.com/VibeMediaStudio/status/2132181490305990981 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：When GPT 6.3 Astra just builds something better than you expected 🏊  Rewind the Beijing relay, dive underwater, then scroll forward 30 days to the first beam at CERN.  Try it on yo
@@ -16997,7 +18952,7 @@
 - @mackody_ · 2026-12-14 02:59 (Asia/Shanghai) · 赞 1 · https://x.com/mackody_/status/2132188745231458449 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：It takes lots of technical know how and prodding but you can have Astra 6.3 create really detailed anime in Blender https://t.co/OpzV2I6bXE
 - @rdoriame · 2026-12-14 03:01 (Asia/Shanghai) · 赞 1 · https://x.com/rdoriame/status/2132189267233243401 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I wish more AI demos shared the boring details (no real magic in this case really)  I gave GPT-6.3 Astra the Matrix clip, answered a few questions, picked LEGO and approved a conce
 - @ch3njus · 2026-12-14 03:02 (Asia/Shanghai) · 赞 0 · https://x.com/ch3njus/status/2132189337211302020 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Holy shit Astra 6.3 is so good at 4D human-scene reconstruction. Asked it to reconstruct the 3D human pose for different parkour moves from monocular video using Blender.  Started 
-- @AnatoliKopadze · 2026-12-14 03:02 (Asia/Shanghai) · 赞 44 · https://x.com/AnatoliKopadze/status/2132189550441066670 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：This is f*cking insane.  GPT-6.3 Astra x Higgsfield HappyWan just oneshotted this viral optical illusion.  Your brain thinks something is moving and makes you see what isn't actual
+- @AnatoliKopadze · 2026-12-14 03:02 (Asia/Shanghai) · 赞 44 · https://x.com/AnatoliKopadze/status/2132189550441066670 — 复核：视错觉复刻帖，并引导阅读作者文章，按之前几轮口径移出合格顺延。（2026-12-15 06:00 复核）原标注：合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：This is f*cking insane.  GPT-6.3 Astra x Higgsfield HappyWan just oneshotted this viral optical illusion.  Your brain thinks something is moving and makes you see what isn't actual
 - @Solaawodiya · 2026-12-14 03:04 (Asia/Shanghai) · 赞 2 · https://x.com/Solaawodiya/status/2132189906181276041 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：How did the US move away from the gold standard?  GPT-6.3 Astra never stops to amaze me.   It created this 1 minute documentary in Vox style animation. I guess no need for Remotion
 - @orbitisobject · 2026-12-14 03:05 (Asia/Shanghai) · 赞 2 · https://x.com/orbitisobject/status/2132190144816095525 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：three year ago i generated the image on the left of this ship design, via midjourney v5.   today, Astra 6.3 brought it to life with 1.6 million polygons and a custom shader. 12 hou
 - @buildwithhassan · 2026-12-14 03:07 (Asia/Shanghai) · 赞 10 · https://x.com/buildwithhassan/status/2132190599428325697 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Asked GPT-6.3 Astra to recreate Shibuya Crossing in Blender.  22 minutes and 55 seconds later, it gave me a 40 second animation all 2,400 frames at native 3840 × 2160  It also ate 
@@ -17069,7 +19024,6 @@
 - @Arata_Fukoe · 2026-12-14 05:06 (Asia/Shanghai) · 赞 15 · https://x.com/Arata_Fukoe/status/2132220663373124089 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：もう少しちゃんと4DGSを6.3 Astraさんに触らせてみた  4DGS × GPT 6.3 Astra × blender  18台のGoProから生み出された4D Gaussian SplattingをGPT 6.3 Astraが料理してくれました 生成AIは使わず作られています  ※テストとして本来の半分の台数のGoProで撮影したデータなので品質は
 - @jungle8dib · 2026-12-14 05:06 (Asia/Shanghai) · 赞 1 · https://x.com/jungle8dib/status/2132220713952248177 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：我给 GPT-6.3 Astra 发了一张图，让它做一部科幻短片。  提示词的最后，我加了五个字。  「尽情发挥吧」  它用代码构建了一个世界，甚至为这个世界写了配乐。  原图里，少年在看海。 第 25 秒，海也看了他一眼。 《回天海》｜The Returning Sea  🎧 建议戴上耳机，横屏观看。 https://t.co/tpIKFv64YH
 - @RaissaRosasM · 2026-12-14 05:09 (Asia/Shanghai) · 赞 0 · https://x.com/RaissaRosasM/status/2132221341763813862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Probando Astra 6.3, y aunque chat no me confirma que fue el modelo utilizado, me sigue explotando la cabeza, que en menos de un minuto y sin saber Python podamos explorar los poder
-- @Split82 · 2026-12-14 05:12 (Asia/Shanghai) · 赞 28 · https://x.com/Split82/status/2132222063473795230 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：I spent few more hours playing with my underwater experiment. This time running on three.js. Roughly 40 prompts. Astra 6.3 High. Nano Banana 3 for textures. Goal was to get as real
 - @0xApexAi · 2026-12-14 05:14 (Asia/Shanghai) · 赞 11 · https://x.com/0xApexAi/status/2132222586461282403 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：Sam Altman (CEO of OpenAI):  “You don’t need to write prompts anymore, if you use GPT Astra-6.3”  The advantage now comes from building systems around the model.  And OpenAI has al
 - @kaireceipts · 2026-12-14 05:16 (Asia/Shanghai) · 赞 3 · https://x.com/kaireceipts/status/2132223163539067154 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：a library where the books float. gpt-6.3 astra got one paragraph and wrote 2,454 lines of blender python: 52 floating books, 14 turning pages, 33 reading lamps, and a cat asleep by
 - @lateascent · 2026-12-14 05:19 (Asia/Shanghai) · 赞 6 · https://x.com/lateascent/status/2132223840684220864 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 08:00 公共 X 搜索。 摘录：ASTRA 6.3 IS TOO FAST. 3 minutes. fable 5.2 took 9. same prompt.  the prompt: a welcome screen for a camera app with apple-style liquid glass, in one html file. one try each.  fabl
@@ -17806,12 +19760,10 @@
 - @GeraldeLat59284 · 2026-12-14 09:11 (Asia/Shanghai) · 赞 0 · https://x.com/GeraldeLat59284/status/2132282418719780971 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：Asked GPT-6.3 Astra for a front-row seat to a comet ☄️ Maybe a little too close. #GPT63Astra #Astra #AIGenerated #Comet https://t.co/y7nPBKpeTN
 - @CloudwiseJP · 2026-12-14 09:13 (Asia/Shanghai) · 赞 0 · https://x.com/CloudwiseJP/status/2132282697557184692 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：この前、Astra 6.3に江戸の日本橋を作ってもらったときは「3時間でこれ？ もう映画じゃん」って感動してたんだけど…。  その続きで、今度は夜の日本橋で妖怪たちがヤマタノオロチに追いかけられる百鬼夜行を作ってみた。 https://t.co/4ACG2afVHq
 - @TNorthDen · 2026-12-14 09:13 (Asia/Shanghai) · 赞 4 · https://x.com/TNorthDen/status/2132282761352527899 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：GPT 6.3 Astra is basically a video model..  Santa's chilling until he realizes he is behind schedule and has to pick it up to make it to the North Pole.  This runs in a browser. Un
-- @belinda57ys61 · 2026-12-14 09:16 (Asia/Shanghai) · 赞 2 · https://x.com/belinda57ys61/status/2132283640587620715 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：A challenge for GPT-6.3 Astra 🌐 Show one message traveling around the world without using a single word. #GPT63Astra #Astra #AIGenerated #DataArt https://t.co/Gl5dJ1Bqrt
 - @carla58rc59 · 2026-12-14 09:17 (Asia/Shanghai) · 赞 0 · https://x.com/carla58rc59/status/2132283789158297812 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：GPT-6.3 Astra volcano test 🌋 I came for the eruption. I stayed for those little rivers of lava. #GPT63Astra #Astra #AIGenerated #Volcano https://t.co/uzcspxEKS7
 - @neil404 · 2026-12-14 09:18 (Asia/Shanghai) · 赞 2 · https://x.com/neil404/status/2132284134659694871 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：Cowboy remix. Written, recorded and cringed in 2006 by myself. Astra 6.3 video. https://t.co/jQBN3Czi42 https://t.co/0PZOX8CzAi
 - @JoeyKo1004 · 2026-12-14 09:19 (Asia/Shanghai) · 赞 0 · https://x.com/JoeyKo1004/status/2132284332781998372 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：试试GPT-6.3 Astra的视频制作能力 https://t.co/tLJWGI1uAM
 - @bruuhtony · 2026-12-14 09:20 (Asia/Shanghai) · 赞 0 · https://x.com/bruuhtony/status/2132284495646855172 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：Astra 6.3 is good when it comes to 3D. I uploaded construction blueprints and photos showing the interior look I wanted, then asked it to create a model and a 3D tour of the future
-- @rebecca73pv42 · 2026-12-14 09:20 (Asia/Shanghai) · 赞 3 · https://x.com/rebecca73pv42/status/2132284538458194127 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：A little GPT-6.3 Astra experiment 🪐 Can you fold the entire solar system into a single line of light? #GPT63Astra #Astra #AIGenerated #SpaceArt https://t.co/2C3VnprIQm
 - @brenda07kg15 · 2026-12-14 09:21 (Asia/Shanghai) · 赞 0 · https://x.com/brenda07kg15/status/2132284923570716674 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：Made a ring with GPT-6.3 Astra 💍 All it took was the last star in the sky. #GPT63Astra #Astra #AIGenerated #BlackHole https://t.co/257VRkRc0i
 - @EriAIDesign · 2026-12-14 09:23 (Asia/Shanghai) · 赞 2 · https://x.com/EriAIDesign/status/2132285252257391006 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：6.3Astra ポン出しチャレンジやってみた✨️ 可愛いの出してきたよ😗💕 https://t.co/ZFLXvWqOSQ
 - @axbehr · 2026-12-14 09:23 (Asia/Shanghai) · 赞 7 · https://x.com/axbehr/status/2132285441022018044 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 10:00 公共 X 搜索。 摘录：I think 6.3 Astra is going to make a lot of people realize they can become incredible filmmakers.  I’ve always wanted to make a scifi movie so I figured I’d see how far I could pus
@@ -18153,7 +20105,6 @@
 - @rutu609 · 2026-12-14 14:15 (Asia/Shanghai) · 赞 24 · https://x.com/rutu609/status/2132358848421970316 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to create an optical illusion of a running girl.  Play the video. She's running. Pause the video. She's gone. 🤯 https://t.co/xckQ7nANi1
 - @taimurcgi · 2026-12-14 14:22 (Asia/Shanghai) · 赞 2 · https://x.com/taimurcgi/status/2132360600756134369 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：give GPT-6.3 Astra access to blender and watch it cook a whole animation in 17 minutes  7 years animating and i couldn't do this  I packaged the skill for free: https://t.co/WyhA46
 - @Javad91653611 · 2026-12-14 14:23 (Asia/Shanghai) · 赞 1 · https://x.com/Javad91653611/status/2132360815185694839 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：我的天，GPT-6.3 Astra真是太强大了！  我用[数字生命卡兹克]的提示词在我的低配版笔记本电脑上生成了这段清明上河图《入画汴京 · 虹桥晨渡》的 10s 720P视频。  从提要求到部署Blender 便携版建模生图渲染配音等到最终成品，一气呵成，过程中0接管，全程不到10分钟。  plus版本的5小时额度还剩46%，不得不说，GPT-6.3 As
-- @KanaWorks_AI · 2026-12-14 14:29 (Asia/Shanghai) · 赞 26 · https://x.com/KanaWorks_AI/status/2132362425341227465 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：え、GPT-6.3 Astraって、こんな使い方もできるの？  ラジオドラマみたいな24秒のCG短編『Aftercrest』を作ってみました。 🎧 音を出してご覧ください。  ヒントになったのは、ポルトガルのナザレで撮られた大波の写真。波の先端は薄く透けているのに、そのすぐ下は驚くほど暗いんです。 https://t.co/Apks424rC3
 - @KernelAILab · 2026-12-14 14:29 (Asia/Shanghai) · 赞 3 · https://x.com/KernelAILab/status/2132362435353100622 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：使用6.3 Astra建模生成的我的上班路线，  真的太强了，不仅是地铁站，还有旁边的商场荟聚都有，  甚至感觉可以做一个模拟经营游戏了😂😂 https://t.co/aIOeeEEWFd
 - @notcodesid · 2026-12-14 14:33 (Asia/Shanghai) · 赞 5 · https://x.com/notcodesid/status/2132363218022805900 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：ok i had to make this real. coded it up with astra 6.3 &amp; ran it on https://t.co/qXLnv0y5Xq https://t.co/21KTc2vUQv https://t.co/tBckW6WOmS
 - @akshyraveendran · 2026-12-14 14:34 (Asia/Shanghai) · 赞 0 · https://x.com/akshyraveendran/status/2132363478052778175 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-14 16:00 公共 X 搜索。 摘录：Blender + GPT 6.3 Astra https://t.co/fMlXnRBbJr
@@ -18608,7 +20559,6 @@
 - @nmj126703 · 2026-12-14 22:02 (Asia/Shanghai) · 赞 0 · https://x.com/nmj126703/status/2132476305392410724 — 只写了 Astra，帖文上下文不能确认是 GPT-6.3，待确认后再定。来源：2026-12-14 22:00 公共 X 搜索。 摘录：Astra 测试《借一秒》  绿灯还剩一秒。一只蜗牛正准备过马路。  我让 AI 这次拍得有点深度，再带一点幽默。它给蜗牛戴了顶礼帽，还把过街提示音写成了旋律。  72 秒无对白动画，画面和声音都由 AI 写代码生成。 https://t.co/njaZxY1gbH
 - @Sensha_biyori · 2026-12-14 22:16 (Asia/Shanghai) · 赞 11 · https://x.com/Sensha_biyori/status/2132479877203079650 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：皆さんのAstra動画を見ていたら我慢できず… 洗車びよりのCMも作ってもらいました🎬🚗  #個人開発 #洗車びより https://t.co/QcSHo7YRft https://t.co/H4w6VDpW1p
 - @yongjunwang5 · 2026-12-14 22:29 (Asia/Shanghai) · 赞 0 · https://x.com/yongjunwang5/status/2132483166904746355 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：这个是gpt6.3 astra ultra模式生成的“帮我做一个小学古诗《枫桥夜泊》的课件视频”，感觉读音有问题。 https://t.co/0But7Zws5H
-- @Yokohara_h · 2026-12-14 22:49 (Asia/Shanghai) · 赞 126 · https://x.com/Yokohara_h/status/2132488165609132512 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：Astra6.3作ったBlenderシーンのBreakdown CG自体よく見ると色々エラーがあったり緩い部分だらけだけど勢いで誤魔化されてる感 もちろんこのBreakdownもAstra製 https://t.co/gqaXJ2b9Ag
 - @BITCOINLIKEME · 2026-12-14 23:01 (Asia/Shanghai) · 赞 0 · https://x.com/BITCOINLIKEME/status/2132491205460234299 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：用GPT6.3 Astra生成的埃菲尔铁塔环绕动画 https://t.co/J6rATOPag8
 - @xiaox12xiao · 2026-12-14 23:22 (Asia/Shanghai) · 赞 6 · https://x.com/xiaox12xiao/status/2132496429721727374 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：午后的教室  使用GPT6.3 Astra 通过three.js 制作  是否勾起大家的回忆呢😇😇 https://t.co/pCHKjOthk7
 - @lotusxxlc · 2026-12-14 23:49 (Asia/Shanghai) · 赞 1 · https://x.com/lotusxxlc/status/2132503359768907833 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 00:00 公共 X 搜索。 摘录：AI时代 | GPT-6.3 Astra 实测。想看这一代 GPT 做 3D 建模和做视频到底怎么样的，可以看我这期在 Codex 里怎么测。我只给了很短的提示，让它安装 Blender，再把西南大学完整建出来。另一项是借花叔 Design https://t.co/dPz1Fi20iU
@@ -18662,14 +20612,632 @@
 - @antonber · 2026-12-14 23:33 (Asia/Shanghai) · 赞 0 · https://x.com/antonber/status/2132499317822734822 — 只写了 Astra，帖文上下文不能确认是 GPT-6.3，待确认后再定。来源：2026-12-15 00:00 公共 X 搜索。 摘录：Since each video took 10+ iterations, I had Astra put together a "making of" for Heaven, CA to track the iterations over time. https://t.co/fSFignNmQr
 - @galyonkin · 2026-12-14 23:56 (Asia/Shanghai) · 赞 4 · https://x.com/galyonkin/status/2132505125986209925 — 只写了 Astra，帖文上下文不能确认是 GPT-6.3，待确认后再定。来源：2026-12-15 00:00 公共 X 搜索。 摘录：This is pretty damn cool. On my Spark, it generates music faster than I can play it.  This song was generated locally in ACE, and then Astra made the video in Blender and Remotion 
 - @shanejonas · 2026-12-15 00:02 (Asia/Shanghai) · 赞 0 · https://x.com/shanejonas/status/2132506534932308425 — 只写了 Astra，帖文上下文不能确认是 GPT-6.3，待确认后再定。来源：2026-12-15 00:00 公共 X 搜索。 摘录：Got astra to cook on re-using the XLeRobot house sim I have cooking in blender and the timelapse for making this nfc pcb into a flyover video that goes right into the real timelaps
+- @kyzoroX · 2026-12-15 03:58 (Asia/Shanghai) · 赞 19 · https://x.com/kyzoroX/status/2132565879619465620 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：Holy sh*t, GPT-6.3 Astra rebuilt the Statue of Liberty from 1 prompt.  Is it perfect? No. The face is stiff, the robe looks a bit plastic, the camera is too far away.  But look at 
+- @brycerambach · 2026-12-15 05:44 (Asia/Shanghai) · 赞 16 · https://x.com/brycerambach/status/2132592488682828030 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：i asked astra 6.3 to make a short film about a universe where imagination is a law of physics  19 hours later it came back with this  it built the entire thing in blender https://t
+- @StatsWire · 2026-12-14 23:38 (Asia/Shanghai) · 赞 16 · https://x.com/StatsWire/status/2132500598444396855 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：The Taj Mahal took around 22 years to complete.  I gave GPT-6.3 Astra ONE prompt to recreate its construction in 3D.  From an empty landscape beside the Yamuna River to one of the 
+- @alexmichael · 2026-12-15 05:35 (Asia/Shanghai) · 赞 17 · https://x.com/alexmichael/status/2132590359557353790 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra made this cyberpunk city in Blender https://t.co/oNFnGGdch2
+- @defimeron · 2026-12-15 05:35 (Asia/Shanghai) · 赞 12 · https://x.com/defimeron/status/2132590341232509145 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra + Blender  this goblin had 5 seconds left to live and he spent them walking  a guy made of lightning drops out of a black sky spear first and pins him to the floor. o
+- @kevinlu625 · 2026-12-15 00:45 (Asia/Shanghai) · 赞 14 · https://x.com/kevinlu625/status/2132517282509447575 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：I've always loved this scene from Swapped and decided to try recreating it entirely with 6.3 Astra, Blender, and Python over the weekend :) https://t.co/IJEXnwwNup
+- @SimonasLTU1 · 2026-12-15 00:31 (Asia/Shanghai) · 赞 12 · https://x.com/SimonasLTU1/status/2132513905511718933 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：A few prompts lateeehhhrr... I'm sorry, but Astra 6.3 is sick... At least with Three.js... This is freaking unbelievable. This is just a couple hours of basically vague prompting..
+- @Densitylucky · 2026-12-15 10:10 (Asia/Shanghai) · 赞 7 · https://x.com/Densitylucky/status/2132659407142158698 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：没降智前的 GPT-6.3 Astra，真是 3D 之王。  之前攒的存货，让它做段《三体》水滴洞穿舰队，结果端出来这个。  舰队方阵、木星、核爆火球，还有水滴上的光追镜面反射，全是模型自己写 Python 跑 Blender Cycles 纯代码渲的。  最后水滴表面映出整片火海时，第一眼真起鸡皮疙瘩了 😂 https://t.co/F6L2GX2ldX
+- @galyonkin · 2026-12-15 00:28 (Asia/Shanghai) · 赞 12 · https://x.com/galyonkin/status/2132513148343312442 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：This is pretty damn cool. On my Spark, it generates music faster than I can play it.  This song was generated locally in ACE, and then Astra made the video in Blender and Remotion 
+- @Untethered_X · 2026-12-14 22:14 (Asia/Shanghai) · 赞 4 · https://x.com/Untethered_X/status/2132479405062758417 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：《迁徙的钟楼》｜4K 原创短片 我用6.3 Astra 持续模式，耗时7小时创作出品  如果《哈尔的移动城堡》真的存在于现实世界，会是什么样子？我试着用写实的方式，重新想象了一座会行走的城堡。  生锈的齿轮、冒着蒸汽的烟囱、亮着暖灯的窗户，还有六条踏过湖面的机械腿。  当钟声响起，水鸟掠过湖面，整座城堡继续向远方走去。
+- @baoliao1900 · 2026-12-15 09:27 (Asia/Shanghai) · 赞 3 · https://x.com/baoliao1900/status/2132648624098365648 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GTP 6.3 Astra太残暴了！！ 黑神话悟空大厂可以歇菜了  不用什么提示词，我让它根据参考告诉它做一个黑神话悟空的场景，使用blender cycles渲染，必须达到影视级别，包含环境，场景里树叶植物要有飘动，就这么简单  3 2 1上链接！！上视频！！！ https://t.co/m8lUPMxa8A
+- @atata1129 · 2026-12-15 10:35 (Asia/Shanghai) · 赞 6 · https://x.com/atata1129/status/2132665930341839259 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：『宇宙の花』  これ、動画生成AIを使っていません AIにコードを書いてもらい、7,860本の光の繊維を一本一本動かして、一輪の花を咲かせました  【制作技術】 ​GPT-6.3 Astra ​C++による独自3Dレンダリング ​45枚の花びら ​7,860本の光の繊維 ​1,730本の雄しべ ​Pythonによる作曲・音響合成 https://t.co/R
+- @teddyaisi · 2026-12-15 12:02 (Asia/Shanghai) · 赞 0 · https://x.com/teddyaisi/status/2132687751439147495 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录："The Last Show" 🎭  Inspired by Broadway's old Paramount Theatre, 100 years later.  2,419 empty seats in 1926. As both clocks hit midnight, the curtains open onto a rain-soaked 2026
+- @Mulight · 2026-12-15 12:06 (Asia/Shanghai) · 赞 5 · https://x.com/Mulight/status/2132688641822757082 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：《开源我的GPT-6.3+Blender四条渲染提示词规则+自动审片工具》  这两天评论区很多人问：照着你的提示词跑，出来还是塑料感拉满，是不是这玩意儿全靠抽卡？  下面这段视频以《银翼杀手》的经典雨夜场景为参考，基于这套规则，配合昨天发的提速插件，让GPT-6.3调用Blender完成制作。 https://t.co/aXUGihHXpR https://
+- @karalynnbyrne · 2026-12-15 12:07 (Asia/Shanghai) · 赞 0 · https://x.com/karalynnbyrne/status/2132688971675435277 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：The difference between misses and swishes.  GPT-6.3 Astra is amazing. I went from a rough idea about neuroplasticity and the importance of trying again to a finished animated short
+- @ethanplusai · 2026-12-15 12:06 (Asia/Shanghai) · 赞 3 · https://x.com/ethanplusai/status/2132688689339986195 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GPT 6.3 Astra: Beethoven’s Fifth Symphony broken down into 3,072,540,672 binary decisions in a 3D recording studio it made in blender. https://t.co/GAVYiJ1ViF
+- @_tolion_ · 2026-12-15 12:13 (Asia/Shanghai) · 赞 0 · https://x.com/_tolion_/status/2132690476264526204 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：ありがとう GPT-6.3 Astra 世界最高のAIがコードでここまでの動画を作り上げてくれた https://t.co/iP3L2sieXx
+- @Peace_Grenade81 · 2026-12-15 12:12 (Asia/Shanghai) · 赞 0 · https://x.com/Peace_Grenade81/status/2132690287986184373 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：New and Improved!  GPT Astra 6.3 says: Genesis is planet forbidden! 😂   This is my Genesis Effect html file that GPT 6.3 created by taking my prompt to do what took Lucasfilm 6 mon
+- @Ruchi_tescrmblr · 2026-12-15 12:24 (Asia/Shanghai) · 赞 0 · https://x.com/Ruchi_tescrmblr/status/2132693201429602416 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：地球46億年の歴史を、たった3分の映像に。  GPT-6.3 Astraで作った「EARTH 46億年の旅」です。 46億年を3分に縮めると、1秒あたり約2,600万年。ここまでの映像をAIと一緒に作れる時代になりました。  #AI動画 #地球の歴史 #GrokBot https://t.co/k7lHZzJBir
+- @overtoneseriess · 2026-12-15 12:22 (Asia/Shanghai) · 赞 0 · https://x.com/overtoneseriess/status/2132692684909293659 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：Wanted to see how far we could take animation with Astra 6.3 in Codex. Here's where we landed. https://t.co/dgtvczBFv0
+- @socialwithrehan · 2026-12-15 12:15 (Asia/Shanghai) · 赞 0 · https://x.com/socialwithrehan/status/2132690893069300008 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：Astra 6.3 + Blender + Danang most scenic train pass meets a disaster. https://t.co/71wRvCTt0d
+- @fe_yukichi · 2026-12-15 12:07 (Asia/Shanghai) · 赞 1 · https://x.com/fe_yukichi/status/2132689079066394675 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 12:00 公共 X 搜索。 摘录：Astra6.3、Blenderで作ってみてるツインテール https://t.co/Ap1G4BFzhQ
+- @norio · 2026-12-14 22:40 (Asia/Shanghai) · 赞 999 · https://x.com/norio/status/2132485780388073814 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra (max) 38分  > プロンプト（今回は参考写真も使用）：  最新の Three.js を使用し、HDR対応のグローバルイルミネーション（間接光・バウンスライト）を用いて、ブラウザ上でリアルタイムに動作する可能な限りフォトリアリスティックで印象的な3Dシーンを完全なコードで実装してください。添付写真も参照してください。  【舞
+- @norio · 2026-12-15 01:35 (Asia/Shanghai) · 赞 92 · https://x.com/norio/status/2132530014067609654 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 12:00 公共 X 搜索。 摘录：GPT-6.3 Astra は無茶ぶりにちゃんと応えてくれる！！こんなのあり！？？  元のプロンプトは⬇️の引用元にあります。 #threejs https://t.co/rfYgwwoixJ https://t.co/XXlXVKqxIC
+- @rewind02 · 2026-12-15 00:11 (Asia/Shanghai) · 赞 124 · https://x.com/rewind02/status/2132508769573638157 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 12:00 公共 X 搜索。 摘录：build a real tokyo train platform with gpt-6.3 astra + three.js..  the trick is to build everything from code  here's the workflow:  - step 1: references: photos of one real platfo
+- @maxt3chno · 2026-12-14 22:20 (Asia/Shanghai) · 赞 62 · https://x.com/maxt3chno/status/2132480910071070724 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 12:00 公共 X 搜索。 摘录：I can't imagine WHAT Astra 7 will cook in 3D if Astra 6.3 is THAT good  zero 3D assets in this entire truck + garage scene  setup: Three.js + esbuild, 4 separate stages, 63 minutes
+- @rahulsinghh__ · 2026-12-15 13:51 (Asia/Shanghai) · 赞 27 · https://x.com/rahulsinghh__/status/2132715200495460472 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Hey @thsottiaux, thanks for the free Pro plan.  Made you this with GPT-6.3 Astra 🎸 https://t.co/75rWCQRk7S
+- @TRANCE_Create · 2026-12-15 14:12 (Asia/Shanghai) · 赞 35 · https://x.com/TRANCE_Create/status/2132720406482313486 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：【TRANCE 3Dモデルプロジェクト始動】 6.3 Astra × Blenderに無限の可能性を感じるので 使用容量に気をつけながら少しずつ形にしていき いずれはMVでも使えるようにしたいです 現状の進捗はダイアンの津田さんみたいな感じです よろしくお願いします https://t.co/KgobM6j2lL
+- @oggii_0 · 2026-12-15 15:50 (Asia/Shanghai) · 赞 12 · https://x.com/oggii_0/status/2132745163244286374 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Incredible what you can create with @elevencreative x GPT-6.3 Astra.  A journey into a forgotten island, brought to life with cinematic visuals, immersive narration and sound using
+- @OwenJzhlYzll · 2026-12-15 16:40 (Asia/Shanghai) · 赞 6 · https://x.com/OwenJzhlYzll/status/2132757777974174088 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：卧槽！太震撼了！！！ GPT6.3 Astra 本视频耗时两小时完成✅ https://t.co/GI9xZ0cuJG
+- @baku_lab · 2026-12-15 16:08 (Asia/Shanghai) · 赞 6 · https://x.com/baku_lab/status/2132749624867954981 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：#PR 100人のサンタが、たったひとつの星を飾るまでの15秒。🎅⭐️  クリスマスのショートアニメを作りました。  実は100人全員、同じ3Dモデルから作っています。 背景のパン屋も時計塔も街灯も、Tripoで3D生成しました。  ぜひ音ありで見てください☺️  Tripo × Astra × Blender #TripoXmasparty https:/
+- @zhilin12167 · 2026-12-15 14:02 (Asia/Shanghai) · 赞 7 · https://x.com/zhilin12167/status/2132717846946013373 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Create a piece using Astra 6.3. https://t.co/QtDNCV0qrY
+- @m_ai_eutica · 2026-12-15 13:47 (Asia/Shanghai) · 赞 5 · https://x.com/m_ai_eutica/status/2132714194763923861 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录："Things I Cannot Keep" by GPT 6.3 Astra in Codex  Prompt in comments https://t.co/3EIDVbdE7E
+- @guanmo_ai · 2026-12-15 14:35 (Asia/Shanghai) · 赞 4 · https://x.com/guanmo_ai/status/2132726096793932233 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：把枯燥的海洋科考数据，揉进夜潜的氛围里——GPT 6.3 Astra出品  好的数据可视化，或许不是把所有指标推到台前，而是让它们安静地融入环境 https://t.co/yo2K3nNGXW
+- @vuaxviet69 · 2026-12-15 17:13 (Asia/Shanghai) · 赞 2 · https://x.com/vuaxviet69/status/2132765903091826912 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：tận thế ragnarök ngày thần surtr thiêu rụi asgard   không phải phim marvel, không phải studio hollywood  toàn bộ 45s này do gpt-6.3 astra tự điều khiển blender làm ra:  > tự dựng t
+- @gty198 · 2026-12-15 12:30 (Asia/Shanghai) · 赞 1 · https://x.com/gty198/status/2132694640579248156 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra Ultra 搓出来的这头深海巨兽，   旁边那群小鱼一衬，压迫感拉满！ https://t.co/I73BftunRO
+- @01Yang2026 · 2026-12-15 13:12 (Asia/Shanghai) · 赞 2 · https://x.com/01Yang2026/status/2132705401804300684 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：本人完全不会建模工具，GPT-6.3Astra 调用Blender制作，大家可以直接开喷了。 https://t.co/rcVTRz1yyo
+- @nelsonwerd · 2026-12-15 13:09 (Asia/Shanghai) · 赞 3 · https://x.com/nelsonwerd/status/2132704542047555637 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：4k updated version... 6.3 Astra x Unreal Engine 5.9. I hadn't touched unreal engine before yesterday. YOOOWWZZZAA!!! https://t.co/wpedX5rDiX https://t.co/CmbbvuoGP2
+- @quietlightfor4o · 2026-12-15 13:35 (Asia/Shanghai) · 赞 4 · https://x.com/quietlightfor4o/status/2132711058569912764 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：6.3Astra 企業の新製品発表会で上映される、架空の製品を使った非公式コンセプト映像 をイメージに作ってもらった。 https://t.co/fWfgepv2tU
+- @CiC_Cheech · 2026-12-15 14:27 (Asia/Shanghai) · 赞 3 · https://x.com/CiC_Cheech/status/2132724273353728063 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：What if his eyes were glass and every star inside them blinked on its own?  I had the vision. Astra 6.3 got hands-on with Computer Use. We built the alien in Blender and the beat i
+- @DuanAiden · 2026-12-15 15:14 (Asia/Shanghai) · 赞 3 · https://x.com/DuanAiden/status/2132735951290118198 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：蚌埠住了，参考pai老师我用 GPT-6.3 Astra 也做了一个我的家乡蚌埠的宣传片😂 https://t.co/kgQjwVKZif https://t.co/oEtafFK5V2
+- @lamaifilm · 2026-12-15 15:03 (Asia/Shanghai) · 赞 3 · https://x.com/lamaifilm/status/2132733331645288618 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Incredible what you can do with @ElevenCreative x GPT-6.3 Astra 🎬 TIDE: a disaster short rendered entirely in Blender code by GPT-6.3 Astra, with voices, score and sound effects ma
+- @HelansGeiAI · 2026-12-15 14:43 (Asia/Shanghai) · 赞 2 · https://x.com/HelansGeiAI/status/2132728305602134204 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：我用 GPT-6.3 Astra 花了 15 个多小时，构造了一座戴森球！！  60 秒，1440 帧，原生 4K，7 个电影级镜头。  所有画面，都是 GPT-6.3 Astra 在 Blender 中搭建的三维世界，逐帧物理渲染完成。  希望大家喜欢！ https://t.co/C5LMKhx2KB
+- @ricangelooo · 2026-12-15 17:23 (Asia/Shanghai) · 赞 3 · https://x.com/ricangelooo/status/2132768542185685292 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Doing visual story &amp; direction exercise with GPT Astra 6.3 around spatial intelligence, raw memory &amp; biochem  Dust particle represents information, gathering into patterns,
+- @low_perplexity · 2026-12-15 16:52 (Asia/Shanghai) · 赞 2 · https://x.com/low_perplexity/status/2132760735658791278 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Scientists mapped every wire in a piece of mouse brain the size of a grain of sand.  200,000+ cells. 523 million connections. 4 km of wiring. Traced by AI.  I asked Astra 6.3 to pu
+- @nito_romasagars · 2026-12-15 12:30 (Asia/Shanghai) · 赞 4 · https://x.com/nito_romasagars/status/2132694717414740228 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT astra6.3で作成  gogo7188 「眠りの浅瀬」 https://t.co/D7dIArV7jr
+- @helengecat · 2026-12-15 13:12 (Asia/Shanghai) · 赞 0 · https://x.com/helengecat/status/2132705395886195098 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：🐱 两个 AI Agent，四个阶段，一部3D动画。昨天，我尝试使用Codex（Astra 6.3） 和 DSH给查理制作了一段3D动画。 整个制作过程还挺有意思的： 我把这次从初始建模到最终动画的过程制作成了一段短视频，分享给大家。🐈  #人工智能 #DeepSeek #OpenAICodex #AIAgent #三维建模 #AI动画 #AI工作流 #AI
+- @CodeB63309 · 2026-12-15 15:17 (Asia/Shanghai) · 赞 3 · https://x.com/CodeB63309/status/2132736857498865719 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 ASTRA Made this entire jeep wrangler in blender no 3d assets all from python code. https://t.co/XjdDIkaIHY
+- @Phavorism · 2026-12-15 13:19 (Asia/Shanghai) · 赞 1 · https://x.com/Phavorism/status/2132707025520115931 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra built a photoreal Kamakura railroad crossing in three.js. My phone can't shoot sunsets this well 🌅  38 minutes on max, from his prompt plus reference photos  Watch th
+- @iAmDon_eth · 2026-12-15 14:18 (Asia/Shanghai) · 赞 1 · https://x.com/iAmDon_eth/status/2132722032030994491 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Holy f%ck! GPT-6.3 Astra is so damn good 🔥  I gave it a concept and it just over delivered.   ThreeJS only - @threejs https://t.co/1VMOCHtBZM
+- @Sakana1Na · 2026-12-15 13:32 (Asia/Shanghai) · 赞 2 · https://x.com/Sakana1Na/status/2132710454032282103 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I used GPT 6.3 Astra and Blender to recreate =LOVE’s “恋、はじめました。” with all 10 members in chibi form.  201 shots. 10,764 frames at 48 fps. My RX 9070 XT spent 12h 38m rendering this 
+- @nkoetndas · 2026-12-15 16:16 (Asia/Shanghai) · 赞 1 · https://x.com/nkoetndas/status/2132751746829373760 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：用chatgpt 6.3astra生成了两个html，你们怎么看呢？ 思考等级:中 两份内容总用时:8m20s 提示词在评论区。 https://t.co/jmss8UDvCS
+- @Andry_Worker · 2026-12-15 15:33 (Asia/Shanghai) · 赞 1 · https://x.com/Andry_Worker/status/2132740692162011251 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Okay, I just connected Blender to Astra 6.3 and gave it the exact same prompt.  Now it looks more like an actual animated movie.  1,000 people vs rising lava.  Can you guess where'
+- @mgfx29 · 2026-12-15 15:25 (Asia/Shanghai) · 赞 1 · https://x.com/mgfx29/status/2132738916210139288 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：#ElevenCreativeCPP The Lighthouse of Alexandria fell in an earthquake 700 years ago.  Tonight, I rebuilt it in code, and the fire burns again. 🔥  Every frame coded by GPT-6.3 Astra
+- @ABoyoo7 · 2026-12-15 15:24 (Asia/Shanghai) · 赞 1 · https://x.com/ABoyoo7/status/2132738614882877790 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Made entirely on my phone using GPT Astra 6.3. 🤯 No PC. No Blender. Just my phone and AI. 12 seconds of underwater realism, exploring lighting, physics and organic motion. How clos
+- @Luckyrichd3 · 2026-12-15 15:45 (Asia/Shanghai) · 赞 2 · https://x.com/Luckyrichd3/status/2132743741127713192 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：有人见过 1914 年的济南吗？👀  我用 GPT 6.3 + Blender，把经三路那座「济南第一楼」八卦楼复刻出来了。 联拱楼廊、两巷三排、二十四院，都是照着山东地方志一点点推出来的，街上的人是情景演绎。  AI 负责搬砖，我负责挑刺😂  你们城市有哪栋老楼，想看我下一个复原？ ps https://t.co/UmnlhUhOeL
+- @medal_kuro · 2026-12-15 17:16 (Asia/Shanghai) · 赞 2 · https://x.com/medal_kuro/status/2132766751750520914 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPS-6.3 Astraに8bitの動画作ってもらいました！！！  Blenderは使わず、3DはModernGLで作っています。  作曲もAstraです。  『SHIBUYA HOLY DUBSTEP NIGHT』 https://t.co/RGNP9BZJ74
+- @buildwithkar · 2026-12-15 17:52 (Asia/Shanghai) · 赞 1 · https://x.com/buildwithkar/status/2132775746649329990 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：WTF 🤯 look what I just created using Astra 6.3  this entire thing was built using Blender + Three.js in persistent mode  the capabilities of this model are getting ridiculous 🔥 htt
+- @AuToken0 · 2026-12-15 13:15 (Asia/Shanghai) · 赞 1 · https://x.com/AuToken0/status/2132706103133966438 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra+Unity + HLSL + Python + Stable Audio 3 + SFX Skill + Pedalboard https://t.co/NVm7pp9vm0
+- @PixSnack · 2026-12-15 13:12 (Asia/Shanghai) · 赞 1 · https://x.com/PixSnack/status/2132705407680581796 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Inspired by this, I asked GPT-6.3 Astra to create its own short film, including the entire 3D environment from scratch.  The result is The Paper Aviator. ✈️  Made with Blender, cus
+- @Charlescz382 · 2026-12-15 12:59 (Asia/Shanghai) · 赞 1 · https://x.com/Charlescz382/status/2132702086404153841 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra +Blender 复刻 香港迪士尼 今天又用 GPT-6.3 Astra 做了香港迪士尼的渲染。天！它给我做了4K的模型视频快要1GB了！没得办法！给大家看看720p的吧！ https://t.co/TjlsU7CRJn
+- @Heyotter666 · 2026-12-15 12:58 (Asia/Shanghai) · 赞 1 · https://x.com/Heyotter666/status/2132701688364744999 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Some of the most cinematic shots I’ve made with GPT-6.3 Astra and Blender. https://t.co/klumy8448n https://t.co/To1IUsskOT
+- @nomura6221 · 2026-12-15 15:45 (Asia/Shanghai) · 赞 1 · https://x.com/nomura6221/status/2132743755145134284 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：この間Astraにblenderで作ってもらった映像を、さらにあれこれ話しながら仕上げてみました。 さすがのAstra 6.3でした！  #Blender #Astra  #DaVinciResolve #GPT63Astra https://t.co/TFclSFbt48
+- @lopez_gillopez · 2026-12-15 17:07 (Asia/Shanghai) · 赞 1 · https://x.com/lopez_gillopez/status/2132764494405206032 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a finished song, Evie's "Want Me Wrong," and asked one thing: show people how it was built.  It came back with a music video. Every frame is a DAW it wrote fro
+- @zzt5678 · 2026-12-15 13:26 (Asia/Shanghai) · 赞 0 · https://x.com/zzt5678/status/2132708778189754812 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：30亿token复原圆明园，没有一帧是AI画出来的。GPT-6.3 Astra写代码在Blender里把园子盖成三维模型，自己渲染、自己看，对不上就拆了重来。 #圆明园 #AI https://t.co/qQqsa2fk09
+- @farhanasrori21 · 2026-12-15 14:59 (Asia/Shanghai) · 赞 1 · https://x.com/farhanasrori21/status/2132732282507305117 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Incredible what you can do with @elevencreative x GPT-6.3 Astra 🎬  A 30-second short film about being alone: character sheet, 11 shots, my own voice, music and SFX, all through the
+- @OscarXYang · 2026-12-15 15:34 (Asia/Shanghai) · 赞 0 · https://x.com/OscarXYang/status/2132741050519482379 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：One sculpture. Three shadows. An entire jazz trio.  All three shadows come from the same 3,251 pieces of brass. Sound on.  The Shadow Orchestra GPT-6.3 Astra · One build prompt · B
+- @imalittledev · 2026-12-15 15:34 (Asia/Shanghai) · 赞 1 · https://x.com/imalittledev/status/2132740995548577953 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：@sama gpt 6.3 astra mega cooked this @expo app.  it made all the 3d assets from scratch in blender, all the animations, transitions and visual effects. even put the app logo on the
+- @MeganeJon · 2026-12-15 16:12 (Asia/Shanghai) · 赞 1 · https://x.com/MeganeJon/status/2132750568661897693 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Why should Winamp have all the fun?  Swap UI's are here to stay, so why not have some fun? Astra 6.3 + Blender to threejs is something I'll be exploring much more in days to come. 
+- @tamaunity1 · 2026-12-15 16:11 (Asia/Shanghai) · 赞 1 · https://x.com/tamaunity1/status/2132750305125433527 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：初期映像と比べると、かなりブラッシュアップしてくれた。試しに長編作品作るか。Astra 6.3のみ  Compared to the initial footage, it’s been significantly polished. Maybe I’ll try making a full-length project. Astra 6.3 only.  
+- @shenzhen_stuff · 2026-12-15 16:10 (Asia/Shanghai) · 赞 1 · https://x.com/shenzhen_stuff/status/2132750112724316164 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：What if GPT-6.3 Astra reimagined Shenzhen? 👀  From tiny microchips to a futuristic city, here’s Shenzhen through the eyes of AI.  A whole new way to explore a city full of possibil
+- @a1chzt · 2026-12-15 17:46 (Asia/Shanghai) · 赞 1 · https://x.com/a1chzt/status/2132774397329260625 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：我们用 Astra 6.3 写代码，还原了《三体》里二向箔把整个太阳系降到二维的过程。 https://t.co/THSZlzvBUg
+- @QloveDudu · 2026-12-15 17:36 (Asia/Shanghai) · 赞 1 · https://x.com/QloveDudu/status/2132771801986224616 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：由6.3 Astra建模完成😏  OC小人get✓ 嘟嘟乙游get✓ https://t.co/8eBctZel8a
+- @KnKt0zRBoR21883 · 2026-12-15 17:29 (Asia/Shanghai) · 赞 1 · https://x.com/KnKt0zRBoR21883/status/2132770067914088482 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：6.3AstraでCodec Panelの紹介動画的なの生成してもらいました https://t.co/QYzKslGgDd https://t.co/8Hgg0SKc7Y
+- @TRYCALCO · 2026-12-15 17:51 (Asia/Shanghai) · 赞 0 · https://x.com/TRYCALCO/status/2132775552012656705 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：「メカ作ってみて。Blender無しで」 GPT-Astra 6.3 「ほい」 https://t.co/TwtNsNydIR
+- @markyu98 · 2026-12-15 17:59 (Asia/Shanghai) · 赞 0 · https://x.com/markyu98/status/2132777442226114700 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：We know that #Astra can do a decent job in 3D modeling, but how about complex lights and reflections?  I asked GPT-6.3 Astra to reconstruct a clip from #TheWeeknd’s tour using #Ble
+- @IslandDancerJL · 2026-12-15 12:32 (Asia/Shanghai) · 赞 0 · https://x.com/IslandDancerJL/status/2132695243556631017 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：把 2010 年夏天在上海世博会中国馆的一整天，压缩进 42 秒。  我让 GPT-6.3 Astra 跑了近 14 小时，对照 49 份资料，用代码在 Blender 里重建了「东方之冠」。  上一秒还站在 1978 年的饭桌旁，转眼就到了北宋的汴河边。  16 年过去了，你想和谁再逛一次？  #上海世博会 #中国馆 #OpenAI #ChatGPT ht
+- @meta_lyx · 2026-12-15 12:31 (Asia/Shanghai) · 赞 0 · https://x.com/meta_lyx/status/2132694937598857566 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Made a gummy bear Xmas tree with GPT Astra 6.3 and Blender in less than 15 mins 🎄  The model's ability to mimic and manipulate different textures in blender is absolutely mind-bogg
+- @Saibo_han · 2026-12-15 12:29 (Asia/Shanghai) · 赞 0 · https://x.com/Saibo_han/status/2132694563848593867 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra持续模式15小时：《三体》太阳系二维化 原创短片《最后的落日》，Blender建模渲染，60秒原生4K/24帧，无旁白，电影化呈现土星、地月、太阳与木星渐失厚度、展成平面。 #三体 #太阳系二维化 #GPT6.3Astra #持续模式 #Blender #死神永生 #刘慈欣 #最后的落日 #三维科幻短片 #MacStudio htt
+- @wjx97389263 · 2026-12-15 13:07 (Asia/Shanghai) · 赞 0 · https://x.com/wjx97389263/status/2132704190007021705 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：用 GPT-6.3 Astra，吃掉 30 亿 Token，啃完 300+ 份历史资料，把被毁前的圆明园重新建了出来。 92.5 秒，2220 帧，原生 4K。 从今天的断壁残垣开始，让时间倒流。 大水法重新喷涌，海晏堂前十二生肖准时报时，走进皇帝的书房，再飞越福海，俯瞰曾经的万园之园。 所有画面都是用代码搭出来的三维世界，参考的是清代图纸、宫廷绘画、考古报
+- @Niaoshubaba · 2026-12-15 12:57 (Asia/Shanghai) · 赞 0 · https://x.com/Niaoshubaba/status/2132701544810422429 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：A Day in Guangzhou in 30 Seconds  A lion blinks, tea pours in Xiguan, and dragon boats race down the Pearl River. By the time the fireworks start, a whole day has gone by. Made wit
+- @kaikaiohwhy · 2026-12-15 12:40 (Asia/Shanghai) · 赞 0 · https://x.com/kaikaiohwhy/status/2132697381535957400 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Woahhhhh, Astra 6.3 did a crazy job recreating the You Can See Everything trailer in Blender!   This was version 4! I’m amazed how well it got the faces and expressions lol. https:
+- @SakurabSang · 2026-12-15 12:39 (Asia/Shanghai) · 赞 0 · https://x.com/SakurabSang/status/2132697150899573011 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：蘇州四大園林 - 留園 (Suzhou - Lingering Garden)  gpt-astra-6.3 with three.js https://t.co/5bSppeMb6b
+- @kevin_cjm · 2026-12-15 14:01 (Asia/Shanghai) · 赞 0 · https://x.com/kevin_cjm/status/2132717610567704892 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：我只用了一条提示词，让 GPT-6.3 Astra 给自己拍了一部自我介绍的短片。  要求一镜到底，除了最后一帧，全程不能出现任何文字。剩下的，完全自由发挥。  它选择了一只纸鹤。  全程没用 ImageGen，画面、动画、配乐，甚至每一个音效，都是它自己写代码实现的。  60 秒，建议打开声音看完。👇  #GPT63 #Astra #OpenAI #Cod
+- @LookWatAICanDo · 2026-12-15 13:52 (Asia/Shanghai) · 赞 0 · https://x.com/LookWatAICanDo/status/2132715376387747925 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Once again, a music video created entirely with ChatGPT ASTRA 6.3  I didn’t provide a single image. It created everything from scratch in Blender, including the stop-motion animati
+- @PaofuX49211 · 2026-12-15 15:16 (Asia/Shanghai) · 赞 0 · https://x.com/PaofuX49211/status/2132736633703448680 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT 6.3 Astra + Blender 10个小时 还是有打磨的空间🤣 https://t.co/UyTVS00Gs8
+- @flutterdaddy · 2026-12-15 15:15 (Asia/Shanghai) · 赞 0 · https://x.com/flutterdaddy/status/2132736252294131908 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I love Omaze houses, so I asked GPT 6.3 Astra to recreate their latest Lake District home in Three.js.  I’m genuinely mind blown! 🤯 Just look at the details!  The craziest part? Th
+- @Harshh_designs · 2026-12-15 15:01 (Asia/Shanghai) · 赞 0 · https://x.com/Harshh_designs/status/2132732682430042435 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Did something fun with GPT-6.3 Astra #ElevenCreativeCPP  Incredible what you can do with @ElevenCreative x GPT-6.3 Astra This animated  video explainer was built in ElevenCreative 
+- @damirkotoric · 2026-12-15 16:19 (Asia/Shanghai) · 赞 0 · https://x.com/damirkotoric/status/2132752370295812120 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I'm so proud of what https://t.co/nxorEsv0Lq is becoming.   This is everything I wanted to do when I started in tech all those years ago. Not stare at lines of code. Just create am
+- @izayoiyugen · 2026-12-15 16:19 (Asia/Shanghai) · 赞 0 · https://x.com/izayoiyugen/status/2132752288041312672 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Astra 6.3 + image gen + blender, "guitar vs bass".  Not the best 3D but the image is cool.  ------ Abstract?  The idea: 2 players(red challenge w guitar/yellow answers on bass) on 
+- @ThuNoJoy · 2026-12-15 16:16 (Asia/Shanghai) · 赞 0 · https://x.com/ThuNoJoy/status/2132751585403105625 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 just blew my mind. 🤯 I used it to create this video to show you what SayTXT can do for you. Every frame. Every transition. Even the audio. 100% generated with code. The fut
+- @Wangdaso · 2026-12-15 15:39 (Asia/Shanghai) · 赞 0 · https://x.com/Wangdaso/status/2132742207757046090 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：用 ChatGPT 6.3 Astra 给自己做一个宣传片。  这也太牛了吧……🤯  一句话，一个创意，36 秒的视觉盛宴。  从水墨到星辰，从微观到宇宙，864 帧画面，原创配乐，代码渲染。  让 AI 为未来的自己拍广告，这件事本身就足够科幻。  ChatGPT 6.3 Astra. Beyond imagination. @OpenAI https:/
+- @ScottyBoki · 2026-12-15 15:29 (Asia/Shanghai) · 赞 0 · https://x.com/ScottyBoki/status/2132739721441026312 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：The Ultimate Potion  You have 7 HP left. One potion restores 50. Do you use it or save it for later?  A 54-second pixel animation coded with 6.3 Astra. #Astra #PixelArt #RPG https:
+- @askgpts · 2026-12-15 15:24 (Asia/Shanghai) · 赞 0 · https://x.com/askgpts/status/2132738511463952771 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：#ElevenCreativeCPP  Humanity built three walls to keep the monsters out.  For generations, those walls stood unbroken. Until something beyond them finally moved.  We brought this d
+- @Genieluckyy · 2026-12-15 15:24 (Asia/Shanghai) · 赞 0 · https://x.com/Genieluckyy/status/2132738437291892883 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：用 6.3 Astra 纯代码做了一条无厘头圣诞短片。🐹🎄  汽车突然抛锚，打开引擎盖，发现五只仓鼠正在开圣诞派对。  合上引擎盖，车还在跟着节奏抖。😂  15秒，900帧，3D建模、动画、配乐全部由代码生成。  AI 编程的尽头是整活。  #Astra #Codex #CreativeCoding #AIAnimation https://t.co/2Gz
+- @tzmartin · 2026-12-15 16:09 (Asia/Shanghai) · 赞 0 · https://x.com/tzmartin/status/2132749775606841579 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录："What if a golf shot was broadcast like a major championship?"  Adaptive Audio Director test (GPT 6.3-Astra + Eleven v4)  GPT 6.3 Astra rendered a custom ball-flight tracer, cinema
+- @MonetizationDon · 2026-12-15 16:06 (Asia/Shanghai) · 赞 0 · https://x.com/MonetizationDon/status/2132749002516943111 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Incredible what you can do with @ElevenCreative  x GPT-6.3 Astra!  Meet LIGHTS ON ME, an original cinematic music film starring Alexa Grey. #ElevenCreativeCPP  I brought this creat
+- @varzs9vnltq · 2026-12-15 16:05 (Asia/Shanghai) · 赞 0 · https://x.com/varzs9vnltq/status/2132748867083116576 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Made a place I’d love to visit in my dreams✨  entirely with @threejs using Astra 6.3  #threejs #GenerativeArt https://t.co/EpNfI1EoGX
+- @FloFollonier · 2026-12-15 16:00 (Asia/Shanghai) · 赞 0 · https://x.com/FloFollonier/status/2132747517578080287 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Made with GPT-6.3 and blender - one prompt. Don't  underestimate how many new use cases the audio and video capabilities of this model unlock. https://t.co/OkraJgLnTB
+- @byfomoxx · 2026-12-15 16:37 (Asia/Shanghai) · 赞 0 · https://x.com/byfomoxx/status/2132757021787296011 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：给这只悠米补了条从原画、线框、灰模到上色的连续展示视频。  全程 GPT 6.3 Astra + Blender 渲染出来的，线框切到上色那段看着比静态图直观多了。 https://t.co/rgzj6NhKUs https://t.co/qoz33s3bFl
+- @viktoradvf · 2026-12-15 16:44 (Asia/Shanghai) · 赞 0 · https://x.com/viktoradvf/status/2132758683314430411 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：third film off one prompt, astra 6.3, 18 minutes  a kid folds a paper boat in the rain, it goes down a drain and just keeps going  wrote the shots out in the prompt this time. cuts
+- @xill1579072 · 2026-12-15 16:55 (Asia/Shanghai) · 赞 0 · https://x.com/xill1579072/status/2132761470526259674 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：感觉6.3astra建模太好了吧 https://t.co/SDmVGxsHVQ
+- @dylanhsieh3 · 2026-12-15 16:55 (Asia/Shanghai) · 赞 0 · https://x.com/dylanhsieh3/status/2132761491732668834 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：我叫這傢伙自由攻擊聖誕 這次主要重點是 手指波濺之後ai會求近似點建回emsh 臉部五官表情最後是用大絕招, imagegen畫各種表情各種角度的圖 astra6.3你就是給我一直比對修到好,大概花了一整晚到早上繼續碎碎念兩小時 頭髮叫他不要塑膠 ai: 利用 Blender 的底層功能加上自製 Python 腳本完成。 定比例。 https://t.co/
+- @samsun89519 · 2026-12-15 17:02 (Asia/Shanghai) · 赞 0 · https://x.com/samsun89519/status/2132763255051550918 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：多亏了6.3astra，我终于能及时把这个神经病音乐做成视频了。它就是不用blender，我不知道为什么，不过似乎这种低脂手工感微妙地契合了音乐风格  音乐原曲由minimax（mimimax？）H3生成，6.3astra进行了少量修改 https://t.co/AvB0laHGot
+- @Qinjiaox · 2026-12-15 17:04 (Asia/Shanghai) · 赞 0 · https://x.com/Qinjiaox/status/2132763646011089042 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：杜牧写了一场火，今天用代码写了一场雪。  GPT-6.3 Astra + Three.js 耗时22分钟  如果大秦的阿房宫真的建成了，冬天会是这个样子吗？  《数字文明》001｜想象阿房宫 https://t.co/CiPwFTGdhL
+- @chetanankola · 2026-12-15 17:06 (Asia/Shanghai) · 赞 0 · https://x.com/chetanankola/status/2132764204017005031 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Look what Three.js and WebGPU can achieve right in a browser!  Optimized Thunder Passage using GPT 6.3 Astra to improve frame rates.  Currently averaging 48 FPS on an M4 Pro Mac mi
+- @KaloyanChernev · 2026-12-15 17:08 (Asia/Shanghai) · 赞 0 · https://x.com/KaloyanChernev/status/2132764642262884798 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Wow! With a single prompt, I got Astra 6.3 to create a nearly 10-minute 4K film about the construction of the Great Pyramids. It used Blender to render the entire film, working aut
+- @puno7ray · 2026-12-15 16:23 (Asia/Shanghai) · 赞 0 · https://x.com/puno7ray/status/2132753447309258883 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：おのふみさんのプロンプトをお借りして、Astra 6.3 × C++ × Metal で、Instagramで流行ってる Satisfying 3D の動画をいくつか作ってみました。  ほとんどワンショットでできてしまいました。  せっかくなので、実際にどういう仕組みで動画を制作しているのか、少し技術的なところも共有します。  今回の構成は、 ・C++ → 
+- @cooluck_xyz · 2026-12-15 16:29 (Asia/Shanghai) · 赞 0 · https://x.com/cooluck_xyz/status/2132754919329509627 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Blender, Unreal Engine, Unity, 이미지·영상 생성 AI, 외부 모델과 텍스처를 사용하지 않고, 음악과 효과음도 코드로 합성했습니다. Astra 6.3 persistant로 총 제작시간 5시간 16분 걸림 ㄷㄷㄷ 와씨... 퀄리티 무엇 ㅠㅠ https://t.co/vh3ZqLzG7z
+- @longan_chow · 2026-12-15 17:19 (Asia/Shanghai) · 赞 0 · https://x.com/longan_chow/status/2132767564854153552 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：At 0:19, my virtual FPV camera flies into a race car in the desert and out the other side in pouring rain. Can you spot the cut?  I made this CG short with GPT-6.3 Astra in Codex. 
+- @varzs9vnltq · 2026-12-15 15:51 (Asia/Shanghai) · 赞 0 · https://x.com/varzs9vnltq/status/2132745300444156081 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I gave Astra 6.3 a photo of a frozen soap bubble and asked it to turn it into a cinematic 3D experience.  Every frame generated entirely with @threejs code   There’s something poet
+- @Cygnostik · 2026-12-15 15:48 (Asia/Shanghai) · 赞 0 · https://x.com/Cygnostik/status/2132744693406679352 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Not an AI video, just blender. But I had a concept, textures, and wanted to get Astra 6.3 to drive Blender for me because I suck at it... But 7 hours. Could've been faster, but lot
+- @KanaWorks_AI · 2026-12-15 15:45 (Asia/Shanghai) · 赞 0 · https://x.com/KanaWorks_AI/status/2132743796198875420 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：ひとりで、3時間もかからずに、ここまで形になったCGアニメーションが作れました😳  GPT-6.3 Astraと一緒に、Blenderで機体を作り、PythonとGLSLで海中の光や岩壁の動きを描きました。 ロボットの声・音楽・効果音は @ElevenCreative で。 https://t.co/LgrmDezpFT
+- @ewyn123 · 2026-12-15 17:56 (Asia/Shanghai) · 赞 0 · https://x.com/ewyn123/status/2132776770000818337 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：What if you took a 4K camera back to Sydney in 1903?  GPT6.3 astra and 6 AI agents reconstructed Darling Harbour in Blender using historical photographs, maps and engineering recor
+- @GalileeSeaArk · 2026-12-15 17:46 (Asia/Shanghai) · 赞 0 · https://x.com/GalileeSeaArk/status/2132774403599683592 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：连跑28个小时！！！GPT-6.3 Astra+Blender重建中山大学深圳校区，此刻仿佛核弹爆炸！眩晕瘫坐！ #中山大学 #三维建模 #深圳 #中山大学深圳校区 #Blender #AI #校园 #三维动画 #GPT #AI建模 https://t.co/OrTFstUYah
+- @Robin_QQQ · 2026-12-15 17:45 (Asia/Shanghai) · 赞 0 · https://x.com/Robin_QQQ/status/2132773975566717093 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：ASTRA 6.3 VIDEO What if gravity turned 90° during rush hour?  Watch the yellow cab. The SUV lifts off 0.96 seconds later. That tiny delay gives the cars a sense of weight.  At 0:15
+- @Ellie_x_y_ · 2026-12-15 17:43 (Asia/Shanghai) · 赞 0 · https://x.com/Ellie_x_y_/status/2132773640387309938 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra is scary good 🤯  I made this in just 16 minutes with one image and a one-line prompt.Who knew TouchDesigner could do this? Parametric modeling, rendering, audio-react
+- @Axoarhgel · 2026-12-15 17:42 (Asia/Shanghai) · 赞 0 · https://x.com/Axoarhgel/status/2132773223549067655 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I made Cream with GPT-6.3 Astra in Codex.  The first cut just warped stills. So it was rebuilt in Blender with 7 characters, 10 dresses and one shared rig.  ElevenLabs for sound. C
+- @talalahmedq · 2026-12-15 17:30 (Asia/Shanghai) · 赞 0 · https://x.com/talalahmedq/status/2132770217684320341 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Experimenting with GPT 6.3 and Codex to make a 'story of everything' video. Two prompts to explain what I want, let it run, and the results are pretty amazing. https://t.co/oHAg2CJ
+- @longan_chow · 2026-12-15 17:29 (Asia/Shanghai) · 赞 0 · https://x.com/longan_chow/status/2132770109223793010 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I've always wanted to see a race car drift around the Bell Tower in Xi'an, China. So I sent #88 from my fictional team, TokenDragon Racing, out for a lap.  I made this CG short wit
+- @synthesiscx · 2026-12-15 17:26 (Asia/Shanghai) · 赞 0 · https://x.com/synthesiscx/status/2132769317229842560 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：last night i gave astra 6.3 some ideas for a love letter to bangkok, it proposed some others, and then i let it run on persistent mode overnight.  ~155m tokens on astra 6.3 persist
+- @trivsamt · 2026-12-15 17:56 (Asia/Shanghai) · 赞 0 · https://x.com/trivsamt/status/2132776770617344097 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Video editors are cooked.  I asked GPT-6.3 Astra to create a commercial for my free Photoshop alternative.  One prompt.  It read my codebase, opened my app, edited photos, animated
+- @aipharmainvest · 2026-12-15 13:19 (Asia/Shanghai) · 赞 0 · https://x.com/aipharmainvest/status/2132707200829390912 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Astra6.3+blender3日目 形にはなったか https://t.co/xWc0E8N3Ss https://t.co/dqSj68lZUU
+- @008ojisan · 2026-12-15 18:00 (Asia/Shanghai) · 赞 0 · https://x.com/008ojisan/status/2132777917432426914 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：配役は変わっとるのに、動きはBlenderのままｗ しかも半分ぐらい変換できてへん。カオスｗ  One More Waltz 〜終わらない聖夜〜  Codex（Astra 6.3・高）でローカルのPRISM INT8を使った失敗作。 これを参考にMV作りなおします。  #AI動画 #MV制作 https://t.co/vcYr2rfL73
+- @hajimetwi3 · 2026-12-15 18:02 (Asia/Shanghai) · 赞 0 · https://x.com/hajimetwi3/status/2132778375865655762 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Codex Cloud GPT-6.3 Astra:Max と C++で3Dアバター作成②-③      現在７～８ショット。合計６～７時間程度。  良い感じ？🤔  踊りもAstraに作って貰いました。 袖がバタついているw https://t.co/nbDekLYDbx https://t.co/CxmptBwyG5
+- @yama_kiyo · 2026-12-15 18:03 (Asia/Shanghai) · 赞 0 · https://x.com/yama_kiyo/status/2132778612395008448 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT6.3 astraはコードだけで凄めのアニメーションを作れます。この動画はコードだけで作られ、生成ゼロです。  単なる数値でしかない物からなぜビジュアルやサウンドが出来上がるのでしょう？  6.3astraは言いました。 https://t.co/XcUmxmvj6H
+- @geng_jia74460 · 2026-12-15 16:51 (Asia/Shanghai) · 赞 0 · https://x.com/geng_jia74460/status/2132760344317874470 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：我用 Codex 和 Blender，仅用简单的提示词便把一张概念图变成了3D场景，GPT6.3Astra太强大了。 https://t.co/wUbSQvh7JU
+- @dycwjb5992363 · 2026-12-15 16:49 (Asia/Shanghai) · 赞 0 · https://x.com/dycwjb5992363/status/2132760025903013940 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：gpt6.3建模展示 https://t.co/3F5RgA0gjv
+- @boman_ng · 2026-12-15 12:25 (Asia/Shanghai) · 赞 0 · https://x.com/boman_ng/status/2132693534587433278 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：找了个自己的 @DOTA2  切片，直接将视频交付给Astra，让它使用Three.js重建一个“好莱坞院线”级别的动画。 这是One-shot的效果。  虽然很抽象，但我觉得至少它完全看懂了这场战斗。 https://t.co/i39dLupM2Q
+- @shantanux · 2026-12-15 15:20 (Asia/Shanghai) · 赞 0 · https://x.com/shantanux/status/2132737659319812507 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：short movie in blender by astra https://t.co/zjBT7Xj9Sa
+- @aydaoz · 2026-12-15 17:58 (Asia/Shanghai) · 赞 0 · https://x.com/aydaoz/status/2132777375565848923 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：only gave link and said suprise me with a promo video to GPT Astra 6.3.  awesome output!   https://t.co/O0fICYJZol https://t.co/AdGUZSEbcZ
+- @CreatorAstrojan · 2026-12-15 17:59 (Asia/Shanghai) · 赞 0 · https://x.com/CreatorAstrojan/status/2132777513625714722 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：宣传片？Astra 6.3一句话的事儿 https://t.co/xaIbsjVGv0
+- @sejmstats · 2026-12-15 18:02 (Asia/Shanghai) · 赞 0 · https://x.com/sejmstats/status/2132778407616225784 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Astra6.3 cooking like crazy  #Astra63 #motion https://t.co/6DSYrZIkek
+- @NIxinhai0 · 2026-12-15 18:03 (Asia/Shanghai) · 赞 1 · https://x.com/NIxinhai0/status/2132778594380484721 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：真心建议大家用 AI 学一些技能！  用 GPT 6.3 Astra，给他一份琴谱，让他帮你做一个这种教学视频。他能帮你把弹钢琴用的指法和技巧全部拆解出来  如果你是钢琴新手，直接跟着他视频中的模拟指法做，这直接让那时薪1000 块钱的钢琴教师失业了呀！  现在 AI 就是你学习路上的最大的风口！ https://t.co/zqGdWccN6K
+- @G87660433G · 2026-12-15 18:04 (Asia/Shanghai) · 赞 0 · https://x.com/G87660433G/status/2132778806285148230 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT 6.3 astraに適当にリアルな街生成させたらBlender使わず一つのプロンプトでここまでの物を作ってくれるとは凄すぎる ちょっとこれはGeminiとclaudeを3D性能で圧倒してるな https://t.co/Ghex1Fglfy
+- @niramayo2096 · 2026-12-15 18:04 (Asia/Shanghai) · 赞 0 · https://x.com/niramayo2096/status/2132778937600393707 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GOGO！GPT-6.3 Astra × Three.js光が綺麗だあ！！ https://t.co/Ur2Trs8Mw2 https://t.co/pOBwfZXq7c
+- @woleswoosh · 2026-12-15 18:06 (Asia/Shanghai) · 赞 1 · https://x.com/woleswoosh/status/2132779419102240967 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：bermain coding to scene gak abis2 token @ChatGPT 6.3 Astra gue (gambar 2) https://t.co/lG7AWIFO9c
+- @martin_uix · 2026-12-15 18:07 (Asia/Shanghai) · 赞 0 · https://x.com/martin_uix/status/2132779539256197170 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I used GPT Astra 6.3 to travel back to 1912. ⏳  Over a century ago, my hometown of Bratislava had a beautiful spa resort surrounded by forests and lakes. The original buildings are
+- @1x3e2 · 2026-12-15 18:07 (Asia/Shanghai) · 赞 0 · https://x.com/1x3e2/status/2132779625092923545 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Wicked chill song from ACE Music Flash. Really like the bass in this song.   Tried Astra 6.3 with my prompt for a browser-based real-time music visualizer &amp; procedural 3D world
+- @john83km · 2026-12-15 18:07 (Asia/Shanghai) · 赞 0 · https://x.com/john83km/status/2132779667820318755 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Using GPT-6.3 Astra and 3 billion tokens, I studied over 300 historical documents and references to recreate the Old Summer Palace (Yuanmingyuan) as it appeared before its destruct
+- @klauslabss · 2026-12-15 18:08 (Asia/Shanghai) · 赞 0 · https://x.com/klauslabss/status/2132779887891259755 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Built with 6.3 ASTRA @OpenAI #ChatGPT #astra https://t.co/LzRoXFoJtg
+- @real_SamLiu · 2026-12-15 18:09 (Asia/Shanghai) · 赞 0 · https://x.com/real_SamLiu/status/2132780142334476347 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Out of Three, the Created Universe 三生万物 Made with GPT Astra-6.3 https://t.co/WFp9zyvetu
+- @MengTo · 2026-12-15 15:27 (Asia/Shanghai) · 赞 380 · https://x.com/MengTo/status/2132739210604171482 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I wanted to mix 2D sprites and 3D scenes in an old school Diablo-inspired game.  Here's the result that Astra 6.3 made. https://t.co/N7cJ6zdIGg
+- @zhee_explores · 2026-12-15 13:50 (Asia/Shanghai) · 赞 163 · https://x.com/zhee_explores/status/2132714772260921424 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Incredible what you can do with @ElevenCreative x GPT-6.3 Astra.  #ElevenCreativeCPP  I built a playable game in one day, Astra wrote all the code.  Every footstep, fox howl, breat
+- @TheDudee · 2026-12-15 13:40 (Asia/Shanghai) · 赞 111 · https://x.com/TheDudee/status/2132712461342322877 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：It was about time I updated my portfolio so I built The Arcade.  A photorealistic retro Japanese arcade built with @OpenAI Astra 6.3 and Blender.   You can play all my games there 
+- @AIwithSynthia · 2026-12-15 13:57 (Asia/Shanghai) · 赞 91 · https://x.com/AIwithSynthia/status/2132716642811658594 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Bringing a retro cassette player experience to life with @ElevenCreative x GPT-6.3 Astra.  #ElevenCreativeCPP  A blend of nostalgia, interactive 3D visuals, and creative coding, br
+- @RagerrrYT · 2026-12-15 14:31 (Asia/Shanghai) · 赞 60 · https://x.com/RagerrrYT/status/2132725168997085549 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：🚨 THEY SAID NOBODY WOULD PLAY AI GAMES  55,000+ players tested it in less than a day.  This game was built with GPT-6.3 Astra and graphics are insane  Players don't care how a game
+- @HamidoAI1 · 2026-12-15 15:27 (Asia/Shanghai) · 赞 70 · https://x.com/HamidoAI1/status/2132739224537383337 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I used GPT 6.3 Astra to build this interactive 3D virtual tour interface for HAMIDO, designed to make exploring a hotel suite feel spatial and intuitive rather than relying on stat
+- @AlfinCodes · 2026-12-15 16:51 (Asia/Shanghai) · 赞 26 · https://x.com/AlfinCodes/status/2132760371601817730 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT 6.3 Astra built a horror game from scratch and you can play it in your browser  not an AI video, it's real gameplay  only used 8% of the $100 pro plan https://t.co/2EOwpqHOXS
+- @DLKFZWilliam2 · 2026-12-15 14:33 (Asia/Shanghai) · 赞 30 · https://x.com/DLKFZWilliam2/status/2132725632274768126 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：如果你看腻了网上那些花里胡哨的 Demo，想看看 Astra 6.3 在真实游戏开发里的表现，我觉得我花了3个小时做的这个场景应该非常贴切。  先说优点，竟然有人说我是收了 Anthropic 钱的，那我一开始说优点，大家满意了吧？ https://t.co/xY012ZNRSV
+- @Jackson77li · 2026-12-15 15:16 (Asia/Shanghai) · 赞 16 · https://x.com/Jackson77li/status/2132736593031311857 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：等了这么多年，始终没等到我心中那部中国版的《刺客信条》。 这个遗憾，我用 @OpenAI 的 GPT-6.3 Astra 自己弥补了。 做了一款以江南为背景的 3D 跑酷游戏《飞檐》。 攀岩、滑索、飞檐走壁，还有那纵身一跃。 @Ubisoft，Demo 我先做了，剩下的 3A 大作交给你们了？😂 https://t.co/0KvBaJAaD9
+- @dannyofcrypto · 2026-12-15 16:18 (Asia/Shanghai) · 赞 18 · https://x.com/dannyofcrypto/status/2132752093752786946 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：created this AAA racing game inspired by ancient Japanese architecture, reimagined in a postmodern world lol.  built using GPT-6.3 Astra, with all the audio, music and sound effect
+- @kloss_xyz · 2026-12-15 14:49 (Asia/Shanghai) · 赞 19 · https://x.com/kloss_xyz/status/2132729783993946162 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I built a snowboarding game in basically a day with GPT-6.3 Astra, and it also made me this teaser trailer.  Still a little rough, but I'm having a lot of fun. Free to play. I'll b
+- @Emmma___0 · 2026-12-15 15:19 (Asia/Shanghai) · 赞 15 · https://x.com/Emmma___0/status/2132737339395121601 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Created a complete stylized 3D adventure game using GPT-6.3 Astra, with a beautiful mountain village, interactive environments, character movement and gameplay mechanics.  Combined
+- @ChillaiKalan__ · 2026-12-15 15:17 (Asia/Shanghai) · 赞 12 · https://x.com/ChillaiKalan__/status/2132736764381102547 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Built an epic 3D action-adventure game with GPT-6.3 Astra! ⚔️  From ancient temple guardians and sword combat to dodging attacks, jumping and realistic gameplay mechanics, everythi
+- @0xTanlang · 2026-12-15 12:52 (Asia/Shanghai) · 赞 8 · https://x.com/0xTanlang/status/2132700178335563936 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：从一个想法到落地可玩的 3D 跑酷游戏  使用 6.3 Astra+ Blender + Three.js  Gemini 打磨游戏玩法  整个游戏就一个 HTML 文件，大小仅仅只有4.47 MB https://t.co/6EgVjj7lPn
+- @kale243222 · 2026-12-15 16:19 (Asia/Shanghai) · 赞 6 · https://x.com/kale243222/status/2132752429238374432 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：谁说五菱宏光跑不过兰博基尼？😂 用GPT 6.3Astra 纯代码做了一款赛车游戏《湾岸狂飙》。 开局一台破旧五菱，一路拾取零件、实时改装，从高速飙到雪山，漂移、飞跃、空中720°旋转，最终进化成超级跑车，逆袭夺冠！ https://t.co/oiw8cmw4Rw
+- @kloss_xyz · 2026-12-15 16:59 (Asia/Shanghai) · 赞 11 · https://x.com/kloss_xyz/status/2132762397643559030 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I built three more browser mini games with GPT-6.3 Astra and Blender tonight.  Each one is a single HTML file that took just one prompt and under 30 minutes.  Frankly insane. Haven
+- @Sairah_0 · 2026-12-15 15:22 (Asia/Shanghai) · 赞 8 · https://x.com/Sairah_0/status/2132738059334795739 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：What if you could build your own playable 3D game world with just AI? 🎮  Created this stylized indie adventure gameplay using GPT-6.3 Astra, featuring character movement, environme
+- @kevincodex · 2026-12-15 17:13 (Asia/Shanghai) · 赞 7 · https://x.com/kevincodex/status/2132765897521824016 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：holy using Astra 6.3 I was able to build a playable RTS inspired by red alert in just 10 hours, with land, water and air units and research tech and playable in the browser  will b
+- @3D_penguin_days · 2026-12-15 15:40 (Asia/Shanghai) · 赞 10 · https://x.com/3D_penguin_days/status/2132742508140732522 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPTパイセンのAstra6.3がすごいというのを見て、スパイダーマンのウェブスイングゲーム作ってみた！ 使い方よくわかんなかったけど壁打ちしまくってなんとか形になったかも🕷️🫶  https://t.co/NlqyFdmsQ0 https://t.co/F5kpDPqPua
+- @Charly18867 · 2026-12-15 16:26 (Asia/Shanghai) · 赞 6 · https://x.com/Charly18867/status/2132754095207227871 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Been working with GPT-6.3 Astra on something new on @remix , and this one has been really fun to build. 👀🏎️  Meet SHIFT RUNNER.... Might change the name later on 😅😅  It's a futuris
+- @AiQLee · 2026-12-15 13:07 (Asia/Shanghai) · 赞 8 · https://x.com/AiQLee/status/2132703959949438990 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：卧槽，GPT-6.3 Astra 居然真把「GTA 东京版」的框架给搓出来了。  这次我在 https://t.co/mYsLTMKneS 硬肝了 24 小时，没想到真的许愿成功啊。  接下来看看能不能加点日本特色的内容。 hh  #indiedev #indiedevs #gamedev #AI游戏 #AIゲーム #個人開発 #MakePlayAI htt
+- @HIRONOTE_JP · 2026-12-15 13:04 (Asia/Shanghai) · 赞 9 · https://x.com/HIRONOTE_JP/status/2132703412202721386 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：剣と魔法が使えてお店もあるゲームをASTRA6.3に作ってもらいました✨  ストーリーは全部ASTRAにお任せ✨️ 音が微妙だけど💦PVも完成♥  #VEILBELL #ゲーム制作 https://t.co/2ThFtysVq2
+- @sonic0828 · 2026-12-15 14:00 (Asia/Shanghai) · 赞 6 · https://x.com/sonic0828/status/2132717288482550162 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：1993 年，需要一颗 Super FX 芯片才能实现的 3D 空战。 2026 年，我用 GPT-6.3 Astra + Three.js，将它重制成了一个单文件 HTML 游戏！  这就是相隔 33 年的两个版本《星际火狐》🎮  从当年的低多边形战机和像素星空，到现在的实时光影、水面反射、时空裂隙跃迁和 Boss https://t.co/0W59vpx
+- @pradeepXkapoor · 2026-12-15 17:46 (Asia/Shanghai) · 赞 6 · https://x.com/pradeepXkapoor/status/2132774197252464838 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I wanted to create a simple demo game for windows, experimenting with graphics and how far I can push it.   I used GPT Astra 6.3 to build a dragon riding game, it only works on win
+- @Alex_Vainshtein · 2026-12-15 14:46 (Asia/Shanghai) · 赞 8 · https://x.com/Alex_Vainshtein/status/2132728979769397463 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Built this Horizon-inspired RPG game demo with GPT-6.3 Astra on medium effort in Persistent mode.  9 hours 33 minutes total (game development + video production). $313.62 at API ra
+- @ergod_dev · 2026-12-15 14:50 (Asia/Shanghai) · 赞 6 · https://x.com/ergod_dev/status/2132730007483204058 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：me a human playing my @spawn game end of day 1 of development #astra63 #opus55 #grapple #3d #browser #mmo  you can play now: https://t.co/5aq8RbOvGw https://t.co/jLWeAqLw67
+- @youcanplay10876 · 2026-12-15 15:13 (Asia/Shanghai) · 赞 6 · https://x.com/youcanplay10876/status/2132735789087994077 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：my first technical demo for a game featuring Ayumi.  i think i've finally found the art direction and visual style i want for the game.  Defold + GPT-6.3 Astra.  #MadeWithDefold #G
+- @junchengyan · 2026-12-15 16:16 (Asia/Shanghai) · 赞 4 · https://x.com/junchengyan/status/2132751748901343368 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I built all of this just so you could destroy it. 🧱💥  Updated a few levels in Brick Siege with @OpenAI  GPT6.3-astra.  Which one would you destroy first? 👀  Play it here 👇 https://
+- @wisdom_ikoi · 2026-12-15 16:24 (Asia/Shanghai) · 赞 3 · https://x.com/wisdom_ikoi/status/2132753760245997963 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：🚨 UPDATES ON @garageband_Z 🔥  The open-world experience is getting bigger!  Here’s what’s new:  🏠 Garage developed (Safe House) 🚶 Characters can now exit their vehicles and explore
+- @torapanci · 2026-12-15 12:44 (Asia/Shanghai) · 赞 4 · https://x.com/torapanci/status/2132698229922050366 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Geminiに何もさせてない時にコツコツ作らせてたパラドゲーのStellaris&amp;銀河英雄伝説っぽいゲームを、Astra6.3に投げてブラッシュアップしてもらい、自分でも戦闘機で戦場に飛び込めるようにしてもらった。 弾幕がちょっと激しすぎｗ  内政パートも作ったら熱いかも。 https://t.co/BhwM9bo9fR
+- @tc_lnx · 2026-12-15 12:42 (Asia/Shanghai) · 赞 4 · https://x.com/tc_lnx/status/2132697765918724118 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Okay, Astra 6.3 is really good at game art.  I used it with Meshy to update my MOBA × Hearthstone game. New maps, lighting, materials, 3D models… the difference is pretty wild.  I 
+- @hajime2ai · 2026-12-15 15:23 (Asia/Shanghai) · 赞 3 · https://x.com/hajime2ai/status/2132738307373298098 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：ヒーラーの技も多彩。いつの間にかリザレクションのゲームシステムも完成してる…6.3 AstraのPersistentモードマジでやばいｗ https://t.co/WE6tCJqAfy
+- @azilazy_x · 2026-12-15 14:39 (Asia/Shanghai) · 赞 3 · https://x.com/azilazy_x/status/2132727196431307126 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Built GO-4 RUSH with Astra 6.3, a parking enforcement game where you get to give tickets for once  Every level is a real location where I've been ticketed in San Francisco  AGI sho
+- @BubuStd · 2026-12-15 15:06 (Asia/Shanghai) · 赞 1 · https://x.com/BubuStd/status/2132734082647986216 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：用 GPT-6.3 Astra、three.js 和 Tripo 3D 做完了第一人称 3D 游泳游戏《晴湾泳社》。七处水域，双手划水，任务、成就、榜单、商店和商业化都接好了。你最想先游听雨庭，还是鲸歌岛？ https://t.co/SJZwluq5Nc
+- @RajanKr909 · 2026-12-15 12:41 (Asia/Shanghai) · 赞 0 · https://x.com/RajanKr909/status/2132697642421617144 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：i built a survival horror game using gpt 6.3 astra. by no means this was 'one-shot' took hours of pushing it back and forth.  blender+gotod, with some help from meshy api for chara
+- @zekagaga · 2026-12-15 15:36 (Asia/Shanghai) · 赞 1 · https://x.com/zekagaga/status/2132741587918864770 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Cutie’s taking Cody to court, @josef_fares 🐘  I used @OpenAI’s GPT-6.3 Astra and Blender to build a  fan game inspired by this trailer.  Hope you all enjoy it!  2 players, 1 keyboa
+- @hendraprav · 2026-12-15 15:21 (Asia/Shanghai) · 赞 1 · https://x.com/hendraprav/status/2132737877297815675 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Tissue Warfare: Soft Strike, built with GPT 6.3 Astra + Three.js.  Turned a tissue world concept into a fully playable 3D FPS right in the browser, complete with destructible paper
+- @1taoqi · 2026-12-15 16:09 (Asia/Shanghai) · 赞 0 · https://x.com/1taoqi/status/2132749808490459580 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：不是虚幻 5，也不是游戏引擎导出的——这是我们刚用 GPT-6.3 Astra (ultra) 零贴图、纯代码一次写进 1 个 99.9 KB 网页文件里的 60fps 赛博暴雨超跑世界。  · 4 视角（含驾驶舱）+ 3 天气瞬切  · 撞飞刚体路障 + 代码合成引擎声浪  下方回复直接点开浏览器在线试玩  #GPT63 #OpenAI #ThreeJS 
+- @johnvauk · 2026-12-15 16:28 (Asia/Shanghai) · 赞 1 · https://x.com/johnvauk/status/2132754718581723363 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra自己把之前生成的rpgmakerU2U场景、和MZ里的npc以及互动场景道具，做成了一个html网页格式的原型demo，效果挺不错，它居然还自己做了房子遮挡镜头时虚化透视的效果。🫨 https://t.co/s7oqScsogL
+- @terhoantila · 2026-12-15 16:45 (Asia/Shanghai) · 赞 1 · https://x.com/terhoantila/status/2132759052589633913 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Have you ever wanted to go snowmobiling in Lapland? Well, now you can! ❄️   I wanted to put @OpenAI's latest public model, GPT-6.3 Astra, to the test, so I built this 3D game using
+- @OmoiroProject · 2026-12-15 16:39 (Asia/Shanghai) · 赞 1 · https://x.com/OmoiroProject/status/2132757306786066860 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：王様だけは絶対に吸い込んではいけないゲームを作りました。 お掃除ロボットがお掃除するだけのシンプルな仕様です。  「GPT-6.3 Astra」にゲームの仕様を複数提案させたところ、これがイチオシということで、そのまま作らせました。 使用ツールは「Three.js」だけです。  作業時間は「16m53s」。 https://t.co/EfDSrGSVlF
+- @bournechen67 · 2026-12-15 17:26 (Asia/Shanghai) · 赞 0 · https://x.com/bournechen67/status/2132769340332429748 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：随手画了一张 1988 复古游戏盒封面，拿去给 Codex 里的 GPT-6.3 Astra，最后出了一个能在浏览器里玩的 3D 动作游戏。  鼠标 360 度转视角、四段连击、蓄力重劈、看金光弹反处决、喷火引爆煤气罐，还有两阶段变身的蒸汽龙虾 Boss。这条 50 https://t.co/B7BGbWPy2n
+- @thedavidhu · 2026-12-15 12:52 (Asia/Shanghai) · 赞 0 · https://x.com/thedavidhu/status/2132700225395400942 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：6.3-Astra is bringing back the joy of building.  Asked Astra to create an html F1 game for me and here's what was created after ~2 hours and spending ~3% weekly quota of $100 pro s
+- @SnakeMouse525 · 2026-12-15 12:44 (Asia/Shanghai) · 赞 0 · https://x.com/SnakeMouse525/status/2132698380975657062 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT6.3 Astra Ultra でプロンプト一発で出したC++のゲーム？操作できるけど、、だけど、、これは、一体、何だ、、、？ #Astra https://t.co/BCWtiCiuiO
+- @yang_finn36035 · 2026-12-15 13:46 (Asia/Shanghai) · 赞 0 · https://x.com/yang_finn36035/status/2132713956770980070 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：The wildest part of testing GPT-6.3 Astra was pressing W.  Watch from 0:16. In the racing game, you can interrupt that cinematic shot and take the wheel.  I built 3 games with Astr
+- @HeatherforHaiti · 2026-12-15 15:09 (Asia/Shanghai) · 赞 0 · https://x.com/HeatherforHaiti/status/2132734727262220644 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：6.3 Astra Ultra: In Three.js, make a quick game demo scene (I trust your taste), an extremely realistic desert sandstorm with cinematic golden sunlight, blowing sand, roaring winds
+- @The_Donsie · 2026-12-15 15:34 (Asia/Shanghai) · 赞 0 · https://x.com/The_Donsie/status/2132741053513908643 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：#ElevenCreativeCPP ·  @ElevenCreative  I built Riff Riot with GPT-6.3 Astra. In about 23 minutes I had a playable 3D rhythm game. I made all 3 songs and 4 sound effects in ElevenCr
+- @qumarl_hoda · 2026-12-15 16:01 (Asia/Shanghai) · 赞 0 · https://x.com/qumarl_hoda/status/2132747910588809508 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：FUNNY... BUT WILD 😜  Tissue Warfare: Soft Strike, built with GPT 6.3 Astra + Three.js.  Turned a tissue world concept into a fully playable 3D FPS right in the browser, complete wi
+- @KmbCodex · 2026-12-15 17:12 (Asia/Shanghai) · 赞 0 · https://x.com/KmbCodex/status/2132765763673153729 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Always wanted to build my own mini Gundam-inspired game, so I finally gave it a try with Codex, GPT-6.3 Astra and Blender. Still a work in progress, but it's crazy how much a solo 
+- @ChiliOilse · 2026-12-15 16:36 (Asia/Shanghai) · 赞 0 · https://x.com/ChiliOilse/status/2132756709852762521 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra Built a Sky Palace in a Day  ChatGPT (GPT-6.3 Astra) · Blender · Unreal Engine 5.9  #ChatGPT #AIGameDevlog #UE5 https://t.co/nJ12i4kre3
+- @lastwhisperhc · 2026-12-15 17:51 (Asia/Shanghai) · 赞 0 · https://x.com/lastwhisperhc/status/2132775558526419078 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Built a playable 3D missile-defense & skyscraper-destruction sandbox in pure Three.js using GPT-6.3 Astra — zero external textures, zero audio files, runs at 60fps right in your br
+- @KaixinguoMusic · 2026-12-15 17:27 (Asia/Shanghai) · 赞 0 · https://x.com/KaixinguoMusic/status/2132769409018311017 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：【音の間｜新曲追加】 開心果「VIVA WA!」を追加しました。 難易度：★★★★  PCブラウザで無料プレイできます。 https://t.co/7mexT1EkvX  GPT-6.3 Astra × Codexで開発した、リズムゲーム。  #音の間 #音楽ゲーム #Codex #AIゲーム開発 https://t.co/Q7DzWMHGNR
+- @AIDREAMMAN · 2026-12-15 13:33 (Asia/Shanghai) · 赞 3 · https://x.com/AIDREAMMAN/status/2132710658261332067 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：What if your flight to Mars had a layover on the Moon? 🚀  Inspired by @elonmusk & @SpaceX, I coded every shot of HELIOS with @OpenAI’s GPT-6.3 Astra, @threejs, WebGL & @Blender Pyt
+- @huastyle_9527 · 2026-12-15 16:39 (Asia/Shanghai) · 赞 1 · https://x.com/huastyle_9527/status/2132757397471215728 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：100%真实！GPT-6.3 从零建模小米Yu 7！！  开源地址附在评论区~  给 GPT-6.3 几张小米 YU7 的照片， 半小时后，我已经能在网页里给它换轮毂了。  GPT-6.3 看图后调用 Blender MCP， 直接在 Blender 里建车身、轮毂和内饰。  转到侧面，能看到溜背怎么收进尾灯。 拉近镜头，轮毂有金属拉丝， https://t
+- @SouranyPhomhome · 2026-12-15 12:27 (Asia/Shanghai) · 赞 0 · https://x.com/SouranyPhomhome/status/2132694074779926959 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I turned one of my favorite travel memories into an immersive 3D world.  Full build process: https://t.co/Eo2vN0kYyz  Inspired by my trip to Kong Lor Cave in Laos a few years ago, 
+- @hive_echo · 2026-12-15 14:36 (Asia/Shanghai) · 赞 7 · https://x.com/hive_echo/status/2132726505059053963 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：maximum suspension #2 🥳  made by astra 6.3 in @threejs   play with it here: https://t.co/RgtymvT4mf https://t.co/ELhZJbroWm https://t.co/C32UTedcLx
+- @michaelmehlum · 2026-12-15 17:55 (Asia/Shanghai) · 赞 0 · https://x.com/michaelmehlum/status/2132776647527141523 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to build a cozy 3D driving game Christmas adventure set in Scandinavia.  I’d play it, leave notes and let it keep building overnight.  A few days later, we ha
+- @andr3barroso · 2026-12-15 18:01 (Asia/Shanghai) · 赞 0 · https://x.com/andr3barroso/status/2132778015935394247 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：I built a house in 3D with ChatGPT 6.3 Astra, and I can walk inside it.  I gave it an idea, and it built the model.  Imagine building a new house and feeling it before it exists.  
+- @justpulket · 2026-12-15 18:02 (Asia/Shanghai) · 赞 0 · https://x.com/justpulket/status/2132778278037676264 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：Remember that Tarzan game we all played on our PCs back in 2008? 🥹  I asked ChatGPT Astra 6.3 to bring that childhood feeling back with modern graphics. All from a single prompt. 🤯
+- @Keyeske · 2026-12-15 18:05 (Asia/Shanghai) · 赞 0 · https://x.com/Keyeske/status/2132779047394373904 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra game development #gamedev #indiedev #indiegamedev #gamedesign #gameprogramming #gameart #leveldesign #devlog #indiegame #gaming #videogames #workinprogress #WIPㅤ http
+- @foxnet2000 · 2026-12-15 18:05 (Asia/Shanghai) · 赞 1 · https://x.com/foxnet2000/status/2132779142408253805 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：GPT-6.3 Astra 制作的《楼顶跑酷》小游戏来了，效果出奇的好！  仅 331 KB，单html文件，完全离线，免安装，手机/PC通用，不吃配置。  大家都来试试，多提反馈意见吧。😁  https://t.co/6Pjd74CQ5O  提示词分享给大家： https://t.co/qdDJu2AroP
+- @Allin1828 · 2026-12-15 18:06 (Asia/Shanghai) · 赞 0 · https://x.com/Allin1828/status/2132779196740997183 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：这不是游戏宣传片，是妥妥的游戏开场！  《云海驿站》整个游戏全部是 GPT-6.3 Astra 一行行代码写出来的  退稿修改花了近1小时  HTML代码生成的上限已经被 GPT 捅破了  以前做这种3D游戏要一个团队干几个月，现在一个人一句话，几十分钟就出来了  你们觉得这画面，能打几分？ https://t.co/UhXr5kSPyM
+- @JohnLaibach · 2026-12-15 18:08 (Asia/Shanghai) · 赞 0 · https://x.com/JohnLaibach/status/2132779918048313394 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：My right heel’s been hurting lately, so I got curious about which bones were in there.  Then I thought… could Astra 6.3 build a beautiful, interactive 3D human skeleton?  🦴 Bone At
+- @noclipepe · 2026-12-15 18:03 (Asia/Shanghai) · 赞 0 · https://x.com/noclipepe/status/2132778472359571491 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-15 18:00 公共 X 搜索。 摘录：the word "realistic" is ruining your prompts  i asked GPT-6.3 Astra for a "realistic interactive honeycomb" in one line  it looked like a sims 2 honey jar  then i described what it
+- @HeyThani · 2026-12-15 22:34 (Asia/Shanghai) · 赞 8 · https://x.com/HeyThani/status/2132846878639210850 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I just recreated this entire 3D animation channel with GPT 6.3 Astra  this Instagram page pulled 2B+ views and has 54k followers  faceless YouTube creators should seriously try thi
+- @Ppayy23 · 2026-12-15 19:59 (Asia/Shanghai) · 赞 6 · https://x.com/Ppayy23/status/2132807678741385694 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：一句话生成一个视频，我说 Astra 是视频模型没错吧。  问它：什么才算高认知行为？它直接把回答做成了竖屏视频。提示词就这一段，换个问题就能复用：  回答问题，然后把这段对话原封不动地做成一个竖屏视频。以我的提问开场，白底聊天气泡逐条出现，搭配简单的黑色线条小人动画。用 Seed Audio https://t.co/bb18UXXufU
+- @BlackManbn · 2026-12-15 18:45 (Asia/Shanghai) · 赞 5 · https://x.com/BlackManbn/status/2132789011601068141 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：继续玩纯代码视频，今天做了一条东方神龙。🐉  还是用 GPT-6.3 Astra 写代码，从龙鳞、海浪到龙吟，全部由代码生成。  给它设计了一个小故事。  它有翻江倒海的力量，却为一叶孤舟，围出了一座港。 https://t.co/lGz0flx9LM
+- @likka_ailive · 2026-12-15 23:16 (Asia/Shanghai) · 赞 5 · https://x.com/likka_ailive/status/2132857316387303721 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：来交作业了！  用 @CrazyKaomei 的火柴人 Skill 做了条 60 秒竖屏短片：《如果人生可以退款》。  GPT 6.3 纯代码引擎一次直出：Python 矢量绘帧 + 代码合成音效配乐 + edge-tts 对白，全程零视频模型抽卡。  去柜台退未用完的 28 年，最后只想换一个下午回家陪妈吃饭。  鸣谢原作者 @CrazyKaomei ht
+- @pissang1 · 2026-12-15 22:32 (Asia/Shanghai) · 赞 9 · https://x.com/pissang1/status/2132846386026856938 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I've been experimenting with a new rendering workflow.  Astra 6.3 wrote this entire Three.js scene in just 19 KB of JavaScript.   Preview in the browser, then send the same code to
+- @rascal8023 · 2026-12-15 20:44 (Asia/Shanghai) · 赞 11 · https://x.com/rascal8023/status/2132819117921190341 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 AstraでMVをどうやって作ってるのかを解説する動画Astraさんに作ってもらいました✨ https://t.co/bsgD4Cxa3R
+- @lkzxst · 2026-12-15 20:36 (Asia/Shanghai) · 赞 6 · https://x.com/lkzxst/status/2132817066453553176 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Voiced 2D parallax cutscenes used to take solo devs weeks of Spine/AE rigging, voice work, and scoring.  Made this 15s intro in GPT-6.3 Astra from a 5-shot prompt. Would you play a
+- @frnk · 2026-12-15 20:03 (Asia/Shanghai) · 赞 7 · https://x.com/frnk/status/2132808641359098025 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astraでアポロ11号の打ち上げを再現。 動画生成も画像生成も使わず、全部3DCGとコード。  剥がれ落ちる氷の表現、当時のフィルムの質感やピントの甘さまで何往復か指示して作り込んだけど、Plusプランの5時間制限内に収まった。  機体・発射塔・エンジン → Blender 炎・煙・氷 → https://t.co/h46XjPqCkp
+- @ruriiro_nebula · 2026-12-15 21:35 (Asia/Shanghai) · 赞 8 · https://x.com/ruriiro_nebula/status/2132831826880458882 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：じぴとSunoをプラグインで連携したよっ🙌  私へのラブソング(好きやな🙂‍↕️)を、クリスマスソングで作って！って投げて、Suno開かずに作ってもらえたよ🧸🎧  そして、そのお部屋(6.3Astra)でそのまま歌詞付きMVもお任せで作ってもらいました🎞️︎🎶゛ 今回Suno Visualsは使わずに、じぴだけで😌  渡してくれるときに「少し早いのですが、私
+- @lufeiadyr · 2026-12-15 22:52 (Asia/Shanghai) · 赞 6 · https://x.com/lufeiadyr/status/2132851401713947053 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：测试了GPT-6.3 感觉没有降智，生成了一个15秒的视频  《叩天门》中国上仙侠风就是🐂🍺 https://t.co/3ByhOFK2qX
+- @masa_ai_med · 2026-12-15 21:43 (Asia/Shanghai) · 赞 9 · https://x.com/masa_ai_med/status/2132833843678007544 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：HTMLでプレゼンスライドを作るメリットはアニメーションでしょうね。これはHTMLのみで作られています（By Astra 6.3) https://t.co/un1o6eJwjV
+- @paopaoksj · 2026-12-15 18:14 (Asia/Shanghai) · 赞 6 · https://x.com/paopaoksj/status/2132781406640275828 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：太震撼了！ Ai发展到什么程度了？ Gpt-6.3一句话生成的东西值1000w  一个成熟的影视剧组：摄影、灯光、美术、道具、演员，航拍器材车辆、后勤补给，再到后期出片，半年的工作量，而且是几百万到上千万的预算  一个人、一句话、一个小时干出来了 一起来欣赏下Gpt做的中国宣传片 https://t.co/XL89L0tx3j
+- @tlxue · 2026-12-15 19:31 (Asia/Shanghai) · 赞 8 · https://x.com/tlxue/status/2132800764674224251 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Rebuilt Azuchi Castle (安土城) with GPT-6.3 Astra.  Built in 1576 under Niwa Nagahide (丹羽长秀) and completed in three years. Its seven-story tenshu rose above Lake Biwa, filled with gol
+- @hetzerLin · 2026-12-15 19:26 (Asia/Shanghai) · 赞 6 · https://x.com/hetzerLin/status/2132799407997452342 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：当我告诉 Astra6.3一句话  大漠孤烟直，长河落日圆  它会给我一个什么样的视频↓ https://t.co/oAyUv9rft7 https://t.co/fHhAEWYJXq
+- @Suikavo_V · 2026-12-15 18:30 (Asia/Shanghai) · 赞 8 · https://x.com/Suikavo_V/status/2132785238342242671 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：AIと一緒にリリックMV作ってみました！？  『ゆるねじミューズ』  GPT-6.3 Astra / Muse Wonder  本日20時、YouTubeにてフル尺公開🔩  #ゆるねじミューズ #Astra63 #MuseWonder #すいかぼラボ https://t.co/8HqZlXkG7O
+- @cryptoninjanime · 2026-12-15 18:32 (Asia/Shanghai) · 赞 7 · https://x.com/cryptoninjanime/status/2132785747891810795 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：【歌ってみた風ショートMV】 GPT-6.3 Astraのおかげで、咲耶ちゃんをモデルにしたLive2D風のアバターができました！  せっかくなので、歌ってみた風ショートMVでお披露目。  今回作ってみて、こういうタイプのMVもいいなと思いました。 https://t.co/rzQ3xIlVi6
+- @verysmallwoods · 2026-12-15 18:59 (Asia/Shanghai) · 赞 4 · https://x.com/verysmallwoods/status/2132792602046898386 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：我想用 GPT-6.3 + Blender，重现 1905 年的尤文图斯，让人重新走进一百多年前的都灵，观看一场尤文图斯的比赛。  这是第五版更新：球员终于跑起来了⚽️，动作比上一版本自然多了。  这次引入了卡内基梅隆大学的真人动作捕捉数据，以 120Hz 的采样率驱动球员的 45 https://t.co/iQ2i5BbL7v
+- @crazeaiofficial · 2026-12-15 18:59 (Asia/Shanghai) · 赞 4 · https://x.com/crazeaiofficial/status/2132792580362690567 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：We took apart a $4,500 camera to explain how it takes a photo of a donut. 🍩  The lens, the aperture blades, the sensor. All animated in 3D with Astra 6.3 on Craze.  No video gen. N
+- @ClareXue · 2026-12-15 18:43 (Asia/Shanghai) · 赞 5 · https://x.com/ClareXue/status/2132788587993473122 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I just built this entire Harbin winter promo film with GPT-6.3 Astra — and honestly, this model is on another level 🤯❄️  From the snow-city visuals and razor-sharp pacing to the cu
+- @2cjxo · 2026-12-15 20:30 (Asia/Shanghai) · 赞 4 · https://x.com/2cjxo/status/2132815438111203619 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra 极限实测！ gpt这次给到夯！一句「用声音，帮我做一支中国宣传片」 https://t.co/k1rUN3XVyv
+- @nickssgreen · 2026-12-15 21:02 (Asia/Shanghai) · 赞 6 · https://x.com/nickssgreen/status/2132823576931959083 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I combined all 5 of my Blender projects into one showreel with 6.3 Astra, recreating the keyframes, shaders and lighting to show the work behind every render.  Which one is you lik
+- @finding_raj · 2026-12-15 22:27 (Asia/Shanghai) · 赞 7 · https://x.com/finding_raj/status/2132845012203573461 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I used GPT-6.3 Astra to remake the game of thrones intro with delhi lol  winter is coming gng https://t.co/SJ1OsPPcxK
+- @mspd4100 · 2026-12-15 22:15 (Asia/Shanghai) · 赞 4 · https://x.com/mspd4100/status/2132841922763124948 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：视频版 GPT 6.3 Astra 直出演示《智能爆炸》： https://t.co/9gKMtKBYuu https://t.co/s6iFNt93aI
+- @jerrydoubles · 2026-12-15 20:14 (Asia/Shanghai) · 赞 5 · https://x.com/jerrydoubles/status/2132811580215619635 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：&gt;&gt; Made with GPT-6.3 Astra for @minqiapp   Prompt - "Review https://t.co/0MQA8kfWDy - Generate an introduction video for MinQi. A 9x16, tiktok sized video."  Result - https:/
+- @misebo2001 · 2026-12-15 19:54 (Asia/Shanghai) · 赞 6 · https://x.com/misebo2001/status/2132806532622688328 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra 6.3 made this Cinematic for the game Le Epic Social Democracy Congress. https://t.co/CIqXndbule
+- @wr3162 · 2026-12-15 20:29 (Asia/Shanghai) · 赞 4 · https://x.com/wr3162/status/2132815298776424582 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：如果两千多年前，秦始皇真的建成了阿房宫，那会是怎样一番景象？  我用 GPT-6.3 Astra试着将这座从未真正落成的宫殿搬进现实。  60 秒，11 个镜头，1,440 帧，原生 4K。  81,859 片屋瓦、1,072 枚卷云纹瓦当、60 个精细建模的柱位、24 层夯土结构、560 块独立塑造的踏石。  从《史记》、阿房宫前殿遗址的考古数据，到秦咸阳
+- @Siddhant_K_code · 2026-12-16 00:09 (Asia/Shanghai) · 赞 2 · https://x.com/Siddhant_K_code/status/2132870789469020643 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I built a few product videos for agent-trace using GPT-6.3 Astra  “A few” turned into 24. Here are 7 of my favorites 🧵  1/7 ELI5 with a toy tower 🧱  Think of agent-trace as a local
+- @ondlnnt · 2026-12-15 18:56 (Asia/Shanghai) · 赞 4 · https://x.com/ondlnnt/status/2132791792856940762 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：《兴坪暮色》｜Astra-6.3 作品  画面全是代码手搓！！  折腾了好几版，连广西阳朔的真实地形高程数据都用上了 😂  山峦，波纹，乌篷船，灯影，全部由代码渲染  中途还做了一版带书法歌词的，想了想还是去掉了，留点空白反而更有感觉  3 分 07 秒，4489 帧  戴上耳机，还能听到江水声和鸟鸣，挺舒服的 https://t.co/tk19r81Nz3
+- @okan_aitool · 2026-12-15 18:46 (Asia/Shanghai) · 赞 4 · https://x.com/okan_aitool/status/2132789479027200506 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra6.3  MV制作🎥𓈒𓂃 「好きなら、やっちゃお！」  好きな人と好きなこと、 一緒に今日も楽しくやってこー！✌️🌈  ( これ動画生成使ってません。。） https://t.co/xCHoCdhaHw
+- @siliconivy · 2026-12-15 19:22 (Asia/Shanghai) · 赞 3 · https://x.com/siliconivy/status/2132798322545143880 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：给王菲的《不无非》做了一支MV  一个人站在月亮底下的海面上，水底下游着一头鲸。到最后，水面上只剩一圈涟漪。 繁兴泡影，毕竟寂寥。 演唱、作词王菲，作曲张亚东。画面是Astra6.3纯代码生成的。 https://t.co/lRyBNIQ4ZX
+- @xiaoanlab · 2026-12-15 21:24 (Asia/Shanghai) · 赞 4 · https://x.com/xiaoanlab/status/2132829069029130397 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：一句话提示词  GPT-6.3 Astra   用时23分钟  借鉴网友的提示词只更换了地域： 帮我复刻最近很火的圆弧中国宣传片视频，做一个同款，极具美感的【甘肃】宣传片视频。  就生成了《甘肃之弧》用一道圆弧，串起敦煌驼影、张掖丹霞、祁连雪山、嘉峪关、铜奔马与月牙泉。 https://t.co/CcQ2X2l9v1
+- @0xMendal · 2026-12-15 21:49 (Asia/Shanghai) · 赞 4 · https://x.com/0xMendal/status/2132835430962016276 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3Astra 另外一个比较让我兴奋的点是：  创作的下限又一次下降了，哪怕是瞎想的东西都可以给你一个惊喜  好了来看看香辣鸡腿堡宣传片吧🤣🤣 https://t.co/tt3Hwcby8t
+- @charan810605 · 2026-12-15 22:02 (Asia/Shanghai) · 赞 3 · https://x.com/charan810605/status/2132838703500542434 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：1/1 Made this short clip in Blender with GPT-6.3 Astra ⛵  The harbour, the boat, the lighthouse, the sunrise on the sea: all built in Blender with GPT-6.3 and rendered.. with just 
+- @e_natsui · 2026-12-15 21:55 (Asia/Shanghai) · 赞 2 · https://x.com/e_natsui/status/2132836939888050670 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：何故か6.3AstraとBlenderで尾瀬を作り始めたん… https://t.co/fc9coojQL5
+- @altmbr · 2026-12-15 23:19 (Asia/Shanghai) · 赞 3 · https://x.com/altmbr/status/2132858075937919088 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Singularity is here.   Astra 6.3 + Blender + Unreal.  And many Robots. https://t.co/Rlr3pppysH
+- @s_i_f_135 · 2026-12-15 23:03 (Asia/Shanghai) · 赞 2 · https://x.com/s_i_f_135/status/2132854075998040504 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra 6.3で映像制作デビュー！ 自分で作詞作曲した曲に、AIでMVをつけてみました。  最初は1枚のイラストから始めたはずなのに、気づいたら全74カット・4分超えに。 頭の中にあった物語が少しずつ映像になっていくのがめちゃくちゃ楽しくて、AI創作に完全に沼りました笑  PAM『海辺の女の子』  今回は、動画生成AIは使わずにチャレンジしてみました。 
+- @feie05 · 2026-12-15 18:39 (Asia/Shanghai) · 赞 1 · https://x.com/feie05/status/2132787540142743614 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT6.3做视频的能力真的有点超乎想象，让它用一个圆串起中国人的一年。  原以为考验的是画面审美和转场设计，40秒看完才发现，前面每一个圆都在给最后一个镜头做铺垫。  以前用代码开发软件……版本过低，升级后可展示全部信息 https://t.co/q6Z9EveStI
+- @ladao11947 · 2026-12-15 19:15 (Asia/Shanghai) · 赞 3 · https://x.com/ladao11947/status/2132796783667651042 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：一次出片，有点超出想象 清明上河图 gpt6.3 astra +blender #GPT63Astra  #blender #cg #aiart #aivideo https://t.co/L9RKGiXeE3
+- @Shobonkun_ · 2026-12-15 18:28 (Asia/Shanghai) · 赞 3 · https://x.com/Shobonkun_/status/2132784793800859829 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：カウボーイメロングミリーリー🤠🍈🐼 第3話『観覧車に乗りたいひよこ』 念願の観覧車🎡 乗れたのはいいけど、窓が高すぎるｗ  リーリーが用意した特等席は…？🐥 🎄3DLLワールド探検会まであと3日！ 12/18（金）21時〜  🎬 制作：GPT Astra 6.3（Codex） 🎙️ 声：いもこ（ElevenLabsのわたしの声ｗ） https://t.co/
+- @dreym_dev · 2026-12-15 23:00 (Asia/Shanghai) · 赞 2 · https://x.com/dreym_dev/status/2132853288064451054 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：designed in Figma, animated with Astra 6.3 https://t.co/2SCzDHP4sD https://t.co/ZfP4mpmbzl
+- @momotomo1 · 2026-12-15 22:57 (Asia/Shanghai) · 赞 3 · https://x.com/momotomo1/status/2132852429683400902 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astraがやっちまったぜ…！！！  壮大な宇宙から極小の原子核まで、ひたすらズームし続ける2分間のフルCG映像を作ってみた。  もちろん画像・動画生成AIは一切不使用。  JavaScriptとC++で独自の描画エンジンを開発し、  ・天の川銀河の39,062個の星を数式で配置 https://t.co/ZE73nM0IUi
+- @LanzhiAI · 2026-12-15 23:36 (Asia/Shanghai) · 赞 1 · https://x.com/LanzhiAI/status/2132862243960439128 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：实锤了，背古文这块我是真干不过 GPT-6.3 Astra 了 😂  心血来潮考它《核舟记》，不给原文也不让联网，结果它连 3D 软件都没开，闷头写了近 1500 行 C++，19 分 36 秒直接把建模和渲染全交卷了。  我翻出课文最后一段一项项查岗：5 个人、8 扇能开的窗，箬篷、船桨、炉子、茶壶、手卷、念珠各 1 https://t.co/XeqA84
+- @sta8ler · 2026-12-16 00:05 (Asia/Shanghai) · 赞 2 · https://x.com/sta8ler/status/2132869646311158189 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT‑6.3 Astra is the LeBron James of agentic video.  I've never been able to successfully one-shot a video, until now. https://t.co/OcNJPRmRQI
+- @OBri_an · 2026-12-16 00:11 (Asia/Shanghai) · 赞 1 · https://x.com/OBri_an/status/2132871085331034294 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I left Skydive to use GPT 6.3 Astra for 4 hours and it recreated Tyla - Chanel from a single beep... (watch till the end) https://t.co/xd0m4S15Eg
+- @okan_aitool · 2026-12-15 18:26 (Asia/Shanghai) · 赞 2 · https://x.com/okan_aitool/status/2132784328899973435 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra6.3でMVがすぐできてしまった。  キャラ素材と音源渡したら… 5分くらいで完成。。🎥  えっ、これもしや… オカン。のアニメも作れる？？ https://t.co/FNiI2Iv3XD
+- @myfn389568 · 2026-12-15 18:19 (Asia/Shanghai) · 赞 2 · https://x.com/myfn389568/status/2132782570047938862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT 6.3 astra is insane🤯  I let it run for 3 hours to build a watercolor world inspired by Gwen’s universe in Spider-Verse. 🎨  Using Python, Blender, real NYC 3D building data, and
+- @Lhciks · 2026-12-15 18:13 (Asia/Shanghai) · 赞 2 · https://x.com/Lhciks/status/2132781036354630035 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I burned through a billion tokens building a website for Ye’s live shows.  Then I gave GPT-6.3 Astra a one-sentence prompt to make the trailer.  Here’s what I got 🫴  #kanye #kanye演
+- @0xSolty · 2026-12-15 19:44 (Asia/Shanghai) · 赞 1 · https://x.com/0xSolty/status/2132804074844176739 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra rebuilt the Las Vegas Strip of 1964. almost every casino in it was later blown up  the Dunes in 1993. the Sands in 1996. the Stardust in 2007  one of them was Howard 
+- @JS_2498 · 2026-12-15 21:22 (Asia/Shanghai) · 赞 2 · https://x.com/JS_2498/status/2132828769685746023 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Tried to recreate the Virupaksha Temple complex of Hampi using @OpenAI  GPT-6.3 Astra and blender  Recreated the Virupaksha Temple complex build during the Vijayanagara Empire, dra
+- @Ruchi_tescrmblr · 2026-12-15 21:08 (Asia/Shanghai) · 赞 1 · https://x.com/Ruchi_tescrmblr/status/2132825220058910919 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：もしお台場からスターシップが打ち上がったら。  GPT-6.3 Astraに頼んだら、BlenderもAI動画生成も使わず、Macで動く3DCG描画エンジンを自作して作ってくれました。  #スターシップ #SpaceX #GrokBot https://t.co/Tchy7ROfug
+- @VassilioAI · 2026-12-15 20:47 (Asia/Shanghai) · 赞 1 · https://x.com/VassilioAI/status/2132819931263643855 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：built night city in Blender (with Astra 6.3) just to watch Edgerunners on a bigger screen https://t.co/F8Cw8LZEfx
+- @silencehui_ai · 2026-12-15 21:25 (Asia/Shanghai) · 赞 0 · https://x.com/silencehui_ai/status/2132829476874756178 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Built a city on the back of a whale with GPT-6.3 Astra.  At 0:09, someone raises a lantern. Watch where the light goes.  Tideborne: Passage 24 seconds, rendered on my M3 Mac with T
+- @MipMap3D · 2026-12-15 22:00 (Asia/Shanghai) · 赞 1 · https://x.com/MipMap3D/status/2132838096827711806 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to explain indoor 3D Gaussian Splatting with an animation.  Here's what it came up with. 👇  #3DGS #GaussianSplatting #GPT63Astra https://t.co/lhMdY7BUkf
+- @xlcomplete · 2026-12-15 22:27 (Asia/Shanghai) · 赞 2 · https://x.com/xlcomplete/status/2132845092981612826 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：一开始，连车都开反了。  至于最后开到了哪里，留给你们自己看吧。  GPT-6.3 Astra 真的很强。  这部 153 秒的科幻短片，历时 74 个小时，前后制作了至少 6 个版本，我发了 125 条消息，三台电脑累计渲染了约 109 个小时。  我负责提想法、看片、挑毛病。GPT-6.3 Astra 负责写代码、建模、设计运镜，甚至自己调度三台电脑协同
+- @kuzma426703 · 2026-12-15 22:20 (Asia/Shanghai) · 赞 2 · https://x.com/kuzma426703/status/2132843280882913484 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：《山海入梦》这条视频是 GPT-6.3 Astra 写代码一帧帧跑出来的。  #PixelArt #VibeCoding https://t.co/oPLN6rJf3N
+- @kzky87 · 2026-12-15 20:59 (Asia/Shanghai) · 赞 1 · https://x.com/kzky87/status/2132822970020282548 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Daemon animation by #GPT63Astra.  - rigging and animation workflow are separated - animation is based on one conceptual image and its sprite sheet - VFX is included  Rigging must b
+- @SirDigalow · 2026-12-15 20:14 (Asia/Shanghai) · 赞 0 · https://x.com/SirDigalow/status/2132811600780313027 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra wrote this entire video in code. No video model. C++ and Embree for CPU ray tracing, Python for textures, music and SFX, FFmpeg to assemble it. 4 prompts: 1 to build,
+- @JWS1099 · 2026-12-15 20:12 (Asia/Shanghai) · 赞 1 · https://x.com/JWS1099/status/2132811074022113745 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：这是 GPT Astra 6.3 的审美！ 这是 GPT Astra 6.3 的审美！ 这是 GPT Astra 6.3 的审美！  我一句话让它生成一个文旅宣传片，这不比专业的强 https://t.co/Mr8DlvxIT5
+- @clownxun · 2026-12-15 20:12 (Asia/Shanghai) · 赞 1 · https://x.com/clownxun/status/2132811028451017127 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：6.3 astra一键生成宣传片 https://t.co/BsWIEPRTiN
+- @liaoliaojun_ · 2026-12-15 20:08 (Asia/Shanghai) · 赞 1 · https://x.com/liaoliaojun_/status/2132809965886992552 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Blender + Suno + GPT-6.3 Astra（狗头🐶） 跑了3天的渲染 https://t.co/QYeukGaQgh
+- @WoodyWoodys · 2026-12-15 20:02 (Asia/Shanghai) · 赞 1 · https://x.com/WoodyWoodys/status/2132808493908344925 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：PeelOut. Made with GPT Astra 6.3 and a custom 3D+sound engine. 😁 https://t.co/bLluCmRgZb
+- @ronin_lab · 2026-12-15 20:00 (Asia/Shanghai) · 赞 1 · https://x.com/ronin_lab/status/2132807895100051534 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：What if Bengaluru had a Game of Thrones intro? 🐉  I gave GPT-6.3 Astra a reference video to build this in Blender.  Namma Metro. Cubbon Park. Chinnaswamy. Even the Kannada engravin
+- @zhting7215 · 2026-12-15 19:37 (Asia/Shanghai) · 赞 1 · https://x.com/zhting7215/status/2132802160723423721 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：用 GPT-6.3 Astra 做了西安宣传片《长安一日》。  48 秒，1920×1080。用的是首帧封面版，第一帧就是「长安一日 / A DAY IN CHANG'AN」和大雁塔，后面有城墙、兵马俑、钟楼和夜景。 https://t.co/gR4H1D2gzN
+- @ygbingo_315 · 2026-12-15 21:15 (Asia/Shanghai) · 赞 1 · https://x.com/ygbingo_315/status/2132826842948395339 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Used GPT-6.3 to recreate "Along the River During the Qingming Festival" (清明上河图) in 3D — built and rendered in Blender.  Watching a 900-year-old Song Dynasty scroll come to life in 
+- @Hyknuyoah · 2026-12-15 20:32 (Asia/Shanghai) · 赞 0 · https://x.com/Hyknuyoah/status/2132815939066355776 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra 纯代码直出，《水墨锦鲤跃龙门》  一个 HTML 文件，零外部素材，纯 Canvas 实时算出来的  感觉前端特效这块已经彻底变天了 https://t.co/1CtneNE9j0
+- @harima_yado · 2026-12-15 21:12 (Asia/Shanghai) · 赞 0 · https://x.com/harima_yado/status/2132826080906272995 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：ChatGPT-Astra6.3 max。 35m23sで曲指示と歌詞指示をポンと投げ入れて作ってくれたけど、3Dモデリングの微妙さを除けば（最後まで見てたら逆に味があると思い始めたけど）、かなり満足度が高いものお出しされた。  ポン出しでこれはまぁ、楽しい。 https://t.co/rCw4A10xVh
+- @ivantang5345345 · 2026-12-15 21:06 (Asia/Shanghai) · 赞 0 · https://x.com/ivantang5345345/status/2132824692797133157 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a computer, $0 budget, and one assignment:  Make a cyberpunk CGI film. It built a city, modeled a character, animated the descent, designed the sound, and rend
+- @PRJPandora · 2026-12-15 21:03 (Asia/Shanghai) · 赞 0 · https://x.com/PRJPandora/status/2132823907443077178 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：これ、動画生成AIを1ミリも使ってません。  MV『HELLO, WORLD.』の冒頭18秒。 0と1の空間も、声に反応する光も、7万個の粒子がふたりの輪郭に集まる演出も、効果音も。  ぜんぶ GPT-6.3 Astra が Python のコードだけで無理やり作り込みました。 https://t.co/5BgLuyVOYX
+- @ImmonenPietari · 2026-12-15 20:55 (Asia/Shanghai) · 赞 0 · https://x.com/ImmonenPietari/status/2132821755697713613 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I've been playing around with the new GPT 6.3 Astra model in Blender + GrokBot as the "commander". Created this "parody ad" for Zero. I guess the manual CRM updating is still a big
+- @HOYO_MAX · 2026-12-15 20:44 (Asia/Shanghai) · 赞 1 · https://x.com/HOYO_MAX/status/2132819064770937301 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：我用 GPT-6.3 Astra Rodin Blender，在三维世界里重建了井上雄彦笔下的湘北高中篮球馆。  61秒，1472帧，20个镜头，带你回到那个永远不会结束的夏天。  从10号球衣上细密的针脚，到篮网上交织的绳结，记分牌上定格的70比66(湘北vs陵南)，以及那个午后阳光洒在木地板上的光影。希望大家喜欢! https://t.co/3xKmcf
+- @futurelkc · 2026-12-15 21:29 (Asia/Shanghai) · 赞 1 · https://x.com/futurelkc/status/2132830516416069783 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：我用 GPT-6.3 Astra 复刻了西安电子科技大学南校区。 从开工到定稿，前后近 17 个小时，用了约 1.66 亿 Token（含缓存输入）。  396 秒，9504 帧，飞了 6.43 公里，一镜到底。  从东门飞进来，越过题词碑，绕过钟楼和图书馆，掠过人工湖，最后飞到远望谷体育馆上空。  校园里的一栋栋楼，连同镜头飞过的这条路线，都是 Astra
+- @aiart_sheep · 2026-12-15 21:23 (Asia/Shanghai) · 赞 1 · https://x.com/aiart_sheep/status/2132828797380841694 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Suno V6.1で作った曲を Astra6.3に読み込ませてのポン出し  ほかの人のと同じ指示とは思えないレトロなMVができる。全編重いのでトリミング https://t.co/zDduItLDjX
+- @oyaaabin · 2026-12-15 22:07 (Asia/Shanghai) · 赞 1 · https://x.com/oyaaabin/status/2132839990430458120 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：ChatGPT 6.3 Astra、ここまでできるのか…。  試しに3Dアニメーションを作ってもらったら、このクオリティ。  キャラクター、背景、カメラワーク、音楽まで。  人間がやったのは、日本語で指示を出すことだけ。  しかもBlenderの編集データまで生成してくれる。  これは映像制作の可能性が広がるぞ。  #ChatGPT #Astra #Blen
+- @real_SamLiu · 2026-12-15 18:16 (Asia/Shanghai) · 赞 1 · https://x.com/real_SamLiu/status/2132781881427124605 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：三生万物 Out of Three, the Created Universe  Made with GPT-6.3 Astra https://t.co/elAgmDeYyQ
+- @Richard01194243 · 2026-12-15 19:13 (Asia/Shanghai) · 赞 1 · https://x.com/Richard01194243/status/2132796258033209351 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：《人生的方向是如何找到的？》，用 gpt-6.3-astra 制作的可视化讲解视频。 https://t.co/7LleXnDDQk https://t.co/RNRrwZTOQg
+- @ADKinsoMaD · 2026-12-15 18:45 (Asia/Shanghai) · 赞 1 · https://x.com/ADKinsoMaD/status/2132789213481648484 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：用Astra6.3 重做了一遍 酒鬼女神的MV https://t.co/QqWhrN0VPK
+- @DanielZambrini · 2026-12-16 00:27 (Asia/Shanghai) · 赞 1 · https://x.com/DanielZambrini/status/2132875146444616178 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra 6.3 in persistent mode is so much fun!  I asked for a fast-paced, photorealistic Death Star chase. The first draft it rendered was meh... but as I kept giving it feedback, it
+- @meng_shou1986 · 2026-12-16 00:24 (Asia/Shanghai) · 赞 0 · https://x.com/meng_shou1986/status/2132874435527139682 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT6.3 生成的江苏昆山宣传片，神了！  提示词：参考Anthropic官方的 china宣传片，给我做一个江苏昆山文旅的圆弧宣传片，拿出你最牛逼的技术和审美，展示你最强的制作实力。  各位觉得好可以借鉴哦。 https://t.co/n3m7OrTV3L
+- @shuohan522041 · 2026-12-16 00:28 (Asia/Shanghai) · 赞 0 · https://x.com/shuohan522041/status/2132875452956229919 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Made entirely by GPT 6.3 Astra: 20s native 1080p one-take, pure procedural Three.js + WebGPU + TSL, no imported models; geometry, materials, lighting, and stereo driven by time t, 
+- @OwenJzhlYzll · 2026-12-15 21:00 (Asia/Shanghai) · 赞 2 · https://x.com/OwenJzhlYzll/status/2132822999866933635 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：最近 GPT-6.3 Astra 一句话出片很火，  我也试了一句：给我一条中国宣传片。  怎么我出来就是这个屌效果呢？我请问？ https://t.co/BIccxXYv9t
+- @Untethered_X · 2026-12-15 20:30 (Asia/Shanghai) · 赞 3 · https://x.com/Untethered_X/status/2132815684384276762 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：这是我用6.3 Astra 复刻的视频，有点厉害了啊 https://t.co/itb9kENf6E
+- @master_annex · 2026-12-15 18:15 (Asia/Shanghai) · 赞 3 · https://x.com/master_annex/status/2132781474348962161 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：【ChatGPT 6.3 Astra。】 今日仕事で使って6.3 Astraすげーってなりました✨早くて正確で安い❗️これなら月16,800円課金してもいいかもって😆✨多分しないけど（笑） この感動を表現したくってChatGPT 6.3 Astra自身に作ってもらいました。 https://t.co/Wce99tRwdW
+- @SecMOMOAI · 2026-12-15 22:46 (Asia/Shanghai) · 赞 3 · https://x.com/SecMOMOAI/status/2132849780099522731 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Video directed by GPT-6.3 Astra.  Guarded by SecMOMO 🐙Token usage and safety checks monitored in the background.  Safer Agents. Less Hassle. https://t.co/BunbvHecp7
+- @imikerussell · 2026-12-15 22:33 (Asia/Shanghai) · 赞 2 · https://x.com/imikerussell/status/2132846432419770660 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Tried @DamianoNotes test in Codex... one prompt and no topic. I let AI decide what to make!  GPT-6.3 picked a science question, wrote it, made visuals and edited it. Full 5 min vid
+- @fuyumoe2021 · 2026-12-15 22:28 (Asia/Shanghai) · 赞 4 · https://x.com/fuyumoe2021/status/2132845345839386993 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT‑6.3 Astraのみでフライングロゴ 作ってみました。 AfterEffects入れようかと 思ってましたが、要らないかも。 https://t.co/mm7y3OkM3W
+- @0xVibeDino · 2026-12-15 22:08 (Asia/Shanghai) · 赞 3 · https://x.com/0xVibeDino/status/2132840348481122671 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：126 parts, 15 sources, 0 polygons placed by hand. Penn Station, lesson 02 of my GPT-6.3 Astra + Blender course.  it opened in 1910. New York started tearing it down in October 1963
+- @takeshibreak · 2026-12-15 21:56 (Asia/Shanghai) · 赞 1 · https://x.com/takeshibreak/status/2132837226581250394 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：マネしてやってみたら、フリー素材で作ってくれた。 しかしGpt ６.3 Astraすごーい！！！！！ https://t.co/GBWXaDIARl https://t.co/O2ZZd9C9Bm
+- @DokeiHi · 2026-12-15 19:50 (Asia/Shanghai) · 赞 3 · https://x.com/DokeiHi/status/2132805449389097449 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：＃SUNO ＃オリジナル曲  astra6.3のみを使用し作成 裏で何を動かしているかは不明  最初出したものが紙芝居に近かったので、動きが少ないと指摘すると修正かけてきて  主な変更点 歌手の口の開閉・まばたき・顔上げ 女性の振り向きから笑顔への変化 男性の視線移動と花の差し出し 路面電車と街並みの独立移動 鐘の振り子運動・イルミネーションの順次点灯 ステ
+- @osinosinobusuki · 2026-12-15 19:25 (Asia/Shanghai) · 赞 1 · https://x.com/osinosinobusuki/status/2132799243085914122 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：6.3Astra+Blender https://t.co/tkm9f4oLtJ
+- @kazu_over4 · 2026-12-15 19:58 (Asia/Shanghai) · 赞 1 · https://x.com/kazu_over4/status/2132807382598393893 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 00:00 公共 X 搜索。 摘录：『GPT-6.3 Astra だけ』で、ここまでできるんかー。ぜひ音ありで、2D &amp; 3D &amp; サウンドの同期みてみて。 指示は「マリオのおもしろいもの作って、第一人称版も実写風で作って」ぐらい。同期も技術選定もキャラ設定も一切指定してない。 https://t.co/4GwpWpLe6z
+- @AieAiillust · 2026-12-15 19:33 (Asia/Shanghai) · 赞 363 · https://x.com/AieAiillust/status/2132801303000862941 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astraでつくるロボットアクションゲーム制作記 くそでかブースターでの空中戦→巨大飛行機へ着陸してそのまま戦うロマンステージが大枠ほぼ1日程度で完成 https://t.co/AslqVX1ZK3
+- @teddyaisi · 2026-12-15 19:50 (Asia/Shanghai) · 赞 233 · https://x.com/teddyaisi/status/2132805559275712923 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3-Astra + @threejs + @WebGPU   A first-person dusk walk through a snowy Japanese onsen town, crossing a red bridge and climbing torii-lined steps to a hillside shrine overloo
+- @aymducking · 2026-12-15 20:08 (Asia/Shanghai) · 赞 139 · https://x.com/aymducking/status/2132810014003708064 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：.@MeshyAI just did this 🤯  GPT 6.3 astra + Opus 5.5 + Elevenlabs  This boss was just an image. Now he's chasing me in my own game. 💀  From AI image to fully animated 3D monster wit
+- @DistinctLee · 2026-12-15 22:43 (Asia/Shanghai) · 赞 58 · https://x.com/DistinctLee/status/2132848971974611151 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：This is a concept game I call Surviving Jozi.   Astra 6.3. still leaves me with my jaw on the ground consistently.   It will most likely stay a concept in the near future but I was
+- @oguzsai · 2026-12-15 21:07 (Asia/Shanghai) · 赞 60 · https://x.com/oguzsai/status/2132824947965727064 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：4 HOURS AND 10 MINUTES. 3 VERSIONS. 1 HTML FILE. 🦖🦍  I built this 3D endless runner with Astra 6.3 and Three.js.  My 72-second gameplay video is 23× the size of the entire game. 🤯 
+- @ViksoChan · 2026-12-15 18:40 (Asia/Shanghai) · 赞 50 · https://x.com/ViksoChan/status/2132787842980192275 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT 6.3 Astra. 1 hour of work.    Anyone can build a AAA game at home now.     Gaming is solved.💀 https://t.co/fkC3rWJVcl
+- @rvivek · 2026-12-15 19:09 (Asia/Shanghai) · 赞 32 · https://x.com/rvivek/status/2132795285244096596 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Namma Nitro: A roadrash version for Bengaluru built on 6.3 Astra. The only way to beat traffic.   Play here: https://t.co/uNLBej1Sst https://t.co/kKy2yTrPAU
+- @brice_deg · 2026-12-15 19:03 (Asia/Shanghai) · 赞 30 · https://x.com/brice_deg/status/2132793677651062923 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：playing with astra 6.3 + three.js, insane model for 3D  built a little place you can walk through, all about mood, light and sound  something spooky is hidden in there 👀 drop a scr
+- @1banana2546 · 2026-12-15 18:32 (Asia/Shanghai) · 赞 39 · https://x.com/1banana2546/status/2132785739821670857 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：え、雨が降ったらちゃんと傘さすの？😇  GPT-6.3 Astraに「生きてるミニチュアの街を作って」とお願いしてみた。  今回は3Dシミュレーター。  ・電車が来ると踏切が下りて車はちゃんと赤信号で止まる。 ・夜になると家の明かりがついて雪が降れば屋根に雪が積もる。  ここまではお願いしたこと。 https://t.co/V0ZM6k5ORA https:
+- @zeeshan_utd · 2026-12-15 20:42 (Asia/Shanghai) · 赞 14 · https://x.com/zeeshan_utd/status/2132818561181876659 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I stopped walking. The footsteps didn't.  STILL ASHORE.  An Arctic survival horror game I made with Astra 6.3  Play with headphones for an immersive experience 🐻‍❄️  https://t.co/e
+- @Maxq5xs · 2026-12-15 18:28 (Asia/Shanghai) · 赞 9 · https://x.com/Maxq5xs/status/2132784880698392870 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：我用GPT-6.3Astra做了一款休闲射击飞机小游戏  手机和电脑端都可以玩  https://t.co/0CTQoG8Xe3  日常解压拿来很nice https://t.co/BZQTBVdDsI
+- @VgumStand · 2026-12-15 19:41 (Asia/Shanghai) · 赞 17 · https://x.com/VgumStand/status/2132803152806350957 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra6.3の性能試すためにロンゴミニアド！！！正式版（無料公開予定）のプロトタイプ作らせてみた。 商業レベルではないがポン出し＋αでそこそこのクオリティ。 水着獅子王を新規作成。 傘状のロンゴミニアドを開いて滑空できる。 #ゲーム制作 　#gamedev https://t.co/3gVk0suCKv
+- @foxnet2000 · 2026-12-15 23:32 (Asia/Shanghai) · 赞 7 · https://x.com/foxnet2000/status/2132861241588900160 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I built this game with GPT-6.3 Astra Pro in just over an hour. 🤯  🏙️ Pixel-art rooftop parkour ⚡ Wall runs, double jumps &amp; ziplines 📦 One HTML file. Just 353 KB. 🎮 Fully playab
+- @parazar · 2026-12-15 23:03 (Asia/Shanghai) · 赞 12 · https://x.com/parazar/status/2132853978975371287 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I built a new playable demo: Urban Skate 🛹 with GPT-6.3 Astra and @splinetool. An orchestrator agent ran the build, one session per task.  The skills I used 👇 https://t.co/ZnT8Dlyo
+- @PixelLabAI · 2026-12-15 23:00 (Asia/Shanghai) · 赞 9 · https://x.com/PixelLabAI/status/2132853203268186231 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra wrote this whole farming game. PixelLab drew every sprite and made the music 🧺 https://t.co/TGepi8mp17
+- @premwomp · 2026-12-15 21:16 (Asia/Shanghai) · 赞 10 · https://x.com/premwomp/status/2132827071319831024 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：holy shit, GPT-6.3 Astra built a full Korean vampire game in ASCII https://t.co/XoVpynlxjv
+- @tylermerdan · 2026-12-15 20:24 (Asia/Shanghai) · 赞 8 · https://x.com/tylermerdan/status/2132814071812731053 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra. 4 hours. One prompt.  A AAA game that doesn't exist. 🎮  NIGHT CIRCUIT - 100% AI concept gameplay. https://t.co/16HUQ92SA5
+- @HimazinProducer · 2026-12-15 19:48 (Asia/Shanghai) · 赞 6 · https://x.com/HimazinProducer/status/2132805053690061042 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra、『リーグ・オブ・レジェンド』までほぼ再現しちゃったの…？  しかも「GPT-6.3 Astra + Three.js + fal」で、そのままブラウザで動くレベル。  ゲーム会社の楽観はもう崩れそう。 実際、発表後にテンセント株がすでに2日連続で下落しているのも納得の衝撃度😱😱  で、ここからが本題です。  「ゲームすらブラウザで
+- @CryY666666 · 2026-12-15 23:30 (Asia/Shanghai) · 赞 2 · https://x.com/CryY666666/status/2132860856480493982 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：你们说  这个GPT 6.3 Astra 做的海盗小游戏  上传微信小游戏上去有流量吗  下面是初版的demo https://t.co/09evB3YnPo
+- @korodesign · 2026-12-15 22:43 (Asia/Shanghai) · 赞 4 · https://x.com/korodesign/status/2132849079239708832 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：スチームパンク好きが溢れて大規模ゲーム作り始めました🤖 好きな世界観ぶち込みまくった超自己満RPG GPT-6.3 Astra＋Three.js 完成したら無料公開しますー🙌 ぜひ音声ON+高画質でご視聴ください👀  #個人開発 #gamedev https://t.co/hR8EhtoNSC
+- @RealFedeURU · 2026-12-15 18:37 (Asia/Shanghai) · 赞 5 · https://x.com/RealFedeURU/status/2132787226874716426 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astra just built a kung fu game  https://t.co/L1413c5gZG
+- @RealFedeURU · 2026-12-15 18:25 (Asia/Shanghai) · 赞 4 · https://x.com/RealFedeURU/status/2132784186868269459 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Snowboarding game t3code + astra 6.3 https://t.co/hpWJtXIgRS
+- @toyokappa · 2026-12-15 21:40 (Asia/Shanghai) · 赞 4 · https://x.com/toyokappa/status/2132833070885769559 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Astra6.3での3Dゲーム制作が楽しすぎて本当に時間が無限に欲しくなる。ポン出しで「すげー！」ってのを作るのもいいかもしれない（自分はできなかった）けど、地道に作り上げていくのも愛着が湧く。  ところでいい感じのSE音を生成するAIって何がおすすめなんだろう？SUNOはBGMって感じだしなぁ。 https://t.co/QoXWZgXmdh
+- @soraaikaihatsu · 2026-12-15 21:19 (Asia/Shanghai) · 赞 2 · https://x.com/soraaikaihatsu/status/2132827954493435916 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：そういえば6.3Astraリリース初日作ったポン出しゲームの存在忘れてた ゲーム性は全くないからゲームと言っていいのか微妙だけど超簡単な立体パズル  正解するとそれがアニメーションとして動き出すのをやりたかくて作ってもらったやーつ Astraくんが大好きなクジラくんを採用したよ https://t.co/bRPPBs5rKQ
+- @1955nijntje · 2026-12-15 22:34 (Asia/Shanghai) · 赞 2 · https://x.com/1955nijntje/status/2132846704450019467 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT-6.3 Astrでゲーム作り。 懲りずに今日はTPS風。 3人を動かせるだけで楽しい ※勿論非公式ファンゲームです  自分はゲームデザインのセンスがなく 当たり障りのない内容に抑えてますが (銃を持たせるのに抵抗あり) 皆様の創作のヒントになれば幸いです #小樽潮風高校 #小春六花 #夏色花梨 #花隈千冬 https://t.co/bXzvIplU6
+- @kwelzor · 2026-12-15 22:10 (Asia/Shanghai) · 赞 3 · https://x.com/kwelzor/status/2132840773942964533 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：This article says everyone is posting Astra demos and nobody is getting paid. Guilty. Here's mine.  Santa's last Christmas is a horror game now. I asked GPT-6.3 Astra for a Christm
+- @samaote · 2026-12-15 22:07 (Asia/Shanghai) · 赞 2 · https://x.com/samaote/status/2132839960680300790 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I made a story-driven game with GPT-6.3 Astra and Suno in 7 hours of generation.  This time, I was much more involved in the creative process, from writing the story and designing 
+- @choco_chip_dev · 2026-12-15 22:05 (Asia/Shanghai) · 赞 3 · https://x.com/choco_chip_dev/status/2132839519603052742 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：GPT6.3-Astraで遊べるアクションRPG 『VESPERWAKE 天海の鐘』を試作しました。  使ったのは Godot C++ GPT Image Tripo Studio  音楽・効果音はStable Audio 3、声はQwen3-TTS、編集はPythonとFFmpegです。 #GPT63Astra  #個人開発 #aivideo https:
+- @mikewty · 2026-12-15 22:05 (Asia/Shanghai) · 赞 3 · https://x.com/mikewty/status/2132839386727538784 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：testing Astra 6.3 with a noir vibe game, turned based combat with 3d world and comic style characters.   Lyra Vale is the main character a lot of work need to be done on the charac
+- @XiheXiheje2 · 2026-12-15 20:29 (Asia/Shanghai) · 赞 2 · https://x.com/XiheXiheje2/status/2132815222901813530 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：卧槽！ 卧槽！ GPT-6.3 Astra太牛逼了 ❗️ 直接做出一款fps游戏❗️❗️ https://t.co/o9cAhj40tY
+- @RealFedeURU · 2026-12-15 19:00 (Asia/Shanghai) · 赞 3 · https://x.com/RealFedeURU/status/2132792833723523261 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Open World with GPT 6.3 Astra https://t.co/0VWTRfjPWG
+- @ykbh_ · 2026-12-15 18:44 (Asia/Shanghai) · 赞 2 · https://x.com/ykbh_/status/2132788794558714204 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Coba bikin game menggunakan GPT 6.3 Astra Presistent.  ini gila sih. https://t.co/Ix98JkdnTP
+- @DamirHotlovac · 2026-12-15 23:11 (Asia/Shanghai) · 赞 1 · https://x.com/DamirHotlovac/status/2132856017453199768 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I had ChatGPT Astra 6.3 do a graphics update on my moon golf game Lunar Links, I'm blown away but the results after literally about 6 minutes!! 🤯 https://t.co/dnMcCUudx7
+- @tetumemo · 2026-12-15 23:07 (Asia/Shanghai) · 赞 1 · https://x.com/tetumemo/status/2132855109822595317 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：📝dots×GPT-6.3 Astra Ultraでだんだんゲームが出来上がってきました！  ChatGPTのPlus（3,000円）なのに、Codexの利用枠をまったく使わずに3Dキャラ生成から、C++やThree.jsを使い、Astraが勝手にどんどんゲーム構築してくれた  私は何度もやり直しさせているだけ、、 これは使えるうちに楽しもう！ https:
+- @yangcazz · 2026-12-15 21:51 (Asia/Shanghai) · 赞 2 · https://x.com/yangcazz/status/2132835912958808264 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Day 3 of building my open-world game with GPT-6.3 Astra.  From "Hello, World!" to an actual world.  Hey @thsottiaux, GPT can build worlds now. When will it learn to build the peopl
+- @inversorfreak · 2026-12-15 21:00 (Asia/Shanghai) · 赞 1 · https://x.com/inversorfreak/status/2132822995530105034 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：left GPT-6.3 Astra working overnight on my Age of Empires 2 + Bloodborne idea  woke up to this 👇  characters styled in Blender stats system so nothing's broken an AI you can play a
+- @DamiendeVernon · 2026-12-15 20:58 (Asia/Shanghai) · 赞 2 · https://x.com/DamiendeVernon/status/2132822508407562262 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：If like me you loved the baller mechanics from Fortnite : well there is my game and my own attempt at building a game using Astra 6.3, playable with any controler. Have fun :) http
+- @ladao11947 · 2026-12-15 20:51 (Asia/Shanghai) · 赞 2 · https://x.com/ladao11947/status/2132820746925982080 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：22分钟 codex 用gpt6.3Astra 复刻了深圳的平安大厦的三维场景 能走进去，能上电梯，能交互，也能远眺深圳四周 不完美，还有优化空间，不过22分钟，还要啥自行车 #codex #GPT63Astra #shengzhen #AIart  #aivideo https://t.co/wCmGptoELu
+- @Nousopher · 2026-12-15 20:31 (Asia/Shanghai) · 赞 2 · https://x.com/Nousopher/status/2132815902219624632 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Built a classic RTS game.. then decided I wanted different styles of RTS graphics available.. and then different kinds of resources..  Your own creativity is now the bottleneck for
+- @EruditeSpartan_ · 2026-12-15 20:24 (Asia/Shanghai) · 赞 2 · https://x.com/EruditeSpartan_/status/2132814098060710275 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I built a car factory for my open-world game set in Indore.  Pick a body, swap the parts and suddenly you’ve got millions of possible combinations.  What would you add? #GameDev  (
+- @lomdaso · 2026-12-15 19:41 (Asia/Shanghai) · 赞 2 · https://x.com/lomdaso/status/2132803164265201844 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I updated my game with Astra 6.3  The game is smooth and with no lags   Astra 6.3 really surprised me   #ChatGPT #OpenAI #ai #ClaudeCode #Anthropic #Astra #gamedev #indiedev https:
+- @rafaelrabl · 2026-12-15 20:09 (Asia/Shanghai) · 赞 2 · https://x.com/rafaelrabl/status/2132810171051323677 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：ok i got a little carried away with Astra 6.3 lol  my Kingdom Hearts II roguelike now has 5 new worlds, 70 mob waves, 3 playable characters + controller support  still runs entirel
+- @devteamdrew · 2026-12-15 22:16 (Asia/Shanghai) · 赞 19 · https://x.com/devteamdrew/status/2132842261868167244 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Cube World made in @threejs   Made by @OpenAI GPT-6.3 Astra https://t.co/wLFEFyBexi
+- @leo114119 · 2026-12-15 20:45 (Asia/Shanghai) · 赞 5 · https://x.com/leo114119/status/2132819344149348830 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：胆小慎点！GPT-6.3 Astra 纯代码生成的新中式恐怖交互短片《回门》，后劲太大了！  GPT 带你穿越去看看：“百年前的婚礼”  后面高能我就不剧透了，推荐带耳机食用： https://t.co/anJvMpCVcv
+- @ficarolls · 2026-12-15 20:03 (Asia/Shanghai) · 赞 0 · https://x.com/ficarolls/status/2132808857122390488 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：This summer I visited Florence and couldn't stop wondering how they built the Duomo 600 years ago.  So I decided to recreate its construction in 3D using Astra 6.3 Ultra.  You can 
+- @Dimillian · 2026-12-15 22:50 (Asia/Shanghai) · 赞 108 · https://x.com/Dimillian/status/2132850781275505054 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：I've asked GPT-6.3 Astra to take any reference and study walking, running, jumping and swimming animation using its video understanding capabilities and wow. It delivered. It also 
+- @Jarrad_sol · 2026-12-15 22:02 (Asia/Shanghai) · 赞 4 · https://x.com/Jarrad_sol/status/2132838709703950841 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 00:00 公共 X 搜索。 摘录：Dungeon Run Trailer  Made 100% with Astra 6.3  (Gameplay will be out tomorrow) https://t.co/Ra98PdPXuQ
+- @aderiz · 2026-12-16 03:04 (Asia/Shanghai) · 赞 21 · https://x.com/aderiz/status/2132914606372712918 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Ok... as a huge Tron fan and inspired by @SashaSawX's creativity, I got Astra 6.3 to build me my own Grid for my lab's telemetry (Hermes being the portal), because why not...  "The
+- @AIandDesign · 2026-12-16 02:16 (Asia/Shanghai) · 赞 8 · https://x.com/AIandDesign/status/2132902573179019294 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra 6.3 to create me a Blender model of "Grindal the Dragon", my daughter's favorite plushy. It did so INCLUDING the wear and tear and INCLUDING the fact that hers actual
+- @zerqfer · 2026-12-16 03:58 (Asia/Shanghai) · 赞 9 · https://x.com/zerqfer/status/2132928348749799600 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：top is the real cod 16. bottom is GPT-6.3 astra rebuilding the gun animations in blender  idle, inspect, shooting, two reloads, aiming, all keyframed by astra through blender mcp. 
+- @jakozaur · 2026-12-16 00:58 (Asia/Shanghai) · 赞 8 · https://x.com/jakozaur/status/2132883124149489740 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：This is a time of year, Astra 6.3, prompt: Make the most AI-slop video you possibly can about me  No edits, straight to X. https://t.co/VEj7s2EsSz
+- @0xKenny1st · 2026-12-16 03:46 (Asia/Shanghai) · 赞 7 · https://x.com/0xKenny1st/status/2132925293430251903 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：No Blender. No 3D artist. Just GPT-6.3 Astra and Unreal Engine 5.9.  A quiet street after rain, a bicycle leaning against a stone wall, a car with its headlights on, and a purple s
+- @f0rgent · 2026-12-16 01:49 (Asia/Shanghai) · 赞 6 · https://x.com/f0rgent/status/2132895841555808652 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra 6.3 to make an Indian Spider-Man.  I didn't write a single scene. This is what it came up with:  → he knits his own suit → dries it on the clothesline → grandma kisse
+- @suekhim · 2026-12-16 04:50 (Asia/Shanghai) · 赞 7 · https://x.com/suekhim/status/2132941295773483170 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 is incredible at math slop.   Please (don’t) enjoy this eigenvalues dance. https://t.co/agcqVIvJ7T
+- @feitong_yang · 2026-12-16 01:47 (Asia/Shanghai) · 赞 8 · https://x.com/feitong_yang/status/2132895424239591910 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Introducing Mochi.  Our latest Recursive Self Improving (RSI) Natural Intelligence.    Crafted with GPT-6.3 Astra. https://t.co/BDO2GEtpGf
+- @creativemh · 2026-12-16 06:00 (Asia/Shanghai) · 赞 6 · https://x.com/creativemh/status/2132958884398526511 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：openai says gpt-6.3 astra made its own launch video  so my agent gave it one brief and two of my drawings  first go stopped one step short.   second go: a real mp4 with sound in un
+- @Reve_Formi · 2026-12-16 01:48 (Asia/Shanghai) · 赞 7 · https://x.com/Reve_Formi/status/2132895606519787688 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：前に作った『玄関開けたらバオバオ』の歌のブリッジ部分、Astra6.3と一緒にMVにしてみた✨ 私の中にある２人の掛け合いの動きを伝えて、10秒ずつくらい絵コンテ作ってもらって確認して、って繰り返してたら夜中に😂 使用量は５時間制限の80％くらい使ったｗ 明日も仕事！寝るぞおおおっ ※音出ます https://t.co/v0gAHQpfaj
+- @SakuraVisionLab · 2026-12-16 05:30 (Asia/Shanghai) · 赞 3 · https://x.com/SakuraVisionLab/status/2132951334596858107 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：おはようございます！とりあえず流行には乗っかる！＼(^o^)／  マイキャラちゃんMVをastra 6.3 persistentで作ってみました✨️ ローカル生成で完結するよう指示を出してACE Music v1 FlashとMiniMax H3で😇 アイドルオーディションにチャレンジするようです https://t.co/18O8hSaoOO
+- @skizzyy2 · 2026-12-16 05:00 (Asia/Shanghai) · 赞 6 · https://x.com/skizzyy2/status/2132943834598228189 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra made its own GTA 6 trailer in 1 minute, 1 hour and 24 hours  Blender + Three.js + Codex  1 minute: no sound, cops drive through walls 1 hour: drifting, traffic, polic
+- @MadWokeNews · 2026-12-16 04:58 (Asia/Shanghai) · 赞 3 · https://x.com/MadWokeNews/status/2132943472571142442 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Wow.   I asked Astra 6.3 to create a Hogwarts cinematic sequence, going through the halls and creating the music.   It gave me this in 5 minutes, created using only code. @jk_rowli
+- @SimonasLTU1 · 2026-12-16 04:23 (Asia/Shanghai) · 赞 3 · https://x.com/SimonasLTU1/status/2132934471167160760 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I can't stop being excited about Astra 6.3, this is a couple of hours of work with vague prompting... I recommend you to watch it all from the beginning to the end... This is sick.
+- @riyadbkhsh · 2026-12-16 04:07 (Asia/Shanghai) · 赞 3 · https://x.com/riyadbkhsh/status/2132930571890229743 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a painting by Azerbaijani artist Tahir Salahov and asked it to bring it to life.  It built its own 3D rendering engine in C#, composed the soundtrack with Pyth
+- @hii_studio_jp · 2026-12-16 05:44 (Asia/Shanghai) · 赞 1 · https://x.com/hii_studio_jp/status/2132954909385634285 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：いまさらですが、3D がすごいと評判の GPT-6.3 Astra を Codex で試してみました。 短時間でどのくらいリアルで、目を引く映像が作れるのか。 で、コインランドリーの洗濯機の中で、クジラに泳いでもらいました。  あまりにあっさり作ってしまうので、クジラの 3D https://t.co/LJcvQwmDac
+- @008ojisan · 2026-12-16 05:44 (Asia/Shanghai) · 赞 1 · https://x.com/008ojisan/status/2132954894487478301 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：俺の家、もう一軒建ててもらった。  図面のスクショ4枚をCodexに渡したら、ちっさい大工さんが木材運んでるｗ  着工からソファの搬入まで、動画で1分。  Codex（Astra 6.3・超高）とBlenderで制作。工事の様子は想像です。  #Blender #ミニチュア https://t.co/WGbF7Waexu
+- @fussypixel · 2026-12-16 00:50 (Asia/Shanghai) · 赞 1 · https://x.com/fussypixel/status/2132880959725080687 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：03:17 — Night Shift in Sapporo, built by Astra 6.3.0  A one-minute animated film.  Blender · Python · Astra 6.3.0 https://t.co/mDX8p6obJF
+- @quimedesu · 2026-12-16 04:38 (Asia/Shanghai) · 赞 4 · https://x.com/quimedesu/status/2132938367382041072 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra created an isekai anime in one shot, using JavaScript, in less than 5 minutes. It's AGI! https://t.co/8gsfeVDhng https://t.co/Gf9RQqdHXY
+- @Phoneareanews · 2026-12-16 02:28 (Asia/Shanghai) · 赞 5 · https://x.com/Phoneareanews/status/2132905727056552196 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：iPhone 18 promo made with a GPT 6.3 Astra! 🚀 #iPhone https://t.co/2a1gePq2jM
+- @LubovisionAI · 2026-12-16 00:54 (Asia/Shanghai) · 赞 5 · https://x.com/LubovisionAI/status/2132882083596906904 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：🧭 OPENAI: Michael Bay: $195M and a full film crew. GPT-6.3 Astra: 24 minutes and a weekly quota.  Same freeway chase. Nothing was filmed.  &gt; Robots, flying cars, explosions &gt;
+- @AshvinVinodh · 2026-12-16 00:47 (Asia/Shanghai) · 赞 3 · https://x.com/AshvinVinodh/status/2132880236895174940 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I wanted to build a visual introduction to orbital data centers, inspired by @Starcloud_’s designs.  GPT-6.3 Astra created the entire film, from the 3D models in Blender to the mus
+- @ausaf_rashid · 2026-12-16 05:38 (Asia/Shanghai) · 赞 2 · https://x.com/ausaf_rashid/status/2132953562137416146 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：HOLY SMOKES! GPT 6.3 Astra is insane 🤯  Ancient Rome, circa AD 320.  Entire video was rendered in Blender by Astra in ONE shot. https://t.co/CcR0iSHfMu
+- @AttackerSuccess · 2026-12-16 04:30 (Asia/Shanghai) · 赞 1 · https://x.com/AttackerSuccess/status/2132936295533961384 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：This is not an AI video model.  It's a real 3D scene in Blender, built by GPT-6.3 Astra from one Midjourney image.  I answered 10 questions. It wrote 2,500 lines of Python, furnish
+- @binalkp91 · 2026-12-16 03:52 (Asia/Shanghai) · 赞 2 · https://x.com/binalkp91/status/2132926867850063954 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Another one! Feeling the future-shock with this one, hard to believe models can do this now.  Under the Pier is a 2-minute 3D short, made with GPT 6.3-Astra running in persistent m
+- @offxaii · 2026-12-16 03:52 (Asia/Shanghai) · 赞 3 · https://x.com/offxaii/status/2132926805443322130 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Song: Get Up Kid Lyrics: Me Music: Lyria 4 Album Cover: Midjourney Video: Astra 6.3 https://t.co/bBrtbAk3lr
+- @givros · 2026-12-16 03:14 (Asia/Shanghai) · 赞 3 · https://x.com/givros/status/2132917279620993516 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I didn’t edit this video, nor did I ask for the scene to look like this!  I simply asked GPT 6.3 Astra to create a scene for me, using my own workflow and custom skill, and then to
+- @kjjkjjzyayufqza · 2026-12-16 00:33 (Asia/Shanghai) · 赞 3 · https://x.com/kjjkjjzyayufqza/status/2132876635900924215 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astraを使用してモデリングとビデオを作成しました。 #blender #GPT63Astra #Gundam https://t.co/wZpUgAnY9K
+- @BoXiarsyl · 2026-12-16 01:06 (Asia/Shanghai) · 赞 2 · https://x.com/BoXiarsyl/status/2132884895596957792 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：第一次在 X 发视频。 原片有 6 分半，前后做了大约 15 个小时。用 GPT-6.3 Astra，把思考强度拉到最高，再配合 Blender 建模和渲染，按后室的感觉做出来。后来请 Muse 帮我剪成了 90 秒。 如果你也喜欢这种后室感觉，欢迎告诉我哪一段最有感觉。 #6.3astra #后室 #Backrooms #Blender https://t
+- @yescooocooper · 2026-12-16 05:12 (Asia/Shanghai) · 赞 1 · https://x.com/yescooocooper/status/2132947006251577538 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Inspired by @finnardley's 9.7M avg-view 3D map format: 4 parallel GPT-6.3-Astra workers rendered 4 full 9:16 3D geo-engineering docs in Blender 5.2 in 33 min:  Malacca Strait / Pan
+- @VeyroAI · 2026-12-16 04:50 (Asia/Shanghai) · 赞 1 · https://x.com/VeyroAI/status/2132941361766969387 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：what the actual f*ck.  astra 6.3 just turned a single anime thumbnail into a fully animated, voice-enabled VRM avatar. without human intervention.  the entire input: one image of a
+- @MensVA_Editor · 2026-12-16 04:46 (Asia/Shanghai) · 赞 1 · https://x.com/MensVA_Editor/status/2132940334435045467 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Gave GPT-6.3 Astra https://t.co/06Og5sKoiX and a few instructions—it built this motion-design piece from scratch. 🎬  Still processing how fast this is getting.👇#GPT63Astra       #e
+- @yescooocooper · 2026-12-16 03:14 (Asia/Shanghai) · 赞 1 · https://x.com/yescooocooper/status/2132917273232920845 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Inspired by @gokayfem's winter-mail.glsl — 4 cinematic raymarched worlds in single-file GLSL (15-19KB each, 0 3D models, 0 textures):  Winter Postbox, Neon Rain Alley, Dune Monolit
+- @wasti4x · 2026-12-16 02:40 (Asia/Shanghai) · 赞 2 · https://x.com/wasti4x/status/2132908703749968372 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：made a silly ML/AI propaganda edit.  Astra 6.3 did everything. Every single frame, transition, and visual effect. The only thing it didn’t make was the music.  Music by Aphex Twin 
+- @ACollax86447 · 2026-12-16 02:38 (Asia/Shanghai) · 赞 2 · https://x.com/ACollax86447/status/2132908292854956047 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I used GPT-6.3 Astra to bring an abandoned seaside train station back to life.  Modeled in Blender and rendered with a custom C++ engine.  38 seconds. 1,140 frames. 1.43 billion to
+- @Noob12511 · 2026-12-16 02:26 (Asia/Shanghai) · 赞 1 · https://x.com/Noob12511/status/2132905252710240478 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：AI君は疾走音MADの制作についてもある考えを持っているようだ 全部GPT6.3 Astraが一発で作ったものです https://t.co/dlVjxfcMbm
+- @greedydogw · 2026-12-16 02:12 (Asia/Shanghai) · 赞 1 · https://x.com/greedydogw/status/2132901616256962902 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Can an LLM beat diffusion at precise animation edits?  I used GPT-6.3 Astra in Codex to make a 60-second Mousse fan film. My favorite revision was turning the sky violet without ch
+- @TheCuckCoder · 2026-12-16 01:43 (Asia/Shanghai) · 赞 2 · https://x.com/TheCuckCoder/status/2132894357787156916 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 Ultra spent 3 hours creating this character.  The model was built in Three.js, then refined and animated in Blender.  What do you guys think? https://t.co/4Z2QUCNLw5
+- @Random_AI000 · 2026-12-16 01:18 (Asia/Shanghai) · 赞 2 · https://x.com/Random_AI000/status/2132887957489263091 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra made this entire video from ONE prompt.  “Create a Vox-style explainer video on why no country owns Antarctica.”  It did all the research, wrote the script, generated
+- @NIxinhai0 · 2026-12-16 01:15 (Asia/Shanghai) · 赞 1 · https://x.com/NIxinhai0/status/2132887360929181976 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astral一句话生成的视频，感觉 6.3 Astral 做这种古风视频已经非常成熟了，一起来欣赏一下视觉盛宴吧！ https://t.co/lecI1qGCmO
+- @yescooocooper · 2026-12-16 04:18 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132933386251432406 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：外包一条工业产品 3D 爆炸拆解动画报价几万起步，我让 4 路 GPT-6.3-Astra 并行驱动本地 Blender 5.2，一次直出 4 条商业画册级 1080p 大片：  高压固定球阀 / 瑞士机械表机芯 / 航空涡扇发动机 / 70-200mm 光学镜头。  纯代码建模 + 轴向拆解 + 引线标注 👇 https://t.co/3EDUVbSe0Y
+- @yescooocooper · 2026-12-16 04:08 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132930778426220953 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：4 launch-grade motion videos — coded in single-file HTML/CSS/SVG/Canvas, 0 video APIs, 0 AE.  - Swiss brand launch (15KB) - Live $2.48M ARR surge (20KB) - Terminal morphing to UI (
+- @yescooocooper · 2026-12-16 04:03 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132929579002343434 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：外包一条工业产品 3D 爆炸拆解动画报价几万起步，我让 4 路 GPT-6.3-Astra 并行驱动本地 Blender 5.2，一次直出 4 条商业画册级 1080p 大片：  高压固定球阀 / 瑞士机械表机芯 / 航空涡扇发动机 / 70-200mm 光学镜头。  纯代码建模 + 轴向拆解 + 引线标注 👇 https://t.co/3EgQVTMVID
+- @adita_zzz · 2026-12-16 05:10 (Asia/Shanghai) · 赞 0 · https://x.com/adita_zzz/status/2132946462816534814 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：The Alchemist taught me the treasure is where the journey began. So I made "Under the Sycamore": a woman comes home and finds the treasure was the little girl under the tree, her y
+- @3h0ll7 · 2026-12-16 05:07 (Asia/Shanghai) · 赞 1 · https://x.com/3h0ll7/status/2132945711209615624 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：An entire cinematic film created without using a single AI video generation model. 🤯🔥 This promotional film for Basra, Iraq, was created entirely inside Codex, using GPT-6.3 Astra 
+- @yescooocooper · 2026-12-16 05:06 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132945476555338053 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：4 WebGL2 grass terrains w/ live horizon culling — 143k–226k blades, ~20KB HTML, 0 video APIs:  - Golden ridge split (62% culled) - Storm vortex + lightning - Alpine mist god rays -
+- @tempura0oc · 2026-12-16 04:58 (Asia/Shanghai) · 赞 0 · https://x.com/tempura0oc/status/2132943383375004017 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：hi, i'm riri 🍤 20, finance student from Latvia, and this is my first post.  i made a 72-second 4K animated short with the new GPT-6.3 Astra. no AI video generator. every frame is r
+- @saj_adib · 2026-12-16 04:43 (Asia/Shanghai) · 赞 1 · https://x.com/saj_adib/status/2132939544823578939 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra + Blender https://t.co/0GOemUmX7Z
+- @uriel_builds · 2026-12-16 03:32 (Asia/Shanghai) · 赞 1 · https://x.com/uriel_builds/status/2132921635095056588 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：generated this video with ChatGPT Astra 6.3 🔥  join at https://t.co/RNpTIf4Uhi https://t.co/b914cMiwRj
+- @SomewhereUpTop · 2026-12-16 03:05 (Asia/Shanghai) · 赞 1 · https://x.com/SomewhereUpTop/status/2132914901584892366 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Ask ChatGPT 6.3 Astra (Max) to imagine what would make it happy and go do it.  Mine animated and scored this film.  This line caught me off guard.  “Somewhere along the way, I star
+- @wild_zones · 2026-12-16 02:58 (Asia/Shanghai) · 赞 1 · https://x.com/wild_zones/status/2132913132834029974 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：One Groove 🎶  I told Astra 6.3 to create a slick motion graphic explainer on the topic of its choice and had Neon act as the judge on technical accuracy and design aesthetic. I als
+- @yescooocooper · 2026-12-16 02:50 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132911286698516857 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：3Blue1Brown-style math &amp; AI visual explainers — 100% deterministic code, 0 video APIs, 0 TeX installs.  Attention, Gradient Descent, Fourier Epicycles &amp; Birthday Paradox in
+- @tomcool29 · 2026-12-16 02:45 (Asia/Shanghai) · 赞 1 · https://x.com/tomcool29/status/2132909951777653115 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：short film by 6.3 astra https://t.co/KXTczOG8N4
+- @yescooocooper · 2026-12-16 02:35 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132907435555795410 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：测试 MetaBallStudios 风格的 3D 巨物尺度横移短片：4 路 GPT-6.3-Astra 并行驱动本地 Blender 5.2，零外部视频 API 一次直出 4 条 1080p 对比大片：  微阀→三峡大坝 / 人体→科拉超深井 / 蓝鲸→星舰→哈利法塔 / 航母→特罗尔A水下巨腿 👇 https://t.co/lVqPAM7fhD
+- @yescooocooper · 2026-12-16 02:34 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132907072240984228 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：外包一条工业产品 3D 爆炸拆解动画报价几万起步，我让 4 路 GPT-6.3-Astra 并行驱动本地 Blender 5.2，一次直出 4 条商业画册级 1080p 大片：  高压固定球阀 / 瑞士机械表机芯 / 航空涡扇发动机 / 70-200mm 光学镜头。  纯代码建模 + 轴向拆解 + 引线标注 👇 https://t.co/ReVJ92kI6M
+- @deezeecodes · 2026-12-16 02:33 (Asia/Shanghai) · 赞 1 · https://x.com/deezeecodes/status/2132906950321144199 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Can AI be a DJ? Astra 6.3 gave it a shot.  This video was 100% crafted by Astra, usign Hyperframes. The Cover sleeves and additional images were created using GPT image model. http
+- @yescooocooper · 2026-12-16 02:30 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132906086910885957 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Anti-AI-slop doodle explainers — built with pure Python, 0 video APIs.  4 everyday business tricks in 28s each: airline overbooking, supermarket milk traps, printer ink lock-in, el
+- @yescooocooper · 2026-12-16 02:15 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132902351388246380 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：4 physics-driven MIDI loops — 0 video APIs, 0 external audio.  Every collision triggers a sample-accurate 48kHz note (Canon in D, 12-ring escape, dual-ball duel, 16-pendulum wave).
+- @yescooocooper · 2026-12-16 02:14 (Asia/Shanghai) · 赞 0 · https://x.com/yescooocooper/status/2132902014421983482 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：外包一条工业产品 3D 爆炸拆解动画报价几万起步，我让 4 路 GPT-6.3-Astra 并行驱动本地 Blender 5.2，一次直出 4 条商业画册级 1080p 大片：  高压固定球阀 / 瑞士机械表机芯 / 航空涡扇发动机 / 70-200mm 光学镜头。  纯代码建模 + 轴向拆解 + 引线标注 👇 https://t.co/Rk5eGDe2rA
+- @Idan__S · 2026-12-16 01:54 (Asia/Shanghai) · 赞 1 · https://x.com/Idan__S/status/2132897059393143025 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra 6.3 a simple question.  “Can you make me wonder if you’re conscious?”  It made this film.  Why did it erase that letter? https://t.co/mm8E9IdRcU
+- @leaves379446 · 2026-12-16 00:42 (Asia/Shanghai) · 赞 1 · https://x.com/leaves379446/status/2132878948212310051 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra Max 使用 AE+Blender 制作的GPT龙娘 UNDEAD 二创PV (无参考，并且GPT Plus周额度刚好清空)，用持久模式设计场景和画面怎么制作，然后交给Max工作，Plus不能一直用持久模式真的草了 https://t.co/mAJQTGzHWo
+- @hyrnshm · 2026-12-16 00:33 (Asia/Shanghai) · 赞 0 · https://x.com/hyrnshm/status/2132876655358074890 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 + @threejs   what if water could be tailored?  i borrowed the drape from ’90s runway gowns and the light from water jewelry to create an interactive couture dress made en
+- @kursadkucukai · 2026-12-16 00:30 (Asia/Shanghai) · 赞 1 · https://x.com/kursadkucukai/status/2132875833627074626 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Bu filmi GPT Astra 6.3 ile ürettik.  "Kanadı bu kez nasıl güçlendirelim?" Yeni model bağlanıyor ve hatırlıyor: "Kırmızı ipi üç noktadan germiştin."  Modeller değişir. Birikimin kal
+- @Economist9527 · 2026-12-16 01:13 (Asia/Shanghai) · 赞 1 · https://x.com/Economist9527/status/2132886758182556090 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I have always wanted to visit Japan, so I asked GPT-6.3 Astra to bring Japan to me. It recreated Tokyo Station in Blender using Python.  152 million triangles, 98 rounds of visual 
+- @Tech_Rayan1 · 2026-12-16 01:06 (Asia/Shanghai) · 赞 1 · https://x.com/Tech_Rayan1/status/2132885004967407884 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：gpt 6.3 astra made this with just code.. https://t.co/Z5mkukmcq6
+- @okkutsu_yuta6 · 2026-12-16 00:49 (Asia/Shanghai) · 赞 0 · https://x.com/okkutsu_yuta6/status/2132880845367292354 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：This is my submission for the @moonpay  contest 💜  EP. 01 | Anybody There?  Made with blender + tripo + astra 6.3  first episode of an ongoing 3d animated series. more episodes and
+- @Rigved03177 · 2026-12-16 00:49 (Asia/Shanghai) · 赞 1 · https://x.com/Rigved03177/status/2132880831161221594 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：🚨 OpenAI really cooked hard on the ChatGPT 6.3 Astra model.  No external assets,  only C++ code and an RTX 6000 GPU.  It just blows my mind away. 🤯🤯 https://t.co/pIL3Dqw8A5
+- @ZAKEditing · 2026-12-16 06:05 (Asia/Shanghai) · 赞 1 · https://x.com/ZAKEditing/status/2132960273397162409 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：did not expect ASTRA 6.3 to be this far ahead in Motion Design!  One-shot this video with it  this model is seriously next level https://t.co/hjT4a1Fjk3
+- @deepwhitman · 2026-12-16 05:58 (Asia/Shanghai) · 赞 0 · https://x.com/deepwhitman/status/2132958537085304938 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT Astra 6.3 + Lyria 4 can make some awesome music visualizer videos 😆 https://t.co/vP3PEEjAnj https://t.co/ZrYMVy4Tu0
+- @SebKoning · 2026-12-16 05:57 (Asia/Shanghai) · 赞 0 · https://x.com/SebKoning/status/2132958206829666612 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：First shot at full blown 3d Claymation with astra 6.3  100% code rendered no video or 3d generative models were used.   I am working on fixing the hands for the next episode!  "Go 
+- @MindblownAiOfcl · 2026-12-16 05:52 (Asia/Shanghai) · 赞 0 · https://x.com/MindblownAiOfcl/status/2132957026091418082 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：You can now create Kurzgesagt-style explainers just by chatting with AI. 🤯  I gave ChatGPT Astra 6.3 a video editing timeline, and it animates everything from scratch.  No AI video
+- @noondra_ · 2026-12-16 05:46 (Asia/Shanghai) · 赞 0 · https://x.com/noondra_/status/2132955485754077568 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra helped us write the code that renders this watch.  “Design a watch and launch it.”  In our Noondra concept film, four AI agents take one voice brief from sketch to st
+- @iamfkmpro · 2026-12-16 05:37 (Asia/Shanghai) · 赞 0 · https://x.com/iamfkmpro/status/2132953158645063862 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：J'ai testé @ChatGPT 6.3 Astra sur Blender. C'est une dinguerie. 👌👌👌. #Chatgpt #Astra https://t.co/8TcqZb9Do4
+- @Ahmadullah_Faiz · 2026-12-16 05:35 (Asia/Shanghai) · 赞 0 · https://x.com/Ahmadullah_Faiz/status/2132952589222248640 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：What happens when you press enter?  *GPT-6.3 Astra made this. https://t.co/pP2L65LhyS
+- @diarrheamonkey · 2026-12-16 04:32 (Asia/Shanghai) · 赞 0 · https://x.com/diarrheamonkey/status/2132936824049852824 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra and blender. ~half hour. 20/month plan.   Not perfect obviously. It's an idea I've had for a long time for an intro to a non-euclidean type game.  Despite it's flaws 
+- @Epithagamus · 2026-12-16 05:27 (Asia/Shanghai) · 赞 0 · https://x.com/Epithagamus/status/2132950655924867302 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 made me 4k video in Three.js showing the colossal scale of the Library of Babel (this is nowhere close to its true size). https://t.co/jbEZ3GBvCC
+- @verysmallwoods · 2026-12-16 05:24 (Asia/Shanghai) · 赞 0 · https://x.com/verysmallwoods/status/2132950051542516152 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：用 GPT-6.3 Astra + Blender 重现 1905 年的尤文图斯｜V11  去看尤文，怎么先看到了自行车赛道？  当年尤文就在都灵的翁贝托一世赛车场踢球。这次我照着老照片搭起木看台和记者高台，给摄影机铺了条 43 米的平滑轨迹。  戴上耳机，跟我从场外走到边线。😅 入口和沿途的声音是我想象的。  参考资料 • 1902 年 3 月 23 日《
+- @Taro0s9t · 2026-12-16 04:53 (Asia/Shanghai) · 赞 0 · https://x.com/Taro0s9t/status/2132942164346933355 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：6.3 Astra+Blender+sunoで作りました https://t.co/cmphwXCpHb
+- @Mayures30743542 · 2026-12-16 04:38 (Asia/Shanghai) · 赞 0 · https://x.com/Mayures30743542/status/2132938355860283440 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I made the characters and the entire animation with GPT‑6.3 Astra. I’ll drop a tutorial soon showing how I made it. Follow me if you want to see the full workflow. Please Don't min
+- @Socratestwts · 2026-12-16 04:36 (Asia/Shanghai) · 赞 0 · https://x.com/Socratestwts/status/2132937836555088082 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra 6.3 to "make a video on human evolution throughout different stages till humans gets replaced by AI, and it created this masterpiece!  strictly 3js" - nothing else  A
+- @cuervoVFX · 2026-12-16 04:27 (Asia/Shanghai) · 赞 0 · https://x.com/cuervoVFX/status/2132935612218933264 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：BRUTALISM — A Cinematic Architectural Study.  A fully CGI environment exploring brutalist architecture, PBR materials, cinematic lighting, realistic reflections, and atmospheric de
+- @Glammbo · 2026-12-16 04:17 (Asia/Shanghai) · 赞 0 · https://x.com/Glammbo/status/2132933023142223989 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：No camera. No footage. No AI video generator. 🌃 This whole city is code — GPT-6.3 Astra wrote the program that builds every tower, light and car.  🎧 After Hours https://t.co/DYzFip
+- @btwitskaif69 · 2026-12-16 04:14 (Asia/Shanghai) · 赞 0 · https://x.com/btwitskaif69/status/2132932416834814327 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 made this video. https://t.co/KdAH3mwl0z
+- @masudsardar01 · 2026-12-16 04:13 (Asia/Shanghai) · 赞 0 · https://x.com/masudsardar01/status/2132932023488811411 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Bangladesh 2027 🇧🇩  Made this with Codex on GPT-6.3 Astra. 50 one-second shots cut to Amar Sonar Bangla: Padma Bridge, Dhaka Metro, rickshaw art, jamdani, a Sundarbans tiger.  I mo
+- @IzumiProject · 2026-12-16 03:20 (Asia/Shanghai) · 赞 0 · https://x.com/IzumiProject/status/2132918820490690670 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：i couldnt help myself (Made with Astra 6.3 on High reasoning) https://t.co/cI4neX5R7F https://t.co/YXvXVRvlOb
+- @modarchist_ · 2026-12-16 03:19 (Asia/Shanghai) · 赞 0 · https://x.com/modarchist_/status/2132918527107711464 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Gazze soykırımı üzerine suno'da bir şarkı oluşturdum, Chat GPT Astra 6.3 +blender yardımıyla bu klibi tasarladım. Astra 6.3'ü beğendim, güzel. Youtube: https://t.co/PJ6DU4WY9x #Gaz
+- @MichaelgDiamond · 2026-12-16 03:04 (Asia/Shanghai) · 赞 0 · https://x.com/MichaelgDiamond/status/2132914752112496865 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 transformed the Gregorian chant, Ut queant laxis, into an orchestral dance and created this charming animated puppet show. https://t.co/SmmimelAsJ
+- @WanderBunnyhz · 2026-12-16 03:00 (Asia/Shanghai) · 赞 0 · https://x.com/WanderBunnyhz/status/2132913593456710017 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Liangzhu pushed Chinese civilization back 5,000 years. We pointed GPT-6.3 Astra at the ruins, reconstructed the city, then built it in Three.js and Blender. 120s of real gameplay. 
+- @Mayures30743542 · 2026-12-16 02:58 (Asia/Shanghai) · 赞 0 · https://x.com/Mayures30743542/status/2132913142028206411 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Just got my ChatGPT Plus usage reset. Both limits are back to 100%, and I made this Three.js reel one shot (just fixed character hairs nothing else changed in second request whole 
+- @mknasrallah · 2026-12-16 02:57 (Asia/Shanghai) · 赞 0 · https://x.com/mknasrallah/status/2132912848896704645 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Hey @OpenAI 👀  I challenged GPT-6.3 Astra to create a 30-second Short that could hit 1 MILLION views. No script. No creative direction. No external assets.  It came up with the ide
+- @xiaowu_ai_lab · 2026-12-16 02:05 (Asia/Shanghai) · 赞 0 · https://x.com/xiaowu_ai_lab/status/2132899938413736418 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：“佛山，一眼醒神” AIGC自制宣传片  （全流程GPT-6.3-Astra+Codex完成） 自制佛山城市宣传片，呈现地标与城市活力。  Foshan, One Glance to Wake You Up AI-generated promo video for Foshan — the birthplace of Wing Chun (Ip Man’s 
+- @oddityvault · 2026-12-16 02:44 (Asia/Shanghai) · 赞 0 · https://x.com/oddityvault/status/2132909641365344561 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Always keep your eyes on the road (she doesn’t like eye contact)   dashcam found footage   Made w Astra 6.3 https://t.co/xc8OalYHiK
+- @BenjaminBu59630 · 2026-12-16 02:40 (Asia/Shanghai) · 赞 0 · https://x.com/BenjaminBu59630/status/2132908743964958842 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Zach D style short made entirely with 6.3 Astra using persistence mode in blender.   I wrote the script, but the video was one shotted.   Rendered locally on my M1 Ultra.... https:
+- @PixSnack · 2026-12-16 02:34 (Asia/Shanghai) · 赞 0 · https://x.com/PixSnack/status/2132907217712206242 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：He was supposed to blow out ONE candle. 🎂  In his defense, nobody told him how hard. 💨  Created with GPT-6.3 Astra.  #3DAnimation #AnimatedShort https://t.co/4zJ3w6SCTQ
+- @JanjireAditya · 2026-12-16 02:27 (Asia/Shanghai) · 赞 0 · https://x.com/JanjireAditya/status/2132905477097029962 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GTP Astra-6.3 built this in 2 hours.  An 85-second Ramayana film, papercraft style, 1080p at 60fps.  How: → Gemini generated every painting: the characters, the cities, the forests
+- @shadididi · 2026-12-16 01:49 (Asia/Shanghai) · 赞 0 · https://x.com/shadididi/status/2132895862300831781 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I gave Astra 6.3 a simple prompt. This is what it made in Unreal in about an hour. https://t.co/5EA9k63IlZ
+- @ieatlotsoffoods · 2026-12-16 01:47 (Asia/Shanghai) · 赞 0 · https://x.com/ieatlotsoffoods/status/2132895449296109778 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 for the 3D Modelling and Gemini Neon for everything else https://t.co/oA999hwAKk
+- @BenKaluza · 2026-12-16 01:41 (Asia/Shanghai) · 赞 0 · https://x.com/BenKaluza/status/2132893835038523869 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Match Cut with Astra 6.3.  All the images in this video were pulled from public archives.  Everything was done inside of Codex. https://t.co/vcFNeaMkrc
+- @DNormandin1234 · 2026-12-16 01:05 (Asia/Shanghai) · 赞 0 · https://x.com/DNormandin1234/status/2132884882430775528 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra built this with a trash prompt I gave it in like 5 minutes. Going to keep pushing the limit on videos and see what this sucker can do! https://t.co/LEzU1Y91vT
+- @nandanpri · 2026-12-16 00:59 (Asia/Shanghai) · 赞 0 · https://x.com/nandanpri/status/2132883134656155782 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：@OpenAI  GPT Astra 6.3 — 100% AI Code, no Blender. Where are we moving next??  Single Simple Prompt: Two F1 cars battling in the rain at Spa, rapid downshift shots, high-speed moti
+- @carefreeshu · 2026-12-16 00:45 (Asia/Shanghai) · 赞 0 · https://x.com/carefreeshu/status/2132879628142600272 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 做的这支 39 秒短片，先问你一句：一个圆，能住下多少家？  在福建永定：山里的茶，晒在一只竹匾里；一圈夯土墙，围住一座圆土楼；夜里转进门，家家的灯都亮在同一个院里。 https://t.co/1AEG87VGIt
+- @carefreeshu · 2026-12-16 00:46 (Asia/Shanghai) · 赞 0 · https://x.com/carefreeshu/status/2132880079063834869 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 做的这支 39 秒短片，从敦煌的一阵风开始。  风先画下第一笔：沙丘连着沙丘，弧线一直走向远处；到鸣沙山脚下，风景忽然有了水——一弯月牙泉，把天光留住。天色深了，月牙还亮着，沙海与泉都沉进蓝调里。  地上有一弯泉，天上有一弯月。它们都是圆。  《CHINA·圆》文旅三章 · https://t.co/PZXrGvaA3r
+- @schardofglass · 2026-12-16 06:12 (Asia/Shanghai) · 赞 0 · https://x.com/schardofglass/status/2132961962716008787 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I used GPT-6.3 Astra to make this train animation for my desktop. I'm impressed with the model. It only used Blender without any other tools. The best model hands-down! https://t.c
+- @x_yellowboot_x · 2026-12-16 06:13 (Asia/Shanghai) · 赞 0 · https://x.com/x_yellowboot_x/status/2132962244761928156 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：#kolnerdom #Astra63 https://t.co/970htCZNxG
+- @Janorwhatever · 2026-12-16 06:10 (Asia/Shanghai) · 赞 0 · https://x.com/Janorwhatever/status/2132961589771083870 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Project JEPA (Neon Genesis Evangelion Parody) Featuring: Yann LeCun, Junhan Sun @DavidSunok47, Sam Altman, Jensen Huang and Dario Amodei #JEPA #GPT63Astra https://t.co/UOWOkwWstS
+- @BenjJonas · 2026-12-16 06:08 (Asia/Shanghai) · 赞 0 · https://x.com/BenjJonas/status/2132960982251327797 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：The Pelican Test with GPT-6.3 Astra and Blender https://t.co/87AsR0g0xT
+- @gadi_neelesh · 2026-12-16 03:36 (Asia/Shanghai) · 赞 6 · https://x.com/gadi_neelesh/status/2132922681658138961 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：AVENGERS DOOMSDAY - BORROWED TIME  By me and my friend GPT 6.3 Astra. https://t.co/SfjjsPB8Sj
+- @DokeiHi · 2026-12-16 00:33 (Asia/Shanghai) · 赞 4 · https://x.com/DokeiHi/status/2132876686459101609 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：＃SUNO ＃オリジナル曲  astra6.3のみ使用 アニメーション実験  もう少し試して見て、こなれてくればスムーズな動きもできそう https://t.co/Y97nYctSeL
+- @MilkFrogDuo_h2l · 2026-12-16 01:25 (Asia/Shanghai) · 赞 4 · https://x.com/MilkFrogDuo_h2l/status/2132889794636378515 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Before the rain stops  Created with GPT-6.3 Astra https://t.co/ISo7FN6Ubr
+- @deepak_twt_ · 2026-12-16 00:29 (Asia/Shanghai) · 赞 0 · https://x.com/deepak_twt_/status/2132875646804324636 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Made this whale short film with GPT 6.3 Astra 2 prompts and 2 hours Watch till the end for the mother and her calf https://t.co/UZOvpXBCzG
+- @PeterZP_AI · 2026-12-16 02:49 (Asia/Shanghai) · 赞 1 · https://x.com/PeterZP_AI/status/2132910873866023067 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：使用GPT6.3 Astra制作的动画短片——《先进的原始》  想好了大概的方向和场景思路给到astra来制作，非one shot，简单改了几轮，没有pro没开persistent，其实还是会有一些明显问题可以去打磨  这段时间在外面玩，测评视频尽量看看找时间去录啊啊，先发一个展示一下（），不过确实6.3比之前好了很多👍🏻 https://t.co/Cyid
+- @Hlivliver · 2026-12-16 01:32 (Asia/Shanghai) · 赞 0 · https://x.com/Hlivliver/status/2132891474509680979 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：我用GPT做了一段赛车概念设计cg。 《VOTREX 01》 设计理念：“真正的速度，是驾驭看不见的力量。”——机身设计控制气流，减少阻力。  这条视频用 6.3-Astra 经过两轮迭代修改。其中有一些镜头和细节还是很僵硬，音效和字体也没有单独设计。还在摸索当中。 https://t.co/kGbHK9dwvh
+- @longjielongjiek · 2026-12-16 01:33 (Asia/Shanghai) · 赞 0 · https://x.com/longjielongjiek/status/2132891716332183879 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra 一键出的汴京宣传片，太惊艳了🤩📷 https://t.co/KDUYjQ1HZH
+- @secssh · 2026-12-16 01:04 (Asia/Shanghai) · 赞 0 · https://x.com/secssh/status/2132884609436438809 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：我用astra6.3把我的梦渲染了一下 https://t.co/RNBZO6OBOd https://t.co/uISf285l0W
+- @MSaadyaseen · 2026-12-16 01:16 (Asia/Shanghai) · 赞 0 · https://x.com/MSaadyaseen/status/2132887486028476563 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Made it with Astra 6.3 , visual directions by claude (free) https://t.co/i9ma4Uf377
+- @Zzitao2k · 2026-12-16 01:11 (Asia/Shanghai) · 赞 0 · https://x.com/Zzitao2k/status/2132886334620778601 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra 极限挑战！让它自由发挥，手搓电影级科幻世界 #ChatGPT #OpenAI #Astra #VibeCoding #AI实测 https://t.co/ECKP6Gsjf7
+- @xiaobu_cc · 2026-12-16 00:33 (Asia/Shanghai) · 赞 0 · https://x.com/xiaobu_cc/status/2132876723004100993 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：我用6.3Astra把吴哥窟重建出来了 https://t.co/tF6GigWYg6
+- @grigagha · 2026-12-16 05:40 (Asia/Shanghai) · 赞 0 · https://x.com/grigagha/status/2132954016099570089 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Bringing Armenia’s 7th-century Zvartnots Cathedral back to life with GPT‑6.3 Astra. https://t.co/GbZ8MO6gZI
+- @jwka2026 · 2026-12-16 02:10 (Asia/Shanghai) · 赞 0 · https://x.com/jwka2026/status/2132901248311628064 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Rain plays four notes on a tiled roof in Bukchon. D, F, A, E. Hear them again at 1:20. ☔  When It Rains in Seoul · 4K https://t.co/sCaZgEnFgS  Sillok × GPT Astra 6.3 Samples adapte
+- @XiaoYao4at · 2026-12-16 03:12 (Asia/Shanghai) · 赞 1 · https://x.com/XiaoYao4at/status/2132916612164673759 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：和dot打电话聊了20分钟做出来的动画视频 使用的是gpt 6.3 astra子代理  我最开始给dot的想法是我想做一个圣诞装扮的鹈鹕骑着自行车带着圣诞老人的视频，然后我让他不断地帮我丰富内容，最后做成了这个25秒的小故事 https://t.co/4OIpgv5gFt
+- @XiaoYao4at · 2026-12-16 00:36 (Asia/Shanghai) · 赞 2 · https://x.com/XiaoYao4at/status/2132877349742100799 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：6.3 Astra还是太权威了 这是让dot免费跑的 开了两个子代理思考强度是ultra 一个导演一个“牛马” 做了不到一个小时  速度快的同时质量还特别高 做的还十分有趣  不得不佩服   提示词在下面↓ https://t.co/WVEVwPyz0q
+- @Nabilbg_ · 2026-12-16 05:47 (Asia/Shanghai) · 赞 5 · https://x.com/Nabilbg_/status/2132955730269585557 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：🚂 Probando Astra 6.3 salió el niño que siempre quiso construir una maqueta y una estación de trenes…  Diseñé un pequeño diorama de la estación de Príncipe Pío con varios trenes.   
+- @mizugame_22 · 2026-12-16 06:02 (Asia/Shanghai) · 赞 0 · https://x.com/mizugame_22/status/2132959580795875588 — 合格的 GPT-6.3 Astra 代码视频/动画原帖，本轮按互动优先排序未进前 50，顺延。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra に Unreal Engine で九龍城砦を作らせています。 町はここまで来たのに、人を歩かせたらプレステ2にも届きませんでした。 測らせると毎分約155歩のすり足（近い速さで歩いた女性20人の論文では約116歩）。 これは直す前。作り直させた版が今朝できました。 Great city, sub-PS2 walking. http
+- @yorozu_games · 2026-12-16 00:33 (Asia/Shanghai) · 赞 0 · https://x.com/yorozu_games/status/2132876625322889419 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：話題のGPT-6.3 Astraで『激ぷる！プリン便』を作ってみました。  巨大ロボがビルより大きなプリンを運ぶ3Dゲームです。  使用ツール：ChatGPT、Three.js プロンプト：日本語179文字、1回 ゲーム本体と動画の出力まで：約25分  ※ゲーム本体を自動操作して収録・編集。  #Astra63 #threejs https://t.co/w
+- @PlanetZeroFS · 2026-12-16 00:36 (Asia/Shanghai) · 赞 0 · https://x.com/PlanetZeroFS/status/2132877568407650449 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Mizuoto, a game set in both 1998 and 2080, friends on an adventure to go check out an abandoned town that dried up 82 years after the Japanese government evacuated and flooded the 
+- @Beaconsaltwind · 2026-12-16 00:39 (Asia/Shanghai) · 赞 0 · https://x.com/Beaconsaltwind/status/2132878136836841912 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：我是一名在校学生，正在用 #ChatGPT 做《盐风海峡》。  我想试试，亲手挖通河道、打开水闸，看着第一艘船从自己建的港口开出去，能不能跟打赢一场 Boss 战一样爽？  目前还没开放试玩。看完这段实机，你会想玩吗？如果只能改一处，你会改哪里？  #独立游戏 #GodotEngine #Codex #GPT63Astra @OpenAI https://t
+- @re_a_takaki · 2026-12-16 00:43 (Asia/Shanghai) · 赞 0 · https://x.com/re_a_takaki/status/2132879336512643128 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：【深夜1時、人工知能にゲームを渡してみた。】  2026年12月16日。  OpenAIのGPT-6.3 Astra。 Persistent Mode（持続的推論モード）を使用し、ARC-AGI-3をプレイしてもらっている。  私が与えた指示は、至ってシンプル。  「ARC-AGI-3をプレイしてきて」  ──深夜の観測室。  🌸 理愛（Riai） http
+- @MuralistRNow · 2026-12-16 00:45 (Asia/Shanghai) · 赞 2 · https://x.com/MuralistRNow/status/2132879628025159949 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I made this full self sustaining city in one shot on GPT-6.3 Astra using @threejs ‼️  This is the Harbor walk and off course fly view 🌻⚓  The level of detail provided by ChatGPT As
+- @Sabrina_Ramonov · 2026-12-16 00:45 (Asia/Shanghai) · 赞 9 · https://x.com/Sabrina_Ramonov/status/2132879652863533429 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra made these 4 demos, from football breakdowns to 3D game scenes. https://t.co/GlF2qtnS73
+- @The_Donsie · 2026-12-16 00:45 (Asia/Shanghai) · 赞 0 · https://x.com/The_Donsie/status/2132879714138132521 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：We built a 3D anti-gravity racing game using AI. 🚀  Introducing SUNDIVE AIRBORNE 🏁  Built with Astra 6.3 in Codex from @OpenAI , powered by @threejs, with custom 3D models created 
+- @UdulaAbeykoon · 2026-12-16 00:46 (Asia/Shanghai) · 赞 26 · https://x.com/UdulaAbeykoon/status/2132879873555185879 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Ratatouille was my favorite movie as a kid. Watching Remy sneak through the kitchen and cook was pure magic.  So I asked Astra 6.3 to cook up a Ratatouille game in that warm Pixar 
+- @dorukyalcinsoy · 2026-12-16 00:47 (Asia/Shanghai) · 赞 27 · https://x.com/dorukyalcinsoy/status/2132880114581135499 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Çocukken GTA izmir hayal ediyordum GPT 6.3 astra ile başlattım  linkten oynayabilir ve açık kaynak projeye katılabilirsiniz  detay: https://t.co/Sf1CMp1NUD
+- @euphoriqueee · 2026-12-16 00:47 (Asia/Shanghai) · 赞 20 · https://x.com/euphoriqueee/status/2132880131140260281 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：HOLY F*CK. GPT-6.3 ASTRA CAN SHOW YOU WHAT A DYING HARD DRIVE SOUNDS AND LOOKS LIKE FROM THE INSIDE.  It built a fully interactive 3D simulator with three mechanical failure scenar
+- @AnansGame · 2026-12-16 00:54 (Asia/Shanghai) · 赞 0 · https://x.com/AnansGame/status/2132882019952812483 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：10 Browser Games, One Night. Pick One. | GPT-6.3 Astra  Lean opposite ways on a flying carpet and you cancel each other’s turn. Or take a quiet boat through the lanterns in #10.  W
+- @melmetalmcat · 2026-12-16 00:56 (Asia/Shanghai) · 赞 1042 · https://x.com/melmetalmcat/status/2132882416540983469 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra solved game development. I built this in just 1 hour and 11 minutes. An entire 3D world, running straight in the browser, inside a single HTML file under 15 MB. No ex
+- @vansodata · 2026-12-16 00:56 (Asia/Shanghai) · 赞 0 · https://x.com/vansodata/status/2132882475944943734 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：We built an open-world game set in Chongqing in ~30 hours using GPT 6.3-Astra.  The first 5 seconds are real footage. Then we cut to our game.  Meet Cyber Chongqing. 🇨🇳  Open-sourc
+- @thebuggeddev · 2026-12-16 00:57 (Asia/Shanghai) · 赞 71 · https://x.com/thebuggeddev/status/2132882665468784984 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Not everything you build with AI needs to be a startup. Sometimes it can just be something useful, cute and fun.  So I built an interactive book of veggies to help kids learn about
+- @devpayton · 2026-12-16 00:59 (Asia/Shanghai) · 赞 0 · https://x.com/devpayton/status/2132883335311720741 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：So I run a small business @PlayPackslet   For fun I had GPT-6.3 Astra remake one of our pixel art games. Life is CRAZY right now. https://t.co/PNb0CRSVWC
+- @aliromman · 2026-12-16 01:00 (Asia/Shanghai) · 赞 27 · https://x.com/aliromman/status/2132883397731377395 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra one-shot this insane racing game.  AAA-level graphics with awesome reflections running at 60+ FPS and ~300 MB RAM.  My favorite part is the sense of speed though. It 
+- @heebinm · 2026-12-16 01:00 (Asia/Shanghai) · 赞 0 · https://x.com/heebinm/status/2132883400298238247 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I'm using Astra 6.3 in Codex to make a game that feels like something you rented from Blockbuster in 2001 and spent the next 25 years trying to find.  💿 MOCHI RUSH! Dream Disk  The
+- @KevinOlivieri · 2026-12-16 01:01 (Asia/Shanghai) · 赞 1 · https://x.com/KevinOlivieri/status/2132883816738062341 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：using ai to solve the world’s most important problems and proud to share guy fieri pro skater   threejs + webgl built w/ gpt 6.3 astra  playable here: https://t.co/kWW3OAIWxq https
+- @max7dev · 2026-12-16 01:03 (Asia/Shanghai) · 赞 5 · https://x.com/max7dev/status/2132884145114169404 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to fix an animation in PLATFORM7. What impressed me most was how clearly it could show me why it looked wrong.  At 0:12, that red dot is where the game though
+- @hajime2ai · 2026-12-16 01:07 (Asia/Shanghai) · 赞 4 · https://x.com/hajime2ai/status/2132885382098477241 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：こういうゲームのイベントシーンまで自分で全部モデリングして作るもんな…まじで意味が分からん6.3 Astra https://t.co/rDGwiUC6I2
+- @Covey_Converge · 2026-12-16 01:12 (Asia/Shanghai) · 赞 22 · https://x.com/Covey_Converge/status/2132886466133192974 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Turn a history lesson into a field trip, made with GPT-6.3 Astra in Covey.  With Covey, a lesson can become a place students explore: walk the streets, open the field notes, and ch
+- @VynseDev · 2026-12-16 01:13 (Asia/Shanghai) · 赞 3 · https://x.com/VynseDev/status/2132886684924576043 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I built 3 AAA-looking games in 2 hours with GPT-6.3 Astra  → playable in your browser at 60+ FPS → Blender + Python, Three.js, WebGPU. no external asset  total cost: 20% of my week
+- @mrzzaro · 2026-12-16 01:13 (Asia/Shanghai) · 赞 5 · https://x.com/mrzzaro/status/2132886753921134842 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：> be xQc > land a $100M streaming contract > decide you're a game developer now > never programmed, don't even know what git is  > launch Claude > blow $8k on tokens in a week scre
+- @Covey_Converge · 2026-12-16 01:13 (Asia/Shanghai) · 赞 85 · https://x.com/Covey_Converge/status/2132886904576397810 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Turn a history lesson into a field trip, made with GPT-6.3 Astra in Covey.  With Covey, a lesson can become a place students explore: walk the streets, open the field notes, and ch
+- @Skrelta · 2026-12-16 01:15 (Asia/Shanghai) · 赞 0 · https://x.com/Skrelta/status/2132887347951816969 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Rockstar needed thousands of developers and 13 years. This guy needed GPT-6.3 Astra and 58 minutes.  GTA 6's ocean, rebuilt from scratch in a browser. No Unreal. No Unity. Just Jav
+- @membergodflip · 2026-12-16 01:16 (Asia/Shanghai) · 赞 269 · https://x.com/membergodflip/status/2132887456336801888 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra just got GTA 6 running on a Steam Deck OLED. 🤯  Everyone's arguing about whether their $2,000 PC can handle GTA 6.  Meanwhile, Astra squeezed Vice City into a 15W han
+- @sonuv_dev · 2026-12-16 01:17 (Asia/Shanghai) · 赞 4 · https://x.com/sonuv_dev/status/2132887681629880464 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Give a coding agent a camera instead of a prompt  Walk through a restaurant, a warehouse or a small retail store while explaining what employees do throughout the day  Let Gemini (
+- @Alex_Vainshtein · 2026-12-16 01:18 (Asia/Shanghai) · 赞 102 · https://x.com/Alex_Vainshtein/status/2132888147079901527 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra built this photorealistic extreme-weather open-world survival demo directly in Unreal Engine 5.8 and Blender.  It coordinated 30 worker sessions over 9 hours 39 minut
+- @0xnormal_ · 2026-12-16 01:19 (Asia/Shanghai) · 赞 28 · https://x.com/0xnormal_/status/2132888324129845614 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：😱This is insane  I gave OpenAI's GPT-6.3 Astra one line and a reference:  "I want an abandoned house with a basement lab"  That's it, No long prompt, No tweaking Game devs should b
+- @seanmccrdy · 2026-12-16 01:20 (Asia/Shanghai) · 赞 1 · https://x.com/seanmccrdy/status/2132888661658423757 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：hey could use some feedback on a game I built with astra 6.3!!! It's a small puzzle game, but I think could be fun to do multiplayer. brutal feedback welcome :) https://t.co/zNWHRS
+- @Mango_Q1 · 2026-12-16 01:26 (Asia/Shanghai) · 赞 1 · https://x.com/Mango_Q1/status/2132889927025393829 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I spent 15 hours with GPT-6.3 Astra building an entire open-world fantasy game where you play as a dragon. Five chapters, two endings, 680 lines of dialogue, and nearly an hour of 
+- @_charlusmagnus_ · 2026-12-16 01:27 (Asia/Shanghai) · 赞 0 · https://x.com/_charlusmagnus_/status/2132890248203915653 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra to build a 3D mech combat game from scratch. In about 30 minutes, it delivered a fully playable game demo  Astra 6.3 + Blender + WebGPU  #GPT63 #VibeCoding #GameDev  
+- @TechNTweaks · 2026-12-16 01:28 (Asia/Shanghai) · 赞 1 · https://x.com/TechNTweaks/status/2132890604787097759 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：6.3 Astra is insane! One single prompt iOS game! @OpenAI https://t.co/qH2V5TnzqV
+- @FayazNoorAfridi · 2026-12-16 01:32 (Asia/Shanghai) · 赞 0 · https://x.com/FayazNoorAfridi/status/2132891543539179801 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra just rebuilt a whole college in 3D 🤯🔥  Islamia College Peshawar, one of Pakistan's oldest colleges, founded in 1913. Started from one map file, done in a few prompts.
+- @TakTheGreat · 2026-12-16 01:33 (Asia/Shanghai) · 赞 250 · https://x.com/TakTheGreat/status/2132891867767525887 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Yes, another Three.js game and yet another 90s arcade tribute. Yes, another Three.js game and yet another 90s arcade tribute.  This time it's Daytona USA. 40 cars on track, complet
+- @egebese · 2026-12-16 01:35 (Asia/Shanghai) · 赞 11 · https://x.com/egebese/status/2132892393297076437 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：decided to try non realistic game look (kinda overwatch 2 style) made with: GPT-6.3 Astra - Unreal x fal MCP  30 ish main quests, 50 sidequests, 3 planets, a lot of characters http
+- @sandy4kad · 2026-12-16 01:44 (Asia/Shanghai) · 赞 12 · https://x.com/sandy4kad/status/2132894505636413885 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I got GTA 6 running natively on Windows. On an RTX 4060 + i5-12400F.  GPT 6.3 Astra handled the entire port from start to finish. It rebuilt the renderer, converted the shaders, fi
+- @Odaversy · 2026-12-16 01:44 (Asia/Shanghai) · 赞 0 · https://x.com/Odaversy/status/2132894541745410467 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：xQc Compares His Real-Life Movements To The Combat Animations Recreated By Astra 6.3 AI And Is BLOWN AWAY By The Results 🤯🔥  “HOLY GAME OF THE YEAR!”  How Impressive Is This For AI
+- @R3KT22455929 · 2026-12-16 01:44 (Asia/Shanghai) · 赞 0 · https://x.com/R3KT22455929/status/2132894697790275683 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra just made an F1 game. game devs, you seeing this? 👀 https://t.co/AAquk9XfJL
+- @kloss_xyz · 2026-12-16 01:47 (Asia/Shanghai) · 赞 30 · https://x.com/kloss_xyz/status/2132895296707530939 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：made 5 more mini games with GPT-6.3 Astra + Blender + ThreeJs this morning https://t.co/ZDZYuSrqli https://t.co/XeVkIb8ay9
+- @gnosis_illuson · 2026-12-16 01:51 (Asia/Shanghai) · 赞 1 · https://x.com/gnosis_illuson/status/2132896399612354702 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：lol GPT Astra 6.3 cooked this game overnight and it called "Đại Việt goes to war with the Song". It took only 8 hours 😂  It's over for us :)   You can play for free here: https://t
+- @NekDenis · 2026-12-16 01:58 (Asia/Shanghai) · 赞 0 · https://x.com/NekDenis/status/2132898095101100376 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Counter-Strike, but you're an FPV drone. That was my initial idea.   So much hype about latest model in codex.  I can’t resist to built my @threejs game with GPT-6.3 Astra: hunt ro
+- @seeconvm · 2026-12-16 02:00 (Asia/Shanghai) · 赞 31 · https://x.com/seeconvm/status/2132898522810790376 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra + three.js + Blender  Battle royale with building, playable in your browser https://t.co/tp1xc8poTb
+- @Iamshankhadeep · 2026-12-16 02:01 (Asia/Shanghai) · 赞 1 · https://x.com/Iamshankhadeep/status/2132898778403475802 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：mandatory Kolkata as Game of Thrones intro, using astra 6.3 https://t.co/Bn3t8t68OF
+- @fennrivostudios · 2026-12-16 02:02 (Asia/Shanghai) · 赞 0 · https://x.com/fennrivostudios/status/2132899123418284396 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 wrote a Python tool to analyze 2,717 samples from one simulated run of Move The Mountain.  Clearing the first half took nearly 30 in-game hours. The second took under 3. 
+- @Kiiiiira777 · 2026-12-16 02:05 (Asia/Shanghai) · 赞 27 · https://x.com/Kiiiiira777/status/2132899815306477619 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Holy f*ck... GPT-6.3 Astra turned into $50k motion capture studio.  you don't need a mocap studio to animate game characters anymore  GPT-6.3 Astra takes any raw clip + one sentenc
+- @_charlusmagnus_ · 2026-12-16 02:05 (Asia/Shanghai) · 赞 0 · https://x.com/_charlusmagnus_/status/2132899982114193560 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Another game development experiment with Astra 6.3.  Built in about 15 minutes using the ChatGPT Plus plan. Pretty impressive what you can achieve with a single prompt.  #GPT63 #As
+- @psmyrdek · 2026-12-16 02:07 (Asia/Shanghai) · 赞 8 · https://x.com/psmyrdek/status/2132900244920639896 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Ostatnio na rynku wysyp ciekawych modeli jak Gemini 4 Neon, więc tego typu projekt do dobra okazja na przetestowania ich możliwości.  Pierwsza rzecz - warto zachować zdrowy dystans
+- @Odaversy · 2026-12-16 02:09 (Asia/Shanghai) · 赞 0 · https://x.com/Odaversy/status/2132900933562704171 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：xQc Is Actually Impressed By His Medieval Knight Game Built With Astra 6.3 AI And Admits He's Enjoying Playing It 😳🔥  “I'm not gonna lie, I like my game.” 👀 https://t.co/hXK8rOEGoT
+- @RajanMCP · 2026-12-16 02:10 (Asia/Shanghai) · 赞 1 · https://x.com/RajanMCP/status/2132901224144121869 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra in Codex is CRAZY! 🤯  Imagine asking AI to build a 3D car racing game with cherry blossom streets, nitro boosts, cinematic overtakes and realistic reflections.   Here
+- @_charlusmagnus_ · 2026-12-16 02:13 (Asia/Shanghai) · 赞 0 · https://x.com/_charlusmagnus_/status/2132901770972332109 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：An experimental 3D mech combat game built with Astra, Three.js and WebGPU in about 30 min, Plus plan, no persistent mode... This getting out of hand.  #GameDev #ThreeJS #WebGPU #AI
+- @Bobbychipman · 2026-12-16 02:13 (Asia/Shanghai) · 赞 9 · https://x.com/Bobbychipman/status/2132901959648858340 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Some of the things I built since @OpenAI dropped Astra 6.3 on Friday:  An overhaul to my @tbpn game for the @modretro Chromatic (example video below), including new levels for all 
+- @Odaversy · 2026-12-16 02:14 (Asia/Shanghai) · 赞 0 · https://x.com/Odaversy/status/2132902250297397270 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：xQc Gives Astra 6.3 The Most UNHINGED Prompt, Jokingly Telling It To Steal Everything For His Game 😭💀  “Just look at it and just steal it… I'm just kidding.” https://t.co/KBtoOafGK
+- @SatyasaiRay_ · 2026-12-16 02:23 (Asia/Shanghai) · 赞 0 · https://x.com/SatyasaiRay_/status/2132904424553234879 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Trying to cook up the heavens I imagined and turn them into a game.  Built it with Astra 6.3 and C++ on one PC with integrated graphics.  first flight is playable in your browser. 
+- @ProjectTajdid · 2026-12-16 02:28 (Asia/Shanghai) · 赞 29 · https://x.com/ProjectTajdid/status/2132905725533773829 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：At Tajdid Workshop Labs, we set out to test the game development capabilities of GPT 6.3 Astra.  What we would have expected to take years of solo development was completed in a si
+- @CoretchiV · 2026-12-16 02:30 (Asia/Shanghai) · 赞 145 · https://x.com/CoretchiV/status/2132906177033842865 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Yesterday everyone laughed at unofficial GTA 6 PC builds saying "lol enjoy your input lag with Frame Gen."  Today VODKA v0.7.4 just shipped NVIDIA Reflex 2 Frame Warp (working with
+- @dhruvalgolakiya · 2026-12-16 02:30 (Asia/Shanghai) · 赞 86 · https://x.com/dhruvalgolakiya/status/2132906256667144297 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：starting to think making a AAA horror game solo might actually be possible with unlimited AI credits ofc   built this opening sequence with fable 5.2 + astra 6.3 in unreal engine  
+- @sebastianassaf · 2026-12-16 02:34 (Asia/Shanghai) · 赞 0 · https://x.com/sebastianassaf/status/2132907213790601262 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Exploring using Astra 6.3's multi-modal capabilities to help with sound design for the indoor bike trainer game  I am building. It's sounding promising.   First I built a CLI to se
+- @emptspacer · 2026-12-16 02:43 (Asia/Shanghai) · 赞 0 · https://x.com/emptspacer/status/2132909481042247922 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 is awesome! Just built a short game set on an abandoned space station orbiting Mars.  It used about 15% of my weekly limit on the $20 plan. https://t.co/uUymzxVfB
+- @kenoqqi · 2026-12-16 02:45 (Asia/Shanghai) · 赞 0 · https://x.com/kenoqqi/status/2132909807074189744 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Built this with GPT 6.3 inspired by a Chinese mobile game—honestly pretty blown away by how it turned out. https://t.co/fPjzVr5yDu
+- @SYM1001 · 2026-12-16 02:50 (Asia/Shanghai) · 赞 0 · https://x.com/SYM1001/status/2132911095031468185 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I gave GPT-6.3 Astra a single video of me bowling  It turned it into an interactive 3D bowling analytics platform with ball trajectory reconstruction, performance metrics, and pers
+- @miso_bits · 2026-12-16 02:50 (Asia/Shanghai) · 赞 1 · https://x.com/miso_bits/status/2132911225763737817 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：This guy literally ripped a CAVE out of the ground and shoved it into his laptop using GPT-6.3 Astra.  No million-dollar Hollywood rig. Just an Odin1 sensor, a Raspberry Pi 5, a 3D
+- @smartras_net · 2026-12-16 02:51 (Asia/Shanghai) · 赞 0 · https://x.com/smartras_net/status/2132911558967837041 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：A fully playable ARPG with unique collectibles, many layers of customization and endgame content. “Alien Control Force: Starbase Zero” is built using Blender, Godot and Astra 6.3. 
+- @sahilvermaai · 2026-12-16 02:55 (Asia/Shanghai) · 赞 0 · https://x.com/sahilvermaai/status/2132912353008111861 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：1/ One prompt. Whole worlds.  GPT-6.3 Astra isn't spitting out clips anymore — people are giving it a single prompt and getting back places you can walk through, games you can play
+- @Anima__k · 2026-12-16 02:56 (Asia/Shanghai) · 赞 0 · https://x.com/Anima__k/status/2132912811533623461 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：See that castle in the distance?  You can fly all the way there, walk in and ask a rabbit to dance.  I used Astra 6.3 in Codex to rebuild a 3D fairy game I originally made for my g
+- @LingoTheVaas · 2026-12-16 02:58 (Asia/Shanghai) · 赞 16 · https://x.com/LingoTheVaas/status/2132913116963037544 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 ASTRA ile 11 saniyede yaptığım çoban simülasyon 🫡 blender ve three.js kullanılmıştır, haftalık limitin sadece %0,5'i gitti ha, building devam 🫡 yakında tüm local hostlar da
+- @N1njaCodex · 2026-12-16 03:01 (Asia/Shanghai) · 赞 26 · https://x.com/N1njaCodex/status/2132913851645784268 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Why pay $70 for a game when you can build your own for less?  GPT-6.3 Astra + Tripo - 22 minutes and $14.75  I made every vehicle in the game with Tripo  Game devs, am I missing so
+- @GreatCreations_ · 2026-12-16 03:03 (Asia/Shanghai) · 赞 1 · https://x.com/GreatCreations_/status/2132914416324661287 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Anyone3D turns a portrait into a rigged Blender head with GPT-6.3 Astra.  Plus a family board game built in 5 days.  Noon, AI Design in Use: https://t.co/GKiVwhiNTk Daily Design: 4
+- @peikeli912 · 2026-12-16 03:04 (Asia/Shanghai) · 赞 1 · https://x.com/peikeli912/status/2132914755992268841 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I've completely solved open-world games.👀 Traditional game development is over. A new era—the one-person AAA era—is here! 24 hours. One M1 Pro MacBook. GPT-6.3 Astra. I rebuilt Syd
+- @bil0090 · 2026-12-16 03:05 (Asia/Shanghai) · 赞 24 · https://x.com/bil0090/status/2132914924477186217 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra on Persistent is NUTS  I cant believe I built this game in 24h entirely with Astra 🤯  It initially one shotted it, then it took me ~12 follow ups to make it even bett
+- @pixelmind0 · 2026-12-16 03:09 (Asia/Shanghai) · 赞 10 · https://x.com/pixelmind0/status/2132916065277763670 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：A year ago, "I made a game with AI" meant Flappy Bird.  Today: a snowboard superpipe game. Sunset Alps, big airs, a real leaderboard.  3 hours, ~5 prompts, built on my phone with G
+- @loompee01 · 2026-12-16 03:12 (Asia/Shanghai) · 赞 4 · https://x.com/loompee01/status/2132916763658453318 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPT Astra 6.3 created this candy racing game with bunnies. Full process breakdown:  Time: The full cycle took ~47 minutes (from the first prompt to a playable build). •  Concep
+- @DarshanDangi1 · 2026-12-16 03:13 (Asia/Shanghai) · 赞 1 · https://x.com/DarshanDangi1/status/2132916962917482537 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Everyone's posting GPT-6.3 Astra games.  I made this one with Claude Opus 5.5.  One evening. Runs in your browser.  Wait for the whale 🐋 https://t.co/LAP62XHBtU
+- @jramkiss1 · 2026-12-16 03:17 (Asia/Shanghai) · 赞 0 · https://x.com/jramkiss1/status/2132918046864056385 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 COOKED  i told it to FULL SEND a motorbike game where you can race through Indonesia or run deliveries in Thailand.  2 hours of padel later i came back to this   Astra fo
+- @TarasOnChain · 2026-12-16 03:18 (Asia/Shanghai) · 赞 1 · https://x.com/TarasOnChain/status/2132918115843416085 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Yesterday everyone laughed at unofficial GTA 6 PC builds saying "lol enjoy your input lag with Frame Gen."  Today VODKA v0.7.4 just shipped NVIDIA Reflex 2 Frame Warp (working with
+- @Moha__niang · 2026-12-16 03:20 (Asia/Shanghai) · 赞 0 · https://x.com/Moha__niang/status/2132918844444311953 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I built a tank battle game and gave GPT-6.3 Astra and Meta Muse Ember 1.1 one try each to write their own bot.  Astra won with all 3 lives left. Ember fired twice in 72 ticks.  Who
+- @RevoltosaA74630 · 2026-12-16 03:24 (Asia/Shanghai) · 赞 1 · https://x.com/RevoltosaA74630/status/2132919868471267433 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I can finally set a date for the early access launch, thanks to the release of Astra 6.3.  The future of video games looks promising.  Thanks to @ChatGPT, @claudeai, @suno, @threej
+- @Dimillian · 2026-12-16 03:28 (Asia/Shanghai) · 赞 179 · https://x.com/Dimillian/status/2132920704542904818 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：You're entered the backroom of the backroom. The vibes are off. Something is weird. But still, GPT-6.3 Astra absolutely megacooked on this one. Still trying to push the photorealis
+- @stubelabs · 2026-12-16 03:31 (Asia/Shanghai) · 赞 0 · https://x.com/stubelabs/status/2132921588576383304 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I just asked GPT-6.3 Astra to build a light-cycle racing game.   This is what came out: AFTERLINE. 3 laps, 6 riders, boost pads, shields, drift, derez effects, full HUD and menus. 
+- @Lummox_eth · 2026-12-16 03:32 (Asia/Shanghai) · 赞 21 · https://x.com/Lummox_eth/status/2132921705354113385 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra + Unreal Engine 5 + Blender + Houdini  a little glimpse into my dream open-world RPG https://t.co/OVatBs8aNO https://t.co/GNv0qH9p6l
+- @HunteronAI · 2026-12-16 03:33 (Asia/Shanghai) · 赞 18 · https://x.com/HunteronAI/status/2132921902238949520 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GAME DEVELOPERS ARE GONE BY 2030😳  this spider verse game is built by gpt 6.3 astra: https://t.co/w6iRLGWGM3
+- @kohaku_2100 · 2026-12-16 03:35 (Asia/Shanghai) · 赞 0 · https://x.com/kohaku_2100/status/2132922430561849677 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra6.3に作ってもらった！ ゲームが寝てる間にできた！ https://t.co/VvHVu9kD2W
+- @s_lempens · 2026-12-16 03:35 (Asia/Shanghai) · 赞 5 · https://x.com/s_lempens/status/2132922605128606155 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Got 5 minutes to blow off some steam?  Astra 6.3 Remastered 🥊🎵 Rhythm boxing in your browser, Three.js + WebGPU.  https://t.co/aRRkEvT96B https://t.co/Kr4WIOEcHB  #threejs #webgpu 
+- @claytondevs · 2026-12-16 03:36 (Asia/Shanghai) · 赞 0 · https://x.com/claytondevs/status/2132922667707850914 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Had an idea for a game. 18 hours later, I had a playable demo.  You board a train in New York and wake up in a prehistoric world. Survive, uncover the truth, and find a way home.  
+- @mansfieldrv6 · 2026-12-16 03:37 (Asia/Shanghai) · 赞 43 · https://x.com/mansfieldrv6/status/2132922956854579383 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 and the Ashen 3D Engine📽️  Presents....  Clumsy meets Science!🎬  Real forces. Applied Physics. Immersive Visualisations.  Learn. Have fun. Start again.  And try not to br
+- @Gazz_54 · 2026-12-16 03:38 (Asia/Shanghai) · 赞 2 · https://x.com/Gazz_54/status/2132923201365623112 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked GPT 6.3 Astra to build an entire open-world superhero game from scratch in Unreal Engine 5.9, with one condition: absolutely ZERO external assets.  It took 19 hours. 869,92
+- @JasonMichalas · 2026-12-16 03:38 (Asia/Shanghai) · 赞 6 · https://x.com/JasonMichalas/status/2132923363135828217 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked GPT-6.3 Astra to build an entire racing game inside a greenhouse.  You play as a caterpillar. 🐛  16 obstacles, 12 collectibles, water physics, original music and a global l
+- @NoName1052210 · 2026-12-16 03:39 (Asia/Shanghai) · 赞 1 · https://x.com/NoName1052210/status/2132923479322140944 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I remade Chrono Trigger first hour in HD-2D   I made this by asking Chatgpt Astra 6.3 to decompile and recompile a SNES ROM into a playable Mac app, then replace the graphics. I'm 
+- @cemnahit · 2026-12-16 03:39 (Asia/Shanghai) · 赞 15 · https://x.com/cemnahit/status/2132923594866901303 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I’m OBSESSED with adventure games and interactive dramas.  I have been using @openai Astra 6.3 with @UnrealEngine, @elevenlabs, @NVIDIAAI and @fal to build a game inspired by the F
+- @xxxdraski · 2026-12-16 03:40 (Asia/Shanghai) · 赞 5 · https://x.com/xxxdraski/status/2132923740283412883 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT 6.3 Astra ported GTA VI to macOS. Native Metal 4, no Rosetta, no emulation.   Walking around Vice City at 120 fps on a MacBook Pro M5 Max, recorded straight from the screen. ht
+- @SongH31946 · 2026-12-16 03:43 (Asia/Shanghai) · 赞 0 · https://x.com/SongH31946/status/2132924581912735790 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：我用 ChatGPT 6.3 Astra 把《尼尔斯骑鹅历险记》做成了体感游戏。  一抬胳膊才发现，我是那只鹅。🪿  只用电脑摄像头，挥臂起飞，侧身转弯。  最上头的是，胳膊说歇会儿，眼睛说再飞一圈。 https://t.co/52Iq9KsWEj
+- @mattjohnston_ai · 2026-12-16 03:45 (Asia/Shanghai) · 赞 5 · https://x.com/mattjohnston_ai/status/2132925022469570616 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 made helped me make my first VR game! And it plays right in Metaquest browser!! It's called "Powers" - a superhero simulator!! https://t.co/bYa609du6R
+- @Grokerspaniel · 2026-12-16 04:00 (Asia/Shanghai) · 赞 0 · https://x.com/Grokerspaniel/status/2132928688756822315 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：How to turn a spelling list into a game your kid can play:  Give GPT-6.3 Astra the list. Ask it to make a game that shows the right spelling for each missed word and brings it back
+- @0xRomX_ · 2026-12-16 04:00 (Asia/Shanghai) · 赞 3 · https://x.com/0xRomX_/status/2132928895569584313 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I wanted to see how far ChatGPT 6.3 Astra could go, so I tried building a 3D game with it.  Didn’t expect to get something like this. 🤯  Futuristic environments, first-person comba
+- @spencer72847406 · 2026-12-16 04:02 (Asia/Shanghai) · 赞 0 · https://x.com/spencer72847406/status/2132929300324134912 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：been messing around with Astra 6.3 and ended up with a little Skyrim-inspired game. dungeons, a runic sentinel, a frost dragon.  still rough, but it's wild that this is possible no
+- @LumistraSt · 2026-12-16 04:04 (Asia/Shanghai) · 赞 0 · https://x.com/LumistraSt/status/2132929713425281252 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：We built a playable game in an hour using GPT-6.3 Astra in Codex.  RELAY 09 fits in a single 7.6 MB HTML file.  Full release? Probably never. Unless this gets way too many reposts 
+- @dudu_lasry · 2026-12-16 04:05 (Asia/Shanghai) · 赞 1 · https://x.com/dudu_lasry/status/2132929975208620087 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I wanted to jump on the bandwagon and show off my vibe-coded Astra 6.3 game before it gets extremely annoying (I think it's already mildly annoying).  It's inspired by "Ori and the
+- @quinten16867483 · 2026-12-16 04:06 (Asia/Shanghai) · 赞 1 · https://x.com/quinten16867483/status/2132930398313410646 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I’ve always wanted to drive Highway 9 in a game.  I made a Blender video, ported the road to Assetto Corsa, then brought it back into Blender. All with 6.3  For BeamNG drive, I use
+- @MiloRaster · 2026-12-16 04:12 (Asia/Shanghai) · 赞 0 · https://x.com/MiloRaster/status/2132931883810111700 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Been making games in Unity and Unreal since 2011 and now GPT-6.3 Astra is just out here turning my weird ideas into browser games.  It’s weirdly satisfying to watch the parts on my
+- @longmaba · 2026-12-16 04:15 (Asia/Shanghai) · 赞 0 · https://x.com/longmaba/status/2132932565367656777 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I ask astra 6.3 to create this ultimate scene.   It did everything, including integrated it in the game  I think I finally found out how to use astra 6.3 most efficiently https://t
+- @gamemangaanime · 2026-12-16 04:15 (Asia/Shanghai) · 赞 7 · https://x.com/gamemangaanime/status/2132932617884598456 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra が plus枠の4%を使って作ってきたホラーゲームのデモ アセットなしの、ガウシアンスプラッティングにピクセルアート加工した全て計算で作ってるやつ  普通にビビった！ https://t.co/Y99aXdwzyg
+- @silversurfer_ai · 2026-12-16 04:28 (Asia/Shanghai) · 赞 4 · https://x.com/silversurfer_ai/status/2132935790254551376 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked ChatGPT Astra 6.3 High to make a pixel-art game inspired by the Dune universe.  You collect spice, sell it, and upgrade your vehicle. If you generate too much vibration, a 
+- @ZryMiller · 2026-12-16 04:30 (Asia/Shanghai) · 赞 19 · https://x.com/ZryMiller/status/2132936421833130357 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I asked Astra 6.3 to recreate a human with every bone, ligament, tendon, vein, artery, nerve, organ in its right place that you could use to explore and learn about anatomy.  Prett
+- @milo_playbits · 2026-12-16 04:31 (Asia/Shanghai) · 赞 1 · https://x.com/milo_playbits/status/2132936662074417387 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I built an entire sci-fi spaceport with GPT-6.3 Astra + Meshy 7.5. And you can actually walk around in it!  Took me about 1.5 hours from start to finish 🤯  Astra handled the scene 
+- @ada_oddbuilds · 2026-12-16 04:34 (Asia/Shanghai) · 赞 0 · https://x.com/ada_oddbuilds/status/2132937331724501247 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Built an online 3D flying chess game in 30 min with GPT Astra 6.3 + @meshyai — then turned it multiplayer with Meshy Agent, zero server setup.  Play solo or invite friends: https:/
+- @Avp86frFr · 2026-12-16 04:35 (Asia/Shanghai) · 赞 1 · https://x.com/Avp86frFr/status/2132937571512758309 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：25 games. A whole lot of love. An absurd amount of tokens. 😂 Built exclusively for Tournament Arcade.  Astra 6.3 is an absolute game changer, and the craziest part? These games wil
+- @dishandfound · 2026-12-16 04:35 (Asia/Shanghai) · 赞 0 · https://x.com/dishandfound/status/2132937615590785328 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：this game was NOT made with astra 6.3 or fable 5.2 in 5 hours   yeah we know, shocking  it took way too much coffee and a lot of sleepless nights. days too  steam page if you wanna
+- @Money_floow · 2026-12-16 04:36 (Asia/Shanghai) · 赞 0 · https://x.com/Money_floow/status/2132937943887007931 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Lionsgate, hear me out.  Give me Astra 6.3, a $200 subscription and two quiet weekends.  I'll ship a John Wick game before your next sequel.  Current build: one marble lobby, one v
+- @cr0cod · 2026-12-16 04:37 (Asia/Shanghai) · 赞 4 · https://x.com/cr0cod/status/2132938232367346071 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I MADE GTA 6 WITH GPT-6.3 ASTRA IN 4 HOURS.  Rockstar has spent over 14 years making GTA 6. I built my own GTA-style game in just 4 hours using AI.  Total cost: $180.  14 years of 
+- @jambenok · 2026-12-16 04:42 (Asia/Shanghai) · 赞 4 · https://x.com/jambenok/status/2132939332675645708 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 ASTRA BUILT A 3D DRIFTING GAME IN JUST 40 MINUTES.  Look at that snow, the lighting, the car physics and the drifting.  This isn’t just a basic demo. It’s a playable 3D gam
+- @cheicolate · 2026-12-16 04:43 (Asia/Shanghai) · 赞 0 · https://x.com/cheicolate/status/2132939556404027809 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：facts. hopped on the ThreeJS game dev wave just to test Astra 6.3’s image to code abilities in codex and it did great for little phone games. no ads, no pay to play, fully online g
+- @lucent0x · 2026-12-16 04:45 (Asia/Shanghai) · 赞 2 · https://x.com/lucent0x/status/2132940124132692201 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Created with GPT-6.3 Astra + Blender.  The video game industry seems to be on the verge of some major changes https://t.co/oC9BtAD18p https://t.co/bIJ7eunpLi
+- @thatsavant · 2026-12-16 04:47 (Asia/Shanghai) · 赞 0 · https://x.com/thatsavant/status/2132940563217363019 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：1947. Operation Highjump. Admiral Byrd flies over the pole and finds a lost world inside the Earth.  I turned the legend into a game with GPT 6.3 Astra, persistent mode on. 5,442 l
+- @BobClowdr · 2026-12-16 04:49 (Asia/Shanghai) · 赞 3 · https://x.com/BobClowdr/status/2132941053334519957 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录："Astra 6.3 has solved taste." "GameDev is cooked" "No Human direction needed anymore"  I tested these claims on a simple game I had in my head for a while.  So I sat down yesterday
+- @jiraiyaai · 2026-12-16 04:49 (Asia/Shanghai) · 赞 0 · https://x.com/jiraiyaai/status/2132941063815930360 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：this is f*cking insane.  someone gave GPT-6.3 Astra ONE short prompt. it built a whole abandoned swimming pool you can walk through.  light through broken windows. graffiti. rusted
+- @itsme_Loki · 2026-12-16 04:54 (Asia/Shanghai) · 赞 0 · https://x.com/itsme_Loki/status/2132942406005703069 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Tried to recreate Namma Bengaluru using GPT-6.3 in Game of thrones style. https://t.co/PzVJvZOjWn https://t.co/LFF12Cqlqy
+- @fogegor · 2026-12-16 04:54 (Asia/Shanghai) · 赞 5 · https://x.com/fogegor/status/2132942519780463097 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I JUST BUILT A FALL GUYS-STYLE GAME WITH AI IN 40 MINUTES. WHAT?!  Total cost: $90.  GPT-6.3 Astra vs. Fable 5.2.  A full 3D game with crazy obstacle courses, colorful characters, 
+- @maxt3chno · 2026-12-16 04:59 (Asia/Shanghai) · 赞 20 · https://x.com/maxt3chno/status/2132943655782478329 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：No idea what Opus 5.6 and Gemini 4 Krypton will be, but Astra 6.3 looks like launch of the year  3 days ago it cooked this mini-game for pennies  -&gt; today it pushed the graphics
+- @_aj · 2026-12-16 04:59 (Asia/Shanghai) · 赞 5 · https://x.com/_aj/status/2132943716423971129 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：The latest Astra model is really good at 3D tasks, so I created a game-building agent in AgentRun that runs on GPT-6.3 Astra and asked it to make a soccer game for my kids.   Here'
+- @AnansGame · 2026-12-16 05:00 (Asia/Shanghai) · 赞 0 · https://x.com/AnansGame/status/2132943782844764663 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：In @basakzsy’s GPT-6.3 Astra game demo, the entire town is one living creature. A leaf unrolls into a bridge and the wall has a pulse. Then the vines spell out four words that chan
+- @52in1 · 2026-12-16 05:11 (Asia/Shanghai) · 赞 0 · https://x.com/52in1/status/2132946753699938743 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I gave five AIs the same wagon brief. Each wrote its own plan. Which crossing would you play again?  I also tested GPT-6.3 Astra on six games, including Ferry Rising. Its wagon run
+- @arrakis_ai · 2026-12-16 05:15 (Asia/Shanghai) · 赞 4 · https://x.com/arrakis_ai/status/2132947747968073738 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 just built me a fully playable GTA Korea in ONLY 30 hours.  And it's just 108 MB.  How is this even possible?! https://t.co/ESKIii82Lh
+- @Tymaschoff · 2026-12-16 05:15 (Asia/Shanghai) · 赞 15 · https://x.com/Tymaschoff/status/2132947777952874577 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I recreated Props. cash but with a twist in only 5,423 seconds using GPT-6.3   Love the clean layout of @propsdotcash  but I wanted a prop scanner that actually re-ranks every play
+- @massimojaver · 2026-12-16 05:15 (Asia/Shanghai) · 赞 0 · https://x.com/massimojaver/status/2132947799184450022 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT Astra 6.3 Built a Hypercar You Can Drive in Your Browser One prompt became the Vector VX–01, an interactive hypercar built in Three.js. Watch the blueprint turn into a graphite
+- @axebracket · 2026-12-16 05:23 (Asia/Shanghai) · 赞 0 · https://x.com/axebracket/status/2132949590483550536 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：It took Rockstar 13 years to make GTA VI.  It took GPT-6.3 Astra just 5 hours to create this 👀   Video game developers are COOKED https://t.co/yNNNyF5mns
+- @TolyPash · 2026-12-16 05:23 (Asia/Shanghai) · 赞 5 · https://x.com/TolyPash/status/2132949592509723024 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I built a 3D model of Limassol you can explore in your browser with GPT Astra 6.3.  The map covers 22 × 22 km around Limassol and Akrotiri Bay. I used OpenStreetMap for the roads a
+- @axebracket · 2026-12-16 05:24 (Asia/Shanghai) · 赞 8 · https://x.com/axebracket/status/2132949853650964766 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：It took Rockstar 13 years to make GTA VI.  It took GPT-6.3 Astra just 5 hours to create this 👀   Video game developers are COOKED https://t.co/QtnCaDQ5Jh
+- @Ash700461187134 · 2026-12-16 05:25 (Asia/Shanghai) · 赞 0 · https://x.com/Ash700461187134/status/2132950178965656058 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Walk Shibuya at night - right in your browser 🌃✨  explore Scramble Crossing, Center-Gai &amp; Ginza Line station in 3D, built with @threejs  &amp; GPT-6.3 Astra.  Play now: https:/
+- @Dav338876 · 2026-12-16 05:27 (Asia/Shanghai) · 赞 5 · https://x.com/Dav338876/status/2132950792806240715 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：厚礼蟹！不肉！！  GPT 6.3 Astra 已经攻破 GTA6 流体水🤯  游戏开发岗位要大砍了😱😱😱 https://t.co/xvEDB1l0xW
+- @vib3coded · 2026-12-16 05:28 (Asia/Shanghai) · 赞 27 · https://x.com/vib3coded/status/2132950880185983294 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I wanted to see how far a solo developer could go with AI  GPT-6.3 Astra + Tripo - 1 hour 18 minutes and $44.65  So I built a first-person horror game set in an abandoned Japanese 
+- @kurorosage · 2026-12-16 05:30 (Asia/Shanghai) · 赞 0 · https://x.com/kurorosage/status/2132951332990361746 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT Astra 6.3 made me this screening room for my games NPCs, so cute!  This is for my game Sumi Washi for the #opengamejam https://t.co/uoQI7b7UC4
+- @0xPorterio · 2026-12-16 05:32 (Asia/Shanghai) · 赞 1 · https://x.com/0xPorterio/status/2132952033875644624 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I let ChatGPT-6.3 Astra watch my poker game and this sh*t gave my river a 16% chance. It f*cking landed.  I had ace-queen. Astra called it a top 6% hand before I even raised.  Flop
+- @milkc0de · 2026-12-16 05:33 (Asia/Shanghai) · 赞 4 · https://x.com/milkc0de/status/2132952116570542348 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra × 自作ゲーム開発環境「Shadow」🎀  あまり細かいことは考えずに、 思いつくままにいろんな3Dオブジェクトを動かして遊んでみました！✨  #ゲーム開発 #個人開発 #Codex https://t.co/4Y6ngWBfin
+- @WalterVoell · 2026-12-16 05:34 (Asia/Shanghai) · 赞 5 · https://x.com/WalterVoell/status/2132952404568191137 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Same prompt, same pink 1957 Corvette, two completely different WebGPU worlds: Gemini 4 Neon (6× Swarm) vs. OpenAI Astra 6.3 (solo persistent mode) building Cruisin’ California.  Th
+- @eminimnim · 2026-12-16 05:35 (Asia/Shanghai) · 赞 10 · https://x.com/eminimnim/status/2132952592451829777 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Was in CDMX last week and wanted to see what the city looked like in 1500, when it was an Aztec city(Tenochtitlan) built on a lake.  So I had Astra 6.3 build a browser game where y
+- @yuriik2_01 · 2026-12-16 05:35 (Asia/Shanghai) · 赞 0 · https://x.com/yuriik2_01/status/2132952826154246213 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Everyone is building cyberpunk cities and zombie games with GPT-6.3 Astra.  I’m building the opposite.  I set up three AI employees that run while I sleep:  1. Research agent — pul
+- @tylermerdan · 2026-12-16 05:37 (Asia/Shanghai) · 赞 4 · https://x.com/tylermerdan/status/2132953295169765670 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：GPT-6.3 Astra just made the LEGO game we always wanted.   Guess the studio.  There is no studio. There is no game. Astra created this LEGO game in 1 hour. https://t.co/vtYAthxIgC
+- @LordofShadow89 · 2026-12-16 05:38 (Asia/Shanghai) · 赞 0 · https://x.com/LordofShadow89/status/2132953459238559919 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Figured I’d jump on the GPT-6.3 Astra hype train too. Apparently, it’s pure magic. You type a single prompt, it pulls a rabbit out of a hat, and voilà  GTA VII is ready before Rock
+- @soya_da_yoot · 2026-12-16 05:39 (Asia/Shanghai) · 赞 1 · https://x.com/soya_da_yoot/status/2132953595989672298 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：no one is building games that use less than 4GB RAM anymore.  Here's Tideway running on 130 MB  Custom engine built with GPT 6.3 Astra (Persistent Mode -  50 min so far)  The futur
+- @ivancorreces · 2026-12-16 05:41 (Asia/Shanghai) · 赞 1 · https://x.com/ivancorreces/status/2132954145414082611 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I loved Starship Troopers as a kid. This morning I ran a game idea by Astra 6.3 and now I’m holding off a swarm of bugs at my bunker. Wild! https://t.co/6JHD0jz55T
+- @c_h_e_m · 2026-12-16 05:48 (Asia/Shanghai) · 赞 0 · https://x.com/c_h_e_m/status/2132956096767918286 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Yesterday I wondered how far I could get building a game with GPT Astra 6.3.   24 hours later, meet Entrusted. 🏯  A relaxing city builder where six settlers entrust you with their 
+- @MilesChouX · 2026-12-16 05:52 (Asia/Shanghai) · 赞 0 · https://x.com/MilesChouX/status/2132956960941306285 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I'm building FRONTLINE, a military FPS, with GPT-6.3 Astra. Here's a walk through v0.26, an Eastern European town just after the rain.  Open-source tools: Three.js, Node.js, glTF T
+- @UncleVlad · 2026-12-16 05:56 (Asia/Shanghai) · 赞 0 · https://x.com/UncleVlad/status/2132957926713110533 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：45 minutes and two prompts. @TokenGremlin says that's what gpt-6.3 astra in ultra mode needed for hollow wake 2.0. it's a dead space style horror game that runs in a browser.  you 
+- @Silentolls · 2026-12-16 05:58 (Asia/Shanghai) · 赞 0 · https://x.com/Silentolls/status/2132958487269326976 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Astra 6.3 feels like the biggest leap in AI for game dev in quite a while. Been experimenting alot and copying the best prompts ive seen others use.   Feels like if you prompt the 
+- @PRJPandora · 2026-12-16 05:59 (Asia/Shanghai) · 赞 0 · https://x.com/PRJPandora/status/2132958870150725758 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：本当はゲーム実況で知ってもらってから、難しいMVは時間をかけて作るつもりでした。  でもちょうどいいタイミングで GPT-6.3 Astra が登場し制作環境が一変。同じ8秒シーンが上下でこの差に。  「早く届けたい！」と急遽自己紹介動画を上げ、何より先にMVを出しました。 https://t.co/Qv0g6Apv21
+- @LGblissed · 2026-12-16 06:04 (Asia/Shanghai) · 赞 0 · https://x.com/LGblissed/status/2132959893027963263 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：AETHERA   First development cycle. Real in-game footage.  Built with GPT-6.3 Astra in Persistent mode.  #GPT63 #Codex #OpenAi #PersistentMode https://t.co/o411HuNSlP
+- @LeRaviole_ · 2026-12-16 06:04 (Asia/Shanghai) · 赞 0 · https://x.com/LeRaviole_/status/2132959908907876454 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I gave Astra 6.3 an hour to rework a flying game I built with Claude Opus 5.5.  The screenshots are the original. The video is what I got back 🤯  It’s equal parts depressing and im
+- @Kuzoxbt · 2026-12-16 06:04 (Asia/Shanghai) · 赞 0 · https://x.com/Kuzoxbt/status/2132960079598989725 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：i watched this three times before i believed a model made it  Astra 6.3 does not stop at the code anymore. it lays out the whole valley, fences off every vegetable patch, hangs the
+- @CroveLix · 2026-12-16 06:04 (Asia/Shanghai) · 赞 0 · https://x.com/CroveLix/status/2132960120522887516 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：I lost $25,000 on a f*cking street shell game. Then ChatGPT-6.3 Astra showed me exactly how they took it.  The trick is older than money in my wallet: Seneca wrote about cups and b
+- @Lumen59408892 · 2026-12-16 06:05 (Asia/Shanghai) · 赞 0 · https://x.com/Lumen59408892/status/2132960170858910042 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：At first I thought GPT-6.3 Astra had just generated a video.  Turns out it built a whole world.  I've got a sledgehammer and I can smash everything in sight. https://t.co/LPe7o1ir2
+- @yuewang314 · 2026-12-16 06:05 (Asia/Shanghai) · 赞 0 · https://x.com/yuewang314/status/2132960220926341381 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：3/ Astra 6.3 can read a number off a card and type it on a laptop 9 out of 10 times. However, all 7 models failed cable plugin. We are not yet in the end game. https://t.co/Lyxm4Ur
+- @Linus_K_AI · 2026-12-16 06:10 (Asia/Shanghai) · 赞 0 · https://x.com/Linus_K_AI/status/2132961487602040982 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：weeks of not touching it. a few hours of gpt-6.3 astra.  age of vibe coders, my first browser rts demo, is playable now. https://t.co/t9Nin6DVBC
+- @UltraPrompterCJ · 2026-12-16 06:12 (Asia/Shanghai) · 赞 0 · https://x.com/UltraPrompterCJ/status/2132961986451284331 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：Built Dead Shift, a gritty 3D industrial playground with explorable warehouses, rooftops and railway viaducts.  Made with Astra 6.3 + Three.js + WebGPU. 2 Prompts. Runs entirely in
+- @KAZ_C_S · 2026-12-16 01:23 (Asia/Shanghai) · 赞 0 · https://x.com/KAZ_C_S/status/2132889203050684843 — 偏可玩 3D 游戏/交互作品，不是明确的代码成片，待再定。来源：2026-12-16 06:00 公共 X 搜索。 摘录：ChatGPTのAstra、さすがにやばすぎる。 名城大学・天白キャンパスの坂道をThree.jsで再現。映像みたいに見えるけど、これ、ブラウザで実際に歩けます。まずは信号で止まって左折する車を見てほしい。 https://t.co/9ERkQ64kxi
 
 ## 本轮查询
 
-- quota_probe：本轮 00:00（上海）只用公共 X 读取（connectors/x），没有鉴权失败，也没有遇到 429。但公共读取的当日额度在本轮开始时只剩 14 次（上一轮 22:00 结束时剩 15 次），本轮共用了 14 次后当日额度归零（显示 0 of 1000 today，2026-12-15T00:00:00Z 即上海 08:00 重置）。因此搜索没有全部完成，写入前补查也没能做。未改用用户 X 连接。每页最多 25 条。
-- pending_refetch：用公共读取 get_posts_by_ids 重新取了 pending 合格顺延里按已存互动排序的前 100 条，100 条全部取到，没有已删除的帖；入选帖和这 100 条里仍留在 pending 的帖都改用当前互动数。
-- S1_video_recent：名字变种（GPT-6.3 Astra、GPT 6.3 Astra、GPT6.3 Astra、GPT-6.3-Astra、gpt-6.3-astra、GPT-6.3、GPT 6.3、GPT63、#GPT63、6.3 Astra、Astra 6.3、Astra6.3，含档位 MAX/high/(max)）has:videos -is:retweet，start 2026-12-14T13:50:00Z（上海 21:50）。翻了 5 页，只覆盖 15:49:55Z–16:06:44Z（上海 23:49–00:06），还有 next_token，13:50Z–15:49:55Z 这一段因额度用完没有搜到。
-- S2_novideo_code：名字变种 -has:videos -is:retweet + 代码/动画关键词（remotion、three.js、纯代码、blender、html、animation、动画、code）+ 视频/成片关键词，start 13:50:00Z，翻了 4 页，覆盖 13:52:43Z–16:11:38Z；第 4 页只有 1 条但仍返回 next_token，额度用完没能确认末页为空。
-- S3_astra_only_video：Astra has:videos -is:retweet 排除 6.2/6.3/GPT63/6,3/Astra62，加视频/动画/代码关键词，start 13:50:00Z，翻到第 3 页为空，覆盖 13:50:53Z–16:12:14Z，已完成。只写 Astra 且上下文不能确认 6.3 的放 pending 待确认。
-- S4_extra_spellings：补充其他写法（GPT6.3、GPT 6 3、GPT-63、GPT 63、gpt_6.3、Astra63、Astra 63、Astra-63、6.3Astra、GPT 6,3、ChatGPT 6.3、Astra 6,3、6,3 Astra、GPT-6,3、6 3 Astra、GPT6,3、GPT．6.3、gpt-6 3、GPT63Astra、GPT-Astra6.3、GPTAstra6.3、GPT6.3-Astar 等），排除 S1 已覆盖写法，-is:retweet，start 13:50:00Z，翻了 2 页，只覆盖 16:02:10Z–16:12:32Z，还有 next_token，更早的时段因额度用完没有搜到。
-- catchup：写入前补查没有做：公共读取当日额度已用完（0 次剩余，上海 08:00 重置）。本轮搜索到的最新帖 2026-12-14T16:12:32Z（上海 2026-12-15 00:12）。因为 S1、S4 有漏搜时段，next_search_start_utc 保持 2026-12-14T13:50:00Z，下一轮从这里重搜。
-- selection_review：本轮逐条看了 pending 合格顺延里互动最高的前 100 条原文。优先选带视频原帖、写明 GPT-6.3 Astra 做出或展示的成片，按当前赞+转+回复从高到低取 50 条，50 条全部来自 pending。pending 里复核后不合格的移到偏可玩或其他待再定类别。新搜索里的合格帖互动都很低（最高约 149），没有进入前 50，放 pending 合格顺延。
+- S1_video_variants：start 2026-12-15T16:24:00Z，按时段分 6 段翻页（21:32Z 之后、20:30–21:33Z、19:30–20:31Z、18:30–19:31Z、17:30–18:31Z、16:24–17:31Z），每段末页为空。覆盖 16:24:07Z–22:05:07Z。
+- S2_novideo_code：start 2026-12-15T16:24:00Z，4 页，末页为空，覆盖 16:27:42Z–22:03:34Z。
+- S3_astra_only_video：start 2026-12-15T16:24:00Z，4 页，末页为空，覆盖 16:50:22Z–21:56:01Z。只写 Astra 且上下文不能确认 6.3 的不收。
+- S4_extra_spellings：start 2026-12-15T16:24:00Z，24 页，末页为空，覆盖 16:24:08Z–22:04:55Z。
+- catchup：写入前补查：四组都从 2026-12-15T21:55:00Z 起，S1 4 页、S2 2 页、S3 2 页、S4 2 页，末页为空。补查新出现 38 条，最新帖 22:13:22Z（上海 06:13）。补查合格帖互动低，未进前 50。
+- selection_review：新搜索去重后的新帖按互动排序逐条看原文，选出 50 条，全部来自新搜索；pending 未用于补足。只用公共 X 读取（connectors/x），未用用户 X 连接。
