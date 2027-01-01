@@ -10,6 +10,7 @@ export const RESOURCE_TAG_VALUES = Object.freeze({
   genre: Object.freeze(['short-film', 'game', 'interactive', 'explainer', 'music-video', 'motion-graphics', 'simulation', 'product-demo', 'data-story', 'maps-travel', 'typography']),
 });
 const FORBIDDEN_RESOURCE_TAG = 'fable-5-2';
+const FORBIDDEN_RESOURCE_TAGS = Object.freeze(['fable-5-2', 'gpt-6-3-astra']);
 const SECTIONS = new Map([
   ['film-and-scene-templates', ['film', 'scene']],
   ['map-animation-presets', ['preset']],
@@ -127,7 +128,7 @@ export function urlIdentity(input, projects = []) {
 
 const CASE_TIERS = Object.freeze(['curated', 'rebuild', 'repo', 'community']);
 const CASE_KINDS = Object.freeze(['film', 'scene', 'preset', 'shot', 'style', 'showcase', 'interactive-rebuild', 'repo-case']);
-const CASE_ORIGINS = Object.freeze(['catalog', 'fable-5-2']);
+const CASE_ORIGINS = Object.freeze(['catalog', 'fable-5-2', 'gpt-6-3-astra']);
 const CASE_FRAMES = Object.freeze(['landscape', 'portrait', 'square', 'unknown']);
 const CASE_PLAYBACKS = Object.freeze(['direct', 'no-referrer-fetch', 'embed', 'iframe', 'still']);
 
@@ -266,7 +267,9 @@ function validateResourceTags(resource, label, errors) {
     errors.push(`${label}: tags must be an object when present.`);
     return;
   }
-  if (tagTreeHas(tags, FORBIDDEN_RESOURCE_TAG)) errors.push(`${label}: tags must not contain ${FORBIDDEN_RESOURCE_TAG}.`);
+  for (const tag of FORBIDDEN_RESOURCE_TAGS) {
+    if (tagTreeHas(tags, tag)) errors.push(`${label}: tags must not contain ${tag}.`);
+  }
   const keys = Object.keys(tags);
   if (!keys.length) {
     errors.push(`${label}: tags must include stack or genre when present.`);
@@ -498,8 +501,8 @@ export function validateCatalog(catalog) {
             }
           }
         }
-        if (c.origin === 'catalog' && tagTreeHas(c.tags, FORBIDDEN_RESOURCE_TAG)) {
-          errors.push(`${label}: catalog case tags must not contain ${FORBIDDEN_RESOURCE_TAG}.`);
+        if (c.origin === 'catalog' && FORBIDDEN_RESOURCE_TAGS.some(tag => tagTreeHas(c.tags, tag))) {
+          errors.push(`${label}: catalog case tags must not contain ${FORBIDDEN_RESOURCE_TAGS.join(' or ')}.`);
         }
       }
       // Media checks
@@ -511,7 +514,7 @@ export function validateCatalog(catalog) {
         if (typeof c.media.redistributable !== 'boolean') errors.push(`${label}: media.redistributable must be a boolean.`);
         if (c.media.poster != null) {
           const validPoster = typeof c.media.poster === 'string' && (
-            /^\/(?:previews|spotlight\/fable-5-2|spotlight\/fable-5-2-rebuilds)\//.test(c.media.poster) && !c.media.poster.includes('..')
+            /^\/(?:previews|spotlight\/fable-5-2|spotlight\/fable-5-2-rebuilds|spotlight\/gpt-6-3-astra)\//.test(c.media.poster) && !c.media.poster.includes('..')
             || c.media.poster.startsWith('https://')
           );
           if (!validPoster) errors.push(`${label}: unsafe media.poster ${c.media.poster}.`);

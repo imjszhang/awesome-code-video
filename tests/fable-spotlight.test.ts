@@ -135,10 +135,10 @@ test('homepage uses unified showcase without duplicating standalone Fable spotli
   assert.equal(kindCount('framework'), 10);
   assert.equal(kindCount('tool'), 4);
   assert.equal(projects.length, 54);
-  assert.match(signal, /<b>3,100<\/b><span>video cases<\/span>/);
+  assert.match(signal, /<b>4,746<\/b><span>video cases<\/span>/);
   assert.match(signal, /<b>267<\/b><span>curated source<\/span>/);
   assert.match(signal, /<b>84<\/b><span>live rebuilds<\/span>/);
-  assert.match(signal, /<b>122<\/b><span>open-source repos<\/span>/);
+  assert.match(signal, /<b>146<\/b><span>open-source repos<\/span>/);
   assert.match(signal, /<b>46<\/b><span>tools &amp; prompts<\/span>/);
   assert.doesNotMatch(signal, /<b>984<\/b>|<b>986<\/b>|<b>989<\/b>|<b>992<\/b>|<b>994<\/b>|<b>997<\/b>|<b>998<\/b>|<b>1001<\/b>|<b>410<\/b>|<b>1098<\/b>/);
   const spotlightIds = new Set(fableSpotlightItems().map(item => item.id));
@@ -153,7 +153,7 @@ test('spotlight index lists all posts, keeps catalog routes unchanged, and is a 
   assert.equal(routeForPath('/spotlight/other/').type, 'notfound');
   assert.equal(routeForPath(`/${FABLE_SPOTLIGHT_PATH}extra/`).type, 'notfound');
   const paths = allPaths();
-  assert.deepEqual(paths.filter(entry => entry.startsWith('spotlight/')), [FABLE_SPOTLIGHT_PATH, 'spotlight/fable-5-2/projects/']);
+  assert.deepEqual(paths.filter(entry => entry.startsWith('spotlight/')), [FABLE_SPOTLIGHT_PATH, 'spotlight/fable-5-2/projects/', 'spotlight/gpt-6-3-astra/', 'spotlight/gpt-6-3-astra/projects/']);
   assert.equal(paths.includes('saved/'), true);
   const build = read('scripts/build-web.ts');
   assert.match(build, /const paths=allPaths\(\)/);

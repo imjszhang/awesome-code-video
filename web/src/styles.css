@@ -126,6 +126,13 @@ h2 { margin: 0; font-size: clamp(30px, 3.3vw, 44px); font-weight: 600; line-heig
 
 /* Cards: picture first, measured facts second, provenance on demand. */
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; align-items: start; }
+.filter-origin-group { display: grid; gap: 8px; margin-bottom: 14px; }
+.filter-origin-label { color: var(--dim); font: 500 12px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.origin-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.origin-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px; border: 1px solid var(--hair-strong); border-radius: 999px; background: var(--surface); color: var(--soft); font: 500 12px/1.2 var(--display); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.origin-pill:hover { color: var(--text); border-color: var(--text); }
+.origin-pill[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.origin-pill[aria-pressed='true'] .filter-count { color: inherit; opacity: .75; }
 .spotlight-count { margin: -12px 0 32px; color: var(--dim); font: 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .research-summary { max-width: 46em; margin: -8px 0 32px; color: var(--soft); }
 .research-summary p { margin: 0 0 8px; }

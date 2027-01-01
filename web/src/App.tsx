@@ -4,11 +4,13 @@ import {PrivacyChoices} from './PrivacyChoices';
 import {getAnalyticsConsent,subscribeAnalytics,trackEvent,type AnalyticsPlacement} from './analytics';
 import {abandonGalleryPlayback,resetPreview,toggleGalleryPlayback,type GalleryPlaybackState} from './galleryPlayback';
 import {GALLERY_BATCH_SIZE,GALLERY_CATEGORY_IDS,caseAspectRatio,createGalleryBrowseState,distributeMasonryColumns,loadMoreGalleryItems,masonryColumnCountForWidth,resolveGalleryHash,selectGalleryCategory,type GalleryCategory} from './galleryBrowsing';
+import {astraSpotlight,astraSpotlightItems,astraSpotlightStill,ASTRA_SPOTLIGHT_HEADING,ASTRA_SPOTLIGHT_ID,ASTRA_SPOTLIGHT_PATH} from './astraSpotlight';
+import {astraResearch,astraResearchCardLikes,astraResearchCategoryCounts,astraResearchClassification,astraResearchDisplayRepos,astraResearchExampleItem,astraResearchGalleryItem,astraResearchMatchesFilters,astraResearchReposByLikes,astraResearchTagCounts,ASTRA_RESEARCH_METRICS_NOTE,ASTRA_RESEARCH_PROJECTS_HEADING,ASTRA_RESEARCH_PROJECTS_PAGE_DESCRIPTION,ASTRA_RESEARCH_PROJECTS_PATH} from './astraResearchRepos';
 import {fableSpotlight,fableSpotlightBlocks,fableSpotlightItems,spotlightDuration,spotlightExcerpt,spotlightFrame,spotlightStill,FABLE_SPOTLIGHT_HEADING,FABLE_SPOTLIGHT_PATH,type FableSpotlightItem} from './fableSpotlight';
 import {curatedProjectFor,fableResearch,formatResearchCount,researchAttribution,researchAttributionCounts,researchCardMetrics,researchCategoryCounts,researchClassification,researchDisplayRepos,researchExampleItem,researchGalleryItem,researchLicense,researchMatchesFilters,researchPostLinks,researchReposByMetrics,researchRepositoryLink,researchSubtreeLinks,researchTagCounts,researchTagLabel,FABLE_RESEARCH_METRICS_NOTE,FABLE_RESEARCH_PROJECTS_HEADING,FABLE_RESEARCH_PROJECTS_PAGE_DESCRIPTION,FABLE_RESEARCH_PROJECTS_PATH,type FableResearchRepo} from './fableResearchRepos';
 import {fablePromptRebuilds,fableRebuilds,formatRebuildFileSize,rebuildBasisLabel,rebuildByPostId,rebuildCategoryCounts,rebuildCategoryLabel,rebuildDuration,rebuildKindCounts,rebuildKindLabel,rebuildMatchesFilters,rebuildOriginalItem,rebuildTagCounts,rebuildTagLabel,type FablePromptRebuild} from './fablePromptRebuilds';
 import {SpotlightLoopVideo,SpotlightModalVideo,useSpotlightPreviews} from './spotlightPreview';
-import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homeMasonryCases,previewSpecs,kindCount,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,unifiedCases,unifiedCaseById,unifiedLibraryTabs,unifiedViewCount,UNIFIED_VIEW_IDS,UNIFIED_SORT_OPTIONS,unifiedTagVocabulary,unifiedTagSelection,unifiedTagQueryValue,unifiedReuseOptions,filterUnifiedCases,formatCaseDuration,casePackKey,caseTierLabel,LIBRARY_PAGE_SIZE,type UnifiedCase,type UnifiedLibraryViewId,type LibraryViewId,type HomeMasonryFrame,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
+import {resources,projects,evidence,repo,kindNames,kindGuides,kindGroups,isCore,isReference,hasMotionPreview,completenessFilters,matchesCompleteness,projectPackageFilter,tagFilterVocabulary,tagQueryValue,tagSelection,formatTagLabel,collections,projectFor,collectionsFor,palette,galleryLinks,filterResources,routeForPath,pageMeta,homeMasonryCases,previewSpecs,kindCount,durationBuckets,frameFilterOptions,reusabilityLevels,reusabilityLabel,libraryViews,libraryViewCount,LIBRARY_VIEW_IDS,SORT_OPTIONS,toolsForCase,casesForTool,licenseText,isConfirmedLicense,generativePromptDetails,unifiedCases,unifiedCaseById,unifiedLibraryTabs,unifiedViewCount,UNIFIED_VIEW_IDS,UNIFIED_SORT_OPTIONS,unifiedTagVocabulary,unifiedTagSelection,unifiedTagQueryValue,unifiedReuseOptions,filterUnifiedCases,formatCaseDuration,casePackKey,caseTierLabel,LIBRARY_PAGE_SIZE,type UnifiedCase,type UnifiedLibraryViewId,type LibraryViewId,type HomeMasonryFrame,type HomeMasonryOrigin,type TagFilterGroup,isYouTubePreview,resolvePreview,type Resource} from './model';
 
 export type SiteMeasurement={trackEvent:typeof trackEvent;getAnalyticsConsent:typeof getAnalyticsConsent;subscribeAnalytics:typeof subscribeAnalytics};
 const defaultMeasurement:SiteMeasurement={trackEvent,getAnalyticsConsent,subscribeAnalytics};
@@ -160,10 +162,10 @@ function useHomePlayback():HomePlaybackControls{
  return {playback,onVideo,onPlayback,toggle,resetPlayback};
 }
 
-function SpotlightModal({item,href,onClose}:{item:FableSpotlightItem,href:(path?:string)=>string,onClose:()=>void}){
+function SpotlightModal({item,href,onClose,stillUrl,showRebuild=true}:{item:FableSpotlightItem,href:(path?:string)=>string,onClose:()=>void,stillUrl?:string,showRebuild?:boolean}){
  const frame=spotlightFrame(item);
- const still=spotlightStill(item,href)||'';
- const rebuild=rebuildByPostId(item.id);
+ const still=stillUrl??(spotlightStill(item,href)||'');
+ const rebuild=showRebuild?rebuildByPostId(item.id):null;
  const closeButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
   function onKey(event:KeyboardEvent){if(event.key==='Escape')onClose();}
@@ -225,8 +227,8 @@ function RebuildVideoModal({item,href,onClose,onCompareOriginal}:{item:FableProm
  </div>;
 }
 
-function SpotlightCard({item,href,onOpen,active,bind,onFail}:{item:FableSpotlightItem,href:(path?:string)=>string,onOpen:()=>void,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void}){
- const still=spotlightStill(item,href)||'';
+function SpotlightCard({item,href,onOpen,active,bind,onFail,stillUrl}:{item:FableSpotlightItem,href:(path?:string)=>string,onOpen:()=>void,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void,stillUrl?:string}){
+ const still=stillUrl??(spotlightStill(item,href)||'');
  const clock=spotlightDuration(item.duration_ms);
  const excerpt=spotlightExcerpt(item.text);
  const root=useCallback((node:HTMLElement|null)=>bind(item.id,node),[bind,item.id]);
@@ -246,7 +248,7 @@ function SpotlightCard({item,href,onOpen,active,bind,onFail}:{item:FableSpotligh
  </article>;
 }
 
-function SpotlightFrames({items,href,heading}:{items:FableSpotlightItem[],href:(path?:string)=>string,heading:'h2'|'h3'}){
+function SpotlightFrames({items,href,heading,stillFor,showRebuild=true}:{items:FableSpotlightItem[],href:(path?:string)=>string,heading:'h2'|'h3',stillFor?:(item:FableSpotlightItem)=>string,showRebuild?:boolean}){
  const Title=heading;
  const [openId,setOpenId]=useState<string|null>(null);
  const close=useCallback(()=>setOpenId(null),[]);
@@ -256,10 +258,10 @@ function SpotlightFrames({items,href,heading}:{items:FableSpotlightItem[],href:(
   {fableSpotlightBlocks(items).map(block=><section key={block.frame} className="fable-frame" data-frame={block.frame} aria-labelledby={`fable-${heading}-${block.frame}`}>
    <Title id={`fable-${heading}-${block.frame}`} className="fable-frame-title">{block.label}</Title>
    <div className="fable-spotlight-grid">
-    {block.items.map(item=><SpotlightCard key={item.id} item={item} href={href} active={open===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>setOpenId(item.id)}/>)}
+    {block.items.map(item=><SpotlightCard key={item.id} item={item} href={href} stillUrl={stillFor?.(item)} active={open===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>setOpenId(item.id)}/>)}
    </div>
   </section>)}
-  {open?<SpotlightModal item={open} href={href} onClose={close}/>:null}
+  {open?<SpotlightModal item={open} href={href} stillUrl={stillFor?.(open)} showRebuild={showRebuild} onClose={close}/>:null}
  </>;
 }
 
@@ -276,6 +278,122 @@ function FableSpotlightPage({href}:{href:(path?:string)=>string}){
    <p className="spotlight-count">{`${items.length} public posts, newest first`}</p>
    <SpotlightFrames items={items} href={href} heading="h2"/>
   </section>
+ </>;
+}
+
+function AstraSpotlightPage({href}:{href:(path?:string)=>string}){
+ const items=astraSpotlightItems();
+ const stillFor=useCallback((item:FableSpotlightItem)=>astraSpotlightStill(item,href)||'',[href]);
+ return <>
+  <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><span>{ASTRA_SPOTLIGHT_HEADING}</span></nav>
+  <Intro label={astraSpotlight.eyebrow} title={ASTRA_SPOTLIGHT_HEADING} text={astraSpotlight.description}/>
+  <div className="page-actions">
+   <a href={href(ASTRA_RESEARCH_PROJECTS_PATH)}>{`${astraResearchDisplayRepos().length} projects found in these posts `}<Arrow/></a>
+  </div>
+  <section className="spotlight-index" aria-label={ASTRA_SPOTLIGHT_HEADING}>
+   <p className="spotlight-count">{`${items.length} public posts, newest first`}</p>
+   <SpotlightFrames items={items} href={href} heading="h2" stillFor={stillFor} showRebuild={false}/>
+  </section>
+ </>;
+}
+
+function AstraResearchRepoCard({repo,href,active,bind,onFail,onOpen}:{repo:FableResearchRepo,href:(path?:string)=>string,active:boolean,bind:(id:string,node:HTMLElement|null)=>void,onFail:(id:string)=>void,onOpen:()=>void}){
+ const item=astraResearchExampleItem(repo);
+ const link=researchRepositoryLink(repo);
+ const attribution=researchAttribution(repo);
+ const license=researchLicense(repo.license_status);
+ const posts=researchPostLinks(repo);
+ const subtrees=researchSubtreeLinks(repo,link.href);
+ const curated=curatedProjectFor(repo,projects);
+ const likes=astraResearchCardLikes(repo);
+ const classification=astraResearchClassification(repo);
+ const still=item?astraSpotlightStill(item,href)||'':'';
+ const frame=item?spotlightFrame(item):'landscape';
+ const root=useCallback((node:HTMLElement|null)=>{if(item)bind(item.id,node);},[bind,item]);
+ return <article ref={root} className="research-repo" data-research-repo={repo.repo} data-example-post={repo.example_post} data-author-shared={repo.author_shared} data-category={classification.category} data-spotlight-id={item?.id} data-frame={frame}>
+  <div className="research-repo-layout">
+   <div className="research-media" data-frame={frame}>
+    <div className="art-frame">
+     <button type="button" className="art-link" aria-label={`Open preview of ${repo.repo}`} onClick={onOpen} disabled={!item}>
+      {still?<img className="preview-media preview-poster" src={still} alt="" loading="lazy" decoding="async"/>:null}
+      {active&&item?.video_url?<SpotlightLoopVideo url={item.video_url} poster={still} onFail={()=>onFail(item.id)}/>:null}
+     </button>
+    </div>
+   </div>
+   <div className="research-copy">
+    <p className="research-kicker">{attribution.kicker}</p>
+    {classification.category_label?<p className="research-category">{classification.category_label}</p>:null}
+    {classification.tags.length>0?<ul className="research-tags">{classification.tags.map(tag=><li key={tag} data-tag={tag}>{researchTagLabel(tag)}</li>)}</ul>:null}
+    <h2><External href={link.href}>{link.label}</External></h2>
+    <p className="research-metrics"><span>{`${formatResearchCount(likes)} likes`}</span></p>
+    <p className="research-attribution">{attribution.detail}</p>
+    <div className="research-posts">
+     {repo.post_count>1?<p className="research-count">{`Cited in ${repo.post_count} posts`}</p>:null}
+     <div className="research-links">
+      {posts.map(post=><External key={post.url} href={post.url}>{post.example?`Example post by @${post.author}`:`Post by @${post.author}`}</External>)}
+     </div>
+    </div>
+    {subtrees.length>0&&<div className="research-subtree"><p>Path cited in a post</p><div className="research-links">{subtrees.map(url=>{let label=url;try{const parsed=new URL(url);label=parsed.pathname.replace(/^\//,'');}catch{/* Keep the URL. */}return <External key={url} href={url}>{label}</External>;})}</div></div>}
+    <p className="research-license">{license.pending?<><b>Unreviewed</b><span>{license.recorded}</span></>:<><b>Recorded status</b><span>{`${license.recorded}. This recorded note is not a completed license review and does not admit the repository to the curated index.`}</span></>}</p>
+    {curated?<p className="research-curated"><a href={href(`projects/${curated.id}/`)}>Also in the curated catalog</a></p>:null}
+   </div>
+  </div>
+ </article>;
+}
+
+function AstraResearchProjectsPage({href}:{href:(path?:string)=>string}){
+ const display=astraResearchDisplayRepos();
+ const counts=researchAttributionCounts(display);
+ const citingPosts=new Set(display.flatMap(repo=>repo.posts.map(post=>post.id))).size;
+ const [category,setCategory]=useState('');
+ const [tags,setTags]=useState<string[]>([]);
+ const [openId,setOpenId]=useState<string|null>(null);
+ const closeOriginal=useCallback(()=>setOpenId(null),[]);
+ const previews=useSpotlightPreviews(openId===null);
+ const open=openId?astraResearchGalleryItem(openId):null;
+ const tagOptions=astraResearchTagCounts(category,display);
+ const visible=astraResearchReposByLikes(display.filter(repo=>astraResearchMatchesFilters(repo,category,tags)));
+ function chooseCategory(next:string){
+  setCategory(next);
+  setTags(current=>current.filter(tag=>astraResearchTagCounts(next,display).some(option=>option.slug===tag)));
+ }
+ function toggleTag(slug:string){
+  setTags(current=>current.includes(slug)?current.filter(tag=>tag!==slug):[...current,slug]);
+ }
+ return <>
+  <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href()}>Home</a><span>/</span><a href={href(ASTRA_SPOTLIGHT_PATH)}>{ASTRA_SPOTLIGHT_HEADING}</a><span>/</span><span>{ASTRA_RESEARCH_PROJECTS_HEADING}</span></nav>
+  <Intro label="GPT-6.3 Astra research" title={ASTRA_RESEARCH_PROJECTS_HEADING} text={ASTRA_RESEARCH_PROJECTS_PAGE_DESCRIPTION}/>
+  <section className="research-repos" aria-label={ASTRA_RESEARCH_PROJECTS_HEADING}>
+   <div className="research-summary">
+    <p>{`${display.length} unique repositories cited across ${citingPosts} posts in the ${astraResearch.source_gallery_posts}-post gallery. This list is not the curated source-project index.`}</p>
+    <p>{`${counts.author_shared} author-shared, ${counts.mixed} mixed, ${counts.mentioned_only} mentioned only. Mentioned only means a post cited the repository. It does not mean the repo author shared it.`}</p>
+    <p>{`Ledger updated ${astraResearch.ledger_updated_at_shanghai}. Exported ${astraResearch.exported_at_shanghai}.`}</p>
+    <p>{ASTRA_RESEARCH_METRICS_NOTE}</p>
+   </div>
+   <div className="research-filters">
+    <div className="research-filter" role="group" aria-label="Category">
+     <p>Category</p>
+     <div className="research-filter-row">
+      <button type="button" data-research-category="" aria-pressed={category===''} onClick={()=>chooseCategory('')}>All <span>{display.length}</span></button>
+      {astraResearchCategoryCounts(display).map(item=><button key={item.slug} type="button" data-research-category={item.slug} aria-pressed={category===item.slug} onClick={()=>chooseCategory(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+     </div>
+    </div>
+    {tagOptions.length>0?<div className="research-filter" role="group" aria-label="Tags">
+     <p>Tags</p>
+     <p className="research-filter-note">Selected tags all have to match.</p>
+     <div className="research-filter-row">
+      {tagOptions.map(item=><button key={item.slug} type="button" data-research-tag={item.slug} aria-pressed={tags.includes(item.slug)} onClick={()=>toggleTag(item.slug)}>{item.label} <span>{item.count}</span></button>)}
+     </div>
+    </div>:null}
+   </div>
+   <div className="research-repo-list">
+    {visible.map(repo=>{
+     const item=astraResearchExampleItem(repo);
+     return <AstraResearchRepoCard key={repo.repo} repo={repo} href={href} active={item!=null&&openId===null&&previews.active.has(item.id)} bind={previews.bind} onFail={previews.block} onOpen={()=>{if(item)setOpenId(item.id);}}/>;
+    })}
+   </div>
+  </section>
+  {open?<SpotlightModal item={open} href={href} stillUrl={astraSpotlightStill(open,href)||''} showRebuild={false} onClose={closeOriginal}/>:null}
  </>;
 }
 
@@ -540,6 +658,12 @@ const HOME_FRAME_OPTIONS:{id:HomeMasonryFrame,label:string}[]=[
  {id:'portrait',label:'9:16'},
  {id:'square',label:'1:1'},
 ];
+const ORIGIN_FILTER_OPTIONS:{id:HomeMasonryOrigin,label:string}[]=[
+ {id:'',label:'All'},
+ {id:'catalog',label:'Curated'},
+ {id:'fable-5-2',label:'Fable 5.2'},
+ {id:'gpt-6-3-astra',label:'GPT-6.3 Astra'},
+];
 const HOME_KIND_SHORTCUTS=[
  {id:'film',unit:'films'},
  {id:'scene',unit:'scenes'},
@@ -593,6 +717,7 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
  const revealCaseId=useRef<string|null>(null);
  const [browse,setBrowse]=useState(createGalleryBrowseState);
  const [frame,setFrame]=useState<HomeMasonryFrame>('all');
+ const [origin,setOrigin]=useState<HomeMasonryOrigin>('');
  const [columns,setColumns]=useState(4);
  const [openCaseId,setOpenCaseId]=useState<string|null>(null);
  const activate=useCallback((category:GalleryCategory)=>{
@@ -631,6 +756,7 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
   if(category===browse.activeCategory)return;
   activate(category);
   setFrame('all');
+  setOrigin('');
   trackEvent('gallery_category_select',{category,placement:'home_gallery'});
   history.replaceState(history.state,'',`#${category}`);
  }
@@ -638,6 +764,12 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
   if(nextFrame===frame)return;
   revealCaseId.current=null;
   setFrame(nextFrame);
+  setBrowse(current=>({...current,visibleCounts:{...current.visibleCounts,[current.activeCategory]:GALLERY_BATCH_SIZE}}));
+ }
+ function selectOrigin(nextOrigin:HomeMasonryOrigin){
+  if(nextOrigin===origin)return;
+  revealCaseId.current=null;
+  setOrigin(nextOrigin);
   setBrowse(current=>({...current,visibleCounts:{...current.visibleCounts,[current.activeCategory]:GALLERY_BATCH_SIZE}}));
  }
  function handleTabKey(event:React.KeyboardEvent<HTMLButtonElement>,index:number){
@@ -649,7 +781,7 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
   tabs.current.get(category)?.focus({preventScroll:true});
   selectTab(category);
  }
- const activeItems=homeMasonryCases(browse.activeCategory,frame);
+ const activeItems=homeMasonryCases(browse.activeCategory,frame,origin);
  const visibleCount=browse.visibleCounts[browse.activeCategory];
  const shownCount=Math.min(visibleCount,activeItems.length);
  const hasMore=shownCount<activeItems.length;
@@ -699,7 +831,7 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
    }
   };
  },[hasMore,openCase,browse.activeCategory,frame,shownCount,columns,loadMoreBatch]);
- const previews=useSpotlightPreviews(openCase===null,`${browse.activeCategory}:${frame}:${shownCount}:${columns}`);
+ const previews=useSpotlightPreviews(openCase===null,`${browse.activeCategory}:${frame}:${origin}:${shownCount}:${columns}`);
  return <section className="motion-index home-wall-stage" id="explore" aria-label="Unified video case wall">
   <div className="wall-toolbar">
    <div className="gallery-navigation" role="tablist" aria-label="Browse video case categories">
@@ -710,9 +842,12 @@ function HomeMasonryWall({href,measurement}:{href:(path?:string)=>string,measure
     })}
    </div>
    <div className="wall-toolbar-end">
+    <div className="wall-frame-group wall-origin-group" role="group" aria-label="Filter by source origin">
+     {ORIGIN_FILTER_OPTIONS.map(option=><button key={option.id||'all'} type="button" data-origin-filter={option.id} aria-pressed={origin===option.id} onClick={()=>selectOrigin(option.id)}>{option.label}</button>)}
+    </div>
     <div className="wall-frame-group" role="group" aria-label="Filter by frame orientation">
      {HOME_FRAME_OPTIONS.map(option=>{
-      const count=option.id==='all'?unifiedViewCount(browse.activeCategory):homeMasonryCases(browse.activeCategory,option.id).length;
+      const count=option.id==='all'?homeMasonryCases(browse.activeCategory,'all',origin).length:homeMasonryCases(browse.activeCategory,option.id,origin).length;
       return <button key={option.id} type="button" data-frame-filter={option.id} aria-pressed={frame===option.id} disabled={option.id!=='all'&&count===0} onClick={()=>selectFrame(option.id)}>{option.label}</button>;
      })}
     </div>
@@ -935,7 +1070,7 @@ function libraryFiltersFromSearch(search:string): LibraryFilterState {
  const use=p.get('use')||'';
  const prompt=flag('prompt');
  const rawOrigin=p.get('origin')||'';
- const origin=rawOrigin==='catalog'||rawOrigin==='fable-5-2'?rawOrigin:'';
+ const origin=rawOrigin==='catalog'||rawOrigin==='fable-5-2'||rawOrigin==='gpt-6-3-astra'?rawOrigin:'';
  const stack=tags('stack');
  const genre=tags('genre');
  const rawFrame=p.get('frame')||'';
@@ -966,7 +1101,7 @@ function Library({href,saved,onSave,measurement}:PageProps){
    setVisibleCount(LIBRARY_PAGE_SIZE);
    const params=new URLSearchParams(location.search);
    let changed=false;
-   for(const key of ['source','method','fable-5-2'])if(params.has(key)){params.delete(key);changed=true;}
+   for(const key of ['source','method','fable-5-2','gpt-6-3-astra'])if(params.has(key)){params.delete(key);changed=true;}
    for(const group of ['stack','genre'] as const){
     const raw=params.getAll(group);
     const canonical=raw.length===1?raw[0]:raw.join(',');
@@ -1036,7 +1171,9 @@ function Library({href,saved,onSave,measurement}:PageProps){
  const unitLabel=isToolsMode?'tools & prompts':filters.view==='stills'?'still-preview cases':filters.view==='rebuilds'?'live rebuilds':filters.view==='repos'?'open-source repos':'video cases';
  const openCase=openCaseId?(unifiedCaseById.get(openCaseId)??null):null;
  const catalogOriginCount=unifiedCases.filter(c=>c.origin==='catalog').length;
- const communityOriginCount=unifiedCases.filter(c=>c.origin==='fable-5-2').length;
+ const fableOriginCount=unifiedCases.filter(c=>c.origin==='fable-5-2').length;
+ const astraOriginCount=unifiedCases.filter(c=>c.origin==='gpt-6-3-astra').length;
+ const originCounts:Record<HomeMasonryOrigin,number>={'':unifiedCases.length,catalog:catalogOriginCount,'fable-5-2':fableOriginCount,'gpt-6-3-astra':astraOriginCount};
 
  return <>
   <Intro label="UNIFIED VIDEO CASE LIBRARY" title="Watch first, then inspect or reuse the code." text={`All ${unifiedCases.length.toLocaleString('en-US')} deduplicated public video cases in one unified library — combining ${libraryViewCount('cases')} curated playable demos, ${unifiedViewCount('rebuilds')} clean-room interactive rebuilds, ${unifiedViewCount('repos')} cited open-source GitHub repos, and ${unifiedViewCount('community').toLocaleString('en-US')} community showcases.`}/>
@@ -1050,13 +1187,12 @@ function Library({href,saved,onSave,measurement}:PageProps){
   <div className="library-layout">
    <aside className="filters">
     <div className="filter-heading"><h2>FILTER CASES</h2><button onClick={clear}>Reset</button></div>
-    <label>Source origin
-     <select aria-label="Filter by source origin" value={filters.origin} onChange={e=>change('origin',e.target.value)}>
-      <option value="">All sources ({unifiedCases.length})</option>
-      <option value="catalog">Curated index ({catalogOriginCount})</option>
-      <option value="fable-5-2">Community spotlight ({communityOriginCount})</option>
-     </select>
-    </label>
+    <div className="filter-origin-group">
+     <span className="filter-origin-label">Source origin</span>
+     <div className="origin-pills" role="group" aria-label="Filter by source origin">
+      {ORIGIN_FILTER_OPTIONS.map(option=><button key={option.id||'all'} type="button" className="origin-pill" data-origin-filter={option.id} aria-pressed={filters.origin===option.id} onClick={()=>change('origin',option.id)}><span>{option.label}</span> <span className="filter-count">{originCounts[option.id]}</span></button>)}
+     </div>
+    </div>
     <label>Frame aspect
      <select aria-label="Filter by frame aspect" value={filters.frame} onChange={e=>change('frame',e.target.value)}>
       <option value="">Any aspect</option>
@@ -1207,8 +1343,8 @@ else if(route.type==='library')content=<Library {...page}/>;
  else if(route.type==='project'){const p=projects.find(p=>p.id===route.id)!;const items=resources.filter(r=>r.project_id===p.id);const caseItems=items.filter(isCore);const toolItems=items.filter(isReference);content=<><nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href('projects/')}>Projects</a><span>/</span><span>{p.name}</span></nav><Intro label="SOURCE PROJECT" title={p.name} text="Selected reusable video cases and supporting tools from this project, with specific artifact links and review notes."/><div className="page-actions"><External href={p.url} className="button primary">Visit original project</External><a href={href('projects/')}>All projects →</a></div>{caseItems.length>0&&toolItems.length>0?<><section className="section project-subsection"><div className="section-heading"><h2>Video cases <span className="count-small">{caseItems.length}</span></h2></div><CardGrid {...cards} items={caseItems}/></section><section className="section project-subsection"><div className="section-heading"><h2>Tools &amp; prompts <span className="count-small">{toolItems.length}</span></h2></div><CardGrid {...cards} items={toolItems} showCaseCounts/></section></>:<CardGrid {...cards} items={items} showCaseCounts={toolItems.length>0}/>}</>;}
  else if(route.type==='collections')content=<><Intro label="START WITH YOUR STORY" title="A direction for every idea." text="Six use-case collections pairing hand-picked starting points with matching video cases across the catalog. Pick what you want to make first."/><CollectionCards/></>;
  else if(route.type==='collection'){const c=collections.find(c=>c.id===route.id)!;const pinned=c.featuredIds.map(id=>resources.find(r=>r.id===id)!);const rest=c.ids.slice(c.featuredIds.length).map(id=>resources.find(r=>r.id===id)!);content=<><nav className="breadcrumbs" aria-label="Breadcrumb"><a href={href('collections/')}>Use cases</a><span>/</span><span>{c.name}</span></nav><Intro label="CURATED USE CASE" title={c.name} text={c.description}/><div className="collection-banner"><span>{c.symbol}</span><p>{c.caption}</p><b>{c.ids.length} cases · {pinned.length} curated starters</b></div><section className="collection-section"><div className="section-heading"><div><p className="eyebrow">EDITOR PICKS</p><h2>Curated starting points <span className="count-small">{pinned.length}</span></h2></div><a href={href(`library/?use=${c.id}`)}>Filter in library <Arrow/></a></div><CardGrid {...cards} items={pinned}/></section>{rest.length>0&&<section className="section collection-section"><div className="section-heading"><div><p className="eyebrow">MATCHING BY GENRE · {c.genres.map(formatTagLabel).join(' / ')}</p><h2>More {c.name.toLowerCase()} <span className="count-small">{rest.length}</span></h2></div><a href={href(`library/?view=cases&genre=${c.genres.join(',')}`)}>Watch motion cases only <Arrow/></a></div><CardGrid {...cards} items={rest}/></section>}</>;}
- else if(route.type==='spotlight')content=<FableSpotlightPage href={href}/>;
- else if(route.type==='spotlight-projects')content=<FableResearchProjectsPage href={href}/>;
+ else if(route.type==='spotlight')content=route.id===ASTRA_SPOTLIGHT_ID?<AstraSpotlightPage href={href}/>:<FableSpotlightPage href={href}/>;
+ else if(route.type==='spotlight-projects')content=route.id===ASTRA_SPOTLIGHT_ID?<AstraResearchProjectsPage href={href}/>:<FableResearchProjectsPage href={href}/>;
  else if(route.type==='about')content=<About/>;
  else if(route.type==='saved')content=<><Intro label="YOUR SHORTLIST" title="Keep the good stuff." text="Resources you saved in this browser. No account required; clearing browser storage removes this list."/>{saved.length?<CardGrid {...cards} items={resources.filter(r=>saved.includes(r.id))}/>:<div className="empty"><strong>Your next idea is out there.</strong><p>Use the star on a resource to save it here.</p><a className="button primary" href={href('library/')}>Explore the library ↗</a></div>}</>;
  else content=<><Intro label="404 / FRAME NOT FOUND" title="This shot is missing." text="The page may have moved, or the address may be incorrect."/><a className="button primary" href={href('library/')}>Back to the library ↗</a></>;

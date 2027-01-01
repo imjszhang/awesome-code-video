@@ -195,15 +195,15 @@ test('detail pages render top-level license, tag links, generative prompts (D3),
   assert.match(remotionHtml, /Video cases using this stack/);
 });
 
-test('unified /library/ defaults to all 3,100 cases, supports 36-card pagination, grouped packs, and modal preview in DOM', async () => {
-  assert.equal(unifiedCases.length, 3100);
-  assert.equal(unifiedViewCount('all'), 3100);
+test('unified /library/ defaults to all 4,746 cases, supports 36-card pagination, grouped packs, and modal preview in DOM', async () => {
+  assert.equal(unifiedCases.length, 4746);
+  assert.equal(unifiedViewCount('all'), 4746);
   assert.equal(unifiedViewCount('curated'), 222);
   assert.equal(unifiedViewCount('rebuilds'), 84);
-  assert.equal(unifiedViewCount('repos'), 122);
-  assert.equal(unifiedViewCount('community'), 2812);
+  assert.equal(unifiedViewCount('repos'), 146);
+  assert.equal(unifiedViewCount('community'), 4455);
   assert.equal(unifiedViewCount('stills'), 45);
-  assert.equal(filterUnifiedCases({}).length, 3100);
+  assert.equal(filterUnifiedCases({}).length, 4746);
   const top12Packs = new Map<string, number>();
   for (const c of filterUnifiedCases({}).slice(0, 12)) {
     const key = casePackKey(c);
